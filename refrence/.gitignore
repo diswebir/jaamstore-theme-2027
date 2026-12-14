@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+build/
+.env
+.env*.local
+*.log
+npm-debug.log*
+.DS_Store
+tsconfig.tsbuildinfo
+next-env.d.ts
+public/downloads/*.zip
+__pycache__/
+.review/

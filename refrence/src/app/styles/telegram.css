@@ -1,0 +1,438 @@
+/* Telegram ZIP sender page */
+.telegram-page {
+  max-width: 1080px;
+}
+.telegram-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: linear-gradient(115deg, #ffe252, #fff4be 68%, #fff9dc);
+  border: 1px solid #f2e18d;
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-bottom: 24px;
+}
+.telegram-hero-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--yellow);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.telegram-hero h1 {
+  font-size: clamp(21px, 1.9vw, 27px);
+  font-weight: 900;
+  line-height: 1.6;
+}
+.telegram-hero p {
+  font-size: 14px;
+  color: #463f1e;
+  margin-top: 4px;
+  line-height: 1.95;
+}
+.telegram-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+.telegram-form-card {
+  padding: 26px;
+}
+.archive-pill {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: var(--light);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin-bottom: 24px;
+}
+.archive-pill-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: #5e4b00;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.archive-pill-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.archive-pill-info strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.archive-pill-info span {
+  font-size: 12.5px;
+  color: var(--secondary);
+  line-height: 1.7;
+}
+.archive-pill-status {
+  background: #e4f8ed;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  flex: none;
+}
+.telegram-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.tg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.telegram-form .tg-field > label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.telegram-form .tg-field > label svg {
+  color: #9b7700;
+}
+.telegram-form input[dir='ltr'] {
+  text-align: left;
+  direction: ltr;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Vazirmatn', monospace;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+}
+.telegram-form input[dir='ltr']::placeholder {
+  direction: ltr;
+  text-align: left;
+  font-size: 13px;
+  color: #9aa0ac;
+}
+.tg-token-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.telegram-form .tg-token-wrap input {
+  padding-right: 46px;
+}
+.tg-eye-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--secondary);
+}
+.tg-eye-btn:hover {
+  background: var(--light);
+  color: var(--ink);
+}
+.tg-field small {
+  font-size: 12.5px;
+  color: var(--secondary);
+  line-height: 1.8;
+}
+.tg-field small bdi,
+.tg-steps bdi,
+.tg-privacy bdi {
+  font-weight: 650;
+  color: var(--text);
+}
+.tg-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.tg-submit {
+  flex: 1;
+  min-height: 50px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.tg-test {
+  min-height: 50px;
+  gap: 9px;
+}
+.tg-progress-note {
+  font-size: 13px;
+  color: #6b5814;
+  background: #fff9df;
+  border-radius: 10px;
+  padding: 10px 14px;
+  line-height: 1.9;
+  text-align: center;
+}
+.tg-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 13px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  line-height: 1.95;
+}
+.tg-alert > svg {
+  margin-top: 3px;
+}
+.tg-alert > div {
+  min-width: 0;
+  flex: 1;
+}
+.tg-alert p {
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: inherit;
+}
+.tg-alert.is-error {
+  background: #fdf0f2;
+  border: 1px solid #f4c6ce;
+  color: #8f1d2e;
+}
+.tg-alert.is-error a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tg-alert.is-info {
+  background: #f2f8ff;
+  border: 1px solid #c9e1fb;
+  color: #1a4b7a;
+}
+.tg-alert.is-info strong,
+.tg-alert.is-success strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14.5px;
+}
+.tg-alert.is-success {
+  background: #ecf9f2;
+  border: 1px solid #bfe5cd;
+  color: #145e45;
+}
+.tg-meta {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #2c6f58;
+  font-weight: 600;
+}
+.tg-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.tg-success-actions .button {
+  min-height: 40px;
+  padding: 7px 15px;
+  font-size: 13px;
+  gap: 8px;
+}
+.tg-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--secondary);
+}
+.tg-privacy svg {
+  color: var(--green);
+  margin-top: 3px;
+}
+.tg-privacy p {
+  font-size: 12.5px;
+  line-height: 1.95;
+}
+.telegram-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tg-side-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 22px;
+}
+.tg-side-card h2 {
+  font-size: 16px;
+  font-weight: 850;
+  margin-bottom: 14px;
+}
+.tg-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.tg-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.tg-steps li > span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 2px;
+}
+.tg-steps strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.tg-steps p {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.tg-direct-card {
+  background: #fafbfc;
+}
+.tg-direct-card > p {
+  font-size: 13px;
+  line-height: 1.9;
+  margin-bottom: 13px;
+}
+.tg-copy-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tg-copy-row input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #dadce2;
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px 11px;
+  font-size: 12px;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  outline: 0;
+}
+.tg-copy-row input:focus {
+  border-color: #d6b600;
+}
+.tg-copy-row .button {
+  min-height: 40px;
+  padding: 6px 13px;
+  font-size: 13px;
+  gap: 6px;
+}
+.tg-open-link {
+  width: 100%;
+  min-height: 42px;
+  font-size: 13px;
+  gap: 8px;
+}
+.tg-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--secondary);
+  padding: 6px 0;
+}
+.tg-back-link:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .telegram-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .telegram-hero {
+    padding: 18px 16px;
+    gap: 13px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .telegram-hero-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+  .telegram-hero-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .telegram-hero h1 {
+    font-size: 19px;
+  }
+  .telegram-hero p {
+    font-size: 13px;
+  }
+  .telegram-form-card,
+  .tg-side-card {
+    padding: 17px;
+  }
+  .archive-pill {
+    padding: 11px 12px;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .archive-pill-status {
+    display: none;
+  }
+  .archive-pill-info strong {
+    font-size: 13.5px;
+  }
+  .archive-pill-info span {
+    font-size: 12px;
+  }
+  .telegram-form input[dir='ltr'] {
+    font-size: 16px;
+  }
+  .tg-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tg-submit,
+  .tg-test {
+    width: 100%;
+    min-height: 46px;
+  }
+}
