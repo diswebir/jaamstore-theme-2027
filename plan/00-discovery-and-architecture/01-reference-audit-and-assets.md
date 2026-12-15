@@ -1,45 +1,173 @@
-# کالبدشکافی نسخه کامل پروژه رفرنس و دارایی‌های گرافیکی (`refrence/`)
+# ممیزی کامل نسخهٔ رفرنس (`refrence/`) و دارایی‌های قابل استفاده
 
-با اضافه شدن نسخه کامل پروژه در پوشه `refrence/`، تمامی فایل‌های کد، استایل و دارایی‌های گرافیکی (`public/`) در دسترس هستند و به طور دقیق ممیزی شدند.
-
----
-
-## ۱. دارایی‌های گرافیکی رابط کاربری (`refrence/public/`)
-
-برخلاف داده‌های نمونه محصولات و مقالات (`public/catalog` و `public/articles`) که درون‌ریزی نمی‌شوند چون شما محتوای واقعی را دستی وارد می‌کنید، **تصاویر گرافیکی رابط کاربری (UI Studio Artworks)** بخشی از هویت بصری قالب هستند و مستقیماً به پوشه `assets/images/` قالب وردپرس منتقل می‌شوند:
-
-### الف) ۲۳ تصویر استودیویی بنرها، گوی‌ها و مگامنو (`refrence/public/store/*.webp` ← `assets/images/store/`)
-- **بنرهای اسلایدر هیرو و کناری**: `studio.webp` (آیفون ۱۷ پرو)، `air.webp` (مک‌بوک ایر)، `galaxy.webp` (سامسونگ اولترا)، `phones.webp` (مقایسه گوشی‌ها)، `max.webp` (هدفون ایرپاد مکس)، `ultra.webp` (ساعت هوشمند اولترا).
-- **گوی‌های دسته‌بندی سریع و کارت‌های خانواده دسته‌ها**: `orange.webp`، `graphite.webp`، `buds.webp`، `speaker.webp`، `battery.webp`، `plug.webp`، `cord.webp` (کابل مکمل شارژر)، `blue.webp`، `lilac.webp`، `sage.webp`، `sky.webp`، `tower.webp`، `midnight.webp`، `redmi.webp`، `note.webp`، `a57.webp`.
-- **تصویر گرافیکی صفحه ارتباط با ما**: `gear.webp`.
-
-> در **پنل ادمین کلاسیک جم استور** و در **صفحه افزودن/ویرایش دسته‌بندی ووکامرس**، علاوه بر دکمه آپلود تصویر دلخواه از کتابخانه رسانه وردپرس، یک **انتخابگر بصری (Visual Preset Picker)** از این ۲۳ تصویر استودیویی قرار می‌دهیم تا بتوانید برای هر دسته‌بندی یا بنری که خودتان می‌سازید، با یک کلیک یکی از این گرافیک‌های استودیویی یا تصویر اختصاصی خودتان را انتخاب کنید.
-
-### ب) ۱۰ تصویر پیش‌فرض دسته‌ها (`refrence/public/images/*` ← `assets/images/fallbacks/`)
-- شامل `product-iphone.png`، `product-samsung.png`، `product-xiaomi.png`، `product-watch.png`، `product-buds.png`، `product-laptop.png`، `product-powerbank.png`، `category-tech.png`، `hero-phones.png` و `pro-studio.jpg`.
-- کاربرد: اگر محصولی را بدون تصویر شاخص منتشر کنید (یا تصویر آن لود نشود)، قالب به صورت هوشمند تصویر پیش‌فرض مرتبط با دسته آن محصول را نمایش می‌دهد و در صفحه تک‌محصول برچسب ظریف `<small>تصویر نمایشی است</small>` را زیر عکس درج می‌کند.
+این سند خروجی **فایل‌به‌فایل** کالبدشکافی پروژهٔ رفرنس (Next.js 15 / App Router /
+React 19 / Tailwind-free semantic CSS) است و منبع حقیقت برای تصمیم‌های فازهای ۱ تا ۸
+به شمار می‌رود. هر بخش به یکی از سه دستهٔ **انتقال**، **بازنویسی پویا** یا **حذف**
+ختم می‌شود.
 
 ---
 
-## ۲. پالایش ابزارهای موقت دموی رفرنس
+## ۱. خلاصهٔ آماری رفرنس
 
-در نسخه کامل `refrence/` سه فایل کمکی وجود دارد که صرفاً برای دانلود فایل زیپ پروژه در محیط دموی Next.js اضافه شده بودند:
-- `src/components/download-bar.tsx` (`ProjectDownloadBar` در بالای هدر و `FooterDownloadButton` در فوتر)
-- `src/components/telegram-sender.tsx` و مسیر `/telegram` و `src/app/styles/telegram.css`
-- `src/lib/archive.ts` و `api/download-project` / `api/send-telegram`
-
-**تصمیم معماری**: این موارد ابزار انتقال سورس دمو بوده‌اند و در قالب فروشگاهی وردپرس **حذف می‌شوند** تا هدر و فوتر دقیقاً همان ساختار اصیل فروشگاهی جم استور را داشته باشند.
+| مورد | مقدار |
+|------|-------|
+| کل فایل‌های `refrence/src/` | ۴۸ فایل |
+| فایل‌های `src/components/` (tsx) | ۱۵ |
+| فایل‌های CSS (globals + styles) | ۸ فایل / ۷٬۳۶۶ خط (شامل ۴۳۸ خط `telegram.css` حذفی) |
+| توابع هستهٔ `src/lib/catalog.ts` | ۴۳۷ خط — موتور جستجو، گروه‌بندی مشخصات، نام کوتاه |
+| دادهٔ نمونهٔ `src/data/*.json` | ۷۵۲ محصول + ۲۲ مقاله + ۱۴ برگه + ۶۰۲ نگاشت تصویر — **همه حذف** |
+| تصاویر `public/` | ۲۳ استودیو + ۱۰ فالبک ← انتقال؛ ۳۱۳ عکس محصول + ۲۲ عکس مقاله ← حذف |
+| فونت | Vazirmatn از `@fontsource/vazirmatn` با وزن‌های ۴۰۰ تا ۹۰۰ |
 
 ---
 
-## ۳. تحلیل فایل‌های استایل معنایی رفرنس
+## ۲. ساختار `refrence/src` و سرنوشت هر بخش
 
-تمامی کامپوننت‌های رفرنس بدون استفاده از کلاس‌های Tailwind در مارکاپ، با **CSS خالص و معنایی** در ۶ فایل ماژولار طراحی شده‌اند:
-1. `globals.css`: توکن‌های رنگی و ابعادی `:root`، تایپوگرافی وزیرمتن، دکمه‌ها، مسیر صفحه (`.crumbs`)، سرتیترها، مودال `<dialog>`، اعلان `.toast` و نقاط شکست واکنش‌گرا (`1160px`, `959px`, `730px`, `650px`, `372px`, `364px`).
-2. `navigation.css` (نسخه کامل ۱۴۰۱ خطی): هدر دسکتاپ و موبایل، باکس جستجو و پنل پیشنهادها، مگامنوی ۵ بخشی، دراور موبایل، نوار ۵ دکمه‌ای پایین موبایل، فوتر ۴ ستونه و نوار شناور مقایسه (`.compare-tray`).
-3. `storefront.css`: اسلایدر هیرو و بنرهای کناری، گوی‌های دسته‌بندی، کارت محصول، ریل افقی محصولات، بنرهای تصمیم‌گیری، برندها، مزایا و صفحه همه دسته‌بندی‌ها.
-4. `shop.css`: نوار زیرگروه‌ها، سایدبار و شیت موبایل فیلترها، نوار ابزار مرتب‌سازی و نمای شبکه‌ای/فهرستی (`.as-list`)، صفحه‌بندی، جدول لیست قیمت روز و صفحه ۳ ستونه تک‌محصول.
-5. `compare.css`: صفحه مقایسه ۴ ستونه، مودال انتخابگر محصول و کنترل‌های مقایسه.
-6. `content.css` و `orders.css`: مجله جم، مطالعه مقاله با TOC و کنترل سایز متن، برگه‌های خدمات مشتریان، سبد خرید، ثبت سفارش، پیگیری و حساب کاربری.
+| مسیر | تعداد/حجم | نقش | سرنوشت در قالب وردپرس |
+|------|-----------|-----|------------------------|
+| `src/app/layout.tsx` | ۱ | اسکلت HTML، متادیتا (عنوان «جم استور \| فروشگاه موبایل و لوازم جانبی»)، فونت‌های ۴۰۰–۹۰۰ | بازنویسی → `header.php`/`footer.php` + `Enqueue.php` [فاز ۴] |
+| `src/app/globals.css` | ۷۷۷ خط | توکن‌های `:root`، تایپوگرافی، دکمه‌ها، `.crumbs`، `.toast`، `<dialog>`، بریک‌پوینت‌ها | **انتقال** ← `assets/css/globals.css` [فاز ۱ ✅] |
+| `src/app/styles/navigation.css` | ۱٬۴۰۱ خط | هدر، جستجو، مگامنو، دراور، نوار پایین موبایل، فوتر، `.compare-tray` | **انتقال جزئی** ← `assets/css/navigation.css` با حذف بخش نوار دانلود [فاز ۱ ✅] |
+| `src/app/styles/storefront.css` | ۱٬۶۶۲ خط | هیرو، بنرها، گوی‌ها، کارت محصول، ریل‌ها، برندها، مزایا | **انتقال** ← `assets/css/storefront.css` [فاز ۱ ✅] |
+| `src/app/styles/shop.css` | ۱٬۲۰۸ خط | سایدبار فیلتر، مرتب‌سازی، جدول لیست قیمت، تک‌محصول ۳ ستونه | **انتقال** ← `assets/css/shop.css` [فاز ۱ ✅] |
+| `src/app/styles/compare.css` | ۵۱۶ خط | تختهٔ مقایسهٔ ۴ ستونه و مودال انتخابگر | **انتقال** ← `assets/css/compare.css` [فاز ۱ ✅] |
+| `src/app/styles/content.css` | ۷۲۹ خط | مجله، مقاله + TOC، برگه‌های خدماتی | **انتقال** ← `assets/css/content.css` [فاز ۱ ✅] |
+| `src/app/styles/orders.css` | ۶۳۵ خط | سبد، ثبت سفارش، پیگیری، حساب کاربری | **انتقال** ← `assets/css/orders.css` [فاز ۱ ✅] |
+| `src/app/styles/telegram.css` | ۴۳۸ خط | صفحهٔ مسیر `/telegram` | ❌ **حذف کامل** |
+| `src/components/*.tsx` | ۱۵ فایل | کامپوننت‌های React رابط کاربری | بازنویسی به قالب‌های PHP پارت‌به‌پارت [فاز ۴ تا ۷] — جدول §۷ |
+| `src/lib/catalog.ts` | ۴۳۷ خط | موتور جستجو/نرمال‌ساز/گروه‌بندی/نام کوتاه | **بازنویسی پویا** ← `inc/Catalog/*.php` [فاز ۳ ✅] — جدول §۵ |
+| `src/lib/source-catalog.ts` | ۲۳۵ خط | آرایهٔ ثابت محصولات نمونه | ❌ **حذف** — شما محصولات واقعی را خودتان می‌سازید |
+| `src/lib/navigation.ts` | ۲۱۱ خط | گروه‌های منو، میانبرها، لینک‌های کمکی | **بازنویسی پویا** ← «مگامنو ساز» تب ۳ + `Permalinks.php` [فاز ۴] |
+| `src/app/page.tsx`, `loading.tsx`, `not-found.tsx`, `[...path]/` | ۴ | رندر داینامیک صفحات دمو و بارگذاری/۴۰۴ | بازنویسی ← `front-page.php`, `404.php` و قالب‌های فاز ۴–۷ |
+| `src/app/api/*` (catalog, state, orders, articles, health) | ۶ مسیر | APIهای دموی Next.js | **بازنویسی پویا** ← REST `jaamstore/v1` [فاز ۶] — جدول §۵ سند ۰۲ |
+| `src/lib/archive.ts` + `api/download-project`, `api/send-telegram` | — | دانلود زیپ پروژه و ارسال تلگرام دمو | ❌ **حذف کامل** |
+| `src/db/` (index/schema) | ۴۳ خط | اسکیمای SQLite دمو | ❌ **حذف** — جایگزین: جداول استاندارد وردپرس/ووکامرس |
+| `src/data/*.json` | ۵ فایل / ~۲٫۲ مگابایت | ۷۵۲ محصول، ۲۲ مقاله، ۱۴ برگه، ۶۰۲ نگاشت تصویر (`image-map.json`) | ❌ **حذف کامل** — درون‌ریزی نمی‌شود |
+| `public/catalog/*` + `public/articles/*` | ۳۱۳ + ۲۲ فایل | عکس‌های محصولات و مقالات نمونه | ❌ **حذف** — تصاویر واقعی شما در کتابخانهٔ رسانه آپلود می‌شود |
+| `public/store/*` + `public/images/*` | ۲۳ + ۱۰ فایل | گرافیک‌های UI استودیویی و تصاویر پیش‌فرض | ✅ **انتقال** ← `assets/images/` — جدول §۴ |
+| `src/app/icon.svg` | ۱ | favicon دمو | ✅ انتقال ← `assets/images/favicon.svg` [فاز ۱ ✅] |
 
-این ساختار به ما اجازه می‌دهد استایل فرانت‌اند را با **دقت ۱۰۰٪ پیکسلی** به قالب وردپرس منتقل کنیم و تمام داده‌های داخل آن را به صورت کاملاً پویا از محصولات، دسته‌بندی‌ها، مقالات و تنظیمات کلاسیک وردپرس بخوانیم.
+---
+
+## ۳. سیستم استایل: دقت انتقال خط‌به‌خط
+
+معیار کیفی: تعداد خطوط هر فایل رفرنس باید با نسخهٔ قالب برابر باشد (به جز دو مورد
+که تغییرات مستند شده):
+
+| فایل رفرنس | خطوط رفرنس | خطوط قالب | انحراف | توضیح |
+|------------|-----------|-----------|--------|-------|
+| `globals.css` | ۷۷۷ | ۷۹۸ | +۲۱ | افزودن بلوک `body.admin-bar` (ارتفاع نوار ادمین وردپرس) |
+| `navigation.css` | ۱٬۴۰۱ | ۱٬۲۲۶ | −۱۷۵ | حذف `ProjectDownloadBar`/`FooterDownloadButton` و استایل‌های دانلود/تلگرام |
+| `storefront.css` | ۱٬۶۶۲ | ۱٬۶۶۲ | ۰ | انتقال ۱:۱ |
+| `shop.css` | ۱٬۲۰۸ | ۱٬۲۰۸ | ۰ | انتقال ۱:۱ |
+| `compare.css` | ۵۱۶ | ۵۱۶ | ۰ | انتقال ۱:۱ |
+| `content.css` | ۷۲۹ | ۷۲۹ | ۰ | انتقال ۱:۱ |
+| `orders.css` | ۶۳۵ | ۶۳۵ | ۰ | انتقال ۱:۱ |
+| **جمع** | **۶٬۹۲۸** | **۶٬۷۷۴** | **−۱۵۴** | فقط حذف دمو + بلوک admin-bar |
+
+فایل‌های تکمیلی قالب (بدون معادل رفرنس):
+
+| فایل قالب | خطوط | نقش |
+|-----------|-------|-----|
+| `reset.css` | ۲۴۲ | ریست اختصاصی RTL (جایگزین Preflight سفارشی رفرنس) |
+| `fonts.css` | ۱۳۱ | `@font-face` فایل‌های وزیرمتن با `font-display: swap` |
+| `editor-style.css` | ۱۵۸ | استایل داخل TinyMCE کلاسیک |
+| `admin-panel.css` | ۷۸۹ | داشبورد ۷ تبی و متاباکس‌های کلاسیک (کاملاً جدید) |
+
+**بریک‌پوینت‌های واکنش‌گرا (بدون تغییر):** `1160px`, `959px`, `730px`, `650px`, `372px`, `364px`.
+
+---
+
+## ۴. دارایی‌های گرافیکی قابل انتقال
+
+### الف) ۲۳ تصویر استودیویی (`refrence/public/store/*.webp` ← `assets/images/store/`)
+
+| گروه | کاربرد | فایل‌ها |
+|------|--------|---------|
+| بنرهای هیرو و کناری (۶) | اسلایدر اصلی و بنرهای تصمیم‌گیری | `studio.webp` (آیفون ۱۷ پرو)، `air.webp` (مک‌بوک ایر)، `galaxy.webp` (گلکسی اولترا)، `phones.webp` (مقایسه)، `max.webp` (ایرپاد مکس)، `ultra.webp` (ساعت اولترا) |
+| گوی‌ها و کارت‌های دسته (۱۶) | ردیف دسته‌بندی سریع، مگامنو، خانوادهٔ دسته‌ها | `orange`, `graphite`, `buds`, `speaker`, `battery`, `plug`, `cord`, `blue`, `lilac`, `sage`, `sky`, `tower`, `midnight`, `redmi`, `note`, `a57` (همه `.webp`) |
+| صفحهٔ تماس (۱) | کارت فروشگاه در `/contact` | `gear.webp` |
+
+> انتخابگر بصری (Visual Preset Picker) این ۲۳ تصویر در **داشبورد جم استور** و
+> **متاباکس دسته‌بندی** در دسترس است؛ کنار آپلود اختصاصی از کتابخانهٔ رسانه.
+
+### ب) ۱۰ تصویر پیش‌فرض (`refrence/public/images/*` ← `assets/images/fallbacks/`)
+
+| فایل | کاربرد |
+|------|--------|
+| `product-iphone.png`, `product-samsung.png`, `product-xiaomi.png`, `product-watch.png`, `product-buds.png`, `product-laptop.png`, `product-powerbank.png` | فالبک تصویر محصول بر اساس نوع/دسته (۷ فایل) |
+| `category-tech.png` | فالبک دستهٔ فناوری |
+| `hero-phones.png` | فالبک بنر هیرو |
+| `pro-studio.jpg` | فالبک تصویر بزرگ محصول |
+
+زنجیرهٔ فالبک در قالب: **تصویر شاخص محصول ← تصویر انتخاب‌شده در متاباکس دسته ← تصویر عمومی دسته ← `product-iphone.png`**؛
+در تک‌محصول برچسب ظریف `<small>تصویر نمایشی است</small>` زیر عکس غیراصلی درج می‌شود [فاز ۵].
+
+### ج) فونت وزیرمتن
+
+- رفرنس: `@fontsource/vazirmatn` با وزن‌های **۴۰۰، ۵۰۰، ۶۰۰، ۷۰۰، ۸۰۰، ۹۰۰** (`layout.tsx`).
+- قالب: ۱۴ فایل woff2 لوکال در `assets/fonts/vazirmatn/` (۶ وزن × زیرمجموعهٔ `latin`+`arabic` = ۱۲ فایل استاتیک + ۲ فایل متغیر `wght-normal`)، حجم کل ~۳۳۲KB.
+- مصرف‌کننده‌ها: سایت (`fonts.css`)، ویرایشگر کلاسیک (`editor-style.css`)، پنل ادمین (`admin-panel.css`) — بدون وابستگی به CDN.
+
+### د) آیکون‌ها
+
+- منبع: بستهٔ npm `lucide-static` نسخهٔ **v1.92.0** (۲٬۵۲۲ SVG).
+- رجیستری قالب: **۶۹ آیکون UI** که در `src` رفرنس استفاده شده + `Brand` (لوگوی ۵۴×۴۸ با `#FFD510`) + `AppleMark` = **۷۱ ردیف** در انتخابگر آیکون پنل ادمین.
+- مسیر: `inc/UI/Icons.php` با `stroke-width="1.85"` و API یکسان PHP/JS [فاز ۱ ✅].
+
+---
+
+## ۵. موتور عملکردی `catalog.ts` ← معادل‌های PHP
+
+هر تابع هستهٔ رفرنس، معادل دقیق خود را در قالب دارد (پیاده‌سازی فاز ۳ ✅):
+
+| تابع رفرنس | معادل در قالب | نقش |
+|-------------|---------------|-----|
+| `fa()`, `latin()`, `formatPrice()` | `Normalizer::fa/latin/price` | تبدیل ارقام و قالب‌بندی قیمت |
+| `normalizeSearch()` | `Normalizer::normalize_search` | نرمال‌ساز دوزبانه + دیکشنری هم‌ارزی + جداسازی `iphone17` |
+| `matchesSearch()` | `Normalizer::matches_search` | تطابق «همهٔ کلمات» روی هدف بدون فاصله |
+| `specGroups` (۵ گروه) | `AttributeMapper::configured_groups` + `group_specs` | گروه‌بندی مشخصات + «سایر مشخصات» + مخفی‌کردن گروه خالی |
+| `capacity(p, field)` | `Normalizer::capacity` | استخراج حافظه/رم از عنوان و ویژگی‌ها |
+| `shortName(p)` | `Normalizer::short_name` | پیرایش پیشوندها، ترجمهٔ مدل به فارسی، پسوند «کارکرده» |
+| `productCaption(p)` | `ProductAdapter::display_caption` | زیرعنوان «۲۵۶ گیگابایت \| رم ۸ گیگابایت» |
+| `detailsSummary(p)` | `Normalizer::details_summary` | حداکثر ۶ ویژگی کلیدی بالای تک‌محصول |
+| `productColors(p)` | `Normalizer::color_hex/color_list` + `ProductAdapter` | تبدیل نام رنگ فارسی به پالت ۲۰ رنگه |
+| `canOrder(p)` | `ProductAdapter::can_order` | ناموجود ← `out`؛ استعلامی/بدون قیمت ← `inquiry`؛ وگرنه `buy` |
+| `categoryLink()`, `productLink()`, `matchesCategory()` | `jaam_page_url()` + `CollectionQuery` | لینک‌سازی پویا بدون نامک هاردکد [فاز ۴/۵] |
+| ثابت‌های `support`, `address`, `supportLabel` | گزینه‌های تب `contact` داشبورد | مقادیر تماس قابل ویرایش [فاز ۲ ✅] |
+
+---
+
+## ۶. پالایش المان‌های دموی رفرنس (حذف‌شده از قالب)
+
+این موارد صرفاً ابزار انتقال سورس در دموی Next.js بودند و **هرگز** وارد قالب نمی‌شوند:
+
+| فایل/مسیر رفرنس | چه بود؟ | تصمیم |
+|------------------|---------|-------|
+| `components/download-bar.tsx` (`ProjectDownloadBar`, `FooterDownloadButton`) | نوار دانلود زیپ پروژه بالای هدر و فوتر | ❌ حذف — هدر/فوتر فروشگاهی اصیل حفظ می‌شود |
+| `components/telegram-sender.tsx` + `app/telegram/` + `styles/telegram.css` | فرم ارسال پیام تلگرام دمو | ❌ حذف کامل |
+| `lib/archive.ts` + `api/download-project` + `api/send-telegram` | بک‌اند دانلود/تلگرام | ❌ حذف کامل |
+| `data/source-*.json`, `image-map.json` | ۷۵۲ محصول و ۲۲ مقالهٔ نمونه | ❌ حذف — **هیچ محتوای نمونه‌ای درون‌ریزی نمی‌شود** |
+| `public/catalog/*`, `public/articles/*` | عکس‌های محتوای نمونه | ❌ حذف |
+| `db/` + `api/health`, `api/articles` | زیرساخت دمو | ❌ حذف — جایگزین: وردپرس + ووکامرس |
+
+**نتیجه:** قالب فقط با محتوای واقعی شما (ساخته‌شده در پیشخوان کلاسیک) کار می‌کند
+و در حالت خالی، وضعیت‌های شکیل `.empty-state` نمایش می‌دهد.
+
+---
+
+## ۷. نگاشت کامپوننت‌های React به فازهای قالب
+
+| کامپوننت رفرنس | خروجی قالب | فاز |
+|----------------|------------|-----|
+| `site-shell.tsx`, `navigation.tsx` | `header.php` + `footer.php` + `template-parts/navigation/*` | ۴ |
+| `home.tsx` | `front-page.php` + `template-parts/home/*` | ۵ |
+| `product-card.tsx`, `listing.tsx` | `template-parts/catalog/product-card.php` + ریل‌ها + فیلترها | ۵ |
+| `product-detail.tsx` | `woocommerce/single-product.php` + `template-parts/catalog/*` | ۵ |
+| `compare.tsx` | `page-templates/template-compare.php` + `assets/js/compare.js` | ۶ |
+| `orders.tsx` | قالب‌های سبد/ثبت سفارش/پیگیری/حساب + `OrdersEndpoint` | ۶ |
+| `magazine.tsx` | `home.php`, `single.php` + `Magazine/ContentParser` | ۷ |
+| `service.tsx`, `pages.tsx` | ۴ قالب خدماتی + `404.php` | ۷ |
+| `ui.tsx` | پارت‌های `template-parts/ui/*` + `inc/UI/Icons.php` | ۱ ✅ |
+| `store-context.tsx` | Store سمت کلاینت + `StateEndpoint` (کوکی `jaam_session`) | ۶ |
+| `download-bar.tsx`, `telegram-sender.tsx` | — | ❌ حذف (§۶) |

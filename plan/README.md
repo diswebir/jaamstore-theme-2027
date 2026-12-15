@@ -38,12 +38,13 @@
 
 ## ۳. ساختار پوشه‌بندی مستندات پلن اجرایی
 
-تمامی جزئیات فنی در **۹ پوشه فازبندی‌شده و ۲۵ فایل `.md`** به شرح زیر سازمان‌دهی شده‌اند:
+تمامی جزئیات فنی در **۹ پوشه فازبندی‌شده و ۲۶ فایل `.md`** به شرح زیر سازمان‌دهی شده‌اند:
 
-### پوشه `00-discovery-and-architecture/` — شناخت رفرنس کامل و معماری پویا
-1. [`01-reference-audit-and-assets.md`](./00-discovery-and-architecture/01-reference-audit-and-assets.md): بررسی کامل فایل‌های جدید `refrence/`، فهرست ۲۳ تصویر `public/store` و ۱۰ تصویر `public/images`، و پالایش المان‌های غیرفروشگاهی دمو.
-2. [`02-wordpress-dynamic-architecture.md`](./00-discovery-and-architecture/02-wordpress-dynamic-architecture.md): ساختار درختی فایل‌های قالب، معماری بدون هاردکد، یکپارچگی استاندارد با ووکامرس و حذف کامل گوتنبرگ.
-3. [`03-routing-permalinks-and-system-pages.md`](./00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md): نگاشت مسیرها، Permalinkها، Aliasهای فارسی و ابزار تک‌کلیکی ساخت برگه‌های سیستمی خالی.
+### پوشه `00-discovery-and-architecture/` — فاز صفر: کالبدشکافی رفرنس، معماری و مسیرها
+0. [`00-phase-0-overview.md`](./00-discovery-and-architecture/00-phase-0-overview.md): مرور فاز صفر: اهداف، نقشهٔ اسناد، واژه‌نامه، قراردادهای کلیدی نام‌گذاری/امنیت و جدول به‌روز وضعیت فازهای ۰ تا ۸.
+1. [`01-reference-audit-and-assets.md`](./00-discovery-and-architecture/01-reference-audit-and-assets.md): ممیزی فایل‌به‌فایل `refrence/` با جدول سرنوشت هر بخش، جدول دقت انتقال خط‌به‌خط ۷ فایل CSS، نگاشت توابع `catalog.ts` به کلاس‌های PHP، فهرست ۲۳+۱۰ تصویر، فونت/آیکون و پالایش المان‌های دمو.
+2. [`02-wordpress-dynamic-architecture.md`](./00-discovery-and-architecture/02-wordpress-dynamic-architecture.md): چهار اصل معماری، قراردادهای داده (گزینهٔ `jaamstore_options`، متاهای `_jaam_*`، REST، امنیت، کش)، درخت کامل فایل‌ها با وضعیت پیاده‌سازی هر فایل و نمودار جریان داده.
+3. [`03-routing-permalinks-and-system-pages.md`](./00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md): جدول مسیرها با فاز هر مسیر، پیکربندی Permalink، Aliasهای فارسی، کلیدهای `jaam_page_url()` و جدول کامل ابزار تک‌کلیکی ساخت برگه‌های سیستمی خالی.
 
 ### پوشه `01-phase-1-foundation-and-design-system/` — فاز ۱: هسته قالب، حالت کلاسیک و سیستم طراحی
 1. [`01-theme-scaffold-and-classic-mode.md`](./01-phase-1-foundation-and-design-system/01-theme-scaffold-and-classic-mode.md): راه‌اندازی هسته قالب، غیرفعال‌سازی سراسری گوتنبرگ و بهینه‌سازی ویرایشگر کلاسیک TinyMCE با فونت وزیرمتن.
