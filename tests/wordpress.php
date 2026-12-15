@@ -3,6 +3,7 @@
 use JaamStore\Admin\{Schema, Panel, MetaBoxes};
 use JaamStore\Catalog\{CollectionQuery, Normalizer, ProductAdapter, Categories};
 use JaamStore\UI\Icons;
+use JaamStore\Setup\Permalinks;
 if (!defined('WP_CLI') || !WP_CLI || getenv('JAAM_DISPOSABLE_SITE') !== 'yes') {
     return;
 }
@@ -24,6 +25,26 @@ add_filter('woocommerce_currency', $currency);
 add_filter('pre_option_woocommerce_hide_out_of_stock_items', $showAll);
 add_filter('pre_option_jaam_shop', $shop);
 try {
+    $pageId = wp_insert_post([
+        'post_type' => 'page', 'post_status' => 'publish',
+        'post_title' => 'QA ' . wp_generate_uuid4(),
+    ]);
+    $assert($pageId > 0, 'temporary route fixture');
+    $posts[] = $pageId;
+    $resolve = fn() => $pageId;
+    add_filter('pre_option_jaam_page_compare', $resolve);
+    try {
+        $assert(jaam_page_url('مقایسه') === get_permalink($pageId), 'Persian alias');
+        wp_update_post(['ID' => $pageId, 'post_name' => 'qa-' . wp_generate_uuid4()]);
+        $assert(jaam_page_url('compare') === get_permalink($pageId), 'renamed page');
+        $links = Permalinks::links([['url' => '/compare?q=17'], ['url' => 'https://example.org/compare']]);
+        $assert($links[0]['url'] === add_query_arg('q', '17', get_permalink($pageId)), 'query retained');
+        $assert($links[1]['url'] === 'https://example.org/compare', 'external link unchanged');
+        wp_update_post(['ID' => $pageId, 'post_status' => 'private']);
+        $assert(jaam_page_url('compare') === '' && jaam_page_url('unknown') === '', 'public routes only');
+    } finally {
+        remove_filter('pre_option_jaam_page_compare', $resolve);
+    }
     foreach (
         ['use_block_editor_for_post_type', 'use_widgets_block_editor', 'woocommerce_product_editor_enabled']
         as $name

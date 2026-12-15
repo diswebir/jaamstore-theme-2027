@@ -277,6 +277,14 @@ jQuery(function ($) {
         status('در حال پردازش… ' + page);
         result = await request(op, tab, { data, page: page++ });
       } while (result?.more);
+      if (op === 'pages') {
+        const report = $('<ul>');
+        for (const [title, message] of Object.entries(result)) {
+          report.append($('<li>').text(`${title}: ${message}`));
+        }
+        panel.find('[role=status]').empty().append(report);
+        return;
+      }
       if (op === 'export') {
         const a = document.createElement('a');
         a.download = 'jaamstore.json';

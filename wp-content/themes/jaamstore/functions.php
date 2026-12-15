@@ -9,3 +9,8 @@ spl_autoload_register(static function ($class) {
     }
 });
 JaamStore\Bootstrap::boot();
+
+function jaam_page_url(string $role): string
+{
+    return JaamStore\Setup\Permalinks::url($role);
+}

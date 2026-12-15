@@ -38,9 +38,10 @@
 
 ## ۳. ساختار پوشه‌بندی مستندات پلن اجرایی
 
-تمامی جزئیات فنی در **۹ پوشه فازبندی‌شده و ۲۵ فایل `.md`** به شرح زیر سازمان‌دهی شده‌اند:
+تمامی جزئیات فنی در **۹ پوشهٔ فازبندی‌شده** به شرح زیر سازمان‌دهی شده‌اند:
 
-### پوشه `00-discovery-and-architecture/` — شناخت رفرنس کامل و معماری پویا
+### [فاز صفر — شناخت، معماری و قرارداد تحویل](./00-discovery-and-architecture/README.md)
+
 1. [`01-reference-audit-and-assets.md`](./00-discovery-and-architecture/01-reference-audit-and-assets.md): بررسی کامل فایل‌های جدید `refrence/`، فهرست ۲۳ تصویر `public/store` و ۱۰ تصویر `public/images`، و پالایش المان‌های غیرفروشگاهی دمو.
 2. [`02-wordpress-dynamic-architecture.md`](./00-discovery-and-architecture/02-wordpress-dynamic-architecture.md): ساختار درختی فایل‌های قالب، معماری بدون هاردکد، یکپارچگی استاندارد با ووکامرس و حذف کامل گوتنبرگ.
 3. [`03-routing-permalinks-and-system-pages.md`](./00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md): نگاشت مسیرها، Permalinkها، Aliasهای فارسی و ابزار تک‌کلیکی ساخت برگه‌های سیستمی خالی.

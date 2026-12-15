@@ -190,16 +190,11 @@ final class ProductAdapter
                 ),
             );
         $image = get_the_post_thumbnail_url($id, 'jaam-product-card');
-        if (!$image) {
-            foreach ($p->get_category_ids() as $cat) {
-                $image = get_term_meta($cat, '_jaam_fallback_img', true);
-                if ($image) {
-                    break;
-                }
-            }
-        }
+        $fallback = ProductImage::fallback($p);
+        $illustrative = !$image;
+        $image = $image ?: $fallback;
         return $data +
-            compact('id', 'name', 'caption', 'price', 'available', 'canOrder', 'status', 'image') + [
+            compact('id', 'name', 'caption', 'price', 'available', 'canOrder', 'status', 'image', 'fallback', 'illustrative') + [
                 'gallery' => $p->get_gallery_image_ids(),
                 'url' => get_permalink($id),
                 'summary' => Normalizer::details_summary($data['specs']),

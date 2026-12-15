@@ -3,22 +3,7 @@ namespace JaamStore\Admin;
 use JaamStore\{Bootstrap, UI\Icons, Catalog\ProductAdapter};
 final class Panel
 {
-    const PAGES = [
-        'shop' => 'فروشگاه',
-        'categories' => 'همه دسته‌بندی‌ها',
-        'daily-price' => 'لیست قیمت موبایل',
-        'compare' => 'مقایسه محصولات',
-        'wishlist' => 'علاقه‌مندی‌ها',
-        'cart' => 'سبد خرید',
-        'checkout' => 'ثبت سفارش',
-        'tracing' => 'پیگیری سفارش',
-        'my_account' => 'حساب کاربری',
-        'blog' => 'مجله جم',
-        'faq' => 'سوالات متداول',
-        'terms' => 'قوانین و مقررات',
-        'licenses' => 'مجوزهای فروشگاه',
-        'contact' => 'ارتباط با ما',
-    ];
+    const PAGES = \JaamStore\Setup\Permalinks::PAGES;
     static function boot()
     {
         add_action(
@@ -126,8 +111,10 @@ final class Panel
         $data = json_decode(wp_unslash((string) ($_POST['data'] ?? '')), true);
         switch ($op) {
             case 'pages':
-                self::pages();
-                break;
+                if (!current_user_can('publish_pages')) {
+                    wp_send_json_error(null, 403);
+                }
+                wp_send_json_success(\JaamStore\Setup\Permalinks::provision());
             case 'index':
                 if (!function_exists('wc_get_product')) {
                     wp_send_json_error();
@@ -218,49 +205,5 @@ final class Panel
             }
         }
         wp_send_json_success($out);
-    }
-    static function pages()
-    {
-        if (!current_user_can('publish_pages')) {
-            wp_send_json_error(null, 403);
-        }
-        foreach (self::PAGES as $slug => $title) {
-            $option = match ($slug) {
-                'blog' => 'page_for_posts',
-                'shop', 'checkout', 'cart' => 'woocommerce_' . $slug . '_page_id',
-                'my_account' => 'woocommerce_myaccount_page_id',
-                default => 'jaam_page_' . $slug,
-            };
-            $id = (int) get_option($option);
-            $existing =
-                $id > 0 && get_post_type($id) === 'page' && get_post_status($id) !== 'trash'
-                    ? get_post($id)
-                    : get_page_by_path($slug);
-            if (!$existing && $slug === 'my_account') {
-                $existing = get_page_by_path('my-account');
-            }
-            $id = $existing
-                ? $existing->ID
-                : wp_insert_post(
-                    [
-                        'post_type' => 'page',
-                        'post_title' => $title,
-                        'post_name' => $slug,
-                        'post_status' => 'publish',
-                    ],
-                    true,
-                );
-            if (is_wp_error($id) || !current_user_can('edit_post', $id)) {
-                wp_send_json_error();
-            }
-            if (!in_array($slug, ['blog', 'shop']) && !get_page_template_slug($id)) {
-                update_post_meta(
-                    $id,
-                    '_wp_page_template',
-                    'page-templates/template-' . ($slug === 'my_account' ? 'account' : $slug) . '.php',
-                );
-            }
-            update_option($option, $id);
-        }
     }
 }

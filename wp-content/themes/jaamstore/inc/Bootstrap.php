@@ -4,9 +4,11 @@ final class Bootstrap
 {
     static function boot()
     {
+        add_action('template_redirect', [Setup\Permalinks::class, 'redirect'], 1);
         Setup\ClassicMode::boot();
         Setup\ThemeSetup::boot();
         Catalog\ProductAdapter::boot();
+        Catalog\ProductImage::boot();
         Catalog\CollectionQuery::boot();
         if (is_admin()) {
             Admin\Panel::boot();
@@ -16,6 +18,8 @@ final class Bootstrap
     }
     static function settings($tab)
     {
-        return get_option('jaam_' . $tab, []) + Admin\Schema::defaults($tab);
+        $values = get_option('jaam_' . $tab, []) + Admin\Schema::defaults($tab);
+        return !is_admin() && in_array($tab, ['header','home'], true)
+            ? Setup\Permalinks::links($values) : $values;
     }
 }
