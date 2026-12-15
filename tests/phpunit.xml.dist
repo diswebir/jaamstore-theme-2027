@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="bootstrap.php"
+         colors="true"
+         beStrictAboutTestsThatDoNotTestAnything="false"
+         failOnWarning="false"
+         failOnRisky="false">
+	<testsuites>
+		<testsuite name="jaamstore-unit">
+			<directory>Unit</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

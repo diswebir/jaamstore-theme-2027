@@ -1,0 +1,158 @@
+/*
+ * jaamstore — editor-style.css
+ * استایل داخل ویرایشگر کلاسیک TinyMCE با فونت وزیرمتن و جهت راست‌به‌چپ،
+ * تا متنی که هنگام نوشتن مقاله یا توضیحات محصول می‌بینید دقیقاً هم‌شکل
+ * خروجی سایت باشد.
+ */
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../fonts/vazirmatn/vazirmatn-arabic-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('../fonts/vazirmatn/vazirmatn-arabic-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url('../fonts/vazirmatn/vazirmatn-arabic-800-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url('../fonts/vazirmatn/vazirmatn-arabic-900-normal.woff2') format('woff2');
+}
+
+body.mce-content-body,
+body {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: 15px;
+  line-height: 2;
+  direction: rtl;
+  text-align: right;
+  color: #303239;
+  background: #fff;
+  padding: 18px 22px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 800;
+  color: #18191d;
+  line-height: 1.65;
+  margin: 1.4em 0 0.6em;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 900;
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 17px;
+}
+h4 {
+  font-size: 15.5px;
+}
+
+p {
+  margin: 0 0 1em;
+  line-height: 2;
+}
+
+a {
+  color: #b58a00;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+ul,
+ol {
+  margin: 0 0 1em;
+  padding-inline-start: 26px;
+}
+li {
+  margin-bottom: 0.35em;
+}
+
+blockquote {
+  margin: 1.2em 0;
+  padding: 10px 18px;
+  border-inline-start: 4px solid #ffda20;
+  background: #fff8d7;
+  border-radius: 10px;
+  color: #303239;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+}
+th,
+td {
+  border: 1px solid #e6e7eb;
+  padding: 8px 12px;
+  text-align: right;
+}
+th {
+  background: #f5f6f8;
+  font-weight: 800;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+  margin: 1em auto;
+}
+
+figure {
+  margin: 1.2em 0;
+}
+figcaption {
+  font-size: 12.5px;
+  color: #727782;
+  text-align: center;
+  margin-top: 6px;
+}
+
+code {
+  background: #f5f6f8;
+  border: 1px solid #e6e7eb;
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 13px;
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #e6e7eb;
+  margin: 2em 0;
+}
+
+figure.wp-caption {
+  max-width: 100%;
+}

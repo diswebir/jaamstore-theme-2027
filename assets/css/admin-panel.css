@@ -1,0 +1,789 @@
+/*
+ * jaamstore — admin-panel.css
+ * استایل اختصاصی، مدرن و RTL داشبورد کلاسیک جم استور، متاباکس‌ها
+ * و انتخابگرهای بصری (لوگو، گالری استودیویی، رنگ، آیکون).
+ */
+
+/* ————— فونت وزیرمتن کل پیشخوان ————— */
+body.toplevel_page_jaamstore,
+body.jaam-admin-screen {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+
+/* ————— سربرگ داشبورد ————— */
+.jaam-dashboard {
+  --jaam-yellow: #ffda20;
+  --jaam-ink: #18191d;
+  --jaam-line: #e6e7eb;
+  --jaam-light: #f5f6f8;
+  --jaam-radius: 14px;
+  margin-right: 16px;
+  margin-top: 12px;
+}
+
+.jaam-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: #fff;
+  border: 1px solid var(--jaam-line);
+  border-radius: var(--jaam-radius);
+  padding: 16px 22px;
+  margin-bottom: 14px;
+}
+
+.jaam-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.jaam-brand h1 {
+  font-size: 20px;
+  font-weight: 900;
+  margin: 0;
+  color: var(--jaam-ink);
+}
+
+.jaam-brand p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #727782;
+}
+
+.jaam-head-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ————— چیدمان تب‌ها ————— */
+.jaam-layout {
+  display: grid;
+  grid-template-columns: 268px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.jaam-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--jaam-line);
+  border-radius: var(--jaam-radius);
+  padding: 10px;
+  position: sticky;
+  top: 48px;
+}
+
+.jaam-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: right;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 11px;
+  padding: 11px 13px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #474b56;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.jaam-tab svg {
+  flex-shrink: 0;
+  color: #727782;
+}
+
+.jaam-tab:hover {
+  background: var(--jaam-light);
+}
+
+.jaam-tab.is-active {
+  background: #fff8d7;
+  border-color: #ffe894;
+  color: #18191d;
+}
+
+.jaam-tab.is-active svg {
+  color: #b58a00;
+}
+
+/* ————— پنل‌ها ————— */
+.jaam-panels {
+  min-width: 0;
+}
+
+.jaam-panel {
+  display: none;
+  background: #fff;
+  border: 1px solid var(--jaam-line);
+  border-radius: var(--jaam-radius);
+  padding: 20px 24px 26px;
+}
+
+.jaam-panel.is-active {
+  display: block;
+}
+
+.jaam-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--jaam-line);
+  margin-bottom: 16px;
+}
+
+.jaam-panel-head h2 {
+  font-size: 17px;
+  font-weight: 900;
+  margin: 0;
+  color: var(--jaam-ink);
+}
+
+.jaam-panel-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.jaam-subhead {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--jaam-ink);
+  background: var(--jaam-light);
+  border: 1px solid var(--jaam-line);
+  border-radius: 10px;
+  padding: 9px 14px;
+  margin: 22px 0 12px;
+}
+
+.jaam-subhead:first-child {
+  margin-top: 0;
+}
+
+.jaam-note {
+  font-size: 12.5px;
+  color: #727782;
+  background: #fff8d7;
+  border: 1px dashed #f0d878;
+  border-radius: 10px;
+  padding: 9px 13px;
+  margin: 6px 0 12px;
+}
+
+/* ————— فیلدها ————— */
+.jaam-field {
+  display: block;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.jaam-field > span:first-child {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #303239;
+  margin-bottom: 6px;
+}
+
+.jaam-field input[type='text'],
+.jaam-field input[type='number'],
+.jaam-field input[type='url'],
+.jaam-field input[type='email'],
+.jaam-field select,
+.jaam-field textarea {
+  width: 100%;
+  border: 1px solid #d7d9df;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  background: #fff;
+  color: var(--jaam-ink);
+  font-family: inherit;
+}
+
+.jaam-field textarea {
+  min-height: 74px;
+  line-height: 1.9;
+  resize: vertical;
+}
+
+.jaam-field input:focus,
+.jaam-field select:focus,
+.jaam-field textarea:focus {
+  outline: none;
+  border-color: #d2aa00;
+  box-shadow: 0 0 0 3px #ffdd2833;
+}
+
+.jaam-field small {
+  display: block;
+  font-size: 11.5px;
+  color: #8a8f99;
+  margin-top: 4px;
+}
+
+.jaam-field-sm {
+  max-width: 420px;
+}
+
+.jaam-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 18px;
+}
+
+.jaam-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: #d9a900;
+}
+
+.jaam-check > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #303239;
+  margin: 0 !important;
+}
+
+.jaam-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+/* ————— رنگ ————— */
+.jaam-color-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.jaam-color input[type='color'] {
+  width: 46px;
+  height: 38px;
+  padding: 2px;
+  border: 1px solid #d7d9df;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.jaam-color .jaam-color-text {
+  max-width: 130px;
+}
+
+/* ————— تصویر ————— */
+.jaam-image-preview {
+  min-height: 60px;
+  border: 1px dashed #cfd2d9;
+  border-radius: 10px;
+  background: var(--jaam-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.jaam-image-preview img {
+  max-height: 74px;
+  max-width: 240px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.jaam-image-empty {
+  color: #a0a4ad;
+  font-size: 13px;
+}
+
+.jaam-image-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ————— گالری استودیویی ————— */
+.jaam-studio-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #10141d99;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+.jaam-studio-modal {
+  background: #fff;
+  border-radius: 16px;
+  width: min(860px, 94vw);
+  max-height: 84vh;
+  overflow: auto;
+  padding: 20px 22px 26px;
+  box-shadow: 0 30px 90px #00000059;
+}
+
+.jaam-studio-modal h2 {
+  font-size: 17px;
+  font-weight: 900;
+  margin: 0 0 4px;
+}
+
+.jaam-studio-modal .jaam-studio-hint {
+  font-size: 12.5px;
+  color: #727782;
+  margin: 0 0 14px;
+}
+
+.jaam-studio-group h3 {
+  font-size: 13px;
+  font-weight: 800;
+  color: #62666f;
+  margin: 16px 0 8px;
+}
+
+.jaam-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.jaam-studio-item {
+  border: 2px solid var(--jaam-line);
+  border-radius: 12px;
+  background: var(--jaam-light);
+  padding: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.jaam-studio-item:hover {
+  border-color: #d9a900;
+  transform: translateY(-2px);
+}
+
+.jaam-studio-item img {
+  width: 100%;
+  height: 74px;
+  object-fit: contain;
+}
+
+.jaam-studio-item em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: #62666f;
+  margin-top: 5px;
+}
+
+/* ————— انتخابگر آیکون ————— */
+.jaam-icons .jaam-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--jaam-line);
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--jaam-light);
+}
+
+.jaam-icon-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid var(--jaam-line);
+  border-radius: 10px;
+  padding: 9px 5px;
+  cursor: pointer;
+  color: #303239;
+}
+
+.jaam-icon-pick em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: #727782;
+}
+
+.jaam-icon-pick:hover {
+  border-color: #d9a900;
+}
+
+.jaam-icon-pick.is-active {
+  background: #fff8d7;
+  border-color: #d9a900;
+}
+
+/* ————— تکرارگرها ————— */
+.jaam-repeater-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #303239;
+  margin-bottom: 8px;
+}
+
+.jaam-repeater-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jaam-rep-item {
+  position: relative;
+  border: 1px solid var(--jaam-line);
+  border-radius: 12px;
+  background: #fbfbfd;
+  padding: 12px 16px 6px;
+  margin: 0;
+}
+
+.jaam-rep-item legend {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #62666f;
+  background: var(--jaam-light);
+  border: 1px solid var(--jaam-line);
+  border-radius: 7px;
+  padding: 2px 10px;
+}
+
+.jaam-rep-item.ui-sortable-helper {
+  box-shadow: 0 14px 40px #17203329;
+}
+
+.jaam-rep-item.ui-sortable-placeholder {
+  visibility: visible !important;
+  border: 2px dashed #d9a900;
+  background: #fff8d766;
+}
+
+.jaam-rep-del {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 8px;
+  background: #fdecee;
+  color: #b52a3d;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.jaam-rep-del:hover {
+  background: #f9d7db;
+}
+
+.jaam-add {
+  margin-top: 10px;
+  border-style: dashed !important;
+}
+
+/* ————— بخش‌های صفحه اصلی (ترتیب) ————— */
+.jaam-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.jaam-section-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--jaam-line);
+  border-radius: 11px;
+  background: #fbfbfd;
+  padding: 9px 14px;
+}
+
+.jaam-section-row b {
+  font-size: 13.5px;
+}
+
+.jaam-handle {
+  color: #a0a4ad;
+  cursor: grab;
+  font-size: 15px;
+}
+
+.jaam-sec-tools {
+  margin-right: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.jaam-sec-tools .button {
+  padding: 2px 9px;
+  min-height: 28px;
+  line-height: 1.4;
+}
+
+/* ————— مگامنو ساز ————— */
+.jaam-mega {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.jaam-mega-group {
+  border: 2px solid var(--jaam-line);
+  background: #fff;
+}
+
+.jaam-mega-cols,
+.jaam-mega-promo {
+  border-top: 1px dashed var(--jaam-line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+.jaam-mega-cols > strong,
+.jaam-mega-promo > strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #62666f;
+  margin-bottom: 8px;
+}
+
+.jaam-mega-col {
+  border: 1px solid var(--jaam-line);
+  border-radius: 10px;
+  background: #fbfbfd;
+  padding: 10px 12px 6px;
+  margin-bottom: 8px;
+}
+
+.jaam-mega-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0 12px;
+}
+
+/* ————— گروه‌های مشخصات فنی ————— */
+.jaam-spec-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jaam-spec-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 0 14px;
+  border: 1px solid var(--jaam-line);
+  border-radius: 12px;
+  background: #fbfbfd;
+  padding: 12px 16px 4px;
+}
+
+/* ————— جستجوگرهای AJAX ————— */
+.jaam-ajax {
+  position: relative;
+}
+
+.jaam-ajax-results {
+  position: absolute;
+  z-index: 40;
+  inset-inline: 0;
+  top: 100%;
+  background: #fff;
+  border: 1px solid var(--jaam-line);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px #1720331f;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.jaam-ajax-results button {
+  display: block;
+  width: 100%;
+  text-align: right;
+  border: none;
+  background: none;
+  padding: 9px 13px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.jaam-ajax-results button:hover {
+  background: #fff8d7;
+}
+
+.jaam-picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.jaam-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff8d7;
+  border: 1px solid #f0d878;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.jaam-chip b {
+  cursor: pointer;
+  color: #b52a3d;
+  font-weight: 900;
+}
+
+/* ————— اعلان ذخیره ————— */
+.jaam-toast {
+  position: fixed;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #202127;
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  z-index: 100001;
+  box-shadow: 0 8px 30px #00000040;
+}
+
+.jaam-toast.is-error {
+  background: #b52a3d;
+}
+
+/* ————— متاباکس‌های کلاسیک ————— */
+.jaam-metabox {
+  border: 1px solid var(--jaam-line);
+  border-radius: 12px;
+  background: #fbfbfd;
+  padding: 14px 16px 6px;
+}
+
+.jaam-metabox h4 {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--jaam-ink);
+  border-bottom: 1px solid var(--jaam-line);
+  padding-bottom: 8px;
+  margin: 0 0 12px;
+}
+
+.jaam-metabox .jaam-field-sm {
+  max-width: none;
+}
+
+.jaam-mb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.jaam-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  border: 1px solid var(--jaam-line);
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+}
+
+.jaam-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #ffffffaa;
+  outline: 1px solid #d7d9df;
+  cursor: pointer;
+  padding: 0;
+}
+
+.jaam-swatch.is-active {
+  outline: 2px solid #d9a900;
+  transform: scale(1.08);
+}
+
+.jaam-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.jaam-spec-table td {
+  border: 1px solid var(--jaam-line);
+  padding: 5px 8px;
+  background: #fff;
+}
+
+.jaam-spec-table input,
+.jaam-spec-table select {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 13px;
+  background: transparent;
+}
+
+.jaam-spec-table input:focus,
+.jaam-spec-table select:focus {
+  border-color: #d2aa00;
+  background: #fff;
+  outline: none;
+}
+
+.jaam-spec-table .jaam-row-del {
+  width: 34px;
+  text-align: center;
+  color: #b52a3d;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-size: 16px;
+}
+
+/* ————— واکنش‌گرا ————— */
+@media (max-width: 960px) {
+  .jaam-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .jaam-tabs {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .jaam-tab {
+    white-space: nowrap;
+    width: auto;
+  }
+
+  .jaam-grid-2,
+  .jaam-mb-grid,
+  .jaam-spec-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,37 @@
+/*
+ * jaamstore — rtl.css
+ * پشتیبانی کامل راست‌به‌چپ در هسته وردپرس، پیشخوان ادمین و ادیتور کلاسیک.
+ * استایل اصلی فرانت‌اند از ابتدا راست‌به‌چپ (RTL) نوشته شده و نیازی به
+ * آرایه‌های منطقه‌ای ندارد؛ این فایل صرفاً لایه تکمیلی RTL را پوشش می‌دهد.
+ */
+
+/* ————— هد سایت ————— */
+html[dir='rtl'] body {
+  text-align: right;
+}
+
+/* ————— اعداد و شماره‌ها: جهت LTR برای خوانایی ————— */
+.phone-dir,
+[dir-ltr] {
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+/* ————— ادیتور کلاسیک TinyMCE ————— */
+html.mce-content-body[dir='rtl'],
+.mce-content-body[dir='rtl'] {
+  direction: rtl;
+  text-align: right;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+
+/* ————— پیشخوان وردپرس (پنل کلاسیک جم استور) ————— */
+#wpcontent,
+#wpbody-content {
+  direction: rtl;
+}
+
+/* ————— ابزارک‌ها و ویجت‌های کلاسیک ————— */
+.widget {
+  direction: rtl;
+}
