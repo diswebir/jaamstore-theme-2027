@@ -95,6 +95,90 @@ final class OptionsSchemaTest extends TestCase {
 		self::assertSame( '', OptionsSchema::sanitize_image_value( '../../etc/passwd' ) );
 	}
 
+	public function test_update_section_unchanged_value_is_success(): void {
+		// update_option استاب (مثل وردپرس واقعی) روی مقدار یکسان false می‌دهد؛
+		// update_section نباید آن را خطای ذخیره نشان دهد.
+		$clean = OptionsSchema::sanitize_section( 'general', [ 'brand_name' => 'ثابت', 'back_to_top' => '1' ], false );
+		self::assertTrue( OptionsSchema::update_section( 'general', $clean ) );
+		self::assertTrue( OptionsSchema::update_section( 'general', $clean ) );
+		self::assertTrue( OptionsSchema::reset_section( 'general' ) );
+		// بازنشانی دوباره (مقدار از قبل پیش‌فرض است) هم باید موفق باشد.
+		self::assertTrue( OptionsSchema::reset_section( 'general' ) );
+	}
+
+	public function test_sanitize_general_logo_and_favicon_are_image_values(): void {
+		$clean = OptionsSchema::sanitize_section( 'general', [
+			'logo_url' => 'store:orange',
+			'favicon_url' => '456',
+			'logo_id' => 999,
+		], false );
+		// مقدار استودیویی حفظ می‌شود و چون عددی نیست، logo_id از آن مشتق نمی‌شود.
+		self::assertSame( 'store:orange', $clean['logo_url'] );
+		self::assertSame( 0, $clean['logo_id'] );
+		// شناسه رسانه عددی هم در URL می‌ماند و هم logo_id/favicon_id را پر می‌کند.
+		self::assertSame( '456', $clean['favicon_url'] );
+		self::assertSame( 456, $clean['favicon_id'] );
+
+		$media = OptionsSchema::sanitize_section( 'general', [ 'logo_url' => '123' ], false );
+		self::assertSame( '123', $media['logo_url'] );
+		self::assertSame( 123, $media['logo_id'] );
+
+		$evil = OptionsSchema::sanitize_section( 'general', [
+			'logo_url' => 'javascript:alert(1)',
+			'favicon_url' => 'store:not-a-preset',
+		], false );
+		self::assertSame( '', $evil['logo_url'] );
+		self::assertSame( '', $evil['favicon_url'] );
+	}
+
+	public function test_homepage_sections_order_is_normalized_to_known_keys(): void {
+		$clean = OptionsSchema::sanitize_section( 'homepage', [
+			'sections_order' => [
+				[ 'key' => 'magazine', 'label' => 'مجله من', 'enabled' => '1' ],
+				[ 'key' => 'bogus-section', 'label' => 'نامعتبر', 'enabled' => '1' ],
+				[ 'key' => 'magazine', 'label' => 'تکراری', 'enabled' => '0' ],
+				[ 'key' => 'hero', 'label' => '', 'enabled' => '1' ],
+			],
+		], false );
+		$keys = array_column( $clean['sections_order'], 'key' );
+		// کلید نامعتبر و تکراری حذف، بخش‌های جاافتاده به ترتیب پیش‌فرض اضافه می‌شوند.
+		self::assertSame( 'magazine', $keys[0] );
+		self::assertSame( 'hero', $keys[1] );
+		self::assertContains( 'rail1', $keys );
+		self::assertNotContains( 'bogus-section', $keys );
+		self::assertCount( 8, $keys );
+		self::assertCount( $keys, array_unique( $keys ) );
+		// برچسب خالی ← برچسب پیش‌فرض بخش.
+		self::assertSame( 'اسلایدر اصلی و بنرها', $clean['sections_order'][1]['label'] );
+	}
+
+	public function test_shop_spec_groups_dedupe_keys_first_group_wins(): void {
+		$clean = OptionsSchema::sanitize_section( 'shop', [
+			'spec_groups' => [
+				[ 'name' => 'گروه اول', 'keys_text' => "وزن\nابعاد\nوزن" ],
+				[ 'name' => 'گروه دوم', 'keys_text' => "وزن، تراشه" ],
+				[ 'name' => '', 'keys_text' => 'رنگ' ],
+			],
+		], false );
+		self::assertCount( 2, $clean['spec_groups'] );
+		self::assertSame( [ 'وزن', 'ابعاد' ], $clean['spec_groups'][0]['keys'] );
+		self::assertSame( [ 'تراشه' ], $clean['spec_groups'][1]['keys'] );
+	}
+
+	public function test_homepage_manual_brand_items_keep_category_id(): void {
+		$clean = OptionsSchema::sanitize_section( 'homepage', [
+			'brands' => [
+				'enabled' => '1',
+				'items' => [
+					[ 'label' => 'اپل', 'url' => '', 'category_id' => '42' ],
+					[ 'label' => 'سامسونگ', 'url' => '/shop?brand=سامسونگ' ],
+				],
+			],
+		], false );
+		self::assertSame( 42, $clean['brands']['items'][0]['category_id'] );
+		self::assertSame( 0, $clean['brands']['items'][1]['category_id'] );
+	}
+
 	public function test_sanitize_icon_uses_lucide_registry(): void {
 		self::assertSame( 'smartphone', OptionsSchema::sanitize_icon( 'smartphone' ) );
 		self::assertSame( 'arrow-right-left', OptionsSchema::sanitize_icon( 'ArrowRightLeft' ) );

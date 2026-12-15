@@ -67,7 +67,7 @@
 | منوهای کلاسیک (۴ موقعیت) | `desktop_bar`, `footer_quick`, `footer_service`, `mobile_shortcuts` عین پلن | ساخته‌شده |
 | سایزهای تصویر | `jaam-product-card` ‏300×300 بدون کراپ، `jaam-article-card` ‏460×260 کراپ، `jaam-article-cover` ‏820×461 کراپ | ساخته‌شده |
 | پشتیبانی ووکامرس + گالری | `woocommerce` + هر سه پشتیبانی گالری (zoom/lightbox/slider) | ساخته‌شده |
-| دامنه متنی و ترجمه | `load_theme_textdomain('jaamstore', …/languages)` + فایل `languages/jaamstore.pot` با **۳۱۰ رشته** استخراج‌شده و `languages/README.md` | ساخته‌شده (تکمیل این دور) |
+| دامنه متنی و ترجمه | `load_theme_textdomain('jaamstore', …/languages)` + فایل `languages/jaamstore.pot` با **۳۱۴ رشته** استخراج‌شده و `languages/README.md` | ساخته‌شده (تکمیل این دور) |
 | `screenshot.png` | نسخه برش‌خورده از `category-tech.png` رفرنس | ساخته‌شده |
 
 موارد اضافه نسبت به متن اولیه گام (عمدی و ثبت‌شده):

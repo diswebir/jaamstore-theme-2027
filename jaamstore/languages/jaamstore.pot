@@ -1,7 +1,7 @@
 # قالب جم استور (JaamStore) — قالب ترجمه (Template).
 # این فایل با استخراج رشته‌های قابل ترجمه از کد قالب ساخته شده است؛
 # برای زبان مقصد آن را به jaamstore-{locale}.po کپی و ترجمه کنید.
-# به‌روزرسانی: python3 scripts در مستند languages/README.md توضیح داده شده است.
+# به‌روزرسانی این فایل و روند آن در languages/README.md توضیح داده شده است.
 #
 msgid ""
 msgstr ""
@@ -149,10 +149,18 @@ msgid "برای جابه‌جایی بکشید"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/FieldRenderer.php:185
-msgid "جمع‌کردن / باز کردن"
+msgid "جابه‌جایی به بالا"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/FieldRenderer.php:186
+msgid "جابه‌جایی به پایین"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:187
+msgid "جمع‌کردن / باز کردن"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:188
 msgid "حذف آیتم"
 msgstr ""
 
@@ -268,179 +276,179 @@ msgstr ""
 msgid "ارتباط با ما"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:106
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:107
 msgid "هر بخش (مثل «راهنمای خرید و سفارش» یا «ارسال و گارانتی») چند پرسش دارد؛ ترتیب بخش‌ها و پرسش‌ها با درگ‌کردن عنوان‌ها عوض می‌شود و در فرانت‌اند به آکاردئون با جستجوی زنده تبدیل می‌شوند."
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:109
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:110
 msgid "بخش‌های سوالات متداول"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:113 inc/Admin/ThemeOptions/OptionsPage.php:337 inc/Admin/ThemeOptions/OptionsPage.php:444 inc/Admin/ThemeOptions/OptionsPage.php:475
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:114 inc/Admin/ThemeOptions/OptionsPage.php:337 inc/Admin/ThemeOptions/OptionsPage.php:444 inc/Admin/ThemeOptions/OptionsPage.php:477
 msgid "عنوان بخش"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:117
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:118
 msgid "پرسش‌های این بخش"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:121
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:122
 msgid "عنوان پرسش"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:122
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:123
 msgid "متن پاسخ"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:124
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:125
 msgid "افزودن پرسش به این بخش"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:130
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:131
 msgid "افزودن بخش سوالات"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:153
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:155
 msgid "متن کادر هشدار زرد بالای صفحه"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:154
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:156
 msgid "اگر تکرارگر بندها خالی باشد، در فرانت‌اند متن ویرایشگر کلاسیک برگه بر اساس تیترهای H2/H3 به آکاردئون تبدیل می‌شود."
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:157
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:159
 msgid "بندهای قوانین"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:161
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:163
 msgid "عنوان سرفصل قانون"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:162
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:164
 msgid "متن کامل بند"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:164
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:166
 msgid "افزودن بند قانون"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:187
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:190
 msgid "عنوان کارت مجوزها"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:187
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:190
 msgid "پیش‌فرض: مجوزهای شرکت همراه جم اسپادانا"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:188
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:191
 msgid "متن توضیحی کارت"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:189
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:192
 msgid "کد HTML نمادها (اینماد، نشان ملی ثبت، اتحادیه کسب‌وکارهای مجازی) فقط توسط مدیران سایت (manage_options) ذخیره می‌شود و در چیدمان کارت مجوزها نمایش داده می‌شود."
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:192
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:195
 msgid "نمادها و مجوزها"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:196
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:199
 msgid "عنوان نماد"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:197
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:200
 msgid "تصویر نماد (اختیاری)"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:198
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:201
 msgid "کد HTML نماد"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:200
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:203
 msgid "افزودن نماد"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:223
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:227
 msgid "اطلاعات تماس، آدرس و کد پستی از تب ۲ داشبورد جم استور خوانده می‌شود؛ موارد زیر فقط برای سفارشی‌سازی همین برگه است."
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:228
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:232
 msgid "تصویر کارت فروشگاه"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:228
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:232
 msgid "پیش‌فرض آرت‌ورک استودیویی gear است؛ می‌توانید عکس واقعی مغازه را آپلود کنید."
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:229
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:233
 msgid "کد iframe نقشه (گوگل‌مپ / نشان / بلد)"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:229
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:233
 msgid "فقط مدیران سایت می‌توانند iframe ذخیره کنند."
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:232
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:236
 msgid "کانال‌های ارتباطی اضافه (شعب دیگر، ساعات کاری و…)"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:236
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:240
 msgid "عنوان کانال"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:237
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:241
 msgid "مقدار نمایشی"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:238
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:242
 msgid "لینک (اختیاری)"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:240
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:244
 msgid "افزودن کانال ارتباطی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:37 inc/Admin/ThemeOptions/OptionsPage.php:62
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Admin/ThemeOptions/OptionsPage.php:62
 msgid "دسترسی کافی ندارید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:48 inc/Admin/ThemeOptions/AjaxHandlers.php:73
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:50 inc/Admin/ThemeOptions/AjaxHandlers.php:75
 msgid "تب ارسال‌شده معتبر نیست."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:57
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:59
 msgid "ذخیره تنظیمات ناموفق بود."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:62
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:64
 msgid "تنظیمات این تب ذخیره شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:77
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:79
 msgid "بازنشانی ناموفق بود."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:80
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:82
 msgid "این تب به پیش‌فرض برگشت."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:178 inc/Setup/Enqueue.php:124
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:206 inc/Setup/Enqueue.php:124
 msgid "برگه‌های سیستمی آماده شدند."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:195
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:223
 msgid "ایندکس جستجو برای %d محصول بازسازی شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:209
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:237
 msgid "فایل JSON معتبر نیست."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:216
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:244
 msgid "درون‌ریزی تنظیمات ناموفق بود."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:220
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:248
 msgid "تنظیمات درون‌ریزی شد."
 msgstr ""
 
@@ -616,11 +624,11 @@ msgstr ""
 msgid "عنوان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:199 inc/Admin/ThemeOptions/OptionsPage.php:352 inc/Admin/ThemeOptions/OptionsPage.php:370 inc/Admin/ThemeOptions/OptionsPage.php:464
+#: inc/Admin/ThemeOptions/OptionsPage.php:199 inc/Admin/ThemeOptions/OptionsPage.php:352 inc/Admin/ThemeOptions/OptionsPage.php:370
 msgid "لینک مقصد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:200 inc/Admin/ThemeOptions/OptionsPage.php:287 inc/Admin/ThemeOptions/OptionsPage.php:338 inc/Admin/ThemeOptions/OptionsPage.php:378 inc/Admin/ThemeOptions/OptionsPage.php:425 inc/Admin/ThemeOptions/OptionsPage.php:443 inc/Admin/ThemeOptions/OptionsPage.php:474
+#: inc/Admin/ThemeOptions/OptionsPage.php:200 inc/Admin/ThemeOptions/OptionsPage.php:287 inc/Admin/ThemeOptions/OptionsPage.php:338 inc/Admin/ThemeOptions/OptionsPage.php:378 inc/Admin/ThemeOptions/OptionsPage.php:425 inc/Admin/ThemeOptions/OptionsPage.php:443 inc/Admin/ThemeOptions/OptionsPage.php:476
 msgid "فعال"
 msgstr ""
 
@@ -640,7 +648,7 @@ msgstr ""
 msgid "نمایش این گروه در مگامنو و دراور موبایل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:216 inc/Admin/ThemeOptions/OptionsPage.php:544
+#: inc/Admin/ThemeOptions/OptionsPage.php:216 inc/Admin/ThemeOptions/OptionsPage.php:546
 msgid "عنوان گروه"
 msgstr ""
 
@@ -936,195 +944,203 @@ msgstr ""
 msgid "برندهای دستی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:463
+#: inc/Admin/ThemeOptions/OptionsPage.php:464
 msgid "عنوان برند"
 msgstr ""
 
+#: inc/Admin/ThemeOptions/OptionsPage.php:465
+msgid "دسته ووکامرس (اختیاری؛ از نام دسته پر می‌شود)"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/OptionsPage.php:466
+msgid "لینک مقصد (خالی = لینک دسته انتخاب‌شده)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:468
 msgid "افزودن برند"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:469
+#: inc/Admin/ThemeOptions/OptionsPage.php:471
 msgid "ریل دوم محصولات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:473
+#: inc/Admin/ThemeOptions/OptionsPage.php:475
 msgid "تازه‌های مجله جم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:477
+#: inc/Admin/ThemeOptions/OptionsPage.php:479
 msgid "تعداد مقاله نمایشی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:478
-msgid "شناسه دسته نوشته (۰ = همه)"
+#: inc/Admin/ThemeOptions/OptionsPage.php:480
+msgid "دسته نوشته (خالی = همه دسته‌ها)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:480
+#: inc/Admin/ThemeOptions/OptionsPage.php:482
 msgid "لینک «همه مقاله‌ها»"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:485
+#: inc/Admin/ThemeOptions/OptionsPage.php:487
 msgid "نوار ۴ مزیت پایانی صفحه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:489
+#: inc/Admin/ThemeOptions/OptionsPage.php:491
 msgid "آیکون مزیت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:490
+#: inc/Admin/ThemeOptions/OptionsPage.php:492
 msgid "عنوان بولد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:491
+#: inc/Admin/ThemeOptions/OptionsPage.php:493
 msgid "توضیح کوتاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:492
+#: inc/Admin/ThemeOptions/OptionsPage.php:494
 msgid "لینک باکس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:494
+#: inc/Admin/ThemeOptions/OptionsPage.php:496
 msgid "افزودن مزیت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:503
+#: inc/Admin/ThemeOptions/OptionsPage.php:505
 msgid "تنظیمات فروشگاه، نگاشت ویژگی‌ها و لیست قیمت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:503
+#: inc/Admin/ThemeOptions/OptionsPage.php:505
 msgid "اگر ویژگی‌هایتان نام استاندارد فارسی داشته باشند (برند، حافظه داخلی، رم، رنگ) خودکار شناخته می‌شوند؛ این نگاشت فقط برای نام‌های سفارشی لازم است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:526
+#: inc/Admin/ThemeOptions/OptionsPage.php:528
 msgid "نگاشت ویژگی‌های ووکامرس به نقش‌های قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:527
+#: inc/Admin/ThemeOptions/OptionsPage.php:529
 msgid "ویژگی برند سازنده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:528
+#: inc/Admin/ThemeOptions/OptionsPage.php:530
 msgid "ویژگی حافظه داخلی (برای فیلتر سایدبار و زیرعنوان کارت)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:529
+#: inc/Admin/ThemeOptions/OptionsPage.php:531
 msgid "ویژگی حافظه رم (برای فیلتر سایدبار و زیرعنوان کارت)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:530
+#: inc/Admin/ThemeOptions/OptionsPage.php:532
 msgid "ویژگی رنگ‌بندی (برای دایره‌های رنگ کارت و صفحه محصول)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:534
+#: inc/Admin/ThemeOptions/OptionsPage.php:536
 msgid "گروه‌های مشخصات فنی صفحه محصول و جدول مقایسه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:545
+#: inc/Admin/ThemeOptions/OptionsPage.php:547
 msgid "کلیدهای ویژگی این گروه (هر خط یک ویژگی)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:547
+#: inc/Admin/ThemeOptions/OptionsPage.php:549
 msgid "افزودن گروه مشخصات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:549
+#: inc/Admin/ThemeOptions/OptionsPage.php:551
 msgid "هر ویژگی جدیدی که بسازید و در هیچ گروهی نباشد، خودکار در گروه «سایر مشخصات» نمایش داده می‌شود و هرگز گم نمی‌شود."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:554
+#: inc/Admin/ThemeOptions/OptionsPage.php:556
 msgid "لیست قیمت روز (/daily-price)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:555
+#: inc/Admin/ThemeOptions/OptionsPage.php:557
 msgid "دسته‌بندی پیش‌فرض لیست قیمت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:556
+#: inc/Admin/ThemeOptions/OptionsPage.php:558
 msgid "تعداد ردیف در هر صفحه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:557
+#: inc/Admin/ThemeOptions/OptionsPage.php:559
 msgid "متن بنر بالای جدول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:566
+#: inc/Admin/ThemeOptions/OptionsPage.php:568
 msgid "تنظیمات سبد خرید، ثبت سفارش و پیگیری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:566
+#: inc/Admin/ThemeOptions/OptionsPage.php:568
 msgid "حالت پیش‌فرض دقیقاً مثل رفرنس است: ثبت درخواست بدون پرداخت آنلاین با کد پیگیری JM… و ثبت سفارش واقعی در ووکامرس با وضعیت «در انتظار تماس و تأیید»."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:571
+#: inc/Admin/ThemeOptions/OptionsPage.php:573
 msgid "حالت عملکرد سفارش در سایت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:578
+#: inc/Admin/ThemeOptions/OptionsPage.php:580
 msgid "متن راهنمای باکس خرید محصول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:579
+#: inc/Admin/ThemeOptions/OptionsPage.php:581
 msgid "متن هزینه / شیوه ارسال"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:580
+#: inc/Admin/ThemeOptions/OptionsPage.php:582
 msgid "متن هشدار بالای فرم ثبت سفارش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:581
+#: inc/Admin/ThemeOptions/OptionsPage.php:583
 msgid "پیام موفقیت ثبت سفارش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:591
+#: inc/Admin/ThemeOptions/OptionsPage.php:593
 msgid "ابزارهای سیستم و پشتیبان‌گیری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:592
+#: inc/Admin/ThemeOptions/OptionsPage.php:594
 msgid "ساخت برگه‌های سیستمی خالی (بدون هیچ محصول یا مقاله تستی)، بازسازی ایندکس جستجوی فارسی و برون‌بری/درون‌ریزی تنظیمات قالب."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:596
+#: inc/Admin/ThemeOptions/OptionsPage.php:598
 msgid "برگه‌های سیستمی قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:597
+#: inc/Admin/ThemeOptions/OptionsPage.php:599
 msgid "ساخت برگه‌های سیستمی خالی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:598
+#: inc/Admin/ThemeOptions/OptionsPage.php:600
 msgid "برگه‌های فروشگاه، دسته‌بندی‌ها، قیمت، مقایسه، سبد، سفارش، پیگیری، حساب، مجله و خدمات را (اگر نیستند) با قالب درست می‌سازد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:601
+#: inc/Admin/ThemeOptions/OptionsPage.php:603
 msgid "ایندکس جستجوی فارسی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:602
+#: inc/Admin/ThemeOptions/OptionsPage.php:604
 msgid "بازسازی ایندکس همه محصولات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:603
+#: inc/Admin/ThemeOptions/OptionsPage.php:605
 msgid "بعد از تغییر نگاشت ویژگی‌ها در تب ۵ اجرا کنید تا فیلترها و جستجو با نگاشت جدید همگام شوند."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:609
+#: inc/Admin/ThemeOptions/OptionsPage.php:611
 msgid "پشتیبان‌گیری تنظیمات (JSON)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:610
+#: inc/Admin/ThemeOptions/OptionsPage.php:612
 msgid "خروجی فعلی تنظیمات / برای درون‌ریزی اینجا بچسبانید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:613
+#: inc/Admin/ThemeOptions/OptionsPage.php:615
 msgid "دانلود فایل JSON"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:614
+#: inc/Admin/ThemeOptions/OptionsPage.php:616
 msgid "انتخاب فایل درون‌ریزی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:616
+#: inc/Admin/ThemeOptions/OptionsPage.php:618
 msgid "درون‌ریزی و ذخیره"
 msgstr ""
 

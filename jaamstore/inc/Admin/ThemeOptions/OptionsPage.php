@@ -86,7 +86,7 @@ class OptionsPage {
 			<div class="jaam-admin-shell">
 				<nav class="jaam-tabs" role="tablist" aria-label="<?php esc_attr_e( 'تب‌های تنظیمات جم استور', 'jaamstore' ); ?>">
 					<?php foreach ( $sections as $key => $label ) : ?>
-						<a href="#jaam-tab-<?php echo esc_attr( $key ); ?>" data-jaam-tab-link="jaam-tab-<?php echo esc_attr( $key ); ?>" role="tab" aria-selected="false">
+						<a href="#jaam-tab-<?php echo esc_attr( $key ); ?>" data-jaam-tab-link="jaam-tab-<?php echo esc_attr( $key ); ?>" role="tab" aria-selected="<?php echo 'general' === $key ? 'true' : 'false'; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی. ?>"<?php echo 'general' === $key ? ' class="is-active"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی. ?>>
 							<?php echo Icons::get( $tab_icons[ $key ] ?? 'settings', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<?php echo esc_html( $label ); ?>
 						</a>
@@ -111,7 +111,7 @@ class OptionsPage {
 
 	private static function open_form( string $section, string $title, string $description ): void {
 		?>
-		<form class="jaam-tab-panel jaam-options-form" id="jaam-tab-<?php echo esc_attr( $section ); ?>" data-section="<?php echo esc_attr( $section ); ?>" method="post">
+		<form class="jaam-tab-panel jaam-options-form<?php echo 'general' === $section ? ' is-active' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی. ?>" id="jaam-tab-<?php echo esc_attr( $section ); ?>" data-section="<?php echo esc_attr( $section ); ?>" role="tabpanel" method="post">
 			<h2><?php echo esc_html( $title ); ?></h2>
 			<p class="jaam-tab-desc"><?php echo esc_html( $description ); ?></p>
 		<?php
@@ -460,8 +460,10 @@ class OptionsPage {
 			isset( $brands['items'] ) && is_array( $brands['items'] ) ? $brands['items'] : [],
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
 				$base = $p . '[brands][items][' . $idx . ']';
+				$brand_cat_id = isset( $row['category_id'] ) ? (int) $row['category_id'] : 0;
 				return $i->repeater_text( $base . '[label]', __( 'عنوان برند', 'jaamstore' ), (string) ( $row['label'] ?? '' ), true )
-					. $i->field_text( $base . '[url]', __( 'لینک مقصد', 'jaamstore' ), (string) ( $row['url'] ?? '' ) );
+					. $i->field_ajax_select( $base . '[category_id]', __( 'دسته ووکامرس (اختیاری؛ از نام دسته پر می‌شود)', 'jaamstore' ), 'categories', $brand_cat_id, self::term_title( $brand_cat_id ) )
+					. $i->field_text( $base . '[url]', __( 'لینک مقصد (خالی = لینک دسته انتخاب‌شده)', 'jaamstore' ), (string) ( $row['url'] ?? '' ) );
 			},
 			__( 'افزودن برند', 'jaamstore' )
 		);
@@ -475,7 +477,7 @@ class OptionsPage {
 			. $i->field_text( $p . '[magazine][title]', __( 'عنوان بخش', 'jaamstore' ), (string) ( $mag['title'] ?? '' ) )
 			. '<div class="jaam-field-row">'
 			. $i->field_text( $p . '[magazine][count]', __( 'تعداد مقاله نمایشی', 'jaamstore' ), (string) ( $mag['count'] ?? 3 ), [ 'type' => 'number', 'min' => 1, 'max' => 12 ] )
-			. $i->field_text( $p . '[magazine][category_id]', __( 'شناسه دسته نوشته (۰ = همه)', 'jaamstore' ), (string) ( $mag['category_id'] ?? 0 ), [ 'type' => 'number' ] )
+			. $i->field_ajax_select( $p . '[magazine][category_id]', __( 'دسته نوشته (خالی = همه دسته‌ها)', 'jaamstore' ), 'post_categories', isset( $mag['category_id'] ) ? (int) $mag['category_id'] : 0, self::term_title( isset( $mag['category_id'] ) ? (int) $mag['category_id'] : 0, 'category' ) )
 			. '</div>'
 			. $i->field_text( $p . '[magazine][url]', __( 'لینک «همه مقاله‌ها»', 'jaamstore' ), (string) ( $mag['url'] ?? '' ) )
 		);

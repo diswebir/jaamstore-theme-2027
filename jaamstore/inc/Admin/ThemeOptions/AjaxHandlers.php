@@ -7,6 +7,7 @@
  * - jaam_reset_options_section  بازنشانی یک تب به پیش‌فرض رفرنس
  * - jaam_search_products        جستجوی AJAX محصول (انتخابگر دستی ریل‌ها)
  * - jaam_search_categories      جستجوی AJAX دسته ووکامرس
+ * - jaam_search_post_categories جستجوی AJAX دسته نوشته‌های مجله (تب ۴ ← مجله)
  * - jaam_create_system_pages    ساخت برگه‌های سیستمی خالی (Permalinks)
  * - jaam_rebuild_index          بازسازی ایندکس جستجوی فارسی (ProductAdapter)
  * - jaam_import_options         درون‌ریزی JSON تنظیمات
@@ -27,6 +28,7 @@ class AjaxHandlers {
 		add_action( 'wp_ajax_jaam_reset_options_section', [ __CLASS__, 'reset_section' ] );
 		add_action( 'wp_ajax_jaam_search_products', [ __CLASS__, 'search_products' ] );
 		add_action( 'wp_ajax_jaam_search_categories', [ __CLASS__, 'search_categories' ] );
+		add_action( 'wp_ajax_jaam_search_post_categories', [ __CLASS__, 'search_post_categories' ] );
 		add_action( 'wp_ajax_jaam_create_system_pages', [ __CLASS__, 'create_system_pages' ] );
 		add_action( 'wp_ajax_jaam_rebuild_index', [ __CLASS__, 'rebuild_index' ] );
 		add_action( 'wp_ajax_jaam_import_options', [ __CLASS__, 'import_options' ] );
@@ -112,6 +114,24 @@ class AjaxHandlers {
 			foreach ( (array) $product_query->posts as $post ) {
 				$items[] = self::product_item( (int) $post->ID );
 			}
+			if ( ! $items ) {
+				// محصولاتی که ایندکس جستجو ندارند (پیش از فعال‌سازی قالب ساخته شده‌اند)
+				// با جستجوی عنوان وردپرس هم پیدا شوند؛ بازسازی کامل با دکمه تب ۷ ممکن است.
+				$fallback_query = new \WP_Query(
+					[
+						'post_type' => 'product',
+						'post_status' => 'publish',
+						'posts_per_page' => 10,
+						'no_found_rows' => true,
+						's' => $query,
+						'orderby' => 'date',
+						'order' => 'DESC',
+					]
+				);
+				foreach ( (array) $fallback_query->posts as $post ) {
+					$items[] = self::product_item( (int) $post->ID );
+				}
+			}
 		}
 
 		wp_send_json_success( [ 'items' => array_values( array_filter( $items ) ) ] );
@@ -141,6 +161,14 @@ class AjaxHandlers {
 	}
 
 	public static function search_categories(): void {
+		self::search_terms( 'product_cat' );
+	}
+
+	public static function search_post_categories(): void {
+		self::search_terms( 'category' );
+	}
+
+	private static function search_terms( string $taxonomy ): void {
 		self::guard();
 
 		$query = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
@@ -148,7 +176,7 @@ class AjaxHandlers {
 		if ( strlen( $query ) >= 2 && function_exists( 'get_terms' ) ) {
 			$terms = get_terms(
 				[
-					'taxonomy' => 'product_cat',
+					'taxonomy' => $taxonomy,
 					'hide_empty' => false,
 					'search' => $query,
 					'number' => 10,

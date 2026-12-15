@@ -71,7 +71,7 @@ class ServicePagesMetaBox {
 			'licenses' => 'خدمات مشتریان: مجوزهای فروشگاه',
 			'contact' => 'خدمات مشتریان: ارتباط با ما',
 		];
-		return '<div class="jaam-metabox"><p class="jaam-template-note">'
+		return '<p class="jaam-template-note" data-jaam-template-note>'
 			. esc_html__(
 				sprintf(
 					/* translators: %s: نام قالب برگه */
@@ -80,7 +80,7 @@ class ServicePagesMetaBox {
 				),
 				'jaamstore'
 			)
-			. '</p></div>';
+			. '</p>';
 	}
 
 	private static function nonce_html(): string {
@@ -93,16 +93,17 @@ class ServicePagesMetaBox {
 		$id = (int) $post->ID;
 		echo self::nonce_html(); // phpcs:ignore WordPress.Security.EscapeOutput
 		$note = self::template_note( $id, 'faq' );
-		if ( null !== $note ) {
-			echo $note; // phpcs:ignore WordPress.Security.EscapeOutput
-			return;
-		}
+		$is_active_template = null === $note;
 
 		$i = new self();
 		$sections = self::meta( $id, '_jaam_faq_sections' );
 		$sections = is_array( $sections ) ? $sections : [];
 
-		$html = '<div class="jaam-metabox">';
+		$html = '<div class="jaam-metabox' . ( $is_active_template ? '' : ' jaam-service-inactive' ) . '" data-jaam-service-box="faq">';
+		if ( null !== $note ) {
+			$html .= $note;
+		}
+		$html .= '<div class="jaam-service-fields">';
 		$html .= '<p class="description">' . esc_html__( 'هر بخش (مثل «راهنمای خرید و سفارش» یا «ارسال و گارانتی») چند پرسش دارد؛ ترتیب بخش‌ها و پرسش‌ها با درگ‌کردن عنوان‌ها عوض می‌شود و در فرانت‌اند به آکاردئون با جستجوی زنده تبدیل می‌شوند.', 'jaamstore' ) . '</p>';
 		$html .= $i->repeater(
 			'jaam-faq-sections',
@@ -130,7 +131,7 @@ class ServicePagesMetaBox {
 			__( 'افزودن بخش سوالات', 'jaamstore' ),
 			[ 'title' => '', 'questions' => [] ]
 		);
-		$html .= '</div>';
+		$html .= '</div></div>';
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 
@@ -140,16 +141,17 @@ class ServicePagesMetaBox {
 		$id = (int) $post->ID;
 		echo self::nonce_html(); // phpcs:ignore WordPress.Security.EscapeOutput
 		$note = self::template_note( $id, 'terms' );
-		if ( null !== $note ) {
-			echo $note; // phpcs:ignore WordPress.Security.EscapeOutput
-			return;
-		}
+		$is_active_template = null === $note;
 
 		$i = new self();
 		$items = self::meta( $id, '_jaam_terms_items' );
 		$items = is_array( $items ) ? $items : [];
 
-		$html = '<div class="jaam-metabox">';
+		$html = '<div class="jaam-metabox' . ( $is_active_template ? '' : ' jaam-service-inactive' ) . '" data-jaam-service-box="terms">';
+		if ( null !== $note ) {
+			$html .= $note;
+		}
+		$html .= '<div class="jaam-service-fields">';
 		$html .= $i->field_textarea( '_jaam_terms_notice', __( 'متن کادر هشدار زرد بالای صفحه', 'jaamstore' ), (string) self::meta( $id, '_jaam_terms_notice' ) );
 		$html .= '<p class="description">' . esc_html__( 'اگر تکرارگر بندها خالی باشد، در فرانت‌اند متن ویرایشگر کلاسیک برگه بر اساس تیترهای H2/H3 به آکاردئون تبدیل می‌شود.', 'jaamstore' ) . '</p>';
 		$html .= $i->repeater(
@@ -164,7 +166,7 @@ class ServicePagesMetaBox {
 			__( 'افزودن بند قانون', 'jaamstore' ),
 			[ 'title' => '', 'body' => '' ]
 		);
-		$html .= '</div>';
+		$html .= '</div></div>';
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 
@@ -174,16 +176,17 @@ class ServicePagesMetaBox {
 		$id = (int) $post->ID;
 		echo self::nonce_html(); // phpcs:ignore WordPress.Security.EscapeOutput
 		$note = self::template_note( $id, 'licenses' );
-		if ( null !== $note ) {
-			echo $note; // phpcs:ignore WordPress.Security.EscapeOutput
-			return;
-		}
+		$is_active_template = null === $note;
 
 		$i = new self();
 		$badges = self::meta( $id, '_jaam_licenses_badges' );
 		$badges = is_array( $badges ) ? $badges : [];
 
-		$html = '<div class="jaam-metabox">';
+		$html = '<div class="jaam-metabox' . ( $is_active_template ? '' : ' jaam-service-inactive' ) . '" data-jaam-service-box="licenses">';
+		if ( null !== $note ) {
+			$html .= $note;
+		}
+		$html .= '<div class="jaam-service-fields">';
 		$html .= $i->field_text( '_jaam_licenses_title', __( 'عنوان کارت مجوزها', 'jaamstore' ), (string) self::meta( $id, '_jaam_licenses_title' ), [], __( 'پیش‌فرض: مجوزهای شرکت همراه جم اسپادانا', 'jaamstore' ) );
 		$html .= $i->field_textarea( '_jaam_licenses_text', __( 'متن توضیحی کارت', 'jaamstore' ), (string) self::meta( $id, '_jaam_licenses_text' ) );
 		$html .= '<p class="description">' . esc_html__( 'کد HTML نمادها (اینماد، نشان ملی ثبت، اتحادیه کسب‌وکارهای مجازی) فقط توسط مدیران سایت (manage_options) ذخیره می‌شود و در چیدمان کارت مجوزها نمایش داده می‌شود.', 'jaamstore' ) . '</p>';
@@ -200,7 +203,7 @@ class ServicePagesMetaBox {
 			__( 'افزودن نماد', 'jaamstore' ),
 			[ 'title' => '', 'image' => '', 'html' => '' ]
 		);
-		$html .= '</div>';
+		$html .= '</div></div>';
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 
@@ -210,16 +213,17 @@ class ServicePagesMetaBox {
 		$id = (int) $post->ID;
 		echo self::nonce_html(); // phpcs:ignore WordPress.Security.EscapeOutput
 		$note = self::template_note( $id, 'contact' );
-		if ( null !== $note ) {
-			echo $note; // phpcs:ignore WordPress.Security.EscapeOutput
-			return;
-		}
+		$is_active_template = null === $note;
 
 		$i = new self();
 		$channels = self::meta( $id, '_jaam_contact_channels' );
 		$channels = is_array( $channels ) ? $channels : [];
 
-		$html = '<div class="jaam-metabox">';
+		$html = '<div class="jaam-metabox' . ( $is_active_template ? '' : ' jaam-service-inactive' ) . '" data-jaam-service-box="contact">';
+		if ( null !== $note ) {
+			$html .= $note;
+		}
+		$html .= '<div class="jaam-service-fields">';
 		$html .= '<p class="description">' . esc_html__( 'اطلاعات تماس، آدرس و کد پستی از تب ۲ داشبورد جم استور خوانده می‌شود؛ موارد زیر فقط برای سفارشی‌سازی همین برگه است.', 'jaamstore' ) . '</p>';
 		$contact_image = (string) self::meta( $id, '_jaam_contact_image' );
 		if ( '' === $contact_image ) {
@@ -240,7 +244,7 @@ class ServicePagesMetaBox {
 			__( 'افزودن کانال ارتباطی', 'jaamstore' ),
 			[ 'label' => '', 'value' => '', 'url' => '' ]
 		);
-		$html .= '</div>';
+		$html .= '</div></div>';
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 

@@ -435,11 +435,21 @@ class OptionsSchema {
 			$raw = get_option( self::OPTION_KEY, [] );
 			$stored = is_array( $raw ) ? $raw : [];
 		}
+		$existing = isset( $stored[ $section ] ) ? $stored[ $section ] : null;
+		if ( $existing === $sanitized ) {
+			// مقدار بدون تغییر: update_option وردپرس false می‌دهد ولی ذخیره موفق است.
+			return true;
+		}
 		$stored[ $section ] = $sanitized;
 		if ( ! function_exists( 'update_option' ) ) {
 			return false;
 		}
-		return (bool) update_option( self::OPTION_KEY, $stored );
+		if ( update_option( self::OPTION_KEY, $stored ) ) {
+			return true;
+		}
+		// fallback: اگر مقدار تازه با مقدار ذخیره‌شده برابر است، موفق حساب شود.
+		$now = function_exists( 'get_option' ) ? get_option( self::OPTION_KEY, [] ) : [];
+		return is_array( $now ) && isset( $now[ $section ] ) && $now[ $section ] == $sanitized; // phpcs:ignore WordPress.PHP.StrictComparisons.LooseComparison
 	}
 
 	public static function reset_section( string $section ): bool {
@@ -601,12 +611,18 @@ class OptionsSchema {
 
 	private static function sanitize_general( array $input, bool $from_form ): array {
 		$default = self::defaults()['general'];
+		// لوگو/فاوآیکون مقدار تصویرند (store:/fallback:/شناسه رسانه/URL) نه URL خام؛
+		// شناسه رسانه از مقدار عددی مشتق می‌شود تا logo_id/favicon_id معنادار بمانند.
+		$logo = isset( $input['logo_url'] ) ? self::sanitize_image_value( $input['logo_url'] ) : $default['logo_url'];
+		$favicon = isset( $input['favicon_url'] ) ? self::sanitize_image_value( $input['favicon_url'] ) : $default['favicon_url'];
+		$logo_id = is_numeric( $logo ) ? (int) $logo : ( '' === $logo && isset( $input['logo_id'] ) ? self::int_value( $input['logo_id'] ) : 0 );
+		$favicon_id = is_numeric( $favicon ) ? (int) $favicon : ( '' === $favicon && isset( $input['favicon_id'] ) ? self::int_value( $input['favicon_id'] ) : 0 );
 		return [
 			'brand_name' => isset( $input['brand_name'] ) ? self::text( $input['brand_name'] ) : $default['brand_name'],
-			'logo_url' => isset( $input['logo_url'] ) ? self::url( $input['logo_url'] ) : $default['logo_url'],
-			'logo_id' => isset( $input['logo_id'] ) ? self::int_value( $input['logo_id'] ) : 0,
-			'favicon_url' => isset( $input['favicon_url'] ) ? self::url( $input['favicon_url'] ) : $default['favicon_url'],
-			'favicon_id' => isset( $input['favicon_id'] ) ? self::int_value( $input['favicon_id'] ) : 0,
+			'logo_url' => $logo,
+			'logo_id' => $logo_id,
+			'favicon_url' => $favicon,
+			'favicon_id' => $favicon_id,
 			'footer_about' => isset( $input['footer_about'] ) ? self::textarea( $input['footer_about'] ) : $default['footer_about'],
 			'copyright_text' => isset( $input['copyright_text'] ) ? self::text( $input['copyright_text'] ) : $default['copyright_text'],
 			'back_to_top' => self::bool_value( $input, 'back_to_top', (int) $default['back_to_top'], $from_form ),
@@ -783,6 +799,30 @@ class OptionsSchema {
 				}
 			)
 			: $default['sections_order'];
+		// فقط کلیدهای شناخته‌شده، بدون تکرار؛ بخش جاافتاده با پیش‌فرض به انتها اضافه می‌شود.
+		$known_sections = [];
+		foreach ( $default['sections_order'] as $default_section ) {
+			$known_sections[ $default_section['key'] ] = $default_section;
+		}
+		$clean_sections = [];
+		$seen_sections = [];
+		foreach ( $sections_order as $section_row ) {
+			$skey = $section_row['key'];
+			if ( ! isset( $known_sections[ $skey ] ) || isset( $seen_sections[ $skey ] ) ) {
+				continue;
+			}
+			$seen_sections[ $skey ] = true;
+			if ( '' === $section_row['label'] ) {
+				$section_row['label'] = $known_sections[ $skey ]['label'];
+			}
+			$clean_sections[] = $section_row;
+		}
+		foreach ( $known_sections as $skey => $default_section ) {
+			if ( ! isset( $seen_sections[ $skey ] ) ) {
+				$clean_sections[] = $default_section;
+			}
+		}
+		$sections_order = $clean_sections;
 
 		$slides = isset( $input['slides'] )
 			? self::sanitize_rows(
@@ -853,6 +893,7 @@ class OptionsSchema {
 					return [
 						'label' => isset( $row['label'] ) ? self::text( $row['label'] ) : '',
 						'url' => isset( $row['url'] ) ? self::url( $row['url'] ) : '',
+						'category_id' => isset( $row['category_id'] ) ? self::int_value( $row['category_id'] ) : 0,
 					];
 				}
 			)
@@ -979,6 +1020,20 @@ class OptionsSchema {
 				}
 			)
 		);
+		// کلید مشخصه فقط در اولین گروهی می‌ماند که آمده است (داخل گروه و بین گروه‌ها)
+		// تا AttributeMapper مشخصه را در دو گروه تکرار نکند.
+		$seen_spec_keys = [];
+		foreach ( $spec_groups as $gi => $group ) {
+			$clean_keys = [];
+			foreach ( $group['keys'] as $spec_key ) {
+				if ( isset( $seen_spec_keys[ $spec_key ] ) ) {
+					continue;
+				}
+				$seen_spec_keys[ $spec_key ] = true;
+				$clean_keys[] = $spec_key;
+			}
+			$spec_groups[ $gi ]['keys'] = $clean_keys;
+		}
 
 		$daily_in = isset( $input['daily_price'] ) && is_array( $input['daily_price'] ) ? $input['daily_price'] : [];
 		$per_page = isset( $daily_in['per_page'] ) ? self::int_value( $daily_in['per_page'], 100 ) : 100;

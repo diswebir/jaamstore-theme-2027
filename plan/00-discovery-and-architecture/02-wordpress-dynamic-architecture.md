@@ -112,9 +112,9 @@ sequenceDiagram
 | `assets/js/ui.js` | مودال `<dialog>`، قفل اسکرول شمارنده‌دار + بازگشت فوکوس، توست | ۱ | ساخته‌شده |
 | `Admin/ThemeOptions/OptionsSchema.php` | اسکیمای ۷ تب، پیش‌فرض‌ها، sanitize، ایمپورت/اکسپورت JSON | ۲ | ساخته‌شده |
 | `Admin/ThemeOptions/OptionsPage.php` | صفحه تنظیمات ۷ تبی، فرم مجزا برای هر تب | ۲ | ساخته‌شده |
-| `Admin/ThemeOptions/AjaxHandlers.php` | ذخیره/بازنشانی تب، جستجوی AJAX، ساخت برگه، بازسازی ایندکس، ایمپورت | ۲ | ساخته‌شده |
+| `Admin/ThemeOptions/AjaxHandlers.php` | ذخیره/بازنشانی تب، جستجوی AJAX محصول/دسته/دسته نوشته، ساخت برگه، بازسازی ایندکس، ایمپورت | ۲ | ساخته‌شده |
 | `Admin/ThemeOptions/StudioPresets.php` | کاتالوگ ۲۳+۱۰ دارایی و اعتبارسنجی مقدار تصویر | ۲ | ساخته‌شده |
-| `Admin/MetaBoxes/FieldRenderer.php` | رندررهای مشترک کلاسیک و تکرارگرها | ۲ | ساخته‌شده |
+| `Admin/MetaBoxes/FieldRenderer.php` | رندررهای مشترک کلاسیک، تکرارگرهای مرتب‌شونده (درگ + دکمه جابه‌جایی) و ویجت‌های تصویر/آیکون/AJAX | ۲ | ساخته‌شده |
 | `Admin/MetaBoxes/ProductMetaBox.php` | تنظیمات نمایشی و مشخصات محصول | ۲ | ساخته‌شده |
 | `Admin/MetaBoxes/CategoryTermMeta.php` | فیلدهای نمایشی دسته‌بندی محصول | ۲ | ساخته‌شده |
 | `Admin/MetaBoxes/ArticleMetaBox.php` | تنظیمات مقاله مجله | ۲ | ساخته‌شده |

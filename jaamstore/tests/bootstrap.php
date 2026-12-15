@@ -20,6 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	}
 	if ( ! function_exists( 'update_option' ) ) {
 		function update_option( $key, $value, $autoload = null ) { // phpcs:ignore
+			// رفتار واقعی وردپرس: مقدار بدون تغییر false برمی‌گرداند.
+			if ( isset( $GLOBALS['jaam_test_options'][ $key ] ) && $GLOBALS['jaam_test_options'][ $key ] === $value ) {
+				return false;
+			}
 			$GLOBALS['jaam_test_options'][ $key ] = $value;
 			return true;
 		}

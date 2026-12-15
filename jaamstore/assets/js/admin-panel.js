@@ -33,6 +33,15 @@
     return Array.prototype.slice.call((root || document).querySelectorAll(selector));
   }
 
+  // همه عناصر منطبق در یک زیردرخت (شامل خود root اگر منطبق باشد)؛
+  // برای bind کردن ویجت‌های آیتم‌های تازه‌کلون‌شده تکرارگرها لازم است.
+  function scopedAll(selector, root) {
+    if (!root || root === document) return qsa(selector, document);
+    var out = qsa(selector, root);
+    if (root.nodeType === 1 && root.matches && root.matches(selector)) out.unshift(root);
+    return out;
+  }
+
   function adminToast(message, isError) {
     if (window.JaamUI && window.JaamUI.toast) {
       window.JaamUI.toast(message);
@@ -153,14 +162,34 @@
     if (typeof fill === 'function') fill(item);
     itemTitle(item);
     bindRepeaterItem(item);
+    initWidgets(item);
     return item;
   }
 
   function bindRepeaterItem(item) {
+    if (!item || item.dataset.jaamItemBound) return;
+    item.dataset.jaamItemBound = '1';
     var collapseBtn = qs('.jaam-item-collapse', item);
     if (collapseBtn) {
       collapseBtn.addEventListener('click', function () {
         item.classList.toggle('is-collapsed');
+      });
+    }
+    // جابه‌جایی با دکمه (جایگزین در دسترس Drag & Drop برای لمسی/کیبورد).
+    var moveUpBtn = qs('[data-jaam-move-up]', item);
+    if (moveUpBtn) {
+      moveUpBtn.addEventListener('click', function () {
+        if (item.previousElementSibling && item.parentNode) {
+          item.parentNode.insertBefore(item, item.previousElementSibling);
+        }
+      });
+    }
+    var moveDownBtn = qs('[data-jaam-move-down]', item);
+    if (moveDownBtn) {
+      moveDownBtn.addEventListener('click', function () {
+        if (item.nextElementSibling && item.parentNode) {
+          item.parentNode.insertBefore(item.nextElementSibling, item);
+        }
       });
     }
     var removeBtn = qs('.jaam-item-remove', item);
@@ -229,8 +258,17 @@
     });
   }
 
-  function initRepeaters() {
-    qsa('[data-jaam-repeater]').forEach(function (repeater) {
+  // bind کردن همه ویجت‌های داخل یک آیتم تازه‌افزوده‌شده (تصویر/آیکون/AJAX/تکرارگر توکار).
+  function initWidgets(root) {
+    initImageFields(root);
+    initIconPickers(root);
+    initAjaxSelects(root);
+    initPalettes(root);
+    initRepeaters(root);
+  }
+
+  function initRepeaters(root) {
+    scopedAll('[data-jaam-repeater]', root).forEach(function (repeater) {
       var addBtn = qs('[data-jaam-repeater-add]', repeater);
       if (addBtn && !addBtn.dataset.jaamBound) {
         addBtn.dataset.jaamBound = '1';
@@ -250,7 +288,7 @@
       });
     });
     // دکمه‌های nested-add که بیرون از آیتم بخش قرار دارند هم پوشش داده شوند.
-    qsa('[data-jaam-nested-add]').forEach(function (btn) {
+    scopedAll('[data-jaam-nested-add]', root).forEach(function (btn) {
       if (btn.dataset.jaamBound) return;
       btn.dataset.jaamBound = '1';
       btn.addEventListener('click', function () {
@@ -258,7 +296,7 @@
         addRepeaterItem(nestedRepeater);
       });
     });
-    refreshTitles(document);
+    refreshTitles(root || document);
   }
 
   /* ---------------- فیلد تصویر ---------------- */
@@ -281,8 +319,10 @@
     });
   }
 
-  function initImageFields() {
-    qsa('[data-jaam-image-field]').forEach(function (field) {
+  function initImageFields(root) {
+    scopedAll('[data-jaam-image-field]', root).forEach(function (field) {
+      if (field.dataset.jaamBound) return;
+      field.dataset.jaamBound = '1';
       var mediaBtn = qs('.jaam-media-btn', field);
       if (mediaBtn) {
         mediaBtn.addEventListener('click', function () {
@@ -325,8 +365,10 @@
 
   /* ---------------- انتخابگر آیکون و پالت رنگ ---------------- */
 
-  function initIconPickers() {
-    qsa('[data-jaam-icon-picker]').forEach(function (picker) {
+  function initIconPickers(root) {
+    scopedAll('[data-jaam-icon-picker]', root).forEach(function (picker) {
+      if (picker.dataset.jaamBound) return;
+      picker.dataset.jaamBound = '1';
       var hidden = qs('.jaam-icon-value', picker.parentNode) || picker.querySelector('input[type="hidden"]');
       // hidden input داخل همان wrapper فیلد است؛ نزدیک‌ترین والد مشترک را هم چک کن.
       if (!hidden) {
@@ -345,8 +387,10 @@
     });
   }
 
-  function initPalettes() {
-    qsa('[data-jaam-palette]').forEach(function (palette) {
+  function initPalettes(root) {
+    scopedAll('[data-jaam-palette]', root).forEach(function (palette) {
+      if (palette.dataset.jaamBound) return;
+      palette.dataset.jaamBound = '1';
       var targetId = palette.getAttribute('data-jaam-palette');
       var repeater = document.getElementById(targetId);
       qsa('button[data-hex]', palette).forEach(function (btn) {
@@ -370,13 +414,17 @@
 
   /* ---------------- جستجوگر AJAX محصول/دسته ---------------- */
 
-  function initAjaxSelects() {
-    qsa('[data-jaam-ajax-select]').forEach(function (wrap) {
+  function initAjaxSelects(root) {
+    scopedAll('[data-jaam-ajax-select]', root).forEach(function (wrap) {
+      if (wrap.dataset.jaamBound) return;
+      wrap.dataset.jaamBound = '1';
       var type = wrap.getAttribute('data-jaam-ajax-select');
       var input = qs('.jaam-ajax-input', wrap);
       var hidden = qs('.jaam-ajax-value', wrap);
       var results = qs('.jaam-ajax-results', wrap);
-      var chosen = qs('.jaam-ajax-chosen', wrap);
+      // چیپ انتخاب بیرون از wrap جستجو و کنار آن (داخل .jaam-field) رندر می‌شود.
+      var fieldWrap = wrap.closest ? wrap.closest('.jaam-field') : null;
+      var chosen = fieldWrap ? qs('.jaam-ajax-chosen', fieldWrap) : qs('.jaam-ajax-chosen', wrap);
       var chosenText = chosen ? qs('.jaam-ajax-chosen-text', chosen) : null;
       var removeBtn = chosen ? qs('button', chosen) : null;
       if (!input || !hidden || !results) return;
@@ -400,7 +448,12 @@
         }
         timer = window.setTimeout(function () {
           postAjax({
-            action: type === 'categories' ? 'jaam_search_categories' : 'jaam_search_products',
+            action:
+              type === 'categories'
+                ? 'jaam_search_categories'
+                : type === 'post_categories'
+                  ? 'jaam_search_post_categories'
+                  : 'jaam_search_products',
             q: q
           })
             .then(function (res) {
@@ -599,6 +652,30 @@
     }
   }
 
+  // متاباکس‌های برگه‌های خدماتی: با تغییر «قالب برگه» همان لحظه فعال/غیرفعال می‌شوند
+  // (فیلدها از قبل در DOM هستند؛ وضعیت اولیه را PHP با کلاس jaam-service-inactive می‌دهد).
+  function initServiceTemplateToggle() {
+    var select = document.getElementById('page_template');
+    if (!select) return;
+    var boxes = qsa('[data-jaam-service-box]');
+    if (!boxes.length) return;
+    var fileByKind = {
+      faq: 'page-templates/template-faq.php',
+      terms: 'page-templates/template-terms.php',
+      licenses: 'page-templates/template-licenses.php',
+      contact: 'page-templates/template-contact.php'
+    };
+    function syncServiceBoxes() {
+      var tpl = select.value || '';
+      boxes.forEach(function (box) {
+        var kind = box.getAttribute('data-jaam-service-box');
+        box.classList.toggle('jaam-service-inactive', fileByKind[kind] !== tpl);
+      });
+    }
+    select.addEventListener('change', syncServiceBoxes);
+    syncServiceBoxes();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initTabs();
     initRepeaters();
@@ -608,5 +685,6 @@
     initAjaxSelects();
     initOptionForms();
     initTools();
+    initServiceTemplateToggle();
   });
 })();

@@ -35,6 +35,18 @@ html[dir='rtl'] .jaam-metabox,
   box-sizing: border-box;
 }
 
+/* متاباکس‌های خدماتی: فقط قالب انتخاب‌شده فعال است؛ بقیه راهنما + فیلدهای پنهان دارند.
+   وضعیت اولیه از PHP می‌آید و JS هنگام تغییر «قالب برگه» آن را زنده جابه‌جا می‌کند. */
+.jaam-metabox[data-jaam-service-box] .jaam-template-note {
+  display: none;
+}
+.jaam-metabox.jaam-service-inactive .jaam-template-note {
+  display: block;
+}
+.jaam-metabox.jaam-service-inactive .jaam-service-fields {
+  display: none;
+}
+
 /* ---------- چیدمان کلی داشبورد ---------- */
 
 .jaam-admin {
