@@ -1,0 +1,21 @@
+/*
+Theme Name: jaamstore — جم استور
+Theme URI: https://jaamstore.ir
+Author: JaamStore
+Author URI: https://jaamstore.ir
+Description: قالب حرفه‌ای و اختصاصی فروشگاه آنلاین جم استور با معماری پویا، پنل کلاسیک «داشبورد جم استور» و تطابق کامل ظاهری و تعاملی با نسخه رفرنس. بدون گوتنبرگ، با ویرایشگر کلاسیک TinyMCE و اتصال ۱۰۰٪ داینامیک به ووکامرس.
+Version: 1.0.0
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: jaamstore
+Tags: e-commerce, blog, custom-logo, custom-menu, featured-images, rtl-language-support, translation-ready, woocommerce
+*/
+
+/*
+ * این فایل صرفاً معرف رسمی قالب در پیشخوان وردپرس است.
+ * تمام استایل‌های واقعی سایت از پوشه assets/css/ بارگذاری می‌شوند
+ * (نگاه کنید به inc/Setup/Enqueue.php).
+ */
