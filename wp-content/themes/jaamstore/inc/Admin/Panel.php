@@ -29,7 +29,7 @@ final class Panel
             }
             wp_enqueue_media();
             wp_enqueue_editor();
-            wp_enqueue_style('jaam-font', get_theme_file_uri('assets/css/fonts.css'));
+            wp_enqueue_style('jaam-font', get_theme_file_uri('assets/css/fonts.css'), [], \JaamStore\Setup\Enqueue::version('assets/css/fonts.css'));
             wp_enqueue_style(
                 'jaam-panel',
                 get_theme_file_uri('assets/css/admin-panel.css'),
@@ -77,6 +77,9 @@ final class Panel
         foreach (Schema::TABS as $id => $name) {
             echo '<section hidden id="jaam-', $id, '"><h2>', $name, '</h2>';
             if ($id === 'tools') {
+                $preview = add_query_arg('jaam_preview', wp_create_nonce('jaam_preview'), home_url('/'));
+                echo '<p><a class="button" target="_blank" rel="noopener" href="', esc_url($preview),
+                    '">پیش‌نمایش سیستم طراحی ↗</a></p>';
                 foreach (
                     [
                         'pages' => 'ساخت برگه‌های سیستمی',

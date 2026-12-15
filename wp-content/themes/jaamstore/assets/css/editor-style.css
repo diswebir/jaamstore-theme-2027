@@ -2,6 +2,12 @@
 @import 'classic.css';
 body {
   direction: rtl;
+  text-align: start;
   font-family: Vazirmatn, Tahoma, sans-serif;
+  font-size: 15px;
   line-height: 2;
+  color: #18191d;
+  margin: 1rem;
 }
+body.mce-content-body {overflow-wrap:anywhere}
+body.mce-content-body img {height:auto}

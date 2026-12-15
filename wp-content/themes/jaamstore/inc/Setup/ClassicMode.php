@@ -9,6 +9,7 @@ final class ClassicMode
                 'use_block_editor_for_post',
                 'use_block_editor_for_post_type',
                 'gutenberg_can_edit_post',
+                'gutenberg_can_edit_post_type',
                 'woocommerce_product_editor_enabled',
                 'use_widgets_block_editor',
                 'gutenberg_use_widgets_block_editor',
@@ -35,17 +36,17 @@ final class ClassicMode
             },
             100,
         );
-        add_action(
-            'wp_enqueue_scripts',
-            function () {
-                foreach (
-                    ['wp-block-library', 'wp-block-library-theme', 'wc-blocks-style', 'global-styles']
-                    as $id
-                ) {
-                    wp_dequeue_style($id);
-                }
-            },
-            999,
-        );
+        // Core may add global styles again while printing late block assets.
+        foreach (['wp_enqueue_scripts', 'wp_print_styles', 'wp_footer'] as $hook) {
+            add_action($hook, [self::class, 'removeBlockStyles'], $hook === 'wp_footer' ? 19 : 999);
+        }
+    }
+
+    public static function removeBlockStyles(): void
+    {
+        if (is_admin()) return;
+        foreach (['wp-block-library', 'wp-block-library-theme', 'wc-blocks-style', 'global-styles', 'classic-theme-styles'] as $handle) {
+            wp_dequeue_style($handle);
+        }
     }
 }

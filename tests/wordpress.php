@@ -2,7 +2,7 @@
 // Run only via wp eval-file on a disposable test site. No fixture is created during theme activation.
 use JaamStore\Admin\{Schema, Panel, MetaBoxes};
 use JaamStore\Catalog\{CollectionQuery, Normalizer, ProductAdapter, Categories};
-use JaamStore\UI\Icons;
+use JaamStore\UI\{Icons, Breadcrumbs, Money};
 use JaamStore\Setup\Permalinks;
 if (!defined('WP_CLI') || !WP_CLI || getenv('JAAM_DISPOSABLE_SITE') !== 'yes') {
     return;
@@ -25,6 +25,20 @@ add_filter('woocommerce_currency', $currency);
 add_filter('pre_option_woocommerce_hide_out_of_stock_items', $showAll);
 add_filter('pre_option_jaam_shop', $shop);
 try {
+    $sizes = wp_get_additional_image_sizes();
+    foreach (['product-card' => [300,300,false], 'article-card' => [460,260,true], 'article-cover' => [820,461,true]] as $name => $expected) {
+        $size = $sizes['jaam-' . $name];
+        $assert([$size['width'], $size['height'], $size['crop']] === $expected, 'image size ' . $name);
+    }
+    foreach (Icons::all_choices() as $name => $item) {
+        $assert(preg_match('/[آ-ی]/u', $item['label']) && $item['svg'] !== '', 'localized icon ' . $name);
+    }
+    $assert(Money::html(123456780) === Money::html(12345678, 'toman'), 'single currency conversion');
+    $assert(str_contains(Money::html(123456780), '۱۲٬۳۴۵٬۶۷۸'), 'Persian separators');
+    $assert(Money::html('') === '', 'missing price is not zero');
+    $editor = apply_filters('tiny_mce_before_init', [], 'content');
+    $assert($editor['directionality'] === 'rtl' && !$editor['wordpress_adv_hidden'], 'classic editor');
+    $assert(in_array('jaam_table', apply_filters('mce_buttons_2', [], 'content'), true), 'table toolbar');
     $pageId = wp_insert_post([
         'post_type' => 'page', 'post_status' => 'publish',
         'post_title' => 'QA ' . wp_generate_uuid4(),
@@ -107,6 +121,10 @@ try {
         return $p;
     };
     $one = $create(10000);
+    wp_set_object_terms($one->get_id(), array_map('intval', $terms), 'product_cat');
+    $trail = Breadcrumbs::trail(get_post($one->get_id()));
+    $assert(count($trail) === 4 && $trail[2][0] === 'child-' . $token, 'deepest assigned category');
+    $assert($trail[3][1] === '' && $trail[0][1] === home_url('/'), 'breadcrumb endpoints');
     $two = $create(20000);
     $call = $create(500, 'instock', true);
     $out = $create(400, 'outofstock');

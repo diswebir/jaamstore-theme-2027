@@ -7,7 +7,13 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<a class="brand" href="<?php echo esc_url(home_url('/')); ?>">
-    <?php echo JaamStore\UI\Icons::get('brand', 52); ?>
-    <?php echo esc_html(JaamStore\Bootstrap::settings('identity')['name']); ?>
-</a>
+<a href="#jaam-content" class="skip">پرش به محتوای اصلی</a>
+<header class="site-header">
+    <div class="wrap jaam-brand-row">
+        <a class="brand" href="<?php echo esc_url(home_url('/')); ?>">
+            <?php echo JaamStore\UI\Icons::get('brand', 52); ?>
+            <strong><?php echo esc_html(JaamStore\Bootstrap::settings('identity')['name'] ?: get_bloginfo('name')); ?></strong>
+        </a>
+    </div>
+</header>
+<div id="jaam-content" tabindex="-1">

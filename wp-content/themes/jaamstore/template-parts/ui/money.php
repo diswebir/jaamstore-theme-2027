@@ -1,3 +1,2 @@
-<?php echo JaamStore\Catalog\Normalizer::fa(
-    number_format(JaamStore\Catalog\Normalizer::toman($args['price']), 0, '', '٬'),
-); ?> <small>تومان</small>
+<?php
+echo JaamStore\UI\Money::html($args['price'] ?? '', $args['unit'] ?? 'store');

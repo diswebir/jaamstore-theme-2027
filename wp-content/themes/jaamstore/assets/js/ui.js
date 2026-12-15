@@ -1,17 +1,38 @@
-let timer;
-window.jaamToast = (message) => {
-  const node = document.querySelector('#jaam-toast');
-  node.textContent = message;
-  node.hidden = false;
-  clearTimeout(timer);
-  timer = setTimeout(() => (node.hidden = true), 2250);
-};
-document.addEventListener('click', (event) => {
-  const target = event.target,
-    opener = target.closest('[data-dialog]');
-  if (opener) document.getElementById(opener.dataset.dialog)?.showModal();
-  if (target.matches('dialog.modal') || target.closest('[data-close]')) target.closest('dialog')?.close();
-});
+(() => {
+  let timer;
+  window.jaamToast = message => {
+    const node = document.getElementById('jaam-toast');
+    if (!node) return;
+    clearTimeout(timer);
+    node.hidden = false;
+    node.querySelector('span').textContent = String(message);
+    timer = setTimeout(() => { node.hidden = true; }, 2250);
+  };
+
+  document.addEventListener('click', event => {
+    const target = event.target;
+    const notice = target.closest('[data-toast]');
+    if (notice) window.jaamToast(notice.dataset.toast);
+    const opener = target.closest('[data-dialog]');
+    if (opener) {
+      const dialog = document.getElementById(opener.dataset.dialog);
+      if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
+      event.preventDefault();
+      dialog.showModal();
+      dialog.querySelector('[data-initial-focus]')?.focus();
+      dialog.addEventListener('close', () => opener.focus({ preventScroll: true }), { once: true });
+      return;
+    }
+    const dialog = target.closest('dialog.modal');
+    if (!dialog) return;
+    if (target.closest('[data-close]')) dialog.close();
+    if (target === dialog) {
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    }
+  });
+})();
 
 // Initial image errors may precede this footer script; later replacements use capture.
 function replaceBrokenImage(image) {

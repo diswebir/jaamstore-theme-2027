@@ -1,10 +1,16 @@
-<dialog aria-label="<?php echo esc_attr(
-    $args['title'] ?? 'جزئیات',
-); ?>" class="modal" id="<?php echo esc_attr(
-    $args['id'] ?? 'jaam-modal',
-); ?>"><div class="modal-inside"><button data-close aria-label="بستن">×</button><?php if (
-    is_callable($args['render'] ?? null)
-) {
-    $args['render']();
-} ?></div></dialog>
-<?php if (empty($args['id'])): ?><div id="jaam-toast" class="toast" role="status" hidden></div><?php endif; ?>
+<?php
+use JaamStore\UI\Icons;
+$id = sanitize_html_class($args['id'] ?? 'jaam-modal', 'jaam-modal');
+?>
+<dialog class="modal <?php echo esc_attr($args['class'] ?? ''); ?>" id="<?php echo esc_attr($id); ?>"
+        aria-labelledby="<?php echo esc_attr($id); ?>-title">
+    <div class="modal-inside">
+        <div class="modal-title">
+            <h2 id="<?php echo esc_attr($id); ?>-title"><?php echo esc_html($args['title'] ?? 'جزئیات'); ?></h2>
+            <button type="button" class="icon-button" data-close aria-label="بستن پنجره">
+                <?php echo Icons::get('x', 22); ?>
+            </button>
+        </div>
+        <?php if (($args['render'] ?? null) instanceof Closure) $args['render'](); ?>
+    </div>
+</dialog>

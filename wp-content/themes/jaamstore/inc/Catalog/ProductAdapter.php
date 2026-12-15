@@ -89,10 +89,7 @@ final class ProductAdapter
                     return 'استعلام قیمت';
                 }
                 $price = self::price($p);
-                return $price > 0
-                    ? Normalizer::fa(number_format(Normalizer::toman($price), 0, '', '٬')) .
-                            ' <small>تومان</small>'
-                    : 'استعلام قیمت';
+                return $price > 0 ? \JaamStore\UI\Money::html($price) : 'استعلام قیمت';
             },
             100,
             2,

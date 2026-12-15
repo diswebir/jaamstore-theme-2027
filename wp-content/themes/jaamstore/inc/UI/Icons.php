@@ -15,9 +15,10 @@ final class Icons
         if (!$body) {
             return '';
         }
+        $size = max(1, min(512, $size));
         $extra = '';
         foreach ($attrs as $key => $value) {
-            if (preg_match('/^(class|id|role|aria-[a-z-]+|data-[a-z-]+)$/D', $key)) {
+            if (is_scalar($value) && preg_match('/^(class|id|role|aria-[a-z-]+|data-[a-z-]+)$/D', $key)) {
                 $extra .= ' ' . $key . '="' . esc_attr($value) . '"';
             }
         }
@@ -38,13 +39,83 @@ final class Icons
     }
     static function all_choices(): array
     {
-        $labels = explode(
-            '|',
-            'هشدار|چپ|راست|تبادل|بالا|مرتب‌سازی|بالا چپ|تأیید|کتاب|تقویم|تیک|پایین|قبلی|بعدی|بالا|مقایسه|موفق|کلیپ‌بورد|ساعت|کپی|بازگشت|دانلود|بزرگنمایی|پیوند|دیدن|پنهان|گواهی|پوشه|شبکه|شناسه|هدفون|هدست|علاقه|خانه|اطلاعات|کلید|لپتاپ|لایه|چیدمان|فهرست|فیلتر|انتظار|ایمیل|نشانی|منو|کاهش|بسته|تلفن|افزودن|تازه‌سازی|بروزرسانی|چرخش|جستجو|بدون نتیجه|ارسال|ضمانت|کیف خرید|سبد|تنظیمات|موبایل|درخشش|حذف|رشد|حمل|متن|کاربر|کیف پول|وای‌فای|بستن|ویژه|الماس|اپل',
-        );
+        $labels = [
+            'alert-circle' => 'هشدار',
+            'arrow-left' => 'چپ',
+            'arrow-right' => 'راست',
+            'arrow-right-left' => 'تبادل',
+            'arrow-up' => 'بالا',
+            'arrow-up-down' => 'مرتب‌سازی',
+            'arrow-up-left' => 'بالا چپ',
+            'badge-check' => 'تأیید',
+            'book-open' => 'کتاب',
+            'calendar-days' => 'تقویم',
+            'check' => 'تیک',
+            'chevron-down' => 'پایین',
+            'chevron-left' => 'قبلی',
+            'chevron-right' => 'بعدی',
+            'chevron-up' => 'بالا',
+            'chevrons-left-right' => 'مقایسه',
+            'circle-check-big' => 'موفق',
+            'clipboard' => 'کلیپ‌بورد',
+            'clock-3' => 'ساعت',
+            'copy' => 'کپی',
+            'corner-down-left' => 'بازگشت',
+            'download' => 'دانلود',
+            'expand' => 'بزرگنمایی',
+            'external-link' => 'پیوند',
+            'eye' => 'دیدن',
+            'eye-off' => 'پنهان',
+            'file-badge' => 'گواهی',
+            'folder-archive' => 'پوشه',
+            'grid-2x2' => 'شبکه',
+            'hash' => 'شناسه',
+            'headphones' => 'هدفون',
+            'headset' => 'هدست',
+            'heart' => 'علاقه',
+            'home' => 'خانه',
+            'info' => 'اطلاعات',
+            'key-round' => 'کلید',
+            'laptop' => 'لپتاپ',
+            'layers' => 'لایه',
+            'layout-grid' => 'چیدمان',
+            'list' => 'فهرست',
+            'list-filter' => 'فیلتر',
+            'loader-circle' => 'انتظار',
+            'mail' => 'ایمیل',
+            'map-pin' => 'نشانی',
+            'menu' => 'منو',
+            'minus' => 'کاهش',
+            'package-check' => 'بسته',
+            'phone' => 'تلفن',
+            'plus' => 'افزودن',
+            'refresh-ccw' => 'تازه‌سازی',
+            'refresh-cw' => 'بروزرسانی',
+            'rotate-ccw' => 'چرخش',
+            'search' => 'جستجو',
+            'search-x' => 'بدون نتیجه',
+            'send' => 'ارسال',
+            'shield-check' => 'ضمانت',
+            'shopping-bag' => 'کیف خرید',
+            'shopping-cart' => 'سبد',
+            'sliders-horizontal' => 'تنظیمات',
+            'smartphone' => 'موبایل',
+            'sparkles' => 'درخشش',
+            'trash-2' => 'حذف',
+            'trending-up' => 'رشد',
+            'truck' => 'حمل',
+            'type' => 'متن',
+            'user-round' => 'کاربر',
+            'wallet-cards' => 'کیف پول',
+            'wifi' => 'وای‌فای',
+            'x' => 'بستن',
+            'zap' => 'ویژه',
+            'brand' => 'الماس',
+            'apple-mark' => 'اپل',
+        ];
         $out = [];
-        foreach (array_keys(self::paths()) as $i => $name) {
-            $out[$name] = ['label' => $labels[$i] ?? $name, 'svg' => self::get($name)];
+        foreach (array_keys(self::paths()) as $name) {
+            $out[$name] = ['label' => $labels[$name] ?? $name, 'svg' => self::get($name)];
         }
         return $out;
     }

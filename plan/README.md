@@ -46,7 +46,7 @@
 2. [`02-wordpress-dynamic-architecture.md`](./00-discovery-and-architecture/02-wordpress-dynamic-architecture.md): ساختار درختی فایل‌های قالب، معماری بدون هاردکد، یکپارچگی استاندارد با ووکامرس و حذف کامل گوتنبرگ.
 3. [`03-routing-permalinks-and-system-pages.md`](./00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md): نگاشت مسیرها، Permalinkها، Aliasهای فارسی و ابزار تک‌کلیکی ساخت برگه‌های سیستمی خالی.
 
-### پوشه `01-phase-1-foundation-and-design-system/` — فاز ۱: هسته قالب، حالت کلاسیک و سیستم طراحی
+### [فاز ۱: هسته قالب، حالت کلاسیک و سیستم طراحی](./01-phase-1-foundation-and-design-system/README.md)
 1. [`01-theme-scaffold-and-classic-mode.md`](./01-phase-1-foundation-and-design-system/01-theme-scaffold-and-classic-mode.md): راه‌اندازی هسته قالب، غیرفعال‌سازی سراسری گوتنبرگ و بهینه‌سازی ویرایشگر کلاسیک TinyMCE با فونت وزیرمتن.
 2. [`02-typography-tokens-and-css-pipeline.md`](./01-phase-1-foundation-and-design-system/02-typography-tokens-and-css-pipeline.md): فونت وزیرمتن، متغیرهای `:root`، انتقال ۶ فایل CSS اصلی رفرنس و استقرار تصاویر گرافیکی UI.
 3. [`03-svg-icons-and-ui-primitives.md`](./01-phase-1-foundation-and-design-system/03-svg-icons-and-ui-primitives.md): رجیستری آیکون‌های Lucide در PHP/JS و کامپوننت‌های پایه (`Crumbs`, `PageHead`, `SectionTitle`, `Empty`, `Modal`, `Toast`, `Money`).

@@ -7,6 +7,8 @@ final class Bootstrap
         add_action('template_redirect', [Setup\Permalinks::class, 'redirect'], 1);
         Setup\ClassicMode::boot();
         Setup\ThemeSetup::boot();
+        UI\Breadcrumbs::boot();
+        UI\Preview::boot();
         Catalog\ProductAdapter::boot();
         Catalog\ProductImage::boot();
         Catalog\CollectionQuery::boot();
