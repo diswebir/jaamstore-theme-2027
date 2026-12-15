@@ -23,6 +23,8 @@ final class ProductAdapter {
 		add_action( 'woocommerce_update_product', array( __CLASS__, 'hook_index' ), 20, 1 );
 		add_action( 'woocommerce_new_product', array( __CLASS__, 'hook_index' ), 20, 1 );
 		add_action( 'save_post_product', array( __CLASS__, 'hook_index' ), 30, 1 );
+		// تغییر وضعیت موجودی بدون ذخیره کامل محصول هم رخ می‌دهد؛ ایندکس به‌روز بماند.
+		add_action( 'woocommerce_product_set_stock_status', array( __CLASS__, 'hook_index' ), 20, 1 );
 		add_action( 'delete_post', array( __CLASS__, 'cleanup' ) );
 	}
 
@@ -322,9 +324,10 @@ final class ProductAdapter {
 		$terms = wp_get_post_terms( $post_id, 'product_cat', array( 'fields' => 'all' ) );
 
 		if ( is_array( $terms ) ) {
+			// دسته‌های عمیق‌تر (نزدیک‌تر به محصول) اول بررسی شوند: والد = 0 در انتها.
 			usort(
 				$terms,
-				static fn( $a, $b ) => (int) $a->parent <=> (int) $b->parent
+				static fn( $a, $b ) => (int) $b->parent <=> (int) $a->parent
 			);
 
 			foreach ( $terms as $term ) {

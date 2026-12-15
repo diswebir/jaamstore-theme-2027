@@ -193,33 +193,55 @@ final class AttributeMapper {
 	public static function product_attributes( \WC_Product $product ): array {
 		$out = array();
 
-		foreach ( $product->get_attributes() as $key => $attribute ) {
-			if ( ! is_object( $attribute ) ) {
+		foreach ( $product->get_attributes() as $attribute ) {
+			if ( ! is_object( $attribute ) || ! method_exists( $attribute, 'get_name' ) ) {
 				continue;
 			}
 
-			$name = $attribute->get_name();
-			if ( function_exists( 'wc_attribute_label' ) ) {
-				$name = wc_attribute_label( $name, $product );
-			}
+			$raw_name = (string) $attribute->get_name();
+			$label    = function_exists( 'wc_attribute_label' )
+				? wc_attribute_label( $raw_name, $product )
+				: $raw_name;
+
+			$is_taxonomy = function_exists( 'taxonomy_is_product_attribute' )
+				&& taxonomy_is_product_attribute( $raw_name );
 
 			$values = array();
-			if ( method_exists( $attribute, 'get_options' ) ) {
+
+			// ویژگی‌های سراسری (pa_*): get_options() شناسه ترم برمی‌گرداند؛
+			// get_terms() نام واقعی ترم‌ها را می‌دهد (وگرنه عدد خام نمایش داده می‌شود).
+			if ( $is_taxonomy && method_exists( $attribute, 'get_terms' ) ) {
+				$terms = $attribute->get_terms();
+				if ( is_array( $terms ) ) {
+					foreach ( $terms as $term ) {
+						if ( is_object( $term ) && method_exists( $term, 'get_name' ) ) {
+							$values[] = $term->get_name();
+						} elseif ( is_object( $term ) && isset( $term->name ) ) {
+							$values[] = (string) $term->name;
+						}
+					}
+				}
+			}
+
+			if ( ! $values && method_exists( $attribute, 'get_options' ) ) {
 				foreach ( (array) $attribute->get_options() as $option ) {
 					if ( is_object( $option ) && method_exists( $option, 'get_name' ) ) {
 						$values[] = $option->get_name();
-					} else {
-						$label = (string) $option;
-						if ( function_exists( 'wc_get_attribute' ) && function_exists( 'wc_get_attribute_terms' ) ) {
-							$label = $label;
+					} elseif ( $is_taxonomy && is_numeric( $option ) ) {
+						$term = get_term( (int) $option, $raw_name );
+						if ( $term && ! is_wp_error( $term ) && isset( $term->name ) ) {
+							$values[] = (string) $term->name;
 						}
-						$values[] = $label;
+					} elseif ( is_object( $option ) && isset( $option->name ) ) {
+						$values[] = (string) $option->name;
+					} else {
+						$values[] = (string) $option;
 					}
 				}
 			}
 
 			if ( $values ) {
-				$out[ $name ] = implode( '، ', $values );
+				$out[ $label ] = implode( '، ', $values );
 			}
 		}
 

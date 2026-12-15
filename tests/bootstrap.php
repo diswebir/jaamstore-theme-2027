@@ -60,6 +60,7 @@ $GLOBALS['jaam_test'] = array(
 	'termmeta'      => array(),
 	'transients'    => array(),
 	'posts'         => array(),
+	'terms'         => array(),
 	'last_query'    => null,
 	'wc_currency'   => 'IRR',
 	'attached_url'  => array(),
@@ -75,8 +76,9 @@ function jaam_test_reset(): void {
 	$GLOBALS['jaam_test']['termmeta']   = array();
 	$GLOBALS['jaam_test']['transients'] = array();
 	$GLOBALS['jaam_test']['posts']      = array();
+	$GLOBALS['jaam_test']['terms']      = array();
 	$GLOBALS['jaam_test']['last_query'] = null;
-	$GLOBALS['jaam_test']['wc_currency'] = 'IRR';
+	GLOBALS['jaam_test']['wc_currency'] = 'IRR';
 	$GLOBALS['jaam_test']['taxonomies'] = array();
 }
 
@@ -576,6 +578,21 @@ if ( ! function_exists( 'wc_get_product' ) ) {
 if ( ! function_exists( 'wc_attribute_label' ) ) {
 	function wc_attribute_label( string $name, $product = null ): string {
 		return ucwords( str_replace( array( 'pa_', '-' ), array( '', ' ' ), $name ) );
+	}
+}
+
+if ( ! function_exists( 'taxonomy_is_product_attribute' ) ) {
+	function taxonomy_is_product_attribute( $taxonomy ): bool {
+		return is_string( $taxonomy ) && str_starts_with( $taxonomy, 'pa_' );
+	}
+}
+
+if ( ! function_exists( 'get_term' ) ) {
+	/**
+	 * stub ترم‌ها: registry با کلید term_id (در تست‌ها پر می‌شود).
+	 */
+	function get_term( $term, $taxonomy = '' ) {
+		return $GLOBALS['jaam_test']['terms'][ (int) $term ] ?? false;
 	}
 }
 

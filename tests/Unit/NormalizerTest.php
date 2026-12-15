@@ -62,6 +62,21 @@ final class NormalizerTest extends TestCase {
 		$this->assertStringContainsString( '123', $result );
 	}
 
+	public function test_normalize_search_maps_plus_and_lite(): void {
+		// معادل‌های دیکشنری رفرنس که قبلاً جا افتاده بود.
+		$this->assertSame( 'plus', Normalizer::normalize_search( 'پلاس' ) );
+		$this->assertSame( 'lite', Normalizer::normalize_search( 'لایت' ) );
+	}
+
+	public function test_normalize_search_separates_letter_digit_models(): void {
+		// a56 ↔ ای ۵۶ باید پس از نرمال‌سازی یکسان شوند (جداسازی عمومی حرف از عدد).
+		$this->assertSame( 'a 56', Normalizer::normalize_search( 'a56' ) );
+		$this->assertSame(
+			Normalizer::normalize_search( 'a56' ),
+			Normalizer::normalize_search( 'ای ۵۶' )
+		);
+	}
+
 	/* -------------------------------------------------------- matches_search */
 
 	public function test_matches_search_persian_query_against_latin_title(): void {
@@ -185,5 +200,14 @@ final class NormalizerTest extends TestCase {
 		$this->assertCount( 2, $colors );
 		$this->assertSame( '#242630', $colors[0][0] );
 		$this->assertSame( '#f6f6f6', $colors[1][0] );
+	}
+
+	public function test_color_list_accepts_latin_comma_separator(): void {
+		// برخی ویژگی‌های رنگ با ویرگول لاتین ثبت می‌شوند.
+		$colors = Normalizer::color_list( 'مشکی,سرمه‌ای' );
+
+		$this->assertCount( 2, $colors );
+		$this->assertSame( '#242630', $colors[0][0] );
+		$this->assertSame( '#253c60', $colors[1][0] );
 	}
 }

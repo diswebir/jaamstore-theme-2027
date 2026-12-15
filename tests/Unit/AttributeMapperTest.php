@@ -180,4 +180,24 @@ final class AttributeMapperTest extends TestCase {
 		$this->assertSame( '۱۲ ماه', $specs['گارانتی'] );
 		$this->assertSame( 'قاب، گلس، شارژر', $specs['اقلام همراه'] );
 	}
+
+	public function test_taxonomy_attribute_term_ids_resolve_to_names(): void {
+		// در ووکامرس واقعی get_options() برای ویژگی سراسری «شناسه ترم» برمی‌گرداند؛
+		// باید به نام واقعی ترم ترجمه شود (نه عدد خام).
+		$GLOBALS['jaam_test']['terms'][5] = (object) array(
+			'term_id' => 5,
+			'name'    => 'مشکی',
+		);
+
+		$product = new \WC_Product( 12 );
+		$product->set_attributes(
+			array(
+				'pa_color' => new \WC_Product_Attribute( 'pa_color', array( 5 ) ),
+			)
+		);
+
+		$attrs = AttributeMapper::product_attributes( $product );
+
+		$this->assertSame( array( 'Color' => 'مشکی' ), $attrs );
+	}
 }

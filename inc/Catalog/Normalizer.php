@@ -46,6 +46,8 @@ final class Normalizer {
 		array( '/پرو/', 'pro' ),
 		array( '/مکس/', 'max' ),
 		array( '/مینی/', 'mini' ),
+		array( '/پلاس/', 'plus' ),
+		array( '/لایت/', 'lite' ),
 		array( '/اولترا/', 'ultra' ),
 		array( '/پوکو/', 'poco' ),
 		array( '/سامسونگ/', 'samsung' ),
@@ -162,7 +164,7 @@ final class Normalizer {
 		$str = preg_replace( '/[\x{064B}-\x{065F}\x{0640}]/u', '', $str );
 
 		// حذف علائم نگارشی.
-		$str = preg_replace( '/[-_+\x{200C}|.()،,/]/u', ' ', $str );
+		$str = preg_replace( '/[-_+\x{200C}|.()،,\/]/u', ' ', $str );
 
 		// دیکشنری هم‌ارزی دوطرفه.
 		foreach ( self::SEARCH_WORDS as $pair ) {
@@ -175,6 +177,9 @@ final class Normalizer {
 			'$1 ',
 			(string) $str
 		);
+
+		// جداسازی عمومی حرف از عدد: a56 → a 56، m3 → m 3، s26 → s 26
+		$str = preg_replace( '/([a-z])(\d)/', '$1 $2', (string) $str );
 
 		$str = preg_replace( '/\s+/', ' ', (string) $str );
 
@@ -450,7 +455,10 @@ final class Normalizer {
 	public static function color_list( string $value ): array {
 		$result = array();
 
-		foreach ( array_filter( array_map( 'trim', explode( '،', $value ) ) ) as $item ) {
+		// جداکننده فارسی «،» یا لاتین «,» (بسته به نحوه ثبت ویژگی رنگ).
+		$items = preg_split( '/[،,]+/u', (string) $value );
+
+		foreach ( array_filter( array_map( 'trim', (array) $items ) ) as $item ) {
 			$hex = self::color_hex( $item );
 			if ( $hex ) {
 				$result[] = array( $hex, preg_replace( '/[a-zA-Z()\-]/u', '', $item ) );
