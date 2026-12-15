@@ -1,0 +1,314 @@
+<?php
+/**
+ * نرمال‌ساز فارسی/لاتین، نام کوتاه، خلاصه ویژگی‌ها و قالب‌بندی قیمت.
+ *
+ * پورت ۱به۱ منطق normalizeSearch / shortName / detailsSummary / capacity از
+ * refrence/src/lib/catalog.ts با دو توسعه مستند پلن فاز ۳ گام ۲:
+ *  - حروف سری پیش از عدد (ای ۵۶ ↔ a56) و جداسازی چسبندگی حرف/عدد
+ *  - هم‌ارزی‌های تکمیلی دیکشنری پلن (پلاس↔plus، لایت↔lite، هواوی↔huawei)
+ *
+ * این کلاس خالص است (بدون وابستگی به وردپرس) تا واحد تست شود.
+ *
+ * @package JaamStore
+ * @subpackage Catalog
+ */
+
+namespace JaamStore\Catalog;
+
+class Normalizer {
+
+	/** تبدیل ارقام لاتین به فارسی (fa در رفرنس). */
+	public static function fa( $value ): string {
+		return strtr( (string) $value, [
+			'0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴',
+			'5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹',
+		] );
+	}
+
+	/** تبدیل ارقام فارسی و عربی به لاتین (latin در رفرنس). */
+	public static function latin_digits( $value ): string {
+		return strtr( (string) $value, [
+			'۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+			'۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+			'٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+			'٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+		] );
+	}
+
+	/**
+	 * نرمال‌سازی برچسب ویژگی برای مقایسه نام‌ها (بدون دیکشنری جستجو):
+	 * یکسان‌سازی ي/ك/آ، حذف نیم‌فاصله و علائم، ارقام لاتین، فاصله‌های تکراری.
+	 */
+	public static function normalize_label( string $value ): string {
+		$str = self::latin_digits( $value );
+		$str = strtr( $str, [ 'ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک', 'آ' => 'ا', 'ـ' => '', '‌' => '' ] );
+		$str = preg_replace( '/[\x{064B}-\x{065F}]/u', '', $str );
+		$str = preg_replace( '/[^\p{L}\p{N}]+/u', ' ', (string) $str );
+		$str = preg_replace( '/\s+/u', ' ', (string) $str );
+		return trim( (string) $str );
+	}
+
+	/** دیکشنری هم‌ارزی جستجو — ترتیب و الگوها عین searchWords در رفرنس. */
+	private static function search_replacements(): array {
+		return [
+			[ '/ای\s*فون/u', 'iphone' ],
+			[ '/گلکسی/u', 'galaxy' ],
+			[ '/ردمی/u', 'redmi' ],
+			[ '/مک\s*بوک/u', 'macbook' ],
+			[ '/ایر\s*پاد|air\s*pods?/u', 'airpod' ],
+			[ '/اپل/u', 'apple' ],
+			[ '/پرو/u', 'pro' ],
+			[ '/مکس/u', 'max' ],
+			[ '/مینی/u', 'mini' ],
+			[ '/اولترا/u', 'ultra' ],
+			[ '/پوکو/u', 'poco' ],
+			[ '/سامسونگ/u', 'samsung' ],
+			[ '/شیایومی|شیائومی|شیاومی/u', 'xiaomi' ],
+			[ '/واتچ|واچ/u', 'watch' ],
+			[ '/بادز/u', 'buds' ],
+			[ '/انر|هانر/u', 'honor' ],
+			[ '/پاور\s*بانک/u', 'powerbank' ],
+			[ '/\bpower\s*bank/u', 'powerbank' ],
+			[ '/ای\s*(?=\d)/u', 'a' ],
+			[ '/اس\s*(?=\d)/u', 's' ],
+			[ '/(^|\s)ا\s*(?=\d)/u', '$1a' ],
+			[ '/ایکس\s*(?=\d)/u', 'x' ],
+			[ '/نوت/u', 'note' ],
+			[ '/هندزفری/u', 'هدفون' ],
+			[ '/موتورولا/u', 'motorola' ],
+			[ '/پلاس/u', 'plus' ],
+			[ '/لایت/u', 'lite' ],
+			[ '/هواوی/u', 'huawei' ],
+			[ '/ایر/u', 'air' ],
+		];
+	}
+
+	/** نرمال‌سازی متن جستجو/ایندکس (normalizeSearch در رفرنس). */
+	public static function normalize_search( string $value ): string {
+		$str = self::latin_digits( $value );
+		$str = function_exists( 'mb_strtolower' ) ? mb_strtolower( $str, 'UTF-8' ) : strtolower( $str );
+		$str = strtr( $str, [ 'ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک', 'آ' => 'ا' ] );
+		$str = (string) preg_replace( '/[\x{064B}-\x{065F}ـ]/u', '', $str );
+		$str = (string) preg_replace( '/[-_+\x{200C}|.()،,\/]/u', ' ', $str );
+
+		foreach ( self::search_replacements() as $pair ) {
+			$str = (string) preg_replace( $pair[0], $pair[1], $str );
+		}
+
+		// جداسازی چسبندگی کلمه‌های شناخته‌شده از ادامه (iphone17 ← iphone 17).
+		$str = (string) preg_replace( '/(iphone|samsung|galaxy|redmi|note|poco|pro|xiaomi|airpod)(?=[a-z0-9])/', '$1 ', $str );
+		// جداسازی عمومی چسبندگی حرف و عدد (a56 ← a 56، s26ultra ← s 26 ultra).
+		$str = (string) preg_replace( '/([a-z])(\d)/', '$1 $2', $str );
+		$str = (string) preg_replace( '/(\d)([a-z])/', '$1 $2', $str );
+		$str = (string) preg_replace( '/\s+/u', ' ', $str );
+
+		return trim( $str );
+	}
+
+	/** تطابق جستجو (matchesSearch در رفرنس): همه ترم‌های کوئری در متن باشند. */
+	public static function matches_search( string $text, string $query ): bool {
+		$target = str_replace( ' ', '', self::normalize_search( $text ) );
+		$normalized_query = self::normalize_search( $query );
+		if ( '' === $normalized_query ) {
+			return true;
+		}
+		foreach ( explode( ' ', $normalized_query ) as $term ) {
+			if ( '' !== $term && false === strpos( $target, $term ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** تبدیل مدل لاتین به فارسی روان (faModel در رفرنس). */
+	private static function fa_model( string $title ): string {
+		$map = [
+			'redmi' => 'ردمی',
+			'poco' => 'پوکو',
+			'note' => 'نوت',
+			'ultra' => 'اولترا',
+			'plus' => 'پلاس',
+			'promax' => 'پرو مکس',
+			'pro' => 'پرو',
+			'mini' => 'مینی',
+			'lite' => 'لایت',
+			'max' => 'مکس',
+			'watch' => 'واچ',
+			'air' => 'ایر',
+			'edge' => 'اج',
+			'moto' => 'موتو',
+			'series' => 'سری',
+			'buds' => 'بادز',
+			'flip' => 'فلیپ',
+			'fold' => 'فولد',
+		];
+
+		$str = (string) preg_replace( '/\bapple\s+(?=iphone|watch)/i', '', $title );
+		$str = (string) preg_replace( '/\biphone\s*/i', 'آیفون ', $str );
+		$str = (string) preg_replace( '/\bgalaxy/i', 'گلکسی', $str );
+		$str = (string) preg_replace_callback(
+			'/\b(redmi|poco|note|ultra|plus|pro\s*max|pro|mini|lite|max|watch|air|edge|moto|series|buds|flip|fold)\b/i',
+			static function ( array $m ) use ( $map ): string {
+				$key = strtolower( preg_replace( '/\s+/', '', $m[1] ) );
+				return isset( $map[ $key ] ) ? $map[ $key ] : $m[1];
+			},
+			$str
+		);
+		$str = (string) preg_replace( '/\bmacbook/i', 'مک‌بوک', $str );
+		$str = (string) preg_replace( '/\bapple/i', 'اپل', $str );
+		$str = (string) preg_replace( '/\bair\s*pods?/i', 'ایرپاد', $str );
+		$str = (string) preg_replace( '/\s+/u', ' ', $str );
+
+		return trim( $str );
+	}
+
+	/**
+	 * نام کوتاه کارت (shortName در رفرنس، بدون نگاشت هاردکد آی‌دی‌های آرشیو).
+	 *
+	 * @param string $title          عنوان کامل محصول.
+	 * @param string $category_slug  اسلاگ دسته اصلی (برای پسوند کارکرده).
+	 */
+	public static function short_name( string $title, string $category_slug = '' ): string {
+		$str = $title;
+		$str = (string) preg_replace( '/^(گوشی موبایل|گوشی|موبایل)\s*/u', '', $str );
+		$str = (string) preg_replace( '/^(موبایل)\s*/u', '', $str );
+		$str = (string) preg_replace( '/(حافظه|ظرفیت|دو سیم کارت|سازگار با دستگاه|\s+رم\s*\d+).*$/u', '', $str );
+		$str = (string) preg_replace( '/لپ تاپ مک بوک اپل مدل\s*\|/u', '', $str );
+		$str = (string) preg_replace( '/ساعت هوشمند اپل مدل\s*\|?/u', 'اپل ', $str );
+		$str = (string) preg_replace(
+			'/(سامسونگ|شیائومی|آنر|هانر|اپل|نوکیا|موتورولا|هواوی)\s*،?\s*(?:مدل\s*)?(?:samsung|xiaomi|honor|apple|nokia|motorola|huawei)\b/iu',
+			'$1 ',
+			$str
+		);
+		$str = (string) preg_replace( '/\s*،?\s*مدل\s*/u', ' ', $str );
+		$str = (string) preg_replace( '/\s*\|\s*$/u', '', $str );
+		$str = strtr( $str, [ '“' => '', '”' => '', '"' => '', '″' => '' ] );
+		$str = (string) preg_replace( '/\s*\|\s*.*/u', '', $str );
+		$str = (string) preg_replace( '/\s*\(چین\)/u', '', $str );
+		$str = (string) preg_replace( '/گلوبال.*/u', '', $str );
+		$str = trim( $str );
+
+		$used = ( 0 === strpos( $category_slug, 'used-' ) && false === strpos( $str, 'کارکرده' ) );
+		$model = self::fa_model( $str . ( $used ? ' کارکرده' : '' ) );
+		$model = (string) preg_replace( '/^اپل\s+آیفون/u', 'آیفون', $model );
+		$model = (string) preg_replace( '/اپل اپل/u', 'اپل', $model );
+		$model = (string) preg_replace( '/\s+/u', ' ', $model );
+		$model = trim( $model );
+
+		return '' !== $model ? self::fa( $model ) : self::fa( $title );
+	}
+
+	/** استخراج ظرفیت از عنوان/مشخصات (capacity در رفرنس). خروجی '' یا رشته عدد لاتین. */
+	public static function capacity( string $name, array $specs = [], string $field = 'storage' ): string {
+		$latin_name = self::latin_digits( $name );
+		$pattern = 'storage' === $field
+			? '/حافظه(?:\s*داخلی)?\s*[:：]?\s*(\d+)|ظرفیت\s*(\d+)\s*گیگ/u'
+			: '/رم\s*[:：]?\s*([0-9]{1,2})(?!\d)/u';
+
+		if ( preg_match( $pattern, $latin_name, $m ) ) {
+			if ( ! empty( $m[1] ) ) {
+				return $m[1];
+			}
+			if ( ! empty( $m[2] ) ) {
+				return $m[2];
+			}
+		}
+
+		$key = 'ram' === $field ? 'حافظه رم' : 'حافظه داخلی';
+		$value = isset( $specs[ $key ] ) ? self::latin_digits( (string) $specs[ $key ] ) : '';
+		if ( preg_match( '/\d+/', $value, $m ) ) {
+			return $m[0];
+		}
+		return '';
+	}
+
+	/**
+	 * خلاصه ویژگی‌های کلیدی بالای صفحه محصول (detailsSummary در رفرنس).
+	 * $storage/$ram به سبک capacity رفرنس‌اند ('1' یعنی ۱ ترابایت) یا خالی؛
+	 * مقدار استانداردشده گیگابایتی 1024 هم به‌عنوان ۱ ترابایت نمایش داده می‌شود.
+	 *
+	 * @return array<int, array{0:string,1:string}>
+	 */
+	public static function details_summary( array $specs, string $storage = '', string $ram = '' ): array {
+		$cam = '';
+		if ( ! empty( $specs['دوربین اصلی'] ) && preg_match( '/[\d۰-۹]+(?=\s*(?:mp|مگاپیکسل))/iu', (string) $specs['دوربین اصلی'], $m ) ) {
+			$cam = $m[0];
+		}
+		$bat = '';
+		if ( ! empty( $specs['باتری'] ) && preg_match( '/[\d۰-۹]{3,5}(?=\s*(?:mAh|میلی))/iu', (string) $specs['باتری'], $m ) ) {
+			$bat = $m[0];
+		}
+
+		$is_tb = ( '1' === $storage || '1024' === $storage );
+		$rows = [
+			[ 'حافظه داخلی', $is_tb ? '۱ ترابایت' : ( '' !== $storage ? self::latin_digits( $storage ) . ' گیگابایت' : '' ) ],
+			[ 'حافظه رم', '' !== $ram ? self::latin_digits( $ram ) . ' گیگابایت' : '' ],
+			[ 'اندازه نمایشگر', isset( $specs['اندازه نمایشگر'] ) ? (string) $specs['اندازه نمایشگر'] : '' ],
+			[ 'دوربین اصلی', '' !== $cam ? $cam . ' مگاپیکسل' : '' ],
+			[ 'باتری', '' !== $bat ? self::format_price( (float) self::latin_digits( $bat ) ) . ' میلی‌آمپرساعت' : '' ],
+			[ 'تراشه', isset( $specs['تراشه'] ) && '' !== (string) $specs['تراشه'] ? (string) $specs['تراشه'] : ( isset( $specs['پردازنده'] ) ? (string) $specs['پردازنده'] : '' ) ],
+		];
+
+		foreach ( $specs as $key => $value ) {
+			$value = (string) $value;
+			$known = false;
+			foreach ( $rows as $row ) {
+				if ( $row[0] === $key ) {
+					$known = true;
+					break;
+				}
+			}
+			if ( ! $known && self::str_length( $value ) < 45
+				&& ! in_array( $key, [ 'شرکت سازنده', 'رنگ بندی', 'گارانتی' ], true )
+			) {
+				$rows[] = [ (string) $key, $value ];
+			}
+		}
+
+		$out = [];
+		foreach ( $rows as $row ) {
+			if ( '' !== $row[1] && self::str_length( $row[1] ) < 55 ) {
+				$out[] = [ $row[0], self::fa( $row[1] ) ];
+			}
+			if ( count( $out ) >= 6 ) {
+				break;
+			}
+		}
+		return $out;
+	}
+
+	private static function str_length( string $value ): int {
+		return function_exists( 'mb_strlen' ) ? mb_strlen( $value, 'UTF-8' ) : strlen( $value );
+	}
+
+	/** قالب‌بندی قیمت با جداکننده سه‌رقمی فارسی (formatPrice در رفرنس). */
+	public static function format_price( $amount ): string {
+		$number = number_format( (float) $amount, 0, '.', ',' );
+		$number = str_replace( ',', '٬', $number );
+		return self::fa( $number );
+	}
+
+	/**
+	 * مارکاپ قیمت (Money در رفرنس + تبدیل ریال به تومان).
+	 * اگر $in_toman=true باشد مبلغ تومان فرض می‌شود و تبدیل انجام نمی‌شود
+	 * (خروجی ProductAdapter همین حالت را دارد).
+	 */
+	public static function money_html( $amount, bool $in_toman = false, string $currency = '' ): string {
+		$value = (float) $amount;
+		if ( '' === $currency && function_exists( 'get_woocommerce_currency' ) ) {
+			$currency = (string) get_woocommerce_currency();
+		}
+		if ( ! $in_toman && 'IRR' === strtoupper( $currency ) ) {
+			$value = $value / 10;
+		}
+		return '<span class="money"><b>' . self::format_price( $value ) . '</b> <small>تومان</small></span>';
+	}
+
+	/** برچسب وضعیت خرید روی کارت (priceLabel در رفرنس). */
+	public static function price_label( bool $can_order, bool $in_stock, $price ): string {
+		if ( $can_order ) {
+			return self::format_price( $price ) . ' تومان';
+		}
+		return $in_stock ? 'استعلام قیمت' : 'ناموجود';
+	}
+}

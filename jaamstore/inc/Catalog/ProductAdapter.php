@@ -1,0 +1,642 @@
+<?php
+/**
+ * تبدیل WC_Product به DTO استاندارد قالب + ایندکس خودکار هنگام ذخیره.
+ *
+ * پلن فاز ۳ گام ۱: محصولات ساده و متغیر، منطق canOrder (موجود+قیمت‌دار ← قابل
+ * خرید؛ موجود بدون قیمت یا اجبار استعلامی متاباکس ← استعلام قیمت؛ ناموجود)،
+ * fallback تصویر از متای دسته و نگاشت متاها روی هوک ذخیره محصول:
+ * _jaam_brand، _jaam_storage، _jaam_ram، _jaam_can_order، _jaam_search_index
+ * (+ _jaam_price و _jaam_in_stock و _jaam_has_image برای موتور کوئری).
+ *
+ * قیمت DTO همیشه تومان است: اگر ارز فروشگاه ریال (IRR) باشد تقسیم بر ۱۰ می‌شود.
+ *
+ * @package JaamStore
+ * @subpackage Catalog
+ */
+
+namespace JaamStore\Catalog;
+
+class ProductAdapter {
+
+	/** ثبت هوک‌های ایندکس‌سازی هنگام ذخیره محصول در پیشخوان کلاسیک. */
+	public static function register_hooks(): void {
+		add_action( 'save_post_product', [ __CLASS__, 'handle_save_post' ], 20, 2 );
+		add_action( 'woocommerce_update_product', [ __CLASS__, 'index_product_by_id' ] );
+		if ( function_exists( 'add_action' ) ) {
+			add_action( 'woocommerce_new_product', [ __CLASS__, 'index_product_by_id' ] );
+		}
+	}
+
+	public static function handle_save_post( $post_id, $post = null ): void {
+		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+			return;
+		}
+		if ( function_exists( 'wp_is_post_autosave' ) && wp_is_post_autosave( $post_id ) ) {
+			return;
+		}
+		if ( function_exists( 'wp_is_post_revision' ) && wp_is_post_revision( $post_id ) ) {
+			return;
+		}
+		self::index_product_by_id( (int) $post_id );
+	}
+
+	/** ایندکس یک محصول با شناسه؛ DTO را برمی‌گرداند یا null اگر محصول یافت نشد. */
+	public static function index_product_by_id( $id ) {
+		$id = (int) $id;
+		if ( $id <= 0 || ! function_exists( 'wc_get_product' ) ) {
+			return null;
+		}
+		$product = wc_get_product( $id );
+		if ( ! $product ) {
+			return null;
+		}
+		$dto = self::to_dto( $product );
+		self::write_index_meta( $id, $dto );
+		return $dto;
+	}
+
+	/** بازسازی ایندکس همه محصولات (ابزار تب ۷ پنل). خروجی: تعداد ایندکس‌شده‌ها. */
+	public static function rebuild_all_index( int $limit = 0 ): int {
+		if ( ! class_exists( 'WP_Query' ) || ! function_exists( 'wc_get_product' ) ) {
+			return 0;
+		}
+		$query = new \WP_Query(
+			[
+				'post_type' => 'product',
+				'post_status' => 'publish',
+				'fields' => 'ids',
+				'posts_per_page' => $limit > 0 ? $limit : -1,
+				'no_found_rows' => true,
+			]
+		);
+		$count = 0;
+		foreach ( (array) $query->posts as $product_id ) {
+			if ( self::index_product_by_id( (int) $product_id ) ) {
+				$count++;
+			}
+		}
+		return $count;
+	}
+
+	private static function write_index_meta( int $id, array $dto ): void {
+		if ( ! function_exists( 'update_post_meta' ) ) {
+			return;
+		}
+		update_post_meta( $id, '_jaam_brand', (string) $dto['brand'] );
+		update_post_meta( $id, '_jaam_storage', (string) $dto['storage'] );
+		update_post_meta( $id, '_jaam_ram', (string) $dto['ram'] );
+		update_post_meta( $id, '_jaam_can_order', $dto['can_order'] ? '1' : '0' );
+		update_post_meta( $id, '_jaam_in_stock', $dto['in_stock'] ? '1' : '0' );
+		update_post_meta( $id, '_jaam_has_image', $dto['image_is_original'] ? '1' : '0' );
+		update_post_meta( $id, '_jaam_price', (string) (float) $dto['price'] );
+		update_post_meta( $id, '_jaam_search_index', (string) $dto['search_index'] );
+	}
+
+	private static function meta( int $id, string $key ) {
+		if ( $id <= 0 || ! function_exists( 'get_post_meta' ) ) {
+			return '';
+		}
+		$value = get_post_meta( $id, $key, true );
+		return null === $value ? '' : $value;
+	}
+
+	private static function call_method( $object, string $method, $default = null ) {
+		if ( is_object( $object ) && method_exists( $object, $method ) ) {
+			return $object->$method();
+		}
+		return $default;
+	}
+
+	/** تبدیل مبلغ واحد فروشگاه به تومان بر اساس کد ارز. */
+	public static function to_toman( float $amount, string $currency ): float {
+		if ( 'IRR' === strtoupper( $currency ) ) {
+			return $amount / 10;
+		}
+		return $amount;
+	}
+
+	private static function term_for_id( int $term_id ) {
+		if ( $term_id <= 0 ) {
+			return null;
+		}
+		if ( function_exists( 'get_term' ) ) {
+			$term = get_term( $term_id, 'product_cat' );
+			if ( $term && ! is_wp_error( $term ) ) {
+				return $term;
+			}
+		}
+		if ( function_exists( 'get_term_by' ) ) {
+			$term = get_term_by( 'id', $term_id, 'product_cat' );
+			if ( $term ) {
+				return $term;
+			}
+		}
+		return null;
+	}
+
+	private static function term_meta( int $term_id, string $key ) {
+		if ( $term_id <= 0 || ! function_exists( 'get_term_meta' ) ) {
+			return '';
+		}
+		$value = get_term_meta( $term_id, $key, true );
+		return null === $value ? '' : $value;
+	}
+
+	/** تصویر پیش‌فرض محصول بدون عکس: متای دسته ← نگاشت اسلاگ رفرنس ← آرت دسته ← midnight. */
+	public static function fallback_image_url( string $category_slug, int $term_id = 0 ): string {
+		if ( $term_id > 0 ) {
+			$fallback = trim( (string) self::term_meta( $term_id, '_jaam_fallback_img' ) );
+			if ( '' !== $fallback && function_exists( 'jaam_resolve_image' ) ) {
+				$url = jaam_resolve_image( $fallback );
+				if ( '' !== $url ) {
+					return $url;
+				}
+			}
+		}
+
+		$map = [
+			'handsf' => 'store:buds',
+			'watch' => 'fallback:product-watch.png',
+			'apple-macbook' => 'store:sky',
+			'kabl' => 'store:plug',
+			'apple-phone' => 'fallback:product-iphone.png',
+			'xiaomi-phone' => 'fallback:product-xiaomi.png',
+			'speaker' => 'store:tower',
+			'samsung-phone' => 'fallback:product-samsung.png',
+		];
+		if ( isset( $map[ $category_slug ] ) && function_exists( 'jaam_resolve_image' ) ) {
+			return jaam_resolve_image( $map[ $category_slug ] );
+		}
+
+		if ( $term_id > 0 ) {
+			$art = trim( (string) self::term_meta( $term_id, '_jaam_cat_art' ) );
+			if ( '' !== $art && function_exists( 'jaam_resolve_image' ) ) {
+				$url = jaam_resolve_image( $art );
+				if ( '' !== $url ) {
+					return $url;
+				}
+			}
+		}
+
+		return function_exists( 'jaam_studio_url' ) ? jaam_studio_url( 'midnight' ) : '';
+	}
+
+	/** نرمال‌سازی ویژگی‌های WC_Product به لیست یکدست AttributeMapper. */
+	public static function build_attributes( $product ): array {
+		$raw_attributes = self::call_method( $product, 'get_attributes', [] );
+		if ( ! is_array( $raw_attributes ) ) {
+			$raw_attributes = [];
+		}
+
+		$attributes = [];
+		foreach ( $raw_attributes as $key => $attribute ) {
+			if ( is_array( $attribute ) ) {
+				$name = isset( $attribute['name'] ) ? (string) $attribute['name'] : (string) $key;
+				$taxonomy = isset( $attribute['taxonomy'] ) ? (string) $attribute['taxonomy'] : '';
+				$terms = isset( $attribute['terms'] ) && is_array( $attribute['terms'] )
+					? $attribute['terms']
+					: ( isset( $attribute['value'] ) ? [ $attribute['value'] ] : [] );
+			} elseif ( is_object( $attribute ) ) {
+				$name = (string) self::call_method( $attribute, 'get_name', is_numeric( $key ) ? '' : (string) $key );
+				$taxonomy = (string) self::call_method( $attribute, 'get_taxonomy', '' );
+				$is_taxonomy = (bool) self::call_method( $attribute, 'is_taxonomy', '' !== $taxonomy );
+				$terms = [];
+				if ( $is_taxonomy ) {
+					$terms = (array) self::call_method( $attribute, 'get_terms', [] );
+				}
+				if ( ! $terms && method_exists( $attribute, 'get_options' ) ) {
+					$terms = (array) $attribute->get_options();
+				}
+				if ( ! $terms && ! $is_taxonomy ) {
+					$terms = (array) self::call_method( $attribute, 'get_terms', [] );
+				}
+				if ( '' === $taxonomy && $is_taxonomy && '' !== $name && false === strpos( $name, 'pa_' ) ) {
+					$taxonomy = 'pa_' . $name;
+				}
+			} elseif ( is_string( $attribute ) ) {
+				$name = (string) $key;
+				$taxonomy = '';
+				$terms = [ $attribute ];
+			} else {
+				continue;
+			}
+
+			$term_names = [];
+			foreach ( (array) $terms as $term ) {
+				if ( is_object( $term ) && isset( $term->name ) ) {
+					$term_names[] = (string) $term->name;
+				} elseif ( is_numeric( $term ) && function_exists( 'get_term_by' ) ) {
+					$resolved = get_term_by( 'id', (int) $term, $taxonomy && false !== strpos( $taxonomy, 'pa_' ) ? $taxonomy : 'product_cat' );
+					$term_names[] = $resolved && isset( $resolved->name ) ? (string) $resolved->name : (string) $term;
+				} elseif ( is_scalar( $term ) && '' !== trim( (string) $term ) ) {
+					$term_names[] = (string) $term;
+				}
+			}
+
+			$attributes[] = [
+				'name' => $name,
+				'taxonomy' => $taxonomy,
+				'terms' => $term_names,
+			];
+		}
+
+		// برندهای ووکامرس (تاکسونومی product_brand در ویژگی‌های محصول نمی‌آید).
+		$has_brand = null !== AttributeMapper::find_attribute( $attributes, '', [ 'برند', 'شرکت سازنده', 'brand', 'product_brand' ] );
+		if ( ! $has_brand && method_exists( $product, 'get_id' ) && function_exists( 'get_the_terms' ) ) {
+			$brand_terms = get_the_terms( $product->get_id(), 'product_brand' );
+			if ( is_array( $brand_terms ) && $brand_terms ) {
+				$names = [];
+				foreach ( $brand_terms as $brand_term ) {
+					if ( isset( $brand_term->name ) ) {
+						$names[] = (string) $brand_term->name;
+					}
+				}
+				if ( $names ) {
+					$attributes[] = [ 'name' => 'برند', 'taxonomy' => 'product_brand', 'terms' => $names ];
+				}
+			}
+		}
+
+		return $attributes;
+	}
+
+	/** رنگ‌های متغیر محصول متغیر (از attributes هر Variation). */
+	private static function variation_color_names( $product, array $map ): array {
+		$names = [];
+		$variations = self::call_method( $product, 'get_available_variations', [] );
+		if ( ! is_array( $variations ) ) {
+			return $names;
+		}
+		$configured_color = isset( $map['color'] ) ? (string) $map['color'] : '';
+		foreach ( $variations as $variation ) {
+			if ( ! is_array( $variation ) || ! isset( $variation['attributes'] ) || ! is_array( $variation['attributes'] ) ) {
+				continue;
+			}
+			foreach ( $variation['attributes'] as $attr_key => $attr_value ) {
+				$value = trim( (string) $attr_value );
+				if ( '' === $value ) {
+					continue;
+				}
+				$is_color_key = ( false !== strpos( (string) $attr_key, 'color' ) )
+					|| ( '' !== $configured_color && (string) $attr_key === $configured_color );
+				if ( ! $is_color_key ) {
+					continue;
+				}
+				// مقدار variation معمولاً اسلاگ ترم است؛ نام نمایشی را از ترم می‌گیریم اگر ممکن باشد.
+				if ( function_exists( 'get_term_by' ) && 0 === strpos( (string) $attr_key, 'attribute_' ) ) {
+					$taxonomy = substr( (string) $attr_key, strlen( 'attribute_' ) );
+					$term = get_term_by( 'slug', $value, $taxonomy );
+					if ( $term && isset( $term->name ) ) {
+						$value = (string) $term->name;
+					}
+				}
+				$names[] = $value;
+			}
+		}
+		return $names;
+	}
+
+	private static function price_variation_min( $product ): float {
+		$children = self::call_method( $product, 'get_children', [] );
+		if ( ! is_array( $children ) || ! $children ) {
+			// در نبود شناسه فرزند، کمترین قیمت Variationهای در دسترس را می‌خوانیم.
+			$variations = self::call_method( $product, 'get_available_variations', [] );
+			$prices = [];
+			if ( is_array( $variations ) ) {
+				foreach ( $variations as $variation ) {
+					if ( isset( $variation['display_price'] ) ) {
+						$prices[] = (float) $variation['display_price'];
+					}
+				}
+			}
+			return $prices ? min( $prices ) : 0.0;
+		}
+		$prices = [];
+		foreach ( $children as $child_id ) {
+			if ( ! function_exists( 'wc_get_product' ) ) {
+				break;
+			}
+			$child = wc_get_product( (int) $child_id );
+			if ( $child ) {
+				$child_price = (float) self::call_method( $child, 'get_price', 0 );
+				if ( $child_price > 0 ) {
+					$prices[] = $child_price;
+				}
+			}
+		}
+		return $prices ? min( $prices ) : 0.0;
+	}
+
+	private static function compute_caption( array $parts ): string {
+		$storage = (string) $parts['storage'];
+		$ram = (string) $parts['ram'];
+
+		// ساعت هوشمند با اندازه قاب (عین ترتیب رفرنس: ابتدا اندازه قاب).
+		$size = '';
+		if ( preg_match( '/(\d+)\s*mm/i', $parts['name'], $m ) && ( false !== strpos( $parts['category_slug'], 'watch' ) || false !== strpos( $parts['name'], 'ساعت' ) ) ) {
+			$size = $m[1];
+		}
+		if ( '' !== $size ) {
+			return 'اندازه قاب ' . Normalizer::fa( $size ) . ' میلی‌متر';
+		}
+		if ( false !== strpos( $parts['primary_category_name'], 'اسپیکر' ) ) {
+			return 'قابل حمل و شارژی';
+		}
+		if ( '' !== $storage || '' !== $ram ) {
+			$bits = [];
+			if ( '' !== $storage ) {
+				$bits[] = '1024' === $storage ? '۱ ترابایت' : Normalizer::fa( $storage ) . ' گیگابایت';
+			}
+			if ( '' !== $ram ) {
+				$bits[] = 'رم ' . Normalizer::fa( $ram ) . ' گیگابایت';
+			}
+			return implode( '  |  ', $bits );
+		}
+		return '' !== $parts['primary_category_name'] ? $parts['primary_category_name'] : $parts['brand'];
+	}
+
+	/**
+	 * تبدیل هر محصول شبه‌ووکامرسی (WC_Product یا شیء هم‌قرارداد در تست‌ها) به DTO.
+	 *
+	 * @param object $product محصول ووکامرس
+	 * @param array  $options 'attribute_map'، 'spec_groups'، 'currency' (برای تست/override)
+	 */
+	public static function to_dto( $product, array $options = [] ): array {
+		$id = (int) self::call_method( $product, 'get_id', 0 );
+		$name = (string) self::call_method( $product, 'get_name', (string) self::call_method( $product, 'get_title', '' ) );
+		$slug = (string) self::call_method( $product, 'get_slug', '' );
+		$sku = (string) self::call_method( $product, 'get_sku', '' );
+
+		$permalink = '';
+		if ( method_exists( $product, 'get_permalink' ) ) {
+			$permalink = (string) $product->get_permalink();
+		} elseif ( function_exists( 'get_permalink' ) && $id > 0 ) {
+			$permalink = (string) get_permalink( $id );
+		}
+
+		// دسته‌ها.
+		$category_ids = [];
+		if ( method_exists( $product, 'get_category_ids' ) ) {
+			$category_ids = array_map( 'intval', (array) $product->get_category_ids() );
+		}
+		$category_slugs = [];
+		$category_names = [];
+		$primary_term_id = 0;
+		foreach ( $category_ids as $term_id ) {
+			$term = self::term_for_id( $term_id );
+			if ( $term ) {
+				if ( 0 === $primary_term_id ) {
+					$primary_term_id = (int) $term->term_id;
+				}
+				$category_slugs[] = (string) $term->slug;
+				$category_names[] = (string) $term->name;
+			}
+		}
+		$primary_slug = $category_slugs ? $category_slugs[0] : '';
+		$primary_name = $category_names ? $category_names[0] : '';
+
+		// تنظیمات نگاشت (تب ۵ پنل).
+		$map = isset( $options['attribute_map'] ) && is_array( $options['attribute_map'] )
+			? $options['attribute_map']
+			: ( function_exists( 'jaam_option' ) ? (array) jaam_option( 'shop', 'attribute_map', [] ) : [] );
+		$spec_groups_config = isset( $options['spec_groups'] ) ? $options['spec_groups'] : null;
+		if ( null === $spec_groups_config && function_exists( 'jaam_option' ) ) {
+			$spec_groups_config = jaam_option( 'shop', 'spec_groups', null );
+		}
+
+		$attributes = self::build_attributes( $product );
+
+		// مشخصات نمایشی + ترجمه برچسب‌ها (ابعاد اینچی ← اندازه نمایشگر، عین رفرنس).
+		$specs = [];
+		foreach ( $attributes as $attribute ) {
+			$label = AttributeMapper::translate_label( (string) $attribute['name'] );
+			$value = AttributeMapper::attribute_value( $attribute );
+			if ( '' === $value ) {
+				continue;
+			}
+			if ( 'ابعاد' === $label && false !== strpos( $value, 'اینچ' ) ) {
+				$label = 'اندازه نمایشگر';
+			}
+			if ( ! isset( $specs[ $label ] ) ) {
+				$specs[ $label ] = $value;
+			}
+		}
+
+		// مشخصات سریع متاباکس (ترکیب با ویژگی‌های ووکامرس؛ ویژگی موجود اولویت دارد).
+		$custom_specs = self::meta( $id, '_jaam_custom_specs' );
+		$custom_specs = is_array( $custom_specs ) ? $custom_specs : [];
+		foreach ( $custom_specs as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$key = isset( $row['key'] ) ? trim( (string) $row['key'] ) : '';
+			$value = isset( $row['value'] ) ? trim( (string) $row['value'] ) : '';
+			if ( '' === $key || '' === $value || isset( $specs[ $key ] ) ) {
+				continue;
+			}
+			$specs[ $key ] = $value;
+		}
+
+		// برند/حافظه/رم استاندارد.
+		$brand = AttributeMapper::resolve_brand( $attributes, $category_names, $name, $map );
+		if ( isset( $specs['شرکت سازنده'] ) ) {
+			$specs['شرکت سازنده'] = $brand;
+		}
+		$storage_attr = AttributeMapper::find_attribute( $attributes, isset( $map['storage'] ) ? (string) $map['storage'] : '', [ 'حافظه داخلی', 'حافظه', 'ظرفیت', 'storage' ] );
+		$ram_attr = AttributeMapper::find_attribute( $attributes, isset( $map['ram'] ) ? (string) $map['ram'] : '', [ 'حافظه رم', 'رم', 'ram' ] );
+		$storage = AttributeMapper::extract_storage( $specs, $name, AttributeMapper::attribute_value( $storage_attr ) );
+		$ram = AttributeMapper::extract_ram( $specs, $name, AttributeMapper::attribute_value( $ram_attr ) );
+
+		// قیمت و موجودی (تومان).
+		$currency = isset( $options['currency'] ) ? (string) $options['currency'] : '';
+		if ( '' === $currency && function_exists( 'get_woocommerce_currency' ) ) {
+			$currency = (string) get_woocommerce_currency();
+		}
+		$is_variable = method_exists( $product, 'is_type' ) && $product->is_type( 'variable' );
+		$raw_price = (float) self::call_method( $product, 'get_price', 0 );
+		if ( $is_variable ) {
+			$variation_min = self::price_variation_min( $product );
+			if ( $variation_min > 0 ) {
+				$raw_price = $variation_min;
+			}
+		}
+		$price = self::to_toman( $raw_price, $currency );
+		$regular_price = self::to_toman( (float) self::call_method( $product, 'get_regular_price', 0 ), $currency );
+		$sale_price = self::to_toman( (float) self::call_method( $product, 'get_sale_price', 0 ), $currency );
+
+		$in_stock = (bool) self::call_method( $product, 'is_in_stock', 'instock' === (string) self::call_method( $product, 'get_stock_status', 'instock' ) );
+
+		// حالت استعلامی متاباکس.
+		$price_mode = trim( (string) self::meta( $id, '_jaam_price_mode' ) );
+		$force_inquiry = ( 'force_inquiry' === $price_mode );
+		$can_order = ! $force_inquiry && $in_stock && $price > 0;
+
+		// تصویر شاخص + fallback دسته.
+		$image_id = (int) self::call_method( $product, 'get_image_id', 0 );
+		if ( 0 === $image_id && function_exists( 'get_post_thumbnail_id' ) ) {
+			$image_id = (int) get_post_thumbnail_id( $id );
+		}
+		$image_url = '';
+		if ( $image_id > 0 && function_exists( 'wp_get_attachment_image_url' ) ) {
+			foreach ( [ 'jaam-product-card', 'woocommerce_thumbnail', 'medium', 'full' ] as $size ) {
+				$url = wp_get_attachment_image_url( $image_id, $size );
+				if ( $url ) {
+					$image_url = (string) $url;
+					break;
+				}
+			}
+		}
+		$fallback_image = self::fallback_image_url( $primary_slug, $primary_term_id );
+		$image_is_original = '' !== $image_url;
+		if ( ! $image_is_original ) {
+			$image_url = $fallback_image;
+		}
+
+		// رنگ‌ها: ویژگی رنگ ← متغیرها ← متاباکس (ادغام یکتا بر اساس hex).
+		$color_attr = AttributeMapper::find_attribute( $attributes, isset( $map['color'] ) ? (string) $map['color'] : '', [ 'رنگ', 'رنگ بندی', 'رنگ‌بندی', 'color', 'colour' ] );
+		$color_names = [];
+		if ( null !== $color_attr && isset( $color_attr['terms'] ) && is_array( $color_attr['terms'] ) ) {
+			$color_names = $color_attr['terms'];
+		}
+		if ( $is_variable ) {
+			$color_names = array_merge( $color_names, self::variation_color_names( $product, $map ) );
+		}
+		$meta_colors = self::meta( $id, '_jaam_colors' );
+		$meta_colors = is_array( $meta_colors ) ? $meta_colors : [];
+		$colors = AttributeMapper::merge_colors( $color_names, $meta_colors );
+
+		// نام کوتاه/زیرعنوان/گارانتی/اقلام همراه از متاباکس یا خودکار.
+		$short_name_meta = trim( (string) self::meta( $id, '_jaam_short_name' ) );
+		$short_name = '' !== $short_name_meta ? $short_name_meta : Normalizer::short_name( $name, $primary_slug );
+
+		$caption_meta = trim( (string) self::meta( $id, '_jaam_caption' ) );
+		$brand_for_caption = $brand;
+		$caption = '' !== $caption_meta ? $caption_meta : self::compute_caption(
+			[
+				'name' => $name,
+				'storage' => $storage,
+				'ram' => $ram,
+				'category_slug' => $primary_slug,
+				'primary_category_name' => $primary_name,
+				'brand' => $brand_for_caption,
+			]
+		);
+
+		$groups = AttributeMapper::group_specs( $specs, is_array( $spec_groups_config ) ? $spec_groups_config : null );
+		$groups = self::apply_custom_spec_groups( $groups, $custom_specs, $specs );
+
+		$search_text = implode(
+			' ',
+			array_merge(
+				[ $name, $short_name, $brand, $slug, $sku ],
+				$category_names,
+				isset( $specs['تراشه'] ) ? [ (string) $specs['تراشه'] ] : [],
+				isset( $specs['پردازنده'] ) ? [ (string) $specs['پردازنده'] ] : []
+			)
+		);
+
+		return [
+			'id' => $id,
+			'slug' => $slug,
+			'name' => $name,
+			'short_name' => $short_name,
+			'caption' => $caption,
+			'brand' => $brand,
+			'category' => $primary_slug,
+			'category_slugs' => $category_slugs,
+			'category_names' => $category_names,
+			'primary_category_id' => $primary_term_id,
+			'price' => $price,
+			'price_toman' => $price,
+			'regular_price' => $regular_price,
+			'sale_price' => $sale_price,
+			'on_sale' => $sale_price > 0 && $regular_price > $sale_price,
+			'currency' => $currency,
+			'image' => $image_url,
+			'fallback_image' => $fallback_image,
+			'image_is_original' => $image_is_original,
+			'in_stock' => $in_stock,
+			'force_inquiry' => $force_inquiry,
+			'can_order' => $can_order,
+			'price_label' => Normalizer::price_label( $can_order, $in_stock, $price ),
+			'colors' => $colors,
+			'storage' => $storage,
+			'ram' => $ram,
+			'specs' => $specs,
+			'attributes' => $attributes,
+			'groups' => $groups,
+			'details' => Normalizer::details_summary( $specs, $storage, $ram ),
+			'warranty' => trim( (string) self::meta( $id, '_jaam_warranty' ) ),
+			'in_box' => trim( (string) self::meta( $id, '_jaam_in_box' ) ),
+			'sku' => $sku,
+			'url' => $permalink,
+			'featured' => (bool) self::call_method( $product, 'is_featured', false ),
+			'search_index' => Normalizer::normalize_search( $search_text ),
+		];
+	}
+
+	/**
+	 * گروه‌های دستی مشخصات سریع متاباکس روی گروه‌بندی خودکار سوار می‌شوند:
+	 * کلید مشخصات سریع اگر گروهش در خروجی نیست، در همان گروه (پیش از «سایر»)
+	 * قرار می‌گیرد تا گروه‌بندی دستی مدیر حفظ شود.
+	 */
+	private static function apply_custom_spec_groups( array $groups, array $custom_specs, array $specs ): array {
+		$grouped = [];
+		foreach ( $groups as $group ) {
+			foreach ( $group['keys'] as $key ) {
+				$grouped[ $key ] = $group['name'];
+			}
+		}
+
+		foreach ( $custom_specs as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$key = isset( $row['key'] ) ? trim( (string) $row['key'] ) : '';
+			$group_name = isset( $row['group'] ) ? trim( (string) $row['group'] ) : '';
+			if ( '' === $key || '' === $group_name || ! isset( $specs[ $key ] ) ) {
+				continue;
+			}
+			if ( isset( $grouped[ $key ] ) && $grouped[ $key ] === $group_name ) {
+				continue;
+			}
+			// کلید را از گروه فعلی برمی‌داریم و به گروه دستی می‌بریم.
+			foreach ( $groups as $index => $group ) {
+				$pos = array_search( $key, $group['keys'], true );
+				if ( false !== $pos ) {
+					array_splice( $groups[ $index ]['keys'], $pos, 1 );
+				}
+			}
+			$placed = false;
+			foreach ( $groups as $index => $group ) {
+				if ( $group['name'] === $group_name ) {
+					$groups[ $index ]['keys'][] = $key;
+					$placed = true;
+					break;
+				}
+			}
+			if ( ! $placed ) {
+				// گروه جدید درست پیش از «سایر مشخصات» (یا در انتها) درج می‌شود.
+				$insert_at = count( $groups );
+				foreach ( $groups as $index => $group ) {
+					if ( 'سایر مشخصات' === $group['name'] ) {
+						$insert_at = $index;
+						break;
+					}
+				}
+				array_splice( $groups, $insert_at, 0, [ [ 'name' => $group_name, 'keys' => [ $key ] ] ] );
+			}
+			$grouped[ $key ] = $group_name;
+		}
+
+		// گروه‌های خالی‌شده حذف می‌شوند.
+		return array_values(
+			array_filter(
+				$groups,
+				static function ( array $group ): bool {
+					return ! empty( $group['keys'] );
+				}
+			)
+		);
+	}
+}

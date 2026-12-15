@@ -1,0 +1,222 @@
+<?php
+/**
+ * هندلرهای AJAX پنل کلاسیک جم استور.
+ *
+ * همه اکشن‌ها: نیازمند manage_options + nonce یکتای پنل (jaam_admin_nonce).
+ * - jaam_save_options           ذخیره آنی یک تب
+ * - jaam_reset_options_section  بازنشانی یک تب به پیش‌فرض رفرنس
+ * - jaam_search_products        جستجوی AJAX محصول (انتخابگر دستی ریل‌ها)
+ * - jaam_search_categories      جستجوی AJAX دسته ووکامرس
+ * - jaam_create_system_pages    ساخت برگه‌های سیستمی خالی (Permalinks)
+ * - jaam_rebuild_index          بازسازی ایندکس جستجوی فارسی (ProductAdapter)
+ * - jaam_import_options         درون‌ریزی JSON تنظیمات
+ *
+ * @package JaamStore
+ * @subpackage Admin\ThemeOptions
+ */
+
+namespace JaamStore\Admin\ThemeOptions;
+
+use JaamStore\Catalog\ProductAdapter;
+use JaamStore\Setup\Permalinks;
+
+class AjaxHandlers {
+
+	public static function register(): void {
+		add_action( 'wp_ajax_jaam_save_options', [ __CLASS__, 'save_options' ] );
+		add_action( 'wp_ajax_jaam_reset_options_section', [ __CLASS__, 'reset_section' ] );
+		add_action( 'wp_ajax_jaam_search_products', [ __CLASS__, 'search_products' ] );
+		add_action( 'wp_ajax_jaam_search_categories', [ __CLASS__, 'search_categories' ] );
+		add_action( 'wp_ajax_jaam_create_system_pages', [ __CLASS__, 'create_system_pages' ] );
+		add_action( 'wp_ajax_jaam_rebuild_index', [ __CLASS__, 'rebuild_index' ] );
+		add_action( 'wp_ajax_jaam_import_options', [ __CLASS__, 'import_options' ] );
+	}
+
+	private static function guard(): bool {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( [ 'message' => __( 'دسترسی کافی ندارید.', 'jaamstore' ) ], 403 );
+		}
+		check_ajax_referer( 'jaam_admin_nonce' );
+		return true;
+	}
+
+	public static function save_options(): void {
+		self::guard();
+
+		$section = isset( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
+		if ( ! isset( OptionsSchema::sections()[ $section ] ) || 'tools' === $section ) {
+			wp_send_json_error( [ 'message' => __( 'تب ارسال‌شده معتبر نیست.', 'jaamstore' ) ], 400 );
+		}
+
+		$input = isset( $_POST['jaam_options'][ $section ] ) && is_array( $_POST['jaam_options'][ $section ] )
+			? wp_unslash( $_POST['jaam_options'][ $section ] )
+			: [];
+
+		$sanitized = OptionsSchema::sanitize_section( $section, $input, true );
+		if ( ! OptionsSchema::update_section( $section, $sanitized ) ) {
+			wp_send_json_error( [ 'message' => __( 'ذخیره تنظیمات ناموفق بود.', 'jaamstore' ) ], 500 );
+		}
+
+		wp_send_json_success(
+			[
+				'message' => __( 'تنظیمات این تب ذخیره شد.', 'jaamstore' ),
+				'section' => $section,
+			]
+		);
+	}
+
+	public static function reset_section(): void {
+		self::guard();
+
+		$section = isset( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
+		if ( ! isset( OptionsSchema::sections()[ $section ] ) || 'tools' === $section ) {
+			wp_send_json_error( [ 'message' => __( 'تب ارسال‌شده معتبر نیست.', 'jaamstore' ) ], 400 );
+		}
+
+		if ( ! OptionsSchema::reset_section( $section ) ) {
+			wp_send_json_error( [ 'message' => __( 'بازنشانی ناموفق بود.', 'jaamstore' ) ], 500 );
+		}
+
+		wp_send_json_success( [ 'message' => __( 'این تب به پیش‌فرض برگشت.', 'jaamstore' ), 'section' => $section ] );
+	}
+
+	public static function search_products(): void {
+		self::guard();
+
+		$query = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
+		$items = [];
+
+		if ( strlen( $query ) >= 2 && class_exists( 'WP_Query' ) ) {
+			// جستجوی استاندارد وردپرس روی عنوان/اسلاگ + تطابق نرمال‌شده روی ایندکس برای فارسی/لاتین.
+			$args = [
+				'post_type' => 'product',
+				'post_status' => 'publish',
+				'posts_per_page' => 10,
+				'no_found_rows' => true,
+				'orderby' => 'date',
+				'order' => 'DESC',
+			];
+			$normalized = \JaamStore\Catalog\Normalizer::normalize_search( $query );
+			$terms = array_filter( explode( ' ', $normalized ) );
+			if ( $terms ) {
+				$meta_query = [ 'relation' => 'AND' ];
+				foreach ( $terms as $term ) {
+					$meta_query[] = [ 'key' => '_jaam_search_index', 'value' => $term, 'compare' => 'LIKE' ];
+				}
+				$args['meta_query'] = $meta_query;
+			} else {
+				$args['s'] = $query;
+			}
+
+			$product_query = new \WP_Query( $args );
+			foreach ( (array) $product_query->posts as $post ) {
+				$items[] = self::product_item( (int) $post->ID );
+			}
+		}
+
+		wp_send_json_success( [ 'items' => array_values( array_filter( $items ) ) ] );
+	}
+
+	private static function product_item( int $id ): ?array {
+		$title = function_exists( 'get_the_title' ) ? (string) get_the_title( $id ) : '';
+		if ( '' === $title ) {
+			return null;
+		}
+		$image = '';
+		$sub = '';
+		if ( function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( $id );
+			if ( $product ) {
+				$dto = ProductAdapter::to_dto( $product );
+				$image = (string) $dto['image'];
+				$sub = (string) $dto['price_label'];
+			}
+		}
+		return [
+			'id' => $id,
+			'title' => $title,
+			'sub' => $sub,
+			'image' => $image,
+		];
+	}
+
+	public static function search_categories(): void {
+		self::guard();
+
+		$query = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
+		$items = [];
+		if ( strlen( $query ) >= 2 && function_exists( 'get_terms' ) ) {
+			$terms = get_terms(
+				[
+					'taxonomy' => 'product_cat',
+					'hide_empty' => false,
+					'search' => $query,
+					'number' => 10,
+				]
+			);
+			if ( is_array( $terms ) ) {
+				foreach ( $terms as $term ) {
+					$items[] = [
+						'id' => (int) $term->term_id,
+						'title' => (string) $term->name,
+						'sub' => (string) $term->slug,
+						'image' => '',
+					];
+				}
+			}
+		}
+
+		wp_send_json_success( [ 'items' => $items ] );
+	}
+
+	public static function create_system_pages(): void {
+		self::guard();
+
+		$result = Permalinks::create_system_pages();
+		wp_send_json_success(
+			[
+				'message' => __( 'برگه‌های سیستمی آماده شدند.', 'jaamstore' ),
+				'created' => $result['created'],
+				'skipped' => $result['skipped'],
+				'created_count' => count( $result['created'] ),
+				'skipped_count' => count( $result['skipped'] ),
+			]
+		);
+	}
+
+	public static function rebuild_index(): void {
+		self::guard();
+
+		$count = ProductAdapter::rebuild_all_index();
+		wp_send_json_success(
+			[
+				'message' => sprintf(
+					/* translators: %d: تعداد محصولات ایندکس‌شده */
+					__( 'ایندکس جستجو برای %d محصول بازسازی شد.', 'jaamstore' ),
+					$count
+				),
+				'count' => $count,
+			]
+		);
+	}
+
+	public static function import_options(): void {
+		self::guard();
+
+		$json = isset( $_POST['json'] ) ? wp_unslash( $_POST['json'] ) : '';
+		$sanitized = OptionsSchema::sanitize_import( (string) $json );
+		if ( null === $sanitized ) {
+			wp_send_json_error( [ 'message' => __( 'فایل JSON معتبر نیست.', 'jaamstore' ) ], 400 );
+		}
+
+		if ( ! function_exists( 'update_option' ) || ! update_option( OptionsSchema::OPTION_KEY, $sanitized ) ) {
+			// update_option اگر مقدار بدون تغییر باشد false می‌دهد؛ وجود داشتن کلید کافی است.
+			$current = function_exists( 'get_option' ) ? get_option( OptionsSchema::OPTION_KEY, null ) : null;
+			if ( null === $current ) {
+				wp_send_json_error( [ 'message' => __( 'درون‌ریزی تنظیمات ناموفق بود.', 'jaamstore' ) ], 500 );
+			}
+		}
+
+		wp_send_json_success( [ 'message' => __( 'تنظیمات درون‌ریزی شد.', 'jaamstore' ) ] );
+	}
+}

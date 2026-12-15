@@ -1,0 +1,612 @@
+/**
+ * admin-panel.js — منطق داشبورد کلاسیک جم استور و متاباکس‌ها (فاز ۲)
+ *
+ * - تب‌های عمودی با حفظ تب فعال در URL Hash
+ * - تکرارگرهای مرتب‌شونده: افزودن، حذف، جمع‌کردن و Drag & Drop (HTML5)
+ * - فیلد تصویر: رسانه وردپرس (wp.media) + گالری آماده استودیویی جم استور
+ * - انتخابگر آیکون Lucide و پالت رنگ محصول
+ * - جستجوگر AJAX محصولات/دسته‌ها
+ * - ذخیره آنی تنظیمات هر تب با AJAX + بازنشانی بخش + برون‌بری/درون‌ریزی JSON
+ *
+ * قرارداد نام‌گذاری فیلدها: نمونه جدید از <template data-jaam-repeater-template>
+ * کلون می‌شود و جای‌نگهدارهای __INDEX__ و __QINDEX__ با شناسه یکتا جایگزین
+ * می‌شوند؛ سمت PHP هنگام sanitization کلیدها را با array_values بازشماری می‌کند.
+ */
+(function () {
+  'use strict';
+
+  var cfg = window.jaamAdmin || {};
+  var nonce = cfg.nonce || '';
+  var ajaxUrl = cfg.ajaxUrl || '/wp-admin/admin-ajax.php';
+  var i18n = cfg.i18n || {};
+  var counter = 0;
+
+  function uniqueIndex() {
+    counter += 1;
+    return 'x' + Date.now().toString(36) + counter;
+  }
+
+  function qs(selector, root) {
+    return (root || document).querySelector(selector);
+  }
+  function qsa(selector, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(selector));
+  }
+
+  function adminToast(message, isError) {
+    if (window.JaamUI && window.JaamUI.toast) {
+      window.JaamUI.toast(message);
+      return;
+    }
+    var status = qs('.jaam-form-status.is-active');
+    if (status) {
+      status.textContent = message;
+      status.classList.toggle('is-error', !!isError);
+    } else {
+      window.alert(message);
+    }
+  }
+
+  function postAjax(data) {
+    var body = new FormData();
+    Object.keys(data).forEach(function (key) {
+      body.append(key, data[key]);
+    });
+    body.append('_ajax_nonce', nonce);
+    return window
+      .fetch(ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (res) {
+        return res.json();
+      });
+  }
+
+  /* ---------------- تب‌های داشبورد ---------------- */
+
+  function activateTab(hash) {
+    var links = qsa('[data-jaam-tab-link]');
+    var target = hash && hash.indexOf('#jaam-') === 0 ? hash.slice(1) : 'jaam-tab-general';
+    var found = false;
+    links.forEach(function (link) {
+      var panelId = link.getAttribute('data-jaam-tab-link');
+      var panel = document.getElementById(panelId);
+      var active = panelId === target;
+      if (active) found = true;
+      link.classList.toggle('is-active', active);
+      link.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (panel) panel.classList.toggle('is-active', active);
+    });
+    if (!found && links.length) {
+      var first = links[0].getAttribute('data-jaam-tab-link');
+      links.forEach(function (link) {
+        var active = link.getAttribute('data-jaam-tab-link') === first;
+        link.classList.toggle('is-active', active);
+        var panel = document.getElementById(first);
+        if (panel) panel.classList.toggle('is-active', active);
+      });
+    }
+  }
+
+  function initTabs() {
+    var links = qsa('[data-jaam-tab-link]');
+    if (!links.length) return;
+    links.forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        var id = link.getAttribute('data-jaam-tab-link');
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#' + id);
+        }
+        activateTab('#' + id);
+      });
+    });
+    window.addEventListener('hashchange', function () {
+      activateTab(window.location.hash);
+    });
+    activateTab(window.location.hash);
+  }
+
+  /* ---------------- تکرارگرها ---------------- */
+
+  function itemTitle(item) {
+    var source = qs('[data-jaam-item-title-source]', item);
+    var titleEl = qs('.jaam-item-title', item);
+    if (!source || !titleEl) return;
+    var value = '';
+    if (source.tagName === 'SELECT') {
+      value = source.options[source.selectedIndex] ? source.options[source.selectedIndex].text : '';
+    } else {
+      value = source.value || '';
+    }
+    titleEl.textContent = value.trim() !== '' ? value.trim() : 'آیتم جدید';
+  }
+
+  function refreshTitles(root) {
+    qsa('[data-jaam-repeater-item]', root || document).forEach(itemTitle);
+  }
+
+  function replaceIndexes(node, indexValue, qIndexValue) {
+    qsa('[name], [id], [for]', node).forEach(function (el) {
+      ['name', 'id', 'for'].forEach(function (attr) {
+        var val = el.getAttribute(attr);
+        if (val && val.indexOf('__INDEX__') !== -1) {
+          el.setAttribute(attr, val.split('__INDEX__').join(indexValue));
+        }
+        if (val && val.indexOf('__QINDEX__') !== -1) {
+          el.setAttribute(attr, val.split('__QINDEX__').join(qIndexValue));
+        }
+      });
+    });
+  }
+
+  function addRepeaterItem(repeater, fill) {
+    if (!repeater) return null;
+    var template = qs('template[data-jaam-repeater-template]', repeater);
+    var list = qs('.jaam-repeater-items', repeater);
+    if (!template || !list) return null;
+    var fragment = template.content.cloneNode(true);
+    var wrapper = document.createElement('div');
+    wrapper.appendChild(fragment);
+    var item = qs('[data-jaam-repeater-item]', wrapper);
+    if (!item) return null;
+    replaceIndexes(item, uniqueIndex(), uniqueIndex());
+    list.appendChild(item);
+    if (typeof fill === 'function') fill(item);
+    itemTitle(item);
+    bindRepeaterItem(item);
+    return item;
+  }
+
+  function bindRepeaterItem(item) {
+    var collapseBtn = qs('.jaam-item-collapse', item);
+    if (collapseBtn) {
+      collapseBtn.addEventListener('click', function () {
+        item.classList.toggle('is-collapsed');
+      });
+    }
+    var removeBtn = qs('.jaam-item-remove', item);
+    if (removeBtn) {
+      removeBtn.addEventListener('click', function () {
+        item.remove();
+      });
+    }
+    var source = qs('[data-jaam-item-title-source]', item);
+    if (source) {
+      source.addEventListener('input', function () {
+        itemTitle(item);
+      });
+      source.addEventListener('change', function () {
+        itemTitle(item);
+      });
+    }
+    // دکمه افزودن آیتم تو در تو (مثل پرسش‌های داخل بخش FAQ).
+    var nestedAdd = qs('[data-jaam-nested-add]', item);
+    if (nestedAdd && !nestedAdd.dataset.jaamBound) {
+      nestedAdd.dataset.jaamBound = '1';
+      nestedAdd.addEventListener('click', function () {
+        var nestedRepeater = nestedAdd.closest('[data-jaam-repeater]');
+        addRepeaterItem(nestedRepeater);
+      });
+    }
+    initDrag(item);
+  }
+
+  function initDrag(item) {
+    var handle = qs('[data-jaam-drag-handle]', item);
+    if (!handle) return;
+    handle.addEventListener('mousedown', function () {
+      item.setAttribute('draggable', 'true');
+    });
+    document.addEventListener('mouseup', function () {
+      item.removeAttribute('draggable');
+    });
+    item.addEventListener('dragstart', function (event) {
+      item.classList.add('is-dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        try {
+          event.dataTransfer.setData('text/plain', 'jaam-repeater-item');
+        } catch (e) {}
+      }
+    });
+    item.addEventListener('dragend', function () {
+      item.classList.remove('is-dragging');
+      item.removeAttribute('draggable');
+    });
+    item.addEventListener('dragover', function (event) {
+      var dragging = qs('.jaam-repeater-item.is-dragging');
+      if (!dragging || dragging === item) return;
+      event.preventDefault();
+      var list = item.parentNode;
+      if (!list) return;
+      var rect = item.getBoundingClientRect();
+      var after = event.clientY < rect.top + rect.height / 2;
+      // در لیست عمودی RTL هم ترتیب سند همان ترتیب نمایش است.
+      if (after) {
+        list.insertBefore(dragging, item);
+      } else {
+        list.insertBefore(dragging, item.nextSibling);
+      }
+    });
+  }
+
+  function initRepeaters() {
+    qsa('[data-jaam-repeater]').forEach(function (repeater) {
+      var addBtn = qs('[data-jaam-repeater-add]', repeater);
+      if (addBtn && !addBtn.dataset.jaamBound) {
+        addBtn.dataset.jaamBound = '1';
+        addBtn.addEventListener('click', function () {
+          addRepeaterItem(repeater);
+        });
+      }
+      // دکمه‌های افزودن تو در تو که مستقیم در repeater والد هستند (FAQ سطح بخش
+      // از مسیر bindRepeaterItem پوشش داده می‌شوند؛ اینجا برای آیتم‌های سروری).
+      qsa('[data-jaam-repeater-item]', repeater).forEach(function (item) {
+        // bind فقط یک بار برای هر آیتم (نشانه روی دکمه حذف).
+        var removeBtn = qs('.jaam-item-remove', item);
+        if (removeBtn && !removeBtn.dataset.jaamBound) {
+          removeBtn.dataset.jaamBound = '1';
+          bindRepeaterItem(item);
+        }
+      });
+    });
+    // دکمه‌های nested-add که بیرون از آیتم بخش قرار دارند هم پوشش داده شوند.
+    qsa('[data-jaam-nested-add]').forEach(function (btn) {
+      if (btn.dataset.jaamBound) return;
+      btn.dataset.jaamBound = '1';
+      btn.addEventListener('click', function () {
+        var nestedRepeater = btn.closest('[data-jaam-repeater]');
+        addRepeaterItem(nestedRepeater);
+      });
+    });
+    refreshTitles(document);
+  }
+
+  /* ---------------- فیلد تصویر ---------------- */
+
+  function setImageValue(field, value, url) {
+    var hidden = qs('.jaam-image-value', field);
+    var preview = qs('.jaam-image-preview', field);
+    if (hidden) hidden.value = value || '';
+    if (preview) {
+      if (url) {
+        preview.src = url;
+        field.classList.add('has-image');
+      } else {
+        preview.removeAttribute('src');
+        field.classList.remove('has-image');
+      }
+    }
+    qsa('.jaam-studio-item', field).forEach(function (btn) {
+      btn.classList.toggle('is-selected', btn.getAttribute('data-value') === value);
+    });
+  }
+
+  function initImageFields() {
+    qsa('[data-jaam-image-field]').forEach(function (field) {
+      var mediaBtn = qs('.jaam-media-btn', field);
+      if (mediaBtn) {
+        mediaBtn.addEventListener('click', function () {
+          if (!window.wp || !window.wp.media) return;
+          var frame = window.wp.media({
+            title: i18n.mediaTitle || 'انتخاب تصویر',
+            button: { text: i18n.mediaButton || 'استفاده از این تصویر' },
+            multiple: false
+          });
+          frame.on('select', function () {
+            var attachment = frame.state().get('selection').first().toJSON();
+            var url = attachment.url || '';
+            if (attachment.sizes && attachment.sizes.medium) url = attachment.sizes.medium.url;
+            setImageValue(field, String(attachment.id), url);
+          });
+          frame.open();
+        });
+      }
+      var studioBtn = qs('.jaam-studio-btn', field);
+      var grid = qs('.jaam-studio-grid', field);
+      if (studioBtn && grid) {
+        studioBtn.addEventListener('click', function () {
+          grid.hidden = !grid.hidden;
+        });
+      }
+      var removeBtn = qs('.jaam-image-remove', field);
+      if (removeBtn) {
+        removeBtn.addEventListener('click', function () {
+          setImageValue(field, '', '');
+        });
+      }
+      qsa('.jaam-studio-item', field).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setImageValue(field, btn.getAttribute('data-value'), btn.getAttribute('data-url'));
+          if (grid) grid.hidden = true;
+        });
+      });
+    });
+  }
+
+  /* ---------------- انتخابگر آیکون و پالت رنگ ---------------- */
+
+  function initIconPickers() {
+    qsa('[data-jaam-icon-picker]').forEach(function (picker) {
+      var hidden = qs('.jaam-icon-value', picker.parentNode) || picker.querySelector('input[type="hidden"]');
+      // hidden input داخل همان wrapper فیلد است؛ نزدیک‌ترین والد مشترک را هم چک کن.
+      if (!hidden) {
+        var wrap = picker.closest('.jaam-field');
+        hidden = wrap ? qs('.jaam-icon-value', wrap) : null;
+      }
+      qsa('.jaam-icon-option', picker).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          qsa('.jaam-icon-option', picker).forEach(function (b) {
+            b.classList.remove('is-selected');
+          });
+          btn.classList.add('is-selected');
+          if (hidden) hidden.value = btn.getAttribute('data-value') || '';
+        });
+      });
+    });
+  }
+
+  function initPalettes() {
+    qsa('[data-jaam-palette]').forEach(function (palette) {
+      var targetId = palette.getAttribute('data-jaam-palette');
+      var repeater = document.getElementById(targetId);
+      qsa('button[data-hex]', palette).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var hex = btn.getAttribute('data-hex');
+          var name = btn.getAttribute('data-name') || '';
+          var item = addRepeaterItem(repeater, function (newItem) {
+            var hexInput = qs('.jaam-color-hex', newItem);
+            var nameInput = qs('.jaam-color-name', newItem);
+            if (hexInput) hexInput.value = hex;
+            if (nameInput) nameInput.value = name;
+          });
+          if (item) {
+            var hexInput = qs('.jaam-color-hex', item);
+            if (hexInput) hexInput.value = hex;
+          }
+        });
+      });
+    });
+  }
+
+  /* ---------------- جستجوگر AJAX محصول/دسته ---------------- */
+
+  function initAjaxSelects() {
+    qsa('[data-jaam-ajax-select]').forEach(function (wrap) {
+      var type = wrap.getAttribute('data-jaam-ajax-select');
+      var input = qs('.jaam-ajax-input', wrap);
+      var hidden = qs('.jaam-ajax-value', wrap);
+      var results = qs('.jaam-ajax-results', wrap);
+      var chosen = qs('.jaam-ajax-chosen', wrap);
+      var chosenText = chosen ? qs('.jaam-ajax-chosen-text', chosen) : null;
+      var removeBtn = chosen ? qs('button', chosen) : null;
+      if (!input || !hidden || !results) return;
+      var timer = null;
+
+      if (removeBtn) {
+        removeBtn.addEventListener('click', function () {
+          hidden.value = '';
+          input.value = '';
+          if (chosen) chosen.classList.remove('is-visible');
+        });
+      }
+
+      input.addEventListener('input', function () {
+        window.clearTimeout(timer);
+        var q = input.value.trim();
+        if (q.length < 2) {
+          results.classList.remove('is-open');
+          results.innerHTML = '';
+          return;
+        }
+        timer = window.setTimeout(function () {
+          postAjax({
+            action: type === 'categories' ? 'jaam_search_categories' : 'jaam_search_products',
+            q: q
+          })
+            .then(function (res) {
+              results.innerHTML = '';
+              var items = (res && res.data && res.data.items) || [];
+              if (!items.length) {
+                results.innerHTML =
+                  '<div class="jaam-ajax-result" role="status">' +
+                  (i18n.noResult || 'نتیجه‌ای پیدا نشد.') +
+                  '</div>';
+              } else {
+                items.forEach(function (item) {
+                  var btn = document.createElement('button');
+                  btn.type = 'button';
+                  btn.className = 'jaam-ajax-result';
+                  btn.setAttribute('data-id', item.id);
+                  btn.setAttribute('data-title', item.title);
+                  var img = item.image
+                    ? '<img src="' + item.image + '" alt="">'
+                    : '';
+                  btn.innerHTML =
+                    img +
+                    '<span>' +
+                    String(item.title).replace(/</g, '&lt;') +
+                    (item.sub ? '<small>' + String(item.sub).replace(/</g, '&lt;') + '</small>' : '') +
+                    '</span>';
+                  btn.addEventListener('click', function () {
+                    hidden.value = String(item.id);
+                    input.value = item.title;
+                    if (chosen && chosenText) {
+                      chosenText.textContent = item.title;
+                      chosen.classList.add('is-visible');
+                    }
+                    results.classList.remove('is-open');
+                    results.innerHTML = '';
+                  });
+                  results.appendChild(btn);
+                });
+              }
+              results.classList.add('is-open');
+            })
+            .catch(function () {
+              results.classList.remove('is-open');
+            });
+        }, 220);
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!wrap.contains(event.target)) {
+          results.classList.remove('is-open');
+        }
+      });
+    });
+  }
+
+  /* ---------------- فرم‌های تنظیمات (ذخیره AJAX تبی) ---------------- */
+
+  function initOptionForms() {
+    qsa('form.jaam-options-form').forEach(function (form) {
+      var status = qs('.jaam-form-status', form);
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var section = form.getAttribute('data-section') || '';
+        var body = new FormData(form);
+        body.append('action', 'jaam_save_options');
+        body.append('_ajax_nonce', nonce);
+        if (status) {
+          status.textContent = i18n.saving || 'در حال ذخیره…';
+          status.classList.remove('is-error');
+        }
+        window
+          .fetch(ajaxUrl, { method: 'POST', body: body, credentials: 'same-origin' })
+          .then(function (res) {
+            return res.json();
+          })
+          .then(function (res) {
+            if (res && res.success) {
+              if (status) status.textContent = (res.data && res.data.message) || i18n.saved || 'ذخیره شد.';
+              adminToast((res.data && res.data.message) || i18n.saved || 'ذخیره شد.');
+            } else {
+              var msg = (res && res.data && res.data.message) || i18n.error || 'خطا در ذخیره';
+              if (status) {
+                status.textContent = msg;
+                status.classList.add('is-error');
+              }
+              adminToast(msg, true);
+            }
+          })
+          .catch(function () {
+            if (status) {
+              status.textContent = i18n.error || 'خطا در ذخیره';
+              status.classList.add('is-error');
+            }
+          });
+      });
+
+      var resetBtn = qs('[data-jaam-reset-section]', form);
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          if (!window.confirm(i18n.confirmReset || 'این بخش به پیش‌فرض برگردد؟')) return;
+          postAjax({
+            action: 'jaam_reset_options_section',
+            section: form.getAttribute('data-section') || ''
+          }).then(function (res) {
+            if (res && res.success) {
+              window.location.reload();
+            } else {
+              adminToast(i18n.error || 'خطا در بازنشانی', true);
+            }
+          });
+        });
+      }
+    });
+  }
+
+  /* ---------------- ابزارها (تب ۷) ---------------- */
+
+  function initTools() {
+    var createBtn = document.getElementById('jaam-create-system-pages');
+    if (createBtn) {
+      createBtn.addEventListener('click', function () {
+        if (!window.confirm(i18n.confirmPages || '')) return;
+        postAjax({ action: 'jaam_create_system_pages' }).then(function (res) {
+          if (res && res.success) {
+            var d = res.data || {};
+            var msg =
+              (i18n.pagesCreated || 'برگه‌های سیستمی آماده شدند.') +
+              ' (' +
+              (d.created_count || 0) +
+              ' ساخته شد، ' +
+              (d.skipped_count || 0) +
+              ' از قبل بود)';
+            adminToast(msg);
+            createBtn.disabled = true;
+          } else {
+            adminToast(i18n.error || 'خطا', true);
+          }
+        });
+      });
+    }
+
+    var rebuildBtn = document.getElementById('jaam-rebuild-index');
+    if (rebuildBtn) {
+      rebuildBtn.addEventListener('click', function () {
+        if (!window.confirm(i18n.confirmRebuild || '')) return;
+        postAjax({ action: 'jaam_rebuild_index' }).then(function (res) {
+          if (res && res.success) {
+            adminToast((res.data && res.data.message) || i18n.indexRebuilt || 'ایندکس بازسازی شد.');
+          } else {
+            adminToast(i18n.error || 'خطا', true);
+          }
+        });
+      });
+    }
+
+    var jsonBox = document.getElementById('jaam-options-json');
+    var exportBtn = document.getElementById('jaam-export-options');
+    if (exportBtn && jsonBox) {
+      exportBtn.addEventListener('click', function () {
+        var blob = new Blob([jsonBox.value], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'jaamstore-options.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    var fileInput = document.getElementById('jaam-import-file');
+    if (fileInput && jsonBox) {
+      fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          jsonBox.value = String(reader.result || '');
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    var importBtn = document.getElementById('jaam-import-options');
+    if (importBtn && jsonBox) {
+      importBtn.addEventListener('click', function () {
+        postAjax({ action: 'jaam_import_options', json: jsonBox.value }).then(function (res) {
+          if (res && res.success) {
+            window.location.reload();
+          } else {
+            adminToast((res && res.data && res.data.message) || i18n.error || 'خطا در درون‌ریزی', true);
+          }
+        });
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initTabs();
+    initRepeaters();
+    initImageFields();
+    initIconPickers();
+    initPalettes();
+    initAjaxSelects();
+    initOptionForms();
+    initTools();
+  });
+})();

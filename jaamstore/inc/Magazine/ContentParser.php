@@ -1,0 +1,105 @@
+<?php
+/**
+ * استخراج فهرست مطالب (TOC) و زمان مطالعه از محتوای ویرایشگر کلاسیک.
+ *
+ * پلن فاز ۲ گام ۳ (پرچم فعال‌سازی در ArticleMetaBox) و فاز ۷ (رندر کامل):
+ * تیترهای H2/H3 متن مقاله مبنای TOC هستند. زمان مطالعه دستی متاباکس
+ * اولویت دارد؛ در غیر این صورت تعداد کلمات ÷ ۲۰۰ (حداقل ۱ دقیقه).
+ *
+ * @package JaamStore
+ * @subpackage Magazine
+ */
+
+namespace JaamStore\Magazine;
+
+use JaamStore\Admin\MetaBoxes\ArticleMetaBox;
+
+class ContentParser {
+
+	/** زمان مطالعه: متای دستی ← محاسبه از متن. */
+	public static function reading_time( int $post_id, string $content = '' ): int {
+		$manual = trim( ArticleMetaBox::reading_time_value( $post_id ) );
+		if ( '' !== $manual && (int) $manual > 0 ) {
+			return (int) $manual;
+		}
+		return self::reading_time_from_content( $content );
+	}
+
+	public static function reading_time_from_content( string $content ): int {
+		$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $content ) ) );
+		if ( '' === $text ) {
+			return 1;
+		}
+		$words = count( preg_split( '/\s+/u', $text ) );
+		return max( 1, (int) ceil( $words / 200 ) );
+	}
+
+	/**
+	 * استخراج TOC از H2/H3.
+	 *
+	 * @return array<int, array{level:int, text:string, id:string}>
+	 */
+	public static function toc_from_content( string $content ): array {
+		$toc = [];
+		if ( ! preg_match_all( '/<(h[23])[^>]*>(.*?)<\/h[23]>/is', $content, $matches, PREG_SET_ORDER ) ) {
+			return $toc;
+		}
+		$used_ids = [];
+		foreach ( $matches as $match ) {
+			$level = 'h3' === strtolower( $match[1] ) ? 3 : 2;
+			$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $match[2] ) ) );
+			if ( '' === $text ) {
+				continue;
+			}
+			$id = self::slugify_heading( $text );
+			if ( '' === $id ) {
+				$id = 'heading-' . ( count( $toc ) + 1 );
+			}
+			$base = $id;
+			$suffix = 2;
+			while ( isset( $used_ids[ $id ] ) ) {
+				$id = $base . '-' . $suffix;
+				$suffix++;
+			}
+			$used_ids[ $id ] = true;
+			$toc[] = [ 'level' => $level, 'text' => $text, 'id' => $id ];
+		}
+		return $toc;
+	}
+
+	/** اسلاگ یکتای لاتین از متن تیتر (فارسی: transliteration نمی‌شود؛ fallback شمارنده در فراخواننده). */
+	private static function slugify_heading( string $text ): string {
+		$text = function_exists( 'mb_strtolower' ) ? mb_strtolower( $text, 'UTF-8' ) : strtolower( $text );
+		$text = (string) preg_replace( '/[^a-z0-9]+/', '-', $text );
+		$text = trim( $text, '-' );
+		return $text;
+	}
+
+	/** افزودن id به تیترهای H2/H3 محتوا بر اساس TOC (برای anchorهای TOC). */
+	public static function add_heading_ids( string $content, array $toc ): string {
+		if ( ! $toc ) {
+			return $content;
+		}
+		$index = 0;
+		return (string) preg_replace_callback(
+			'/<(h[23])(\s[^>]*)?>(.*?)<\/h[23]>/is',
+			static function ( array $match ) use ( $toc, &$index ): string {
+				$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $match[3] ) ) );
+				if ( '' === $text ) {
+					return $match[0];
+				}
+				if ( ! isset( $toc[ $index ] ) ) {
+					return $match[0];
+				}
+				$id = $toc[ $index ]['id'];
+				$index++;
+				$attrs = isset( $match[2] ) ? (string) $match[2] : '';
+				if ( false !== strpos( $attrs, 'id=' ) ) {
+					return $match[0];
+				}
+				return '<' . $match[1] . ' id="' . $id . '"' . $attrs . '>' . $match[3] . '</' . $match[1] . '>';
+			},
+			$content
+		);
+	}
+}

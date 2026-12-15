@@ -1,0 +1,107 @@
+<?php
+/**
+ * راه‌انداز قالب جم استور.
+ *
+ * - ثبت PSR-4 Autoloader برای JaamStore\ ← inc/
+ * - سرویس‌های فرانت‌اند همیشه؛ سرویس‌های ادمین فقط در is_admin()
+ *
+ * @package JaamStore
+ */
+
+namespace JaamStore;
+
+use JaamStore\Setup\ClassicMode;
+use JaamStore\Setup\Enqueue;
+use JaamStore\Setup\Permalinks;
+use JaamStore\Setup\ThemeSetup;
+
+class Bootstrap {
+
+	private static $initialized = false;
+
+	/** نسخه قالب (از هدر style.css در صورت فعال بودن وردپرس). */
+	public static function version(): string {
+		if ( defined( 'JAAMSTORE_VERSION' ) ) {
+			return (string) JAAMSTORE_VERSION;
+		}
+		if ( function_exists( 'wp_get_theme' ) ) {
+			$theme = wp_get_theme();
+			if ( $theme && $theme->exists() ) {
+				$version = $theme->get( 'Version' );
+				if ( $version ) {
+					return (string) $version;
+				}
+			}
+		}
+		return '1.0.0';
+	}
+
+	public static function init(): void {
+		if ( self::$initialized ) {
+			return;
+		}
+		self::$initialized = true;
+
+		self::register_autoloader();
+
+		// توابع کمکی عمومی قالب (jaam_*).
+		require_once __DIR__ . '/Helpers.php';
+
+		// --- سرویس‌های مشترک فرانت‌اند و ادمین ---
+		ThemeSetup::register();
+		ClassicMode::register();
+		Enqueue::register();
+		Permalinks::register();
+
+		// ایندکس‌سازی خودکار محصول هنگام ذخیره در پیشخوان (فاز ۳).
+		if ( is_admin() ) {
+			\JaamStore\Catalog\ProductAdapter::register_hooks();
+			self::register_admin_services();
+			self::woocommerce_notice();
+		}
+	}
+
+	private static function register_autoloader(): void {
+		spl_autoload_register(
+			static function ( string $class ): void {
+				$prefix = 'JaamStore\\';
+				if ( 0 !== strpos( $class, $prefix ) ) {
+					return;
+				}
+				$relative = str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) );
+				$file = __DIR__ . '/' . $relative . '.php';
+				if ( is_file( $file ) ) {
+					require_once $file;
+				}
+			}
+		);
+	}
+
+	private static function register_admin_services(): void {
+		\JaamStore\Admin\ThemeOptions\OptionsPage::register();
+		\JaamStore\Admin\ThemeOptions\AjaxHandlers::register();
+
+		\JaamStore\Admin\MetaBoxes\ProductMetaBox::register();
+		\JaamStore\Admin\MetaBoxes\CategoryTermMeta::register();
+		\JaamStore\Admin\MetaBoxes\ArticleMetaBox::register();
+		\JaamStore\Admin\MetaBoxes\ServicePagesMetaBox::register();
+	}
+
+	/** هشدار نبود ووکامرس (فال‌بک خالی قالب کار می‌کند ولی فروشگاه خالی است). */
+	private static function woocommerce_notice(): void {
+		add_action(
+			'admin_notices',
+			static function (): void {
+				if ( class_exists( 'WooCommerce' ) ) {
+					return;
+				}
+				if ( ! current_user_can( 'manage_options' ) ) {
+					return;
+				}
+				echo '<div class="notice notice-warning"><p>';
+				echo esc_html__( 'قالب جم استور برای نمایش فروشگاه به افزونه ووکامرس نیاز دارد. پنل تنظیمات و متاباکس‌ها فعال‌اند، اما کاتالوگ تا نصب ووکامرس خالی نمایش داده می‌شود.', 'jaamstore' );
+				echo '</p></div>';
+			}
+		);
+	}
+}
