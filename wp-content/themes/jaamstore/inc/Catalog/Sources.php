@@ -4,6 +4,64 @@ namespace JaamStore\Catalog;
 /** Resolve builder selections against the current catalogue, not a copy of its content. */
 final class Sources
 {
+    /** Resolve only enabled sections in their saved order, without querying disabled rails. */
+    public static function homepage(array $config): array
+    {
+        $sections = [];
+        foreach ($config['sections'] ?? [] as $row) {
+            if (empty($row['enabled'])) {
+                continue;
+            }
+            $key = $row['key'];
+            if (!isset(\JaamStore\Admin\Schema::SECTIONS[$key])) {
+                continue;
+            }
+            $sections[$key] = match ($key) {
+                'orbs' => ($config['orb_mode'] ?? 'auto') === 'auto'
+                    ? Categories::quick()
+                    : self::categoryItems($config['orbs'] ?? []),
+                'brands' => !empty($config['brands'])
+                    ? self::categoryItems($config['brands'])
+                    : (!empty($config['parent'])
+                        ? Categories::children((int) $config['parent'])
+                        : []),
+                'first', 'second' => ['settings' => $config[$key], 'items' => self::rail($config[$key])],
+                'journal' => [
+                    'title' => $config['journal']['title'],
+                    'items' => get_posts([
+                        'post_type' => 'post',
+                        'post_status' => 'publish',
+                        'has_password' => false,
+                        'posts_per_page' => max(1, min(100, (int) $config['journal']['count'])),
+                        'cat' => absint($config['journal']['category'] ?? 0),
+                    ]),
+                    'benefits' => $config['benefits'] ?? [],
+                ],
+                default => $config[$key] ?? [],
+            };
+        }
+        return $sections;
+    }
+
+    private static function categoryItems(array $rows): array
+    {
+        $items = [];
+        foreach ($rows as $row) {
+            if (empty($row['category'])) {
+                if (!empty($row['url'])) {
+                    $items[] = $row;
+                }
+                continue;
+            }
+            $term = get_term((int) $row['category'], 'product_cat');
+            if (!($term instanceof \WP_Term)) {
+                continue;
+            }
+            $items[] = array_filter($row, static fn($value) => $value !== '') + Categories::read($term);
+        }
+        return $items;
+    }
+
     public static function columns(array $group): array
     {
         if (($group['mode'] ?? 'auto') === 'auto') {

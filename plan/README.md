@@ -51,7 +51,7 @@
 2. [`02-typography-tokens-and-css-pipeline.md`](./01-phase-1-foundation-and-design-system/02-typography-tokens-and-css-pipeline.md): فونت وزیرمتن، متغیرهای `:root`، انتقال ۶ فایل CSS اصلی رفرنس و استقرار تصاویر گرافیکی UI.
 3. [`03-svg-icons-and-ui-primitives.md`](./01-phase-1-foundation-and-design-system/03-svg-icons-and-ui-primitives.md): رجیستری آیکون‌های Lucide در PHP/JS و کامپوننت‌های پایه (`Crumbs`, `PageHead`, `SectionTitle`, `Empty`, `Modal`, `Toast`, `Money`).
 
-### پوشه `02-phase-2-classic-admin-dashboard-and-metaboxes/` — فاز ۲: داشبورد ادمین حرفه‌ای کلاسیک و متاباکس‌ها
+### [فاز ۲: داشبورد کلاسیک و متاباکس‌ها](./02-phase-2-classic-admin-dashboard-and-metaboxes/README.md)
 1. [`01-classic-theme-options-panel.md`](./02-phase-2-classic-admin-dashboard-and-metaboxes/01-classic-theme-options-panel.md): معماری و جزئیات ۷ تب «پنل تنظیمات کلاسیک جم استور» (عمومی، تماس، مگامنو ساز، صفحه اصلی ساز، فروشگاه و نگاشت ویژگی‌ها، سفارش‌ها، ابزارها).
 2. [`02-product-and-category-classic-metaboxes.md`](./02-phase-2-classic-admin-dashboard-and-metaboxes/02-product-and-category-classic-metaboxes.md): متاباکس‌های کلاسیک صفحه ویرایش محصول و صفحه افزودن/ویرایش دسته‌بندی ووکامرس (گالری آرت‌ورک استودیویی، استایل گوی، رنگ‌بندی، حالت استعلامی و مشخصات فنی).
 3. [`03-magazine-and-service-pages-metaboxes.md`](./02-phase-2-classic-admin-dashboard-and-metaboxes/03-magazine-and-service-pages-metaboxes.md): متاباکس‌های کلاسیک نوشته‌های مجله جم و تکرارگرهای (Repeater) کلاسیک برگه‌های خدماتی (`FAQ`, `Terms`, `Licenses`, `Contact`).

@@ -29,18 +29,23 @@ final class Panel
             }
             wp_enqueue_media();
             wp_enqueue_editor();
-            wp_enqueue_style('jaam-font', get_theme_file_uri('assets/css/fonts.css'), [], \JaamStore\Setup\Enqueue::version('assets/css/fonts.css'));
+            wp_enqueue_style(
+                'jaam-font',
+                get_theme_file_uri('assets/css/fonts.css'),
+                [],
+                \JaamStore\Setup\Enqueue::version('assets/css/fonts.css'),
+            );
             wp_enqueue_style(
                 'jaam-panel',
                 get_theme_file_uri('assets/css/admin-panel.css'),
                 ['wp-color-picker', 'jaam-font'],
-                '1.0.0',
+                \JaamStore\Setup\Enqueue::version('assets/css/admin-panel.css'),
             );
             wp_enqueue_script(
                 'jaam-panel',
                 get_theme_file_uri('assets/js/admin-panel.js'),
                 ['jquery-ui-sortable', 'wp-color-picker'],
-                '1.0.0',
+                \JaamStore\Setup\Enqueue::version('assets/js/admin-panel.js'),
                 true,
             );
             $images = [];
@@ -54,6 +59,8 @@ final class Panel
                 'images' => $images,
                 'icons' => Icons::all_choices(),
                 'palette' => Schema::PALETTE,
+                'groups' => array_column(Bootstrap::settings('shop')['groups'], 'title'),
+                'manage' => current_user_can('manage_options'),
             ]);
         });
         add_action('wp_ajax_jaam_panel', [self::class, 'request']);
@@ -61,6 +68,9 @@ final class Panel
     static function mount($tab, $values)
     {
         $config = ['fields' => Schema::fields($tab), 'values' => $values];
+        if (in_array($tab, Settings::tabs(), true)) {
+            $config['revision'] = Settings::revision($tab);
+        }
         echo '<div class="jaam-fields" data-tab="',
             esc_attr($tab),
             '" data-config="',
@@ -69,7 +79,7 @@ final class Panel
     }
     static function screen()
     {
-        echo '<div class="wrap jaam-panel"><h1>داشبورد جم استور</h1><nav>';
+        echo '<div class="wrap jaam-panel"><h1>داشبورد جم استور</h1><nav aria-label="بخش‌های تنظیمات">';
         foreach (Schema::TABS as $id => $name) {
             echo '<a href="#', $id, '">', $name, '</a>';
         }
@@ -78,7 +88,8 @@ final class Panel
             echo '<section hidden id="jaam-', $id, '"><h2>', $name, '</h2>';
             if ($id === 'tools') {
                 $preview = add_query_arg('jaam_preview', wp_create_nonce('jaam_preview'), home_url('/'));
-                echo '<p><a class="button" target="_blank" rel="noopener" href="', esc_url($preview),
+                echo '<p><a class="button" target="_blank" rel="noopener" href="',
+                    esc_url($preview),
                     '">پیش‌نمایش سیستم طراحی ↗</a></p>';
                 foreach (
                     [
@@ -93,7 +104,7 @@ final class Panel
                 echo '<p>درون‌ریزی JSON <input type="file" accept=".json"></p>';
             } else {
                 self::mount($id, Bootstrap::settings($id));
-                echo '<button class="button button-primary" data-op="save">ذخیره تغییرات</button> <button class="button" data-op="reset">بازنشانی بخش</button>';
+                echo '<div class="jaam-actions"><button class="button button-primary" data-op="save">ذخیره تغییرات</button> <button class="button" data-op="reset">بازنشانی بخش</button><span class="jaam-state"></span></div>';
             }
             echo '</section>';
         }
@@ -110,7 +121,7 @@ final class Panel
         if (!current_user_can('manage_options')) {
             wp_send_json_error(null, 403);
         }
-        $tabs = array_diff(array_keys(Schema::TABS), ['tools']);
+        $tabs = Settings::tabs();
         $data = json_decode(wp_unslash((string) ($_POST['data'] ?? '')), true);
         switch ($op) {
             case 'pages':
@@ -138,32 +149,42 @@ final class Panel
                 foreach ($ids as $id) {
                     ProductAdapter::index($id);
                 }
-                wp_send_json_success(['more' => count($ids) === 30]);
+                wp_send_json_success([
+                    'more' => count($ids) === 30,
+                    'processed' => ($page - 1) * 30 + count($ids),
+                ]);
             case 'export':
-                $settings = [];
-                foreach ($tabs as $key) {
-                    $settings[$key] = Bootstrap::settings($key);
-                }
-                wp_send_json_success($settings);
+                wp_send_json_success(Settings::backup());
             case 'import':
-                if (!is_array($data) || array_diff($tabs, array_keys(array_filter($data, 'is_array')))) {
-                    wp_send_json_error();
-                }
-                foreach ($tabs as $key) {
-                    update_option('jaam_' . $key, Schema::clean(Schema::fields($key), $data[$key]), false);
-                }
-                break;
-            case 'reset':
             case 'save':
-                if (!in_array($tab, $tabs, true) || !is_array($data)) {
-                    wp_send_json_error();
+            case 'reset':
+                try {
+                    if (!is_array($data)) {
+                        throw new \InvalidArgumentException('ساختار JSON معتبر نیست.');
+                    }
+                    if ($op === 'import') {
+                        Settings::store(Settings::decode($data));
+                        wp_send_json_success();
+                    }
+                    if (!in_array($tab, $tabs, true)) {
+                        wp_send_json_error();
+                    }
+                    if (($_POST['revision'] ?? '') !== Settings::revision($tab)) {
+                        throw new \InvalidArgumentException(
+                            'این بخش در پنجره دیگری تغییر کرده است؛ پیش از ذخیره صفحه را تازه کنید.',
+                        );
+                    }
+                    if ($op === 'save' && array_diff_key(Schema::fields($tab), $data)) {
+                        throw new \InvalidArgumentException('اطلاعات بخش کامل ارسال نشده است.');
+                    }
+                    Settings::store([$tab => $op === 'reset' ? null : Settings::prepare($tab, $data)]);
+                    wp_send_json_success([
+                        'values' => Bootstrap::settings($tab),
+                        'revision' => Settings::revision($tab),
+                    ]);
+                } catch (\InvalidArgumentException $e) {
+                    wp_send_json_error($e->getMessage());
                 }
-                if ($op === 'reset') {
-                    delete_option('jaam_' . $tab);
-                } else {
-                    update_option('jaam_' . $tab, Schema::clean(Schema::fields($tab), $data), false);
-                }
-                wp_send_json_success(Bootstrap::settings($tab));
             default:
                 wp_send_json_error();
         }

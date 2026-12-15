@@ -73,18 +73,29 @@ final class MetaBoxes
     }
     static function form($tab, $id)
     {
-        Panel::mount($tab, Content::values($tab, $id));
+        $values = Content::values($tab, $id);
+        if ($tab === 'licenses' && !current_user_can('manage_options')) {
+            unset($values['licenses']);
+        }
+        Panel::mount($tab, $values);
     }
     static function save($tab, $id)
     {
         if (!$tab || !wp_verify_nonce($_POST['jaam_nonce'] ?? '', 'jaam_meta')) {
             return;
         }
-        $data = json_decode(wp_unslash($_POST['jaam_fields'][$tab] ?? ''), true);
+        $raw = $_POST['jaam_fields'][$tab] ?? '';
+        if (!is_string($raw)) {
+            return;
+        }
+        $data = json_decode(wp_unslash($raw), true);
         if (!is_array($data)) {
             return;
         }
         foreach (Schema::clean(Schema::fields($tab), $data) as $key => $v) {
+            if (!array_key_exists($key, $data)) {
+                continue;
+            }
             if ($key === 'licenses' && !current_user_can('manage_options')) {
                 continue;
             }

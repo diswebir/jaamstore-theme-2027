@@ -2,21 +2,34 @@ jQuery(function ($) {
   const { nonce, images, icons, palette } = JaamAdmin;
   const request = async (op, tab, extra = {}) => {
     const result = await $.post(ajaxurl, { action: 'jaam_panel', nonce, op, tab, ...extra });
-    if (!result.success) throw Error();
+    if (!result.success) throw Error(result.data || 'درخواست انجام نشد؛ صفحه را تازه کنید.');
     return result.data;
   };
   const button = (label, handler) =>
     $('<button type="button" class="button">').text(label).on('click', handler);
   function choose(items, render, select) {
     const dialog = $('<dialog class="jaam-picker" dir="rtl">').appendTo(document.body);
-    dialog.append(button('بستن', () => dialog[0].close()));
-    for (const [key, item] of Object.entries(items))
-      dialog.append(
-        button('', () => {
-          select(key, item);
-          dialog[0].close();
-        }).append(render(item)),
-      );
+    const filter = $('<input type="search" placeholder="جستجو در گزینه‌ها…" aria-label="جستجو در گزینه‌ها">');
+    dialog.attr('aria-label', 'انتخاب از گالری').append(
+      filter,
+      button('بستن', () => dialog[0].close()),
+    );
+    const grid = $('<div class="jaam-grid">').appendTo(dialog);
+    for (const [key, item] of Object.entries(items)) {
+      const text = items === images ? item.split('/').pop() : item.label || key;
+      const option = button('', () => {
+        select(key, item);
+        dialog[0].close();
+      });
+      option.append(render(item)).attr('title', text).data('query', `${key} ${text}`.toLowerCase());
+      if (!item.label) option.append($('<span>').text(text));
+      grid.append(option);
+    }
+    filter.on('input', () =>
+      grid.children().each(function () {
+        $(this).toggle($(this).data('query').includes(filter.val().trim().toLowerCase()));
+      }),
+    );
     dialog.on('close', () => dialog.remove());
     dialog[0].showModal();
   }
@@ -27,7 +40,7 @@ jQuery(function ($) {
     for (const [key, field] of Object.entries(schema)) {
       const [label, type, options] = Array.isArray(field) ? field : [field, 'text'];
       const value = values[key] ?? '';
-      const box = $('<div class="jaam-field">').appendTo(root),
+      const box = $('<div class="jaam-field">').attr('data-key', key).appendTo(root),
         id = 'jaam_field_' + ++serial;
       $('<label>').attr('for', id).text(label).appendTo(box);
       if (type === 'group') {
@@ -35,21 +48,101 @@ jQuery(function ($) {
         continue;
       }
       if (type === 'rows') {
-        const list = $('<div>').appendTo(box).sortable({ handle: '.jaam-handle', items: '> details' });
-        const row = (data = {}, open = true) => {
+        const fixed = key === 'sections';
+        const cap = { banners: 2, decisions: 2, benefits: 4, mobile: 4 }[key] || Infinity;
+        const list = $('<div class="jaam-list">').appendTo(box);
+        const count = $('<small>').appendTo(box.children('label'));
+        const add = button('+ افزودن', () => {
+          row();
+          refresh();
+        });
+        function refresh() {
+          const length = list.children().length;
+          count.text(' · ' + length.toLocaleString('fa-IR'));
+          add.prop('disabled', length >= cap);
+          list.trigger('jaam:change');
+        }
+        // TinyMCE iframes lose their document when moved. Keep their text in the textarea.
+        function detachEditors(item) {
+          item.find('textarea').each(function () {
+            const editor = window.tinymce?.get(this.id);
+            if (!editor) return;
+            if (!editor.isHidden()) editor.save();
+            wp.editor.remove(this.id);
+            $(this).closest('.jaam-field').children('.jaam-edit').show();
+          });
+        }
+        list.sortable({
+          handle: '.jaam-handle',
+          items: '> details',
+          start: (_, ui) => detachEditors(ui.item),
+          update: refresh,
+        });
+        function row(data = {}, open = true) {
           const item = $('<details>').prop('open', open).appendTo(list);
           const summary = $('<summary>').appendTo(item);
-          summary.append(
-            $('<span class="jaam-handle">↕</span>'),
-            document.createTextNode(
-              data.title || data.name || options.key?.[2]?.[data.key] || data.key || label,
-            ),
-            button('حذف', () => item.remove()),
+          const name = $('<strong>').text(
+            data.title ||
+              data.name ||
+              options.key?.[2]?.[data.key] ||
+              data.key ||
+              (data.id || data.category ? label + ' #' + (data.id || data.category) : label),
           );
+          function move(up) {
+            const neighbor = up ? item.prev() : item.next();
+            if (!neighbor.length) return;
+            detachEditors(item);
+            if (up) item.insertBefore(neighbor);
+            else item.insertAfter(neighbor);
+            refresh();
+            summary.trigger('focus');
+          }
+          summary.append(
+            $('<span class="jaam-handle" title="جابه‌جایی">↕</span>'),
+            name,
+            button('↑', () => move(true)).attr('aria-label', 'انتقال به بالا'),
+            button('↓', () => move(false)).attr('aria-label', 'انتقال به پایین'),
+          );
+          if (!fixed)
+            summary.append(
+              button('حذف', () => {
+                if (!confirm('این ردیف حذف شود؟')) return;
+                detachEditors(item);
+                item.remove();
+                refresh();
+              }),
+            );
           item.data('read', fields(item, options, data));
-        };
-        for (const r of value || []) row(r, false);
-        box.append(button('+ افزودن', () => row()));
+          if (fixed) {
+            item.children('[data-key=key]').hide();
+            const enabled = item.children('[data-key=enabled]').find('input');
+            summary.append(enabled.attr('aria-label', 'نمایش ' + name.text()));
+            item.children('[data-key=enabled]').hide();
+            summary.on('click', (e) => {
+              if (!$(e.target).closest('button,input').length) {
+                e.preventDefault();
+                enabled.trigger('click');
+              }
+            });
+          }
+          item
+            .children('[data-key=title],[data-key=name],[data-key=key]')
+            .children('input')
+            .on('input', function () {
+              name.text(this.value || label);
+            });
+        }
+        let rows = value || [];
+        if (fixed) {
+          const keys = Object.keys(options.key[2]);
+          const seen = new Set();
+          rows = rows.filter((r) => keys.includes(r.key) && !seen.has(r.key) && seen.add(r.key));
+          for (const k of keys) if (!seen.has(k)) rows.push({ key: k, enabled: false });
+        }
+        for (const r of rows) row(r, false);
+        if (!fixed) box.append(add);
+        if (key === 'sections') list.addClass('jaam-order');
+        refresh();
         readers[key] = () =>
           list
             .children('details')
@@ -70,11 +163,20 @@ jQuery(function ($) {
       if (type === 'select')
         for (const [k, text] of Object.entries(options)) input.append(new Option(text, k));
       if (type === 'check') {
-        input.attr('type', 'checkbox').prop('checked', !!value);
+        input.attr('type', 'checkbox').prop('checked', value !== '0' && !!value);
         readers[key] = () => input.prop('checked');
         continue;
       }
-      if (type === 'number') input.attr({ type: 'number', min: 0 });
+      if (type === 'number') input.attr({ type: 'number', min: ['limit', 'count'].includes(key) ? 1 : 0 });
+      if (type === 'email') input.attr('type', 'email');
+      if (['email', 'image', 'url', 'frame', 'badge'].includes(type)) input.attr('dir', 'ltr');
+      if (key === 'group' && label === 'گروه') {
+        const groups = $('<datalist>')
+          .attr('id', id + '-groups')
+          .appendTo(box);
+        for (const group of JaamAdmin.groups) groups.append($('<option>').val(group));
+        input.attr('list', groups.attr('id'));
+      }
       if (value !== '' || type !== 'select' || Object.hasOwn(options, '')) input.val(value);
       if (type === 'rich') {
         box.append(
@@ -83,14 +185,18 @@ jQuery(function ($) {
               tinymce: { directionality: 'rtl', toolbar1: 'bold italic bullist numlist link unlink' },
               quicktags: true,
             });
-            $(this).remove();
-          }),
+            $(this).hide();
+          }).addClass('jaam-edit'),
         );
         readers[key] = () =>
           window.tinymce?.get(id)?.isHidden() === false ? tinymce.get(id).getContent() : input.val();
       }
       if (type === 'color') {
-        input.wpColorPicker({ palettes: Object.values(palette) });
+        input.wpColorPicker({
+          palettes: Object.values(palette),
+          change: () => setTimeout(() => box.trigger('jaam:change')),
+          clear: () => setTimeout(() => box.trigger('jaam:change')),
+        });
         if (key === 'hex')
           box.append(
             button('رنگ‌های جم', () =>
@@ -108,7 +214,7 @@ jQuery(function ($) {
       if (type === 'icon') {
         const preview = $('<span>').appendTo(box);
         const set = (k) => {
-          input.val(k);
+          input.val(k).trigger('jaam:change');
           preview.html(icons[k]?.svg || '');
         };
         set(value);
@@ -123,7 +229,7 @@ jQuery(function ($) {
       if (type === 'image') {
         const preview = $('<img width="90" alt="">').appendTo(box);
         const set = (url) => {
-          input.val(url);
+          input.val(url).trigger('jaam:change');
           preview.toggle(!!url).attr('src', url || null);
         };
         set(value);
@@ -140,7 +246,7 @@ jQuery(function ($) {
                       nonce,
                       svg: await this.files[0].text(),
                     });
-                    if (!result.success) throw Error();
+                    if (!result.success) throw Error(result.data || 'درخواست انجام نشد؛ صفحه را تازه کنید.');
                     set(result.data);
                   } catch {
                     alert('فقط لوگوی SVG ساده با اشکال و رنگ‌های ثابت مجاز است.');
@@ -150,6 +256,7 @@ jQuery(function ($) {
             }),
           );
         box.append(
+          button('پاک کردن', () => set('')),
           button('رسانه وردپرس', () => {
             const frame = wp.media({ multiple: false, library: { type: 'image' } });
             frame.on('select', () => set(frame.state().get('selection').first().get('url')));
@@ -166,8 +273,11 @@ jQuery(function ($) {
       }
       if (['product', 'product_cat', 'category', 'page'].includes(type)) {
         input.attr('type', 'hidden');
-        const search = $('<input placeholder="جستجو…">').appendTo(box),
-          results = $('<div>').appendTo(box);
+        const search = $('<input autocomplete="off" placeholder="جستجو…">').appendTo(box),
+          results = $('<div aria-live="polite">').appendTo(box);
+        search.attr('aria-label', label);
+        box.children('label').attr('for', id + '-search');
+        search.attr('id', id + '-search');
         let timer,
           sequence = 0;
         const find = async (id, q, version) => {
@@ -179,28 +289,114 @@ jQuery(function ($) {
               return;
             }
             results.empty();
+            if (!Object.keys(items).length) results.text('نتیجه‌ای پیدا نشد.');
             for (const [key, name] of Object.entries(items))
               results.append(
                 button(name + ' #' + key, () => {
                   search.val(name);
-                  input.val(key);
+                  input.val(key).trigger('change');
+                  if (Object.keys(schema).length === 1) root.children('summary').find('strong').text(name);
                   results.empty();
                 }),
               );
           } catch {
-            results.text('خطا در جستجو');
+            if (version === sequence) results.text('خطا در جستجو');
           }
         };
-        if (Number(value)) find(value, '', sequence);
+        if (Number(value)) {
+          search.val('#' + value);
+          if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries) => {
+              if (!entries.some((entry) => entry.isIntersecting)) return;
+              observer.disconnect();
+              if (!sequence) find(value, '', sequence);
+            });
+            observer.observe(search[0]);
+          } else find(value, '', sequence);
+        }
+        search.on('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            results.find('button').first().trigger('click');
+          }
+        });
         search.on('input', () => {
+          if (search.val() && input.val()) results.attr('aria-label', 'برای جایگزینی، نتیجه را انتخاب کنید');
           clearTimeout(timer);
           sequence++;
-          input.val('');
+          if (!search.val()) input.val('').trigger('change');
           results.empty();
+          if (search.val()) results.text('برای ثبت، یکی از نتایج را انتخاب کنید.');
           if (search.val()) timer = setTimeout(() => find(0, search.val(), sequence), 300);
         });
       }
     }
+    const field = (key) => root.children(`[data-key="${key}"]`);
+    function depend(key, callback) {
+      if (!readers[key]) return;
+      const apply = () => callback(readers[key]());
+      field(key).on('change', apply);
+      apply();
+    }
+    depend('show_note', (enabled) => field('note').toggle(enabled));
+    depend('orb_mode', (mode) => field('orbs').toggle(mode === 'manual'));
+    if (readers.columns)
+      depend('mode', (mode) => {
+        field('parent').toggle(mode === 'auto');
+        field('columns').toggle(mode === 'manual');
+      });
+    depend('source', (source) => field('products').toggle(source === 'manual'));
+    if (readers.quick) depend('quick', (enabled) => field('position').toggle(enabled));
+    if (readers.licenses && !JaamAdmin.manage) field('licenses').hide();
+    if (readers.sections) {
+      field('sections').prepend(
+        $('<p class="description">').text(
+          'ترتیب ردیف‌ها را با فلش‌ها یا کشیدن تغییر دهید. تیک هر بخش، نمایش آن را کنترل می‌کند.',
+        ),
+      );
+      field('sections')
+        .find('details')
+        .each(function () {
+          const row = $(this),
+            section = row.data('read')().key;
+          const target = field(section === 'brands' ? 'parent' : section === 'orbs' ? 'orb_mode' : section);
+          row.children('summary').append(
+            button('تنظیمات', () => {
+              target.attr('tabindex', -1).trigger('focus');
+              target[0].scrollIntoView({ block: 'center' });
+            }),
+          );
+        });
+      field('brands').append(
+        $('<small>').text('در صورت انتخاب برندهای دستی، این ترتیب بر زیرگروه‌های دستهٔ مادر اولویت دارد.'),
+      );
+    }
+    if (readers.links)
+      field('links').append($('<small>').text('اولویت مقصد: دستهٔ محصول، سپس برگه، سپس نشانی دستی.'));
+    if (readers.groups)
+      field('groups').append(
+        $('<small>').text('نام یا نامک‌ها را با ویرگول جدا کنید. اولین گروه مطابق انتخاب می‌شود.'),
+      );
+    if (readers.short_name) {
+      for (const [key, label] of Object.entries({
+        short_name: 'عنوان و وضعیت فروش',
+        colors: 'رنگ‌بندی',
+        warranty: 'گارانتی و اقلام همراه',
+        custom_specs: 'جدول مشخصات',
+      })) {
+        field(key).before($('<h3 class="jaam-subtitle">').text(label));
+      }
+      field('short_name').append($('<small>').text('خالی بگذارید تا نام کارت از عنوان محصول ساخته شود.'));
+      field('price_mode').append(
+        $('<small>').text('در حالت تلفنی، قیمت نمایش داده نمی‌شود و خرید غیرفعال است.'),
+      );
+    }
+    if (readers.reading_time)
+      field('reading_time').append(
+        $('<small>').text('خالی یا صفر: محاسبه خودکار بر اساس ۲۰۰ واژه در دقیقه.'),
+      );
+    if (readers.clauses)
+      field('clauses').append($('<small>').text('بدون بند دستی، تیترهای H2 و H3 متن برگه استفاده می‌شوند.'));
     return () => Object.fromEntries(Object.entries(readers).map(([key, read]) => [key, read()]));
   }
   $('.jaam-fields').each(function () {
@@ -253,62 +449,122 @@ jQuery(function ($) {
   const panel = $('.jaam-panel');
   if (!panel.length) return;
   const status = (text) => panel.find('[role=status]').text(text);
+  const links = panel.find('nav a');
+  const dirty = new Set();
+  const snapshot = (root) => JSON.stringify(root.data('read')());
+  function mark(root) {
+    const tab = root.data('tab');
+    const changed = snapshot(root) !== root.data('saved');
+    if (changed) dirty.add(tab);
+    else dirty.delete(tab);
+    links.filter(`[href="#${tab}"]`).toggleClass('jaam-dirty', changed);
+    root
+      .siblings('.jaam-actions')
+      .find('.jaam-state')
+      .text(changed ? 'تغییرات ذخیره نشده' : '');
+  }
+  panel.find('.jaam-fields').each(function () {
+    const root = $(this);
+    root.data('saved', snapshot(root));
+    root.on('input change jaam:change', () => queueMicrotask(() => mark(root)));
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (!dirty.size) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
   function switchTab() {
-    const links = panel.find('nav a').removeClass('active');
     const active = links.filter((_, a) => a.hash === location.hash);
-    const hash = (active.length ? active : links.first()).addClass('active')[0].hash;
+    links.removeClass('active').removeAttr('aria-current');
+    const hash = (active.length ? active : links.first())
+      .addClass('active')
+      .attr('aria-current', 'page')[0].hash;
     panel.find('section').prop('hidden', true);
     $('#jaam-' + hash.slice(1)).prop('hidden', false);
     status('');
   }
   $(window).on('hashchange', switchTab);
   switchTab();
+  const lock = (busy) => {
+    panel.find('[data-op],input[type=file]').prop('disabled', busy);
+    panel.attr('aria-busy', String(busy));
+  };
   panel.on('click', '[data-op]', async function () {
     const op = this.dataset.op,
       root = $(this).closest('section').find('.jaam-fields'),
       tab = root.data('tab');
-    if (op === 'reset' && !confirm('بازنشانی این بخش؟')) return;
-    this.disabled = true;
+    if (op === 'reset' && !confirm('تمام تغییرات این بخش با پیش‌فرض قالب جایگزین شود؟')) return;
+    if (op === 'export' && dirty.size && !confirm('فقط تنظیمات ذخیره‌شده صادر می‌شود. ادامه می‌دهید؟'))
+      return;
+    if (op === 'pages' && !confirm('برگه‌های سیستمی جدید به صورت منتشرشده ساخته می‌شوند. ادامه می‌دهید؟'))
+      return;
+    lock(true);
+    root.prop('inert', true);
     try {
       let page = 1,
-        data = JSON.stringify(root.data('read')?.() || {}),
         result;
+      const data = root.length ? snapshot(root) : '{}';
       do {
-        status('در حال پردازش… ' + page);
-        result = await request(op, tab, { data, page: page++ });
+        status(op === 'index' ? 'بازسازی ایندکس · دسته ' + page.toLocaleString('fa-IR') : 'در حال پردازش…');
+        result = await request(op, tab, { data, page: page++, revision: root.data('config')?.revision });
       } while (result?.more);
       if (op === 'pages') {
         const report = $('<ul>');
-        for (const [title, message] of Object.entries(result)) {
+        for (const [title, message] of Object.entries(result))
           report.append($('<li>').text(`${title}: ${message}`));
-        }
         panel.find('[role=status]').empty().append(report);
+        return;
+      }
+      if (op === 'index') {
+        status(`${result.processed.toLocaleString('fa-IR')} محصول بازسازی شد.`);
         return;
       }
       if (op === 'export') {
         const a = document.createElement('a');
-        a.download = 'jaamstore.json';
+        a.download = `jaamstore-${result.created.slice(0, 10)}.json`;
         a.href = URL.createObjectURL(
           new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' }),
         );
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       }
-      if (op === 'reset') root.data('render')(result);
+      if (root.length) {
+        root.data('config').revision = result.revision;
+        const expanded = root
+          .find('details')
+          .map((_, el) => el.open)
+          .get();
+        root.data('render')(result.values);
+        if (op === 'save') root.find('details').each((i, el) => (el.open = !!expanded[i]));
+        root.data('saved', snapshot(root));
+        mark(root);
+      }
       status('با موفقیت انجام شد.' + (tab === 'shop' ? ' پس از تغییر نگاشت، ایندکس را بازسازی کنید.' : ''));
-    } catch {
-      status('عملیات ناموفق بود.');
+    } catch (error) {
+      status(error.message || 'عملیات ناموفق بود. اتصال و نشست خود را بررسی کنید.');
     } finally {
-      this.disabled = false;
+      root.prop('inert', false);
+      lock(false);
     }
   });
   panel.on('change', 'input[type=file]', async function () {
-    if (!this.files.length || !confirm('جایگزینی همه تنظیمات؟')) return;
+    const file = this.files[0];
+    this.value = '';
+    if (!file) return;
+    if (dirty.size) {
+      status('ابتدا تغییرات ذخیره‌نشده را تعیین تکلیف کنید.');
+      return;
+    }
+    if (!confirm('تمام تنظیمات ذخیره‌شده جایگزین می‌شود. از تنظیمات فعلی پشتیبان دارید؟')) return;
+    lock(true);
     try {
-      await request('import', 'tools', { data: await this.files[0].text() });
+      const data = await file.text();
+      await request('import', 'tools', { data });
       location.reload();
-    } catch {
-      status('درون‌ریزی انجام نشد.');
+    } catch (error) {
+      status(error.message || 'درون‌ریزی انجام نشد.');
+    } finally {
+      lock(false);
     }
   });
 });

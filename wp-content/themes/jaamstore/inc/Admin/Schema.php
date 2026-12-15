@@ -123,8 +123,8 @@ final class Schema
                     'rows',
                     $link + [
                         'icon' => ['نماد', 'icon'],
-                        'mode' => $auto,
-                        'parent' => $cat,
+                        'mode' => ['چیدمان ستون‌ها', 'select', $auto[2]],
+                        'parent' => ['دستهٔ مادر', 'product_cat'],
                         'columns' => [
                             'ستون‌ها',
                             'rows',
@@ -163,7 +163,7 @@ final class Schema
                 ],
                 'slides' => ['اسلایدها', 'rows', $art],
                 'banners' => ['بنرهای بالا و پایین', 'rows', $art + ['mobile' => 'عنوان موبایل']],
-                'orb_mode' => $auto,
+                'orb_mode' => ['منبع گوی‌ها', 'select', $auto[2]],
                 'orbs' => [
                     'گوی‌ها',
                     'rows',

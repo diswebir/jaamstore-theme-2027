@@ -1,6 +1,6 @@
 <?php
 // Run only via wp eval-file on a disposable test site. No fixture is created during theme activation.
-use JaamStore\Admin\{Schema, Panel, MetaBoxes};
+use JaamStore\Admin\{Schema, Panel, MetaBoxes, Settings};
 use JaamStore\Catalog\{CollectionQuery, Normalizer, ProductAdapter, Categories};
 use JaamStore\UI\{Icons, Breadcrumbs, Money};
 use JaamStore\Setup\Permalinks;
@@ -39,6 +39,36 @@ try {
     $editor = apply_filters('tiny_mce_before_init', [], 'content');
     $assert($editor['directionality'] === 'rtl' && !$editor['wordpress_adv_hidden'], 'classic editor');
     $assert(in_array('jaam_table', apply_filters('mce_buttons_2', [], 'content'), true), 'table toolbar');
+    $defaults = [];
+    foreach (Settings::tabs() as $tab) $defaults[$tab] = Schema::defaults($tab);
+    $file = ['format' => 'jaamstore', 'version' => 1, 'settings' => $defaults];
+    $assert(Settings::decode($file) === Settings::decode($defaults), 'legacy settings backup');
+    $invalid = [array_replace($file, ['version' => 2])];
+    $partial = $defaults;
+    unset($partial['order']);
+    $invalid[] = $partial;
+    $duplicate = $defaults;
+    $duplicate['home']['sections'][1] = $duplicate['home']['sections'][0];
+    $invalid[] = $duplicate;
+    $badLimit = $defaults;
+    $badLimit['shop']['limit'] = 251;
+    $invalid[] = $badLimit;
+    foreach ($invalid as $case) {
+        try {
+            Settings::decode($case);
+            throw new RuntimeException('invalid settings were accepted');
+        } catch (InvalidArgumentException $expected) {
+            $assert($expected->getMessage() !== '', 'settings validation message');
+        }
+    }
+    $home = $defaults['home'];
+    $home['sections'] = [
+        ['key' => 'decisions', 'enabled' => true],
+        ['key' => 'first', 'enabled' => false],
+        ['key' => 'slides', 'enabled' => true],
+    ];
+    $resolved = \JaamStore\Catalog\Sources::homepage($home);
+    $assert(array_keys($resolved) === ['decisions', 'slides'], 'enabled homepage sections in saved order');
     $pageId = wp_insert_post([
         'post_type' => 'page', 'post_status' => 'publish',
         'post_title' => 'QA ' . wp_generate_uuid4(),
