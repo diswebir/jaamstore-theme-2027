@@ -206,6 +206,48 @@ try {
     }
     WC_Product_Variable::sync($variable->get_id());
     $assert(ProductAdapter::price(wc_get_product($variable->get_id())) === 600.0, 'variation minimum');
+    $assert(CollectionQuery::run($base, 8, 2)['total'] === 5, 'empty page keeps total');
+    $assert(CollectionQuery::run($base, 1, 2, false)['facets'] === [], 'skip facets');
+    $assert(CollectionQuery::run(array_replace($base, ['category'=>'parent-'.$token]))['total'] === 5, 'category slug');
+    $assert(CollectionQuery::run($base + ['min'=>4000, 'max'=>1000])['total'] === 0, 'reversed range');
+    $assert(CollectionQuery::run($base + ['min'=>'۲٬۰۰۰','max'=>'۳٬۰۰۰'])['total'] === 2, 'localized bounds');
+
+    $model = new WC_Product_Variable();
+    $model->set_name('Samsung Galaxy A56 ' . $token);
+    $model->set_category_ids([$parent]);
+    $attributes = [];
+    foreach (['storage'=>['128','256'], 'ram'=>['8','12'], 'color'=>['مشکی','یاسی']] as $key=>$options) {
+        $attribute = new WC_Product_Attribute();
+        $attribute->set_name($key);
+        $attribute->set_options($options);
+        $attribute->set_visible(true);
+        $attribute->set_variation(true);
+        $attributes[] = $attribute;
+    }
+    $model->set_attributes($attributes);
+    $products[] = $model->save();
+    foreach ([['128','8','مشکی',10000],['256','12','یاسی',30000]] as [$storage,$ram,$color,$cost]) {
+        $child = new WC_Product_Variation();
+        $child->set_parent_id($model->get_id());
+        $child->set_attributes(compact('storage','ram','color'));
+        $child->set_regular_price((string)$cost);
+        $child->set_stock_status('instock');
+        $products[] = $child->save();
+    }
+    WC_Product_Variable::sync($model->get_id());
+    ProductAdapter::index($model->get_id());
+    $filter = ['category'=>$parent, 'q'=>'سامسونگ ای ۵۶', 'available'=>1];
+    $assert(CollectionQuery::run($filter)['ids'] === [$model->get_id()], 'unique parent');
+    $assert(CollectionQuery::run($filter + ['storage'=>128,'ram'=>12])['total'] === 0, 'no cross-child match');
+    $assert(CollectionQuery::run($filter + ['storage'=>256,'max'=>2000])['total'] === 0, 'price belongs to matching variation');
+    $assert(CollectionQuery::run($filter + ['ram'=>12])['facets']['storage'] === ['256'], 'matching facet');
+    $assert(CollectionQuery::run(array_replace($filter,['q'=>'S56']))['total'] === 0, 'distinct series');
+    $modelData = ProductAdapter::read(wc_get_product($model->get_id()));
+    $assert(isset($modelData['colors']['یاسی'], $modelData['colors']['مشکی']), 'variation swatches');
+    $child->set_stock_status('outofstock');
+    $child->save();
+    $assert(CollectionQuery::run($filter + ['ram'=>12])['total'] === 0, 'stock refresh');
+    $assert(CollectionQuery::run($filter)['facets']['ram'] === ['8'], 'only in-stock options');
 } finally {
     foreach (array_reverse($products) as $id) {
         if ($id) {

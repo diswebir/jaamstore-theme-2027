@@ -10,6 +10,7 @@ final class Bootstrap
         UI\Breadcrumbs::boot();
         UI\Preview::boot();
         Catalog\ProductAdapter::boot();
+        Catalog\Presentation::boot();
         Catalog\ProductImage::boot();
         Catalog\CollectionQuery::boot();
         if (is_admin()) {

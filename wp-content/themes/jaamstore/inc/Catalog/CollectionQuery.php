@@ -1,22 +1,29 @@
 <?php
 namespace JaamStore\Catalog;
+
 final class CollectionQuery
 {
     const FACETS = ['brand', 'storage', 'ram'];
-    static function boot()
+
+    public static function boot(): void
     {
         add_filter('posts_clauses', [self::class, 'clauses'], 20, 2);
         add_action(
             'woocommerce_product_query',
-            function ($query) {
+            static function ($query) {
                 if (is_admin() || !$query->is_main_query()) {
                     return;
                 }
                 $params = wp_unslash($_GET);
-                if (isset($params['orderby']) && !isset($params['sort'])) {
-                    $params['sort'] = 'native';
-                }
                 $args = self::filters($params, $query->get('meta_query') ?: []);
+                if (isset($params['orderby']) && !isset($params['sort'])) {
+                    $args['jaam_sort'] = 'native';
+                }
+                if (!empty($params['category'])) {
+                    $tax = $query->get('tax_query') ?: [];
+                    $tax[] = self::category($params['category']);
+                    $query->set('tax_query', $tax);
+                }
                 foreach ($args as $key => $value) {
                     $query->set($key, $value);
                 }
@@ -24,71 +31,118 @@ final class CollectionQuery
             50,
         );
     }
-    private static function filters(array $params, array $meta = [])
+
+    private static function category($raw): array
     {
-        $get = fn($key) => isset($params[$key]) && is_scalar($params[$key])
+        $value = is_scalar($raw) ? Normalizer::digits($raw) : '';
+        $numeric = ctype_digit($value);
+        return [
+            'taxonomy' => 'product_cat',
+            'field' => $numeric ? 'term_id' : 'slug',
+            'terms' => [$numeric ? absint($value) : sanitize_title($value)],
+            'include_children' => true,
+        ];
+    }
+
+    private static function filters(array $params, array $meta = []): array
+    {
+        $get = static fn($key) => isset($params[$key]) && is_scalar($params[$key])
             ? sanitize_text_field((string) $params[$key])
             : '';
-        $q = Normalizer::normalize($get('q'));
-        foreach (self::FACETS as $field) {
-            $value = $get($field);
-            if ($value === '') {
-                continue;
+        $sort = $get('sort');
+        if (!in_array($sort, ['new', 'cheap', 'expensive'], true)) {
+            $sort = 'default';
+        }
+        $offers = [];
+        $brand = Normalizer::normalize($get('brand'));
+        if ($brand !== '') {
+            $meta[] = ['key' => '_jaam_brand', 'value' => $brand];
+        }
+        foreach (['storage', 'ram'] as $key) {
+            $capacity = Normalizer::capacity($get($key));
+            if ($capacity !== '') {
+                $offers[$key] = $capacity;
             }
-            $meta[] = [
-                'key' => '_jaam_' . $field,
-                'value' => $field === 'brand' ? Normalizer::normalize($value) : Normalizer::capacity($value),
-            ];
         }
-        if ($get('available') === '1') {
-            $meta[] = ['key' => '_jaam_available', 'value' => '1'];
+        if (Normalizer::digits($get('available')) === '1') {
+            $offers['available'] = '1';
         }
-        $min = Normalizer::digits($get('min'));
-        $max = Normalizer::digits($get('max'));
-        $range = is_numeric($min) || is_numeric($max);
-        if ($range) {
-            $meta['jaam_price'] = [
-                'key' => '_jaam_price',
-                'type' => 'NUMERIC',
-                'compare' => 'BETWEEN',
-                'value' => [max(1, (int) $min), is_numeric($max) ? (int) $max : PHP_INT_MAX],
-            ];
+        foreach (['min', 'max'] as $key) {
+            $amount = Normalizer::amount($get($key));
+            if ($amount !== null) {
+                $offers[$key] = $amount;
+            }
         }
-        return ['meta_query' => $meta, 'jaam_search' => $q, 'jaam_sort' => $get('sort') ?: 'default'];
+        if ($offers && get_option('woocommerce_hide_out_of_stock_items') === 'yes') {
+            $offers['available'] = '1';
+        }
+        return [
+            'meta_query' => $meta,
+            'jaam_search' => Normalizer::tokens(wp_html_excerpt($get('q'), 120)),
+            'jaam_sort' => $sort,
+            'jaam_offers' => $offers,
+        ];
     }
-    // All words must match the same index row. Do not join postmeta once per word.
-    static function clauses($sql, $query)
+
+    public static function clauses($sql, $query)
     {
         global $wpdb;
         $sort = $query->get('jaam_sort');
         if (!$sort) {
             return $sql;
         }
-        $text = $query->get('jaam_search');
-        if ($text !== '') {
+        $tokens = $query->get('jaam_search');
+        if ($tokens) {
             $sql[
                 'join'
-            ] .= " INNER JOIN {$wpdb->postmeta} jaam_text ON jaam_text.post_id={$wpdb->posts}.ID AND jaam_text.meta_key='_jaam_search_index'";
-            foreach (array_unique(array_slice(explode(' ', $text), 0, 12)) as $word) {
-                $sql['where'] .= $wpdb->prepare(
-                    ' AND jaam_text.meta_value LIKE %s',
-                    '%' . $wpdb->esc_like($word) . '%',
-                );
+            ] .= " INNER JOIN {$wpdb->postmeta} jt ON jt.post_id={$wpdb->posts}.ID AND jt.meta_key='_jaam_search_index'";
+            foreach ($tokens as $token) {
+                // Pad numeric tokens to keep A56 distinct from A560 or an unrelated 256 GB option.
+                if (preg_match('/^(?:[asx] )?\\d+$/D', $token)) {
+                    $sql['where'] .= $wpdb->prepare(
+                        " AND CONCAT(' ',jt.meta_value,' ') LIKE %s",
+                        '% ' . $token . ' %',
+                    );
+                } else {
+                    $sql['where'] .= $wpdb->prepare(
+                        ' AND jt.meta_value LIKE %s',
+                        '%' . $wpdb->esc_like($token) . '%',
+                    );
+                }
             }
+        }
+        $offers = $query->get('jaam_offers');
+        $priceSort = in_array($sort, ['cheap', 'expensive'], true);
+        if ($offers) {
+            $where = OfferIndex::conditions($offers);
+            // Group before joining so multiple matching variations never duplicate a product.
+            $sql['join'] .= " INNER JOIN (
+                SELECT offer.post_id, MIN(CASE WHEN SUBSTRING_INDEX(SUBSTRING_INDEX(offer.meta_value,'|',3),'|',-1)='1'
+                    THEN NULLIF(CAST(SUBSTRING_INDEX(offer.meta_value,'|',-1) AS UNSIGNED),0) END) AS amount
+                FROM {$wpdb->postmeta} offer WHERE $where GROUP BY offer.post_id
+            ) jo ON jo.post_id={$wpdb->posts}.ID";
         }
         if ($sort === 'native' || $sort === 'facets') {
             return $sql;
         }
         $order = [];
         if ($sort !== 'new') {
-            $byPrice = in_array($sort, ['cheap', 'expensive'], true);
-            // Keep older products visible while the first rebuild is in progress.
-            foreach (['can_order', $byPrice ? 'price' : 'image'] as $key) {
+            if ($offers) {
+                $order[] = '(jo.amount IS NOT NULL) DESC';
+            }
+            foreach (['can_order', $priceSort ? 'price' : 'image'] as $key) {
+                if ($offers && $key === 'can_order') {
+                    continue;
+                }
+                $direction = $key === 'price' && $sort === 'cheap' ? 'ASC' : 'DESC';
+                if ($offers && $key === 'price') {
+                    $order[] = "jo.amount $direction";
+                    continue;
+                }
                 $alias = 'jaam_sort_' . $key;
                 $sql[
                     'join'
                 ] .= " LEFT JOIN {$wpdb->postmeta} $alias ON $alias.post_id={$wpdb->posts}.ID AND $alias.meta_key='_jaam_$key'";
-                $direction = $key === 'price' && $sort === 'cheap' ? 'ASC' : 'DESC';
                 $order[] = "COALESCE($alias.meta_value+0,0) $direction";
             }
         }
@@ -96,13 +150,16 @@ final class CollectionQuery
         $sql['orderby'] = implode(', ', $order);
         return $sql;
     }
-    public static function run(array $params = [], int $page = 1, int $limit = 24, bool $facets = true)
+
+    public static function run(array $params = [], int $page = 1, int $limit = 24, bool $facets = true): array
     {
+        $empty = array_fill_keys(self::FACETS, []);
         if (!function_exists('wc_get_product_visibility_term_ids')) {
-            return ['ids' => [], 'total' => 0, 'pages' => 0, 'facets' => array_fill_keys(self::FACETS, [])];
+            return ['ids' => [], 'total' => 0, 'pages' => 0, 'facets' => $facets ? $empty : []];
         }
+        $filters = self::filters($params);
         $hidden = wc_get_product_visibility_term_ids();
-        $exclude = [$hidden[empty($params['q']) ? 'exclude-from-catalog' : 'exclude-from-search']];
+        $exclude = [$hidden[$filters['jaam_search'] ? 'exclude-from-search' : 'exclude-from-catalog']];
         if (get_option('woocommerce_hide_out_of_stock_items') === 'yes') {
             $exclude[] = $hidden['outofstock'];
         }
@@ -115,14 +172,9 @@ final class CollectionQuery
             ],
         ];
         if (!empty($params['category'])) {
-            $tax[] = [
-                'taxonomy' => 'product_cat',
-                'field' => 'term_id',
-                'terms' => [absint($params['category'])],
-                'include_children' => true,
-            ];
+            $tax[] = self::category($params['category']);
         }
-        $args = self::filters($params) + [
+        $args = $filters + [
             'post_type' => 'product',
             'post_status' => 'publish',
             'has_password' => false,
@@ -132,36 +184,69 @@ final class CollectionQuery
             'posts_per_page' => min(250, max(1, $limit)),
         ];
         $query = new \WP_Query($args);
+        // WP skips FOUND_ROWS on an empty page beyond the last result.
+        $counts = $page > 1 && !$query->posts ? new \WP_Query(array_replace($args, ['paged' => 1])) : $query;
         return [
-            'ids' => $query->posts,
-            'total' => (int) $query->found_posts,
-            'pages' => (int) $query->max_num_pages,
-            'facets' => $facets ? self::facets($args) : [],
+            'ids' => array_map('intval', $query->posts),
+            'total' => (int) $counts->found_posts,
+            'pages' => (int) $counts->max_num_pages,
+            'facets' => $facets ? ($counts->found_posts ? self::facets($args) : $empty) : [],
         ];
     }
-    private static function facets($args)
+
+    private static function facets(array $args): array
     {
         global $wpdb;
         $options = array_fill_keys(self::FACETS, []);
-        $args['posts_per_page'] = -1;
-        $args['paged'] = 1;
-        $args['orderby'] = 'none';
-        $args['jaam_sort'] = 'facets';
-        $args['no_found_rows'] = true;
-        $collection = new \WP_Query($args);
-        $ids = $collection->posts;
-        foreach (array_chunk($ids, 500) as $chunk) {
-            $list = implode(',', array_map('absint', $chunk));
+        $offers = $args['jaam_offers'];
+        if (get_option('woocommerce_hide_out_of_stock_items') === 'yes') {
+            $offers['available'] = '1';
+        }
+        $where = OfferIndex::conditions($offers);
+        // Let WP build all taxonomy/visibility predicates. Read distinct options in SQL,
+        // not an unbounded PHP list of every matching ID. Restrict interception to this instance.
+        $collection = new \WP_Query();
+        $capture = static function ($posts, $query) use ($collection, &$options, $where, $wpdb) {
+            if ($query !== $collection || $posts !== null) {
+                return $posts;
+            }
             $rows = $wpdb->get_results(
-                "SELECT DISTINCT meta_key,meta_value FROM {$wpdb->postmeta} WHERE post_id IN ($list) AND meta_key IN ('_jaam_brand','_jaam_storage','_jaam_ram') AND meta_value <> ''",
+                "SELECT DISTINCT brand.meta_value AS brand,
+                SUBSTRING_INDEX(offer.meta_value,'|',1) AS storage,
+                SUBSTRING_INDEX(SUBSTRING_INDEX(offer.meta_value,'|',2),'|',-1) AS ram
+                FROM ({$query->request}) matches_jaam
+                INNER JOIN {$wpdb->postmeta} offer ON offer.post_id=matches_jaam.ID
+                LEFT JOIN {$wpdb->postmeta} brand ON brand.post_id=matches_jaam.ID AND brand.meta_key='_jaam_brand'
+                WHERE $where",
+                ARRAY_A,
             );
             foreach ($rows as $row) {
-                $options[substr($row->meta_key, 6)][$row->meta_value] = $row->meta_value;
+                foreach ($row as $key => $value) {
+                    if ($value !== null && $value !== '') {
+                        $options[$key][$value] = $value;
+                    }
+                }
             }
+            return [];
+        };
+        add_filter('posts_pre_query', $capture, 10, 2);
+        try {
+            $collection->query(
+                array_replace($args, [
+                    'posts_per_page' => -1,
+                    'paged' => 1,
+                    'orderby' => 'none',
+                    'jaam_sort' => 'facets',
+                    'jaam_offers' => [],
+                    'no_found_rows' => true,
+                    'cache_results' => false,
+                ]),
+            );
+        } finally {
+            remove_filter('posts_pre_query', $capture, 10);
         }
-        foreach ($options as $key => $values) {
+        foreach ($options as &$values) {
             sort($values, SORT_NATURAL);
-            $options[$key] = $values;
         }
         return $options;
     }

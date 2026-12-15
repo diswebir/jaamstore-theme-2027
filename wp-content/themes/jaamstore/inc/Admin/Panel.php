@@ -1,6 +1,6 @@
 <?php
 namespace JaamStore\Admin;
-use JaamStore\{Bootstrap, UI\Icons, Catalog\ProductAdapter};
+use JaamStore\{Bootstrap, UI\Icons, Catalog\Rebuild};
 final class Panel
 {
     const PAGES = \JaamStore\Setup\Permalinks::PAGES;
@@ -84,6 +84,9 @@ final class Panel
             echo '<a href="#', $id, '">', $name, '</a>';
         }
         echo '</nav><main><div role="status"></div>';
+        if (Rebuild::required()) {
+            echo '<p class="jaam-index-warning">برای به‌روزرسانی فیلترها و جستجوی محصولات قبلی، در <a href="#tools">ابزارها</a> ایندکس را بازسازی کنید.</p>';
+        }
         foreach (Schema::TABS as $id => $name) {
             echo '<section hidden id="jaam-', $id, '"><h2>', $name, '</h2>';
             if ($id === 'tools') {
@@ -133,26 +136,11 @@ final class Panel
                 if (!function_exists('wc_get_product')) {
                     wp_send_json_error();
                 }
-                $page = max(1, absint($_POST['page'] ?? 1));
-                if ($page === 1) {
-                    delete_transient('jaam_counts');
-                    wc_delete_product_transients();
+                try {
+                    wp_send_json_success(Rebuild::batch(sanitize_key($_POST['run'] ?? '')));
+                } catch (\RuntimeException $e) {
+                    wp_send_json_error($e->getMessage());
                 }
-                $ids = get_posts([
-                    'post_type' => 'product',
-                    'fields' => 'ids',
-                    'orderby' => 'ID',
-                    'order' => 'ASC',
-                    'posts_per_page' => 30,
-                    'paged' => $page,
-                ]);
-                foreach ($ids as $id) {
-                    ProductAdapter::index($id);
-                }
-                wp_send_json_success([
-                    'more' => count($ids) === 30,
-                    'processed' => ($page - 1) * 30 + count($ids),
-                ]);
             case 'export':
                 wp_send_json_success(Settings::backup());
             case 'import':

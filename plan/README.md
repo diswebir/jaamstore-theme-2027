@@ -56,7 +56,7 @@
 2. [`02-product-and-category-classic-metaboxes.md`](./02-phase-2-classic-admin-dashboard-and-metaboxes/02-product-and-category-classic-metaboxes.md): متاباکس‌های کلاسیک صفحه ویرایش محصول و صفحه افزودن/ویرایش دسته‌بندی ووکامرس (گالری آرت‌ورک استودیویی، استایل گوی، رنگ‌بندی، حالت استعلامی و مشخصات فنی).
 3. [`03-magazine-and-service-pages-metaboxes.md`](./02-phase-2-classic-admin-dashboard-and-metaboxes/03-magazine-and-service-pages-metaboxes.md): متاباکس‌های کلاسیک نوشته‌های مجله جم و تکرارگرهای (Repeater) کلاسیک برگه‌های خدماتی (`FAQ`, `Terms`, `Licenses`, `Contact`).
 
-### پوشه `03-phase-3-dynamic-catalog-and-search-engine/` — فاز ۳: اتصال پویا به ووکامرس و موتور جستجوی فارسی
+### [فاز ۳: اتصال پویا به ووکامرس و موتور جستجوی فارسی](./03-phase-3-dynamic-catalog-and-search-engine/README.md)
 1. [`01-woocommerce-dynamic-binding.md`](./03-phase-3-dynamic-catalog-and-search-engine/01-woocommerce-dynamic-binding.md): اتصال خودکار قالب به هر محصول، دسته‌بندی و ویژگی‌ای که شما در ووکامرس بسازید + نگاشت هوشمند برند، حافظه، رم، رنگ و گروه‌های مشخصات فنی.
 2. [`02-persian-latin-search-and-query-engine.md`](./03-phase-3-dynamic-catalog-and-search-engine/02-persian-latin-search-and-query-engine.md): موتور نرمال‌ساز دوطرفه فارسی/انگلیسی (`normalizeSearch`)، خلاصه‌ساز هوشمند عنوان (`shortName`) و ایندکس خودکار هنگام ذخیره محصول توسط ادمین.
 

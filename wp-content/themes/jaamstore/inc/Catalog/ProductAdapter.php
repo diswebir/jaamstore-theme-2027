@@ -21,6 +21,53 @@ final class ProductAdapter
             add_action('woocommerce_' . $event, [self::class, 'index'], 99);
         }
         add_action(
+            'set_object_terms',
+            static function ($id, $terms, $tt, $taxonomy) {
+                if (
+                    in_array($taxonomy, ['product_brand', 'product_cat'], true) ||
+                    str_starts_with($taxonomy, 'pa_')
+                ) {
+                    self::queue($id);
+                }
+            },
+            20,
+            4,
+        );
+        foreach (['added_post_meta', 'updated_post_meta', 'deleted_post_meta'] as $hook) {
+            add_action(
+                $hook,
+                static function ($metaId, $id, $key) {
+                    if (
+                        in_array(
+                            $key,
+                            [
+                                '_thumbnail_id',
+                                '_jaam_price_mode',
+                                '_jaam_colors',
+                                '_jaam_custom_specs',
+                                '_jaam_short_name',
+                                '_jaam_caption',
+                            ],
+                            true,
+                        )
+                    ) {
+                        self::queue($id);
+                    }
+                },
+                20,
+                3,
+            );
+        }
+        add_action(
+            'shutdown',
+            static function () {
+                foreach (array_keys(self::$pending) as $id) {
+                    self::index($id);
+                }
+            },
+            50,
+        );
+        add_action(
             'before_delete_post',
             function ($id, $post) {
                 if (
@@ -28,7 +75,7 @@ final class ProductAdapter
                     $post->post_parent &&
                     function_exists('wc_get_product')
                 ) {
-                    add_action('shutdown', fn() => self::index($post->post_parent));
+                    self::queue($post->post_parent);
                 }
             },
             10,
@@ -72,7 +119,7 @@ final class ProductAdapter
         );
         add_filter(
             'woocommerce_is_purchasable',
-            fn($allowed, $p) => $allowed && !self::callOnly($p) && (float) $p->get_price() > 0,
+            fn($allowed, $p) => $allowed && !self::callOnly($p) && self::price($p) > 0,
             100,
             2,
         );
@@ -110,9 +157,12 @@ final class ProductAdapter
                         'jaam-variants',
                         get_theme_file_uri('assets/js/variants.js'),
                         ['wc-add-to-cart-variation'],
-                        '1.0.0',
+                        \JaamStore\Setup\Enqueue::version('assets/js/variants.js'),
                         true,
                     );
+                    wp_localize_script('jaam-variants', 'JaamVariants', [
+                        'colors' => AttributeMapper::read($product)['colors'],
+                    ]);
                 }
             },
             25,
@@ -120,10 +170,17 @@ final class ProductAdapter
         add_filter(
             'woocommerce_available_variation',
             function ($data, $parent, $child) {
+                if (!is_array($data)) {
+                    return $data;
+                }
                 if (self::callOnly($child)) {
                     $data['display_price'] = $data['display_regular_price'] = 0;
                 }
                 $data['price_html'] = $child->get_price_html();
+                if ($child->is_in_stock() && (self::callOnly($child) || (float) $child->get_price() <= 0)) {
+                    $data['availability_html'] = self::callButton();
+                    $data['is_purchasable'] = false;
+                }
                 return $data;
             },
             10,
@@ -151,47 +208,82 @@ final class ProductAdapter
         if (!$product->is_type('variable')) {
             return (float) $product->get_price();
         }
-        $prices = [];
-        foreach ($product->get_children() as $id) {
-            $child = wc_get_product($id);
-            if (
-                $child &&
-                $child->get_status() === 'publish' &&
-                $child->is_in_stock() &&
-                (float) $child->get_price() > 0
-            ) {
-                $prices[] = (float) $child->get_price();
+        $id = $product->get_id();
+        if (isset(self::$prices[$id])) {
+            return self::$prices[$id];
+        }
+        $min = null;
+        foreach (OfferIndex::products($product) as $child) {
+            $price = (float) $child->get_price();
+            if ($child->is_in_stock() && $price > 0) {
+                $min = min($min ?? $price, $price);
             }
         }
-        return $prices ? min($prices) : 0;
+        return self::$prices[$id] = $min ?? 0;
+    }
+
+    public static function name($product): string
+    {
+        return get_post_meta($product->get_id(), '_jaam_short_name', true) ?:
+            Normalizer::short_name($product->get_name(), true);
+    }
+
+    public static function caption($product, array $data): string
+    {
+        return get_post_meta($product->get_id(), '_jaam_caption', true) ?: self::automaticCaption($data);
+    }
+
+    private static function automaticCaption(array $data): string
+    {
+        $parts = [];
+        foreach ($data['capacities'] as $role => $values) {
+            if (!$values) {
+                continue;
+            }
+            $labels = array_map(
+                static fn($v) => $v % 1024 === 0 ? $v / 1024 . ' ترابایت' : $v . ' گیگابایت',
+                $values,
+            );
+            $parts[] = ($role === 'ram' ? 'رم ' : '') . implode(' / ', $labels);
+        }
+        return Normalizer::fa(implode(' | ', $parts));
     }
     static function read($p)
     {
+        if ($p->is_type('variation')) {
+            $parent = wc_get_product($p->get_parent_id());
+            if (!$parent) {
+                return [];
+            }
+            $p = $parent;
+        }
         $id = $p->get_id();
         $data = AttributeMapper::read($p);
         $meta = fn($key) => get_post_meta($id, '_jaam_' . $key, true);
-        $available = $p->is_in_stock();
-        $price = self::callOnly($p) ? 0 : self::price($p);
+        $offers = OfferIndex::build($p, $data);
+        $available = $offers['available'];
+        $price = $offers['price'];
         $canOrder = $available && $price > 0;
         $status = !$available ? 'ناموجود' : ($canOrder ? 'قابل خرید' : 'استعلام قیمت');
-        $name = $meta('short_name') ?: Normalizer::short_name($p->get_name());
-        $caption =
-            $meta('caption') ?:
-            Normalizer::fa(
-                implode(
-                    ' | ',
-                    array_filter([
-                        $data['storage'] ? $data['storage'] . ' گیگابایت' : '',
-                        $data['ram'] ? 'رم ' . $data['ram'] . ' گیگابایت' : '',
-                    ]),
-                ),
-            );
+        $name = self::name($p);
+        $caption = self::caption($p, $data);
         $image = get_the_post_thumbnail_url($id, 'jaam-product-card');
         $fallback = ProductImage::fallback($p);
         $illustrative = !$image;
         $image = $image ?: $fallback;
         return $data +
-            compact('id', 'name', 'caption', 'price', 'available', 'canOrder', 'status', 'image', 'fallback', 'illustrative') + [
+            compact(
+                'id',
+                'name',
+                'caption',
+                'price',
+                'available',
+                'canOrder',
+                'status',
+                'image',
+                'fallback',
+                'illustrative',
+            ) + [
                 'gallery' => $p->get_gallery_image_ids(),
                 'url' => get_permalink($id),
                 'summary' => Normalizer::details_summary($data['specs']),
@@ -199,6 +291,15 @@ final class ProductAdapter
                 'in_box' => $meta('in_box'),
             ];
     }
+    private static array $prices = [];
+    private static array $pending = [];
+    private static function queue($id): void
+    {
+        if (function_exists('wc_get_product') && get_post_type($id) === 'product') {
+            self::$pending[$id] = true;
+        }
+    }
+
     static function index($id)
     {
         $p = is_object($id) ? $id : wc_get_product($id);
@@ -212,12 +313,19 @@ final class ProductAdapter
             }
         }
         $id = $p->get_id();
-        $data = self::read($p);
+        unset(self::$pending[$id], self::$prices[$id]);
+        AttributeMapper::invalidate($id);
+        // Avoid image fallback, gallery, permalink and UI work while rebuilding the index.
+        $data = AttributeMapper::read($p);
+        $offers = OfferIndex::build($p, $data);
+        OfferIndex::replace($id, $offers['rows']);
         $text = implode(' ', [
             $p->get_name(),
             $p->get_sku(),
-            $data['name'],
-            $data['caption'],
+            implode(' ', $offers['skus']),
+            get_post_meta($id, '_jaam_short_name', true),
+            get_post_meta($id, '_jaam_caption', true),
+            self::automaticCaption($data),
             $data['brand'],
             implode(' ', $data['specs']),
             implode(' ', $data['categories']),
@@ -225,14 +333,16 @@ final class ProductAdapter
         ]);
         $meta = array_intersect_key($data, array_flip(['brand', 'storage', 'ram'])) + [
             'search_index' => Normalizer::normalize($text),
-            'can_order' => (int) $data['canOrder'],
-            'available' => (int) $data['available'],
-            'price' => Normalizer::toman($data['price']),
+            'can_order' => (int) ($offers['price'] > 0),
+            'available' => (int) $offers['available'],
+            'price' => (int) round(Normalizer::toman($offers['price'])),
             'image' => (int) has_post_thumbnail($id),
         ];
         foreach ($meta as $key => $value) {
             update_post_meta($id, '_jaam_' . $key, $value);
         }
+        // A direct variation/meta update does not necessarily invalidate parent WP_Query caches.
+        wp_cache_set_posts_last_changed();
         delete_transient('jaam_counts');
     }
 }

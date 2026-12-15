@@ -506,7 +506,12 @@ jQuery(function ($) {
       const data = root.length ? snapshot(root) : '{}';
       do {
         status(op === 'index' ? 'بازسازی ایندکس · دسته ' + page.toLocaleString('fa-IR') : 'در حال پردازش…');
-        result = await request(op, tab, { data, page: page++, revision: root.data('config')?.revision });
+        result = await request(op, tab, {
+          data,
+          run: result?.run || '',
+          revision: root.data('config')?.revision,
+        });
+        page++;
       } while (result?.more);
       if (op === 'pages') {
         const report = $('<ul>');
@@ -516,6 +521,7 @@ jQuery(function ($) {
         return;
       }
       if (op === 'index') {
+        panel.find('.jaam-index-warning').remove();
         status(`${result.processed.toLocaleString('fa-IR')} محصول بازسازی شد.`);
         return;
       }

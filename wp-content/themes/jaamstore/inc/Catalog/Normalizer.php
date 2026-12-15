@@ -4,6 +4,11 @@ final class Normalizer
 {
     const FA = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
     const DICTIONARY = [
+        'پرومکس' => 'pro max',
+        'promax' => 'pro max',
+        'airpods' => 'airpod',
+        'air pods' => 'airpod',
+        'ایرپادز' => 'airpod',
         'ای فون' => 'iphone',
         'ایفون' => 'iphone',
         'اپل' => 'apple',
@@ -59,16 +64,23 @@ final class Normalizer
     static function normalize($s)
     {
         $s = strtr(strtolower(self::digits($s)), ['ى' => 'ی', 'ي' => 'ی', 'ك' => 'ک', 'آ' => 'ا', '‌' => '']);
+        $s = preg_replace('/[\x{0640}\x{064B}-\x{065F}\x{200D}-\x{200F}]/u', '', $s);
+        $s = preg_replace('/(?<=\pL)(?=[a-z])(?<![a-z])|(?<=[a-z])(?=\pL)(?![a-z])/u', ' ', $s);
         $s = preg_replace('/(?<=\pL)(?=\d)|(?<=\d)(?=\pL)/u', ' ', $s);
         $s = trim(preg_replace('/[^\pL\d]+/u', ' ', $s));
         $s = preg_replace_callback(
-            '/(?<!\pL)(ایکس|اس|ای) (?=\d)/u',
-            fn($m) => ['ایکس' => 'x', 'اس' => 's', 'ای' => 'a'][$m[1]] . ' ',
+            '/(?<!\pL)(ایکس|اس|ای|ا) (?=\d)/u',
+            fn($m) => ['ایکس' => 'x', 'اس' => 's', 'ای' => 'a', 'ا' => 'a'][$m[1]] . ' ',
             $s,
         );
         $s = preg_replace_callback(
             '/(?<!\pL)(' . implode('|', array_keys(self::DICTIONARY)) . ')(?!\pL)/u',
             fn($m) => self::DICTIONARY[$m[0]],
+            $s,
+        );
+        $s = preg_replace(
+            '/(iphone|samsung|galaxy|redmi|note|poco|xiaomi|airpod|macbook)(?=[a-z])/',
+            '$1 ',
             $s,
         );
         return strtr($s, [
@@ -78,29 +90,84 @@ final class Normalizer
             'i phone' => 'iphone',
         ]);
     }
+    /** Keep series with their number: the letter in Samsung is not the A in A56. */
+    public static function tokens(string $query): array
+    {
+        $text = preg_replace('/\b([asx]) (\d+)\b/', '$1_$2', self::normalize($query));
+        $tokens = array_filter(explode(' ', $text), 'strlen');
+        return array_values(array_unique(str_replace('_', ' ', $tokens)));
+    }
+
+    public static function amount($value): ?int
+    {
+        $value = str_replace(['٬', ',', ' '], '', self::digits($value));
+        return preg_match('/^[0-9]{1,15}$/D', $value) ? (int) $value : null;
+    }
+
     static function capacity($s)
     {
-        $s = self::normalize($s);
-        if (!preg_match('/\d+/', $s, $m)) {
+        $s = self::normalize(str_replace(['٬', ','], '', self::digits($s)));
+        if (!preg_match('/(\d+)\s*(tb|ترا)?/u', $s, $m)) {
             return '';
         }
-        return (string) ((int) $m[0] * (preg_match('/tb|ترا/u', $s) ? 1024 : 1));
+        $number = (int) $m[1];
+        if (!$number || $number > 1000000) {
+            return '';
+        }
+        return (string) ($number * (empty($m[2]) ? 1 : 1024));
     }
-    static function short_name($name)
+
+    public static function capacities(array $values): array
     {
-        return self::fa(
-            trim(
-                preg_replace(
-                    '/\s+/u',
-                    ' ',
-                    preg_replace(
-                        '/^(?:گوشی(?: موبایل)?|تلفن همراه)\s+|دو سیم[ ‌]?کارت|\s+ظرفیت.*|\s+مدل\s+/u',
-                        ' ',
-                        $name,
-                    ),
-                ),
-            ),
+        $all = [];
+        foreach ($values as $value) {
+            foreach (preg_split('/[،|\/]/u', $value) as $part) {
+                $capacity = self::capacity($part);
+                if ($capacity !== '') {
+                    $all[$capacity] = $capacity;
+                }
+            }
+        }
+        return array_values($all);
+    }
+
+    static function short_name($name, bool $localize = false)
+    {
+        $title = preg_replace('/^(?:گوشی(?: موبایل)?|موبایل|تلفن همراه)\s+/u', '', trim($name));
+        $title = preg_replace(
+            '/(?:دو[‌ ]?سیم[ ‌]?کارت|سازگار با دستگاه|\s+(?:حافظه|ظرفیت|رم)\s*[:：]?\s*\d+.*|\s*\|.*|گلوبال.*)/u',
+            ' ',
+            $title,
         );
+        $title = preg_replace('/\s*،?\s+مدل\s+|[“”″"]/u', ' ', $title);
+        if ($localize) {
+            $words = [
+                'iphone' => 'آیفون',
+                'galaxy' => 'گلکسی',
+                'redmi' => 'ردمی',
+                'poco' => 'پوکو',
+                'note' => 'نوت',
+                'pro' => 'پرو',
+                'max' => 'مکس',
+                'promax' => 'پرو مکس',
+                'ultra' => 'اولترا',
+                'plus' => 'پلاس',
+                'mini' => 'مینی',
+                'lite' => 'لایت',
+                'watch' => 'واچ',
+                'buds' => 'بادز',
+                'air' => 'ایر',
+                'macbook' => 'مک‌بوک',
+            ];
+            $title = preg_replace_callback(
+                '/(?<![a-z])(' . implode('|', array_keys($words)) . ')(?![a-z])/i',
+                fn($match) => ' ' . $words[strtolower($match[1])] . ' ',
+                $title,
+            );
+            $title = preg_replace('/^(?:اپل|apple)\s+(?=آیفون)/iu', '', $title);
+        }
+        $title = trim(preg_replace('/\s+/u', ' ', $title));
+        return self::fa($title !== '' ? $title : $name);
     }
     static function details_summary(array $specs)
     {

@@ -306,3 +306,4 @@
 .jaam-field .jaam-order summary input {
   margin: 0 5px;
 }
+.jaam-index-warning {background:#fff8d7;padding:12px;border-inline-start:4px solid #ffda20;border-radius:8px}

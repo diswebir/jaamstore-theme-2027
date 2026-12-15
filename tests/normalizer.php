@@ -51,6 +51,16 @@ foreach (
 ) {
     same(N::normalize($input), $expected, $input);
 }
+same(N::normalize('گَلَـکسیA۵۶'), 'galaxy a 56', 'mixed scripts and accents');
+same(N::normalize('AirPods Pro'), 'airpod pro', 'plural');
+same(N::normalize('RedmiNote13ProMax'), 'redmi note 13 pro max', 'joined family and model');
+same(N::tokens('سامسونگ ای ۵۶ A56'), ['samsung','a 56'], 'series tokens');
+same(N::tokens('اس۲۶ اولترا'), ['s 26','ultra'], 'series boundaries');
+same(N::amount('۵۰٬۰۰۰٬۰۰۰'), 50000000, 'grouped price');
+same(N::amount('1e6'), null, 'reject exponent');
+same(N::amount('-20'), null, 'reject negative');
+same(N::capacities(['۲۵۶ گیگ', '256 GB', '1TB', '۱ ترابایت']), ['256','1024'], 'deduplicate');
+same(N::short_name('گوشی موبایل اپل مدل iPhone 17 Pro Max ظرفیت 256GB', true), 'آیفون ۱۷ پرو مکس', 'localized model');
 same(N::fa('012٣٤۵۶۷٨9'), '۰۱۲۳۴۵۶۷۸۹', 'digits');
 foreach (
     ['1TB' => '1024', '۱ ترابایت' => '1024', '۲۵۶ گیگ' => '256', '۶ GB' => '6', 'بدون ظرفیت' => '']
