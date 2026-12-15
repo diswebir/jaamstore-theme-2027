@@ -1,0 +1,73 @@
+:is(.jaam-rich, .mce-content-body, .woocommerce-Tabs-panel--description) {
+  line-height: 2;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+:is(.jaam-rich, .mce-content-body, .woocommerce-Tabs-panel--description)
+  :is(p, figure, ul, ol, blockquote, table) {
+  margin-block: 1em;
+}
+:is(.jaam-rich, .mce-content-body, .woocommerce-Tabs-panel--description) :is(h2, h3, h4) {
+  font-weight: 800;
+  margin-block: 1em 0.4em;
+  font-size: 1.35em;
+}
+:is(.jaam-rich, .mce-content-body, .woocommerce-Tabs-panel--description) h3 {
+  font-size: 1.15em;
+}
+:is(.jaam-rich, .mce-content-body, .woocommerce-Tabs-panel--description) :is(ul, ol) {
+  padding-inline-start: 2em;
+  list-style: revert;
+}
+:is(.jaam-rich, .mce-content-body, .woocommerce-Tabs-panel--description) :is(th, td, blockquote) {
+  border: 1px solid #ddd;
+  padding: 0.7em;
+}
+:is(.jaam-rich, .mce-content-body, .woocommerce-Tabs-panel--description) img {
+  max-width: 100%;
+  height: auto;
+}
+body.admin-bar {
+  --bar: var(--wp-admin--admin-bar--height, 32px);
+}
+.admin-bar :is(.mega-shade, .drawer, .modal) {
+  top: var(--bar);
+  max-height: calc(100dvh - var(--bar));
+}
+.admin-bar .mega-menu {
+  max-height: calc(100dvh - var(--bar) - 214px);
+  overflow: auto;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.toast[hidden] {
+  display: none;
+}
+.section-actions a:hover svg {
+  transform: translateX(-4px);
+}
+.color-options button[aria-pressed='true'] {
+  border-color: #ffda20;
+  background: #fff8d7;
+}
+.variations .color-options button {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.variations .color-options button[aria-pressed='true'] {
+  border-color: var(--yellow);
+}
+.variations .color-options button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.screen-reader-text:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

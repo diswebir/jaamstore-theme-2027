@@ -1,0 +1,7 @@
+@import 'fonts.css';
+@import 'classic.css';
+body {
+  direction: rtl;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  line-height: 2;
+}

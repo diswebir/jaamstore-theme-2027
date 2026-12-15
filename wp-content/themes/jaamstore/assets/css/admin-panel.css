@@ -1,0 +1,113 @@
+.jaam-panel,
+.jaam-fields,
+.jaam-picker,
+.jaam-fields :is(input, select, textarea, button) {
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  direction: rtl;
+}
+.jaam-panel {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 18px;
+  max-width: 1120px;
+  margin: 24px auto;
+  color: #18191d;
+}
+.jaam-panel h1 {
+  grid-column: 1/-1;
+  padding: 16px;
+}
+.jaam-panel :is(nav, main),
+.jaam-picker {
+  background: white;
+  border: 1px solid #e6e7eb;
+  border-radius: 18px;
+  padding: 20px;
+}
+.jaam-panel nav {
+  align-self: start;
+  position: sticky;
+  top: 48px;
+}
+.jaam-panel nav a {
+  display: block;
+  color: inherit;
+  padding: 13px;
+  text-decoration: none;
+  border-radius: 12px;
+}
+.jaam-panel nav a.active,
+.jaam-panel .button-primary {
+  background: #ffda20;
+  color: #18191d;
+  border-color: #ffda20;
+  font-weight: 700;
+}
+.jaam-panel [role='status']:not(:empty) {
+  position: sticky;
+  top: 45px;
+  z-index: 10;
+  background: #fff8d7;
+  padding: 12px;
+}
+.jaam-field {
+  margin: 12px 0;
+  line-height: 2;
+}
+.jaam-field > label {
+  display: block;
+  font-weight: 650;
+}
+.jaam-field > :is(input:not([type='checkbox'], [type='hidden']), textarea, select) {
+  width: 100%;
+  border: 1px solid #cdd1db;
+  border-radius: 8px;
+  padding: 5px 10px;
+}
+.jaam-field details,
+.jaam-field > .jaam-field {
+  padding: 10px;
+  background: #f5f6f8;
+  border-radius: 10px;
+  margin-block: 6px;
+  border: 1px solid #e6e7eb;
+}
+.jaam-field summary {
+  cursor: pointer;
+}
+.jaam-handle {
+  cursor: grab;
+  padding: 10px;
+  font-size: 20px;
+}
+.jaam-field .button,
+.jaam-picker .button {
+  margin: 4px;
+  height: auto;
+  vertical-align: middle;
+}
+.jaam-picker {
+  width: min(760px, 85vw);
+  max-height: 75vh;
+}
+.jaam-picker::backdrop {
+  background: #18191d88;
+}
+.jaam-picker img {
+  object-fit: contain;
+}
+.jaam-picker svg {
+  vertical-align: middle;
+  margin: 5px;
+}
+@media (max-width: 780px) {
+  .jaam-panel {
+    grid-template-columns: 1fr;
+  }
+  .jaam-panel nav {
+    position: static;
+  }
+  .jaam-panel nav a {
+    display: inline-block;
+  }
+}

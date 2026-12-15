@@ -1,0 +1,156 @@
+<?php
+// Run only via wp eval-file on a disposable test site. No fixture is created during theme activation.
+use JaamStore\Admin\{Schema, Panel, MetaBoxes};
+use JaamStore\Catalog\{CollectionQuery, Normalizer, ProductAdapter, Categories};
+use JaamStore\UI\Icons;
+if (!defined('WP_CLI') || !WP_CLI || getenv('JAAM_DISPOSABLE_SITE') !== 'yes') {
+    return;
+}
+if (!class_exists(ProductAdapter::class) || !class_exists('WC_Product_Simple')) {
+    WP_CLI::error('Activate JaamStore and WooCommerce first.');
+}
+$assert = function ($condition, $message) {
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+};
+$products = [];
+$terms = [];
+$posts = [];
+$currency = fn() => 'IRR';
+$showAll = fn() => 'no';
+$shop = fn() => Schema::defaults('shop');
+add_filter('woocommerce_currency', $currency);
+add_filter('pre_option_woocommerce_hide_out_of_stock_items', $showAll);
+add_filter('pre_option_jaam_shop', $shop);
+try {
+    foreach (
+        ['use_block_editor_for_post_type', 'use_widgets_block_editor', 'woocommerce_product_editor_enabled']
+        as $name
+    ) {
+        $assert(!apply_filters($name, true, 'post'), $name);
+    }
+    foreach (['title-tag', 'post-thumbnails', 'woocommerce', 'wc-product-gallery-slider'] as $name) {
+        $assert(current_theme_supports($name), $name);
+    }
+    $assert(
+        !array_diff(
+            ['desktop_bar', 'footer_service', 'footer_quick', 'mobile_shortcuts'],
+            array_keys(get_registered_nav_menus()),
+        ),
+        'menu locations',
+    );
+    $assert(count(Schema::TABS) === 7 && count(Schema::defaults('home')['sections']) === 8, 'dashboard');
+    $assert(count(Schema::defaults('header')['mega']) === 5, 'menu defaults');
+    $assert(count(Schema::PALETTE) === 20 && isset(Icons::all_choices()['zap']), 'palette & icons');
+    $assert(count(Panel::PAGES) === 14, 'system pages');
+    $clean = Schema::clean(Schema::fields('product'), [
+        'price_mode' => 'unknown',
+        'colors' => [['hex' => '#FFFFFF', 'name' => '<b>سفید</b>']],
+        'extra' => true,
+    ]);
+    $assert(
+        !isset($clean['extra']) && $clean['price_mode'] === 'auto' && $clean['colors'][0]['name'] === 'سفید',
+        'schema',
+    );
+    $article = wp_insert_post(['post_title' => 'Jaam QA', 'post_content' => str_repeat('واژه ', 401)]);
+    $posts[] = $article;
+    $assert(MetaBoxes::minutes($article) === 3, 'reading time');
+    $token = wp_generate_uuid4();
+    $parent = 0;
+    foreach (['parent', 'child'] as $label) {
+        $term = wp_insert_term($label . '-' . $token, 'product_cat', ['parent' => $parent]);
+        $assert(!is_wp_error($term), 'category');
+        $terms[] = $parent = $term['term_id'];
+    }
+    update_term_meta($parent, '_jaam_quick', 1);
+    $assert(in_array($parent, array_column(Categories::quick(), 'id')), 'quick categories');
+    $create = function ($price, $stock = 'instock', $call = false) use (&$products, $parent) {
+        $p = new WC_Product_Simple();
+        $p->set_name('گوشی موبایل اپل مدل iPhone 17 Pro');
+        $p->set_regular_price((string) $price);
+        $p->set_stock_status($stock);
+        $p->set_category_ids([$parent]);
+        $attr = new WC_Product_Attribute();
+        $attr->set_name('حافظه داخلی');
+        $attr->set_options(['۲۵۶ گیگابایت']);
+        $p->set_attributes([$attr]);
+        $p->update_meta_data('_jaam_custom_specs', [
+            ['group' => '', 'key' => 'رم', 'value' => '۸ گیگ'],
+            ['group' => '', 'key' => 'جنس بند', 'value' => 'پارچه'],
+        ]);
+        if ($call) {
+            $p->update_meta_data('_jaam_price_mode', 'call');
+        }
+        $products[] = $p->save();
+        return $p;
+    };
+    $one = $create(10000);
+    $two = $create(20000);
+    $call = $create(500, 'instock', true);
+    $out = $create(400, 'outofstock');
+    $free = $create(0);
+    $data = ProductAdapter::read($one);
+    $assert(
+        $data['canOrder'] && $data['brand'] === 'apple' && $data['ram'] === '8' && $data['storage'] === '256',
+        'attributes',
+    );
+    $assert(isset($data['groups']['سایر مشخصات']['جنس بند']) && !isset($data['groups']['دوربین']), 'groups');
+    $assert(Normalizer::toman($data['price']) === 1000.0, 'IRR');
+    $assert(ProductAdapter::read($out)['status'] === 'ناموجود', 'out of stock');
+    foreach ([$call, $free] as $p) {
+        $assert(ProductAdapter::read($p)['status'] === 'استعلام قیمت' && !$p->is_purchasable(), 'call only');
+    }
+    $base = [
+        'category' => $terms[0],
+        'brand' => 'اپل',
+        'storage' => '۲۵۶',
+        'ram' => 8,
+        'q' => 'آیفون ۱۷ پرو',
+    ];
+    $result = CollectionQuery::run($base + ['sort' => 'cheap'], 1, 2);
+    $assert(
+        $result['total'] === 5 &&
+            $result['pages'] === 3 &&
+            $result['ids'] === [$one->get_id(), $two->get_id()],
+        'cheap and pagination',
+    );
+    $assert($result['facets']['storage'] === ['256'] && $result['facets']['brand'] === ['apple'], 'facets');
+    $assert(CollectionQuery::run($base + ['sort' => 'expensive'])['ids'][0] === $two->get_id(), 'expensive');
+    $assert(CollectionQuery::run($base + ['available' => 1])['total'] === 4, 'stock');
+    $assert(
+        CollectionQuery::run($base + ['min' => 1500, 'max' => 2000])['ids'] === [$two->get_id()],
+        'range',
+    );
+    $one->set_regular_price('30000');
+    $one->save();
+    $assert((int) get_post_meta($one->get_id(), '_jaam_price', true) === 3000, 'automatic update');
+    $variable = new WC_Product_Variable();
+    $variable->set_name('QA ' . $token);
+    $products[] = $variable->save();
+    foreach ([[100, 'outofstock'], [900, 'instock'], [600, 'instock']] as [$price, $stock]) {
+        $variation = new WC_Product_Variation();
+        $variation->set_parent_id($variable->get_id());
+        $variation->set_regular_price((string) $price);
+        $variation->set_stock_status($stock);
+        $products[] = $variation->save();
+    }
+    WC_Product_Variable::sync($variable->get_id());
+    $assert(ProductAdapter::price(wc_get_product($variable->get_id())) === 600.0, 'variation minimum');
+} finally {
+    foreach (array_reverse($products) as $id) {
+        if ($id) {
+            wp_delete_post($id, true);
+        }
+    }
+    foreach (array_reverse($terms) as $id) {
+        wp_delete_term($id, 'product_cat');
+    }
+    foreach ($posts as $id) {
+        wp_delete_post($id, true);
+    }
+    remove_filter('woocommerce_currency', $currency);
+    remove_filter('pre_option_woocommerce_hide_out_of_stock_items', $showAll);
+    remove_filter('pre_option_jaam_shop', $shop);
+}
+WP_CLI::success('JaamStore integration assertions completed.');
