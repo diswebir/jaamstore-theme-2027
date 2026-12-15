@@ -460,7 +460,7 @@ final class Schema
                 'select' => array_key_exists($v, $field[2]) ? $v : array_key_first($field[2]),
                 'icon' => Icons::get($v) !== '' ? $v : '',
                 'check' => (bool) $v,
-                'product', 'product_cat', 'category', 'page', 'number' => absint($v),
+                'product', 'product_cat', 'category', 'page', 'number' => absint(\JaamStore\Catalog\Normalizer::digits($v)),
                 'email' => sanitize_email($v),
                 'color' => sanitize_hex_color($v) ?: '',
                 'url', 'image' => esc_url_raw($v, ['http', 'https']),

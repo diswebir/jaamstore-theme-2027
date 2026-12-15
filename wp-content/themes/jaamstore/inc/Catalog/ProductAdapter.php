@@ -93,22 +93,22 @@ final class ProductAdapter
             },
             12,
         );
-        add_action('woocommerce_before_single_product', function () {
-            global $product;
-            if (!$product) {
-                return;
-            }
-            if (!$product->is_in_stock() || self::callOnly($product) || self::price($product) <= 0) {
-                remove_action(
-                    'woocommerce_single_product_summary',
-                    'woocommerce_template_single_add_to_cart',
-                    30,
-                );
-            }
+        // Decide per summary, not per request: a page may render several single products.
+        add_action('wp', static function () {
+            if (!remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30)) return;
+            add_action('woocommerce_single_product_summary', static function () {
+                global $product;
+                if (!$product instanceof \WC_Product) return;
+                if (!$product->is_type(['simple','variable']) ||
+                    ($product->is_in_stock() && !self::callOnly($product) && self::price($product) > 0)) {
+                    woocommerce_template_single_add_to_cart();
+                }
+            }, 30);
         });
         add_filter(
             'woocommerce_loop_add_to_cart_link',
             function ($html, $product) {
+                if (!$product->is_type(['simple','variable'])) return $html;
                 if (!$product->is_in_stock()) {
                     return '';
                 }
@@ -119,14 +119,14 @@ final class ProductAdapter
         );
         add_filter(
             'woocommerce_is_purchasable',
-            fn($allowed, $p) => $allowed && !self::callOnly($p) && self::price($p) > 0,
+            fn($allowed, $p) => $allowed && (!$p->is_type(['simple','variable','variation']) || (!self::callOnly($p) && self::price($p) > 0)),
             100,
             2,
         );
         add_filter(
             'woocommerce_get_price_html',
             function ($html, $p) {
-                if (is_admin() && !wp_doing_ajax()) {
+                if (!$p->is_type(['simple','variable','variation']) || (is_admin() && !wp_doing_ajax())) {
                     return $html;
                 }
                 if (!$p->is_in_stock()) {
@@ -145,7 +145,7 @@ final class ProductAdapter
             'woocommerce_single_product_summary',
             function () {
                 global $product;
-                if (!$product) {
+                if (!$product || !$product->is_type(['simple','variable'])) {
                     return;
                 }
                 if ($product->is_in_stock() && (self::callOnly($product) || self::price($product) <= 0)) {
@@ -160,9 +160,10 @@ final class ProductAdapter
                         \JaamStore\Setup\Enqueue::version('assets/js/variants.js'),
                         true,
                     );
-                    wp_localize_script('jaam-variants', 'JaamVariants', [
-                        'colors' => AttributeMapper::read($product)['colors'],
-                    ]);
+                    // Keep palettes separate when a page renders multiple product forms.
+                    $palette = wp_json_encode(AttributeMapper::read($product)['colors'], JSON_HEX_TAG | JSON_HEX_AMP);
+                    wp_add_inline_script('jaam-variants', 'window.JaamVariants = window.JaamVariants || {}; window.JaamVariants[' .
+                        (int) $product->get_id() . '] = ' . $palette . ';', 'before');
                 }
             },
             25,
@@ -296,20 +297,22 @@ final class ProductAdapter
     private static function queue($id): void
     {
         if (function_exists('wc_get_product') && get_post_type($id) === 'product') {
+            AttributeMapper::invalidate((int)$id);
+            unset(self::$prices[$id]);
             self::$pending[$id] = true;
         }
     }
 
-    static function index($id)
+    static function index($id): bool
     {
         $p = is_object($id) ? $id : wc_get_product($id);
         if (!$p) {
-            return;
+            return false;
         }
         if ($p->is_type('variation')) {
             $id = $p->get_parent_id();
             if (!$id || !($p = wc_get_product($id))) {
-                return;
+                return false;
             }
         }
         $id = $p->get_id();
@@ -318,7 +321,7 @@ final class ProductAdapter
         // Avoid image fallback, gallery, permalink and UI work while rebuilding the index.
         $data = AttributeMapper::read($p);
         $offers = OfferIndex::build($p, $data);
-        OfferIndex::replace($id, $offers['rows']);
+        $changed = OfferIndex::replace($id, $offers['rows']);
         $text = implode(' ', [
             $p->get_name(),
             $p->get_sku(),
@@ -339,10 +342,16 @@ final class ProductAdapter
             'image' => (int) has_post_thumbnail($id),
         ];
         foreach ($meta as $key => $value) {
-            update_post_meta($id, '_jaam_' . $key, $value);
+            $field = '_jaam_' . $key;
+            if (update_post_meta($id, $field, wp_slash($value)) !== false) $changed = true;
+            elseif ((string) get_post_meta($id, $field, true) !== (string) $value) return false;
         }
         // A direct variation/meta update does not necessarily invalidate parent WP_Query caches.
-        wp_cache_set_posts_last_changed();
-        delete_transient('jaam_counts');
+        if ($changed) {
+            wp_cache_set_posts_last_changed();
+            delete_transient('jaam_counts');
+        }
+        $stored = get_post_meta($id, OfferIndex::KEY, false);
+        return !array_diff($offers['rows'], $stored) && !array_diff($stored, $offers['rows']);
     }
 }

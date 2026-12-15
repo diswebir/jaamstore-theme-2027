@@ -72,15 +72,17 @@ final class OfferIndex
         ];
     }
 
-    public static function replace(int $id, array $rows): void
+    public static function replace(int $id, array $rows): bool
     {
         $old = get_post_meta($id, self::KEY, false);
+        if (!array_diff($rows, $old) && !array_diff($old, $rows)) return false;
         foreach (array_diff($rows, $old) as $value) {
             add_post_meta($id, self::KEY, $value);
         }
         foreach (array_diff($old, $rows) as $value) {
             delete_post_meta($id, self::KEY, $value);
         }
+        return true;
     }
 
     /** All conditions operate on a single numeric tuple. No user-provided SQL identifiers. */

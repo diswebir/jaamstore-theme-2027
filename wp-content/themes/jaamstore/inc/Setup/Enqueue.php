@@ -19,6 +19,10 @@ final class Enqueue
             ];
             return $resources;
         });
+        // Core emits size-specific site icons which can override a later generic link.
+        add_action('wp', static function (): void {
+            if (!empty(Bootstrap::settings('identity')['favicon'])) remove_action('wp_head', 'wp_site_icon', 99);
+        });
         add_action('wp_head', static function (): void {
             $icon = Bootstrap::settings('identity')['favicon'] ?? '';
             if ($icon || !has_site_icon()) {

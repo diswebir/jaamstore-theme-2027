@@ -9,6 +9,7 @@ final class Normalizer
         'airpods' => 'airpod',
         'air pods' => 'airpod',
         'ایرپادز' => 'airpod',
+        'هندز فری' => 'headphone',
         'ای فون' => 'iphone',
         'ایفون' => 'iphone',
         'اپل' => 'apple',
@@ -63,7 +64,7 @@ final class Normalizer
     }
     static function normalize($s)
     {
-        $s = strtr(strtolower(self::digits($s)), ['ى' => 'ی', 'ي' => 'ی', 'ك' => 'ک', 'آ' => 'ا', '‌' => '']);
+        $s = strtr(strtolower(self::digits($s)), ['ى' => 'ی', 'ي' => 'ی', 'ك' => 'ک', 'آ' => 'ا', '‌' => ' ']);
         $s = preg_replace('/[\x{0640}\x{064B}-\x{065F}\x{200D}-\x{200F}]/u', '', $s);
         $s = preg_replace('/(?<=\pL)(?=[a-z])(?<![a-z])|(?<=[a-z])(?=\pL)(?![a-z])/u', ' ', $s);
         $s = preg_replace('/(?<=\pL)(?=\d)|(?<=\d)(?=\pL)/u', ' ', $s);
@@ -100,7 +101,9 @@ final class Normalizer
 
     public static function amount($value): ?int
     {
-        $value = str_replace(['٬', ',', ' '], '', self::digits($value));
+        $value = trim(self::digits($value));
+        if (!preg_match('/^(?:[0-9]+|[0-9]{1,3}(?:[٬, ][0-9]{3})+)$/uD', $value)) return null;
+        $value = str_replace(['٬', ',', ' '], '', $value);
         return preg_match('/^[0-9]{1,15}$/D', $value) ? (int) $value : null;
     }
 
@@ -121,7 +124,7 @@ final class Normalizer
     {
         $all = [];
         foreach ($values as $value) {
-            foreach (preg_split('/[،|\/]/u', $value) as $part) {
+            foreach (preg_split('/[،|\/,]/u', $value) as $part) {
                 $capacity = self::capacity($part);
                 if ($capacity !== '') {
                     $all[$capacity] = $capacity;

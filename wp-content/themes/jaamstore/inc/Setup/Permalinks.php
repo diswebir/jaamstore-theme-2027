@@ -57,7 +57,13 @@ final class Permalinks
         $role = self::ALIASES[$role] ?? $role;
         if (!isset(self::PAGES[$role])) return '';
         $page = self::find($role);
-        return $page && $page->post_status === 'publish' ? (string) get_permalink($page) : '';
+        if (!$page || $page->post_status !== 'publish') return '';
+        if ((int) get_option(self::option($role)) !== $page->ID) {
+            foreach (array_keys(self::PAGES) as $other) {
+                if ((int) get_option(self::option($other)) === $page->ID) return '';
+            }
+        }
+        return (string) get_permalink($page);
     }
 
     // Resolve only known internal paths. Never rewrite uploaded media or external destinations.
@@ -68,8 +74,13 @@ final class Permalinks
                 $values[$key] = self::links($value);
             } elseif (in_array($key, ['url','destination'], true) && is_string($value)
                 && preg_match('~^/([^/?#]+)/?([?#].*)?$~uD', $value, $parts)) {
-                $url = self::url(rawurldecode($parts[1]));
-                if (!$url) continue;
+                $role = rawurldecode($parts[1]);
+                if (!isset(self::PAGES[$role]) && !isset(self::ALIASES[$role])) continue;
+                $url = self::url($role);
+                if (!$url) {
+                    $values[$key] = '';
+                    continue;
+                }
                 $suffix = $parts[2] ?? '';
                 if (str_contains($url, '?') && str_starts_with($suffix, '?')) $suffix[0] = '&';
                 $values[$key] = $url . $suffix;
@@ -96,8 +107,18 @@ final class Permalinks
     public static function provision(): array
     {
         $report = [];
+        // A renamed page may now occupy another role's default slug. The saved ID wins.
+        $owners = [];
+        foreach (array_keys(self::PAGES) as $role) {
+            $id = (int) get_option(self::option($role));
+            if ($id > 0) $owners[$id][] = $role;
+        }
         foreach (self::PAGES as $role => $title) {
             $page = self::find($role);
+            if ($page && !empty(array_diff($owners[$page->ID] ?? [], [$role]))) {
+                $report[$title] = 'این برگه قبلاً به نقش دیگری متصل است؛ نامک و شناسه را بررسی کنید.';
+                continue;
+            }
             if ($page && ($page->post_status !== 'publish' || !current_user_can('edit_post', $page->ID)
                 || $page->ID === (int) get_option('page_on_front'))) {
                 $report[$title] = 'نیاز به بررسی وضعیت، دسترسی یا برگه نخست';
@@ -110,6 +131,7 @@ final class Permalinks
                 $report[$title] = 'خطا در ساخت';
                 continue;
             }
+            $owners[$id][] = $role;
             $report[$title] = $page ? 'اتصال موجود' : 'ساخته شد';
             if (!in_array($role, ['blog','shop'], true)) {
                 $template = 'page-templates/template-' . ($role === 'my_account' ? 'account' : $role) . '.php';

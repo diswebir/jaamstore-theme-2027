@@ -38,7 +38,7 @@ body.admin-bar {
   max-height: calc(100dvh - var(--bar) - 214px);
   overflow: auto;
 }
-html:has(dialog[open]) {
+html:has(dialog.modal[open]) {
   overflow: hidden;
 }
 .toast[hidden] {

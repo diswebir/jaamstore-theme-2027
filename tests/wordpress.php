@@ -43,7 +43,22 @@ try {
     foreach (Settings::tabs() as $tab) $defaults[$tab] = Schema::defaults($tab);
     $file = ['format' => 'jaamstore', 'version' => 1, 'settings' => $defaults];
     $assert(Settings::decode($file) === Settings::decode($defaults), 'legacy settings backup');
-    $invalid = [array_replace($file, ['version' => 2])];
+    $backup = Settings::backup();
+    $assert($backup['version'] === 2 && Settings::decode($backup) === $backup['settings'], 'complete backup round trip');
+    $invalid = [array_replace($file, ['version' => 99])];
+    $missing = $backup;
+    unset($missing['settings']['identity']['logo']);
+    $invalid[] = $missing;
+    $nested = ['format'=>'jaamstore','version'=>2,'settings'=>Settings::decode($file)];
+    unset($nested['settings']['home']['slides'][0]['image']);
+    $invalid[] = $nested;
+    $shopInput = array_replace($defaults['shop'], ['limit'=>'۱۲۵']);
+    $assert(Settings::prepare('shop', $shopInput)['limit'] === 125, 'localized settings digits');
+    $postIdBeforeDialog = $GLOBALS['id'] ?? null;
+    ob_start();
+    get_template_part('template-parts/ui/dialog', null, ['id'=>'qa-modal']);
+    $modal = ob_get_clean();
+    $assert(($GLOBALS['id'] ?? null) === $postIdBeforeDialog && str_contains($modal, 'id="qa-modal"'), 'dialog preserves global id');
     $partial = $defaults;
     unset($partial['order']);
     $invalid[] = $partial;
@@ -84,7 +99,11 @@ try {
         $links = Permalinks::links([['url' => '/compare?q=17'], ['url' => 'https://example.org/compare']]);
         $assert($links[0]['url'] === add_query_arg('q', '17', get_permalink($pageId)), 'query retained');
         $assert($links[1]['url'] === 'https://example.org/compare', 'external link unchanged');
+        $local = Permalinks::links([['url'=>'/compare#details'], ['url'=>'/other-path']]);
+        $assert($local[0]['url'] === get_permalink($pageId) . '#details' && $local[1]['url'] === '/other-path', 'role fragment');
         wp_update_post(['ID' => $pageId, 'post_status' => 'private']);
+        $hidden = Permalinks::links([['url'=>'/compare?x=1']]);
+        $assert($hidden[0]['url'] === '', 'no stale link to unavailable role');
         $assert(jaam_page_url('compare') === '' && jaam_page_url('unknown') === '', 'public routes only');
     } finally {
         remove_filter('pre_option_jaam_page_compare', $resolve);
@@ -159,6 +178,8 @@ try {
     $call = $create(500, 'instock', true);
     $out = $create(400, 'outofstock');
     $free = $create(0);
+    $assert(ProductAdapter::index($one->get_id()) && ProductAdapter::index($one->get_id()), 'repeat indexing');
+    $assert(count(get_post_meta($one->get_id(), '_jaam_offer', false)) === 1, 'no duplicate offers');
     $data = ProductAdapter::read($one);
     $assert(
         $data['canOrder'] && $data['brand'] === 'apple' && $data['ram'] === '8' && $data['storage'] === '256',

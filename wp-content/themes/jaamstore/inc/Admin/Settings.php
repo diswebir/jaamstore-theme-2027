@@ -1,7 +1,6 @@
 <?php
 namespace JaamStore\Admin;
 
-use JaamStore\Bootstrap;
 use InvalidArgumentException;
 
 /** Validate the complete backup before writing any of the six independent options. */
@@ -21,21 +20,25 @@ final class Settings
     {
         $settings = [];
         foreach (self::tabs() as $tab) {
-            $settings[$tab] = Bootstrap::settings($tab);
+            $stored = get_option('jaam_' . $tab, []);
+            $values = (is_array($stored) ? $stored : []) + Schema::defaults($tab);
+            $settings[$tab] = self::prepare($tab, $values);
         }
-        return ['format' => 'jaamstore', 'version' => 1, 'created' => gmdate('c'), 'settings' => $settings];
+        return ['format' => 'jaamstore', 'version' => 2, 'created' => gmdate('c'), 'settings' => $settings];
     }
 
     public static function decode(array $file): array
     {
+        $complete = false;
         if (isset($file['format']) || isset($file['settings'])) {
             if (
                 ($file['format'] ?? '') !== 'jaamstore' ||
-                ($file['version'] ?? null) !== 1 ||
+                !in_array($file['version'] ?? null, [1,2], true) ||
                 !is_array($file['settings'] ?? null)
             ) {
                 throw new InvalidArgumentException('نسخه یا ساختار فایل پشتیبان پشتیبانی نمی‌شود.');
             }
+            $complete = $file['version'] === 2;
             $file = $file['settings'];
         }
         $all = [];
@@ -43,13 +46,26 @@ final class Settings
             if (
                 empty($file[$tab]) ||
                 !is_array($file[$tab]) ||
-                array_diff_key(Schema::defaults($tab), $file[$tab])
+                array_diff_key($complete ? Schema::fields($tab) : Schema::defaults($tab), $file[$tab])
             ) {
                 throw new InvalidArgumentException('بخش ناقص: ' . Schema::TABS[$tab]);
             }
+            if ($complete) self::requireFields(Schema::fields($tab), $file[$tab]);
             $all[$tab] = self::prepare($tab, $file[$tab]);
         }
         return $all;
+    }
+
+    private static function requireFields(array $fields, array $data): void
+    {
+        if (array_diff_key($fields, $data)) throw new InvalidArgumentException('فیلد یا ردیف ناقص در نسخهٔ پشتیبان.');
+        foreach ($fields as $key => $field) {
+            if (!is_array($field) || !is_array($data[$key])) continue;
+            if ($field[1] === 'group') self::requireFields($field[2], $data[$key]);
+            if ($field[1] === 'rows') {
+                foreach ($data[$key] as $row) if (is_array($row)) self::requireFields($field[2], $row);
+            }
+        }
     }
 
     private static function validate(array $fields, array $data): void
@@ -67,7 +83,7 @@ final class Settings
                 'check' => in_array($value, [true, false, 0, 1, '0', '1', ''], true),
                 'email' => is_string($value) && ($value === '' || is_email($value)),
                 'number', 'product', 'category', 'product_cat', 'page' => is_scalar($value) &&
-                    ($value === '' || ctype_digit((string) $value)),
+                    ($value === '' || ctype_digit(\JaamStore\Catalog\Normalizer::digits($value))),
                 'color' => is_string($value) && ($value === '' || sanitize_hex_color($value)),
                 'image', 'url' => is_string($value) &&
                     ($value === '' || esc_url_raw($value, ['https', 'http']) !== ''),

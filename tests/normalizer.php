@@ -58,6 +58,11 @@ same(N::tokens('سامسونگ ای ۵۶ A56'), ['samsung','a 56'], 'series toke
 same(N::tokens('اس۲۶ اولترا'), ['s 26','ultra'], 'series boundaries');
 same(N::amount('۵۰٬۰۰۰٬۰۰۰'), 50000000, 'grouped price');
 same(N::amount('1e6'), null, 'reject exponent');
+same(N::amount('۱۲٬۳۴'), null, 'malformed grouping');
+same(N::amount('۵۰ ۰۰۰ ۰۰۰'), 50000000, 'spaced price');
+same(N::normalize('آیفون‌پرو‌مکس'), 'iphone pro max', 'word boundaries');
+same(N::normalize('هندز‌فری'), 'headphone', 'compound alias');
+same(N::capacities(['128,256','۵۱۲،۱ ترابایت']), ['128','256','512','1024'], 'separate capacities');
 same(N::amount('-20'), null, 'reject negative');
 same(N::capacities(['۲۵۶ گیگ', '256 GB', '1TB', '۱ ترابایت']), ['256','1024'], 'deduplicate');
 same(N::short_name('گوشی موبایل اپل مدل iPhone 17 Pro Max ظرفیت 256GB', true), 'آیفون ۱۷ پرو مکس', 'localized model');

@@ -16,11 +16,13 @@
     const opener = target.closest('[data-dialog]');
     if (opener) {
       const dialog = document.getElementById(opener.dataset.dialog);
-      if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
+      if (!dialog?.matches('dialog.modal') || !dialog.showModal || dialog.open) return;
       event.preventDefault();
       dialog.showModal();
       dialog.querySelector('[data-initial-focus]')?.focus();
-      dialog.addEventListener('close', () => opener.focus({ preventScroll: true }), { once: true });
+      dialog.addEventListener('close', () => {
+        if (!dialog.open && opener.isConnected) opener.focus({ preventScroll: true });
+      }, { once: true });
       return;
     }
     const dialog = target.closest('dialog.modal');

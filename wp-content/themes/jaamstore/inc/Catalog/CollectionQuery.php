@@ -21,6 +21,7 @@ final class CollectionQuery
                 }
                 if (!empty($params['category'])) {
                     $tax = $query->get('tax_query') ?: [];
+                    if (strtoupper($tax['relation'] ?? 'AND') === 'OR') $tax = [$tax];
                     $tax[] = self::category($params['category']);
                     $query->set('tax_query', $tax);
                 }
@@ -36,6 +37,9 @@ final class CollectionQuery
     {
         $value = is_scalar($raw) ? Normalizer::digits($raw) : '';
         $numeric = ctype_digit($value);
+        if ($value === '' || (!$numeric && sanitize_title($value) === '')) {
+            return ['taxonomy'=>'product_cat','field'=>'term_id','terms'=>[]];
+        }
         return [
             'taxonomy' => 'product_cat',
             'field' => $numeric ? 'term_id' : 'slug',
@@ -56,6 +60,7 @@ final class CollectionQuery
         $offers = [];
         $brand = Normalizer::normalize($get('brand'));
         if ($brand !== '') {
+            if (strtoupper($meta['relation'] ?? 'AND') === 'OR') $meta = [$meta];
             $meta[] = ['key' => '_jaam_brand', 'value' => $brand];
         }
         foreach (['storage', 'ram'] as $key) {

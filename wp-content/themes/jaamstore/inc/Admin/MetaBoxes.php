@@ -44,9 +44,11 @@ final class MetaBoxes
                 ) {
                     return;
                 }
+                $template = $_POST['page_template'] ?? '';
+                if (!is_string($template)) return;
                 $tab =
                     $post->post_type === 'page'
-                        ? self::SERVICES[basename($_POST['page_template'] ?? '')] ?? ''
+                        ? self::SERVICES[basename($template)] ?? ''
                         : $post->post_type;
                 self::save($tab, $id);
             },
@@ -111,7 +113,7 @@ final class MetaBoxes
                     count(
                         preg_split(
                             '/\s+/u',
-                            wp_strip_all_tags(get_post_field('post_content', $id)),
+                            wp_strip_all_tags(preg_replace('~</(?:p|li|h[1-6]|div)>|<br\s*/?>~i', ' ', get_post_field('post_content', $id))),
                             -1,
                             PREG_SPLIT_NO_EMPTY,
                         ),

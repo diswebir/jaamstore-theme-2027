@@ -142,7 +142,11 @@ final class Panel
                     wp_send_json_error($e->getMessage());
                 }
             case 'export':
-                wp_send_json_success(Settings::backup());
+                try {
+                    wp_send_json_success(Settings::backup());
+                } catch (\InvalidArgumentException $e) {
+                    wp_send_json_error($e->getMessage());
+                }
             case 'import':
             case 'save':
             case 'reset':
@@ -151,6 +155,12 @@ final class Panel
                         throw new \InvalidArgumentException('ساختار JSON معتبر نیست.');
                     }
                     if ($op === 'import') {
+                        $revisions = $_POST['revisions'] ?? [];
+                        foreach ($tabs as $key) {
+                            if (($revisions[$key] ?? '') !== Settings::revision($key)) {
+                                throw new \InvalidArgumentException('تنظیمات از زمان باز شدن این صفحه تغییر کرده است؛ صفحه را تازه کنید.');
+                            }
+                        }
                         Settings::store(Settings::decode($data));
                         wp_send_json_success();
                     }
@@ -169,6 +179,7 @@ final class Panel
                     wp_send_json_success([
                         'values' => Bootstrap::settings($tab),
                         'revision' => Settings::revision($tab),
+                        'needsIndex' => Rebuild::required(),
                     ]);
                 } catch (\InvalidArgumentException $e) {
                     wp_send_json_error($e->getMessage());

@@ -6,7 +6,7 @@ use JaamStore\Bootstrap;
 /** Keep batch state server-side. A retried request resumes from the last completed ID. */
 final class Rebuild
 {
-    private const VERSION = 2;
+    private const VERSION = 3;
     private const SIZE = 30;
     private const STATE = 'jaam_catalog_rebuild';
     private const STAMP = 'jaam_catalog_stamp';
@@ -58,15 +58,20 @@ final class Rebuild
             _prime_post_caches($ids, true, true);
         }
         foreach ($ids as $id) {
-            ProductAdapter::index($id);
+            if (!ProductAdapter::index($id)) {
+                throw new \RuntimeException('ایندکس محصول شمارهٔ ' . $id . ' کامل نشد. محصول را بررسی و دوباره تلاش کنید.');
+            }
             $state['last'] = (int) $id;
             $state['processed']++;
         }
         if ($more) {
-            set_transient(self::STATE, $state, HOUR_IN_SECONDS);
+            if (!set_transient(self::STATE, $state, HOUR_IN_SECONDS)) {
+                throw new \RuntimeException('ذخیرهٔ وضعیت بازسازی انجام نشد.');
+            }
         } else {
             delete_transient(self::STATE);
             update_option(self::STAMP, $signature, false);
+            if (self::required()) throw new \RuntimeException('ثبت نسخهٔ نهایی ایندکس انجام نشد.');
         }
         return ['run' => $state['run'], 'processed' => $state['processed'], 'more' => $more];
     }

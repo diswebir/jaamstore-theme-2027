@@ -293,6 +293,7 @@ jQuery(function ($) {
             for (const [key, name] of Object.entries(items))
               results.append(
                 button(name + ' #' + key, () => {
+                  search[0].setCustomValidity('');
                   search.val(name);
                   input.val(key).trigger('change');
                   if (Object.keys(schema).length === 1) root.children('summary').find('strong').text(name);
@@ -321,10 +322,10 @@ jQuery(function ($) {
           }
         });
         search.on('input', () => {
-          if (search.val() && input.val()) results.attr('aria-label', 'برای جایگزینی، نتیجه را انتخاب کنید');
+          search[0].setCustomValidity(search.val() ? 'نتیجه را انتخاب یا متن جستجو را پاک کنید.' : '');
           clearTimeout(timer);
           sequence++;
-          if (!search.val()) input.val('').trigger('change');
+          input.val('').trigger('change');
           results.empty();
           if (search.val()) results.text('برای ثبت، یکی از نتایج را انتخاب کنید.');
           if (search.val()) timer = setTimeout(() => find(0, search.val(), sequence), 300);
@@ -423,7 +424,8 @@ jQuery(function ($) {
           true,
         );
         $(document).ajaxComplete((_, xhr, o) => {
-          if (String(o.data).includes('action=add-tag') && xhr.responseText.includes('<term ')) {
+          const response = xhr.responseXML;
+          if (String(o.data).includes('action=add-tag') && response?.querySelector('term[id],taxonomy[id],term_id') && !response.querySelector('wp_error')) {
             render(config.values);
             root.append(hidden);
           }
@@ -493,11 +495,21 @@ jQuery(function ($) {
     const op = this.dataset.op,
       root = $(this).closest('section').find('.jaam-fields'),
       tab = root.data('tab');
+    if (op === 'index' && dirty.has('shop')) { status('ابتدا تنظیمات فروشگاه را ذخیره کنید.'); return; }
     if (op === 'reset' && !confirm('تمام تغییرات این بخش با پیش‌فرض قالب جایگزین شود؟')) return;
     if (op === 'export' && dirty.size && !confirm('فقط تنظیمات ذخیره‌شده صادر می‌شود. ادامه می‌دهید؟'))
       return;
     if (op === 'pages' && !confirm('برگه‌های سیستمی جدید به صورت منتشرشده ساخته می‌شوند. ادامه می‌دهید؟'))
       return;
+    if (op === 'save') {
+      const invalid = root.find('input').filter((_, field) => !field.validity.valid).first();
+      if (invalid.length) {
+        invalid.parents('details').prop('open',true);
+        status(invalid[0].validationMessage);
+        invalid[0].reportValidity();
+        return;
+      }
+    }
     lock(true);
     root.prop('inert', true);
     try {
@@ -536,6 +548,9 @@ jQuery(function ($) {
       }
       if (root.length) {
         root.data('config').revision = result.revision;
+        if (result.needsIndex && !panel.find('.jaam-index-warning').length) {
+          $('<p class="jaam-index-warning">برای به‌روزرسانی جستجو و فیلترها از <a href="#tools">ابزارها</a> ایندکس را بازسازی کنید.</p>').insertAfter(panel.find('main > [role=status]'));
+        }
         const expanded = root
           .find('details')
           .map((_, el) => el.open)
@@ -565,7 +580,11 @@ jQuery(function ($) {
     lock(true);
     try {
       const data = await file.text();
-      await request('import', 'tools', { data });
+      const revisions = {};
+      panel.find('.jaam-fields').each(function () {
+        revisions[this.dataset.tab] = $(this).data('config').revision;
+      });
+      await request('import', 'tools', { data, revisions });
       location.reload();
     } catch (error) {
       status(error.message || 'درون‌ریزی انجام نشد.');

@@ -21,7 +21,8 @@ final class Bootstrap
     }
     static function settings($tab)
     {
-        $values = get_option('jaam_' . $tab, []) + Admin\Schema::defaults($tab);
+        $stored = get_option('jaam_' . $tab, []);
+        $values = (is_array($stored) ? $stored : []) + Admin\Schema::defaults($tab);
         return !is_admin() && in_array($tab, ['header','home'], true)
             ? Setup\Permalinks::links($values) : $values;
     }

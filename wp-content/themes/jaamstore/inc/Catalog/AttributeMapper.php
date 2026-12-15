@@ -22,6 +22,7 @@ final class AttributeMapper
 
     static function read($product)
     {
+        if (!$product instanceof \WC_Product) return [];
         if ($product->is_type('variation')) {
             $product = wc_get_product($product->get_parent_id());
         }
@@ -62,7 +63,7 @@ final class AttributeMapper
                 $rows[] = [$row['key'], $row['key'], [$row['value'] ?? ''], $row['group'] ?? ''];
             }
         }
-        $specs = $groups = $mapped = $auto = $sources = [];
+        $specs = $groups = $mapped = $auto = $sources = $placed = [];
         foreach ($rows as [$slug, $label, $values, $group]) {
             $values = array_values(array_filter(array_map('trim', $values), 'strlen'));
             if (!$values) {
@@ -78,7 +79,13 @@ final class AttributeMapper
                     $sources[$role] ??= $slug;
                 }
             }
-            $group = $group ?: $rules->resolve($keys);
+            $group = $group ?: ($placed[$label] ?? $rules->resolve($keys));
+            if (isset($placed[$label]) && $placed[$label] !== $group) {
+                $previous = $placed[$label];
+                unset($groups[$previous][$label]);
+                if (!$groups[$previous]) unset($groups[$previous]);
+            }
+            $placed[$label] = $group;
             $existing = isset($specs[$label]) ? explode('، ', $specs[$label]) : [];
             $specs[$label] = implode('، ', array_unique([...$existing, ...$values]));
             $groups[$group][$label] = $specs[$label];

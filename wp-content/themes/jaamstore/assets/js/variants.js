@@ -3,6 +3,7 @@ jQuery(($) => {
     const form = $(this);
     const price = form.closest('.summary').find('p.price').first();
     const original = price.html();
+    const colors = window.JaamVariants?.[form.data('product_id')] || {};
     form.find('.variations select').each(function () {
       const select = $(this);
       const buttons = new Map();
@@ -10,14 +11,16 @@ jQuery(($) => {
         .attr('aria-label', select.closest('tr').find('label').text().trim() || select.attr('name'))
         .insertAfter(select);
       // WooCommerce still owns validation, matching and the variation ID submitted by the form.
-      select.find('option').each(function () {
+      const originalOptions = select.data('attribute_html');
+      const source = originalOptions ? $('<select>').html(originalOptions) : select;
+      source.find('option').each(function () {
         if (!this.value) return;
         const value = this.value;
         const button = $('<button type="button">')
           .text(this.text)
           .on('click', () => select.val(select.val() === value ? '' : value).trigger('change'))
           .appendTo(group);
-        const color = window.JaamVariants?.colors?.[this.text.trim()];
+        const color = colors[this.text.trim()];
         if (color) button.prepend($('<i aria-hidden="true">').css('background-color', color));
         buttons.set(value, button);
       });
