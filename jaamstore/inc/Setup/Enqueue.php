@@ -77,7 +77,7 @@ class Enqueue {
 	/** preload فونت اصلی برای نمایش فوری متن بدون پرش چیدمان (CLS = 0). */
 	public static function preload_main_font(): void {
 		$href = self::css_url( 'assets/fonts/vazirmatn/vazirmatn-arabic-wght-normal.woff2' );
-		echo '<link rel="preload" href="' . esc_url( $href ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+		echo '<link rel="preload" href="' . esc_url( $href ) . '" as="font" type="font/woff2" crossorigin fetchpriority="high">' . "\n";
 	}
 
 	/**

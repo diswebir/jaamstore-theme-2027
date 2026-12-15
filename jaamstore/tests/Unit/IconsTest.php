@@ -34,6 +34,19 @@ final class IconsTest extends TestCase {
 		self::assertSame( Icons::brand_svg( 20 ), Icons::get( 'brand', 20 ) );
 	}
 
+	public function test_label_for_returns_persian_labels(): void {
+		self::assertSame( 'لوگوی جم استور', Icons::label_for( 'brand' ) );
+		self::assertSame( 'نشان اپل', Icons::label_for( 'apple-mark' ) );
+		self::assertNotSame( 'smartphone', Icons::label_for( 'smartphone' ) );
+		self::assertNotSame( '', Icons::label_for( 'smartphone' ) );
+	}
+
+	public function test_get_with_title_renders_accessible_image(): void {
+		$svg = Icons::get( 'search', 18, [ 'title' => 'جستجو' ] );
+		self::assertStringContainsString( 'role="img"', $svg );
+		self::assertStringContainsString( 'aria-label="جستجو"', $svg );
+	}
+
 	public function test_all_choices_cover_registry_for_admin_picker(): void {
 		$choices = Icons::all_choices();
 		self::assertArrayHasKey( 'smartphone', $choices );

@@ -34,6 +34,8 @@
 - `template-parts/ui/`: ‏`crumbs`، `page-head`، `section-title`، `empty-state`،
   `money` (با تبدیل خودکار ریال ← تومان)، `modal` و `toast` + منطق
   `assets/js/ui.js` (دیالوگ `<dialog>`، قفل اسکرول، توست ۲٫۲۵ ثانیه‌ای).
+  تکمیل فاز ۱ (۱۵ دسامبر ۲۰۲۶): crumbs بدون `items` مسیر را از بافت صفحه می‌سازد،
+  `section-title` آرگومان نام آیکون `icon` را هم می‌پذیرد، توست/ترجمه `languages/jaamstore.pot` (۳۱۰ رشته).
 
 ## فاز ۲ — پنل و متاباکس‌های کلاسیک
 

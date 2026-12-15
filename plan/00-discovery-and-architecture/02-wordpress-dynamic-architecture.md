@@ -108,8 +108,8 @@ sequenceDiagram
 | `Setup/Enqueue.php` | زنجیره CSS/JS فرانت و ادمین، preload فونت | ۱ | ساخته‌شده |
 | `Setup/Permalinks.php` | مسیرها، نامک فارسی/مستعار، برگه‌های سیستمی (سند ۰۳) | ۱ | ساخته‌شده |
 | `UI/Icons.php` | رجیستری ۹۵ آیکون SVG + نشان برند/اپل + `all_choices()` | ۱ | ساخته‌شده |
-| `template-parts/ui/*` | ‏۷ کامپوننت پایه (crumbs…toast) | ۱ | ساخته‌شده |
-| `assets/js/ui.js` | مودال `<dialog>`، قفل اسکرول، توست | ۱ | ساخته‌شده |
+| `template-parts/ui/*` | ‏۷ کامپوننت پایه (crumbs با حالت خودکار…toast) | ۱ | ساخته‌شده |
+| `assets/js/ui.js` | مودال `<dialog>`، قفل اسکرول شمارنده‌دار + بازگشت فوکوس، توست | ۱ | ساخته‌شده |
 | `Admin/ThemeOptions/OptionsSchema.php` | اسکیمای ۷ تب، پیش‌فرض‌ها، sanitize، ایمپورت/اکسپورت JSON | ۲ | ساخته‌شده |
 | `Admin/ThemeOptions/OptionsPage.php` | صفحه تنظیمات ۷ تبی، فرم مجزا برای هر تب | ۲ | ساخته‌شده |
 | `Admin/ThemeOptions/AjaxHandlers.php` | ذخیره/بازنشانی تب، جستجوی AJAX، ساخت برگه، بازسازی ایندکس، ایمپورت | ۲ | ساخته‌شده |

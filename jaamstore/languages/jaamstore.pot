@@ -1,0 +1,1257 @@
+# قالب جم استور (JaamStore) — قالب ترجمه (Template).
+# این فایل با استخراج رشته‌های قابل ترجمه از کد قالب ساخته شده است؛
+# برای زبان مقصد آن را به jaamstore-{locale}.po کپی و ترجمه کنید.
+# به‌روزرسانی: python3 scripts در مستند languages/README.md توضیح داده شده است.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: JaamStore 1.0.0\n"
+"Report-Msgid-Bugs-To: https://jaamstore.ir\n"
+"POT-Creation-Date: 2026-12-15 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+TZ\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: 404.php:16
+msgid "صفحه یافت نشد"
+msgstr ""
+
+#: 404.php:23
+msgid "این صفحه پیدا نشد"
+msgstr ""
+
+#: 404.php:24
+msgid "ممکن است آدرس را اشتباه وارد کرده باشید یا محصول/مقاله حذف شده باشد. از فروشگاه ادامه دهید."
+msgstr ""
+
+#: footer.php:18
+msgid "بازگشت به بالا"
+msgstr ""
+
+#: front-page.php:39
+msgid "صفحه اصلی فروشگاه در فاز ۵ ساخته می‌شود"
+msgstr ""
+
+#: front-page.php:40
+msgid "تنظیمات اسلایدر، بنرها، ریل‌های محصول و بخش‌های دیگر را همین حالا از «جم استور ← صفحه اصلی ساز» می‌توانید بچینید؛ چیدمان نهایی پس از تکمیل فاز ۵ روی سایت نمایش داده می‌شود."
+msgstr ""
+
+#: header.php:29
+msgid "پرش به محتوای صفحه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:26
+msgid "تنظیمات مقاله جم استور"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:45
+msgid "مقاله ویژه بالای مجله جم"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:45
+msgid "در کارت عریض طلایی بالای صفحه /blog نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:46
+msgid "عنوان کوتاه در مگامنو"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:46
+msgid "اختیاری؛ برای نمایش خلاصه‌تر در ستون مقالات مگامنو."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:47
+msgid "زمان مطالعه دستی (دقیقه)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:47
+msgid "اختیاری؛ خالی بماند یعنی محاسبه خودکار از تعداد کلمات متن (÷ ۲۰۰). دسته‌بندی‌های نوشته در بالای صفحه مجله به‌صورت کپسول موضوعی نمایش داده می‌شوند."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:49
+msgid "فهرست مطالب خودکار (TOC)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:49
+msgid "از تیترهای H2/H3 متن ویرایشگر کلاسیک ساخته می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:55
+msgid "تصویر گرافیکی دسته / گوی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:55
+msgid "از رسانه وردپرس یا یکی از ۲۳ آرت‌ورک استودیویی آماده قالب."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:56
+msgid "استایل پس‌زمینه گوی دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:57
+msgid "نمایش سیم مکمل شارژر کنار گوی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:58
+msgid "تصویر پیش‌فرض محصولات بدون عکس در این دسته"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:58
+msgid "از ۱۰ تصویر جایگزین آماده یا آپلود دلخواه؛ روی کارت محصول و صفحه محصول (با برچسب «تصویر نمایشی است») دیده می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:59
+msgid "عنوان کوتاه در نوار فیلتر و برندها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:59
+msgid "اختیاری؛ خالی بماند یعنی حذف خودکار پیشوند «گوشی » از نام دسته."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:60
+msgid "نمایش در ردیف دسته‌های سریع صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:61
+msgid "ترتیب نمایش در ردیف گوی‌ها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:73
+msgid "تنظیمات نمایشی جم استور"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:97
+msgid "آپلود / انتخاب از رسانه وردپرس"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:98
+msgid "انتخاب از گالری استودیویی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:99
+msgid "حذف تصویر"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:149
+msgid "حذف انتخاب"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:161
+msgid "افزودن آیتم جدید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:183
+msgid "برای جابه‌جایی بکشید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:185
+msgid "جمع‌کردن / باز کردن"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/FieldRenderer.php:186
+msgid "حذف آیتم"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:29
+msgid "تنظیمات نمایشی و مشخصات جم استور"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:49
+msgid "عنوان کارت و وضعیت فروش"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:50
+msgid "نام کوتاه نمایشی در کارت"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:50
+msgid "اختیاری؛ خالی بماند یعنی ساخت خودکار از عنوان کامل محصول. مثال: آیفون ۱۷ پرو مکس"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:51
+msgid "زیرعنوان کوتاه کارت"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:51
+msgid "اختیاری؛ خالی بماند یعنی تولید خودکار از حافظه/رم. مثال: ۲۵۶ گیگابایت | رم ۸ گیگابایت"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:54
+msgid "حالت نمایش قیمت و خرید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:62
+msgid "رنگ‌بندی محصول"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:63
+msgid "علاوه بر رنگ‌های این بخش، ویژگی رنگ ووکامرس هم به‌صورت خودکار خوانده می‌شود و هر دو با هم نمایش داده می‌شوند. روی هر رنگ پالت کلیک کنید تا به لیست اضافه شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:74
+msgid "رنگ‌های محصول"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:87
+msgid "نام رنگ (مثل مشکی)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:92
+msgid "افزودن رنگ دلخواه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:96
+msgid "گارانتی و اقلام همراه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:97
+msgid "گارانتی محصول"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:97
+msgid "نمایش در تب «درباره محصول». مثال: گارانتی ۱۸ ماهه شرکتی + کد فعال‌سازی همتا"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:98
+msgid "اقلام همراه کالا"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:98
+msgid "مثال: کابل USB-C، دفترچه راهنما، سوزن سیم‌کارت"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:100
+msgid "مشخصات فنی سریع"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:101
+msgid "می‌توانید مشخصات را از تب استاندارد «ویژگی‌ها»ی ووکامرس هم وارد کنید (برای فیلترها بهتر است)؛ قالب هر دو منبع را ادغام می‌کند و ویژگی ووکامرس اولویت دارد."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:116
+msgid "ردیف‌های مشخصات فنی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:128
+msgid "گروه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:129
+msgid "نام مشخصه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:130
+msgid "مقدار"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:133
+msgid "افزودن مشخصه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:35
+msgid "سوالات متداول جم استور"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:36
+msgid "قوانین و مقررات جم استور"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:37
+msgid "مجوزهای فروشگاه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:38
+msgid "ارتباط با ما"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:106
+msgid "هر بخش (مثل «راهنمای خرید و سفارش» یا «ارسال و گارانتی») چند پرسش دارد؛ ترتیب بخش‌ها و پرسش‌ها با درگ‌کردن عنوان‌ها عوض می‌شود و در فرانت‌اند به آکاردئون با جستجوی زنده تبدیل می‌شوند."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:109
+msgid "بخش‌های سوالات متداول"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:113 inc/Admin/ThemeOptions/OptionsPage.php:337 inc/Admin/ThemeOptions/OptionsPage.php:444 inc/Admin/ThemeOptions/OptionsPage.php:475
+msgid "عنوان بخش"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:117
+msgid "پرسش‌های این بخش"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:121
+msgid "عنوان پرسش"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:122
+msgid "متن پاسخ"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:124
+msgid "افزودن پرسش به این بخش"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:130
+msgid "افزودن بخش سوالات"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:153
+msgid "متن کادر هشدار زرد بالای صفحه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:154
+msgid "اگر تکرارگر بندها خالی باشد، در فرانت‌اند متن ویرایشگر کلاسیک برگه بر اساس تیترهای H2/H3 به آکاردئون تبدیل می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:157
+msgid "بندهای قوانین"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:161
+msgid "عنوان سرفصل قانون"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:162
+msgid "متن کامل بند"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:164
+msgid "افزودن بند قانون"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:187
+msgid "عنوان کارت مجوزها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:187
+msgid "پیش‌فرض: مجوزهای شرکت همراه جم اسپادانا"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:188
+msgid "متن توضیحی کارت"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:189
+msgid "کد HTML نمادها (اینماد، نشان ملی ثبت، اتحادیه کسب‌وکارهای مجازی) فقط توسط مدیران سایت (manage_options) ذخیره می‌شود و در چیدمان کارت مجوزها نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:192
+msgid "نمادها و مجوزها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:196
+msgid "عنوان نماد"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:197
+msgid "تصویر نماد (اختیاری)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:198
+msgid "کد HTML نماد"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:200
+msgid "افزودن نماد"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:223
+msgid "اطلاعات تماس، آدرس و کد پستی از تب ۲ داشبورد جم استور خوانده می‌شود؛ موارد زیر فقط برای سفارشی‌سازی همین برگه است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:228
+msgid "تصویر کارت فروشگاه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:228
+msgid "پیش‌فرض آرت‌ورک استودیویی gear است؛ می‌توانید عکس واقعی مغازه را آپلود کنید."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:229
+msgid "کد iframe نقشه (گوگل‌مپ / نشان / بلد)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:229
+msgid "فقط مدیران سایت می‌توانند iframe ذخیره کنند."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:232
+msgid "کانال‌های ارتباطی اضافه (شعب دیگر، ساعات کاری و…)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:236
+msgid "عنوان کانال"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:237
+msgid "مقدار نمایشی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:238
+msgid "لینک (اختیاری)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:240
+msgid "افزودن کانال ارتباطی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:37 inc/Admin/ThemeOptions/OptionsPage.php:62
+msgid "دسترسی کافی ندارید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:48 inc/Admin/ThemeOptions/AjaxHandlers.php:73
+msgid "تب ارسال‌شده معتبر نیست."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:57
+msgid "ذخیره تنظیمات ناموفق بود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:62
+msgid "تنظیمات این تب ذخیره شد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:77
+msgid "بازنشانی ناموفق بود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:80
+msgid "این تب به پیش‌فرض برگشت."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:178 inc/Setup/Enqueue.php:124
+msgid "برگه‌های سیستمی آماده شدند."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:195
+msgid "ایندکس جستجو برای %d محصول بازسازی شد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:209
+msgid "فایل JSON معتبر نیست."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:216
+msgid "درون‌ریزی تنظیمات ناموفق بود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:220
+msgid "تنظیمات درون‌ریزی شد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:32
+msgid "تنظیمات جم استور"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:33
+msgid "جم استور"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:81
+msgid "داشبورد جم استور"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:82
+msgid "تنظیمات قالب فروشگاه را بدون کدنویسی تغییر دهید؛ هر تب جداگانه ذخیره می‌شود. محصولات و مقالات را در پیشخوان وردپرس بسازید — قالب به‌صورت پویا روی همان داده‌ها نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:87
+msgid "تب‌های تنظیمات جم استور"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:123
+msgid "ذخیره این تب"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:124
+msgid "بازنشانی این بخش به پیش‌فرض"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:134
+msgid "هویت برند و تنظیمات عمومی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:134
+msgid "لوگو، فاوآیکون، متن فوتر و یادداشت زیر کاتالوگ. اگر لوگویی آپلود نکنید، نشان چندضلعی زردرنگ پیش‌فرض جم استور نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:136
+msgid "نام برند کنار لوگو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:137
+msgid "لوگوی سایت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:137
+msgid "تصویر یا SVG دلخواه از رسانه وردپرس یا گالری استودیویی؛ خالی یعنی لوگوی پیش‌فرض برداری قالب."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:138
+msgid "فاوآیکون (Favicon)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:138
+msgid "خالی یعنی فاوآیکون الماس پیش‌فرض قالب."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:139
+msgid "متن «درباره فروشگاه» در ستون اول فوتر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:140
+msgid "متن کپی‌رایت پایین فوتر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:141
+msgid "نمایش دکمه «بازگشت به بالا» در فوتر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:142
+msgid "نمایش یادداشت زیر کاتالوگ (زیر ریل محصولات)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:143
+msgid "متن یادداشت زیر کاتالوگ"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:150
+msgid "اطلاعات تماس، مشاوره و شبکه‌های اجتماعی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:150
+msgid "این اطلاعات در نوار منو، باکس خرید محصول، سبد خرید، دراور موبایل، فوتر و صفحه «ارتباط با ما» نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:153
+msgid "شماره موبایل مشاوره خرید"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:154
+msgid "شماره تلفن ثابت دفتر فروش"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:155
+msgid "آدرس ایمیل فروشگاه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:156
+msgid "نشانی فیزیکی فروشگاه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:157
+msgid "کد پستی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:158
+msgid "لینک مسیریابی (Google Maps)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:160
+msgid "شبکه‌های اجتماعی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:161
+msgid "اینستاگرام"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:162
+msgid "تلگرام"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:163
+msgid "واتساپ"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:164
+msgid "ایتا"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:165
+msgid "روبیکا"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:173
+msgid "هدر، جستجوی زنده و مگامنو ساز کلاسیک"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:173
+msgid "گروه‌ها را به دسته‌بندی‌های واقعی خودتان وصل کنید: در حالت خودکار، زیردسته‌های دسته مادر انتخاب‌شده در ستون‌ها چیده می‌شوند؛ در حالت دستی ستون‌ها و لینک‌ها را خودتان می‌چینید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:177
+msgid "متن راهنمای باکس جستجوی هدر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:181
+msgid "جستجوهای پیشنهادی (کپسول‌های زیر باکس جستجو)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:185
+msgid "عنوان کپسول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:186
+msgid "عبارت جستجو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:187
+msgid "لینک مقصد (خالی = جستجوی عبارت)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:189
+msgid "افزودن پیشنهاد"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:194
+msgid "آیتم‌های نوار منوی دسکتاپ"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:198
+msgid "عنوان"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:199 inc/Admin/ThemeOptions/OptionsPage.php:352 inc/Admin/ThemeOptions/OptionsPage.php:370 inc/Admin/ThemeOptions/OptionsPage.php:464
+msgid "لینک مقصد"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:200 inc/Admin/ThemeOptions/OptionsPage.php:287 inc/Admin/ThemeOptions/OptionsPage.php:338 inc/Admin/ThemeOptions/OptionsPage.php:378 inc/Admin/ThemeOptions/OptionsPage.php:425 inc/Admin/ThemeOptions/OptionsPage.php:443 inc/Admin/ThemeOptions/OptionsPage.php:474
+msgid "فعال"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:202
+msgid "افزودن آیتم منو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:205
+msgid "مگامنو ساز کلاسیک"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:208
+msgid "گروه‌های مگامنو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:215
+msgid "نمایش این گروه در مگامنو و دراور موبایل"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:216 inc/Admin/ThemeOptions/OptionsPage.php:544
+msgid "عنوان گروه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:217
+msgid "آیکون گروه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:218
+msgid "لینک «مشاهده همه» بالای پنل (خالی = خودکار از دسته)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:221
+msgid "حالت تولید ستون‌ها"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:228 inc/Admin/ThemeOptions/OptionsPage.php:455
+msgid "دسته مادر (حالت خودکار)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:232
+msgid "ستون‌های دستی مگامنو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:236
+msgid "عنوان ستون"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:239
+msgid "لینک‌های ستون"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:243
+msgid "عنوان لینک"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:244
+msgid "مقصد (دسته، برگه یا فیلتردار مثل ?min=50000000)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:246
+msgid "افزودن لینک"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:252
+msgid "افزودن ستون"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:257
+msgid "کارت پرومو تصویری سمت چپ مگامنو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:258
+msgid "برچسب بالای کارت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:259
+msgid "عنوان بولد کارت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:260
+msgid "تصویر کارت پرومو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:263
+msgid "استایل رنگ پس‌زمینه کارت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:273
+msgid "لینک مقصد کارت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:278
+msgid "افزودن گروه مگامنو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:288
+msgid "عنوان ریل"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:289
+msgid "آیکون کنار عنوان"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:290 inc/Admin/ThemeOptions/OptionsPage.php:445
+msgid "لینک «مشاهده همه»"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:292
+msgid "تعداد محصول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:295
+msgid "منبع محصولات"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:306
+msgid "دسته‌بندی (برای حالت جدیدترین‌های دسته)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:314
+msgid "محصولات دستی (چیدمان با درگ)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:318
+msgid "محصول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:320
+msgid "افزودن محصول دستی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:326
+msgid "صفحه اصلی ساز کلاسیک"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:326
+msgid "هر ۸ بخش صفحه اصلی از همین‌جا مدیریت می‌شود؛ ترتیب بخش‌ها را با درگ‌کردن عنوان‌ها عوض کنید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:332
+msgid "ترتیب و فعال‌سازی بخش‌های صفحه اصلی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:336
+msgid "کلید بخش"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:340
+msgid "افزودن بخش"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:345
+msgid "اسلایدر اصلی هیرو"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:349
+msgid "عنوان اسلاید"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:350
+msgid "زیرعنوان"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:351
+msgid "متن دکمه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:353
+msgid "آیکون بالای تیتر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:354
+msgid "تصویر پس‌زمینه اسلاید"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:355
+msgid "رنگ پس‌زمینه اسلاید (hex، اختیاری)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:356
+msgid "متن جایگزین تصویر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:358
+msgid "افزودن اسلاید"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:366
+msgid "عنوان دسکتاپ"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:367
+msgid "برچسب کوتاه موبایل"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:368
+msgid "تصویر بنر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:369
+msgid "رنگ پس‌زمینه (hex، اختیاری)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:373
+msgid "بنر تبلیغاتی بالایی کنار اسلایدر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:374
+msgid "بنر تبلیغاتی پایینی کنار اسلایدر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:377
+msgid "ردیف گوی‌های دسته‌بندی سریع"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:381
+msgid "حالت گوی‌ها"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:387
+msgid "در حالت خودکار، دسته‌هایی نمایش داده می‌شوند که در صفحه ویرایش دسته، تیک «نمایش در گوی‌های صفحه اصلی» خورده باشد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:391
+msgid "گوی‌های دستی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:395
+msgid "عنوان گوی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:396
+msgid "لینک / دسته مقصد"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:397
+msgid "تصویر گوی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:400
+msgid "استایل رنگ گوی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:413
+msgid "نمایش سیم مکمل شارژر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:415
+msgid "افزودن گوی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:418
+msgid "ریل اول محصولات"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:424
+msgid "بنرهای دوگانه تصمیم‌گیری"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:426
+msgid "عنوان کارت مقایسه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:427
+msgid "زیرعنوان کارت مقایسه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:428
+msgid "متن لینک مقایسه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:429
+msgid "تصویر اول کارت مقایسه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:430
+msgid "تصویر دوم کارت مقایسه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:431
+msgid "مقصد کارت مقایسه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:432
+msgid "عنوان کارت لیست قیمت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:433
+msgid "زیرعنوان کارت لیست قیمت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:434
+msgid "متن لینک لیست قیمت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:435
+msgid "تصویر کارت لیست قیمت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:436
+msgid "مقصد کارت لیست قیمت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:442
+msgid "خرید بر اساس برند"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:448
+msgid "حالت انتخاب برندها"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:459
+msgid "برندهای دستی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:463
+msgid "عنوان برند"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:466
+msgid "افزودن برند"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:469
+msgid "ریل دوم محصولات"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:473
+msgid "تازه‌های مجله جم"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:477
+msgid "تعداد مقاله نمایشی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:478
+msgid "شناسه دسته نوشته (۰ = همه)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:480
+msgid "لینک «همه مقاله‌ها»"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:485
+msgid "نوار ۴ مزیت پایانی صفحه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:489
+msgid "آیکون مزیت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:490
+msgid "عنوان بولد"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:491
+msgid "توضیح کوتاه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:492
+msgid "لینک باکس"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:494
+msgid "افزودن مزیت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:503
+msgid "تنظیمات فروشگاه، نگاشت ویژگی‌ها و لیست قیمت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:503
+msgid "اگر ویژگی‌هایتان نام استاندارد فارسی داشته باشند (برند، حافظه داخلی، رم، رنگ) خودکار شناخته می‌شوند؛ این نگاشت فقط برای نام‌های سفارشی لازم است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:526
+msgid "نگاشت ویژگی‌های ووکامرس به نقش‌های قالب"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:527
+msgid "ویژگی برند سازنده"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:528
+msgid "ویژگی حافظه داخلی (برای فیلتر سایدبار و زیرعنوان کارت)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:529
+msgid "ویژگی حافظه رم (برای فیلتر سایدبار و زیرعنوان کارت)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:530
+msgid "ویژگی رنگ‌بندی (برای دایره‌های رنگ کارت و صفحه محصول)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:534
+msgid "گروه‌های مشخصات فنی صفحه محصول و جدول مقایسه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:545
+msgid "کلیدهای ویژگی این گروه (هر خط یک ویژگی)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:547
+msgid "افزودن گروه مشخصات"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:549
+msgid "هر ویژگی جدیدی که بسازید و در هیچ گروهی نباشد، خودکار در گروه «سایر مشخصات» نمایش داده می‌شود و هرگز گم نمی‌شود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:554
+msgid "لیست قیمت روز (/daily-price)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:555
+msgid "دسته‌بندی پیش‌فرض لیست قیمت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:556
+msgid "تعداد ردیف در هر صفحه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:557
+msgid "متن بنر بالای جدول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:566
+msgid "تنظیمات سبد خرید، ثبت سفارش و پیگیری"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:566
+msgid "حالت پیش‌فرض دقیقاً مثل رفرنس است: ثبت درخواست بدون پرداخت آنلاین با کد پیگیری JM… و ثبت سفارش واقعی در ووکامرس با وضعیت «در انتظار تماس و تأیید»."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:571
+msgid "حالت عملکرد سفارش در سایت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:578
+msgid "متن راهنمای باکس خرید محصول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:579
+msgid "متن هزینه / شیوه ارسال"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:580
+msgid "متن هشدار بالای فرم ثبت سفارش"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:581
+msgid "پیام موفقیت ثبت سفارش"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:591
+msgid "ابزارهای سیستم و پشتیبان‌گیری"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:592
+msgid "ساخت برگه‌های سیستمی خالی (بدون هیچ محصول یا مقاله تستی)، بازسازی ایندکس جستجوی فارسی و برون‌بری/درون‌ریزی تنظیمات قالب."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:596
+msgid "برگه‌های سیستمی قالب"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:597
+msgid "ساخت برگه‌های سیستمی خالی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:598
+msgid "برگه‌های فروشگاه، دسته‌بندی‌ها، قیمت، مقایسه، سبد، سفارش، پیگیری، حساب، مجله و خدمات را (اگر نیستند) با قالب درست می‌سازد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:601
+msgid "ایندکس جستجوی فارسی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:602
+msgid "بازسازی ایندکس همه محصولات"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:603
+msgid "بعد از تغییر نگاشت ویژگی‌ها در تب ۵ اجرا کنید تا فیلترها و جستجو با نگاشت جدید همگام شوند."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:609
+msgid "پشتیبان‌گیری تنظیمات (JSON)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:610
+msgid "خروجی فعلی تنظیمات / برای درون‌ریزی اینجا بچسبانید"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:613
+msgid "دانلود فایل JSON"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:614
+msgid "انتخاب فایل درون‌ریزی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:616
+msgid "درون‌ریزی و ذخیره"
+msgstr ""
+
+#: inc/Bootstrap.php:102
+msgid "قالب جم استور برای نمایش فروشگاه به افزونه ووکامرس نیاز دارد. پنل تنظیمات و متاباکس‌ها فعال‌اند، اما کاتالوگ تا نصب ووکامرس خالی نمایش داده می‌شود."
+msgstr ""
+
+#: inc/Setup/Enqueue.php:114
+msgid "در حال ذخیره…"
+msgstr ""
+
+#: inc/Setup/Enqueue.php:115
+msgid "ذخیره شد."
+msgstr ""
+
+#: inc/Setup/Enqueue.php:116
+msgid "خطا در ذخیره؛ دوباره تلاش کنید."
+msgstr ""
+
+#: inc/Setup/Enqueue.php:117
+msgid "انتخاب تصویر"
+msgstr ""
+
+#: inc/Setup/Enqueue.php:118
+msgid "استفاده از این تصویر"
+msgstr ""
+
+#: inc/Setup/Enqueue.php:119
+msgid "در حال جستجو…"
+msgstr ""
+
+#: inc/Setup/Enqueue.php:120
+msgid "نتیجه‌ای پیدا نشد."
+msgstr ""
+
+#: inc/Setup/Enqueue.php:121
+msgid "این بخش به پیش‌فرض برگردد؟"
+msgstr ""
+
+#: inc/Setup/Enqueue.php:122
+msgid "برگه‌های سیستمی خالی ساخته شوند؟ محصولات و مقالات دست نخورده می‌مانند."
+msgstr ""
+
+#: inc/Setup/Enqueue.php:123
+msgid "ایندکس جستجوی فارسی همه محصولات بازسازی شود؟"
+msgstr ""
+
+#: inc/Setup/Enqueue.php:125
+msgid "ایندکس جستجو بازسازی شد."
+msgstr ""
+
+#: inc/Setup/ThemeSetup.php:49
+msgid "نوار منوی اصلی هدر"
+msgstr ""
+
+#: inc/Setup/ThemeSetup.php:50
+msgid "فوتر: دسترسی سریع"
+msgstr ""
+
+#: inc/Setup/ThemeSetup.php:51
+msgid "فوتر: خدمات مشتریان"
+msgstr ""
+
+#: inc/Setup/ThemeSetup.php:52
+msgid "میانبرهای بالای دراور موبایل"
+msgstr ""
+
+#: inc/Setup/ThemeSetup.php:73
+msgid "سایدبار برگه‌های خدماتی"
+msgstr ""
+
+#: inc/Setup/ThemeSetup.php:75
+msgid "ابزارک‌های سایدبار برگه‌های خدمات مشتریان (کلاسیک)."
+msgstr ""
+
+#: index.php:29
+msgid "محتوایی برای نمایش نیست"
+msgstr ""
+
+#: index.php:30
+msgid "هنوز محصول یا مقاله‌ای منتشر نشده است. پس از افزودن محتوا از پیشخوان کلاسیک، قالب به‌صورت خودکار آن را نمایش می‌دهد."
+msgstr ""
+
+#: search.php:17
+msgid "نتایج جستجو"
+msgstr ""
+
+#: search.php:20
+msgid "نتایج برای «%s»"
+msgstr ""
+
+#: search.php:42
+msgid "نتیجه‌ای پیدا نشد"
+msgstr ""
+
+#: search.php:43
+msgid "نام دیگری را امتحان کنید یا به فروشگاه بروید."
+msgstr ""
+
+#: single.php:18
+msgid "مجله جم"
+msgstr ""
+
+#: template-parts/ui/crumbs.php:25
+msgid "خانه"
+msgstr ""
+
+#: template-parts/ui/crumbs.php:121
+msgid "مسیر صفحه"
+msgstr ""
+
+#: template-parts/ui/empty-state.php:22
+msgid "چیزی پیدا نشد"
+msgstr ""
+
+#: template-parts/ui/empty-state.php:31
+msgid "رفتن به فروشگاه"
+msgstr ""
+
+#: template-parts/ui/modal.php:27
+msgid "بستن پنجره"
+msgstr ""
+
+#: template-parts/ui/money.php:24
+msgid "تومان"
+msgstr ""
+
+#: template-parts/ui/section-title.php:25
+msgid "مشاهده همه"
+msgstr ""

@@ -3,6 +3,9 @@
  *
  * - دیالوگ مودال استاندارد (<dialog class="modal">): باز/بسته، قفل اسکرول body،
  *   بستن با کلیک روی پس‌زمینه و Escape (رفتار بومی dialog + cancel).
+ * - قفل اسکرول شمارنده‌دار است: با چند دیالوگ هم‌زمان، اسکرول فقط پس از
+ *   بسته‌شدن آخرین دیالوگ آزاد می‌شود؛ فوکوس هنگام بسته‌شدن به عنصر
+ *   بازکننده برمی‌گردد (دسترس‌پذیری کیبورد).
  * - اعلان سراسری Toast با نمایش ۲٫۲۵ ثانیه‌ای در پایین صفحه.
  *
  * در دسترس سراسری: window.JaamUI.open(id) / close(dialog) / toast(message)
@@ -12,14 +15,27 @@
   'use strict';
 
   var toastTimer = null;
+  var openDialogs = 0;
+  var returnFocus = null;
 
-  function lockScroll(lock) {
-    document.body.style.overflow = lock ? 'hidden' : '';
+  function syncScrollLock() {
+    document.body.style.overflow = openDialogs > 0 ? 'hidden' : '';
   }
 
-  function openDialog(dialog) {
+  function handleDialogClosed() {
+    openDialogs = Math.max(0, openDialogs - 1);
+    syncScrollLock();
+    if (returnFocus && document.contains(returnFocus)) {
+      returnFocus.focus();
+    }
+    returnFocus = null;
+  }
+
+  function openDialog(dialog, opener) {
     if (!dialog || dialog.open) return;
-    lockScroll(true);
+    returnFocus = opener || document.activeElement;
+    openDialogs++;
+    syncScrollLock();
     if (typeof dialog.showModal === 'function') {
       try {
         dialog.showModal();
@@ -36,11 +52,12 @@
   function closeDialog(dialog) {
     if (!dialog) return;
     if (dialog.open && typeof dialog.close === 'function') {
+      // رویداد close (پایین) قفل اسکرول و بازگشت فوکوس را مدیریت می‌کند.
       dialog.close();
     } else {
       dialog.removeAttribute('open');
+      handleDialogClosed();
     }
-    lockScroll(false);
   }
 
   function toast(message) {
@@ -72,7 +89,7 @@
     if (opener) {
       event.preventDefault();
       var dialog = document.getElementById(opener.getAttribute('data-jaam-open'));
-      openDialog(dialog);
+      openDialog(dialog, opener);
       return;
     }
     var closer = event.target.closest('[data-jaam-close]');
@@ -90,14 +107,14 @@
 
   document.addEventListener('close', function (event) {
     if (event.target && event.target.tagName === 'DIALOG') {
-      lockScroll(false);
+      handleDialogClosed();
     }
   }, true);
 
   window.JaamUI = {
     open: function (idOrEl) {
       var el = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
-      openDialog(el);
+      openDialog(el, null);
     },
     close: closeDialog,
     toast: toast
