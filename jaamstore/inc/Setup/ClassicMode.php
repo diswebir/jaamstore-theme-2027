@@ -23,8 +23,8 @@ class ClassicMode {
 		add_filter( 'gutenberg_can_edit_post', '__return_false', 100 );
 		add_filter( 'use_widgets_block_editor', '__return_false', 100 );
 
-		// ویرایشگر جدید محصول ووکامرس غیرفعال؛ صفحه محصول همیشه کلاسیک باز می‌شود.
-		add_filter( 'woocommerce_product_editor_enabled', '__return_false', 100 );
+		// ویرایشگر جدید محصول ووکامرس هم از مسیر use_block_editor_for_post_type تصمیم می‌گیرد
+		// (خود ووکامرس برای product در اولویت ۱۰ false می‌دهد؛ اولویت ۱۰۰ ما برای همه تایپ‌ها قطعی است).
 
 		// ب) پاک‌سازی CSS گوتنبرگ از فرانت‌اند.
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'dequeue_block_styles' ], 100 );

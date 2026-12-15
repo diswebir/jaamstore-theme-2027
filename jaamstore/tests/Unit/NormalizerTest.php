@@ -110,6 +110,21 @@ final class NormalizerTest extends TestCase {
 		self::assertStringNotContainsString( 'ظرفیت', $with_capacity );
 	}
 
+	public function test_normalize_label_zwnj_equivalence(): void {
+		// نیم‌فاصله در نام ویژگی (رنگ‌بندی) باید با فاصله معمولی (رنگ بندی) یکسان تطبیق یابد.
+		self::assertSame( 'رنگ بندی', Normalizer::normalize_label( 'رنگ‌بندی' ) );
+		self::assertSame( Normalizer::normalize_label( 'رنگ بندی' ), Normalizer::normalize_label( 'رنگ‌بندی' ) );
+		self::assertSame( 'حافظه داخلی', Normalizer::normalize_label( 'حافظه‌داخلی' ) );
+	}
+
+	public function test_short_name_trims_trailing_separator(): void {
+		// جداکننده «•» باقی‌مانده از پیرایش ظرفیت نباید در انتهای نام کوتاه بماند.
+		self::assertSame(
+			'آیفون ۱۵ پرو',
+			Normalizer::short_name( 'گوشی موبایل اپل iPhone 15 Pro • ظرفیت 256 گیگابایت' )
+		);
+	}
+
 	public function test_details_summary_builds_rows_from_specs(): void {
 		$specs = [
 			'حافظه داخلی' => '256 گیگابایت',

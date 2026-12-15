@@ -47,7 +47,7 @@
       window.JaamUI.toast(message);
       return;
     }
-    var status = qs('.jaam-form-status.is-active');
+    var status = qs('.jaam-tab-panel.is-active .jaam-form-status') || qs('.jaam-form-status');
     if (status) {
       status.textContent = message;
       status.classList.toggle('is-error', !!isError);
@@ -85,13 +85,8 @@
       if (panel) panel.classList.toggle('is-active', active);
     });
     if (!found && links.length) {
-      var first = links[0].getAttribute('data-jaam-tab-link');
-      links.forEach(function (link) {
-        var active = link.getAttribute('data-jaam-tab-link') === first;
-        link.classList.toggle('is-active', active);
-        var panel = document.getElementById(first);
-        if (panel) panel.classList.toggle('is-active', active);
-      });
+      // هش ناشناخته: تب اول فعال می‌شود (بازخوانی ساده، بدون حلقه‌ای که پنل اول را دوباره خاموش کند).
+      activateTab('#' + links[0].getAttribute('data-jaam-tab-link'));
     }
   }
 
@@ -133,15 +128,32 @@
     qsa('[data-jaam-repeater-item]', root || document).forEach(itemTitle);
   }
 
+  // در نام‌های براکتی، توکن فقط در اولین سگمنت براکتی جایگزین می‌شود تا جای‌نگهدار
+  // سطوح توکار (مثل __INDEX__ پرسش‌ها داخل بخش تازه‌کلون‌شده) برای کلون همان سطح
+  // باقی بماند؛ وگرنه همه پرسش‌های افزوده‌شده کلید یکسان می‌گرفتند و در POST
+  // روی هم نوشته می‌شدند. شناسه‌ها (بدون براکت) مثل قبل کامل جایگزین می‌شوند.
   function replaceIndexes(node, indexValue, qIndexValue) {
     qsa('[name], [id], [for]', node).forEach(function (el) {
       ['name', 'id', 'for'].forEach(function (attr) {
         var val = el.getAttribute(attr);
-        if (val && val.indexOf('__INDEX__') !== -1) {
-          el.setAttribute(attr, val.split('__INDEX__').join(indexValue));
-        }
-        if (val && val.indexOf('__QINDEX__') !== -1) {
-          el.setAttribute(attr, val.split('__QINDEX__').join(qIndexValue));
+        if (!val) return;
+        if (val.indexOf('[') !== -1) {
+          var parts = val.split('[');
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].indexOf('__INDEX__') !== -1) {
+              parts[i] = parts[i].split('__INDEX__').join(indexValue);
+              break;
+            }
+            if (parts[i].indexOf('__QINDEX__') !== -1) {
+              parts[i] = parts[i].split('__QINDEX__').join(qIndexValue);
+              break;
+            }
+          }
+          el.setAttribute(attr, parts.join('['));
+        } else {
+          if (val.indexOf('__INDEX__') !== -1) val = val.split('__INDEX__').join(indexValue);
+          if (val.indexOf('__QINDEX__') !== -1) val = val.split('__QINDEX__').join(qIndexValue);
+          el.setAttribute(attr, val);
         }
       });
     });
@@ -149,8 +161,10 @@
 
   function addRepeaterItem(repeater, fill) {
     if (!repeater) return null;
-    var template = qs('template[data-jaam-repeater-template]', repeater);
-    var list = qs('.jaam-repeater-items', repeater);
+    // قالب و فهرست خودِ همین تکرارگر (فرزند مستقیم)؛ اولین قالب در ترتیب سند
+    // ممکن است قالب تکرارگر توکارِ آیتم اول باشد و آیتم اشتباه کلون شود.
+    var template = qs(':scope > template[data-jaam-repeater-template]', repeater);
+    var list = qs(':scope > .jaam-repeater-items', repeater);
     if (!template || !list) return null;
     var fragment = template.content.cloneNode(true);
     var wrapper = document.createElement('div');
@@ -193,7 +207,8 @@
       });
     }
     var removeBtn = qs('.jaam-item-remove', item);
-    if (removeBtn) {
+    if (removeBtn && !removeBtn.dataset.jaamBound) {
+      removeBtn.dataset.jaamBound = '1';
       removeBtn.addEventListener('click', function () {
         item.remove();
       });
@@ -258,6 +273,73 @@
     });
   }
 
+  // بازشماری ایندکس نام فیلدهای تکرارگرها بر اساس ترتیب DOM، درست پیش از ارسال فرم.
+  // کلون‌های توکار (مثل پرسش‌های FAQ داخل بخش تازه‌افزوده) ممکن است پیشوند والد اشتباه داشته
+  // باشند؛ این بازشماری در هر سطح، سگمنت عددی درست را جایگزین می‌کند تا PHP ردیف‌ها را قاطی نکند.
+  function bracketTokenSegment(name) {
+    var parts = String(name || '').split('[');
+    var seg = -1;
+    parts.forEach(function (part, i) {
+      if (seg === -1 && (part.indexOf('__INDEX__') !== -1 || part.indexOf('__QINDEX__') !== -1 || part.indexOf('__RINDEX__') !== -1)) {
+        seg = i; // اولین سگمنت توکن = سطح همین تکرارگر (والد همیشه پیش از توکار می‌آید)
+      }
+    });
+    return seg;
+  }
+
+  function rewriteBracketSegment(value, segIndex, newIndex) {
+    if (!value || value.indexOf('[') === -1 || segIndex < 0) return value;
+    var parts = value.split('[');
+    if (segIndex >= parts.length) return value;
+    parts[segIndex] = String(newIndex) + ']';
+    return parts.join('[');
+  }
+
+  function renumberOneRepeater(repeater) {
+    // فقط قالب خودِ تکرارگر (فرزند مستقیم)، نه قالب توکار آیتم‌ها.
+    var template = qs(':scope > template[data-jaam-repeater-template]', repeater);
+    if (!template || !template.content) return;
+    // سطح این تکرارگر = کمینه اولین سگمنت توکن در میان همه فیلدهای قالب؛
+    // مستقل از ترتیب فیلدها و از وجود قالب توکار پیش از اولین فیلد مستقیم.
+    var seg = -1;
+    template.content.querySelectorAll('[name]').forEach(function (probe) {
+      var probeSeg = bracketTokenSegment(probe.getAttribute('name'));
+      if (probeSeg >= 0 && (seg === -1 || probeSeg < seg)) seg = probeSeg;
+    });
+    if (seg < 0) return;
+    qsa(':scope > .jaam-repeater-items > [data-jaam-repeater-item]', repeater).forEach(function (item, position) {
+      qsa('[name]', item).forEach(function (el) {
+        el.setAttribute('name', rewriteBracketSegment(el.getAttribute('name'), seg, position));
+      });
+      qsa('template[data-jaam-repeater-template]', item).forEach(function (tpl) {
+        if (!tpl.content) return;
+        tpl.content.querySelectorAll('[name]').forEach(function (el) {
+          el.setAttribute('name', rewriteBracketSegment(el.getAttribute('name'), seg, position));
+        });
+      });
+    });
+  }
+
+  function renumberAllRepeaters(root) {
+    var repeaters = qsa('[data-jaam-repeater]', root || document);
+    function domDepth(el) {
+      var d = 0;
+      while (el && el.parentElement) { d++; el = el.parentElement; }
+      return d;
+    }
+    repeaters.sort(function (a, b) { return domDepth(a) - domDepth(b); }); // والدها پیش از فرزندان
+    repeaters.forEach(renumberOneRepeater);
+  }
+
+  function initRepeaterRenumber() {
+    document.addEventListener('submit', function (event) {
+      var form = event.target;
+      if (form && form.querySelector && form.querySelector('[data-jaam-repeater]')) {
+        renumberAllRepeaters(form);
+      }
+    }, true); // capture: پیش از هندلر ذخیره AJAX و پیش از submit بومی متاباکس‌ها
+  }
+
   // bind کردن همه ویجت‌های داخل یک آیتم تازه‌افزوده‌شده (تصویر/آیکون/AJAX/تکرارگر توکار).
   function initWidgets(root) {
     initImageFields(root);
@@ -279,10 +361,8 @@
       // دکمه‌های افزودن تو در تو که مستقیم در repeater والد هستند (FAQ سطح بخش
       // از مسیر bindRepeaterItem پوشش داده می‌شوند؛ اینجا برای آیتم‌های سروری).
       qsa('[data-jaam-repeater-item]', repeater).forEach(function (item) {
-        // bind فقط یک بار برای هر آیتم (نشانه روی دکمه حذف).
-        var removeBtn = qs('.jaam-item-remove', item);
-        if (removeBtn && !removeBtn.dataset.jaamBound) {
-          removeBtn.dataset.jaamBound = '1';
+        // bind فقط یک بار برای هر آیتم (پرچم روی خود آیتم).
+        if (!item.dataset.jaamItemBound) {
           bindRepeaterItem(item);
         }
       });
@@ -471,14 +551,20 @@
                   btn.className = 'jaam-ajax-result';
                   btn.setAttribute('data-id', item.id);
                   btn.setAttribute('data-title', item.title);
+                  var escText = function (s) {
+                    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                  };
+                  var escAttrValue = function (s) {
+                    return escText(s).replace(/"/g, '&quot;');
+                  };
                   var img = item.image
-                    ? '<img src="' + item.image + '" alt="">'
+                    ? '<img src="' + escAttrValue(item.image) + '" alt="">'
                     : '';
                   btn.innerHTML =
                     img +
                     '<span>' +
-                    String(item.title).replace(/</g, '&lt;') +
-                    (item.sub ? '<small>' + String(item.sub).replace(/</g, '&lt;') + '</small>' : '') +
+                    escText(item.title) +
+                    (item.sub ? '<small>' + escText(item.sub) + '</small>' : '') +
                     '</span>';
                   btn.addEventListener('click', function () {
                     hidden.value = String(item.id);
@@ -686,5 +772,6 @@
     initOptionForms();
     initTools();
     initServiceTemplateToggle();
+    initRepeaterRenumber();
   });
 })();

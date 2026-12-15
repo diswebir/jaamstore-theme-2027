@@ -24,7 +24,7 @@ if ( '' === $favicon_url ) {
 	<link rel="icon" href="<?php echo esc_url( $favicon_url ); ?>" type="image/svg+xml">
 	<?php wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body id="top" <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip" href="#main-content"><?php esc_html_e( 'پرش به محتوای صفحه', 'jaamstore' ); ?></a>
 <header class="site-header">

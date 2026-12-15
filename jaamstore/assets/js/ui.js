@@ -54,7 +54,9 @@
     if (dialog.open && typeof dialog.close === 'function') {
       // رویداد close (پایین) قفل اسکرول و بازگشت فوکوس را مدیریت می‌کند.
       dialog.close();
-    } else {
+    } else if (dialog.hasAttribute('open')) {
+      // فال‌بک مرورگر بدون dialog.close: رویداد close نمی‌آید، پس دستی حساب می‌کنیم؛
+      // اگر dialog باز نیست چیزی کم نمی‌شود (ضد شمارش مضاعف).
       dialog.removeAttribute('open');
       handleDialogClosed();
     }

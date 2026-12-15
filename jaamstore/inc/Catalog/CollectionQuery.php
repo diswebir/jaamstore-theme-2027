@@ -378,16 +378,18 @@ class CollectionQuery {
 			$ids_c = array_map( 'intval', (array) $query_c->posts );
 			$total = (int) $query_a->found_posts + (int) $query_b->found_posts + (int) $query_c->found_posts;
 			$ordered_ids = array_merge( $ids_a, $ids_b, $ids_c );
-			$offset = ( $params['page'] - 1 ) * $params['limit'];
+			// صفحه پیش از برش clamp می‌شود (عین رفرنس)؛ وگرنه صفحه بیرون از بازه،
+			// فهرست خالی ولی شماره صفحه اصلاح‌شده برمی‌گرداند.
+			$pages_count = max( 1, (int) ceil( $total / max( 1, $params['limit'] ) ) );
+			$page = max( 1, min( $pages_count, $params['page'] ) );
+			$offset = ( $page - 1 ) * $params['limit'];
 			$ordered_ids = array_slice( $ordered_ids, $offset, $params['limit'] );
 		}
 
 		$pages = max( 1, (int) ceil( $total / max( 1, $params['limit'] ) ) );
 		$page = max( 1, min( $pages, $params['page'] ) );
 
-		// اگر صفحه درخواستی فراتر از آخرین صفحه بود، WP در حالت new صفحه خالی می‌دهد؛
-		// برای سازگاری با رفرنس (clamp) در این حالت آخرین صفحه دوباره خوانده نمی‌شود
-		// و $page به pages محدود می‌شود (صفحه‌بندی قالب روی pages اعتبارسنجی می‌کند).
+		// clamp صفحه در هر دو مسیر اجرا شده است (new: بازخوانی آخرین صفحه؛ دوگروهی: پیش از برش).
 		if ( $ordered_ids && function_exists( 'update_post_meta_cache' ) ) {
 			update_post_meta_cache( $ordered_ids );
 		}

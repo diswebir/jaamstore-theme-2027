@@ -53,9 +53,11 @@ class Bootstrap {
 		Enqueue::register();
 		Permalinks::register();
 
-		// ایندکس‌سازی خودکار محصول هنگام ذخیره در پیشخوان (فاز ۳).
+		// ایندکس‌سازی خودکار محصول هنگام ذخیره (فاز ۳) — در همه بافت‌ها (ادمین، REST، CLI)
+		// ثبت می‌شود تا ذخیره محصول از هر مسیر، ایندکس جستجو را تازه نگه دارد.
+		\JaamStore\Catalog\ProductAdapter::register_hooks();
+
 		if ( is_admin() ) {
-			\JaamStore\Catalog\ProductAdapter::register_hooks();
 			self::register_admin_services();
 			self::woocommerce_notice();
 		}

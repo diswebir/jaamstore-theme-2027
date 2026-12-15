@@ -41,7 +41,8 @@ class Normalizer {
 	 */
 	public static function normalize_label( string $value ): string {
 		$str = self::latin_digits( $value );
-		$str = strtr( $str, [ 'ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک', 'آ' => 'ا', 'ـ' => '', '‌' => '' ] );
+		// نیم‌فاصله (ZWNJ) به فاصله تبدیل می‌شود (نه حذف) تا «رنگ‌بندی» و «رنگ بندی» یکی شوند.
+		$str = strtr( $str, [ 'ي' => 'ی', 'ى' => 'ی', 'ك' => 'ک', 'آ' => 'ا', 'ـ' => '', '‌' => ' ' ] );
 		$str = preg_replace( '/[\x{064B}-\x{065F}]/u', '', $str );
 		$str = preg_replace( '/[^\p{L}\p{N}]+/u', ' ', (string) $str );
 		$str = preg_replace( '/\s+/u', ' ', (string) $str );
@@ -194,6 +195,8 @@ class Normalizer {
 		$model = (string) preg_replace( '/اپل اپل/u', 'اپل', $model );
 		$model = (string) preg_replace( '/\s+/u', ' ', $model );
 		$model = trim( $model );
+		// جداکننده‌های انتهایی باقی‌مانده از پیرایش (•، |، ویرگول و...) را هم حذف کن.
+		$model = trim( (string) preg_replace( '/[\s•|،\-/]+$/u', '', $model ) );
 
 		return '' !== $model ? self::fa( $model ) : self::fa( $title );
 	}

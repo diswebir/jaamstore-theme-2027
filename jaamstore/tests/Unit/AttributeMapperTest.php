@@ -132,6 +132,25 @@ final class AttributeMapperTest extends TestCase {
 		self::assertSame( [ 'وزن', 'تراشه' ], $groups[0]['keys'] );
 	}
 
+	public function test_resolve_brand_skips_generic_category_names(): void {
+		// دسته عمومی نباید برند شود؛ برند از نام دسته اختصاصی (گوشی هواوی) همچنان حدس زده می‌شود.
+		self::assertSame( 'سایر برندها', AttributeMapper::resolve_brand( [], [ 'گوشی موبایل' ], 'عنوان عمومی', [] ) );
+		self::assertSame( 'هواوی', AttributeMapper::resolve_brand( [], [ 'گوشی هواوی' ], 'عنوان عمومی', [] ) );
+	}
+
+	public function test_detect_brand_honor_bounded_word(): void {
+		self::assertSame( 'آنر', AttributeMapper::detect_brand_from_title( 'گوشی انر مدل جدید' ) );
+		// «انر» داخل «انرژی» نباید برند آنر بسازد.
+		self::assertSame( '', AttributeMapper::detect_brand_from_title( 'مکمل انرژی‌زا' ) );
+	}
+
+	public function test_find_attribute_configured_with_zwnj(): void {
+		$attrs = [ [ 'taxonomy' => '', 'name' => 'رنگ بندی', 'terms' => [ 'مشکی' ] ] ];
+		$found = AttributeMapper::find_attribute( $attrs, 'رنگ‌بندی', [] );
+		self::assertNotNull( $found );
+		self::assertSame( 'مشکی', AttributeMapper::attribute_value( $found ) );
+	}
+
 	public function test_group_specs_buckets_and_unknown_keys(): void {
 		$groups = AttributeMapper::group_specs( [
 			'وزن' => '180 گرم',

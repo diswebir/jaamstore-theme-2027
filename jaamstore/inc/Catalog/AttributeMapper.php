@@ -286,6 +286,7 @@ class AttributeMapper {
 				$name = isset( $attr['name'] ) ? (string) $attr['name'] : '';
 				if ( $taxonomy === $configured || $name === $configured
 					|| Normalizer::normalize_label( $name ) === Normalizer::normalize_label( $configured )
+					|| Normalizer::normalize_label( $taxonomy ) === Normalizer::normalize_label( $configured )
 				) {
 					return $attr;
 				}
@@ -341,7 +342,7 @@ class AttributeMapper {
 			[ '/سامسونگ|samsung/iu', 'سامسونگ' ],
 			[ '/اپل|آیفون|iphone|apple|air\s*pod/iu', 'اپل' ],
 			[ '/شیائومی|xiaomi|redmi|poco/iu', 'شیائومی' ],
-			[ '/آنر|هانر|honor/iu', 'آنر' ],
+			[ '/آنر|هانر|(^|\s)انر(\s|$)|honor/iu', 'آنر' ],
 			[ '/موبو|mobo/iu', 'موبو' ],
 			[ '/هواوی|huawei/iu', 'هواوی' ],
 			[ '/موتورولا|motorola/iu', 'موتورولا' ],
@@ -389,9 +390,18 @@ class AttributeMapper {
 			return $from_title;
 		}
 
+		$generic_category_norms = [ 'موبایل', 'گوشی', 'گوشی موبایل', 'کالای دیجیتال', 'دیجیتال', 'لوازم جانبی', 'جانبی' ];
 		foreach ( $category_names as $category_name ) {
-			$clean = trim( (string) preg_replace( '/^گوشی\s+/u', '', trim( (string) $category_name ) ) );
-			if ( '' !== $clean ) {
+			$category_name = trim( (string) $category_name );
+			if ( '' === $category_name ) {
+				continue;
+			}
+			$detected_in_category = self::detect_brand_from_title( $category_name );
+			if ( '' !== $detected_in_category ) {
+				return $detected_in_category;
+			}
+			$clean = trim( (string) preg_replace( '/^گوشی\s+/u', '', $category_name ) );
+			if ( '' !== $clean && ! in_array( Normalizer::normalize_label( $clean ), $generic_category_norms, true ) ) {
 				$parts = preg_split( '/[|(]/u', $clean );
 				return trim( $parts[0] );
 			}

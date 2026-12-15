@@ -239,10 +239,20 @@ class ProductAdapter {
 				if ( is_object( $term ) && isset( $term->name ) ) {
 					$term_names[] = (string) $term->name;
 				} elseif ( is_numeric( $term ) && function_exists( 'get_term_by' ) ) {
-					$resolved = get_term_by( 'id', (int) $term, $taxonomy && false !== strpos( $taxonomy, 'pa_' ) ? $taxonomy : 'product_cat' );
+					// شناسه ترم با تاکسونومی خود ویژگی حل می‌شود (نه همیشه product_cat)؛ تاکسونومی ناموجود یعنی fallback رشته‌ای.
+					$resolved = get_term_by( 'id', (int) $term, '' !== $taxonomy ? $taxonomy : 'product_cat' );
 					$term_names[] = $resolved && isset( $resolved->name ) ? (string) $resolved->name : (string) $term;
 				} elseif ( is_scalar( $term ) && '' !== trim( (string) $term ) ) {
 					$term_names[] = (string) $term;
+				}
+			}
+
+			// ویژگی تاکسونومی ووکامرس نام خامش همان تاکسونومی (pa_*) است؛ برچسب نمایشی واقعی
+			// (مثل «رنگ») از شیء تاکسونومی خوانده می‌شود تا در جدول مشخصات خام دیده نشود.
+			if ( '' !== $taxonomy && $name === $taxonomy && function_exists( 'get_taxonomy' ) ) {
+				$taxonomy_object = get_taxonomy( $taxonomy );
+				if ( $taxonomy_object && ! empty( $taxonomy_object->label ) ) {
+					$name = (string) $taxonomy_object->label;
 				}
 			}
 
@@ -290,14 +300,19 @@ class ProductAdapter {
 				if ( '' === $value ) {
 					continue;
 				}
-				$is_color_key = ( false !== strpos( (string) $attr_key, 'color' ) )
-					|| ( '' !== $configured_color && (string) $attr_key === $configured_color );
+				$attr_key_str = (string) $attr_key;
+				$bare_key = 0 === strpos( $attr_key_str, 'attribute_' ) ? substr( $attr_key_str, strlen( 'attribute_' ) ) : $attr_key_str;
+				$is_color_key = ( false !== strpos( $bare_key, 'color' ) )
+					|| ( '' !== $configured_color && (
+						$bare_key === $configured_color
+						|| Normalizer::normalize_label( $bare_key ) === Normalizer::normalize_label( $configured_color )
+					) );
 				if ( ! $is_color_key ) {
 					continue;
 				}
 				// مقدار variation معمولاً اسلاگ ترم است؛ نام نمایشی را از ترم می‌گیریم اگر ممکن باشد.
-				if ( function_exists( 'get_term_by' ) && 0 === strpos( (string) $attr_key, 'attribute_' ) ) {
-					$taxonomy = substr( (string) $attr_key, strlen( 'attribute_' ) );
+				if ( function_exists( 'get_term_by' ) && 0 === strpos( $attr_key_str, 'attribute_' ) ) {
+					$taxonomy = $bare_key;
 					$term = get_term_by( 'slug', $value, $taxonomy );
 					if ( $term && isset( $term->name ) ) {
 						$value = (string) $term->name;
@@ -371,7 +386,7 @@ class ProductAdapter {
 		if ( '' !== $storage || '' !== $ram ) {
 			$bits = [];
 			if ( '' !== $storage ) {
-				$bits[] = '1024' === $storage ? '۱ ترابایت' : Normalizer::fa( $storage ) . ' گیگابایت';
+				$bits[] = ( '1024' === $storage || '1' === $storage ) ? '۱ ترابایت' : Normalizer::fa( $storage ) . ' گیگابایت';
 			}
 			if ( '' !== $ram ) {
 				$bits[] = 'رم ' . Normalizer::fa( $ram ) . ' گیگابایت';

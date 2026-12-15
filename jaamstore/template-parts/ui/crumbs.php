@@ -120,13 +120,17 @@ if ( ! $items ) {
 ?>
 <nav class="crumbs" aria-label="<?php esc_attr_e( 'مسیر صفحه', 'jaamstore' ); ?>">
 	<a href="<?php echo esc_url( $home_url ); ?>"><?php echo esc_html( $home_label ); ?></a>
-	<?php foreach ( $items as $item ) : ?>
+	<?php $crumbs_total = count( $items ); ?>
+	<?php foreach ( $items as $crumb_index => $item ) : ?>
 		<span>
 			<?php echo Icons::get( 'chevron-left', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
-			<?php if ( is_array( $item ) && isset( $item[0], $item[1] ) ) : ?>
+			<?php if ( $crumb_index === $crumbs_total - 1 ) : ?>
+				<?php // آیتم پایانی همیشه «جاری» است — حتی اگر به شکل [برچسب، لینک] پاس داده شده باشد. ?>
+				<span aria-current="page"><?php echo esc_html( is_array( $item ) ? (string) ( $item[0] ?? '' ) : (string) $item ); ?></span>
+			<?php elseif ( is_array( $item ) && isset( $item[0], $item[1] ) ) : ?>
 				<a href="<?php echo esc_url( $item[1] ); ?>"><?php echo esc_html( $item[0] ); ?></a>
 			<?php else : ?>
-				<span aria-current="page"><?php echo esc_html( (string) $item ); ?></span>
+				<span><?php echo esc_html( (string) $item ); ?></span>
 			<?php endif; ?>
 		</span>
 	<?php endforeach; ?>

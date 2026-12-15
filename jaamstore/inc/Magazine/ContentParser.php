@@ -41,17 +41,25 @@ class ContentParser {
 	 */
 	public static function toc_from_content( string $content ): array {
 		$toc = [];
-		if ( ! preg_match_all( '/<(h[23])[^>]*>(.*?)<\/h[23]>/is', $content, $matches, PREG_SET_ORDER ) ) {
+		if ( ! preg_match_all( '/<(h[23])([^>]*)>(.*?)<\/h[23]>/is', $content, $matches, PREG_SET_ORDER ) ) {
 			return $toc;
 		}
 		$used_ids = [];
 		foreach ( $matches as $match ) {
 			$level = 'h3' === strtolower( $match[1] ) ? 3 : 2;
-			$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $match[2] ) ) );
+			$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $match[3] ) ) );
 			if ( '' === $text ) {
 				continue;
 			}
-			$id = self::slugify_heading( $text );
+			// تیتر دارای id آماده (مثلاً درج‌شده دستی یا افزونه سئو): همان id در TOC می‌آید
+			// تا لینک TOC دقیقاً به همان تیتر برسد (add_heading_ids هم آن را دست نمی‌زند).
+			$id = '';
+			if ( preg_match( '/\bid\s*=\s*"([^"]+)"/i', $match[2], $id_match ) || preg_match( "/\bid\s*=\s*'([^']+)'/i", $match[2], $id_match ) ) {
+				$id = $id_match[1];
+			}
+			if ( '' === $id ) {
+				$id = self::slugify_heading( $text );
+			}
 			if ( '' === $id ) {
 				$id = 'heading-' . ( count( $toc ) + 1 );
 			}
