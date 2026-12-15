@@ -144,20 +144,22 @@ class Normalizer {
 			'fold' => 'فولد',
 		];
 
-		$str = (string) preg_replace( '/\bapple\s+(?=iphone|watch)/i', '', $title );
-		$str = (string) preg_replace( '/\biphone\s*/i', 'آیفون ', $str );
-		$str = (string) preg_replace( '/\bgalaxy/i', 'گلکسی', $str );
+		// مرز کلمه صریح (?<![A-Za-z0-9_]) به‌جای \b: معادل مرز اسکی رفرنس (JS)،
+		// ولی مستقل از حالت بایت/UTF و UCP در PCRE — رفتار در همه محیط‌ها قطعی می‌ماند.
+		$str = (string) preg_replace( '/(?<![A-Za-z0-9_])apple\s+(?=iphone|watch)/i', '', $title );
+		$str = (string) preg_replace( '/(?<![A-Za-z0-9_])iphone\s*/i', 'آیفون ', $str );
+		$str = (string) preg_replace( '/(?<![A-Za-z0-9_])galaxy/i', 'گلکسی', $str );
 		$str = (string) preg_replace_callback(
-			'/\b(redmi|poco|note|ultra|plus|pro\s*max|pro|mini|lite|max|watch|air|edge|moto|series|buds|flip|fold)\b/i',
+			'/(?<![A-Za-z0-9_])(redmi|poco|note|ultra|plus|pro\s*max|pro|mini|lite|max|watch|air|edge|moto|series|buds|flip|fold)(?![A-Za-z0-9_])/i',
 			static function ( array $m ) use ( $map ): string {
 				$key = strtolower( preg_replace( '/\s+/', '', $m[1] ) );
 				return isset( $map[ $key ] ) ? $map[ $key ] : $m[1];
 			},
 			$str
 		);
-		$str = (string) preg_replace( '/\bmacbook/i', 'مک‌بوک', $str );
-		$str = (string) preg_replace( '/\bapple/i', 'اپل', $str );
-		$str = (string) preg_replace( '/\bair\s*pods?/i', 'ایرپاد', $str );
+		$str = (string) preg_replace( '/(?<![A-Za-z0-9_])macbook/i', 'مک‌بوک', $str );
+		$str = (string) preg_replace( '/(?<![A-Za-z0-9_])apple/i', 'اپل', $str );
+		$str = (string) preg_replace( '/(?<![A-Za-z0-9_])air\s*pods?/i', 'ایرپاد', $str );
 		$str = (string) preg_replace( '/\s+/u', ' ', $str );
 
 		return trim( $str );
@@ -177,7 +179,7 @@ class Normalizer {
 		$str = (string) preg_replace( '/لپ تاپ مک بوک اپل مدل\s*\|/u', '', $str );
 		$str = (string) preg_replace( '/ساعت هوشمند اپل مدل\s*\|?/u', 'اپل ', $str );
 		$str = (string) preg_replace(
-			'/(سامسونگ|شیائومی|آنر|هانر|اپل|نوکیا|موتورولا|هواوی)\s*،?\s*(?:مدل\s*)?(?:samsung|xiaomi|honor|apple|nokia|motorola|huawei)\b/iu',
+			'/(سامسونگ|شیائومی|آنر|هانر|اپل|نوکیا|موتورولا|هواوی)\s*،?\s*(?:مدل\s*)?(?:samsung|xiaomi|honor|apple|nokia|motorola|huawei)(?![A-Za-z0-9_])/iu',
 			'$1 ',
 			$str
 		);

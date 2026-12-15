@@ -65,6 +65,13 @@ final class AttributeMapperTest extends TestCase {
 		self::assertSame( '', AttributeMapper::detect_brand_from_title( 'محصول ناشناس' ) );
 	}
 
+	public function test_detect_brand_galaxy_latin_and_persian(): void {
+		// Galaxy لاتین و گلکسی فارسی هر دو برند سامسونگ‌اند (باگ شناخته‌شده: «Galaxy S24» می‌شد سایر برندها).
+		self::assertSame( 'سامسونگ', AttributeMapper::detect_brand_from_title( 'Galaxy S24 Ultra' ) );
+		self::assertSame( 'سامسونگ', AttributeMapper::detect_brand_from_title( 'گوشی گلکسی اس ۲۴' ) );
+		self::assertSame( 'سامسونگ', AttributeMapper::resolve_brand( [], [], 'Galaxy S24', [] ) );
+	}
+
 	public function test_resolve_brand_fallback_chain(): void {
 		$attrs = [ [ 'taxonomy' => 'pa_brand', 'name' => 'برند', 'terms' => [ 'اپل' ] ] ];
 		self::assertSame( 'اپل', AttributeMapper::resolve_brand( $attrs, [], 'عنوان عمومی', [] ) );

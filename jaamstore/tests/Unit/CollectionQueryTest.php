@@ -23,6 +23,14 @@ final class CollectionQueryTest extends TestCase {
 		], $overrides );
 	}
 
+	public function test_normalize_params_iphone17_glued_search(): void {
+		// «iphone17» چسبیده باید به «iphone 17» نرمال شود تا با ایندکس «ایفون ۱۷» یکی شود.
+		$params = CollectionQuery::normalize_params( [ 'q' => 'iphone17' ] );
+		self::assertSame( 'iphone 17', $params['q_normalized'] );
+		$params_fa = CollectionQuery::normalize_params( [ 'q' => 'ایفون ۱۷' ] );
+		self::assertSame( 'iphone 17', $params_fa['q_normalized'] );
+	}
+
 	public function test_normalize_params_defaults(): void {
 		$params = CollectionQuery::normalize_params( [] );
 		self::assertSame( '', $params['q'] );

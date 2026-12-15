@@ -165,7 +165,9 @@ class Permalinks {
 				continue;
 			}
 
-			if ( $template && 'home.php' !== $template ) {
+			// قالب خدماتی تا فاز ۶ ساخته نمی‌شود؛ assign فقط وقتی فایل قالب موجود است
+			// تا متای برگه به قالب ناموجود اشاره نکند و متاباکس خدماتی گمراه‌کننده فعال نشود.
+			if ( $template && 'home.php' !== $template && function_exists( 'locate_template' ) && locate_template( $template ) ) {
 				update_post_meta( $page_id, '_wp_page_template', $template );
 			}
 

@@ -59,7 +59,9 @@ final class NormalizerTest extends TestCase {
 
 	public function test_matches_search_uses_same_normalization(): void {
 		self::assertTrue( Normalizer::matches_search( 'ایفون ۱۳', 'آیفون 13' ) );
-		self::assertTrue( Normalizer::matches_search( 'iPhone 15', 'iphone 15 pro' ) );
+		// معنای رفرنس: همه ترم‌های کوئری باید در متن باشند (matchesSearch در catalog.ts).
+		self::assertTrue( Normalizer::matches_search( 'iphone 15 pro', 'iPhone 15' ) );
+		self::assertFalse( Normalizer::matches_search( 'iPhone 15', 'iphone 15 pro' ) );
 		self::assertTrue( Normalizer::matches_search( 'iphone17', 'ایفون ۱۷' ) );
 		self::assertTrue( Normalizer::matches_search( 'گوشی سامسونگ گلکسی', 'گلکسی' ) );
 		self::assertFalse( Normalizer::matches_search( 'galaxy', 'iphone 15' ) );

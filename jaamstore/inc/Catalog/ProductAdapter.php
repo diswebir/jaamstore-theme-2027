@@ -65,6 +65,8 @@ class ProductAdapter {
 		}
 		$dto = self::to_dto( $product );
 		self::write_index_meta( $id, $dto );
+		// کش کاتالوگ با نسخه ایندکس کار می‌کند؛ ذخیره محصول آن را بالا می‌برد (throttle داخلی).
+		CollectionQuery::bump_cache_version();
 		return $dto;
 	}
 
@@ -88,6 +90,7 @@ class ProductAdapter {
 				$count++;
 			}
 		}
+		CollectionQuery::bump_cache_version( true );
 		return $count;
 	}
 

@@ -94,7 +94,248 @@ class CollectionQuery {
 		];
 	}
 
+	/** مدت کش کاتالوگ (ثانیه). */
+	private static function cache_ttl(): int {
+		$ttl = 300;
+		if ( function_exists( 'apply_filters' ) ) {
+			$ttl = (int) apply_filters( 'jaamstore_catalog_cache_ttl', $ttl );
+		}
+		return max( 0, $ttl );
+	}
+
+	/** نسخه ایندکس برای کلیدهای کش؛ با ذخیره محصول بالا می‌رود. */
+	public static function cache_version(): int {
+		$version = function_exists( 'get_option' ) ? (int) get_option( 'jaamstore_coll_ver', 1 ) : 1;
+		return $version > 0 ? $version : 1;
+	}
+
 	/**
+	 * بالا بردن نسخه کش کاتالوگ (ذخیره/ایندکس محصول و بازسازی ایندکس).
+	 * در بازسازی گروهی حداکثر هر ۱۰ ثانیه یک بار (بقیه با $force در پایان بازسازی).
+	 */
+	public static function bump_cache_version( bool $force = false ): void {
+		if ( ! function_exists( 'update_option' ) || ! function_exists( 'get_option' ) ) {
+			return;
+		}
+		if ( ! $force && time() - (int) get_option( 'jaamstore_coll_ver_at', 0 ) < 10 ) {
+			return;
+		}
+		update_option( 'jaamstore_coll_ver', self::cache_version() + 1 );
+		update_option( 'jaamstore_coll_ver_at', time() );
+	}
+
+	private static function cache_get( string $key ) {
+		return function_exists( 'get_transient' ) ? get_transient( $key ) : false;
+	}
+
+	private static function cache_set( string $key, $value, int $ttl ): void {
+		if ( $ttl > 0 && function_exists( 'set_transient' ) ) {
+			set_transient( $key, $value, $ttl );
+		}
+	}
+
+	private static function cache_key( array $params, string $kind, $extra_category_ids ): string {
+		$material = [
+			'v' => self::cache_version(),
+			'kind' => $kind,
+			'q' => $params['q_normalized'],
+			'category' => $params['category'],
+			'extra' => is_array( $extra_category_ids ) ? $extra_category_ids : null,
+			'brand' => $params['brand'],
+			'storage' => $params['storage'],
+			'ram' => $params['ram'],
+			'min' => $params['min'],
+			'max' => $params['max'],
+			'available' => $params['available'],
+			'slug' => $params['slug'],
+			'sort' => $params['sort'],
+		];
+		return 'jaam_coll_' . $kind . '_' . md5( (string) json_encode( $material ) );
+	}
+
+	/** شناسه محصولات دسته هندزفری (حذف از نتایج iphone) — کش‌شده با نسخه ایندکس. */
+	private static function headphone_ids_cached(): array {
+		if ( ! class_exists( 'WP_Query' ) ) {
+			return [];
+		}
+		$key = 'jaam_hphones_' . self::cache_version();
+		$cached = self::cache_get( $key );
+		if ( is_array( $cached ) ) {
+			return array_map( 'intval', $cached );
+		}
+		$headphone_ids = self::find_category_ids_by_keywords( [ 'handsf', 'هدفون', 'هندزفری' ] );
+		if ( ! $headphone_ids ) {
+			return [];
+		}
+		$headphones = new \WP_Query(
+			[
+				'post_type' => 'product',
+				'post_status' => 'publish',
+				'fields' => 'ids',
+				'posts_per_page' => 5000,
+				'no_found_rows' => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'tax_query' => [
+					[ 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $headphone_ids, 'include_children' => true ],
+				],
+			]
+		);
+		$ids = array_map( 'intval', (array) $headphones->posts );
+		self::cache_set( $key, $ids, self::cache_ttl() );
+		return $ids;
+	}
+
+	/**
+	 * ساخت payload کش روی miss: گروه‌های مرتب (دوگروهی purchasable-first) یا فهرست
+	 * کامل تاریخ‌مرتب برای «new»، به‌همراه فهرست‌های facets. در مسیر دوگروهیِ بدون
+	 * slug، facets از اجتماع گروه‌ها می‌آید (همان مجموعه «جستجو+دسته») و کوئری
+	 * facets جدا اجرا نمی‌شود؛ ترتیب فهرست‌ها از ترتیب گروه‌هاست.
+	 */
+	private static function build_payload( array $base_args, array $params, array $q_terms, bool $is_new ): array {
+		$payload = [
+			'total' => 0,
+			'brands' => [],
+			'storage' => [],
+			'ram' => [],
+		];
+		$facet_ids = null;
+
+		if ( $is_new ) {
+			$args = $base_args;
+			$args['posts_per_page'] = -1;
+			$args['paged'] = 1;
+			$args['orderby'] = 'date';
+			$args['order'] = 'DESC';
+			$args['no_found_rows'] = true;
+			$query = new \WP_Query( $args );
+			$payload['ids'] = array_map( 'intval', (array) $query->posts );
+			$payload['total'] = count( $payload['ids'] );
+		} else {
+			list( $group_orderby, $group_meta_key ) = self::group_order( $params['sort'] );
+
+			$with_can_order = static function ( array $args, array $entry ): array {
+				$args['meta_query'] = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : [ 'relation' => 'AND' ];
+				$args['meta_query'][] = $entry;
+				return $args;
+			};
+
+			$group_a = $base_args;
+			$group_a['posts_per_page'] = -1;
+			$group_a['paged'] = 1;
+			$group_a['orderby'] = $group_orderby;
+			$group_a['meta_key'] = $group_meta_key;
+			$group_a['no_found_rows'] = true;
+			$group_a = $with_can_order( $group_a, [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '=' ] );
+
+			$group_b = $base_args;
+			$group_b['posts_per_page'] = -1;
+			$group_b['paged'] = 1;
+			$group_b['orderby'] = $group_orderby;
+			$group_b['meta_key'] = $group_meta_key;
+			$group_b['no_found_rows'] = true;
+			// گروه دوم: ایندکس شده ولی قابل‌خرید نیست.
+			$group_b = $with_can_order( $group_b, [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '!=' ] );
+
+			// گروه سوم: هنوز ایندکس نشده‌اند (متای _jaam_can_order ندارند)؛ جدا و بر اساس تاریخ در انتها.
+			$group_c = $base_args;
+			$group_c['posts_per_page'] = -1;
+			$group_c['paged'] = 1;
+			$group_c['orderby'] = 'date';
+			$group_c['order'] = 'DESC';
+			$group_c['no_found_rows'] = true;
+			$group_c = $with_can_order( $group_c, [ 'key' => '_jaam_can_order', 'compare' => 'NOT EXISTS' ] );
+
+			$ids_a = array_map( 'intval', (array) ( new \WP_Query( $group_a ) )->posts );
+			$ids_b = array_map( 'intval', (array) ( new \WP_Query( $group_b ) )->posts );
+			$ids_c = array_map( 'intval', (array) ( new \WP_Query( $group_c ) )->posts );
+			$payload['a'] = $ids_a;
+			$payload['b'] = $ids_b;
+			$payload['c'] = $ids_c;
+			$payload['total'] = count( $ids_a ) + count( $ids_b ) + count( $ids_c );
+
+			if ( '' === $params['slug'] ) {
+				$facet_ids = array_merge( $ids_a, $ids_b, $ids_c );
+			}
+		}
+
+		if ( null === $facet_ids ) {
+			$facet_ids = self::query_facet_ids( $base_args, $params, $q_terms );
+		}
+		list( $payload['brands'], $payload['storage'], $payload['ram'] ) = self::compute_facet_lists( $facet_ids );
+
+		return $payload;
+	}
+
+	/** کوئری مجموعه facets («جستجو+دسته» بدون فیلترهای فرعی) — مسیرهای slug و new. */
+	private static function query_facet_ids( array $base_args, array $params, array $q_terms ): array {
+		$facet_args = $base_args;
+		$facet_args['posts_per_page'] = -1;
+		$facet_args['paged'] = 1;
+		$facet_args['fields'] = 'ids';
+		$facet_args['no_found_rows'] = true;
+		unset( $facet_args['orderby'], $facet_args['meta_key'] );
+		if ( '' !== $params['slug'] ) {
+			unset( $facet_args['post_name__in'] );
+		}
+		$facet_meta = self::build_meta_query( $params, false );
+		// محدودیت خاص airpod (فقط برند اپل) در facets هم حفظ می‌شود.
+		if ( in_array( 'airpod', $q_terms, true ) ) {
+			$facet_meta = is_array( $facet_meta ) && $facet_meta ? $facet_meta : [ 'relation' => 'AND' ];
+			$facet_meta[] = [ 'key' => '_jaam_brand', 'value' => 'اپل', 'compare' => '=' ];
+		}
+		if ( $facet_meta ) {
+			$facet_args['meta_query'] = $facet_meta;
+		} else {
+			unset( $facet_args['meta_query'] );
+		}
+		$facet_query = new \WP_Query( $facet_args );
+		return array_map( 'intval', (array) $facet_query->posts );
+	}
+
+	/** محاسبه فهرست‌های facets از شناسه‌ها با یک بار prime کش متا. */
+	private static function compute_facet_lists( array $facet_ids ): array {
+		$brands = [];
+		$storage_list = [];
+		$ram_list = [];
+		if ( $facet_ids && function_exists( 'update_post_meta_cache' ) ) {
+			update_post_meta_cache( $facet_ids );
+		}
+		foreach ( $facet_ids as $facet_id ) {
+			if ( function_exists( 'get_post_meta' ) ) {
+				$brand = (string) get_post_meta( $facet_id, '_jaam_brand', true );
+				if ( '' !== $brand ) {
+					$brands[ $brand ] = true;
+				}
+				$storage_value = (string) get_post_meta( $facet_id, '_jaam_storage', true );
+				if ( '' !== $storage_value ) {
+					$storage_list[ $storage_value ] = true;
+				}
+				$ram_value = (string) get_post_meta( $facet_id, '_jaam_ram', true );
+				if ( '' !== $ram_value ) {
+					$ram_list[ $ram_value ] = true;
+				}
+			}
+		}
+		$storage_values = array_keys( $storage_list );
+		usort(
+			$storage_values,
+			static function ( $a, $b ) {
+				return (float) $a <=> (float) $b;
+			}
+		);
+		$ram_values = array_keys( $ram_list );
+		usort(
+			$ram_values,
+			static function ( $a, $b ) {
+				return (float) $a <=> (float) $b;
+			}
+		);
+		return [ array_keys( $brands ), $storage_values, $ram_values ];
+	}
+
+	/**
+	 * مرتب‌سازی لیست DTO در حافظه	/**
 	 * مرتب‌سازی لیست DTO در حافظه (معادل products.sort در رفرنس) — برای ریل‌ها
 	 * و لیست‌های دستی؛ کوئری WP با meta ordering همین منطق را روی دیتابیس اجرا می‌کند.
 	 */
@@ -132,31 +373,44 @@ class CollectionQuery {
 		return $dtos;
 	}
 
-	/** یافتن شناسه دسته‌های منطبق با کلیدواژه (برای حالت‌های خاص جستجو). */
+	/** یافتن شناسه دسته‌های منطبق با کلیدواژه (برای حالت‌های خاص جستجو) — memo درون‌درخواستی + کش ترنزینت با نسخه ایندکس. */
 	private static function find_category_ids_by_keywords( array $keywords ): array {
-		if ( ! function_exists( 'get_terms' ) ) {
-			return [];
+		static $memo = [];
+		$memo_key = implode( '|', $keywords );
+		if ( isset( $memo[ $memo_key ] ) ) {
+			return $memo[ $memo_key ];
 		}
-		$terms = get_terms(
-			[
-				'taxonomy' => 'product_cat',
-				'hide_empty' => false,
-			]
-		);
-		if ( ! is_array( $terms ) ) {
-			return [];
+		$cache_key = 'jaam_catkw_' . md5( $memo_key . '|' . self::cache_version() );
+		$cached = self::cache_get( $cache_key );
+		if ( is_array( $cached ) ) {
+			$memo[ $memo_key ] = $cached;
+			return $cached;
 		}
+
 		$ids = [];
-		foreach ( $terms as $term ) {
-			$slug = isset( $term->slug ) ? (string) $term->slug : '';
-			$name = isset( $term->name ) ? (string) $term->name : '';
-			foreach ( $keywords as $keyword ) {
-				if ( false !== strpos( $slug, $keyword ) || false !== strpos( $name, $keyword ) ) {
-					$ids[] = (int) $term->term_id;
-					break;
+		if ( function_exists( 'get_terms' ) ) {
+			$terms = get_terms(
+				[
+					'taxonomy' => 'product_cat',
+					'hide_empty' => false,
+				]
+			);
+			if ( is_array( $terms ) ) {
+				foreach ( $terms as $term ) {
+					$slug = isset( $term->slug ) ? (string) $term->slug : '';
+					$name = isset( $term->name ) ? (string) $term->name : '';
+					foreach ( $keywords as $keyword ) {
+						if ( false !== strpos( $slug, $keyword ) || false !== strpos( $name, $keyword ) ) {
+							$ids[] = (int) $term->term_id;
+							break;
+						}
+					}
 				}
 			}
 		}
+
+		self::cache_set( $cache_key, $ids, self::cache_ttl() );
+		$memo[ $memo_key ] = $ids;
 		return $ids;
 	}
 
@@ -274,25 +528,10 @@ class CollectionQuery {
 			];
 		}
 
-		// حذف هندزفری‌ها وقتی iphone در کوئری است و airpod نیست (عین منطق رفرنس).
+		// حذف هندزفری‌ها وقتی iphone در کوئری است و airpod نیست (عین منطق رفرنس)؛ شناسه‌ها کش می‌شوند.
 		$post__not_in = [];
 		if ( in_array( 'iphone', $q_terms, true ) && ! in_array( 'airpod', $q_terms, true ) ) {
-			$headphone_ids = self::find_category_ids_by_keywords( [ 'handsf', 'هدفون', 'هندزفری' ] );
-			if ( $headphone_ids ) {
-				$headphones = new \WP_Query(
-					[
-						'post_type' => 'product',
-						'post_status' => 'publish',
-						'fields' => 'ids',
-						'posts_per_page' => 5000,
-						'no_found_rows' => true,
-						'tax_query' => [
-							[ 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $headphone_ids, 'include_children' => true ],
-						],
-					]
-				);
-				$post__not_in = array_map( 'intval', (array) $headphones->posts );
-			}
+			$post__not_in = self::headphone_ids_cached();
 		}
 
 		$base_args = [
@@ -300,6 +539,9 @@ class CollectionQuery {
 			'post_status' => 'publish',
 			'fields' => 'ids',
 			'no_found_rows' => false,
+			// خروجی فقط شناسه است؛ prime کش متا/ترم در WP_Query بیهوده است (متا برای برش صفحه و facets جدا prime می‌شود).
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
 		];
 		if ( $tax_query ) {
 			$base_args['tax_query'] = $tax_query;
@@ -320,76 +562,26 @@ class CollectionQuery {
 			$base_args['meta_query'][] = [ 'key' => '_jaam_brand', 'value' => 'اپل', 'compare' => '=' ];
 		}
 
-		// اجرای کوئری: «new» تک‌گروهی بر اساس تاریخ؛ بقیه دوگروهی (قابل‌خرید اول).
-		$ordered_ids = [];
-		$total = 0;
-		if ( 'new' === $params['sort'] ) {
-			$args = $base_args;
-			$args['posts_per_page'] = $params['limit'];
-			$args['paged'] = $params['page'];
-			$args['orderby'] = 'date';
-			$args['order'] = 'DESC';
-			$query = new \WP_Query( $args );
-			$total = (int) $query->found_posts;
-			$ordered_ids = array_map( 'intval', (array) $query->posts );
-			$pages_preview = max( 1, (int) ceil( $total / max( 1, $params['limit'] ) ) );
-			if ( $params['page'] > $pages_preview && $total > 0 ) {
-				// صفحه درخواستی بیرون از بازه بود: آخرین صفحه خوانده می‌شود (سازگار با clamp خروجی).
-				$args['paged'] = $pages_preview;
-				$last_query = new \WP_Query( $args );
-				$ordered_ids = array_map( 'intval', (array) $last_query->posts );
-			}
-		} else {
-			list( $group_orderby, $group_meta_key ) = self::group_order( $params['sort'] );
-
-			$group_a = $base_args;
-			$group_a['posts_per_page'] = -1;
-			$group_a['paged'] = 1;
-			$group_a['orderby'] = $group_orderby;
-			$group_a['meta_key'] = $group_meta_key;
-			$group_a['meta_query'] = isset( $group_a['meta_query'] ) && is_array( $group_a['meta_query'] ) ? $group_a['meta_query'] : [ 'relation' => 'AND' ];
-			$group_a['meta_query'][] = [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '=' ];
-
-			$group_b = $base_args;
-			$group_b['posts_per_page'] = -1;
-			$group_b['paged'] = 1;
-			$group_b['orderby'] = $group_orderby;
-			$group_b['meta_key'] = $group_meta_key;
-			$group_b['meta_query'] = isset( $group_b['meta_query'] ) && is_array( $group_b['meta_query'] ) ? $group_b['meta_query'] : [ 'relation' => 'AND' ];
-			// گروه دوم: ایندکس شده ولی قابل‌خرید نیست.
-			$group_b['meta_query'][] = [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '!=' ];
-
-			// گروه سوم: هنوز ایندکس نشده‌اند (متای _jaam_can_order ندارند). چون مرتب‌سازی
-			// روی meta_key ناموجودها را از JOIN حذف می‌کند، این گروه جدا و بر اساس تاریخ
-			// در انتهای فهرست می‌آید تا محصول پیش از بازسازی ایندکس (تب ۷) هم دیده شود.
-			$group_c = $base_args;
-			$group_c['posts_per_page'] = -1;
-			$group_c['paged'] = 1;
-			$group_c['orderby'] = 'date';
-			$group_c['order'] = 'DESC';
-			$group_c['meta_query'] = isset( $group_c['meta_query'] ) && is_array( $group_c['meta_query'] ) ? $group_c['meta_query'] : [ 'relation' => 'AND' ];
-			$group_c['meta_query'][] = [ 'key' => '_jaam_can_order', 'compare' => 'NOT EXISTS' ];
-
-			$query_a = new \WP_Query( $group_a );
-			$query_b = new \WP_Query( $group_b );
-			$query_c = new \WP_Query( $group_c );
-			$ids_a = array_map( 'intval', (array) $query_a->posts );
-			$ids_b = array_map( 'intval', (array) $query_b->posts );
-			$ids_c = array_map( 'intval', (array) $query_c->posts );
-			$total = (int) $query_a->found_posts + (int) $query_b->found_posts + (int) $query_c->found_posts;
-			$ordered_ids = array_merge( $ids_a, $ids_b, $ids_c );
-			// صفحه پیش از برش clamp می‌شود (عین رفرنس)؛ وگرنه صفحه بیرون از بازه،
-			// فهرست خالی ولی شماره صفحه اصلاح‌شده برمی‌گرداند.
-			$pages_count = max( 1, (int) ceil( $total / max( 1, $params['limit'] ) ) );
-			$page = max( 1, min( $pages_count, $params['page'] ) );
-			$offset = ( $page - 1 ) * $params['limit'];
-			$ordered_ids = array_slice( $ordered_ids, $offset, $params['limit'] );
+		// اجرای کوئری روی کش ترنزینت: نسخه ایندکس در کلید کش است و ذخیره/بازسازی محصول
+		// آن را بالا می‌برد؛ hitها بدون هیچ کوئری محصولی صفحه و facets را از payload می‌گیرند.
+		// روی miss فقط گروه‌ها (یا فهرست تاریخ) ساخته می‌شود و facets در مسیر دوگروهی از
+		// اجتماع گروه‌ها می‌آید — به‌جای ۴ واکشی نامحدود + کوئری هندزفری در هر درخواست.
+		$is_new = 'new' === $params['sort'];
+		$cache_key = self::cache_key( $params, $is_new ? 'new' : 'groups', $extra_category_ids );
+		$payload = self::cache_get( $cache_key );
+		if ( ! is_array( $payload ) ) {
+			$payload = self::build_payload( $base_args, $params, $q_terms, $is_new );
+			self::cache_set( $cache_key, $payload, self::cache_ttl() );
 		}
 
+		$total = (int) ( $payload['total'] ?? 0 );
 		$pages = max( 1, (int) ceil( $total / max( 1, $params['limit'] ) ) );
 		$page = max( 1, min( $pages, $params['page'] ) );
+		$all_ids = $is_new
+			? (array) ( $payload['ids'] ?? [] )
+			: array_merge( (array) ( $payload['a'] ?? [] ), (array) ( $payload['b'] ?? [] ), (array) ( $payload['c'] ?? [] ) );
+		$ordered_ids = array_slice( $all_ids, ( $page - 1 ) * $params['limit'], $params['limit'] );
 
-		// clamp صفحه در هر دو مسیر اجرا شده است (new: بازخوانی آخرین صفحه؛ دوگروهی: پیش از برش).
 		if ( $ordered_ids && function_exists( 'update_post_meta_cache' ) ) {
 			update_post_meta_cache( $ordered_ids );
 		}
@@ -406,68 +598,9 @@ class CollectionQuery {
 			$products = self::sort_dtos( $products, $params['sort'] );
 		}
 
-		// Facets از مجموعه «جستجو+دسته» (بدون فیلترهای فرعی) — عین رفرنس.
-		$facet_args = $base_args;
-		$facet_args['posts_per_page'] = -1;
-		$facet_args['paged'] = 1;
-		$facet_args['fields'] = 'ids';
-		$facet_args['no_found_rows'] = true;
-		unset( $facet_args['orderby'], $facet_args['meta_key'] );
-		if ( '' !== $params['slug'] ) {
-			unset( $facet_args['post_name__in'] );
-		}
-		$facet_meta = self::build_meta_query( $params, false );
-		// محدودیت خاص airpod (فقط برند اپل) در facets هم حفظ می‌شود.
-		if ( in_array( 'airpod', $q_terms, true ) ) {
-			$facet_meta = is_array( $facet_meta ) && $facet_meta ? $facet_meta : [ 'relation' => 'AND' ];
-			$facet_meta[] = [ 'key' => '_jaam_brand', 'value' => 'اپل', 'compare' => '=' ];
-		}
-		if ( $facet_meta ) {
-			$facet_args['meta_query'] = $facet_meta;
-		} else {
-			unset( $facet_args['meta_query'] );
-		}
-
-		$brands = [];
-		$storage_list = [];
-		$ram_list = [];
-		$facet_query = new \WP_Query( $facet_args );
-		$facet_ids = array_map( 'intval', (array) $facet_query->posts );
-		if ( $facet_ids && function_exists( 'update_post_meta_cache' ) ) {
-			update_post_meta_cache( $facet_ids );
-		}
-		foreach ( $facet_ids as $facet_id ) {
-			if ( function_exists( 'get_post_meta' ) ) {
-				$brand = (string) get_post_meta( $facet_id, '_jaam_brand', true );
-				if ( '' !== $brand ) {
-					$brands[ $brand ] = true;
-				}
-				$storage_value = (string) get_post_meta( $facet_id, '_jaam_storage', true );
-				if ( '' !== $storage_value ) {
-					$storage_list[ $storage_value ] = true;
-				}
-				$ram_value = (string) get_post_meta( $facet_id, '_jaam_ram', true );
-				if ( '' !== $ram_value ) {
-					$ram_list[ $ram_value ] = true;
-				}
-			}
-		}
-
-		$brands = array_keys( $brands );
-		$storage_values = array_keys( $storage_list );
-		usort(
-			$storage_values,
-			static function ( $a, $b ) {
-				return (float) $a <=> (float) $b;
-			}
-		);
-		$ram_values = array_keys( $ram_list );
-		usort(
-			$ram_values,
-			static function ( $a, $b ) {
-				return (float) $a <=> (float) $b;
-			}
-		);
+		$brands = (array) ( $payload['brands'] ?? [] );
+		$storage_values = (array) ( $payload['storage'] ?? [] );
+		$ram_values = (array) ( $payload['ram'] ?? [] );
 
 		return [
 			'products' => $products,
