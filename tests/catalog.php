@@ -3,8 +3,9 @@
 use JaamStore\Catalog\{Normalizer,AttributeMapper,ProductAdapter,ProductIndex,CollectionQuery};
 
 if (PHP_SAPI !== 'cli' && !defined('JAAM_TEST')) { exit; }
+require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Meta.php';
 require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Admin/ThemeOptions/OptionsSchema.php';
-foreach (['Normalizer','AttributeMapper','ProductImages','ProductAdapter','ProductIndex','CollectionQuery'] as $class) {
+foreach (['Normalizer','AttributeMapper','ProductImages','ProductAdapter','IndexStore','ProductIndex','CollectionQuery'] as $class) {
     require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Catalog/'.$class.'.php';
 }
 function check($actual,$expected): void {
@@ -32,6 +33,10 @@ class WC_Product {
     public array $values = ['pa_disk'=>'۲۵۶ گیگابایت','رم'=>'۸ گیگ','رنگ'=>'مشکی، طلایی','وزن'=>'۱۷۰ گرم'];
     public function __construct(public int $id,public float $price,public bool $stock=true,public string $type='simple') {}
     public function is_type($type){ return $type === $this->type; }
+    public array $metadata = [];
+    public function get_status(){ return 'publish'; }
+    public function get_catalog_visibility(){ return 'visible'; }
+    public function get_category_ids(){ return []; }
     public function get_id(){ return $this->id; }
     public function get_parent_id(){ return 1; }
     public function is_in_stock(){ return $this->stock; }
@@ -40,7 +45,7 @@ class WC_Product {
     public function get_variation_prices($display){ return ['price'=>[2=>100,3=>230,4=>280]]; }
     public function get_attributes(){ return array_map(fn($key)=>new WC_Product_Attribute($key),array_keys($this->values)); }
     public function get_attribute($key){ return $this->values[$key]; }
-    public function get_meta($key){ return $key === '_jaam_custom_specs' ? [['group'=>'باتری','title'=>'توان','value'=>'۳۰ وات']] : ''; }
+    public function get_meta($key){ return $this->metadata[$key] ?? ($key === '_jaam_custom_specs' ? [['group'=>'باتری','title'=>'توان','value'=>'۳۰ وات']] : ''); }
     public function get_name(){ return 'گوشی موبایل Apple iPhone17 Pro'; }
     public function get_sku(){ return 'ABC123'; }
     public function get_image_id(){ return 88; }
@@ -85,7 +90,31 @@ check(isset($card['groups']['خالی']),false);
 check($card['groups']['سایر مشخصات']['وزن'],'۱۷۰ گرم');
 check($card['groups']['باتری']['توان'],'۳۰ وات');
 check(count($card['summary']) <= 6,true);
+function get_post_field($field,$id){return '';}
+function wp_generate_uuid4(){return 'version';}
+function update_option(...$args){}
+$wpdb = new class {
+    public $prefix = '';
+    public $hash = null;
+    public $writes = 0;
+    function prepare($sql,...$args){return $sql;}
+    function get_var($sql){return $this->hash;}
+    function delete(...$args){return 0;}
+    function query($sql){return 1;}
+    function replace($table,$row){$this->hash=$row['fingerprint'];return ++$this->writes;}
+};
+foreach (['broken',42,new stdClass(),[[],false,['title'=>[]],['title'=>'bad','value'=>[], 'group'=>'']]] as $bad) {
+    $products[1]->metadata = array_fill_keys(['_jaam_custom_specs','_jaam_colors','_jaam_caption','_jaam_in_box','_jaam_short_name','_jaam_warranty'],$bad);
+    $badCard = ProductAdapter::card($products[1]);
+    check(isset($badCard['groups']['باتری']),false);
+    check(count($badCard['colors']),2);
+    ProductIndex::sync(1);
+}
+$products[1]->metadata = [];
 ProductIndex::sync(1);
+$writes = $wpdb->writes;
+ProductIndex::sync(1);
+check($wpdb->writes,$writes);
 check($meta[1]['_jaam_can_order'],'1');
 check($meta[1]['_jaam_price'],'230');
 check(str_contains($meta[1]['_jaam_search_index'],'iphone 17 pro'),true);
@@ -110,10 +139,13 @@ class WP_Query {
 if (class_exists('SQLite3')) {
     $db = new SQLite3(':memory:');
     $db->enableExceptions(true);
-    $db->exec('CREATE TABLE posts(ID INTEGER PRIMARY KEY,post_date INTEGER);CREATE TABLE postmeta(post_id INTEGER,meta_key TEXT,meta_value TEXT)');
+    $db->exec('CREATE TABLE posts(ID INTEGER PRIMARY KEY,post_date INTEGER);
+        CREATE TABLE jaam_catalog(post_id INTEGER PRIMARY KEY,brand TEXT,brand_key INTEGER,price INTEGER,can_order INTEGER,rank_score INTEGER);
+        CREATE TABLE jaam_tokens(post_id INTEGER,token TEXT,PRIMARY KEY(token,post_id));
+        CREATE TABLE jaam_capacities(post_id INTEGER,kind TEXT,gb INTEGER,PRIMARY KEY(kind,gb,post_id))');
     $wpdb = new class {
         public $posts = 'posts';
-        public $postmeta = 'postmeta';
+        public $prefix = '';
         function esc_like($s){ return $s; }
         function prepare($format,...$values){
             return preg_replace_callback('/%[sd]/',static function ($match) use (&$values) {
@@ -130,9 +162,13 @@ if (class_exists('SQLite3')) {
     ] as [$id,$search_index,$brand,$storage,$ram,$price,$rank]) {
         $db->exec("INSERT INTO posts VALUES ($id,$id)");
         $can_order = (int)($price > 0);
-        foreach (compact('search_index','brand','storage','ram','price','rank','can_order') as $field=>$value) {
-            $db->exec("INSERT INTO postmeta VALUES ($id,'_jaam_$field','$value')");
+        $brandKey = JaamStore\Catalog\IndexStore::brandKey($brand);
+        $db->exec("INSERT INTO jaam_catalog VALUES ($id,'$brand',$brandKey,$price,$can_order,$rank)");
+        foreach (JaamStore\Catalog\IndexStore::tokens($search_index) as $token) {
+            $db->exec("INSERT INTO jaam_tokens VALUES ($id,'$token')");
         }
+        foreach (explode(',',$storage) as $gb) { $db->exec("INSERT INTO jaam_capacities VALUES ($id,'storage',$gb)"); }
+        $db->exec("INSERT INTO jaam_capacities VALUES ($id,'ram',$ram)");
     }
     $results = static function ($filters) use ($db,$parse) {
         $query = new WP_Query($parse->invoke(null,$filters));
@@ -153,5 +189,7 @@ if (class_exists('SQLite3')) {
     check($results(['storage'=>'۱ ترابایت']),[1]);
     check($results(['storage'=>256,'ram'=>'۸']),[1,3]);
     check($results(['q'=>'iphone17','sort'=>'new']),[2,1]);
+    check($results(['q'=>'iph']),[1,2]);
+    check($results(['q'=>'phone']),[]);
     echo "$checks checks including SQL passed\n";
 }

@@ -3,11 +3,11 @@
     <div class="wrap">
         <div class="footer-head">
             <?php get_template_part('template-parts/ui/brand'); ?>
-            <?php if ($brand['back_top']) : ?><a class="button outline" href="#jaam-top">بازگشت به بالا</a><?php endif; ?>
+            <?php if ($brand['back_top']) : ?><a class="button outline" href="#jaam-top"><?php esc_html_e('بازگشت به بالا','jaamstore'); ?></a><?php endif; ?>
         </div>
         <div class="footer-grid">
             <div><p><?php echo nl2br(esc_html($brand['about'])); ?></p></div>
-            <?php foreach (['footer_quick'=>'دسترسی سریع','footer_service'=>'خدمات مشتریان'] as $location=>$title) : ?>
+            <?php foreach (['footer_quick'=>__('دسترسی سریع','jaamstore'),'footer_service'=>__('خدمات مشتریان','jaamstore')] as $location=>$title) : ?>
                 <div><?php if (has_nav_menu($location)) : ?>
                     <h3><?php echo esc_html($title); ?></h3>
                     <?php wp_nav_menu(['theme_location'=>$location,'fallback_cb'=>false]); ?>

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 defined('ABSPATH') || exit;
 
 spl_autoload_register(static function (string $class): void {
@@ -19,11 +20,13 @@ function jaam_page_url(string $key): string {
 JaamStore\Bootstrap::boot();
 
 function jaam_settings(string $section): array {
+    static $sections = [];
+    $generation = did_action('update_option_jaamstore_options') + did_action('add_option_jaamstore_options')
+        + did_action('delete_option_jaamstore_options');
+    $key = get_current_blog_id().':'.$generation.':'.$section;
+    if (isset($sections[$key])) { return $sections[$key]; }
+    $schema = JaamStore\Admin\ThemeOptions\OptionsSchema::fields();
     $options = get_option(JaamStore\Admin\ThemeOptions\OptionsSchema::KEY, []);
-    if (isset($options[$section])) {
-        return $options[$section];
-    }
-    static $schema;
-    $schema ??= JaamStore\Admin\ThemeOptions\OptionsSchema::fields();
-    return JaamStore\Admin\Fields::clean($schema[$section] ?? []);
+    $raw = is_array($options[$section] ?? null) ? $options[$section] : [];
+    return $sections[$key] = JaamStore\Admin\Fields::clean($schema[$section] ?? [], $raw);
 }

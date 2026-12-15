@@ -1,0 +1,52 @@
+name: Theme checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: jaam_tests
+          MYSQL_ROOT_HOST: "%"
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mysqli, sqlite3, mbstring, xml
+          tools: wp-cli, phpcs:3.13.5, phpstan:2.1.32
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lint and rebuild CSS
+        run: |
+          find wp-content/themes/jaamstore tests -name '*.php' -exec php -l {} +
+          for f in wp-content/themes/jaamstore/assets/js/*.js; do node --check "$f"; done
+          node tools/build-css.mjs
+          git diff --exit-code -- '*.min.css'
+          phpcs --standard=phpcs.xml
+          bash tools/quality-stubs.sh
+          phpstan analyse --no-progress --debug --memory-limit=3G
+      - run: php tests/catalog.php
+      - name: WordPress and WooCommerce (disposable database only)
+        env:
+          JAAM_DISPOSABLE: '1'
+        run: |
+          root="$PWD"
+          mkdir "$RUNNER_TEMP/wordpress"
+          cd "$RUNNER_TEMP/wordpress"
+          wp core download --version=7.2
+          wp config create --dbname=jaam_tests --dbhost=127.0.0.1 --dbuser=root --dbpass=''
+          wp core install --url=http://example.test --title=Test --admin_user=fixture --admin_email=fixture@example.test --skip-email
+          cp -R "$root/wp-content/themes/jaamstore" wp-content/themes/
+          wp plugin install woocommerce --activate
+          wp theme activate jaamstore
+          wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
+          wp eval-file "$root/tests/wordpress-admin.php" --user=fixture
+          wp eval-file "$root/tests/wordpress-smoke.php"

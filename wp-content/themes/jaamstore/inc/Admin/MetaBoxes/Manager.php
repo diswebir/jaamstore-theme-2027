@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Admin\MetaBoxes;
 use JaamStore\Admin\Fields;
 

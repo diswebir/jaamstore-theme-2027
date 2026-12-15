@@ -34,8 +34,8 @@ if (!$items) {
     }
 }
 ?>
-<nav class="crumbs" aria-label="مسیر صفحه">
-    <a href="<?php echo esc_url(home_url('/')); ?>">خانه</a>
+<nav class="crumbs" aria-label="<?php esc_attr_e('مسیر صفحه','jaamstore'); ?>">
+    <a href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('خانه','jaamstore'); ?></a>
     <?php foreach ($items as $i => $item) : ?>
         <span><?php echo Icons::get('chevron-left', 14); ?>
         <?php if ($i === array_key_last($items)) : ?>

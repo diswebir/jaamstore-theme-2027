@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 // Trusted inline SVG fragments; see LICENSE-lucide.
 return [
     'arrow-left' => ['پیکان‌چپ', '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />'],

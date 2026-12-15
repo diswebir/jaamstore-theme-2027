@@ -1,91 +1,201 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Admin\ThemeOptions;
 
 use JaamStore\Admin\Fields;
 
-final class AjaxHandlers {
-    public static function register(): void {
-        add_action('wp_ajax_jaam_admin',[self::class,'handle']);
+final class AjaxHandlers
+{
+    public const MAX_BYTES = 1048576;
+    private const LOCK = 'jaam_options_write_lock';
+
+    public static function revision(): string
+    {
+        return hash('sha256', serialize(get_option(OptionsSchema::KEY, [])));
     }
 
-    public static function handle(): void {
-        check_ajax_referer('jaam_admin','nonce');
+    public static function register(): void
+    {
+        add_action('wp_ajax_jaam_admin', [self::class, 'handle']);
+    }
+
+    public static function handle(): void
+    {
+        check_ajax_referer('jaam_admin', 'nonce');
         $op = sanitize_key($_POST['op'] ?? '');
-        if ($op === 'lookup' && (current_user_can('edit_posts') || current_user_can('edit_products') || current_user_can('edit_pages') || current_user_can('manage_product_terms') || current_user_can('manage_options'))) {
+        if ($op === 'lookup') {
+            if (!current_user_can('edit_products') && !current_user_can('manage_woocommerce')) {
+                wp_send_json_error(__('دسترسی غیرمجاز', 'jaamstore'), 403);
+            }
             self::lookup();
         }
-        if (!current_user_can('manage_options')) { wp_send_json_error('دسترسی غیرمجاز',403); }
-        if ($op === 'index') { self::index(); }
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(__('دسترسی غیرمجاز','jaamstore'), 403);
+        }
+        if ($op === 'index') {
+            self::index();
+        }
         $schema = OptionsSchema::fields();
-        $saved = get_option(OptionsSchema::KEY,[]);
+        $saved = (array) get_option(OptionsSchema::KEY, []);
         if ($op === 'export') {
             $export = [];
-            foreach ($schema as $key=>$fields) { $export[$key] = Fields::clean($fields,$saved[$key] ?? []); }
-            wp_send_json_success(['version'=>1,'settings'=>$export]);
+            foreach ($schema as $key => $fields) {
+                $export[$key] = jaam_settings($key);
+            }
+            wp_send_json_success(['version' => 1, 'settings' => $export]);
         }
         $key = sanitize_key($_POST['tab'] ?? '');
         $raw = $_POST['json'] ?? '';
-        $data = is_string($raw) ? json_decode(wp_unslash($raw),true,32) : null;
+        $json = is_string($raw) ? wp_unslash($raw) : '';
+        if (strlen($json) > self::MAX_BYTES) {
+            wp_send_json_error(__('حداکثر حجم یک مگابایت است.', 'jaamstore'), 413);
+        }
+        $data = json_decode($json, true, 32);
         if ($op === 'import' && ($data['version'] ?? null) === 1 && is_array($data['settings'] ?? null)) {
             $changes = $data['settings'];
-            if (array_diff_key($schema,$changes)) { wp_send_json_error('پشتیبان ناقص است.'); }
-        } elseif (isset($schema[$key]) && in_array($op,['save','reset'],true)) {
-            $changes = [$key=>$data];
-        } else { wp_send_json_error('درخواست یا فایل نامعتبر است.'); }
-        foreach ($changes as $tab=>$values) {
-            if (!isset($schema[$tab]) || ($op !== 'reset' && !self::valid($schema[$tab],$values))) {
-                wp_send_json_error('ساختار داده‌ها معتبر نیست.');
+            if (array_diff_key($schema, $changes)) {
+                wp_send_json_error(__('پشتیبان ناقص است.','jaamstore'));
             }
-            $saved[$tab] = Fields::clean($schema[$tab],$op === 'reset' ? [] : $values);
+        } elseif (isset($schema[$key]) && in_array($op, ['save', 'reset'], true)) {
+            $changes = [$key => $data];
+        } else {
+            wp_send_json_error(__('درخواست یا فایل نامعتبر است.','jaamstore'));
         }
-        if (!update_option(OptionsSchema::KEY,$saved,false) && get_option(OptionsSchema::KEY) !== $saved) {
-            wp_send_json_error('ذخیره انجام نشد.');
+        foreach ($changes as $tab => $values) {
+            if (!isset($schema[$tab]) || ($op !== 'reset' && !self::valid($schema[$tab], $values))) {
+                wp_send_json_error(__('ساختار داده‌ها معتبر نیست.','jaamstore'));
+            }
+            $saved[$tab] = Fields::clean($schema[$tab], $op === 'reset' ? [] : $values);
         }
-        wp_send_json_success($saved);
+        if (
+            strlen(
+                wp_json_encode(
+                    ['version' => 1, 'settings' => $saved],
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+                ),
+            ) > self::MAX_BYTES
+        ) {
+            wp_send_json_error(__('حجم تنظیمات بیش از حد مجاز است.', 'jaamstore'), 413);
+        }
+        // Serialize the compare + update sequence, including overlapping AJAX requests.
+        global $wpdb;
+        $owner = time() . ':' . wp_generate_uuid4();
+        $wpdb->query(
+            $wpdb->prepare(
+                "DELETE FROM {$wpdb->options} WHERE option_name=%s AND option_value < %s",
+                self::LOCK,
+                (string) (time() - 60),
+            ),
+        );
+        $locked = $wpdb->query(
+            $wpdb->prepare(
+                "INSERT IGNORE INTO {$wpdb->options} (option_name,option_value,autoload) VALUES (%s,%s,'no')",
+                self::LOCK,
+                $owner,
+            ),
+        );
+        if ($locked !== 1) {
+            wp_send_json_error(__('ذخیره دیگری در جریان است.', 'jaamstore'), 409);
+        }
+        try {
+            wp_cache_delete(OptionsSchema::KEY, 'options');
+            wp_cache_delete('notoptions', 'options');
+            wp_cache_delete('alloptions', 'options');
+            $stale = ($_POST['revision'] ?? '') !== self::revision();
+            $ok =
+                !$stale &&
+                (update_option(OptionsSchema::KEY, $saved, false) ||
+                    get_option(OptionsSchema::KEY) === $saved);
+        } finally {
+            $wpdb->delete($wpdb->options, ['option_name' => self::LOCK, 'option_value' => $owner]);
+        }
+        if ($stale) {
+            wp_send_json_error(__('تنظیمات تغییر کرده است. صفحه را تازه کنید.', 'jaamstore'), 409);
+        }
+        if (!$ok) {
+            wp_send_json_error(__('ذخیره انجام نشد.', 'jaamstore'), 500);
+        }
+        wp_send_json_success(['settings' => $saved, 'revision' => self::revision()]);
     }
 
-    private static function valid(array $fields,mixed $data): bool {
-        if (!is_array($data) || array_diff_key($fields,$data) || array_diff_key($data,$fields)) { return false; }
-        foreach ($fields as $name=>$field) {
+    private static function valid(array $fields, mixed $data): bool
+    {
+        if (!is_array($data) || array_diff_key($fields, $data) || array_diff_key($data, $fields)) {
+            return false;
+        }
+        foreach ($fields as $name => $field) {
             $value = $data[$name];
-            $type = $field[1] ?? 'text';
+            $type = $field['type'] ?? 'text';
             if ($type === 'rows' || $type === 'multi') {
-                if (!is_array($value) || !array_is_list($value)) { return false; }
-                foreach ($value as $row) {
-                    if ($type === 'rows' ? !self::valid($field[3],$row) : !is_string($row)) { return false; }
+                if (!is_array($value) || !array_is_list($value)) {
+                    return false;
                 }
-            } elseif (in_array($type,['section','group'],true)) {
-                if (!self::valid($field[3],$value)) { return false; }
-            } elseif (!is_scalar($value)) { return false; }
+                foreach ($value as $row) {
+                    if ($type === 'rows' ? !self::valid($field['rules'], $row) : !is_string($row)) {
+                        return false;
+                    }
+                }
+            } elseif (in_array($type, ['section', 'group'], true)) {
+                if (!self::valid($field['rules'], $value)) {
+                    return false;
+                }
+            } elseif (!is_scalar($value)) {
+                return false;
+            }
         }
         return true;
     }
 
-    private static function lookup(): void {
+    private static function lookup(): void
+    {
         $kind = sanitize_key($_POST['kind'] ?? '');
         $id = absint($_POST['id'] ?? 0);
         $q = sanitize_text_field(wp_unslash($_POST['q'] ?? ''));
         $items = [];
         if ($kind === 'image') {
-            $url = StudioPresets::url((string)$id);
-            if ($url && current_user_can('read_post',$id)) { $items[$id] = $url; }
-        } elseif (in_array($kind,['category','product_cat'],true)) {
-            $terms = get_terms(['taxonomy'=>$kind,'hide_empty'=>false,'number'=>20,'search'=>$q,'include'=>$id ? [$id] : []]);
-            if (!is_wp_error($terms)) {
-                foreach ($terms as $term) { $items[$term->term_id] = $term->name; }
+            $url = StudioPresets::url((string) $id);
+            if (
+                $url &&
+                in_array(get_post_status($id), ['inherit', 'publish'], true) &&
+                current_user_can('read_post', $id)
+            ) {
+                $items[$id] = $url;
             }
-        } elseif (in_array($kind,['product','page'],true)) {
-            foreach (get_posts(['post_type'=>$kind,'post_status'=>'publish','numberposts'=>20,'s'=>$q,'p'=>$id]) as $post) {
+        } elseif (in_array($kind, ['category', 'product_cat'], true)) {
+            $terms = get_terms([
+                'taxonomy' => $kind,
+                'hide_empty' => false,
+                'number' => 20,
+                'search' => $q,
+                'include' => $id ? [$id] : [],
+            ]);
+            if (!is_wp_error($terms)) {
+                foreach ($terms as $term) {
+                    $items[$term->term_id] = $term->name;
+                }
+            }
+        } elseif (in_array($kind, ['product', 'page'], true)) {
+            foreach (
+                get_posts([
+                    'post_type' => $kind,
+                    'post_status' => 'publish',
+                    'numberposts' => 20,
+                    's' => $q,
+                    'p' => $id,
+                ])
+                as $post
+            ) {
                 $items[$post->ID] = $post->post_title;
             }
         }
         wp_send_json_success($items);
     }
 
-    private static function index(): void {
-        $page = max(1,absint($_POST['page'] ?? 1));
+    private static function index(): void
+    {
+        $page = max(1, absint($_POST['page'] ?? 1));
         if ($page === 1) {
-            delete_transient('jaam_counts');
+            \JaamStore\Catalog\IndexStore::invalidate();
             if (taxonomy_exists('product_cat')) {
                 clean_taxonomy_cache('product_cat');
                 delete_transient('wc_term_counts');

@@ -1,6 +1,7 @@
 /* global JaamAdmin, jQuery, wp, ajaxurl */
 (($, config) => {
   'use strict';
+  const {__} = wp.i18n;
   const editors = new Map();
   const dirty = new Set();
   const panel = document.querySelector('.jaam-panel');
@@ -15,11 +16,11 @@
   }
   async function request(op, args = {}) {
     const response = await fetch(ajaxurl, {
-      method: 'POST', body: new URLSearchParams({action:'jaam_admin', nonce:config.nonce, op, ...args}),
+      method: 'POST', body: new URLSearchParams({action:'jaam_admin', nonce:config.nonce, revision:config.revision, op, ...args}),
     });
-    if (response.status === 403) throw Error('مجوز یا نشست معتبر نیست. صفحه را تازه کنید.');
+    if (response.status === 403) throw Error(__('مجوز یا نشست معتبر نیست. صفحه را تازه کنید.','jaamstore'));
     const result = await response.json();
-    if (!result.success) throw Error(result.data || 'درخواست ناموفق بود. صفحه را تازه کنید.');
+    if (!result.success) throw Error(result.data || __('درخواست ناموفق بود. صفحه را تازه کنید.','jaamstore'));
     return result.data;
   }
   function el(parent, tag, cls = '', text = '') {
@@ -38,7 +39,7 @@
   function picker(title, values, draw, choose) {
     const dialog = el(document.body, 'dialog', 'jaam-picker');
     dialog.dir = 'rtl';
-    button(dialog, 'بستن', () => dialog.close());
+    button(dialog, __('بستن','jaamstore'), () => dialog.close());
     el(dialog,'h2','',title);
     const grid = el(dialog,'div','j-grid');
     Object.entries(values).forEach(([key, item]) => {
@@ -67,8 +68,8 @@
     }
     show(initial);
     if (type === 'image') {
-      button(box,'رسانه وردپرس',() => {
-        const frame = wp.media({title:'انتخاب تصویر',library:{type:'image'},multiple:false});
+      button(box,__('رسانه وردپرس','jaamstore'),() => {
+        const frame = wp.media({title:__('انتخاب تصویر','jaamstore'),library:{type:'image'},multiple:false});
         frame.on('select',() => {
           const image = frame.state().get('selection').first().toJSON();
           set(String(image.id)); show(String(image.id),image.url);
@@ -77,17 +78,17 @@
       });
     }
     const icons = type === 'icon';
-    const title = icons ? 'انتخاب آیکون' : 'گالری استودیویی';
+    const title = icons ? __('انتخاب آیکون','jaamstore') : __('گالری استودیویی','jaamstore');
     button(box,title,() => picker(title,icons ? config.icons : config.images,(b,key,item) => {
       if (icons) b.innerHTML = item.svg;
       else el(b,'img').src = item;
       el(b,'span','',icons ? item.label : key.split('/')[1]);
     },key => { set(key); show(key); }));
-    button(box,'حذف',() => { set(''); show(''); },'button-link-delete');
+    button(box,__('حذف','jaamstore'),() => { set(''); show(''); },'button-link-delete');
   }
   function lookup(box, kind, value, set, label) {
     const input = el(box,'input');
-    input.type = 'search'; input.placeholder = 'جستجو…'; input.setAttribute('aria-label',label);
+    input.type = 'search'; input.placeholder = __('جستجو…','jaamstore'); input.setAttribute('aria-label',label);
     const selected = el(box,'div','j-selected');
     const list = el(box,'div','j-results');
     let timeout, seq = 0;
@@ -95,10 +96,10 @@
       seq++; clearTimeout(timeout); list.replaceChildren(); selected.replaceChildren(); input.value = '';
       if (!id) return;
       selected.textContent = `${text} • ${id} `;
-      button(selected,'حذف',() => { set(0); select(0); },'button-link-delete');
+      button(selected,__('حذف','jaamstore'),() => { set(0); select(0); },'button-link-delete');
     }
     if (value) {
-      select(value,'شناسه');
+      select(value,__('شناسه','jaamstore'));
       const ticket = seq;
       request('lookup',{kind,id:value}).then(items => {
         if (seq === ticket && items[value]) select(value,items[value]);
@@ -112,7 +113,7 @@
         try {
           const items = await request('lookup',{kind,q:input.value});
           if (ticket !== seq) return;
-          if (!Object.keys(items).length) list.textContent = 'نتیجه‌ای یافت نشد';
+          if (!Object.keys(items).length) list.textContent = __('نتیجه‌ای یافت نشد','jaamstore');
           Object.entries(items).forEach(([id,text]) => button(list,`${text} • ${id}`,() => {
             select(id,text); set(Number(id));
           }));
@@ -131,15 +132,15 @@
     const summary = el(details,'summary');
     el(summary,'span','j-grip','⠿');
     el(summary,'span','j-caption',title);
-    if (remove) button(summary,'حذف',event => {
+    if (remove) button(summary,__('حذف','jaamstore'),event => {
       event.preventDefault(); event.stopPropagation();
-      if (confirm('این مورد حذف شود؟')) { details.remove(); remove(); }
+      if (confirm(__('این مورد حذف شود؟','jaamstore'))) { details.remove(); remove(); }
     },'button-link-delete');
     return details;
   }
   function fields(parent,schema,data,sync) {
     const grid = el(parent,'div','j-fields');
-    for (const [key,[label,type = 'text',initial,choices]] of Object.entries(schema)) {
+    for (const [key,{label,type = 'text',initial,rules:choices}] of Object.entries(schema)) {
       const value = data[key] ??= structuredClone(initial ?? ({rows:[],group:{},multi:[],toggle:false}[type] ?? ''));
       const set = next => {
         data[key] = next;
@@ -158,7 +159,7 @@
         }
         value.forEach(item => add(item));
         sortable(list,items => { value.splice(0,value.length,...items); sync(); });
-        button(box,'+ افزودن',() => { const item = {}; value.push(item); add(item,true); sync(); });
+        button(box,__('+ افزودن','jaamstore'),() => { const item = {}; value.push(item); add(item,true); sync(); });
         if (key === 'colors') {
           const palette = el(box,'div','j-palette');
           Object.entries(config.colors).forEach(([title,color]) => {
@@ -190,7 +191,7 @@
           config.groups.forEach(title => { el(list,'option').value = title; });
         }
         if (type === 'rich') {
-          for (const [tag,text] of [['strong','پررنگ'],['em','مورب'],['p','پاراگراف']]) button(box,text,() => {
+          for (const [tag,text] of [['strong',__('پررنگ','jaamstore')],['em',__('مورب','jaamstore')],['p',__('پاراگراف','jaamstore')]]) button(box,text,() => {
             const {selectionStart:a,selectionEnd:b} = input;
             input.setRangeText(`<${tag}>${input.value.slice(a,b)}</${tag}>`,a,b,'select');
             input.focus(); set(input.value);
@@ -215,7 +216,7 @@
       };
       if (key === 'home') {
         for (const section of Object.keys(data)) {
-          const [label,,,children] = schema[section];
+          const {label,rules:children} = schema[section];
           fields(row(body,label,section),children,data[section],sync);
         }
         sortable(body,keys => { data = Object.fromEntries(keys.map(k => [k,data[k]])); sync(); });
@@ -250,29 +251,31 @@
   }
   window.addEventListener('hashchange',navigate); navigate();
   async function run(op,file) {
-    if (op === 'export' && dirty.size && !confirm('فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟')) return;
+    if (op === 'export' && dirty.size && !confirm(__('فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
     const tab = tabs.find(t => !t.hidden).dataset.tab;
-    if (['import','reset'].includes(op) && !confirm('مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟')) return;
+    if (['import','reset'].includes(op) && !confirm(__('مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
     const controls = panel.querySelector('.j-layout');
     controls.inert = true;
     try {
       if (op === 'export') {
         const data = await request(op);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
         a.download = 'jaamstore.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),1000);
       } else if (op === 'index') {
         let page = 1, count = 0, size;
         do { size = await request(op,{page:page++}); count += size; notify(`بازسازی: ${count}`); } while (size === 50);
         notify(`بازسازی کامل شد: ${count} محصول`);
       } else {
+        if (file && file.size > config.maxBytes) throw Error(__('حداکثر حجم فایل یک مگابایت است.','jaamstore'));
         const json = file ? await file.text() : editors.get(tab).hidden.value;
         if (file) {
-          try { JSON.parse(json); } catch { throw Error('فایل پشتیبان JSON معتبر نیست.'); }
+          try { JSON.parse(json); } catch { throw Error(__('فایل پشتیبان JSON معتبر نیست.','jaamstore')); }
         }
-        const data = await request(op,{tab,json});
+        const {settings:data,revision} = await request(op,{tab,json});
+        config.revision = revision;
         for (const key of op === 'import' ? Object.keys(data) : [tab]) editors.get(key)?.render(data[key]);
-        notify('تنظیمات با موفقیت ذخیره شد.');
+        notify(__('تنظیمات با موفقیت ذخیره شد.','jaamstore'));
       }
     } catch (error) { notify(error.message); }
     finally { controls.inert = false; }

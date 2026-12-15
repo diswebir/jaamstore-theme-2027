@@ -7,7 +7,7 @@
 </head>
 <body id="jaam-top" <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<a class="skip-link" href="#main">پرش به محتوا</a>
+<a class="skip-link" href="#main"><?php esc_html_e('پرش به محتوا','jaamstore'); ?></a>
 <header class="site-header"><div class="wrap masthead">
 <?php get_template_part('template-parts/ui/brand'); ?>
 <?php wp_nav_menu(['theme_location' => 'desktop_bar', 'fallback_cb' => false]); ?>

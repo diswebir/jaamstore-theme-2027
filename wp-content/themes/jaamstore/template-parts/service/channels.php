@@ -7,6 +7,6 @@
 <?php foreach (['address','postal'] as $key) : ?>
     <?php if ($contact[$key]) : ?><p><?php echo esc_html($contact[$key]); ?></p><?php endif; ?>
 <?php endforeach; ?>
-<?php foreach (['map'=>'مسیریابی','instagram'=>'اینستاگرام','telegram'=>'تلگرام','whatsapp'=>'واتساپ','eitaa'=>'ایتا','rubika'=>'روبیکا'] as $key=>$label) : ?>
+<?php foreach (['map'=>__('مسیریابی','jaamstore'),'instagram'=>__('اینستاگرام','jaamstore'),'telegram'=>__('تلگرام','jaamstore'),'whatsapp'=>__('واتساپ','jaamstore'),'eitaa'=>__('ایتا','jaamstore'),'rubika'=>__('روبیکا','jaamstore')] as $key=>$label) : ?>
     <?php if ($contact[$key]) : ?><a href="<?php echo esc_url($contact[$key]); ?>"><?php echo esc_html($label); ?></a><?php endif; ?>
 <?php endforeach; ?>

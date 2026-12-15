@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Setup;
 
 final class Permalinks {
@@ -32,10 +33,10 @@ final class Permalinks {
         if (!isset(self::PAGES[$key])) {
             return 0;
         }
-        $ids = get_option('jaam_pages', []);
+        $ids = (array)get_option('jaam_pages', []);
         $native = isset(self::OPTIONS[$key]) ? get_option(self::OPTIONS[$key]) : 0;
         foreach ([$native, $ids[$key] ?? 0] as $id) {
-            if ($id > 0 && get_post_type($id) === 'page' && !in_array(get_post_status($id), ['trash', 'auto-draft'], true)) {
+            if (is_numeric($id) && $id > 0 && get_post_type($id) === 'page' && !in_array(get_post_status($id), ['trash', 'auto-draft'], true)) {
                 return (int) $id;
             }
         }
@@ -54,13 +55,17 @@ final class Permalinks {
         return $matches[0] ?? 0;
     }
 
+    public static function route(string $path): string {
+        $path = trim(rawurldecode($path), '/');
+        return isset(self::PAGES[$path]) ? $path : (array_search($path, self::ALIASES, true) ?: '');
+    }
+
     public static function redirect(): void {
         global $wp;
         if (!is_404() || !in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
             return;
         }
-        $path = rawurldecode(trim($wp->request, '/'));
-        $key = isset(self::PAGES[$path]) ? $path : array_search($path, self::ALIASES, true);
+        $key = self::route($wp->request);
         if ($key && ($url = jaam_page_url($key))) {
             $target = rawurldecode((string) wp_parse_url($url, PHP_URL_PATH));
             if (untrailingslashit($target) !== untrailingslashit(rawurldecode(wp_parse_url(home_url('/' . $wp->request), PHP_URL_PATH)))) {
@@ -79,8 +84,8 @@ final class Permalinks {
 
     public static function tools(): void {
         ?>
-        <div><h3>برگه‌های سیستمی</h3>
-        <p>برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند.</p>
+        <div><h3><?php esc_html_e('برگه‌های سیستمی','jaamstore'); ?></h3>
+        <p><?php esc_html_e('برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند.','jaamstore'); ?></p>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="jaam_pages">
         <?php wp_nonce_field('jaam_pages'); submit_button('ساخت/تکمیل برگه‌های سیستمی قالب'); ?>
@@ -96,7 +101,14 @@ final class Permalinks {
             wp_die('دسترسی غیرمجاز');
         }
         check_admin_referer('jaam_pages');
-        $ids = get_option('jaam_pages', []);
+        self::ensurePages();
+        wp_safe_redirect(admin_url('admin.php?page=jaamstore#tools'));
+        exit;
+    }
+
+    public static function ensurePages(): void {
+        if (!current_user_can('manage_options') || !current_user_can('publish_pages')) { return; }
+        $ids = (array)get_option('jaam_pages', []);
         foreach (self::PAGES as $key => $title) {
             $id = self::find($key) ?: wp_insert_post([
                 'post_type' => 'page', 'post_title' => $title, 'post_name' => $key, 'post_status' => 'publish',
@@ -116,7 +128,5 @@ final class Permalinks {
             }
         }
         update_option('jaam_pages', $ids);
-        wp_safe_redirect(admin_url('admin.php?page=jaamstore#tools'));
-        exit;
     }
 }

@@ -1,0 +1,14 @@
+# JaamStore: regression tests and operational notes
+
+- `php tests/catalog.php` runs without WordPress. Enable SQLite3 for the SQL assertions.
+- `wp eval-file /path/to/tests/wordpress-smoke.php` checks an installed site after creating its structural pages. It does not create products.
+- **Disposable, empty database only**: `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-integration.php --user=fixture`, then `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-admin.php --user=fixture`. This creates pages and test products, changes options and drops/rebuilds the three derived tables. Never run on a store. See `.github/workflows/theme.yml` for the complete sequence.
+- `node tools/build-css.mjs` rebuilds the shipped minified bundles. `bash tools/quality-stubs.sh` fetches pinned symbol stubs for `phpstan analyse --debug --memory-limit=3G`. `phpcs --standard=phpcs.xml` checks the theme.
+
+## Search and upgrades
+
+Search is **AND of normalized word prefixes**, not arbitrary substring matching. `iph` finds `iPhone`; `phone` does not. `iphone17` and `ایفون ۱۷` produce the same two tokens. Series such as `A56` emit a combined token to avoid matching `S56`. This permits prefix range scans on `(token, post_id)` instead of scanning flattened post metadata. Brand uses a numeric lookup key with a full label comparison; a capacity is an exact integer GB value, with a separate row for each selectable capacity. Facets use the visible category/search scope before individual selections. Counts include the selections. A changed projection rotates the cache stamp; old entries expire after five minutes.
+
+Version 1 metadata remains available for compatibility. The theme installs version 2 with `dbDelta`, immediately indexes a first batch of 50 published products and schedules the remaining work via WP-Cron. The unfiltered catalog uses a left join so posts remain visible during migration. Filtered results can be incomplete until the scheduled batches finish; sites disabling WP-Cron need a system cron runner. The manual rebuild uses the same projection. Keep the cron runner active after currency and mapping changes.
+
+WordPress does not run plugin uninstall hooks when deleting a theme. For explicit index removal, first deactivate the theme and back up the database. From WP-CLI with this theme's files still installed, run `wp eval 'define("WP_UNINSTALL_PLUGIN", "jaamstore"); require get_theme_root()."/jaamstore/uninstall.php";'`. Only derived tables, scheduled index tasks and index state are removed. Products, settings, pages and compatibility metadata are preserved.

@@ -1,10 +1,10 @@
 <?php
-$sections = get_post_meta(get_the_ID(),'_jaam_faq_sections',true) ?: [];
+$sections = JaamStore\Meta::sections(get_post_meta(get_the_ID(),'_jaam_faq_sections',true)) ?: [];
 $entities = [];
 if (!$sections) { return; }
 ?>
 <div data-faq>
-    <input type="search" aria-label="جستجو در سوالات" placeholder="جستجو در سوالات">
+    <input type="search" aria-label="<?php esc_attr_e('جستجو در سوالات','jaamstore'); ?>" placeholder="<?php esc_attr_e('جستجو در سوالات','jaamstore'); ?>">
     <?php foreach ($sections as $section) : ?>
         <section>
             <h2><?php echo esc_html($section['title']); ?></h2>
@@ -22,7 +22,7 @@ if (!$sections) { return; }
             </div>
         </section>
     <?php endforeach; ?>
-    <p role="status" hidden>پرسشی پیدا نشد.</p>
+    <p role="status" hidden><?php esc_html_e('پرسشی پیدا نشد.','jaamstore'); ?></p>
 </div>
 <?php if ($entities) : ?>
 <script type="application/ld+json"><?php echo wp_json_encode(['@context'=>'https://schema.org','@type'=>'FAQPage','mainEntity'=>$entities],JSON_HEX_TAG | JSON_UNESCAPED_UNICODE); ?></script>

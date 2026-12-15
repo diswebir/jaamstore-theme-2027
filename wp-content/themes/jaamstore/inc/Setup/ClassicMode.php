@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Setup;
 
 final class ClassicMode {
@@ -12,7 +13,7 @@ final class ClassicMode {
             $options['wordpress_adv_hidden'] = false;
             return $options;
         });
-        add_filter('woocommerce_enqueue_styles', '__return_empty_array');
+        // Native forms and gallery still rely on WooCommerce's classic layout and responsive CSS.
         add_action('wp_enqueue_scripts', static function () {
             foreach (['wp-block-library', 'wp-block-library-theme', 'wc-blocks-style', 'global-styles'] as $handle) {
                 wp_dequeue_style($handle);

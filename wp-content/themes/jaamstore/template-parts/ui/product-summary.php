@@ -1,5 +1,5 @@
 <?php if ($args['mode'] === 'inquiry' && ($mobile = jaam_settings('contact')['mobile'])) : ?>
-    <a class="button yellow" href="<?php echo esc_url('tel:'.$mobile); ?>">استعلام از فروشگاه</a>
+    <a class="button yellow" href="<?php echo esc_url('tel:'.$mobile); ?>"><?php esc_html_e('استعلام از فروشگاه','jaamstore'); ?></a>
 <?php endif; ?>
 <?php if ($args['summary']) : ?>
     <dl class="jaam-summary">

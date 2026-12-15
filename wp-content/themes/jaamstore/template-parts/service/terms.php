@@ -1,6 +1,6 @@
 <?php
-$notice = get_post_meta(get_the_ID(),'_jaam_terms_notice',true);
-$clauses = get_post_meta(get_the_ID(),'_jaam_clauses',true) ?: [];
+$notice = JaamStore\Meta::page('terms_notice');
+$clauses = JaamStore\Meta::rows(get_post_meta(get_the_ID(),'_jaam_clauses',true),['title', 'body']) ?: [];
 if ($notice) : ?>
     <div class="notice"><?php echo JaamStore\UI\Icons::get('shield-check'),esc_html($notice); ?></div>
 <?php endif;

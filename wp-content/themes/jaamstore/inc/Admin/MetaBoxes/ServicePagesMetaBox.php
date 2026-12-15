@@ -1,26 +1,97 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Admin\MetaBoxes;
 
-final class ServicePagesMetaBox {
-    public static function fields(): array {
+final class ServicePagesMetaBox
+{
+    public static function fields(): array
+    {
         return [
-            'faq'=>['سوالات متداول',[
-                'faq_sections'=>['بخش‌های پرسش و پاسخ','rows',[],[
-                    'title'=>['موضوع'], 'questions'=>['پرسش‌ها','rows',[],['title'=>['پرسش'],'answer'=>['پاسخ','rich']]],
-                ]],
-            ]],
-            'terms'=>['قوانین و مقررات',[
-                'terms_notice'=>['هشدار بالای صفحه','area'],
-                'clauses'=>['بندهای قوانین • خالی برای استفاده از تیترهای متن برگه','rows',[],['title'=>['سرفصل'],'body'=>['متن بند','rich']]],
-            ]],
-            'licenses'=>['مجوزهای فروشگاه',[
-                'license_title'=>['عنوان کارت','text','مجوزهای شرکت همراه جم اسپادانا'], 'license_description'=>['توضیحات','area'],
-                'badges'=>['اینماد، ساماندهی و اتحادیه','rows',[],['title'=>['نام مجوز'],'image'=>['تصویر','image'],'html'=>['کد نماد (پیوند و تصویر امن)','badge']]],
-            ]],
-            'contact'=>['ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور',[
-                'contact_art'=>['تصویر فروشگاه','image','store/gear.webp'], 'map_embed'=>['کد iframe گوگل، نشان یا بلد','map'],
-                'channels'=>['شعب و راه‌های ارتباطی','rows',[],['title'=>['عنوان'],'details'=>['ساعات کار و نشانی','area'],'url'=>['لینک','url']]],
-            ]],
+            'faq' => [
+                'سوالات متداول',
+                [
+                    'faq_sections' => [
+                        'label' => __('بخش‌های پرسش و پاسخ', 'jaamstore'),
+                        'type' => 'rows',
+                        'initial' => [],
+                        'rules' => [
+                            'title' => ['label' => __('موضوع', 'jaamstore')],
+                            'questions' => [
+                                'label' => __('پرسش‌ها', 'jaamstore'),
+                                'type' => 'rows',
+                                'initial' => [],
+                                'rules' => [
+                                    'title' => ['label' => __('پرسش', 'jaamstore')],
+                                    'answer' => ['label' => __('پاسخ', 'jaamstore'), 'type' => 'rich'],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'terms' => [
+                'قوانین و مقررات',
+                [
+                    'terms_notice' => ['label' => __('هشدار بالای صفحه', 'jaamstore'), 'type' => 'area'],
+                    'clauses' => [
+                        'label' => __('بندهای قوانین • خالی برای استفاده از تیترهای متن برگه', 'jaamstore'),
+                        'type' => 'rows',
+                        'initial' => [],
+                        'rules' => [
+                            'title' => ['label' => __('سرفصل', 'jaamstore')],
+                            'body' => ['label' => __('متن بند', 'jaamstore'), 'type' => 'rich'],
+                        ],
+                    ],
+                ],
+            ],
+            'licenses' => [
+                'مجوزهای فروشگاه',
+                [
+                    'license_title' => [
+                        'label' => __('عنوان کارت', 'jaamstore'),
+                        'type' => 'text',
+                        'initial' => 'مجوزهای شرکت همراه جم اسپادانا',
+                    ],
+                    'license_description' => ['label' => __('توضیحات', 'jaamstore'), 'type' => 'area'],
+                    'badges' => [
+                        'label' => __('اینماد، ساماندهی و اتحادیه', 'jaamstore'),
+                        'type' => 'rows',
+                        'initial' => [],
+                        'rules' => [
+                            'title' => ['label' => __('نام مجوز', 'jaamstore')],
+                            'image' => ['label' => __('تصویر', 'jaamstore'), 'type' => 'image'],
+                            'html' => [
+                                'label' => __('کد نماد (پیوند و تصویر امن)', 'jaamstore'),
+                                'type' => 'badge',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'contact' => [
+                'ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور',
+                [
+                    'contact_art' => [
+                        'label' => __('تصویر فروشگاه', 'jaamstore'),
+                        'type' => 'image',
+                        'initial' => 'store/gear.webp',
+                    ],
+                    'map_embed' => [
+                        'label' => __('کد iframe گوگل، نشان یا بلد', 'jaamstore'),
+                        'type' => 'map',
+                    ],
+                    'channels' => [
+                        'label' => __('شعب و راه‌های ارتباطی', 'jaamstore'),
+                        'type' => 'rows',
+                        'initial' => [],
+                        'rules' => [
+                            'title' => ['label' => __('عنوان', 'jaamstore')],
+                            'details' => ['label' => __('ساعات کار و نشانی', 'jaamstore'), 'type' => 'area'],
+                            'url' => ['label' => __('لینک', 'jaamstore'), 'type' => 'url'],
+                        ],
+                    ],
+                ],
+            ],
         ];
     }
 }

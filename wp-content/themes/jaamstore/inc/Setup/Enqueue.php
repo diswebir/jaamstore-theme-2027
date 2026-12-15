@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Setup;
 
 final class Enqueue {
@@ -16,11 +17,21 @@ final class Enqueue {
         }, 1);
         add_action('wp_enqueue_scripts', static function () {
             wp_enqueue_script_module('jaam-ui', get_theme_file_uri('assets/js/main.js'), [], filemtime(get_theme_file_path('assets/js/main.js')));
-            $deps = [];
-            foreach (['fonts', 'reset', 'navigation', 'storefront', 'shop', 'compare', 'content', 'orders', 'globals'] as $name) {
-                $file = "assets/css/$name.css";
-                wp_enqueue_style("jaam-$name", get_theme_file_uri($file), $deps, filemtime(get_theme_file_path($file)));
-                $deps = ["jaam-$name"];
+            $template = is_page() ? basename((string)get_page_template_slug()) : '';
+            $bundles = ['base'];
+            $ordering = in_array($template,['template-cart.php','template-checkout.php','template-account.php','template-tracing.php'],true)
+                || (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page()));
+            $compare = $template === 'template-compare.php';
+            if ($compare || $ordering || is_front_page() || (function_exists('is_woocommerce') && is_woocommerce())
+                || in_array($template,['template-categories.php','template-daily-price.php','template-wishlist.php'],true)) {
+                $bundles[] = 'catalog';
+            }
+            if ($compare) { $bundles[] = 'compare'; }
+            if ($ordering) { $bundles[] = 'orders'; }
+            if (is_singular('product') || is_front_page() || !in_array('catalog',$bundles,true)) { $bundles[] = 'content'; }
+            foreach ($bundles as $name) {
+                $file = "assets/css/$name.min.css";
+                wp_enqueue_style("jaam-$name",get_theme_file_uri($file),[],filemtime(get_theme_file_path($file)));
             }
         });
     }
