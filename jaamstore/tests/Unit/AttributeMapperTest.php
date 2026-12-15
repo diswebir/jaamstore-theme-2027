@@ -114,6 +114,24 @@ final class AttributeMapperTest extends TestCase {
 		self::assertSame( '#f6f6f6', $merged[2][0] );
 	}
 
+	public function test_detect_brand_oneplus_and_realme(): void {
+		self::assertSame( 'وان پلاس', AttributeMapper::detect_brand_from_title( 'OnePlus 12 وان پلاس' ) );
+		self::assertSame( 'ریلمی', AttributeMapper::detect_brand_from_title( 'Realme GT ریلمی' ) );
+	}
+
+	public function test_group_specs_dedupes_keys_across_groups(): void {
+		$groups = AttributeMapper::group_specs(
+			[ 'وزن' => '180 گرم', 'تراشه' => 'A17' ],
+			[
+				[ 'name' => 'گروه اول', 'keys' => [ 'وزن', 'تراشه', 'وزن' ] ],
+				[ 'name' => 'گروه دوم', 'keys' => [ 'تراشه' ] ],
+			]
+		);
+		// کلید تکراری فقط در اولین گروه می‌ماند و گروه دومِ خالی حذف می‌شود.
+		self::assertCount( 1, $groups );
+		self::assertSame( [ 'وزن', 'تراشه' ], $groups[0]['keys'] );
+	}
+
 	public function test_group_specs_buckets_and_unknown_keys(): void {
 		$groups = AttributeMapper::group_specs( [
 			'وزن' => '180 گرم',

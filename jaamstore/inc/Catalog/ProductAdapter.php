@@ -24,6 +24,9 @@ class ProductAdapter {
 		add_action( 'woocommerce_update_product', [ __CLASS__, 'index_product_by_id' ] );
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'woocommerce_new_product', [ __CLASS__, 'index_product_by_id' ] );
+			// تغییر قیمت/موجودی/رنگ یک متغیر، ایندکس والد را هم تازه می‌کند.
+			add_action( 'save_post_product_variation', [ __CLASS__, 'handle_save_post' ], 20, 2 );
+			add_action( 'woocommerce_save_product_variation', [ __CLASS__, 'index_product_by_id' ], 10, 2 );
 		}
 	}
 
@@ -49,6 +52,16 @@ class ProductAdapter {
 		$product = wc_get_product( $id );
 		if ( ! $product ) {
 			return null;
+		}
+		// متغیر ذخیره شده است؟ ایندکس روی محصول والد نوشته می‌شود (قیمت/موجودی/رنگ والد از متغیرها می‌آید).
+		$parent_id = (int) self::call_method( $product, 'get_parent_id', 0 );
+		if ( $parent_id > 0 ) {
+			$parent = wc_get_product( $parent_id );
+			if ( ! $parent ) {
+				return null;
+			}
+			$id = $parent_id;
+			$product = $parent;
 		}
 		$dto = self::to_dto( $product );
 		self::write_index_meta( $id, $dto );
@@ -296,35 +309,48 @@ class ProductAdapter {
 		return $names;
 	}
 
+	/**
+	 * کمترین قیمت متغیر «موجود» (پلن فاز ۳ گام ۱)؛ اگر هیچ متغیری موجود نبود،
+	 * کمترین قیمت همه متغیرها برمی‌گردد تا DTO همچنان عدد معنادار داشته باشد.
+	 */
 	private static function price_variation_min( $product ): float {
+		$in_stock_prices = [];
+		$all_prices = [];
 		$children = self::call_method( $product, 'get_children', [] );
 		if ( ! is_array( $children ) || ! $children ) {
-			// در نبود شناسه فرزند، کمترین قیمت Variationهای در دسترس را می‌خوانیم.
+			// در نبود شناسه فرزند، از Variationهای در دسترس ووکامرس می‌خوانیم.
 			$variations = self::call_method( $product, 'get_available_variations', [] );
-			$prices = [];
 			if ( is_array( $variations ) ) {
 				foreach ( $variations as $variation ) {
-					if ( isset( $variation['display_price'] ) ) {
-						$prices[] = (float) $variation['display_price'];
+					if ( is_array( $variation ) && isset( $variation['display_price'] ) && (float) $variation['display_price'] > 0 ) {
+						$all_prices[] = (float) $variation['display_price'];
+						if ( ! empty( $variation['is_in_stock'] ) ) {
+							$in_stock_prices[] = (float) $variation['display_price'];
+						}
 					}
 				}
 			}
-			return $prices ? min( $prices ) : 0.0;
-		}
-		$prices = [];
-		foreach ( $children as $child_id ) {
-			if ( ! function_exists( 'wc_get_product' ) ) {
-				break;
-			}
-			$child = wc_get_product( (int) $child_id );
-			if ( $child ) {
-				$child_price = (float) self::call_method( $child, 'get_price', 0 );
-				if ( $child_price > 0 ) {
-					$prices[] = $child_price;
+		} else {
+			foreach ( $children as $child_id ) {
+				if ( ! function_exists( 'wc_get_product' ) ) {
+					break;
+				}
+				$child = wc_get_product( (int) $child_id );
+				if ( $child ) {
+					$child_price = (float) self::call_method( $child, 'get_price', 0 );
+					if ( $child_price > 0 ) {
+						$all_prices[] = $child_price;
+						if ( (bool) self::call_method( $child, 'is_in_stock', false ) ) {
+							$in_stock_prices[] = $child_price;
+						}
+					}
 				}
 			}
 		}
-		return $prices ? min( $prices ) : 0.0;
+		if ( $in_stock_prices ) {
+			return min( $in_stock_prices );
+		}
+		return $all_prices ? min( $all_prices ) : 0.0;
 	}
 
 	private static function compute_caption( array $parts ): string {
@@ -525,13 +551,23 @@ class ProductAdapter {
 		$groups = AttributeMapper::group_specs( $specs, is_array( $spec_groups_config ) ? $spec_groups_config : null );
 		$groups = self::apply_custom_spec_groups( $groups, $custom_specs, $specs );
 
+		// قرارداد ایندکس (سند فاز ۰ بخش ۴.۴): عنوان + نام کوتاه/کپشن + برند + نامک و SKU
+		// + نام و نامک دسته‌ها + نام و مقادیر ویژگی‌ها + مقادیر مشخصات سریع متاباکس.
+		$attribute_search_terms = [];
+		foreach ( $attributes as $attribute ) {
+			$attribute_search_terms[] = (string) $attribute['name'];
+			foreach ( (array) $attribute['terms'] as $term_value ) {
+				$attribute_search_terms[] = (string) $term_value;
+			}
+		}
 		$search_text = implode(
 			' ',
 			array_merge(
-				[ $name, $short_name, $brand, $slug, $sku ],
+				[ $name, $short_name, $caption, $brand, $slug, $sku ],
 				$category_names,
-				isset( $specs['تراشه'] ) ? [ (string) $specs['تراشه'] ] : [],
-				isset( $specs['پردازنده'] ) ? [ (string) $specs['پردازنده'] ] : []
+				$category_slugs,
+				$attribute_search_terms,
+				array_values( array_map( 'strval', $specs ) )
 			)
 		);
 
@@ -550,7 +586,7 @@ class ProductAdapter {
 			'price_toman' => $price,
 			'regular_price' => $regular_price,
 			'sale_price' => $sale_price,
-			'on_sale' => $sale_price > 0 && $regular_price > $sale_price,
+			'on_sale' => ( $sale_price > 0 && $regular_price > $sale_price ) || (bool) self::call_method( $product, 'is_on_sale', false ),
 			'currency' => $currency,
 			'image' => $image_url,
 			'fallback_image' => $fallback_image,

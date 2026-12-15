@@ -134,6 +134,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 			return true;
 		}
 	}
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		function wc_get_product( $id ) { // phpcs:ignore
+			return $GLOBALS['jaam_test_products'][ (int) $id ] ?? false;
+		}
+	}
 	if ( ! function_exists( 'get_template_directory_uri' ) ) {
 		function get_template_directory_uri() { // phpcs:ignore
 			return '';

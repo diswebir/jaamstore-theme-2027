@@ -31,7 +31,7 @@ class CollectionQuery {
 			$q = substr( $q, 0, 120 );
 		}
 
-		$limit = isset( $raw['limit'] ) ? (int) $raw['limit'] : 24;
+		$limit = isset( $raw['limit'] ) ? (int) Normalizer::latin_digits( (string) $raw['limit'] ) : 24;
 		if ( $limit < 1 ) {
 			$limit = 24;
 		}
@@ -44,8 +44,13 @@ class CollectionQuery {
 			$page = 1;
 		}
 
-		$min = isset( $raw['min'] ) ? (float) Normalizer::latin_digits( (string) $raw['min'] ) : 0.0;
-		$max = isset( $raw['max'] ) ? (float) Normalizer::latin_digits( (string) $raw['max'] ) : 0.0;
+		// جداکننده هزارگان (۵۰٬۰۰۰ / 50,000) پیش از تبدیل عددی حذف می‌شود.
+		$parse_money = static function ( $value ): float {
+			$digits = str_replace( [ ',', '٬' ], '', Normalizer::latin_digits( (string) $value ) );
+			return (float) $digits;
+		};
+		$min = isset( $raw['min'] ) ? $parse_money( $raw['min'] ) : 0.0;
+		$max = isset( $raw['max'] ) ? $parse_money( $raw['max'] ) : 0.0;
 		if ( $min < 0 ) {
 			$min = 0.0;
 		}
@@ -81,7 +86,7 @@ class CollectionQuery {
 			'ram' => isset( $raw['ram'] ) ? AttributeMapper::normalize_ram_value( (string) $raw['ram'] ) : '',
 			'min' => $min,
 			'max' => $max,
-			'available' => isset( $raw['available'] ) && '1' === (string) $raw['available'],
+			'available' => isset( $raw['available'] ) && '1' === Normalizer::latin_digits( (string) $raw['available'] ),
 			'sort' => $sort,
 			'page' => $page,
 			'limit' => $limit,
@@ -327,6 +332,13 @@ class CollectionQuery {
 			$query = new \WP_Query( $args );
 			$total = (int) $query->found_posts;
 			$ordered_ids = array_map( 'intval', (array) $query->posts );
+			$pages_preview = max( 1, (int) ceil( $total / max( 1, $params['limit'] ) ) );
+			if ( $params['page'] > $pages_preview && $total > 0 ) {
+				// صفحه درخواستی بیرون از بازه بود: آخرین صفحه خوانده می‌شود (سازگار با clamp خروجی).
+				$args['paged'] = $pages_preview;
+				$last_query = new \WP_Query( $args );
+				$ordered_ids = array_map( 'intval', (array) $last_query->posts );
+			}
 		} else {
 			list( $group_orderby, $group_meta_key ) = self::group_order( $params['sort'] );
 
@@ -344,19 +356,28 @@ class CollectionQuery {
 			$group_b['orderby'] = $group_orderby;
 			$group_b['meta_key'] = $group_meta_key;
 			$group_b['meta_query'] = isset( $group_b['meta_query'] ) && is_array( $group_b['meta_query'] ) ? $group_b['meta_query'] : [ 'relation' => 'AND' ];
-			// گروه دوم: قابل‌خرید نیستند یا هنوز ایندکس نشده‌اند (متا ندارند).
-			$group_b['meta_query'][] = [
-				'relation' => 'OR',
-				[ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '!=' ],
-				[ 'key' => '_jaam_can_order', 'compare' => 'NOT EXISTS' ],
-			];
+			// گروه دوم: ایندکس شده ولی قابل‌خرید نیست.
+			$group_b['meta_query'][] = [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '!=' ];
+
+			// گروه سوم: هنوز ایندکس نشده‌اند (متای _jaam_can_order ندارند). چون مرتب‌سازی
+			// روی meta_key ناموجودها را از JOIN حذف می‌کند، این گروه جدا و بر اساس تاریخ
+			// در انتهای فهرست می‌آید تا محصول پیش از بازسازی ایندکس (تب ۷) هم دیده شود.
+			$group_c = $base_args;
+			$group_c['posts_per_page'] = -1;
+			$group_c['paged'] = 1;
+			$group_c['orderby'] = 'date';
+			$group_c['order'] = 'DESC';
+			$group_c['meta_query'] = isset( $group_c['meta_query'] ) && is_array( $group_c['meta_query'] ) ? $group_c['meta_query'] : [ 'relation' => 'AND' ];
+			$group_c['meta_query'][] = [ 'key' => '_jaam_can_order', 'compare' => 'NOT EXISTS' ];
 
 			$query_a = new \WP_Query( $group_a );
 			$query_b = new \WP_Query( $group_b );
+			$query_c = new \WP_Query( $group_c );
 			$ids_a = array_map( 'intval', (array) $query_a->posts );
 			$ids_b = array_map( 'intval', (array) $query_b->posts );
-			$total = (int) $query_a->found_posts + (int) $query_b->found_posts;
-			$ordered_ids = array_merge( $ids_a, $ids_b );
+			$ids_c = array_map( 'intval', (array) $query_c->posts );
+			$total = (int) $query_a->found_posts + (int) $query_b->found_posts + (int) $query_c->found_posts;
+			$ordered_ids = array_merge( $ids_a, $ids_b, $ids_c );
 			$offset = ( $params['page'] - 1 ) * $params['limit'];
 			$ordered_ids = array_slice( $ordered_ids, $offset, $params['limit'] );
 		}
@@ -367,6 +388,10 @@ class CollectionQuery {
 		// اگر صفحه درخواستی فراتر از آخرین صفحه بود، WP در حالت new صفحه خالی می‌دهد؛
 		// برای سازگاری با رفرنس (clamp) در این حالت آخرین صفحه دوباره خوانده نمی‌شود
 		// و $page به pages محدود می‌شود (صفحه‌بندی قالب روی pages اعتبارسنجی می‌کند).
+		if ( $ordered_ids && function_exists( 'update_post_meta_cache' ) ) {
+			update_post_meta_cache( $ordered_ids );
+		}
+
 		$products = [];
 		foreach ( $ordered_ids as $product_id ) {
 			$product = wc_get_product( $product_id );
@@ -405,8 +430,11 @@ class CollectionQuery {
 		$storage_list = [];
 		$ram_list = [];
 		$facet_query = new \WP_Query( $facet_args );
-		foreach ( (array) $facet_query->posts as $facet_id ) {
-			$facet_id = (int) $facet_id;
+		$facet_ids = array_map( 'intval', (array) $facet_query->posts );
+		if ( $facet_ids && function_exists( 'update_post_meta_cache' ) ) {
+			update_post_meta_cache( $facet_ids );
+		}
+		foreach ( $facet_ids as $facet_id ) {
 			if ( function_exists( 'get_post_meta' ) ) {
 				$brand = (string) get_post_meta( $facet_id, '_jaam_brand', true );
 				if ( '' !== $brand ) {

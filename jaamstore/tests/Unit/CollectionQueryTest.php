@@ -85,6 +85,19 @@ final class CollectionQueryTest extends TestCase {
 		self::assertSame( 120, mb_strlen( $long['q'] ) );
 	}
 
+	public function test_normalize_params_persian_digits_and_thousands_separators(): void {
+		$params = CollectionQuery::normalize_params( [
+			'limit' => '۱۲',
+			'available' => '۱',
+			'min' => '۵۰٬۰۰۰',
+			'max' => '900,000',
+		] );
+		self::assertSame( 12, $params['limit'] );
+		self::assertTrue( $params['available'] );
+		self::assertSame( 50000.0, $params['min'] );
+		self::assertSame( 900000.0, $params['max'] );
+	}
+
 	public function test_sort_dtos_newest_ignores_can_order(): void {
 		$dtos = [
 			$this->dto( 2, [ 'can_order' => false ] ),

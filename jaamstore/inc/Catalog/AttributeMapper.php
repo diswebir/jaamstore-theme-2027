@@ -87,7 +87,8 @@ class AttributeMapper {
 			$keys = isset( $group['keys'] ) && is_array( $group['keys'] ) ? $group['keys'] : [];
 			$matched = [];
 			foreach ( $keys as $key ) {
-				if ( in_array( $key, $present, true ) ) {
+				// کلید در اولین گروهی که آمده می‌ماند؛ تکرار بین گروه‌ها حذف می‌شود.
+				if ( in_array( $key, $present, true ) && ! in_array( $key, $used, true ) ) {
 					$matched[] = $key;
 					$used[] = $key;
 				}
@@ -347,6 +348,8 @@ class AttributeMapper {
 			[ '/نوکیا|nokia/iu', 'نوکیا' ],
 			[ '/ال‌جی|ال جی|\blg\b/iu', 'ال‌جی' ],
 			[ '/اوپو|oppo/iu', 'اوپو' ],
+			[ '/وان\s*پلاس|oneplus/iu', 'وان پلاس' ],
+			[ '/ریلمی|realme/iu', 'ریلمی' ],
 			[ '/داریا|daria/iu', 'داریا' ],
 			[ '/ناتینگ|nothing/iu', 'ناتینگ' ],
 			[ '/بلک‌ویو|blackview/iu', 'بلک‌ویو' ],
