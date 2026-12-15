@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * نرمال‌ساز فارسی/لاتین، نام کوتاه، خلاصه ویژگی‌ها و قالب‌بندی قیمت.
  *
@@ -198,7 +199,7 @@ class Normalizer {
 		$model = (string) preg_replace( '/\s+/u', ' ', $model );
 		$model = trim( $model );
 		// جداکننده‌های انتهایی باقی‌مانده از پیرایش (•، |، ویرگول و...) را هم حذف کن.
-		$model = trim( (string) preg_replace( '/[\s•|،\-/]+$/u', '', $model ) );
+		$model = trim( (string) preg_replace( '#[\s•|،\-/]+$#u', '', $model ) );
 
 		return '' !== $model ? self::fa( $model ) : self::fa( $title );
 	}

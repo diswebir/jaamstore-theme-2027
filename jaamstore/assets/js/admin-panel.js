@@ -619,6 +619,10 @@
             if (res && res.success) {
               if (status) status.textContent = (res.data && res.data.message) || i18n.saved || 'ذخیره شد.';
               adminToast((res.data && res.data.message) || i18n.saved || 'ذخیره شد.');
+              var revField = form.querySelector('input[name="jaam_revision"]');
+              if (revField && res.data && res.data.revision != null) {
+                revField.value = String(res.data.revision);
+              }
             } else {
               var msg = (res && res.data && res.data.message) || i18n.error || 'خطا در ذخیره';
               if (status) {
@@ -640,9 +644,11 @@
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
           if (!window.confirm(i18n.confirmReset || 'این بخش به پیش‌فرض برگردد؟')) return;
+          var revInput = form.querySelector('input[name="jaam_revision"]');
           postAjax({
             action: 'jaam_reset_options_section',
-            section: form.getAttribute('data-section') || ''
+            section: form.getAttribute('data-section') || '',
+            revision: revInput ? revInput.value : ''
           }).then(function (res) {
             if (res && res.success) {
               window.location.reload();
@@ -685,12 +691,28 @@
     if (rebuildBtn) {
       rebuildBtn.addEventListener('click', function () {
         if (!window.confirm(i18n.confirmRebuild || '')) return;
-        postAjax({ action: 'jaam_rebuild_index' }).then(function (res) {
-          if (res && res.success) {
-            adminToast((res.data && res.data.message) || i18n.indexRebuilt || 'ایندکس بازسازی شد.');
-          } else {
-            adminToast(i18n.error || 'خطا', true);
-          }
+        // بازسازی بچِ قابل ادامه: تا done شدن با cursor صفحه ادامه می‌دهد.
+        rebuildBtn.disabled = true;
+        var runBatch = function (paged) {
+          return postAjax({ action: 'jaam_rebuild_index', paged: paged }).then(function (res) {
+            if (res && res.success) {
+              var d = res.data || {};
+              if (d.done) {
+                adminToast(d.message || i18n.indexRebuilt || 'ایندکس بازسازی شد.');
+                rebuildBtn.disabled = false;
+              } else {
+                adminToast(d.message || 'بازسازی ایندکس در حال انجام است…');
+                return runBatch(d.paged || 1);
+              }
+            } else {
+              adminToast(i18n.error || 'خطا', true);
+              rebuildBtn.disabled = false;
+            }
+          });
+        };
+        runBatch(1).catch(function () {
+          adminToast(i18n.error || 'خطا', true);
+          rebuildBtn.disabled = false;
         });
       });
     }
@@ -727,7 +749,8 @@
     var importBtn = document.getElementById('jaam-import-options');
     if (importBtn && jsonBox) {
       importBtn.addEventListener('click', function () {
-        postAjax({ action: 'jaam_import_options', json: jsonBox.value }).then(function (res) {
+        var revEl = document.getElementById('jaam-options-revision');
+        postAjax({ action: 'jaam_import_options', json: jsonBox.value, revision: revEl ? revEl.value : '' }).then(function (res) {
           if (res && res.success) {
             window.location.reload();
           } else {

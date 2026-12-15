@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * توابع کمکی عمومی قالب (پیشوند jaam_).
  *

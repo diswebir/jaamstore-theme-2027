@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * متاباکس‌های کلاسیک برگه‌های خدماتی (FAQ، قوانین، مجوزها، ارتباط با ما).
  *
@@ -18,6 +19,9 @@ class ServicePagesMetaBox {
 
 	use FieldRenderer;
 
+	// وضعیت صریح: فایل‌های این قالب‌ها هنوز ساخته نشده‌اند (فاز ۶) و هیچ‌جا assign
+	// نمی‌شوند؛ این نگاشت فقط تشخیص «قالب انتخاب‌شده» است. تا ساخته‌شدن قالب‌ها،
+	// متاباکس‌ها در حالت راهنما می‌مانند و برگه‌ها با page.php رندر می‌شوند.
 	public const TEMPLATES = [
 		'faq' => 'page-templates/template-faq.php',
 		'terms' => 'page-templates/template-terms.php',

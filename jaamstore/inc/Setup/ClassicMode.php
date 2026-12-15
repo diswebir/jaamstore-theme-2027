@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * حالت کلاسیک ۱۰۰٪ — حذف کامل گوتنبرگ (Zero Gutenberg).
  *
@@ -25,6 +26,12 @@ class ClassicMode {
 
 		// ویرایشگر جدید محصول ووکامرس هم از مسیر use_block_editor_for_post_type تصمیم می‌گیرد
 		// (خود ووکامرس برای product در اولویت ۱۰ false می‌دهد؛ اولویت ۱۰۰ ما برای همه تایپ‌ها قطعی است).
+
+		// چک‌لیست پلن: فیلتراختصاصی woocommerce_product_editor_enabled هم false شود.
+		// نکته مستند: این فیلتر در سورس فعلی ووکامرس وجود ندارد (راستی‌آزمایی با grep
+		// روی درخت ووکامرس) پس فعلاً اثری ندارد؛ به‌عنوان گارد آینده ثبت می‌شود تا اگر
+		// ووکامرس آن را اضافه کرد، ویرایشگر محصولِ جدید هرگز فعال نشود.
+		add_filter( 'woocommerce_product_editor_enabled', '__return_false', 100 );
 
 		// ب) پاک‌سازی CSS گوتنبرگ از فرانت‌اند.
 		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'dequeue_block_styles' ], 100 );

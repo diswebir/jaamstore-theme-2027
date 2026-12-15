@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * بارگذاری فونت، CSS و JS فرانت‌اند و پنل ادمین.
  *
@@ -6,6 +7,8 @@
  *   fonts ← reset (preflight) ← navigation ← storefront ← shop ← compare
  *   ← content ← orders ← globals (قواعد :root و عمومی رفرنس در انتها)
  * سپس style.css قالب (هدر معرفی؛ rtl.css جایگزین آن در حالت RTL می‌شود).
+ * باندل‌های مینیفای‌شده با tools/build-css.mjs ساخته می‌شوند و ماژول‌های
+ * storefront/shop/compare/content/orders فقط در بافت مربوط بار می‌شوند.
  *
  * @package JaamStore
  * @subpackage Setup
@@ -38,25 +41,54 @@ class Enqueue {
 	public static function enqueue_frontend(): void {
 		$css = 'assets/css';
 
-		// فونت لوکال وزیرمتن (Variable + ایستا) — مشترک سایت و ویرایشگر.
-		wp_enqueue_style( 'jaamstore-fonts', self::css_url( $css . '/fonts.css' ), [], self::version_for( $css . '/fonts.css' ) );
+		// باندل‌ها با tools/build-css.mjs از فایل‌های ماژول ساخته می‌شوند (مینیفای + چسباندن).
+		// ترتیب زنجیره عین رفرنس حفظ می‌شود: core ← storefront ← shop ← compare
+		// ← content ← orders ← globals ← style؛ باندل‌های غیرلازم شرطی بار نمی‌شوند.
+		wp_enqueue_style( 'jaamstore-core', self::css_url( $css . '/bundle-core.css' ), [], self::version_for( $css . '/bundle-core.css' ) );
+		$previous = 'jaamstore-core';
 
-		// ماژول‌های رفرنس به ترتیب import در globals.css رفرنس.
-		$modules = [
-			'jaamstore-reset' => 'reset.css',
-			'jaamstore-navigation' => 'navigation.css',
-			'jaamstore-storefront' => 'storefront.css',
-			'jaamstore-shop' => 'shop.css',
-			'jaamstore-compare' => 'compare.css',
-			'jaamstore-content' => 'content.css',
-			'jaamstore-orders' => 'orders.css',
-			'jaamstore-globals' => 'globals.css',
-		];
-		$previous = 'jaamstore-fonts';
-		foreach ( $modules as $handle => $file ) {
+		$enqueue_bundle = static function ( string $handle, string $file ) use ( &$previous, $css ): void {
 			wp_enqueue_style( $handle, self::css_url( $css . '/' . $file ), [ $previous ], self::version_for( $css . '/' . $file ) );
 			$previous = $handle;
+		};
+
+		if ( function_exists( 'is_front_page' ) && is_front_page() ) {
+			$enqueue_bundle( 'jaamstore-storefront', 'bundle-storefront.css' );
 		}
+
+		$is_shop_context = ( function_exists( 'is_front_page' ) && is_front_page() )
+			|| ( function_exists( 'is_shop' ) && is_shop() )
+			|| ( function_exists( 'is_product' ) && is_product() )
+			|| ( function_exists( 'is_product_archive' ) && is_product_archive() )
+			|| ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() )
+			|| ( function_exists( 'is_search' ) && is_search() );
+		if ( $is_shop_context ) {
+			$enqueue_bundle( 'jaamstore-shop', 'bundle-shop.css' );
+		}
+
+		$is_compare_context = ( function_exists( 'is_page' ) && ( is_page( 'compare' ) || is_page( 'مقایسه' ) ) );
+		if ( $is_compare_context ) {
+			$enqueue_bundle( 'jaamstore-compare', 'bundle-compare.css' );
+		}
+
+		$is_content_context = ( function_exists( 'is_front_page' ) && is_front_page() )
+			|| ( function_exists( 'is_home' ) && is_home() )
+			|| ( function_exists( 'is_archive' ) && is_archive() )
+			|| ( function_exists( 'is_singular' ) && is_singular() )
+			|| ( function_exists( 'is_search' ) && is_search() );
+		if ( $is_content_context ) {
+			$enqueue_bundle( 'jaamstore-content', 'bundle-content.css' );
+		}
+
+		$is_orders_context = ( function_exists( 'is_cart' ) && is_cart() )
+			|| ( function_exists( 'is_checkout' ) && is_checkout() )
+			|| ( function_exists( 'is_account_page' ) && is_account_page() )
+			|| ( function_exists( 'is_page' ) && ( is_page( 'cart' ) || is_page( 'checkout' ) || is_page( 'tracing' ) || is_page( 'my_account' ) || is_page( 'account' ) ) );
+		if ( $is_orders_context ) {
+			$enqueue_bundle( 'jaamstore-orders', 'bundle-orders.css' );
+		}
+
+		$enqueue_bundle( 'jaamstore-globals', 'bundle-globals.css' );
 
 		// هدر استاندارد قالب؛ در RTL وردپرس rtl.css را جایگزین آن می‌کند.
 		wp_enqueue_style( 'jaamstore-style', get_stylesheet_uri(), [ $previous ], Bootstrap::version() );
@@ -90,7 +122,7 @@ class Enqueue {
 		}
 
 		wp_enqueue_style( 'jaamstore-fonts', self::css_url( 'assets/css/fonts.css' ), [], self::version_for( 'assets/css/fonts.css' ) );
-		wp_enqueue_style( 'jaamstore-admin-panel', self::css_url( 'assets/css/admin-panel.css' ), [ 'jaamstore-fonts' ], self::version_for( 'assets/css/admin-panel.css' ) );
+		wp_enqueue_style( 'jaamstore-admin-panel', self::css_url( 'assets/css/admin-panel.min.css' ), [ 'jaamstore-fonts' ], self::version_for( 'assets/css/admin-panel.min.css' ) );
 
 		// wp.media در صورت لود بودن اسکریپت رسانه استفاده می‌شود (بررسی در JS).
 		if ( function_exists( 'wp_enqueue_media' ) ) {

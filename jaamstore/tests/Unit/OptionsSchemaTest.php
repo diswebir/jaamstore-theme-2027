@@ -147,7 +147,7 @@ final class OptionsSchemaTest extends TestCase {
 		self::assertContains( 'rail1', $keys );
 		self::assertNotContains( 'bogus-section', $keys );
 		self::assertCount( 8, $keys );
-		self::assertCount( $keys, array_unique( $keys ) );
+		self::assertCount( count( $keys ), array_unique( $keys ) );
 		// برچسب خالی ← برچسب پیش‌فرض بخش.
 		self::assertSame( 'اسلایدر اصلی و بنرها', $clean['sections_order'][1]['label'] );
 	}

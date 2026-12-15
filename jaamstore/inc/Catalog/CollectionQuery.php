@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * موتور کوئری و فیلتر فروشگاه روی محصولات واقعی ووکامرس.
  *
@@ -9,6 +10,8 @@
  * - استخراج پویای گزینه‌های فعلی فیلترها از مجموعه «جستجو+دسته» (عین رفرنس:
  *   facets قبل از اعمال فیلترهای برند/حافظه/قیمت محاسبه می‌شوند)
  * - ۴ حالت مرتب‌سازی با قرارگیری ناموجود/استعلامی در انتهای مرتب‌سازی قیمتی
+ * - صفحه‌بندی کامل در SQL (posts_per_page محدود + offset گروهی)؛ کش فقط
+ *   شمارنده گروه‌ها و facets را نگه می‌دارد و هیچ واکشی نامحدودی در کار نیست
  * - حالت‌های خاص رفرنس: «ساعت» تنها ← دسته ساعت، «هدفون» تنها ← هندزفری،
  *   iphone بدون airpod ← حذف هندزفری‌ها، airpod ← فقط برند اپل
  *   (در نسخه WP دسته‌ها از روی درخت واقعی سایت پیدا می‌شوند، نه اسلاگ هاردکد)
@@ -167,114 +170,164 @@ class CollectionQuery {
 		if ( ! $headphone_ids ) {
 			return [];
 		}
-		$headphones = new \WP_Query(
+		$ids = self::fetch_ids_chunked(
 			[
 				'post_type' => 'product',
 				'post_status' => 'publish',
-				'fields' => 'ids',
-				'posts_per_page' => 5000,
-				'no_found_rows' => true,
-				'update_post_meta_cache' => false,
-				'update_post_term_cache' => false,
 				'tax_query' => [
 					[ 'taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $headphone_ids, 'include_children' => true ],
 				],
 			]
 		);
-		$ids = array_map( 'intval', (array) $headphones->posts );
 		self::cache_set( $key, $ids, self::cache_ttl() );
 		return $ids;
 	}
 
+	/** اندازه هر تکه واکشی شناسه (facets روی miss)؛ هیچ واکشی نامحدودی در مسیر کاتالوگ نیست. */
+	private const ID_CHUNK = 500;
+
 	/**
-	 * ساخت payload کش روی miss: گروه‌های مرتب (دوگروهی purchasable-first) یا فهرست
-	 * کامل تاریخ‌مرتب برای «new»، به‌همراه فهرست‌های facets. در مسیر دوگروهیِ بدون
-	 * slug، facets از اجتماع گروه‌ها می‌آید (همان مجموعه «جستجو+دسته») و کوئری
-	 * facets جدا اجرا نمی‌شود؛ ترتیب فهرست‌ها از ترتیب گروه‌هاست.
+	 * واکشی شناسه‌ها در تکه‌های ۵۰۰تایی (صفحه‌بندی SQL) — جایگزین واکشی نامحدود.
+	 * فقط روی miss کش برای facets/هندزفری استفاده می‌شود؛ صفحه محصول همیشه با
+	 * posts_per_page محدود واکشی می‌شود.
+	 */
+	private static function fetch_ids_chunked( array $args ): array {
+		$args['fields'] = 'ids';
+		$args['posts_per_page'] = self::ID_CHUNK;
+		$args['no_found_rows'] = true;
+		$args['update_post_meta_cache'] = false;
+		$args['update_post_term_cache'] = false;
+		unset( $args['offset'] );
+		$ids = [];
+		$paged = 1;
+		do {
+			$args['paged'] = $paged;
+			$query = new \WP_Query( $args );
+			$batch = array_map( 'intval', (array) $query->posts );
+			$ids = array_merge( $ids, $batch );
+			$paged++;
+		} while ( count( $batch ) === self::ID_CHUNK );
+		return $ids;
+	}
+
+	/**
+	 * آرگومان‌های یک گروه مرتب‌سازی: a=قابل‌خرید، b=ایندکس‌شده غیرقابل‌خرید،
+	 * c=هنوز ایندکس نشده (بدون متای _jaam_can_order، بر اساس تاریخ در انتها).
+	 */
+	private static function group_args( array $base_args, array $params, string $group ): array {
+		$args = $base_args;
+		if ( 'c' === $group ) {
+			$args['orderby'] = 'date';
+			$args['order'] = 'DESC';
+			$clause = [ 'key' => '_jaam_can_order', 'compare' => 'NOT EXISTS' ];
+		} else {
+			list( $group_orderby, $group_meta_key ) = self::group_order( $params['sort'] );
+			$args['orderby'] = $group_orderby;
+			$args['meta_key'] = $group_meta_key;
+			$clause = 'a' === $group
+				? [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '=' ]
+				: [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '!=' ];
+		}
+		$args['meta_query'] = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : [ 'relation' => 'AND' ];
+		$args['meta_query'][] = $clause;
+		return $args;
+	}
+
+	/** شمارش مطابق‌ها با یک کوئری سبک (found_posts) — بدون واکشی همه ردیف‌ها. */
+	private static function count_query( array $args ): int {
+		$args['posts_per_page'] = 1;
+		$args['fields'] = 'ids';
+		$args['no_found_rows'] = false;
+		$args['update_post_meta_cache'] = false;
+		$args['update_post_term_cache'] = false;
+		unset( $args['offset'], $args['paged'] );
+		$query = new \WP_Query( $args );
+		return (int) $query->found_posts;
+	}
+
+	/** برش صفحه جاری از روی شمارنده گروه‌ها؛ هر کوئری حداکثر به اندازه سهم همان صفحه. */
+	private static function fetch_page_ids( array $base_args, array $params, bool $is_new, array $counts, int $page, int $limit ): array {
+		if ( $is_new ) {
+			$args = $base_args;
+			$args['posts_per_page'] = $limit;
+			$args['paged'] = max( 1, $page );
+			$args['orderby'] = 'date';
+			$args['order'] = 'DESC';
+			$args['no_found_rows'] = true;
+			unset( $args['offset'] );
+			return array_map( 'intval', (array) ( new \WP_Query( $args ) )->posts );
+		}
+
+		$ids = [];
+		$skip = ( $page - 1 ) * $limit;
+		$remaining = $limit;
+		foreach ( [ 'a', 'b', 'c' ] as $group ) {
+			if ( $remaining <= 0 ) {
+				break;
+			}
+			$count = (int) ( $counts[ $group ] ?? 0 );
+			if ( $skip >= $count ) {
+				$skip -= $count;
+				continue;
+			}
+			$need = min( $remaining, $count - $skip );
+			if ( $need > 0 ) {
+				$args = self::group_args( $base_args, $params, $group );
+				$args['posts_per_page'] = $need;
+				$args['offset'] = $skip;
+				$args['no_found_rows'] = true;
+				unset( $args['paged'] );
+				$ids = array_merge( $ids, array_map( 'intval', (array) ( new \WP_Query( $args ) )->posts ) );
+				$remaining -= $need;
+			}
+			$skip = 0;
+		}
+		return $ids;
+	}
+
+	/**
+	 * ساخت payload کش روی miss: فقط شمارنده گروه‌ها + فهرست‌های facets (حجم کوچک).
+	 * شناسه‌های صفحه در هر درخواست با کوئری محدود SQL واکشی می‌شوند، نه از کش.
+	 * facets در مسیر دوگروهی از اجتماع گروه‌ها (همان مجموعه «جستجو+دسته» پس از
+	 * فیلترهای فرعی، رفتار فعلی) و در مسیر slug/new از کوئری facets جدا می‌آید.
 	 */
 	private static function build_payload( array $base_args, array $params, array $q_terms, bool $is_new ): array {
 		$payload = [
 			'total' => 0,
+			'counts' => [],
 			'brands' => [],
 			'storage' => [],
 			'ram' => [],
 		];
-		$facet_ids = null;
 
 		if ( $is_new ) {
-			$args = $base_args;
-			$args['posts_per_page'] = -1;
-			$args['paged'] = 1;
-			$args['orderby'] = 'date';
-			$args['order'] = 'DESC';
-			$args['no_found_rows'] = true;
-			$query = new \WP_Query( $args );
-			$payload['ids'] = array_map( 'intval', (array) $query->posts );
-			$payload['total'] = count( $payload['ids'] );
+			$payload['counts']['new'] = self::count_query( $base_args );
+			$payload['total'] = $payload['counts']['new'];
+			$facet_ids = self::query_facet_ids( $base_args, $params, $q_terms );
 		} else {
-			list( $group_orderby, $group_meta_key ) = self::group_order( $params['sort'] );
-
-			$with_can_order = static function ( array $args, array $entry ): array {
-				$args['meta_query'] = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : [ 'relation' => 'AND' ];
-				$args['meta_query'][] = $entry;
-				return $args;
-			};
-
-			$group_a = $base_args;
-			$group_a['posts_per_page'] = -1;
-			$group_a['paged'] = 1;
-			$group_a['orderby'] = $group_orderby;
-			$group_a['meta_key'] = $group_meta_key;
-			$group_a['no_found_rows'] = true;
-			$group_a = $with_can_order( $group_a, [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '=' ] );
-
-			$group_b = $base_args;
-			$group_b['posts_per_page'] = -1;
-			$group_b['paged'] = 1;
-			$group_b['orderby'] = $group_orderby;
-			$group_b['meta_key'] = $group_meta_key;
-			$group_b['no_found_rows'] = true;
-			// گروه دوم: ایندکس شده ولی قابل‌خرید نیست.
-			$group_b = $with_can_order( $group_b, [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '!=' ] );
-
-			// گروه سوم: هنوز ایندکس نشده‌اند (متای _jaam_can_order ندارند)؛ جدا و بر اساس تاریخ در انتها.
-			$group_c = $base_args;
-			$group_c['posts_per_page'] = -1;
-			$group_c['paged'] = 1;
-			$group_c['orderby'] = 'date';
-			$group_c['order'] = 'DESC';
-			$group_c['no_found_rows'] = true;
-			$group_c = $with_can_order( $group_c, [ 'key' => '_jaam_can_order', 'compare' => 'NOT EXISTS' ] );
-
-			$ids_a = array_map( 'intval', (array) ( new \WP_Query( $group_a ) )->posts );
-			$ids_b = array_map( 'intval', (array) ( new \WP_Query( $group_b ) )->posts );
-			$ids_c = array_map( 'intval', (array) ( new \WP_Query( $group_c ) )->posts );
-			$payload['a'] = $ids_a;
-			$payload['b'] = $ids_b;
-			$payload['c'] = $ids_c;
-			$payload['total'] = count( $ids_a ) + count( $ids_b ) + count( $ids_c );
+			foreach ( [ 'a', 'b', 'c' ] as $group ) {
+				$payload['counts'][ $group ] = self::count_query( self::group_args( $base_args, $params, $group ) );
+			}
+			$payload['total'] = array_sum( $payload['counts'] );
 
 			if ( '' === $params['slug'] ) {
-				$facet_ids = array_merge( $ids_a, $ids_b, $ids_c );
+				$facet_ids = [];
+				foreach ( [ 'a', 'b', 'c' ] as $group ) {
+					$facet_ids = array_merge( $facet_ids, self::fetch_ids_chunked( self::group_args( $base_args, $params, $group ) ) );
+				}
+			} else {
+				$facet_ids = self::query_facet_ids( $base_args, $params, $q_terms );
 			}
-		}
-
-		if ( null === $facet_ids ) {
-			$facet_ids = self::query_facet_ids( $base_args, $params, $q_terms );
 		}
 		list( $payload['brands'], $payload['storage'], $payload['ram'] ) = self::compute_facet_lists( $facet_ids );
 
 		return $payload;
 	}
 
-	/** کوئری مجموعه facets («جستجو+دسته» بدون فیلترهای فرعی) — مسیرهای slug و new. */
+	/** کوئری مجموعه facets («جستجو+دسته» بدون فیلترهای فرعی) — مسیرهای slug و new؛ واکشی تکه‌ای. */
 	private static function query_facet_ids( array $base_args, array $params, array $q_terms ): array {
 		$facet_args = $base_args;
-		$facet_args['posts_per_page'] = -1;
-		$facet_args['paged'] = 1;
-		$facet_args['fields'] = 'ids';
-		$facet_args['no_found_rows'] = true;
-		unset( $facet_args['orderby'], $facet_args['meta_key'] );
+		unset( $facet_args['orderby'], $facet_args['meta_key'], $facet_args['offset'], $facet_args['paged'] );
 		if ( '' !== $params['slug'] ) {
 			unset( $facet_args['post_name__in'] );
 		}
@@ -289,8 +342,7 @@ class CollectionQuery {
 		} else {
 			unset( $facet_args['meta_query'] );
 		}
-		$facet_query = new \WP_Query( $facet_args );
-		return array_map( 'intval', (array) $facet_query->posts );
+		return self::fetch_ids_chunked( $facet_args );
 	}
 
 	/** محاسبه فهرست‌های facets از شناسه‌ها با یک بار prime کش متا. */
@@ -562,14 +614,13 @@ class CollectionQuery {
 			$base_args['meta_query'][] = [ 'key' => '_jaam_brand', 'value' => 'اپل', 'compare' => '=' ];
 		}
 
-		// اجرای کوئری روی کش ترنزینت: نسخه ایندکس در کلید کش است و ذخیره/بازسازی محصول
-		// آن را بالا می‌برد؛ hitها بدون هیچ کوئری محصولی صفحه و facets را از payload می‌گیرند.
-		// روی miss فقط گروه‌ها (یا فهرست تاریخ) ساخته می‌شود و facets در مسیر دوگروهی از
-		// اجتماع گروه‌ها می‌آید — به‌جای ۴ واکشی نامحدود + کوئری هندزفری در هر درخواست.
+		// کش ترنزینت فقط شمارنده گروه‌ها و facets را نگه می‌دارد (کلید هش فیلتر + نسخه
+		// ایندکس)؛ شناسه‌های صفحه جاری در هر درخواست با کوئری محدود SQL (صفحه‌بندی در
+		// دیتابیس، بدون واکشی نامحدود و بدون برش در PHP) واکشی می‌شوند.
 		$is_new = 'new' === $params['sort'];
-		$cache_key = self::cache_key( $params, $is_new ? 'new' : 'groups', $extra_category_ids );
+		$cache_key = self::cache_key( $params, $is_new ? 'new2' : 'groups2', $extra_category_ids );
 		$payload = self::cache_get( $cache_key );
-		if ( ! is_array( $payload ) ) {
+		if ( ! is_array( $payload ) || ! isset( $payload['counts'] ) ) {
 			$payload = self::build_payload( $base_args, $params, $q_terms, $is_new );
 			self::cache_set( $cache_key, $payload, self::cache_ttl() );
 		}
@@ -577,10 +628,7 @@ class CollectionQuery {
 		$total = (int) ( $payload['total'] ?? 0 );
 		$pages = max( 1, (int) ceil( $total / max( 1, $params['limit'] ) ) );
 		$page = max( 1, min( $pages, $params['page'] ) );
-		$all_ids = $is_new
-			? (array) ( $payload['ids'] ?? [] )
-			: array_merge( (array) ( $payload['a'] ?? [] ), (array) ( $payload['b'] ?? [] ), (array) ( $payload['c'] ?? [] ) );
-		$ordered_ids = array_slice( $all_ids, ( $page - 1 ) * $params['limit'], $params['limit'] );
+		$ordered_ids = self::fetch_page_ids( $base_args, $params, $is_new, (array) ( $payload['counts'] ?? [] ), $page, $params['limit'] );
 
 		if ( $ordered_ids && function_exists( 'update_post_meta_cache' ) ) {
 			update_post_meta_cache( $ordered_ids );

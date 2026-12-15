@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * نقطه ورود قالب جم استور.
  *

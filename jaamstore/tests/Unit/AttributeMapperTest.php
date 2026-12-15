@@ -72,6 +72,19 @@ final class AttributeMapperTest extends TestCase {
 		self::assertSame( 'سامسونگ', AttributeMapper::resolve_brand( [], [], 'Galaxy S24', [] ) );
 	}
 
+	public function test_resolve_brand_canonicalizes_apple_synonyms(): void {
+		// مک‌بوک با ویژگی برند «آیفون، Apple» نباید فیلتر «آیفون، Apple» بسازد؛ نام یکدست «اپل» است.
+		$macbook = [ [ 'taxonomy' => 'pa_brand', 'name' => 'برند', 'terms' => [ 'آیفون', 'Apple' ] ] ];
+		self::assertSame( 'اپل', AttributeMapper::resolve_brand( $macbook, [], 'مک‌بوک پرو', [] ) );
+		$latin = [ [ 'taxonomy' => 'pa_brand', 'name' => 'برند', 'terms' => [ 'Apple' ] ] ];
+		self::assertSame( 'اپل', AttributeMapper::resolve_brand( $latin, [], 'MacBook Air', [] ) );
+		$samsung = [ [ 'taxonomy' => 'pa_brand', 'name' => 'برند', 'terms' => [ 'Samsung' ] ] ];
+		self::assertSame( 'سامسونگ', AttributeMapper::resolve_brand( $samsung, [], 'Galaxy S24', [] ) );
+		// برند ناشناخته دست‌نخورده می‌ماند.
+		$unknown = [ [ 'taxonomy' => 'pa_brand', 'name' => 'برند', 'terms' => [ 'آی‌موبایل' ] ] ];
+		self::assertSame( 'آی‌موبایل', AttributeMapper::resolve_brand( $unknown, [], 'گوشی اقتصادی', [] ) );
+	}
+
 	public function test_resolve_brand_fallback_chain(): void {
 		$attrs = [ [ 'taxonomy' => 'pa_brand', 'name' => 'برند', 'terms' => [ 'اپل' ] ] ];
 		self::assertSame( 'اپل', AttributeMapper::resolve_brand( $attrs, [], 'عنوان عمومی', [] ) );

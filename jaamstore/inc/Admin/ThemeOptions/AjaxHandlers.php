@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * هندلرهای AJAX پنل کلاسیک جم استور.
  *
@@ -42,6 +43,18 @@ class AjaxHandlers {
 		return true;
 	}
 
+	/**
+	 * کنترل هم‌زمانی (optimistic locking): فرم باید revision نمایش‌داده‌شده را
+	 * برگرداند؛ اگر تب دیگری در این فاصله ذخیره کرده باشد، ذخیره با 409 رد می‌شود.
+	 */
+	private static function guard_revision(): void {
+		$raw = isset( $_POST['revision'] ) ? wp_unslash( $_POST['revision'] ) : ( isset( $_POST['jaam_revision'] ) ? wp_unslash( $_POST['jaam_revision'] ) : null );
+		$sent = null === $raw ? -1 : (int) $raw;
+		if ( $sent !== OptionsSchema::revision() ) {
+			wp_send_json_error( [ 'message' => __( 'تنظیمات در جای دیگری تغییر کرده است؛ صفحه را تازه کنید و دوباره ذخیره کنید.', 'jaamstore' ) ], 409 );
+		}
+	}
+
 	public static function save_options(): void {
 		self::guard();
 
@@ -54,6 +67,8 @@ class AjaxHandlers {
 			? wp_unslash( $_POST['jaam_options'][ $section ] )
 			: [];
 
+		self::guard_revision();
+
 		$sanitized = OptionsSchema::sanitize_section( $section, $input, true );
 		if ( ! OptionsSchema::update_section( $section, $sanitized ) ) {
 			wp_send_json_error( [ 'message' => __( 'ذخیره تنظیمات ناموفق بود.', 'jaamstore' ) ], 500 );
@@ -63,6 +78,7 @@ class AjaxHandlers {
 			[
 				'message' => __( 'تنظیمات این تب ذخیره شد.', 'jaamstore' ),
 				'section' => $section,
+				'revision' => OptionsSchema::revision(),
 			]
 		);
 	}
@@ -74,6 +90,8 @@ class AjaxHandlers {
 		if ( ! isset( OptionsSchema::sections()[ $section ] ) || 'tools' === $section ) {
 			wp_send_json_error( [ 'message' => __( 'تب ارسال‌شده معتبر نیست.', 'jaamstore' ) ], 400 );
 		}
+
+		self::guard_revision();
 
 		if ( ! OptionsSchema::reset_section( $section ) ) {
 			wp_send_json_error( [ 'message' => __( 'بازنشانی ناموفق بود.', 'jaamstore' ) ], 500 );
@@ -215,21 +233,43 @@ class AjaxHandlers {
 	public static function rebuild_index(): void {
 		self::guard();
 
-		$count = ProductAdapter::rebuild_all_index();
+		$paged = isset( $_POST['paged'] ) ? max( 1, (int) sanitize_key( wp_unslash( $_POST['paged'] ) ) ) : 1;
+
+		// بازسازی بچِ قابل ادامه: در هر درخواست چند بچ ۳۰تایی تا سقف زمانی،
+		// با cursor برگشتی؛ فرانت تا done شدن ادامه می‌دهد.
+		$deadline = time() + 20;
+		$done = false;
+		$total = 0;
+		do {
+			$result = ProductAdapter::rebuild_batch( $paged );
+			$paged = (int) $result['paged'];
+			$done = (bool) $result['done'];
+			$total = (int) $result['total'];
+		} while ( ! $done && time() < $deadline );
+
+		if ( $done ) {
+			$message = sprintf(
+				/* translators: %d: تعداد محصولات ایندکس‌شده */
+				__( 'ایندکس جستجو برای %d محصول بازسازی شد.', 'jaamstore' ),
+				$total
+			);
+		} else {
+			$message = __( 'بازسازی ایندکس در حال انجام است…', 'jaamstore' );
+		}
+
 		wp_send_json_success(
 			[
-				'message' => sprintf(
-					/* translators: %d: تعداد محصولات ایندکس‌شده */
-					__( 'ایندکس جستجو برای %d محصول بازسازی شد.', 'jaamstore' ),
-					$count
-				),
-				'count' => $count,
+				'message' => $message,
+				'count' => $total,
+				'done' => $done,
+				'paged' => $paged,
 			]
 		);
 	}
 
 	public static function import_options(): void {
 		self::guard();
+		self::guard_revision();
 
 		$json = isset( $_POST['json'] ) ? wp_unslash( $_POST['json'] ) : '';
 		$sanitized = OptionsSchema::sanitize_import( (string) $json );
@@ -237,7 +277,7 @@ class AjaxHandlers {
 			wp_send_json_error( [ 'message' => __( 'فایل JSON معتبر نیست.', 'jaamstore' ) ], 400 );
 		}
 
-		if ( ! function_exists( 'update_option' ) || ! update_option( OptionsSchema::OPTION_KEY, $sanitized ) ) {
+		if ( ! function_exists( 'update_option' ) || ! update_option( OptionsSchema::OPTION_KEY, $sanitized, false ) ) {
 			// update_option اگر مقدار بدون تغییر باشد false می‌دهد؛ وجود داشتن کلید کافی است.
 			$current = function_exists( 'get_option' ) ? get_option( OptionsSchema::OPTION_KEY, null ) : null;
 			if ( null === $current ) {
@@ -245,6 +285,8 @@ class AjaxHandlers {
 			}
 		}
 
-		wp_send_json_success( [ 'message' => __( 'تنظیمات درون‌ریزی شد.', 'jaamstore' ) ] );
+		OptionsSchema::bump_revision();
+
+		wp_send_json_success( [ 'message' => __( 'تنظیمات درون‌ریزی شد.', 'jaamstore' ), 'revision' => OptionsSchema::revision() ] );
 	}
 }

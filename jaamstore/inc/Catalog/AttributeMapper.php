@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * نگاشت هوشمند ویژگی‌های ووکامرس به برند، حافظه، رم، رنگ و گروه‌های مشخصات فنی.
  *
@@ -381,7 +382,18 @@ class AttributeMapper {
 			// تاکسونومی product_brand در ووکامرس نامک دارد؛ اگر مقدار خالی بود ادامه می‌دهیم.
 			if ( '' !== trim( $value ) ) {
 				$parts = preg_split( '/[|(]/u', $value );
-				return trim( $parts[0] );
+				$raw_brand = trim( $parts[0] );
+				// یکسان‌سازی مترادهای شناخته‌شده («آیفون، Apple» یا «Apple» ← «اپل»،
+				// «Samsung» ← «سامسونگ») تا فیلتر برند یکدست بماند؛ برند ناشناخته دست‌نخورده می‌ماند.
+				$canonical = self::detect_brand_from_title( $raw_brand );
+				if ( '' !== $canonical ) {
+					return $canonical;
+				}
+				$canonical = self::detect_brand_from_title( $value );
+				if ( '' !== $canonical ) {
+					return $canonical;
+				}
+				return $raw_brand;
 			}
 		}
 
@@ -403,7 +415,9 @@ class AttributeMapper {
 			$clean = trim( (string) preg_replace( '/^گوشی\s+/u', '', $category_name ) );
 			if ( '' !== $clean && ! in_array( Normalizer::normalize_label( $clean ), $generic_category_norms, true ) ) {
 				$parts = preg_split( '/[|(]/u', $clean );
-				return trim( $parts[0] );
+				$raw_brand = trim( $parts[0] );
+				$canonical = self::detect_brand_from_title( $raw_brand );
+				return '' !== $canonical ? $canonical : $raw_brand;
 			}
 		}
 

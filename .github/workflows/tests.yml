@@ -1,0 +1,51 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+      - name: Install dev tools
+        run: composer install --no-interaction --prefer-dist
+      - name: Run PHPUnit (Unit + Integration)
+        run: vendor/bin/phpunit --configuration jaamstore/tests/phpunit.xml.dist
+
+  phpcs:
+    name: PHPCS (WordPress standard)
+    runs-on: ubuntu-latest
+    # Baseline هنوز کاملاً پاک نشده؛ پس از اولین پاک‌سازی continue-on-error برداشته شود.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpcs --standard=phpcs.xml.dist
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    # Baseline هنوز کاملاً پاک نشده؛ پس از اولین پاک‌سازی continue-on-error برداشته شود.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpstan analyse --configuration phpstan.neon --no-progress

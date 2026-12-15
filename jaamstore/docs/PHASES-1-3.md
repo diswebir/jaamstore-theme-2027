@@ -143,23 +143,68 @@
 - **قالب‌های برگه خدماتی:** ابزار ساخت برگه‌های سیستمی (`Permalinks::create_system_pages`) اکنون `_wp_page_template` را فقط وقتی assign می‌کند که فایل قالب با `locate_template` پیدا شود؛ تا پیش از ساخت قالب‌های فاز ۶، برگه‌ها بدون قالب اختصاصی ساخته می‌شوند و ناموجود به قالب ناموجود اشاره نمی‌کند.
 - **کش کاتالوگ و کاهش کوئری (`CollectionQuery`):** پیش‌تر هر درخواست کاتالوگ ۴ واکشی نامحدود (`posts_per_page=-1` گروه‌های a/b/c + facets) و یک کوئری هندزفری ۵۰۰۰تایی و `get_terms` کامل می‌زد. اکنون نتیجه کوئری (شناسه‌های گروه‌ها/تاریخ + فهرست‌های facets) در ترنزینت کش می‌شود (TTL پیش‌فرض ۳۰۰ ثانیه، فیلتر `jaamstore_catalog_cache_ttl`) و facets در مسیر دوگروهی از اجتماع گروه‌ها (همان مجموعه «جستجو+دسته») محاسبه می‌شود و کوئری facets جدا روی miss هم اجرا نمی‌شود (به‌جز مسیرهای slug/new که کش می‌شوند). کلید کش شامل نسخه ایندکس است: `ProductAdapter` هنگام ذخیره محصول (throttle ده‌ثانیه‌ای) و پایان بازسازی ایندکس نسخه را بالا می‌برد. hitها هیچ کوئری محصولی نمی‌زنند (فقط ساخت DTO برش صفحه) و `SQL_CALC_FOUND_ROWS`ها حذف شدند (تعداد کل از شمارش شناسه‌ها).
 
-## تست‌ها (نوشتن با ما، اجرا و ثبت نتیجه با شما)
+## اصلاحات دور سوم (بریف بهره‌وری/امنیت/نگهداری)
 
-طبق توافق، تست‌ها فقط نوشته شده‌اند و در این محیط اجرا نمی‌شوند:
+- **رفع علت ریشه‌ای ۳ شکست `short_name`:** در `Normalizer::short_name` الگوی
+  پایانی `'/[\s•|،\-/]+$/u'` اسلشِ داخل کلاس را escape نکرده بود؛ PCRE الگو را
+  در همان اسلش تمام‌شده می‌دید (`Unknown modifier ']'`) و `preg_replace`
+  همیشه null برمی‌گرداند و نام کوتاه به fallback عنوان کامل می‌افتاد. با
+  دلیمیتر `#` اصلاح شد. همین اجرا روی PHP واقعی (۸٫۴) علت را ثابت کرد.
+- **خطای TypeError تست:** `OptionsSchemaTest` خط ۱۵۰ آرگومان‌های `assertCount`
+  جابه‌جا بودند (`assertCount( $keys, ... )` به‌جای `count( $keys )`)؛ اصلاح شد.
+- **برند مک‌بوک:** `AttributeMapper::resolve_brand` مترادهای شناخته‌شده را
+  یکدست می‌کند («آیفون، Apple»/«Apple» ← «اپل»، «Samsung» ← «سامسونگ»)؛
+  برند ناشناخته دست‌نخورده می‌ماند + تست رگرسیون.
+- **قالب‌های برگه سیستمی (وضعیت صریح):** در فاز ۳ هیچ قالبی assign نمی‌شود؛
+  ستون قالب در `Permalinks::SYSTEM_PAGES` برای همه برگه‌ها `null` است و
+  `create_system_pages` فقط با `locate_template` (و مسیر ثبت‌شده) assign
+  می‌کند. قالب‌های واقعی در فازهای ۵ تا ۷ می‌آیند. نگاشت `ServicePagesMetaBox`
+  فقط تشخیص است، نه assign.
+- **کوئری کاتالوگ بدون واکشی نامحدود:** صفحه‌بندی کامل در SQL است
+  (`posts_per_page` محدود + `offset` گروهی بر اساس شمارنده‌های کش‌شده)؛
+  کش ترنزینت فقط شمارنده گروه‌ها و facets را نگه می‌دارد (کلید هش فیلتر +
+  نسخه ایندکس) و شناسه‌های صفحه در هر درخواست با کوئری محدود واکشی
+  می‌شوند. facets و هندزفری روی miss در تکه‌های ۵۰۰تایی واکشی می‌شوند.
+  پلن کوئری و تصمیم‌ها در کامنت‌های `CollectionQuery` و گزارش بریف آمده است.
+- **بازسازی ایندکس بچِ قابل ادامه + بک‌فیل خودکار:** `rebuild_batch`
+  (بچ ۳۰تایی با cursor صفحه و پیشرفت آپشنی)؛ پس از ارتقا
+  (`jaamstore_index_version`) هر درخواست حداکثر یک بچ بک‌فیل اجرا می‌کند تا
+  ایندکس کامل شود. dedupe پنج هوک ذخیره محصول با memo درون‌درخواستی:
+  هر محصول یک بار در هر درخواست ایندکس می‌شود.
+- **امنیت تنظیمات:** آپشن تنظیمات و آپشن‌های کمکی با `autoload=false`؛
+  کنترل هم‌زمانی با revision (ذخیره/بازنشانی/درون‌ریزی با revision نامطابق
+  با ۴۰۹ رد می‌شوند)؛ سقف ۱MB و عمق ۲۴/گره ۲۰۰۰۰ برای درون‌ریزی JSON؛
+  فیلتر `woocommerce_product_editor_enabled` طبق چک‌لیست پلن ثبت شد
+  (در سورس فعلی ووکامرس وجود ندارد — گارد آینده، تصمیم مستند در گزارش).
+- **CSS:** باندل‌های مینیفای‌شده (`tools/build-css.mjs`) و بارگذاری شرطی
+  ماژول‌ها (storefront فقط صفحه اصلی، shop فقط بافت فروشگاه، compare فقط
+  برگه مقایسه، content فقط بافت محتوا، orders فقط بافت سفارش) با حفظ
+  دقیق ترتیب cascade.
+- **نگهداری:** تفکیک `OptionsSchema` (۱۰۹۲ خط) به
+  `OptionsDefaults`/`OptionsStorage`/`OptionsSanitizer` + فاساد؛ تفکیک
+  رندر تب‌های `OptionsPage` به trait ‏`OptionsTabsRenderer`؛
+  `declare(strict_types=1)` در همه فایل‌های `inc` و `functions.php`؛
+  تنظیمات `phpcs` (WordPress standard) و `phpstan` سطح ۲ و CI ‏GitHub
+  Actions اجرای PHPUnit در هر پوش (phpcs/phpstan فعلاً continue-on-error
+  تا baseline پاک شود).
+
+## تست‌ها
+
+سوئیت شامل ۸۷ تست Unit + ۱۲ تست یکپارچه روی هارنس وردپرس جعلی
+(`tests/Integration/FakeWordPress.php`) است و در CI ‏GitHub Actions در هر
+پوش اجرا می‌شود:
 
 ```bash
 cd wp-content/themes/jaamstore
-phpunit --testsuite Unit -c tests/phpunit.xml.dist
+phpunit -c tests/phpunit.xml.dist
 ```
 
-- `tests/Unit/NormalizerTest.php`، `AttributeMapperTest.php`،
-  `CollectionQueryTest.php` (فقط پارامترها و مرتب‌سازی درون‌حافظه‌ای)،
-  `ProductAdapterTest.php` (محصول جعلی هم‌قرارداد ووکامرس)،
-  `OptionsSchemaTest.php`، `MetaSanitizersTest.php` و `IconsTest.php` روی
-  استاب‌های `tests/bootstrap.php` بدون وردپرس اجرا می‌شوند.
-- تست‌های یکپارچه روی دیتابیس واقعی (کوئری کاتالوگ، ذخیره AJAX پنل و
-  متاباکس‌های خدماتی) در `tests/Integration/README.md` فهرست شده و در فاز
-  ۵/۶ فعال می‌شوند.
+- `tests/Unit/*` روی استاب‌های `tests/bootstrap.php` بدون وردپرس اجرا می‌شوند.
+- `tests/Integration/ThemeActivationTest.php` (فعال‌سازی، برگه‌های سیستمی،
+  مسیریابی فارسی، Zero Gutenberg)، `CatalogSearchTest.php` (ایندکس و
+  جستجوهای زنده، برند مک‌بوک، صفحه‌بندی SQL، نبود واکشی نامحدود) و
+  `OptionsPanelTest.php` (رندر ۷ تب، revision، سقف ایمپورت) مسیر واقعی
+  قالب را روی هارنس جعلی تمرین می‌کنند.
 
 ## محدودیت‌های عمدی این مرحله (طبق پلن)
 

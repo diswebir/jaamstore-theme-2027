@@ -1,4 +1,5 @@
 <?php
+declare( strict_types=1 );
 /**
  * تبدیل WC_Product به DTO استاندارد قالب + ایندکس خودکار هنگام ذخیره.
  *
@@ -18,8 +19,20 @@ namespace JaamStore\Catalog;
 
 class ProductAdapter {
 
+	/** نسخه طرح ایندکس متا؛ با تغییر کلیدها/ساختار بالا می‌رود و backfill خودکار اجرا می‌شود. */
+	private const INDEX_VERSION = 1;
+
+	/** ایندکس‌شده‌های همین درخواست (dedupe هوک‌ها: چند هوک ذخیره ← یک اجرا). */
+	private static $indexed_in_request = [];
+
+	private static $backfill_running = false;
+
 	/** ثبت هوک‌های ایندکس‌سازی هنگام ذخیره محصول در پیشخوان کلاسیک. */
 	public static function register_hooks(): void {
+		// بک‌فیل خودکار پس از ارتقا: هر درخواست حداکثر یک بچ ۳۰تایی تا کامل‌شدن.
+		if ( function_exists( 'add_action' ) ) {
+			add_action( 'init', [ __CLASS__, 'maybe_backfill' ] );
+		}
 		add_action( 'save_post_product', [ __CLASS__, 'handle_save_post' ], 20, 2 );
 		add_action( 'woocommerce_update_product', [ __CLASS__, 'index_product_by_id' ] );
 		if ( function_exists( 'add_action' ) ) {
@@ -63,35 +76,145 @@ class ProductAdapter {
 			$id = $parent_id;
 			$product = $parent;
 		}
+		// dedupe چند هوک ذخیره در یک درخواست: محصولِ حل‌شده (والد) یک بار ایندکس می‌شود.
+		if ( isset( self::$indexed_in_request[ $id ] ) ) {
+			return self::$indexed_in_request[ $id ];
+		}
 		$dto = self::to_dto( $product );
 		self::write_index_meta( $id, $dto );
+		self::$indexed_in_request[ $id ] = $dto;
 		// کش کاتالوگ با نسخه ایندکس کار می‌کند؛ ذخیره محصول آن را بالا می‌برد (throttle داخلی).
 		CollectionQuery::bump_cache_version();
 		return $dto;
 	}
 
-	/** بازسازی ایندکس همه محصولات (ابزار تب ۷ پنل). خروجی: تعداد ایندکس‌شده‌ها. */
-	public static function rebuild_all_index( int $limit = 0 ): int {
+	/** اندازه بچ بازسازی/بک‌فیل (قابل ادامه با cursor صفحه). */
+	private const REBUILD_BATCH_SIZE = 30;
+
+	/**
+	 * یک بچ بازسازی ایندکس (صفحه $paged با اندازه $batch_size) — بدون واکشی نامحدود.
+	 * پیشرفت در آپشن jaamstore_rebuild_progress نگه داشته می‌شود تا اجرا در
+	 * چند درخواست ادامه پیدا کند؛ پایان کار نسخه ایندکس را ثبت و کش را تازه می‌کند.
+	 *
+	 * @return array{indexed:int,paged:int,done:bool,total:int}
+	 */
+	public static function rebuild_batch( int $paged = 1, int $batch_size = self::REBUILD_BATCH_SIZE ): array {
+		$paged = max( 1, $paged );
+		$batch_size = max( 1, $batch_size );
+
 		if ( ! class_exists( 'WP_Query' ) || ! function_exists( 'wc_get_product' ) ) {
-			return 0;
+			return [ 'indexed' => 0, 'paged' => $paged, 'done' => true, 'total' => 0 ];
 		}
+
 		$query = new \WP_Query(
 			[
 				'post_type' => 'product',
 				'post_status' => 'publish',
 				'fields' => 'ids',
-				'posts_per_page' => $limit > 0 ? $limit : -1,
+				'posts_per_page' => $batch_size,
+				'paged' => $paged,
+				'orderby' => 'ID',
+				'order' => 'ASC',
 				'no_found_rows' => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
 			]
 		);
+		$ids = (array) $query->posts;
+
 		$count = 0;
-		foreach ( (array) $query->posts as $product_id ) {
+		foreach ( $ids as $product_id ) {
 			if ( self::index_product_by_id( (int) $product_id ) ) {
 				$count++;
 			}
 		}
-		CollectionQuery::bump_cache_version( true );
-		return $count;
+
+		$done = count( $ids ) < $batch_size;
+		$next_paged = $paged + 1;
+
+		$progress = self::rebuild_progress();
+		$progress['indexed'] = (int) ( $progress['indexed'] ?? 0 ) + $count;
+		$progress['paged'] = $next_paged;
+		$total = (int) $progress['indexed'];
+		if ( $done ) {
+			$progress = [ 'paged' => 1, 'indexed' => 0 ];
+			if ( function_exists( 'update_option' ) ) {
+				update_option( 'jaamstore_index_version', self::INDEX_VERSION, false );
+			}
+			CollectionQuery::bump_cache_version( true );
+		}
+		self::save_rebuild_progress( $progress );
+
+		return [
+			'indexed' => $count,
+			'paged' => $next_paged,
+			'done' => $done,
+			'total' => $total,
+		];
+	}
+
+	/** پیشرفت بازسازی ذخیره‌شده (cursor صفحه + شمارش)؛ خالی یعنی از ابتدا. */
+	private static function rebuild_progress(): array {
+		$progress = function_exists( 'get_option' ) ? get_option( 'jaamstore_rebuild_progress', [] ) : [];
+		if ( ! is_array( $progress ) ) {
+			return [ 'paged' => 1, 'indexed' => 0 ];
+		}
+		return [
+			'paged' => max( 1, (int) ( $progress['paged'] ?? 1 ) ),
+			'indexed' => max( 0, (int) ( $progress['indexed'] ?? 0 ) ),
+		];
+	}
+
+	private static function save_rebuild_progress( array $progress ): void {
+		if ( function_exists( 'update_option' ) ) {
+			// autoload=false: پیشرفت بازسازی نباید در هر بارگذاری آپشن‌ها بیاید.
+			update_option( 'jaamstore_rebuild_progress', $progress, false );
+		}
+	}
+
+	/**
+	 * بک‌فیل خودکار پس از ارتقا: اگر نسخه ایندکس ذخیره‌شده عقب‌تر از طرح فعلی بود،
+	 * هر درخواست حداکثر یک بچ پردازش می‌کند تا فروشگاه بدون ایندکس دیده نشود
+	 * (محصول تازه از هوک ذخیره پوشش داده می‌شود؛ این فقط داده‌های قدیمی است).
+	 */
+	public static function maybe_backfill(): void {
+		if ( self::$backfill_running || ! function_exists( 'get_option' ) ) {
+			return;
+		}
+		$installed = (int) get_option( 'jaamstore_index_version', 0 );
+		if ( $installed >= self::INDEX_VERSION ) {
+			return;
+		}
+		self::$backfill_running = true;
+		try {
+			$progress = self::rebuild_progress();
+			self::rebuild_batch( $progress['paged'] );
+		} finally {
+			self::$backfill_running = false;
+		}
+	}
+
+	/** بازسازی ایندکس همه محصولات (ابزار تب ۷ پنل). خروجی: تعداد ایندکس‌شده‌ها. */
+	public static function rebuild_all_index( int $limit = 0 ): int {
+		$progress = self::rebuild_progress();
+		$paged = $progress['paged'];
+		$total = 0;
+
+		do {
+			$batch_size = self::REBUILD_BATCH_SIZE;
+			if ( $limit > 0 ) {
+				$remaining = $limit - $total;
+				if ( $remaining <= 0 ) {
+					break;
+				}
+				$batch_size = min( $batch_size, $remaining );
+			}
+			$result = self::rebuild_batch( $paged, $batch_size );
+			$total += (int) $result['indexed'];
+			$paged = (int) $result['paged'];
+		} while ( ! $result['done'] );
+
+		return $total;
 	}
 
 	private static function write_index_meta( int $id, array $dto ): void {
