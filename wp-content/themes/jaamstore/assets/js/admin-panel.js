@@ -1,0 +1,284 @@
+/* global JaamAdmin, jQuery, wp, ajaxurl */
+(($, config) => {
+  'use strict';
+  const editors = new Map();
+  const dirty = new Set();
+  const panel = document.querySelector('.jaam-panel');
+  let timer;
+  function notify(message) {
+    const status = panel?.querySelector('.j-status');
+    if (!status) return window.alert(message);
+    status.hidden = false;
+    status.textContent = message;
+    clearTimeout(timer);
+    timer = setTimeout(() => { status.hidden = true; }, 4000);
+  }
+  async function request(op, args = {}) {
+    const response = await fetch(ajaxurl, {
+      method: 'POST', body: new URLSearchParams({action:'jaam_admin', nonce:config.nonce, op, ...args}),
+    });
+    if (response.status === 403) throw Error('مجوز یا نشست معتبر نیست. صفحه را تازه کنید.');
+    const result = await response.json();
+    if (!result.success) throw Error(result.data || 'درخواست ناموفق بود. صفحه را تازه کنید.');
+    return result.data;
+  }
+  function el(parent, tag, cls = '', text = '') {
+    const node = document.createElement(tag);
+    node.className = cls;
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  function button(parent, text, fn, cls = 'button') {
+    const b = el(parent, 'button', cls, text);
+    b.type = 'button';
+    b.onclick = fn;
+    return b;
+  }
+  function picker(title, values, draw, choose) {
+    const dialog = el(document.body, 'dialog', 'jaam-picker');
+    dialog.dir = 'rtl';
+    button(dialog, 'بستن', () => dialog.close());
+    el(dialog,'h2','',title);
+    const grid = el(dialog,'div','j-grid');
+    Object.entries(values).forEach(([key, item]) => {
+      const b = button(grid,'',() => { choose(key); dialog.close(); },'j-choice');
+      draw(b,key,item);
+    });
+    dialog.onclose = () => dialog.remove();
+    dialog.showModal();
+  }
+  function artwork(box, type, initial, set) {
+    const preview = el(box,'div','j-preview');
+    let current;
+    function show(key, url) {
+      current = key;
+      preview.replaceChildren();
+      if (type === 'icon') {
+        // Only the theme's built-in SVG registry is trusted markup.
+        if (config.icons[key]) preview.innerHTML = config.icons[key].svg;
+      } else if (url || config.images[key]) {
+        el(preview,'img').src = url || config.images[key];
+      } else if (key) {
+        request('lookup',{kind:'image',id:key}).then(items => {
+          if (current === key && items[key]) show(key,items[key]);
+        }).catch(() => {});
+      }
+    }
+    show(initial);
+    if (type === 'image') {
+      button(box,'رسانه وردپرس',() => {
+        const frame = wp.media({title:'انتخاب تصویر',library:{type:'image'},multiple:false});
+        frame.on('select',() => {
+          const image = frame.state().get('selection').first().toJSON();
+          set(String(image.id)); show(String(image.id),image.url);
+        });
+        frame.open();
+      });
+    }
+    const icons = type === 'icon';
+    const title = icons ? 'انتخاب آیکون' : 'گالری استودیویی';
+    button(box,title,() => picker(title,icons ? config.icons : config.images,(b,key,item) => {
+      if (icons) b.innerHTML = item.svg;
+      else el(b,'img').src = item;
+      el(b,'span','',icons ? item.label : key.split('/')[1]);
+    },key => { set(key); show(key); }));
+    button(box,'حذف',() => { set(''); show(''); },'button-link-delete');
+  }
+  function lookup(box, kind, value, set, label) {
+    const input = el(box,'input');
+    input.type = 'search'; input.placeholder = 'جستجو…'; input.setAttribute('aria-label',label);
+    const selected = el(box,'div','j-selected');
+    const list = el(box,'div','j-results');
+    let timeout, seq = 0;
+    function select(id, text) {
+      seq++; clearTimeout(timeout); list.replaceChildren(); selected.replaceChildren(); input.value = '';
+      if (!id) return;
+      selected.textContent = `${text} • ${id} `;
+      button(selected,'حذف',() => { set(0); select(0); },'button-link-delete');
+    }
+    if (value) {
+      select(value,'شناسه');
+      const ticket = seq;
+      request('lookup',{kind,id:value}).then(items => {
+        if (seq === ticket && items[value]) select(value,items[value]);
+      }).catch(() => {});
+    }
+    input.oninput = () => {
+      const ticket = ++seq;
+      clearTimeout(timeout); list.replaceChildren();
+      if (!input.value.trim()) return;
+      timeout = setTimeout(async () => {
+        try {
+          const items = await request('lookup',{kind,q:input.value});
+          if (ticket !== seq) return;
+          if (!Object.keys(items).length) list.textContent = 'نتیجه‌ای یافت نشد';
+          Object.entries(items).forEach(([id,text]) => button(list,`${text} • ${id}`,() => {
+            select(id,text); set(Number(id));
+          }));
+        } catch (error) { list.textContent = error.message; }
+      },300);
+    };
+  }
+  function sortable(container, changed) {
+    $(container).sortable({items:'> .j-row',handle:'.j-grip',axis:'y',update(event,ui) {
+      if (ui.item.parent()[0] === container) changed([...container.children].map(row => row.record));
+    }});
+  }
+  function row(parent,title,record,remove) {
+    const details = el(parent,'details','j-row');
+    details.record = record;
+    const summary = el(details,'summary');
+    el(summary,'span','j-grip','⠿');
+    el(summary,'span','j-caption',title);
+    if (remove) button(summary,'حذف',event => {
+      event.preventDefault(); event.stopPropagation();
+      if (confirm('این مورد حذف شود؟')) { details.remove(); remove(); }
+    },'button-link-delete');
+    return details;
+  }
+  function fields(parent,schema,data,sync) {
+    const grid = el(parent,'div','j-fields');
+    for (const [key,[label,type = 'text',initial,choices]] of Object.entries(schema)) {
+      const value = data[key] ??= structuredClone(initial ?? ({rows:[],group:{},multi:[],toggle:false}[type] ?? ''));
+      const set = next => {
+        data[key] = next;
+        if (key === 'title' && parent.matches('.j-row')) parent.querySelector('.j-caption').textContent = next || label;
+        sync();
+      };
+      const box = el(grid,'div',`j-field j-${type}`);
+      el(box,'strong','',label);
+      if (type === 'rows') {
+        const list = el(box,'div','j-list');
+        function add(item,open = false) {
+          const details = row(list,item.title || label,item,() => {
+            value.splice(value.indexOf(item),1); sync();
+          });
+          fields(details,choices,item,sync); details.open = open;
+        }
+        value.forEach(item => add(item));
+        sortable(list,items => { value.splice(0,value.length,...items); sync(); });
+        button(box,'+ افزودن',() => { const item = {}; value.push(item); add(item,true); sync(); });
+        if (key === 'colors') {
+          const palette = el(box,'div','j-palette');
+          Object.entries(config.colors).forEach(([title,color]) => {
+            const b = button(palette,'',() => { const item = {title,color}; value.push(item); add(item); sync(); },'j-swatch');
+            b.style.backgroundColor = color; b.title = title; b.setAttribute('aria-label',title);
+          });
+        }
+      } else if (type === 'group') fields(box,choices,value,sync);
+      else if (['product','page','product_cat','category'].includes(type)) lookup(box,type,value,set,label);
+      else if (['image','icon'].includes(type)) artwork(box,type,value,set);
+      else if (['select','multi'].includes(type)) {
+        const select = el(box,'select'); select.multiple = type === 'multi'; select.setAttribute('aria-label',label);
+        Object.entries(choices).forEach(([id,text]) => select.add(new Option(text,id,false,select.multiple ? value.includes(id) : value === id)));
+        select.onchange = () => set(select.multiple ? [...select.selectedOptions].map(o => o.value) : select.value);
+      } else {
+        const input = el(box,['area','rich','badge','map'].includes(type) ? 'textarea' : 'input');
+        input.setAttribute('aria-label',label);
+        if (type === 'toggle') { input.type = 'checkbox'; input.checked = value; }
+        else {
+          if (['count','number'].includes(type)) { input.type = 'number'; input.min = type === 'count' ? 1 : 0; }
+          if (['url','tel','email','badge','map'].includes(type)) input.dir = 'ltr';
+          input.value = value;
+        }
+        input.oninput = () => set(type === 'toggle' ? input.checked : input.value);
+        if (type === 'color') $(input).wpColorPicker({change:(_,ui) => set(ui.color.toString()),clear:() => set('')});
+        if (type === 'spec') {
+          const list = el(box,'datalist'); list.id = 'spec-'+Math.random().toString(36).slice(2);
+          input.setAttribute('list',list.id);
+          config.groups.forEach(title => { el(list,'option').value = title; });
+        }
+        if (type === 'rich') {
+          for (const [tag,text] of [['strong','پررنگ'],['em','مورب'],['p','پاراگراف']]) button(box,text,() => {
+            const {selectionStart:a,selectionEnd:b} = input;
+            input.setRangeText(`<${tag}>${input.value.slice(a,b)}</${tag}>`,a,b,'select');
+            input.focus(); set(input.value);
+          });
+        }
+      }
+    }
+  }
+  document.querySelectorAll('.jaam-fields').forEach(root => {
+    const hidden = root.querySelector('input');
+    const key = hidden.name.slice(5,-1);
+    const schema = JSON.parse(root.dataset.schema);
+    const initial = JSON.parse(hidden.value);
+    const body = el(root,'div');
+    function render(data) {
+      if ($(body).hasClass('ui-sortable')) $(body).sortable('destroy');
+      $(body).empty();
+      let ready = false;
+      const sync = () => {
+        hidden.value = JSON.stringify(data);
+        if (ready && panel) dirty.add(key);
+      };
+      if (key === 'home') {
+        for (const section of Object.keys(data)) {
+          const [label,,,children] = schema[section];
+          fields(row(body,label,section),children,data[section],sync);
+        }
+        sortable(body,keys => { data = Object.fromEntries(keys.map(k => [k,data[k]])); sync(); });
+      } else fields(body,schema,data,sync);
+      sync(); hidden.disabled = false; ready = true; dirty.delete(key);
+    }
+    render(structuredClone(initial));
+    editors.set(key,{render,hidden});
+    if (key === 'category' && document.querySelector('#addtag')) {
+      $(document).ajaxComplete((_,xhr,settings) => {
+        if (String(settings.data).includes('action=add-tag') && xhr.responseXML?.querySelector('term_id,term') && !xhr.responseXML.querySelector('wp_error')) render(structuredClone(initial));
+      });
+    }
+  });
+  const template = document.querySelector('#page_template');
+  if (template) {
+    const refresh = () => ['terms','faq','licenses','contact'].forEach(key => {
+      const box = document.getElementById('jaam-'+key);
+      if (box) box.hidden = template.value !== `page-templates/template-${key}.php`;
+    });
+    template.addEventListener('change',refresh); refresh();
+  }
+  if (!panel) return;
+  window.addEventListener('beforeunload', event => {
+    if (dirty.size) { event.preventDefault(); event.returnValue = ''; }
+  });
+  const tabs = [...panel.querySelectorAll('[data-tab]')];
+  function navigate() {
+    const active = tabs.find(t => '#'+t.dataset.tab === location.hash) || tabs[0];
+    tabs.forEach(t => { t.hidden = t !== active; });
+    panel.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current',String(a.hash === '#'+active.dataset.tab)));
+  }
+  window.addEventListener('hashchange',navigate); navigate();
+  async function run(op,file) {
+    if (op === 'export' && dirty.size && !confirm('فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟')) return;
+    const tab = tabs.find(t => !t.hidden).dataset.tab;
+    if (['import','reset'].includes(op) && !confirm('مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟')) return;
+    const controls = panel.querySelector('.j-layout');
+    controls.inert = true;
+    try {
+      if (op === 'export') {
+        const data = await request(op);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+        a.download = 'jaamstore.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),1000);
+      } else if (op === 'index') {
+        let page = 1, count = 0, size;
+        do { size = await request(op,{page:page++}); count += size; notify(`بازسازی: ${count}`); } while (size === 50);
+        notify(`بازسازی کامل شد: ${count} محصول`);
+      } else {
+        const json = file ? await file.text() : editors.get(tab).hidden.value;
+        if (file) {
+          try { JSON.parse(json); } catch { throw Error('فایل پشتیبان JSON معتبر نیست.'); }
+        }
+        const data = await request(op,{tab,json});
+        for (const key of op === 'import' ? Object.keys(data) : [tab]) editors.get(key)?.render(data[key]);
+        notify('تنظیمات با موفقیت ذخیره شد.');
+      }
+    } catch (error) { notify(error.message); }
+    finally { controls.inert = false; }
+  }
+  panel.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => run(b.dataset.tool));
+  panel.querySelector('.j-tools [type=file]').onchange = event => {
+    const file = event.target.files[0]; if (file) run('import',file); event.target.value = '';
+  };
+})(jQuery,JaamAdmin);

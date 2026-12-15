@@ -1,0 +1,21 @@
+<?php
+namespace JaamStore;
+
+final class Bootstrap {
+    public static function boot(): void {
+        add_action('after_setup_theme', [Setup\ThemeSetup::class, 'register']);
+        Setup\ClassicMode::register();
+        Catalog\ProductAdapter::register();
+        Catalog\ProductImages::register();
+        Catalog\ProductIndex::register();
+        Catalog\CollectionQuery::register();
+        if (is_admin()) {
+            Setup\Permalinks::admin();
+            Admin\ThemeOptions\OptionsPage::register();
+            Admin\MetaBoxes\Manager::register();
+        } else {
+            add_action('template_redirect', [Setup\Permalinks::class, 'redirect'], 1);
+            Setup\Enqueue::register();
+        }
+    }
+}

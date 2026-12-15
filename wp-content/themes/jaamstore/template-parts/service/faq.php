@@ -1,0 +1,29 @@
+<?php
+$sections = get_post_meta(get_the_ID(),'_jaam_faq_sections',true) ?: [];
+$entities = [];
+if (!$sections) { return; }
+?>
+<div data-faq>
+    <input type="search" aria-label="جستجو در سوالات" placeholder="جستجو در سوالات">
+    <?php foreach ($sections as $section) : ?>
+        <section>
+            <h2><?php echo esc_html($section['title']); ?></h2>
+            <div class="faq-list">
+                <?php foreach ($section['questions'] as $question) :
+                    if (!$question['title'] || !$question['answer']) { continue; }
+                    $entities[] = ['@type'=>'Question','name'=>$question['title'],'acceptedAnswer'=>[
+                        '@type'=>'Answer','text'=>wp_strip_all_tags($question['answer']),
+                    ]]; ?>
+                    <details>
+                        <summary><?php echo esc_html($question['title']); ?></summary>
+                        <?php echo wp_kses_post(wpautop($question['answer'])); ?>
+                    </details>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endforeach; ?>
+    <p role="status" hidden>پرسشی پیدا نشد.</p>
+</div>
+<?php if ($entities) : ?>
+<script type="application/ld+json"><?php echo wp_json_encode(['@context'=>'https://schema.org','@type'=>'FAQPage','mainEntity'=>$entities],JSON_HEX_TAG | JSON_UNESCAPED_UNICODE); ?></script>
+<?php endif; ?>

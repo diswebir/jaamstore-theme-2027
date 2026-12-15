@@ -1,0 +1,5 @@
+@import './fonts.css';
+body { direction: rtl; font: 16px/2 Vazirmatn, Tahoma, sans-serif; color: #303239; }
+h2, h3 { color: #18191d; line-height: 1.6; margin-block: 1.5em .5em; }
+h2 { font-size: 1.5em; }
+h3 { font-size: 1.25em; }

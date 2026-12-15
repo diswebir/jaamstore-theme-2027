@@ -1,0 +1,122 @@
+<?php
+namespace JaamStore\Setup;
+
+final class Permalinks {
+    private const PAGES = [
+        'shop' => 'فروشگاه', 'categories' => 'همه دسته‌بندی‌ها', 'daily-price' => 'لیست قیمت موبایل',
+        'compare' => 'مقایسه پیشرفته محصولات', 'wishlist' => 'علاقه‌مندی‌ها', 'cart' => 'سبد خرید جم استور',
+        'checkout' => 'ثبت سفارش جم استور', 'tracing' => 'پیگیری سفارش', 'my_account' => 'حساب کاربری',
+        'blog' => 'مجله جم', 'faq' => 'سوالات متداول', 'terms' => 'قوانین و مقررات',
+        'licenses' => 'مجوزهای فروشگاه', 'contact' => 'ارتباط با ما',
+    ];
+    private const ALIASES = [
+        'categories' => 'product-category', 'blog' => 'وبلاگ', 'compare' => 'مقایسه',
+        'wishlist' => 'لیست-علاقه-مندی', 'faq' => 'سوالات-متداول', 'terms' => 'قوانین-و-مقررات',
+        'licenses' => 'مجوز-ها', 'contact' => 'ارتباط-با-ما', 'my_account' => 'my-account',
+    ];
+    private const OPTIONS = [
+        'blog' => 'page_for_posts', 'shop' => 'woocommerce_shop_page_id', 'cart' => 'woocommerce_cart_page_id',
+        'checkout' => 'woocommerce_checkout_page_id', 'my_account' => 'woocommerce_myaccount_page_id',
+        'terms' => 'woocommerce_terms_page_id',
+    ];
+
+    private static function template(string $key): string {
+        if (in_array($key, ['shop', 'blog'], true)) {
+            return '';
+        }
+        $name = $key === 'my_account' ? 'account' : $key;
+        return "page-templates/template-$name.php";
+    }
+
+    public static function find(string $key): int {
+        if (!isset(self::PAGES[$key])) {
+            return 0;
+        }
+        $ids = get_option('jaam_pages', []);
+        $native = isset(self::OPTIONS[$key]) ? get_option(self::OPTIONS[$key]) : 0;
+        foreach ([$native, $ids[$key] ?? 0] as $id) {
+            if ($id > 0 && get_post_type($id) === 'page' && !in_array(get_post_status($id), ['trash', 'auto-draft'], true)) {
+                return (int) $id;
+            }
+        }
+        foreach (array_filter([$key, self::ALIASES[$key] ?? null]) as $path) {
+            $page = get_page_by_path($path, OBJECT, ['page']);
+            if ($page && $page->post_status !== 'trash') {
+                return $page->ID;
+            }
+        }
+        $template = self::template($key);
+        if (!$template) {
+            return 0;
+        }
+        $matches = get_posts(['post_type' => 'page', 'fields' => 'ids', 'numberposts' => 1,
+            'meta_key' => '_wp_page_template', 'meta_value' => $template]);
+        return $matches[0] ?? 0;
+    }
+
+    public static function redirect(): void {
+        global $wp;
+        if (!is_404() || !in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+            return;
+        }
+        $path = rawurldecode(trim($wp->request, '/'));
+        $key = isset(self::PAGES[$path]) ? $path : array_search($path, self::ALIASES, true);
+        if ($key && ($url = jaam_page_url($key))) {
+            $target = rawurldecode((string) wp_parse_url($url, PHP_URL_PATH));
+            if (untrailingslashit($target) !== untrailingslashit(rawurldecode(wp_parse_url(home_url('/' . $wp->request), PHP_URL_PATH)))) {
+                // Aliases must not discard selected products, filters or tracking parameters.
+                $args = array_filter(wp_unslash($_GET), 'is_scalar');
+                unset($args['page_id'], $args['p'], $args['pagename']);
+                wp_safe_redirect(add_query_arg(array_map('rawurlencode', $args), $url));
+                exit;
+            }
+        }
+    }
+
+    public static function admin(): void {
+        add_action('admin_post_jaam_pages', [self::class, 'create']);
+    }
+
+    public static function tools(): void {
+        ?>
+        <div><h3>برگه‌های سیستمی</h3>
+        <p>برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند.</p>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        <input type="hidden" name="action" value="jaam_pages">
+        <?php wp_nonce_field('jaam_pages'); submit_button('ساخت/تکمیل برگه‌های سیستمی قالب'); ?>
+        </form>
+        <?php foreach (self::PAGES as $key => $title) : ?>
+            <p><?php echo esc_html($title . ' — ' . (jaam_page_url($key) ?: 'منتشر نشده')); ?></p>
+        <?php endforeach; ?></div>
+        <?php
+    }
+
+    public static function create(): void {
+        if (!current_user_can('manage_options') || !current_user_can('publish_pages')) {
+            wp_die('دسترسی غیرمجاز');
+        }
+        check_admin_referer('jaam_pages');
+        $ids = get_option('jaam_pages', []);
+        foreach (self::PAGES as $key => $title) {
+            $id = self::find($key) ?: wp_insert_post([
+                'post_type' => 'page', 'post_title' => $title, 'post_name' => $key, 'post_status' => 'publish',
+            ], true);
+            if (is_wp_error($id)) {
+                wp_die(esc_html($id->get_error_message()));
+            }
+            if (!current_user_can('edit_post', $id)) {
+                continue;
+            }
+            $ids[$key] = $id;
+            if (($template = self::template($key)) && !get_page_template_slug($id)) {
+                update_post_meta($id, '_wp_page_template', $template);
+            }
+            if (isset(self::OPTIONS[$key]) && get_post_status($id) === 'publish') {
+                update_option(self::OPTIONS[$key], $id);
+            }
+        }
+        update_option('jaam_pages', $ids);
+        wp_safe_redirect(admin_url('admin.php?page=jaamstore#tools'));
+        exit;
+    }
+}

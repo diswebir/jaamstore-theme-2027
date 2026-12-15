@@ -1,0 +1,157 @@
+<?php
+// Standalone contract checks: php tests/catalog.php (no WordPress installation or database writes).
+use JaamStore\Catalog\{Normalizer,AttributeMapper,ProductAdapter,ProductIndex,CollectionQuery};
+
+if (PHP_SAPI !== 'cli' && !defined('JAAM_TEST')) { exit; }
+require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Admin/ThemeOptions/OptionsSchema.php';
+foreach (['Normalizer','AttributeMapper','ProductImages','ProductAdapter','ProductIndex','CollectionQuery'] as $class) {
+    require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Catalog/'.$class.'.php';
+}
+function check($actual,$expected): void {
+    if ($actual !== $expected) { throw new RuntimeException(var_export([$actual,$expected],true)); }
+    $GLOBALS['checks']++;
+}
+$checks = 0;
+foreach ([
+    ['آی فون ١٧ پرو','iphone17 Pro'],['سامسونگ گلکسي ای ۵۶','Samsung Galaxy A56'],
+    ['مک‌بوک ایر','macbook air'],['هندزفری','هدفون'],['هواووی','huawei'],['آنر','honor'],
+    ['شیائومی ردمی نوت ۱۴ پلاس','Xiaomi Redmi Note14 Plus'],['ایکس ۶','X6'],['اس۲۶','S26'],
+    ['ایر پاد پرو مکس','AirPods Pro Max'],['پاور بانک','powerbank'],['واچ','watch'],
+] as [$a,$b]) { check(Normalizer::search($a),Normalizer::search($b)); }
+check(Normalizer::fa('Galaxy ٢5'),'Galaxy ۲۵');
+check(Normalizer::short_name('گوشی موبایل اپل مدل iPhone 17 Pro دو سیم کارت ظرفیت ۲۵۶ گیگابایت'),'آیفون ۱۷ پرو');
+check(Normalizer::capacities('۱ ترابایت، ٢٥٦ GB، 1TB'),[1024,256]);
+check(Normalizer::capacities('۸ گیگابایت'),[8]);
+
+class WC_Product_Attribute {
+    public function __construct(private string $key) {}
+    public function get_name(){ return $this->key; }
+    public function get_visible(){ return true; }
+}
+class WC_Product {
+    public array $values = ['pa_disk'=>'۲۵۶ گیگابایت','رم'=>'۸ گیگ','رنگ'=>'مشکی، طلایی','وزن'=>'۱۷۰ گرم'];
+    public function __construct(public int $id,public float $price,public bool $stock=true,public string $type='simple') {}
+    public function is_type($type){ return $type === $this->type; }
+    public function get_id(){ return $this->id; }
+    public function get_parent_id(){ return 1; }
+    public function is_in_stock(){ return $this->stock; }
+    public function get_price(){ return $this->price; }
+    public function is_purchasable(){ return true; }
+    public function get_variation_prices($display){ return ['price'=>[2=>100,3=>230,4=>280]]; }
+    public function get_attributes(){ return array_map(fn($key)=>new WC_Product_Attribute($key),array_keys($this->values)); }
+    public function get_attribute($key){ return $this->values[$key]; }
+    public function get_meta($key){ return $key === '_jaam_custom_specs' ? [['group'=>'باتری','title'=>'توان','value'=>'۳۰ وات']] : ''; }
+    public function get_name(){ return 'گوشی موبایل Apple iPhone17 Pro'; }
+    public function get_sku(){ return 'ABC123'; }
+    public function get_image_id(){ return 88; }
+    public function get_slug(){ return 'test'; }
+    public function get_permalink(){ return '/test'; }
+}
+function jaam_settings($s){ return ['brand'=>'auto','storage'=>'pa_disk','ram'=>'auto','color'=>'auto','groups'=>[
+    ['title'=>'حافظه','attributes'=>['pa_disk']],['title'=>'خالی','attributes'=>[]]]]; }
+function get_woocommerce_currency(){ return $GLOBALS['currency']; }
+function get_post_meta($id,$key,$single){ return $GLOBALS['meta'][$id][$key] ?? ''; }
+function update_post_meta($id,$key,$value){ $GLOBALS['meta'][$id][$key] = $value; }
+function wc_get_product($id){ return $GLOBALS['products'][$id]; }
+function wc_attribute_label($name,$product){ return $name; }
+function get_post_status($id){ return 'publish'; }
+function get_the_terms($id,$name){ return false; }
+function taxonomy_exists($name){ return false; }
+function wp_get_attachment_image_url($id,$size){ return '/image.jpg'; }
+function wp_strip_all_tags($s){ return strip_tags($s); }
+function wp_slash($s){ return $s; }
+function clean_post_cache($id){}
+function sanitize_title($name){ return $name; }
+function sanitize_text_field($text){ return trim($text); }
+function wp_html_excerpt($s,$max,$suffix){ return $s; }
+$currency = 'IRR';
+$products = [1=>new WC_Product(1,0,true,'variable'),2=>new WC_Product(2,100,false,'variation'),
+    3=>new WC_Product(3,230,true,'variation'),4=>new WC_Product(4,280,true,'variation')];
+check(ProductAdapter::offer($products[1])['price'],23);
+check(ProductAdapter::offer($products[2])['mode'],'unavailable');
+check(ProductAdapter::offer(new WC_Product(5,0))['mode'],'inquiry');
+$currency = 'IRT';
+check(ProductAdapter::offer($products[1])['price'],230);
+$meta[1]['_jaam_price_mode'] = 'inquiry';
+check(ProductAdapter::offer($products[3])['canOrder'],false);
+check(ProductAdapter::offer($products[1])['price'],0);
+$meta[1]['_jaam_price_mode'] = 'auto';
+$card = ProductAdapter::card($products[1]);
+check($card['brand'],'اپل');
+check($card['storage_gb'],[256]);
+check($card['ram_gb'],[8]);
+check(count($card['colors']),2);
+check(isset($card['groups']['خالی']),false);
+check($card['groups']['سایر مشخصات']['وزن'],'۱۷۰ گرم');
+check($card['groups']['باتری']['توان'],'۳۰ وات');
+check(count($card['summary']) <= 6,true);
+ProductIndex::sync(1);
+check($meta[1]['_jaam_can_order'],'1');
+check($meta[1]['_jaam_price'],'230');
+check(str_contains($meta[1]['_jaam_search_index'],'iphone 17 pro'),true);
+check(str_contains($meta[1]['_jaam_search_index'],'abc 123'),true);
+$products[3]->stock = false;
+ProductIndex::sync(1);
+check($meta[1]['_jaam_price'],'280');
+$parse = new ReflectionMethod(CollectionQuery::class,'params');
+$p = $parse->invoke(null,['q'=>'ایفون۱۷','min'=>'۵۰٬۰۰۰','storage'=>'۱ ترابایت','limit'=>999,'sort'=>'unknown']);
+check($p['min'],50000);
+check($p['storage'],1024);
+check($p['limit'],24);
+check($p['sort'],'default');
+check($p['q'],'iphone 17');
+echo "$checks checks passed\n";
+
+// Exercise the actual WHERE and ORDER BY fragments on an in-memory fixture.
+class WP_Query {
+    public function __construct(private array $filters) {}
+    public function get($key){ return $key === 'jaam_filters' ? $this->filters : false; }
+}
+if (class_exists('SQLite3')) {
+    $db = new SQLite3(':memory:');
+    $db->enableExceptions(true);
+    $db->exec('CREATE TABLE posts(ID INTEGER PRIMARY KEY,post_date INTEGER);CREATE TABLE postmeta(post_id INTEGER,meta_key TEXT,meta_value TEXT)');
+    $wpdb = new class {
+        public $posts = 'posts';
+        public $postmeta = 'postmeta';
+        function esc_like($s){ return $s; }
+        function prepare($format,...$values){
+            return preg_replace_callback('/%[sd]/',static function ($match) use (&$values) {
+                $value = array_shift($values);
+                return $match[0] === '%d' ? (string)(int)$value : "'".SQLite3::escapeString((string)$value)."'";
+            },$format);
+        }
+    };
+    foreach ([
+        [1,'iphone 17 pro','اپل','256,512,1024',8,100,7],
+        [2,'iphone 17','اپل','128',6,0,3],
+        [3,'galaxy s 56','سامسونگ','256',8,200,6],
+        [4,'galaxy a 56','سامسونگ','256',12,150,7],
+    ] as [$id,$search_index,$brand,$storage,$ram,$price,$rank]) {
+        $db->exec("INSERT INTO posts VALUES ($id,$id)");
+        $can_order = (int)($price > 0);
+        foreach (compact('search_index','brand','storage','ram','price','rank','can_order') as $field=>$value) {
+            $db->exec("INSERT INTO postmeta VALUES ($id,'_jaam_$field','$value')");
+        }
+    }
+    $results = static function ($filters) use ($db,$parse) {
+        $query = new WP_Query($parse->invoke(null,$filters));
+        $sql = CollectionQuery::clauses(['join'=>'','where'=>''],$query);
+        $rows = $db->query("SELECT posts.ID FROM posts {$sql['join']} WHERE 1=1 {$sql['where']} ORDER BY {$sql['orderby']}");
+        $ids = [];
+        while ($row = $rows->fetchArray(SQLITE3_NUM)) { $ids[] = $row[0]; }
+        return $ids;
+    };
+    check($results([]),[4,1,3,2]);
+    check($results(['sort'=>'new']),[4,3,2,1]);
+    check($results(['sort'=>'cheap']),[1,4,3,2]);
+    check($results(['sort'=>'expensive']),[3,4,1,2]);
+    check($results(['q'=>'گلکسی ای ۵۶']),[4]);
+    check($results(['q'=>'آیفون ۱۷','available'=>'1','brand'=>'اپل','storage'=>512,'ram'=>8,'min'=>99,'max'=>100]),[1]);
+    check($results(['max'=>99]),[]);
+    check($results(['storage'=>25]),[]);
+    check($results(['storage'=>'۱ ترابایت']),[1]);
+    check($results(['storage'=>256,'ram'=>'۸']),[1,3]);
+    check($results(['q'=>'iphone17','sort'=>'new']),[2,1]);
+    echo "$checks checks including SQL passed\n";
+}
