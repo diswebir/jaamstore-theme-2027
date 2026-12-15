@@ -7,6 +7,9 @@
 	'use strict';
 
 	var cfg = window.JaamAdmin || { ajaxUrl: '', nonce: '', studio: { store: [], fallbacks: [] }, i18n: {} };
+	// فضای نام توابع مشترک بین پنل و اسکریپت‌های متاباکس‌ها
+	// (JaamAdmin در فوتر بازنویسی می‌شود؛ این شیء دست‌نخورده می‌ماند).
+	var fns = (window.JaamAdminFns = window.JaamAdminFns || {});
 
 	/* ————— تب‌ها ————— */
 	function initTabs() {
@@ -91,7 +94,12 @@
 					value = $el.val();
 				}
 
-				assign(data, parsePath(name), value);
+				var keys = parsePath(name);
+				// شناسه‌های محصولات دستی: رشتهٔ «۱,۲» ← آرایهٔ عددی (قرارداد ذخیره‌سازی).
+				if (keys[keys.length - 1] === 'ids' && typeof value === 'string') {
+					value = value.split(',').filter(Boolean);
+				}
+				assign(data, keys, value);
 			});
 		return data;
 	}
@@ -150,80 +158,45 @@
 		});
 	}
 
-	/* ————— تکرارگرها: افزودن/حذف/جابه‌جایی ————— */
-	function reindex(container) {
-		// به‌روزرسانی شماره legend پس از حذف.
-		$(container)
-			.children('.jaam-rep-item')
-			.each(function (i) {
-				var $item = $(this);
-				$item.attr('data-index', i);
-				var $legend = $item.children('legend');
-				if ($legend.length && /^\d+$/.test(($legend.text() || '').replace('#', ''))) {
-					$legend.text('#' + (i + 1));
-				}
+	/* ————— تکرارگرها: افزودن/حذف/جابه‌جایی/شماره‌گذاری ————— */
+
+	/**
+	 * بازنویسی نام‌ها و data-index یک تکرارگر عمومی بر اساس data-path.
+	 * بدون این بازشماری، حذف آیتم میانی دو فیلد با یک name می‌سازد
+	 * و PHP هنگام ذخیره، آخرین مقدار را نگه می‌دارد (از دست رفتن داده).
+	 */
+	function renumberRepeater($list) {
+		var path = String($list.closest('[data-jaam-repeater]').data('path') || '');
+		if (!path) return;
+		var esc = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		var re = new RegExp('^' + esc + '\\[\\d+\\]');
+
+		$list.children('.jaam-rep-item').each(function (i) {
+			var $item = $(this).attr('data-index', i);
+			$item.find('[name]').each(function () {
+				var n = $(this).attr('name') || '';
+				$(this).attr('name', n.replace(re, path + '[' + i + ']'));
 			});
+			var $legend = $item.children('legend');
+			var text = ($legend.text() || '').trim();
+			if ($legend.length && (/^#\d+$/.test(text) || text === '#N')) {
+				$legend.text('#' + (i + 1));
+			}
+		});
 	}
 
-	function initRepeater() {
-		$(document).on('click', '[data-jaam-add]', function (e) {
-			e.preventDefault();
-			var $wrap = $(this).closest('[data-jaam-repeater]');
-			var $tpl = $wrap.children('script.jaam-tpl');
-			var $list = $wrap.children('.jaam-repeater-list');
-			var index = $list.children('.jaam-rep-item').length;
-			var html = $tpl.html().replace(/\{\{i\}\}/g, String(index));
-			$list.append(html);
-			makeSortable($list);
-		});
-
-		$(document).on('click', '[data-jaam-del]', function (e) {
-			e.preventDefault();
-			var $item = $(this).closest('.jaam-rep-item, .jaam-spec-row, .jaam-section-row');
-			if ($item.closest('.jaam-mega').length) {
-				$item.remove();
-				return;
-			}
-			$item.remove();
-			reindex($item.parent());
-		});
-
-		// گروه مگامنو.
-		$(document).on('click', '[data-jaam-mega-add]', function (e) {
-			e.preventDefault();
-			var $wrap = $(this).closest('[data-jaam-repeater]');
-			var $tpl = $wrap.children('script.jaam-tpl');
-			var $list = $wrap.children('.jaam-mega');
-			var index = $list.children('.jaam-mega-group').length;
-			var html = $tpl.html().replace(/\{\{g\}\}/g, String(index));
-			$list.append(html);
-			makeSortable($list);
-		});
-
-		// گروه مشخصات فنی.
-		$(document).on('click', '[data-jaam-add-spec]', function (e) {
-			e.preventDefault();
-			var $wrap = $(this).closest('[data-jaam-repeater]');
-			var $list = $wrap.children('.jaam-spec-groups');
-			var index = $list.children('.jaam-spec-row').length;
-			var html = $wrap.children('script.jaam-tpl').html().replace(/\{\{i\}\}/g, String(index));
-			$list.append(html);
-		});
-
-		// جابه‌جایی بخش‌های صفحه اصلی با دکمه.
-		$(document).on('click', '[data-sec-up]', function () {
-			var $row = $(this).closest('.jaam-section-row');
-			$row.prev('.jaam-section-row').length && $row.insertBefore($row.prev('.jaam-section-row'));
-			renumberSections($row.parent());
-		});
-		$(document).on('click', '[data-sec-down]', function () {
-			var $row = $(this).closest('.jaam-section-row');
-			$row.next('.jaam-section-row').length && $row.insertAfter($row.next('.jaam-section-row'));
-			renumberSections($row.parent());
-		});
-
-		$('.jaam-repeater-list, .jaam-mega, .jaam-sections').each(function () {
-			makeSortable($(this));
+	/**
+	 * بازنویسی ایندکسِ اولِ نام‌ها برای لیست‌هایی با پیشوند ثابت
+	 * (مگامنو، گروه‌های مشخصات فنی و…).
+	 */
+	function renumberPrefixed($list, prefix) {
+		var re = new RegExp('^' + prefix + '\\[\\d+\\]');
+		$list.children().each(function (i) {
+			var $item = $(this).attr('data-index', i);
+			$item.find('[name]').each(function () {
+				var n = $(this).attr('name') || '';
+				$(this).attr('name', n.replace(re, prefix + '[' + i + ']'));
+			});
 		});
 	}
 
@@ -239,22 +212,114 @@
 		});
 	}
 
+	/** هدایت بازشماری بر اساس نوع لیست والد. */
+	function renumberContainer($el) {
+		if (!$el || !$el.length) return;
+		if ($el.hasClass('jaam-repeater-list')) {
+			renumberRepeater($el);
+		} else if ($el.hasClass('jaam-mega')) {
+			renumberPrefixed($el, 'megamenu');
+		} else if ($el.hasClass('jaam-spec-groups')) {
+			renumberPrefixed($el, 'spec_groups');
+		} else if ($el.hasClass('jaam-sections')) {
+			renumberSections($el);
+		} else if ($el.hasClass('jaam-faq-sections') || $el.hasClass('jaam-faq-items')) {
+			if (fns.renumberFaq) fns.renumberFaq($el.closest('[data-jaam-faq]'));
+		} else if ($el.hasClass('jaam-clauses')) {
+			if (fns.renumberTerms) fns.renumberTerms($el);
+		} else if ($el.hasClass('jaam-channel-list')) {
+			if (fns.renumberChannels) fns.renumberChannels($el);
+		}
+	}
+
+	/** فعال‌سازی Drag & Drop روی همه لیست‌های مرتب‌شونده (با قفل ضدتکرار). */
+	function refreshSortables($scope) {
+		var sel = '.jaam-repeater-list, .jaam-mega, .jaam-sections, .jaam-faq-sections, .jaam-faq-items, .jaam-clauses, .jaam-channel-list';
+		var $base = $scope && $scope.length ? $scope : $(document);
+		$base.find(sel).addBack(sel).each(function () {
+			makeSortable($(this));
+		});
+	}
+	fns.refreshSortables = refreshSortables;
+
+	function initRepeater() {
+		$(document).on('click', '[data-jaam-add]', function (e) {
+			e.preventDefault();
+			var $wrap = $(this).closest('[data-jaam-repeater]');
+			var $tpl = $wrap.children('script.jaam-tpl');
+			var $list = $wrap.children('.jaam-repeater-list');
+			var index = $list.children('.jaam-rep-item').length;
+			var html = $tpl.html().replace(/\{\{i\}\}/g, String(index));
+			$list.append(html);
+			renumberRepeater($list);
+			makeSortable($list);
+		});
+
+		$(document).on('click', '[data-jaam-del]', function (e) {
+			e.preventDefault();
+			var $item = $(this).closest('.jaam-rep-item, .jaam-spec-row, .jaam-section-row, .jaam-faq-item');
+			if (!$item.length) return;
+			var $parent = $item.parent();
+			$item.remove();
+			renumberContainer($parent);
+		});
+
+		// گروه مگامنو.
+		$(document).on('click', '[data-jaam-mega-add]', function (e) {
+			e.preventDefault();
+			var $wrap = $(this).closest('[data-jaam-repeater]');
+			var $tpl = $wrap.children('script.jaam-tpl');
+			var $list = $wrap.children('.jaam-mega');
+			var index = $list.children('.jaam-mega-group').length;
+			var html = $tpl.html().replace(/\{\{g\}\}/g, String(index));
+			$list.append(html);
+			renumberPrefixed($list, 'megamenu');
+			makeSortable($list);
+		});
+
+		// گروه مشخصات فنی.
+		$(document).on('click', '[data-jaam-add-spec]', function (e) {
+			e.preventDefault();
+			var $wrap = $(this).closest('[data-jaam-repeater]');
+			var $list = $wrap.children('.jaam-spec-groups');
+			var index = $list.children('.jaam-spec-row').length;
+			var html = $wrap.children('script.jaam-tpl').html().replace(/\{\{i\}\}/g, String(index));
+			$list.append(html);
+			renumberPrefixed($list, 'spec_groups');
+		});
+
+		// جابه‌جایی بخش‌های صفحه اصلی با دکمه.
+		$(document).on('click', '[data-sec-up]', function () {
+			var $row = $(this).closest('.jaam-section-row');
+			$row.prev('.jaam-section-row').length && $row.insertBefore($row.prev('.jaam-section-row'));
+			renumberSections($row.parent());
+		});
+		$(document).on('click', '[data-sec-down]', function () {
+			var $row = $(this).closest('.jaam-section-row');
+			$row.next('.jaam-section-row').length && $row.insertAfter($row.next('.jaam-section-row'));
+			renumberSections($row.parent());
+		});
+
+		// جمع‌کردن (Collapse) با کلیک روی legend — خواستهٔ صریح سند فاز ۲.
+		$(document).on('click', '.jaam-rep-item > legend, .jaam-mega-group > legend', function (e) {
+			if ($(e.target).is('button, a, input')) return;
+			if (makeSortable.lastAt && Date.now() - makeSortable.lastAt < 350) return; // پس از درگ، کلیک نادیده گرفته شود
+			$(this).parent().toggleClass('is-collapsed');
+		});
+
+		refreshSortables($(document));
+	}
+
 	function makeSortable($el) {
-		if (!$.fn.sortable || $el.data('jaam-sortable')) return;
+		if (!$.fn.sortable || !$el || !$el.length || $el.data('jaam-sortable')) return;
 		$el.sortable({
-			items: '> .jaam-rep-item, > .jaam-mega-group, > .jaam-section-row',
-			handle: '.jaam-handle, legend, .jaam-rep-item',
+			items: '> .jaam-rep-item, > .jaam-mega-group, > .jaam-section-row, > .jaam-faq-item',
+			handle: '.jaam-handle, legend, .jaam-rep-item, .jaam-faq-item',
 			opacity: 0.9,
 			placeholder: 'ui-sortable-placeholder',
 			stop: function () {
-				$el.find('> .jaam-section-row').each(function (i) {
-					$(this)
-						.find('input[type="hidden"], input[type="checkbox"]')
-						.each(function () {
-							var name = $(this).attr('name') || '';
-							$(this).attr('name', name.replace(/\[\d+\]/, '[' + i + ']'));
-						});
-				});
+				makeSortable.lastAt = Date.now();
+				renumberContainer($el);
 			}
 		});
 		$el.data('jaam-sortable', 1);

@@ -764,6 +764,68 @@ body.jaam-admin-screen {
   font-size: 16px;
 }
 
+/* ————— جمع‌کردن (Collapse) تکرارگرها با کلیک روی legend ————— */
+.jaam-rep-item > legend,
+.jaam-mega-group > legend {
+  cursor: pointer;
+  user-select: none;
+}
+
+.jaam-rep-item > legend::before,
+.jaam-mega-group > legend::before {
+  content: '▾';
+  margin-left: 6px;
+  color: #a0a4ad;
+  font-size: 10px;
+}
+
+.jaam-rep-item.is-collapsed > legend::before,
+.jaam-mega-group.is-collapsed > legend::before {
+  content: '▸';
+}
+
+.jaam-rep-item.is-collapsed > *:not(legend),
+.jaam-mega-group.is-collapsed > *:not(legend) {
+  display: none;
+}
+
+.jaam-rep-item.is-collapsed,
+.jaam-mega-group.is-collapsed {
+  padding-bottom: 12px;
+}
+
+/* ————— لیست‌های تکرارگر متاباکس‌ها (FAQ، قوانین، کانال‌ها) ————— */
+.jaam-faq-sections,
+.jaam-clauses,
+.jaam-channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jaam-faq-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.jaam-faq-item {
+  position: relative;
+  border: 1px dashed var(--jaam-line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px 12px 4px;
+}
+
+/* placeholder درگ‌اند‌دراپ روی همه لیست‌های مرتب‌شونده */
+.ui-sortable-placeholder {
+  visibility: visible !important;
+  border: 2px dashed #d9a900;
+  background: #fff8d766;
+  border-radius: 12px;
+}
+
 /* ————— واکنش‌گرا ————— */
 @media (max-width: 960px) {
   .jaam-layout {

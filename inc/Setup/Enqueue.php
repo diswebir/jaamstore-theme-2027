@@ -116,6 +116,11 @@ final class Enqueue {
 			return;
 		}
 
+		// رسانه وردپرس برای دکمه «آپلود / انتخاب از رسانه» در فیلدهای تصویر پنل و متاباکس‌ها.
+		if ( function_exists( 'wp_enqueue_media' ) ) {
+			wp_enqueue_media();
+		}
+
 		// فونت وزیرمتن + استایل پنل/متاباکس‌های کلاسیک جم استور.
 		$css = JAAMSTORE_DIR . '/assets/css/admin-panel.css';
 		if ( is_readable( $css ) ) {
@@ -144,7 +149,6 @@ final class Enqueue {
 					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 					'nonce'   => wp_create_nonce( 'jaamstore_admin' ),
 					'studio'  => Admin\ThemeOptions\StudioPresets::choices(),
-					'icons'   => \JaamStore\UI\Icons::all_choices(),
 					'i18n'    => array(
 						'saved'       => __( 'ذخیره شد ✓', 'jaamstore' ),
 						'confirmDel'  => __( 'آیا این آیتم حذف شود؟', 'jaamstore' ),

@@ -164,4 +164,82 @@ final class OptionsSchemaTest extends TestCase {
 			array_column( $sections, 'id' )
 		);
 	}
+
+	/**
+	 * محصولات دستی ریل (rail_1.ids) باید به صورت آرایه ذخیره شوند
+	 * (قرارداد سریال‌ساز جاوااسکریپت: split رشته «۱,۲» ← آرایه).
+	 */
+	public function test_rail_manual_ids_persist_as_array(): void {
+		OptionsSchema::update(
+			array(
+				'home' => array(
+					'rail_1' => array(
+						'source' => 'manual',
+						'ids'    => array( '11', '22', '33' ),
+					),
+				),
+			)
+		);
+
+		$ids = OptionsSchema::get( 'home.rail_1.ids' );
+
+		$this->assertSame( array( '11', '22', '33' ), $ids );
+		$this->assertSame( 'manual', OptionsSchema::get( 'home.rail_1.source' ) );
+	}
+
+	/**
+	 * شناسهٔ (id) گروه‌های مگامنو هنگام ذخیره نباید گم شود.
+	 */
+	public function test_megamenu_group_ids_preserved_on_save(): void {
+		$group = OptionsSchema::defaults()['header']['megamenu'][0];
+		$group['title'] = 'گروه ویرایش‌شده';
+
+		OptionsSchema::update( array( 'header' => array( 'megamenu' => array( $group ) ) ) );
+
+		$saved = OptionsSchema::get( 'header.megamenu' );
+
+		$this->assertCount( 1, $saved );
+		$this->assertSame( 'phones', $saved[0]['id'] );
+		$this->assertSame( 'گروه ویرایش‌شده', $saved[0]['title'] );
+		// ساختار داخلی دست‌نخورده می‌ماند.
+		$this->assertNotEmpty( $saved[0]['columns'] );
+		$this->assertSame( 'promo-phones', $saved[0]['promo']['style'] );
+	}
+
+	/**
+	 * جابه‌جایی ترتیب بخش‌های صفحه اصلی (درگ از پنل) باید دقیقاً همان ترتیب را ذخیره کند.
+	 */
+	public function test_home_sections_reorder_is_persisted(): void {
+		$order = array(
+			array( 'id' => 'benefits', 'on' => true ),
+			array( 'id' => 'hero', 'on' => false ),
+		);
+
+		OptionsSchema::update( array( 'home' => array( 'sections' => $order ) ) );
+
+		$sections = OptionsSchema::get( 'home.sections' );
+
+		$this->assertSame( array( 'benefits', 'hero' ), array_column( $sections, 'id' ) );
+		$this->assertFalse( $sections[1]['on'] );
+	}
+
+	/**
+	 * چک‌باکس‌های خاموش (false) از سریال‌ساز باید بی‌اثر ذخیره شوند.
+	 */
+	public function test_unchecked_nav_item_roundtrips_as_empty(): void {
+		OptionsSchema::update(
+			array(
+				'header' => array(
+					'nav_items' => array(
+						array( 'title' => 'منو', 'url' => '/x', 'on' => false ),
+					),
+				),
+			)
+		);
+
+		$items = OptionsSchema::get( 'header.nav_items' );
+
+		$this->assertCount( 1, $items );
+		$this->assertEmpty( $items[0]['on'] );
+	}
 }

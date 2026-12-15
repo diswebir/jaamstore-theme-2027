@@ -857,6 +857,12 @@ final class OptionsPage {
 
 			<div class="jaam-grid-2">
 					<?php
+					// شناسه پایدار گروه (برای لینک‌سازی مگامنو در فرانت‌اند) — هنگام ذخیره نباید گم شود.
+					printf(
+						'<input type="hidden" name="megamenu[%s][id]" value="%s">',
+						esc_attr( (string) $g ),
+						esc_attr( $group['id'] ?? ( 'group-' . ( is_numeric( $g ) ? (string) ( (int) $g + 1 ) : (string) $g ) ) )
+					);
 					self::text( "megamenu[$g][title]", __( 'عنوان گروه', 'jaamstore' ), $group['title'] ?? '' );
 					self::text( "megamenu[$g][url]", __( 'لینک گروه', 'jaamstore' ), $group['url'] ?? '' );
 					self::icon_select( "megamenu[$g][icon]", __( 'آیکون Lucide', 'jaamstore' ), $group['icon'] ?? 'Smartphone' );
@@ -987,10 +993,17 @@ final class OptionsPage {
 
 	/**
 	 * جستجوگر AJAX محصولات (چندانتخابی برای ریل‌های دستی).
+	 *
+	 * ورودی هم به صورت آرایه (پس از سریال‌ساز JS) و هم رشته «۱,۲» پشتیبانی می‌شود.
 	 */
-	private static function product_search( string $path, string $label, array $ids ): void {
+	private static function product_search( string $path, string $label, $ids ): void {
+		if ( is_string( $ids ) ) {
+			$ids = array_filter( array_map( 'trim', explode( ',', $ids ) ), 'strlen' );
+		}
+		$ids = (array) $ids;
+
 		$labels = array();
-		foreach ( array_filter( array_map( 'intval', (array) $ids ) ) as $id ) {
+		foreach ( array_filter( array_map( 'intval', $ids ) ) as $id ) {
 			$post = get_post( $id );
 			if ( $post ) {
 				$labels[] = array( 'id' => $id, 'name' => $post->post_title );
@@ -1019,13 +1032,25 @@ final class OptionsPage {
 
 	/**
 	 * گزینه‌های ویژگی‌های ووکامرس برای نگاشت.
+	 *
+	 * مقدار ذخیره‌شده = برچسب فارسی ویژگی (همان کلید «نام => مقدار»
+	 * در AttributeMapper::product_attributes) تا نگاشت دستی دقیقاً
+	 * با نمایش کارت/جدول منطبق باشد.
 	 */
 	private static function attribute_options(): array {
 		$options = array();
 
-		if ( function_exists( 'wc_get_attributes' ) ) {
-			foreach ( wc_get_attributes() as $attribute ) {
-				$options[ $attribute->attribute_name ] = $attribute->attribute_label() . ' (' . $attribute->attribute_name . ')';
+		if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
+			foreach ( wc_get_attribute_taxonomies() as $attribute ) {
+				$label = $attribute->attribute_label;
+				if ( '' === $label && function_exists( 'wc_attribute_label' ) ) {
+					$label = wc_attribute_label( wc_attribute_taxonomy_name( $attribute->attribute_name ) );
+				}
+				if ( '' === $label ) {
+					$label = $attribute->attribute_name;
+				}
+
+				$options[ $label ] = $label . ' (' . $attribute->attribute_name . ')';
 			}
 		}
 

@@ -145,6 +145,9 @@ final class ServicePagesMetaBox {
 
 	/**
 	 * اسکریپت افزودن بخش/پرسش (شماره‌گذاری نام‌ها).
+	 *
+	 * نام‌ها پس از هر افزودن/حذف از نو ساخته می‌شوند تا هیچ دو فیلدی
+	 * ایندکس تکراری نگیرند (وگرنه PHP آخرین مقدار را نگه می‌دارد).
 	 */
 	private static function faq_script(): void {
 		?>
@@ -153,40 +156,55 @@ final class ServicePagesMetaBox {
 			function renumber($root) {
 				$root.find('.jaam-faq-sections > .jaam-rep-item').each(function (s) {
 					var $sec = $(this).attr('data-index', s);
-					$sec.find('input[name], textarea[name]').each(function () {
-						$(this).attr('name', $(this).attr('name').replace(/jaam_faq_sections\[\d+\]/, 'jaam_faq_sections[' + s + ']'));
+					$sec.children('label.jaam-field').find('input[name], textarea[name]').each(function () {
+						$(this).attr('name', 'jaam_faq_sections[' + s + '][title]');
 					});
 					$sec.find('.jaam-faq-items > .jaam-faq-item').each(function (q) {
-						$(this).find('input[name], textarea[name]').each(function () {
-							$(this).attr('name', $(this).attr('name').replace(/\[\d+\]\[q\]/, '[' + s + '][items][' + q + '][q]')
-								.replace(/\[\d+\]\[a\]/, '[' + s + '][items][' + q + '][a]'));
+						$(this).find('input[name]').each(function () {
+							$(this).attr('name', 'jaam_faq_sections[' + s + '][items][' + q + '][q]');
+						});
+						$(this).find('textarea[name]').each(function () {
+							$(this).attr('name', 'jaam_faq_sections[' + s + '][items][' + q + '][a]');
 						});
 					});
 				});
 			}
+
+			// در دسترس اسکریپت مشترک پنل (Drag & Drop و حذف عمومی) قرار می‌گیرد.
+			// نکته: JaamAdmin در فوتر با var بازنویسی می‌شود؛ پس فضا JaamAdminFns است.
+			window.JaamAdminFns = window.JaamAdminFns || {};
+			window.JaamAdminFns.renumberFaq = renumber;
+
 			$(document).on('click', '[data-faq-section-add]', function (e) {
 				e.preventDefault();
 				var $wrap = $(this).closest('[data-jaam-faq]');
 				var n = $wrap.find('.jaam-faq-sections > .jaam-rep-item').length;
 				$wrap.find('.jaam-faq-sections').append($wrap.children('script.jaam-tpl-section').html().replace(/\{\{i\}\}/g, n));
 				renumber($wrap);
+				if (window.JaamAdminFns && window.JaamAdminFns.refreshSortables) {
+					window.JaamAdminFns.refreshSortables($wrap);
+				}
 			});
 			$(document).on('click', '[data-faq-add]', function (e) {
 				e.preventDefault();
 				var $sec = $(this).closest('.jaam-rep-item');
-				var s = $sec.attr('data-index') || 0;
-				var q = $sec.find('.jaam-faq-items > .jaam-faq-item').length;
+				var $list = $sec.find('.jaam-faq-items');
+				var q = $list.children('.jaam-faq-item').length;
 				var html = '<div class="jaam-faq-item">' +
 					'<label class="jaam-field"><span><?php echo esc_js( __( 'عنوان پرسش', 'jaamstore' ) ); ?></span>' +
-					'<input type="text" name="jaam_faq_sections[' + s + '][items][' + q + '][q]" value=""></label>' +
+					'<input type="text" value=""></label>' +
 					'<label class="jaam-field"><span><?php echo esc_js( __( 'متن پاسخ (قابلیت درج HTML ساده)', 'jaamstore' ) ); ?></span>' +
-					'<textarea rows="3" name="jaam_faq_sections[' + s + '][items][' + q + '][a]"></textarea></label>' +
+					'<textarea rows="3"></textarea></label>' +
 					'<button type="button" class="jaam-rep-del" data-jaam-del>&times;</button></div>';
-				$sec.find('.jaam-faq-items').append(html);
+				$list.append(html);
+				renumber($sec.closest('[data-jaam-faq]'));
 			});
 			$(document).on('click', '[data-jaam-faq] [data-jaam-del]', function (e) {
 				e.preventDefault();
-				$(this).closest('.jaam-rep-item, .jaam-faq-item').remove();
+				var $target = $(this).closest('.jaam-rep-item, .jaam-faq-item');
+				var $wrap = $(this).closest('[data-jaam-faq]');
+				$target.remove();
+				renumber($wrap);
 			});
 		})(jQuery);
 		</script>
@@ -244,15 +262,33 @@ final class ServicePagesMetaBox {
 		</div>
 		<script>
 		(function ($) {
+			function renumber($list) {
+				$list.children('.jaam-rep-item').each(function (i) {
+					var $item = $(this).attr('data-index', i);
+					$item.find('input[name], textarea[name]').each(function () {
+						var n = $(this).attr('name') || '';
+						$(this).attr('name', n.replace(/jaam_term_clauses\[\d+\]/, 'jaam_term_clauses[' + i + ']'));
+					});
+				});
+			}
+
+			window.JaamAdminFns = window.JaamAdminFns || {};
+			window.JaamAdminFns.renumberTerms = renumber;
+
 			$(document).on('click', '[data-clause-add]', function (e) {
 				e.preventDefault();
 				var $wrap = $(this).closest('[data-jaam-terms]');
-				var n = $wrap.find('.jaam-clauses > .jaam-rep-item').length;
-				$wrap.find('.jaam-clauses').append($wrap.children('script.jaam-tpl').html().replace(/\{\{i\}\}/g, n));
+				var $list = $wrap.find('.jaam-clauses');
+				var n = $list.children('.jaam-rep-item').length;
+				$list.append($wrap.children('script.jaam-tpl').html().replace(/\{\{i\}\}/g, n));
+				renumber($list);
 			});
 			$(document).on('click', '[data-jaam-terms] [data-jaam-del]', function (e) {
 				e.preventDefault();
-				$(this).closest('.jaam-rep-item').remove();
+				var $item = $(this).closest('.jaam-rep-item');
+				var $list = $item.parent();
+				$item.remove();
+				renumber($list);
 			});
 		})(jQuery);
 		</script>
@@ -362,15 +398,33 @@ final class ServicePagesMetaBox {
 		</div>
 		<script>
 		(function ($) {
+			function renumber($list) {
+				$list.children('.jaam-faq-item').each(function (i) {
+					var $item = $(this).attr('data-index', i);
+					$item.find('input[name]').each(function () {
+						var n = $(this).attr('name') || '';
+						$(this).attr('name', n.replace(/jaam_contact_channels\[\d+\]/, 'jaam_contact_channels[' + i + ']'));
+					});
+				});
+			}
+
+			window.JaamAdminFns = window.JaamAdminFns || {};
+			window.JaamAdminFns.renumberChannels = renumber;
+
 			$(document).on('click', '[data-channel-add]', function (e) {
 				e.preventDefault();
 				var $wrap = $(this).closest('[data-jaam-channels]');
-				var n = $wrap.find('.jaam-channel-list > .jaam-faq-item').length;
-				$wrap.find('.jaam-channel-list').append($wrap.children('script.jaam-tpl').html().replace(/\{\{i\}\}/g, n));
+				var $list = $wrap.find('.jaam-channel-list');
+				var n = $list.children('.jaam-faq-item').length;
+				$list.append($wrap.children('script.jaam-tpl').html().replace(/\{\{i\}\}/g, n));
+				renumber($list);
 			});
 			$(document).on('click', '[data-jaam-channels] [data-jaam-del]', function (e) {
 				e.preventDefault();
-				$(this).closest('.jaam-faq-item').remove();
+				var $item = $(this).closest('.jaam-faq-item');
+				var $list = $item.parent();
+				$item.remove();
+				renumber($list);
 			});
 		})(jQuery);
 		</script>
@@ -532,6 +586,19 @@ final class ServicePagesMetaBox {
 				'width'  => true,
 				'height' => true,
 				'class'  => true,
+			),
+			'iframe' => array(
+				'src'             => true,
+				'width'           => true,
+				'height'          => true,
+				'style'           => true,
+				'title'           => true,
+				'frameborder'     => true,
+				'scrolling'       => true,
+				'allow'           => true,
+				'allowfullscreen' => true,
+				'loading'         => true,
+				'referrerpolicy'  => true,
 			),
 			'div'    => array( 'class' => true ),
 			'span'   => array( 'class' => true ),

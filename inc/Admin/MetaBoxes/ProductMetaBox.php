@@ -12,7 +12,6 @@
 namespace JaamStore\Admin\MetaBoxes;
 
 use JaamStore\Admin\ThemeOptions\OptionsSchema;
-use JaamStore\Admin\ThemeOptions\StudioPresets;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
