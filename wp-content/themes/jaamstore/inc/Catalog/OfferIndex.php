@@ -4,7 +4,7 @@ namespace JaamStore\Catalog;
 /** Each row describes one possible combination; never multiply options across children. */
 final class OfferIndex
 {
-    public const KEY = '_jaam_offer';
+
 
     public static function products($product): iterable
     {
@@ -72,29 +72,12 @@ final class OfferIndex
         ];
     }
 
-    public static function replace(int $id, array $rows): bool
-    {
-        $old = get_post_meta($id, self::KEY, false);
-        if (!array_diff($rows, $old) && !array_diff($old, $rows)) return false;
-        foreach (array_diff($rows, $old) as $value) {
-            add_post_meta($id, self::KEY, $value);
-        }
-        foreach (array_diff($old, $rows) as $value) {
-            delete_post_meta($id, self::KEY, $value);
-        }
-        return true;
-    }
-
     /** All conditions operate on a single numeric tuple. No user-provided SQL identifiers. */
     public static function conditions(array $params): string
     {
         global $wpdb;
-        $conditions = ["offer.meta_key='_jaam_offer'"];
-        $columns = [
-            'storage' => "SUBSTRING_INDEX(offer.meta_value,'|',1)",
-            'ram' => "SUBSTRING_INDEX(SUBSTRING_INDEX(offer.meta_value,'|',2),'|',-1)",
-            'available' => "SUBSTRING_INDEX(SUBSTRING_INDEX(offer.meta_value,'|',3),'|',-1)",
-        ];
+        $conditions = ['1=1'];
+        $columns = ['storage'=>'offer.storage', 'ram'=>'offer.ram', 'available'=>'offer.available'];
         foreach ($columns as $key => $column) {
             if (isset($params[$key])) {
                 $conditions[] = $wpdb->prepare("$column = %s", $params[$key]);
@@ -102,7 +85,7 @@ final class OfferIndex
         }
         if (isset($params['min']) || isset($params['max'])) {
             $conditions[] = $wpdb->prepare(
-                "CAST(SUBSTRING_INDEX(offer.meta_value,'|',-1) AS UNSIGNED) BETWEEN %d AND %d",
+                "offer.amount BETWEEN %d AND %d",
                 max(1, $params['min'] ?? 1),
                 $params['max'] ?? PHP_INT_MAX,
             );

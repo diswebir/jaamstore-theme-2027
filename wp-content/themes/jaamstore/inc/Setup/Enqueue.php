@@ -5,10 +5,6 @@ use JaamStore\Bootstrap;
 
 final class Enqueue
 {
-    // Preserve the reference import order: general rules follow the six modules.
-    private const STYLES = ['reset', 'fonts', 'navigation', 'storefront', 'shop', 'compare',
-        'content', 'orders', 'globals', 'classic'];
-
     public static function boot(): void
     {
         add_action('wp_enqueue_scripts', [self::class, 'frontend']);
@@ -45,8 +41,23 @@ final class Enqueue
     public static function frontend(): void
     {
         $dependencies = [];
-        foreach (self::STYLES as $name) {
+        $preview = isset($_GET['jaam_preview']) && current_user_can('manage_options');
+        $commerce = function_exists('is_woocommerce') && is_woocommerce();
+        $orders = function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page());
+        $template = basename((string) get_page_template_slug(get_queried_object_id()), '.php');
+        $styles = [
+            'base.bundle' => true,
+            'storefront' => is_front_page() || $commerce || $orders || is_search() || is_page(),
+            'shop' => $commerce || is_search() || in_array($template, ['template-daily-price','template-wishlist','template-categories','template-compare'], true),
+            'compare' => $template === 'template-compare',
+            'content' => !$commerce && !$orders,
+            'orders' => $orders || in_array($template, ['template-account','template-cart','template-checkout','template-tracing'], true),
+            'classic.bundle' => true,
+        ];
+        foreach ($styles as $name => $enabled) {
+            if (!$enabled && !$preview) continue;
             $file = "assets/css/$name.css";
+            $name = str_replace('.bundle', '', $name);
             wp_enqueue_style("jaam-$name", get_theme_file_uri($file), $dependencies, self::version($file));
             $dependencies = ["jaam-$name"];
         }

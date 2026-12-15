@@ -90,6 +90,8 @@ $summary = N::details_summary([
 ]);
 same(count($summary), 6, 'summary length');
 same(array_key_first($summary), 'حافظه داخلی', 'summary priority');
+same(str_contains(Icons::get('grid-2x2'), '<svg'), true, 'numeric grid key');
+same(Icons::get('Grid2x2'), Icons::get('grid-2x2'), 'grid alias');
 same(Icons::get('unknown'), '', 'no unknown icons');
 same(Icons::get('ArrowLeft'), Icons::get('arrow-left'), 'icon aliases');
 same(str_contains(Icons::get('AppleMark'), 'viewBox="0 0 36 42"'), true, 'AppleMark');

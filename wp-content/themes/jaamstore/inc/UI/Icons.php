@@ -10,7 +10,7 @@ final class Icons
     }
     static function get(string $name, int $size = 20, array $attrs = []): string
     {
-        $name = strtolower(preg_replace('/([a-z])([A-Z0-9])/', '$1-$2', $name));
+        $name = isset(self::paths()[$name]) ? $name : strtolower(preg_replace('/(?<=[a-z])(?=[A-Z])|(?<![0-9]x)(?<=[a-z])(?=[0-9])/', '-', $name));
         $body = self::paths()[$name] ?? '';
         if (!$body) {
             return '';

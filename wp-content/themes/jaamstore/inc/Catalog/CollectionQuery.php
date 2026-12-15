@@ -7,6 +7,11 @@ final class CollectionQuery
 
     public static function boot(): void
     {
+        foreach (['clean_post_cache', 'clean_term_cache', 'set_object_terms', 'jaam_index_written'] as $hook) {
+            add_action($hook, static function () {
+                if (!wp_using_ext_object_cache()) delete_transient('jaam_counts');
+            }, 10, 0);
+        }
         add_filter('posts_clauses', [self::class, 'clauses'], 20, 2);
         add_action(
             'woocommerce_product_query',
@@ -59,10 +64,6 @@ final class CollectionQuery
         }
         $offers = [];
         $brand = Normalizer::normalize($get('brand'));
-        if ($brand !== '') {
-            if (strtoupper($meta['relation'] ?? 'AND') === 'OR') $meta = [$meta];
-            $meta[] = ['key' => '_jaam_brand', 'value' => $brand];
-        }
         foreach (['storage', 'ram'] as $key) {
             $capacity = Normalizer::capacity($get($key));
             if ($capacity !== '') {
@@ -83,6 +84,7 @@ final class CollectionQuery
         }
         return [
             'meta_query' => $meta,
+            'jaam_brand' => $brand,
             'jaam_search' => Normalizer::tokens(wp_html_excerpt($get('q'), 120)),
             'jaam_sort' => $sort,
             'jaam_offers' => $offers,
@@ -96,25 +98,15 @@ final class CollectionQuery
         if (!$sort) {
             return $sql;
         }
-        $tokens = $query->get('jaam_search');
-        if ($tokens) {
-            $sql[
-                'join'
-            ] .= " INNER JOIN {$wpdb->postmeta} jt ON jt.post_id={$wpdb->posts}.ID AND jt.meta_key='_jaam_search_index'";
-            foreach ($tokens as $token) {
-                // Pad numeric tokens to keep A56 distinct from A560 or an unrelated 256 GB option.
-                if (preg_match('/^(?:[asx] )?\\d+$/D', $token)) {
-                    $sql['where'] .= $wpdb->prepare(
-                        " AND CONCAT(' ',jt.meta_value,' ') LIKE %s",
-                        '% ' . $token . ' %',
-                    );
-                } else {
-                    $sql['where'] .= $wpdb->prepare(
-                        ' AND jt.meta_value LIKE %s',
-                        '%' . $wpdb->esc_like($token) . '%',
-                    );
-                }
-            }
+        $prefix = $wpdb->prefix . 'jaam_';
+        $sql['join'] .= " LEFT JOIN {$prefix}catalog jc ON jc.post_id={$wpdb->posts}.ID";
+        $brand = $query->get('jaam_brand');
+        if ($brand !== '') $sql['where'] .= $wpdb->prepare(' AND jc.brand=%s', $brand);
+        foreach ($query->get('jaam_search') ?: [] as $token) {
+            $predicate = preg_match('/^(?:[asx] )?[0-9]+$/D', $token)
+                ? $wpdb->prepare('token=%s', $token)
+                : $wpdb->prepare('token LIKE %s', $wpdb->esc_like($token) . '%');
+            $sql['where'] .= " AND EXISTS (SELECT 1 FROM {$prefix}tokens jt WHERE jt.post_id={$wpdb->posts}.ID AND jt.revision=jc.revision AND $predicate)";
         }
         $offers = $query->get('jaam_offers');
         $priceSort = in_array($sort, ['cheap', 'expensive'], true);
@@ -122,10 +114,9 @@ final class CollectionQuery
             $where = OfferIndex::conditions($offers);
             // Group before joining so multiple matching variations never duplicate a product.
             $sql['join'] .= " INNER JOIN (
-                SELECT offer.post_id, MIN(CASE WHEN SUBSTRING_INDEX(SUBSTRING_INDEX(offer.meta_value,'|',3),'|',-1)='1'
-                    THEN NULLIF(CAST(SUBSTRING_INDEX(offer.meta_value,'|',-1) AS UNSIGNED),0) END) AS amount
-                FROM {$wpdb->postmeta} offer WHERE $where GROUP BY offer.post_id
-            ) jo ON jo.post_id={$wpdb->posts}.ID";
+                SELECT offer.post_id, offer.revision, MIN(CASE WHEN offer.available=1 THEN NULLIF(offer.amount,0) END) AS amount
+                FROM {$prefix}offers offer WHERE $where GROUP BY offer.post_id, offer.revision
+            ) jo ON jo.revision=jc.revision AND jo.post_id={$wpdb->posts}.ID";
         }
         if ($sort === 'native' || $sort === 'facets') {
             return $sql;
@@ -144,11 +135,7 @@ final class CollectionQuery
                     $order[] = "jo.amount $direction";
                     continue;
                 }
-                $alias = 'jaam_sort_' . $key;
-                $sql[
-                    'join'
-                ] .= " LEFT JOIN {$wpdb->postmeta} $alias ON $alias.post_id={$wpdb->posts}.ID AND $alias.meta_key='_jaam_$key'";
-                $order[] = "COALESCE($alias.meta_value+0,0) $direction";
+                $order[] = "COALESCE(jc.$key,0) $direction";
             }
         }
         $order[] = "{$wpdb->posts}.post_date DESC, {$wpdb->posts}.ID DESC";
@@ -188,15 +175,32 @@ final class CollectionQuery
             'paged' => max(1, $page),
             'posts_per_page' => min(250, max(1, $limit)),
         ];
+        $context = [wp_cache_get_last_changed('posts'), wp_cache_get_last_changed('terms'),
+            get_current_user_id(), get_locale(), get_option('woocommerce_hide_out_of_stock_items')];
+        $key = hash('sha256', serialize([$args, $context, $facets]));
+        // Keep the database fallback bounded: one hot anonymous collection per site.
+        $fallback = !wp_using_ext_object_cache() && !get_current_user_id() && !$filters['jaam_search'] && $page === 1;
+        if ($fallback) {
+            $key = hash('sha256', serialize([$args, array_slice($context, 2), $facets]));
+            $hot = get_transient('jaam_counts');
+            if (($hot['key'] ?? '') === $key) return $hot['result'];
+        }
+        $cached = $fallback ? false : wp_cache_get($key, 'jaam_counts');
+        if ($cached !== false) return $cached;
         $query = new \WP_Query($args);
         // WP skips FOUND_ROWS on an empty page beyond the last result.
         $counts = $page > 1 && !$query->posts ? new \WP_Query(array_replace($args, ['paged' => 1])) : $query;
-        return [
+        $result = [
             'ids' => array_map('intval', $query->posts),
             'total' => (int) $counts->found_posts,
             'pages' => (int) $counts->max_num_pages,
             'facets' => $facets ? ($counts->found_posts ? self::facets($args) : $empty) : [],
         ];
+        if (!isset($GLOBALS['wpdb']->last_error) || !$GLOBALS['wpdb']->last_error) {
+            if (!$fallback) wp_cache_set($key, $result, 'jaam_counts', 300);
+            if ($fallback) set_transient('jaam_counts', compact('key','result'), 300);
+        }
+        return $result;
     }
 
     private static function facets(array $args): array
@@ -216,13 +220,11 @@ final class CollectionQuery
                 return $posts;
             }
             $rows = $wpdb->get_results(
-                "SELECT DISTINCT brand.meta_value AS brand,
-                SUBSTRING_INDEX(offer.meta_value,'|',1) AS storage,
-                SUBSTRING_INDEX(SUBSTRING_INDEX(offer.meta_value,'|',2),'|',-1) AS ram
+                "SELECT DISTINCT brand.brand, offer.storage, offer.ram
                 FROM ({$query->request}) matches_jaam
-                INNER JOIN {$wpdb->postmeta} offer ON offer.post_id=matches_jaam.ID
-                LEFT JOIN {$wpdb->postmeta} brand ON brand.post_id=matches_jaam.ID AND brand.meta_key='_jaam_brand'
-                WHERE $where",
+                INNER JOIN {$wpdb->prefix}jaam_offers offer ON offer.post_id=matches_jaam.ID
+                LEFT JOIN {$wpdb->prefix}jaam_catalog brand ON brand.post_id=matches_jaam.ID
+                WHERE offer.revision=brand.revision AND $where",
                 ARRAY_A,
             );
             foreach ($rows as $row) {

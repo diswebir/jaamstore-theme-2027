@@ -6,7 +6,7 @@ use JaamStore\Bootstrap;
 /** Keep batch state server-side. A retried request resumes from the last completed ID. */
 final class Rebuild
 {
-    private const VERSION = 3;
+    private const VERSION = 4;
     private const SIZE = 30;
     private const STATE = 'jaam_catalog_rebuild';
     private const STAMP = 'jaam_catalog_stamp';

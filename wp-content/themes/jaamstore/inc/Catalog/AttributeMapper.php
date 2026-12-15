@@ -123,6 +123,7 @@ final class AttributeMapper
             }
         }
         $brand = Normalizer::normalize($brand);
+        if (in_array($brand, ['iphone','macbook'], true)) $brand = 'apple';
         $capacities = [
             'storage' => Normalizer::capacities($roles['storage'] ?? []),
             'ram' => Normalizer::capacities($roles['ram'] ?? []),

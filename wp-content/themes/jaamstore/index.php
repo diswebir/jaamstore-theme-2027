@@ -25,7 +25,28 @@ $title = match (true) {
     while (have_posts()): the_post(); ?>
         <article <?php post_class('jaam-rich'); ?>>
             <?php if (is_singular()): ?>
-                <?php the_content(); wp_link_pages(); ?>
+                <?php
+                $template = get_page_template_slug();
+                if (str_starts_with((string) $template, 'page-templates/template-') && trim(get_the_content()) === '' && !post_password_required()) {
+                    $shortcode = [
+                        'page-templates/template-cart.php' => 'woocommerce_cart',
+                        'page-templates/template-checkout.php' => 'woocommerce_checkout',
+                        'page-templates/template-account.php' => 'woocommerce_my_account',
+                        'page-templates/template-tracing.php' => 'woocommerce_order_tracking',
+                    ][$template] ?? '';
+                    if ($shortcode && shortcode_exists($shortcode)) {
+                        echo do_shortcode('[' . $shortcode . ']');
+                    } else {
+                        get_template_part('template-parts/ui/empty-state', null, [
+                            'title' => 'هنوز محتوایی برای این بخش ثبت نشده است.',
+                            'url' => home_url('/'), 'label' => 'بازگشت به خانه',
+                        ]);
+                    }
+                } else {
+                    the_content();
+                    wp_link_pages();
+                }
+                ?>
             <?php else: ?>
                 <h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
                 <?php the_excerpt(); ?>

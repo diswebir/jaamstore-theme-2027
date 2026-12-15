@@ -179,7 +179,8 @@ try {
     $out = $create(400, 'outofstock');
     $free = $create(0);
     $assert(ProductAdapter::index($one->get_id()) && ProductAdapter::index($one->get_id()), 'repeat indexing');
-    $assert(count(get_post_meta($one->get_id(), '_jaam_offer', false)) === 1, 'no duplicate offers');
+    global $wpdb;
+    $assert((int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}jaam_offers WHERE post_id=%d", $one->get_id())) === 1, 'no duplicate offers');
     $data = ProductAdapter::read($one);
     $assert(
         $data['canOrder'] && $data['brand'] === 'apple' && $data['ram'] === '8' && $data['storage'] === '256',
@@ -214,7 +215,8 @@ try {
     );
     $one->set_regular_price('30000');
     $one->save();
-    $assert((int) get_post_meta($one->get_id(), '_jaam_price', true) === 3000, 'automatic update');
+    $assert((int) $wpdb->get_var($wpdb->prepare("SELECT price FROM {$wpdb->prefix}jaam_catalog WHERE post_id=%d", $one->get_id())) === 3000, 'automatic update');
+    $assert(CollectionQuery::run($base + ['sort'=>'cheap'], 1, 2)['ids'][0] === $two->get_id(), 'cached order invalidation');
     $variable = new WC_Product_Variable();
     $variable->set_name('QA ' . $token);
     $products[] = $variable->save();

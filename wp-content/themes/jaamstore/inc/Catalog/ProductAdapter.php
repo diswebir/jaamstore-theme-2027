@@ -5,6 +5,10 @@ final class ProductAdapter
 {
     static function boot()
     {
+        add_action('init', [Lookup::class, 'install'], 1);
+        add_action('before_delete_post', static function ($id) {
+            if (get_post_type($id) === 'product') Lookup::remove($id);
+        });
         foreach (
             [
                 'new_product',
@@ -321,7 +325,7 @@ final class ProductAdapter
         // Avoid image fallback, gallery, permalink and UI work while rebuilding the index.
         $data = AttributeMapper::read($p);
         $offers = OfferIndex::build($p, $data);
-        $changed = OfferIndex::replace($id, $offers['rows']);
+
         $text = implode(' ', [
             $p->get_name(),
             $p->get_sku(),
@@ -341,17 +345,9 @@ final class ProductAdapter
             'price' => (int) round(Normalizer::toman($offers['price'])),
             'image' => (int) has_post_thumbnail($id),
         ];
-        foreach ($meta as $key => $value) {
-            $field = '_jaam_' . $key;
-            if (update_post_meta($id, $field, wp_slash($value)) !== false) $changed = true;
-            elseif ((string) get_post_meta($id, $field, true) !== (string) $value) return false;
-        }
-        // A direct variation/meta update does not necessarily invalidate parent WP_Query caches.
-        if ($changed) {
-            wp_cache_set_posts_last_changed();
-            delete_transient('jaam_counts');
-        }
-        $stored = get_post_meta($id, OfferIndex::KEY, false);
-        return !array_diff($offers['rows'], $stored) && !array_diff($stored, $offers['rows']);
+        if (!Lookup::write($id, $meta, $offers['rows'])) return false;
+        wp_cache_set_posts_last_changed();
+        do_action('jaam_index_written', $id);
+        return true;
     }
 }
