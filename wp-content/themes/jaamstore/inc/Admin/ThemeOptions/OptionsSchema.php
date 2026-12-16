@@ -263,7 +263,7 @@ final class OptionsSchema
                 'rules' => $navFields,
             ],
             'mobile' => [
-                'label' => __('میانبرهای موبایل', 'jaamstore'),
+                'label' => __('میانبرهای موبایل • چهار مقصد فعال نخست', 'jaamstore'),
                 'type' => 'rows',
                 'initial' => array_slice($nav, 0, 4),
                 'rules' => $navFields,

@@ -126,6 +126,28 @@ foreach ([['shop','page_size',0],['shop','page_size',501],['shop','page_size','2
     [, $result]=$send('import',$invalid,$before);
     $expect(!$result['success'] && AjaxHandlers::revision()===$before, 'atomic invalid import: '.$field);
 }
+$localized = $backup['settings']['shop'];
+$localized['page_size']='۲٤';
+[, $result]=$send('save',$localized,$before,'shop');
+$expect($result['success'] && jaam_settings('shop')['page_size']===24,'mixed digit page size');
+$localized = $backup['settings']['contact'];
+$localized['mobile']='۰۹۱۲٣٤٥٦٧٨٩';
+[, $result]=$send('save',$localized,AjaxHandlers::revision(),'contact');
+$expect($result['success'] && jaam_settings('contact')['mobile']==='09123456789','localized phone keeps leading zero');
+$links=$backup['settings']['header'];
+$links['desktop']=[array_replace($links['desktop'][0],['title'=>'مقصد آزمایش','route'=>'compare'])];
+[, $result]=$send('save',$links,AjaxHandlers::revision(),'header');
+ob_start();
+JaamStore\Navigation\Shell::menu('desktop_bar');
+$menu=ob_get_clean();
+$expect($result['success'] && str_contains($menu,'مقصد آزمایش') && str_contains($menu,esc_url(jaam_page_url('compare'))),'panel route reaches front end');
+$links['desktop'][0]['route']='';
+$links['desktop'][0]['url']='/new-destination';
+[, $result]=$send('save',$links,AjaxHandlers::revision(),'header');
+ob_start();
+JaamStore\Navigation\Shell::menu('desktop_bar');
+$menu=ob_get_clean();
+$expect($result['success'] && str_contains($menu,'href="/new-destination"') && !str_contains($menu,'compare-nav'),'custom destination replaces route');
 // Exercise every schema path, including repeaters with no default rows.
 $exercise = static function (array $schema,array $values,string $path) use (&$exercise,$expect) {
     foreach ($schema as $key=>$field) {

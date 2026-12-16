@@ -47,3 +47,6 @@
 .j-row .j-move { min-width:32px;min-height:32px;font-size:18px;cursor:pointer; }
 .j-layout>div,.j-row,.j-fields { min-width:0; }
 .j-selected,.j-results button { overflow-wrap:anywhere;white-space:normal;height:auto; }
+.j-layout nav a[data-unsaved]::after { content:' • ذخیره نشده';font-size:11px; }
+.j-field .wp-picker-container { max-width:100%; }
+.j-field .wp-picker-container .wp-color-result { max-width:100%;white-space:normal;height:auto; }

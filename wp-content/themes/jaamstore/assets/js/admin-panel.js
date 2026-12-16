@@ -90,23 +90,31 @@
     },key => { set(key); show(key); }));
     button(box,__('حذف','jaamstore'),() => { set(''); show(''); },'button-link-delete');
   }
+  function latin(text) {
+    return text.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15));
+  }
   function lookup(box, kind, value, set, label) {
     const input = el(box,'input');
-    input.type = 'search'; input.placeholder = __('جستجو…','jaamstore'); input.setAttribute('aria-label',label);
+    input.type = 'search'; input.placeholder = __('جستجو یا #شناسه…','jaamstore'); input.setAttribute('aria-label',label);
     const selected = el(box,'div','j-selected');
+    const caption = box.closest('.j-row')?.querySelector(':scope > summary .j-caption');
+    const single = Object.keys(box.closest('.j-row')?.record || {}).length === 1;
+    const fallback = caption?.textContent;
     const list = el(box,'div','j-results');
     let timeout, seq = 0;
     function select(id, text) {
       seq++; clearTimeout(timeout); list.replaceChildren(); selected.replaceChildren(); input.value = '';
+      if (single && caption) caption.textContent = id ? `${text} • ${id}` : fallback;
       if (!id) return;
       selected.textContent = `${text} • ${id} `;
       button(selected,__('حذف','jaamstore'),() => { set(0); select(0); },'button-link-delete');
     }
+    box.clearLookup = () => select(0);
     if (value) {
       select(value,__('شناسه','jaamstore'));
       const ticket = seq;
       request('lookup',{kind,id:value}).then(items => {
-        if (seq === ticket && items[value]) select(value,items[value]);
+        if (seq === ticket) select(value,items[value] || __('در دسترس نیست','jaamstore'));
       }).catch(() => {});
     }
     input.onkeydown = event => {
@@ -119,7 +127,8 @@
       if (!input.value.trim()) return;
       timeout = setTimeout(async () => {
         try {
-          const items = await request('lookup',{kind,q:input.value});
+          const query = latin(input.value.trim());
+          const items = await request('lookup', /^#[1-9]\d*$/.test(query) ? {kind,id:query.slice(1)} : {kind,q:input.value});
           if (ticket !== seq) return;
           if (!Object.keys(items).length) list.textContent = __('نتیجه‌ای یافت نشد','jaamstore');
           Object.entries(items).forEach(([id,text]) => button(list,`${text} • ${id}`,() => {
@@ -166,9 +175,23 @@
   }
   function fields(parent,schema,data,sync) {
     const grid = el(parent,'div','j-fields');
+    // Desktop/mobile links and manual mega links have one effective destination.
+    const link = schema.post?.type === 'post' && schema.page?.type === 'page' && schema.category?.type === 'product_cat';
+    const targets = ['post','page','category','url','route'];
     for (const [key,{label,type = 'text',initial,rules:choices}] of Object.entries(schema)) {
       const value = data[key] ??= structuredClone(initial ?? ({rows:[],group:{},multi:[],toggle:false}[type] ?? ''));
       const set = next => {
+        if (link && next && targets.includes(key)) {
+          for (const other of targets) {
+            if (other === key || !schema[other]) continue;
+            const field = grid.querySelector(`:scope > [data-field="${other}"]`);
+            if (field.clearLookup) { field.clearLookup(); data[other] = 0; }
+            else {
+              const control = field.querySelector('select,input');
+              control.value = ''; control.setCustomValidity(''); data[other] = '';
+            }
+          }
+        }
         data[key] = next;
         if (key === 'title' && parent.matches('.j-row')) parent.querySelector('.j-caption').textContent = next || label;
         sync();
@@ -206,13 +229,25 @@
         input.setAttribute('aria-label',label);
         if (type === 'toggle') { input.type = 'checkbox'; input.checked = value; }
         else {
-          if (['count','number'].includes(type)) { input.type = 'number'; input.min = type === 'count' ? 1 : 0;
-            if (type === 'count') { input.required = true; input.max = 500; } }
+          if (['count','number'].includes(type)) { input.inputMode = 'numeric'; input.dir = 'ltr';
+            input.pattern = '[0-9]*';
+            if (type === 'count') { input.required = true; } }
           if (type === 'email') input.type = 'email';
           if (['url','tel','email','badge','map'].includes(type)) input.dir = 'ltr';
           input.value = value;
         }
-        input.oninput = () => set(type === 'toggle' ? input.checked : input.value);
+        if (type === 'tel') input.type = 'tel';
+        input.oninput = () => {
+          if (['tel','count','number'].includes(type)) {
+            const start = input.selectionStart;
+            input.value = latin(input.value);
+            input.setSelectionRange(start,start);
+          }
+          if (type === 'count') input.setCustomValidity(/^[0-9]+$/.test(input.value) && +input.value >= 1 && +input.value <= 500 ? '' : __('عدد صحیح بین ۱ تا ۵۰۰ وارد کنید.','jaamstore'));
+          if (type === 'url') input.setCustomValidity(/^(?!https?:|mailto:|tel:)[a-z][a-z0-9+.\-]*:/i.test(input.value.trim()) ? __('پروتکل لینک مجاز نیست.','jaamstore') : '');
+          if (type === 'count' && input.validity.valid) set(Number(input.value));
+          else set(type === 'toggle' ? input.checked : input.value);
+        };
         if (type === 'color') $(input).wpColorPicker({change:(_,ui) => set(ui.color.toString()),clear:() => set('')});
         if (type === 'spec') {
           const list = el(box,'datalist'); list.id = 'spec-'+Math.random().toString(36).slice(2);
@@ -229,6 +264,9 @@
       }
     }
   }
+  function markDirty() {
+    panel?.querySelectorAll('nav a').forEach(a => a.toggleAttribute('data-unsaved',dirty.has(a.hash.slice(1))));
+  }
   document.querySelectorAll('.jaam-fields').forEach(root => {
     const hidden = root.querySelector('input');
     const key = hidden.name.slice(5,-1);
@@ -239,10 +277,13 @@
       if ($(body).hasClass('ui-sortable')) $(body).sortable('destroy');
       body.onclick = null;
       $(body).empty();
-      let ready = false;
+      let ready = false, baseline;
       const sync = () => {
         hidden.value = JSON.stringify(data);
-        if (ready && panel) dirty.add(key);
+        if (ready && root.closest('.jaam-panel')) {
+          if (hidden.value === baseline) dirty.delete(key); else dirty.add(key);
+          markDirty();
+        }
       };
       if (key === 'home') {
         for (const section of Object.keys(data)) {
@@ -251,7 +292,7 @@
         }
         sortable(body,keys => { data = Object.fromEntries(keys.map(k => [k,data[k]])); sync(); });
       } else fields(body,schema,data,sync);
-      sync(); hidden.disabled = false; ready = true; dirty.delete(key);
+      sync(); baseline = hidden.value; hidden.disabled = false; ready = true; dirty.delete(key); markDirty();
     }
     render(structuredClone(initial));
     editors.set(key,{render,hidden});
@@ -265,7 +306,12 @@
   if (template) {
     const refresh = () => ['terms','faq','licenses','contact'].forEach(key => {
       const box = document.getElementById('jaam-'+key);
-      if (box) box.hidden = template.value !== `page-templates/template-${key}.php`;
+      if (!box) return;
+      box.hidden = template.value !== `page-templates/template-${key}.php`;
+      // Inactive template controls must not validate or submit, but retain unsaved edits.
+      box.querySelectorAll('.jaam-fields input,.jaam-fields textarea,.jaam-fields select,[name^="jaam_nonce_"]').forEach(control => {
+        control.disabled = box.hidden;
+      });
     });
     template.addEventListener('change',refresh); refresh();
   }

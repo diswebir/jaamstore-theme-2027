@@ -266,7 +266,9 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       const sequence = () =>
         p.locator('[data-tab=home] .jaam-fields > input').evaluate((el) => Object.keys(JSON.parse(el.value)));
       const before = await sequence();
-      const firstMove = p.locator('[data-tab=home] .jaam-fields > div > details > summary > [data-move=down]').first();
+      const firstMove = p
+        .locator('[data-tab=home] .jaam-fields > div > details > summary > [data-move=down]')
+        .first();
       await firstMove.press('Enter');
       assert.deepEqual(await sequence(), [before[1], before[0], ...before.slice(2)]);
       await firstMove.click();
@@ -289,21 +291,45 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       for (const bad of ['0', '501', '1.5', '']) {
         await size.fill(bad);
         await click('[data-tab=shop] [data-tool=save]');
-        assert.ok(await size.evaluate(el => el.matches(':invalid:focus')));
+        assert.ok(await size.evaluate((el) => el.matches(':invalid:focus')));
       }
-      await size.fill('24');
+      await size.fill('۲٤');
+      assert.equal(await size.inputValue(), '24');
+      assert.equal(await p.locator('nav a[href="#shop"][data-unsaved]').count(), 0);
+      await click('nav a[href="#header"]');
+      const navRow = p.locator('[data-field=desktop] details').first();
+      await navRow.locator('summary').click();
+      const readLink = () =>
+        p.locator('[data-tab=header] .jaam-fields > input').evaluate((el) => JSON.parse(el.value).desktop[0]);
+      await navRow.locator('[data-field=url] input').fill('/custom');
+      assert.equal((await readLink()).route, '');
+      await navRow.locator('[data-field=route] select').selectOption('shop');
+      assert.equal((await readLink()).url, '');
+      await p.evaluate(() => {
+        window.fetch = async (_, { body }) =>
+          Response.json({ success: true, data: { [body.get('id')]: 'انتخاب' } });
+      });
+      await navRow.locator('[data-field=page] input').fill('#۴۲');
+      await navRow.locator('.j-results button').click();
+      assert.equal((await readLink()).page, 42);
+      assert.equal((await readLink()).route, '');
+      await navRow.locator('[data-field=url] input').fill('/new');
+      assert.equal((await readLink()).page, 0);
+      assert.equal(await navRow.locator('.j-selected button').count(), 0);
       await click('nav a[href="#home"]');
       await grips.first().click();
       await p.evaluate(() => {
-        window.fetch = async (_, {body}) => {
+        window.fetch = async (_, { body }) => {
           const tab = body.get('tab');
-          const settings = {[tab]:JSON.parse(body.get('json'))};
-          return Response.json({success:true,data:{revision:'saved',settings}});
+          const settings = { [tab]: JSON.parse(body.get('json')) };
+          return Response.json({ success: true, data: { revision: 'saved', settings } });
         };
       });
       await click('[data-tab=home] [data-tool=save]');
       await p.waitForFunction(() => JaamAdmin.revision === 'saved');
-      assert.ok(await grips.first().evaluate(el => el.closest('details').open));
+      assert.equal(await p.locator('nav a[href="#home"][data-unsaved]').count(), 0);
+      assert.equal(await p.locator('nav a[href="#header"][data-unsaved]').count(), 1);
+      assert.ok(await grips.first().evaluate((el) => el.closest('details').open));
       const values = (key) =>
         p.locator(`#jaam-${key} .jaam-fields > input`).evaluate((el) => JSON.parse(el.value));
       const choose = (key) => p.selectOption('#page_template', `page-templates/template-${key}.php`);

@@ -4,6 +4,7 @@ namespace JaamStore\Admin;
 
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 use JaamStore\UI\Icons;
+use JaamStore\Catalog\Normalizer;
 
 final class Fields
 {
@@ -19,6 +20,9 @@ final class Fields
             $rules = $field['rules'] ?? [];
             $value = $input[$key] ?? ($field['initial'] ?? '');
             $text = is_scalar($value) ? (string) $value : '';
+            if (in_array($type, ['count', 'number', 'tel'], true)) {
+                $text = Normalizer::latin($text);
+            }
             $list = is_array($value) ? $value : [];
             $result[$key] = match ($type) {
                 'section', 'group' => self::clean($rules, $list),
@@ -65,6 +69,9 @@ final class Fields
         foreach ($fields as $name => $field) {
             $value = $data[$name];
             $type = $field['type'] ?? 'text';
+            if (is_string($value) && in_array($type, ['count', 'number'], true)) {
+                $value = Normalizer::latin($value);
+            }
             if ($type === 'rows' || $type === 'multi') {
                 if (!is_array($value) || !array_is_list($value)) {
                     return false;

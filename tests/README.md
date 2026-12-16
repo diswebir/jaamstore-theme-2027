@@ -12,3 +12,9 @@ Search is **AND of normalized word prefixes**, not arbitrary substring matching.
 Version 1 metadata remains available for compatibility. The theme installs version 2 with `dbDelta`, immediately indexes a first batch of 50 published products and schedules the remaining work via WP-Cron. The unfiltered catalog uses a left join so posts remain visible during migration. Filtered results can be incomplete until the scheduled batches finish; sites disabling WP-Cron need a system cron runner. The manual rebuild uses the same projection. Keep the cron runner active after currency and mapping changes.
 
 WordPress does not run plugin uninstall hooks when deleting a theme. For explicit index removal, first deactivate the theme and back up the database. From WP-CLI with this theme's files still installed, run `wp eval 'define("WP_UNINSTALL_PLUGIN", "jaamstore"); require get_theme_root()."/jaamstore/uninstall.php";'`. Only derived tables, scheduled index tasks and index state are removed. Products, settings, pages and compatibility metadata are preserved.
+
+### Offline wp-admin core replay
+
+On a disposable site at `http://example.test/site` with `CONCATENATE_SCRIPTS=false`, save the **complete HTML responses** for the theme dashboard, Add Product, Product Categories, Add Page and Add Post as `admin.html`, `post-new.html`, `edit-tags.html`, `page.html` and `post.html` in a private temporary directory outside Git. Use the default visible metaboxes. Do not share these responses: they contain session nonces.
+
+With `playwright-core` installed, run `WP_CORE_DIR=/path/to/site CHROMIUM_PATH=/path/to/chromium node tests/admin-core.cjs /path/to/responses`. The replay uses installed WordPress and plugin assets plus the working tree's theme assets. It blocks remote and PHP requests; it tests the actual media modal opening, Iris color changes and form serialization, not live media uploads or persistence. Run `wordpress-admin.php` separately for persistence checks.
