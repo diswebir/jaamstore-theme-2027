@@ -71,9 +71,11 @@ jobs:
           wp eval-file "$root/tests/wordpress-storefront.php" --user=fixture
           wp eval-file "$root/tests/wordpress-commerce.php" --user=fixture
           wp eval-file "$root/tests/wordpress-journal.php" --user=fixture
+          wp eval-file "$root/tests/wordpress-quality.php" --user=fixture
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/navigation.cjs "$JAAM_NAV_HTML"
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/storefront.cjs "$JAAM_NAV_HTML.shop"
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/commerce.cjs "$JAAM_NAV_HTML.commerce"
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/journal.cjs "$JAAM_NAV_HTML.journal"
+          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/quality.cjs

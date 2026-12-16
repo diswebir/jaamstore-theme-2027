@@ -33,7 +33,7 @@ $list=Shop::input('view')==='list';
 foreach($routing+['q'=>$q,'category'=>Shop::input('category'),'view'=>$list?'list':'grid'] as $key=>$value)if($value && is_scalar($value))printf('<input type="hidden" name="%s" value="%s">',esc_attr($key),esc_attr((string)$value)); ?>
 <aside class="filter-side"><div class="filter-form">
 <div class="filter-top"><strong>فیلترها</strong><a href="<?php echo esc_url($base); ?>">حذف همه</a><button type="button" data-modal-close>بستن</button></div>
-<label class="toggle-line"><input type="checkbox" name="available" value="1" <?php checked(Shop::input('available'),'1'); ?>> فقط محصولات موجود</label>
+<label class="toggle-line"><input type="checkbox" role="switch" name="available" value="1" <?php checked(Shop::input('available'),'1'); ?>> فقط محصولات موجود</label>
 <details open class="filter-group"><summary>قیمت (تومان)</summary><div class="amount-inputs"><?php foreach(['min'=>'از','max'=>'تا'] as $key=>$label): ?><label><?php echo $label; ?><input name="<?php echo $key; ?>" inputmode="numeric" data-amount value="<?php echo esc_attr(Shop::input($key)); ?>"></label><?php endforeach; ?></div></details>
 <?php foreach($filters as $key=>[$label,$values]): ?>
 <details class="filter-group" open><summary><?php echo esc_html($label); ?></summary><div class="filter-options">

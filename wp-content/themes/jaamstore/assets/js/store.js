@@ -147,3 +147,23 @@ if (form) {
     for (const [k, v] of e.formData) if (v === '') e.formData.delete(k);
   });
 }
+// Native Woo endpoint increments quantity atomically relative to the server cart.
+document.addEventListener('click', async event => {
+  const a = event.target.closest('.ajax_add_to_cart[data-cart-api]');
+  if (!a || !window.jaam || window.wc_add_to_cart_params || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  if (a.ariaBusy === 'true') return;
+  a.ariaBusy = 'true';
+  try {
+    const response = await fetch(a.dataset.cartApi,{method:'POST',body:new URLSearchParams({product_id:a.dataset.product_id,quantity:'1'})});
+    const result = await response.json();
+    if (!response.ok || result.error || !result.fragments) throw Error();
+    await window.jaam.sync();
+    a.className='added';
+    a.href=document.querySelector('.header-actions [data-count=cart]').closest('a').href;
+    a.textContent='✓';
+    a.ariaLabel='مشاهده سبد خرید';
+    window.jaam.toast('به سبد خرید اضافه شد');
+  } catch { window.jaam.toast('سبد خرید را بررسی کنید'); }
+  finally { a.ariaBusy='false'; }
+});

@@ -6,6 +6,8 @@ final class Bootstrap {
     public static function boot(): void {
         add_action('after_setup_theme', [Setup\ThemeSetup::class, 'register']);
         Setup\ClassicMode::register();
+        Setup\Seo::register();
+        Navigation\MegaMenuResolver::register();
         Magazine\Journal::register();
         Commerce\Sessions::register();
         Commerce\Orders::register();

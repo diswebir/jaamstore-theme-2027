@@ -21,7 +21,7 @@ $contact=jaam_settings('contact'); ?>
     <a href="<?php echo esc_url($prefix.$contact[$key]); ?>">
         <?php echo Icons::get($prefix==='mailto:'?'mail':($prefix?'phone':'external-link')); ?>
         <span><?php echo esc_html($label); ?></span>
-        <?php if($prefix): ?><bdi><?php echo esc_html($contact[$key]); ?></bdi><?php endif; ?>
+        <?php if($prefix): ?><bdi dir="ltr"><?php echo esc_html($contact[$key]); ?></bdi><?php endif; ?>
     </a>
 <?php endforeach; ?></div>
 <?php foreach(Meta::rows(get_post_meta(get_the_ID(),'_jaam_channels',true),['title','details','url']) as $channel): ?>

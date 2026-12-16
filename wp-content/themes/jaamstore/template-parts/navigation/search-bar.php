@@ -6,10 +6,10 @@ $shop=MegaMenuResolver::route('shop');
 <div class="header-search" data-api="<?php echo esc_url(rest_url('jaamstore/v1/catalog')); ?>">
 <form class="search-field" role="search" action="<?php echo esc_url($shop); ?>">
 <button class="search-submit" aria-label="جستجو"><?php echo Icons::get('search'); ?></button>
-<input name="q" maxlength="160" autocomplete="off" aria-label="جستجو" aria-controls="search-results" aria-expanded="false" placeholder="<?php echo esc_attr($args['placeholder']); ?>">
+<input role="combobox" aria-haspopup="dialog" aria-autocomplete="list" name="q" maxlength="160" autocomplete="off" aria-label="جستجو" aria-controls="search-results" aria-expanded="false" placeholder="<?php echo esc_attr($args['placeholder']); ?>">
 <kbd>/</kbd><button type="button" class="icon-button" hidden aria-label="پاک کردن و بستن"><?php echo Icons::get('x'); ?></button>
 </form>
-<div class="search-panel" id="search-results" hidden>
+<div class="search-panel" id="search-results" role="dialog" aria-label="نتایج جستجو" hidden>
 <div class="suggestions"><h3><?php echo Icons::get('trending-up'); esc_html_e('جستجوهای پیشنهادی','jaamstore'); ?></h3>
 <div class="search-pills">
 <?php foreach ($args['suggestions'] as $row): ?>

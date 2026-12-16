@@ -94,6 +94,11 @@ final class Journal
         ) {
             return '';
         }
+        if (class_exists(\IntlDateFormatter::class)) {
+            $formatter = new \IntlDateFormatter('fa_IR@calendar=persian',0,0,'UTC',\IntlDateFormatter::TRADITIONAL,'d MMMM y');
+            $formatted=$formatter->format(new \DateTimeImmutable($date,new \DateTimeZone('UTC')));
+            if ($formatted) return $formatted;
+        }
         [$year, $month, $day] = array_map('intval', explode('-', $date));
         $offset = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
         $leap = $month > 2 ? $year + 1 : $year;

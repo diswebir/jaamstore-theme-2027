@@ -63,12 +63,11 @@ final class ProductAdapter
         );
         add_action('wp_enqueue_scripts', static function () {
             if (is_singular('product') && function_exists('wc_get_product')) {
-                wp_enqueue_script(
+                wp_enqueue_script_module(
                     'jaam-variations',
                     get_theme_file_uri('assets/js/variations.js'),
-                    ['wc-add-to-cart-variation'],
+                    [],
                     filemtime(get_theme_file_path('assets/js/variations.js')),
-                    true,
                 );
             }
         });

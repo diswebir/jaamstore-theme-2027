@@ -1,46 +1,112 @@
-/* Keep WooCommerce's native selects as the source of truth for stock, resets and cart submission. */
-jQuery($ => {
-  $('.variations_form').each(function () {
-    const form = $(this);
-    const summary = form.closest('.summary');
-    const price = summary.children('.price').first();
-    const original = price.html();
-    const palette = summary.find('.jaam-color-data').first();
-    const controls = [];
-    form.find('select[name^="attribute_"]').each(function () {
-      const select = $(this);
-      const label = select.closest('tr').find('label').text();
-      const group = $('<div class="color-options" role="group">').attr('aria-label',label).insertAfter(select);
-      const colors = this.name === 'attribute_' + palette.attr('data-key') ? palette.data('colors') : [];
-      const buttons = [];
-      for (const option of this.options) {
-        if (!option.value) continue;
-        const button = $('<button type="button" aria-pressed="false">').appendTo(group);
-        const pill = $('<span>').text(option.text).appendTo(button);
-        const color = colors?.find(c => c.title === option.text);
-        if (color) $('<i>').css('background-color',color.color).prependTo(pill);
-        button.on('click', () => select.val(option.value).trigger('change'));
-        buttons.push({button,value:option.value});
+// Keep the native Woo form fields and server validation, including wildcard attributes.
+for (const form of document.querySelectorAll('.variations_form')) {
+  const selects = [...form.querySelectorAll('select[name^="attribute_"]')];
+  const variants = JSON.parse(form.dataset.product_variations || 'false');
+  const summary = form.closest('.summary');
+  const price = summary?.querySelector('.price');
+  const original = price?.innerHTML;
+  const palette = summary?.querySelector('.jaam-color-data');
+  const submit = form.querySelector('.single_add_to_cart_button');
+  const id = form.querySelector('[name=variation_id]');
+  const quantity = form.querySelector('[name=quantity]');
+  const status = form.querySelector('.single_variation');
+  const buttons = [];
+  let pending;
+  for (const select of selects) {
+    const group = document.createElement('div');
+    group.className = 'color-options';
+    group.setAttribute('role', 'group');
+    group.ariaLabel = select.labels[0]?.textContent || select.name;
+    const colors = select.name === palette?.dataset.key ? JSON.parse(palette.dataset.colors || '[]') : [];
+    for (const option of select.options) {
+      if (!option.value) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      const pill = document.createElement('span');
+      pill.textContent = option.text;
+      const color = colors.find((c) => c.title === option.text);
+      if (color) {
+        const swatch = document.createElement('i');
+        swatch.style.backgroundColor = color.color;
+        pill.prepend(swatch);
       }
-      if (!buttons.length) return;
-      select.hide();
-      controls.push(() => {
-        for (const {button,value} of buttons) {
-          const option = Array.from(this.options).find(o => o.value === value);
-          button.prop('disabled', !option || option.disabled).attr('aria-pressed',String(this.value === value));
-        }
-      });
-    });
-    const update = () => controls.forEach(refresh => refresh());
-    form.on('change woocommerce_update_variation_values',update);
-    form.on('show_variation',(_,variation) => {
-      if (variation.price_html && price.length) price.html(variation.price_html);
-    });
-    form.on('reset_data hide_variation',() => { if (price.length) price.html(original); update(); });
-    if (price.length) {
-      price.attr('aria-live','polite');
-      form.addClass('jaam-live-price');
+      button.append(pill);
+      button.onclick = () => {
+        select.value = option.value;
+        update();
+      };
+      group.append(button);
+      buttons.push({ select, button, option });
     }
+    select.after(group);
+    select.hidden = true;
+  }
+  async function update() {
+    pending?.abort();
+    const controller = (pending = new AbortController());
+    const matches = (v, except) =>
+      selects.every(
+        (s) => s === except || !s.value || !v.attributes[s.name] || v.attributes[s.name] === s.value,
+      );
+    for (const { button, option, select } of buttons) {
+      button.setAttribute('aria-pressed', String(select.value === option.value));
+      button.disabled =
+        option.disabled ||
+        (!!variants &&
+          !variants.some(
+            (v) =>
+              v.variation_is_active &&
+              matches(v, select) &&
+              (!v.attributes[select.name] || v.attributes[select.name] === option.value),
+          ));
+    }
+    submit.disabled = true;
+    id.value = '0';
+    status.textContent = '';
+    status.setAttribute('aria-live', 'polite');
+    if (price) price.innerHTML = original;
+    const reset = form.querySelector('.reset_variations');
+    if (reset) reset.style.visibility = selects.some((s) => s.value) ? 'visible' : 'hidden';
+    if (selects.some((s) => !s.value)) return;
+    try {
+      let v;
+      if (variants) v = variants.find((row) => matches(row));
+      else {
+        const body = new FormData(form);
+        body.delete('add-to-cart');
+        const response = await fetch(form.closest('[data-variation-api]').dataset.variationApi, {
+          method: 'POST',
+          body,
+          signal: controller.signal,
+        });
+        v = await response.json();
+      }
+      if (controller.signal.aborted) return;
+      if (!v || !v.variation_is_active) {
+        status.textContent = 'این انتخاب موجود نیست';
+        return;
+      }
+      id.value = v.variation_id;
+      status.innerHTML = (v.variation_description || '') + (v.availability_html || '');
+      if (price && v.price_html) price.innerHTML = v.price_html;
+      if (quantity) {
+        quantity.min = v.min_qty || 1;
+        quantity.max = v.max_qty || '';
+        quantity.value = Math.max(+quantity.min, Math.min(+quantity.value, +quantity.max || Infinity));
+      }
+      submit.disabled = !(v.is_purchasable && v.is_in_stock && v.variation_is_visible);
+      submit.classList.toggle('disabled', submit.disabled);
+    } catch {
+      if (!controller.signal.aborted) status.textContent = 'انتخاب را دوباره بررسی کنید';
+    }
+  }
+  form.addEventListener('change', (e) => {
+    if (selects.includes(e.target)) update();
+  });
+  form.querySelector('.reset_variations')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    for (const s of selects) s.value = '';
     update();
   });
-});
+  update();
+}

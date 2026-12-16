@@ -33,6 +33,7 @@ if (!$items) {
         $items[] = [is_singular() ? get_the_title() : wp_get_document_title()];
     }
 }
+JaamStore\Setup\Seo::crumbs($items);
 ?>
 <nav class="crumbs" aria-label="<?php esc_attr_e('مسیر صفحه','jaamstore'); ?>">
     <a href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('خانه','jaamstore'); ?></a>

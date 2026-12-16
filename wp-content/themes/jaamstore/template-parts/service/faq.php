@@ -24,6 +24,6 @@ if (!$sections) { echo '<div class="jaam-entry">'; the_content(); echo '</div>';
     <?php endforeach; ?>
     <p role="status" hidden><?php esc_html_e('پرسشی پیدا نشد.','jaamstore'); ?></p>
 </div>
-<?php if ($entities) : ?>
+<?php if ($entities && JaamStore\Setup\Seo::enabled()) : ?>
 <script type="application/ld+json"><?php echo wp_json_encode(['@context'=>'https://schema.org','@type'=>'FAQPage','mainEntity'=>$entities],JSON_HEX_TAG | JSON_UNESCAPED_UNICODE); ?></script>
 <?php endif; ?>

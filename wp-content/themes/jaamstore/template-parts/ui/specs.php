@@ -6,7 +6,7 @@
         <details>
             <summary><?php echo esc_html($group); ?></summary>
             <?php foreach ($specs as $name=>$value) : ?>
-                <p><strong><?php echo esc_html($name); ?>:</strong> <?php echo esc_html($value); ?></p>
+                <p><strong><?php echo esc_html($name); ?>:</strong> <bdi><?php echo esc_html($value); ?></bdi></p>
             <?php endforeach; ?>
         </details>
     <?php endforeach; ?>

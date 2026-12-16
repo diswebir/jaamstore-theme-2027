@@ -39,7 +39,7 @@ final class Manager {
         });
         foreach (['created_product_cat','edited_product_cat'] as $hook) {
             add_action($hook,static function ($id) {
-                if (current_user_can('edit_term',$id)) { self::save('term',$id,'product_cat'); }
+                if (current_user_can('manage_product_terms') && current_user_can('edit_term',$id)) { self::save('term',$id,'product_cat'); }
             });
         }
     }

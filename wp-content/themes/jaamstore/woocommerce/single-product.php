@@ -3,7 +3,7 @@ use JaamStore\Catalog\{ProductAdapter,Storefront as Shop,Normalizer};
 use JaamStore\Navigation\{MegaMenuResolver as Nav,Shell};
 use JaamStore\UI\Icons;
 get_header(); ?>
-<main class="wrap inner-page" id="main">
+<main data-variation-api="<?php echo esc_url(WC_AJAX::get_endpoint("get_variation")); ?>" class="wrap inner-page" id="main">
 <?php while(have_posts()): the_post();
 global $product;
 if(post_password_required()){echo get_the_password_form();continue;}
@@ -31,7 +31,7 @@ $thumbs=static function()use($images){
 <section class="detail-main"><div class="detail-brand"><a href="<?php echo esc_url(add_query_arg('brand',rawurlencode($d['brand']),Nav::route('shop'))); ?>"><?php echo esc_html($d['brand']); ?></a><i></i>کد کالا: <?php echo esc_html($product->get_sku() ?: Normalizer::fa((string)$d['id'])); ?></div>
 <h1><?php the_title(); ?></h1><p class="detail-caption"><?php echo esc_html($d['caption']); ?></p>
 <?php if(!$product->is_type('variable')): ?><div class="color-options"><?php foreach($d['colors'] as $color): ?><span><i style="background:<?php echo esc_attr(sanitize_hex_color($color['color'])); ?>"></i><?php echo esc_html($color['title']); ?></span><?php endforeach; ?></div><?php endif; ?>
-<?php if($d['summary']): ?><h2>ویژگی‌های اصلی</h2><dl class="summary-features"><?php foreach(array_slice($d['summary'],0,6,true) as $key=>$value): ?><div><dt><?php echo esc_html($key); ?></dt><dd><?php echo esc_html($value); ?></dd></div><?php endforeach; ?></dl><?php endif; ?>
+<?php if($d['summary']): ?><h2>ویژگی‌های اصلی</h2><dl class="summary-features"><?php foreach(array_slice($d['summary'],0,6,true) as $key=>$value): ?><div><dt><?php echo esc_html($key); ?></dt><dd><bdi><?php echo esc_html($value); ?></bdi></dd></div><?php endforeach; ?></dl><?php endif; ?>
 <a class="text-action" href="#specs">مشاهده مشخصات کامل</a></section>
 <aside class="summary buy-box"><div class="seller-line"><?php echo Icons::get('badge-check'),esc_html(jaam_settings('brand')['name']); ?></div><p>تضمین اصالت کالا · ارسال به سراسر ایران</p>
 <?php Shell::support(); ?><div class="price detail-price"><?php Shop::money($d); ?></div>

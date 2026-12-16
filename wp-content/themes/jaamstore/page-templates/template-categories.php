@@ -5,7 +5,7 @@ get_header(); ?>
 <main class="wrap inner-page" id="main"><?php get_template_part('template-parts/ui/crumbs'); ?><h1><?php the_title(); ?></h1>
 <div class="family-cards">
 <?php
-$terms=get_terms(['taxonomy'=>'product_cat','hide_empty'=>false,'pad_counts'=>true]);
+$terms=JaamStore\Navigation\MegaMenuResolver::categories();
 $tree=[];
 if(is_array($terms))foreach($terms as $term)$tree[$term->parent][]=$term;
 foreach($tree[0]??[] as $root):

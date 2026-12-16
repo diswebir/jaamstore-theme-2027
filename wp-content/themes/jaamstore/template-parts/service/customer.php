@@ -19,7 +19,7 @@ get_header(); ?>
 <h2>سفارش‌های من</h2>
 <?php $history=wc_get_orders(['customer_id'=>get_current_user_id(),'limit'=>20,'page'=>max(1,(int)JaamStore\Catalog\Storefront::input('history')),'paginate'=>true]);
 foreach($history->orders as $order): $summary=Orders::summary($order); ?>
-<a class="cost-line" href="<?php echo esc_url($order->get_view_order_url()); ?>"><bdi><?php echo esc_html($summary['code']); ?></bdi><span><?php echo esc_html($summary['status']); ?></span></a>
+<a class="cost-line" href="<?php echo esc_url($order->get_view_order_url()); ?>"><bdi dir="ltr"><?php echo esc_html($summary['code']); ?></bdi><span><?php echo esc_html($summary['status']); ?></span></a>
 <?php endforeach; JaamStore\Catalog\Storefront::pagination(max(1,(int)JaamStore\Catalog\Storefront::input('history')),$history->max_num_pages,'history'); endif; ?>
 <?php echo do_shortcode('[woocommerce_my_account]'); ?></section>
 <?php elseif($page==='tracing'): ?>
@@ -44,5 +44,5 @@ foreach($history->orders as $order): $summary=Orders::summary($order); ?>
 <aside class="summary-wrap"><div class="summary-box"><h2>خلاصه سفارش</h2><div data-total></div><p><?php echo esc_html($config['shipping']); ?></p><p><?php echo esc_html($config['guide']); ?></p>
 <?php if($page==='cart'): ?><a hidden class="button yellow" data-next href="<?php echo esc_url(Nav::route('checkout')); ?>">ادامه خرید و تسویه</a>
 <?php else: ?><a class="back-cart" href="<?php echo esc_url(Nav::route('cart')); ?>">بازگشت به سبد خرید</a><?php endif; ?></div></aside></div>
-<div class="success-box" hidden><h2><?php echo esc_html($config['success']); ?></h2><div class="code-box"><bdi></bdi><button>کپی کد پیگیری</button></div><a href="<?php echo esc_url(Nav::route('tracing')); ?>">پیگیری سفارش</a></div>
+<div class="success-box" hidden><h2><?php echo esc_html($config['success']); ?></h2><div class="code-box"><bdi dir="ltr"></bdi><button>کپی کد پیگیری</button></div><a href="<?php echo esc_url(Nav::route('tracing')); ?>">پیگیری سفارش</a></div>
 <?php endif; endif; ?></main><?php get_footer(); ?>

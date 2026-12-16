@@ -54,7 +54,32 @@ final class MegaMenuResolver
         return $title && $url ? compact('title', 'url') : null;
     }
 
-    public static function groups(array $settings): array
+    public static function register():void {
+        foreach(['save_post_product','save_post_product_variation','save_post_post','save_post_page','deleted_post','clean_term_cache','set_object_terms','update_option_jaamstore_options','update_option_permalink_structure','update_option_page_for_posts','woocommerce_update_product','woocommerce_product_set_stock_status'] as $hook) {
+            add_action($hook,[self::class,'invalidate'],100,0);
+        }
+    }
+    public static function invalidate():void {
+        delete_transient('jaam_mega');
+        delete_transient('jaam_category_counts');
+    }
+    public static function categories():array {
+        $cached=get_transient('jaam_category_counts');
+        if(is_array($cached) && $cached['locale']===get_locale())return $cached['terms'];
+        $terms=get_terms(['taxonomy'=>'product_cat','hide_empty'=>false,'pad_counts'=>true]);
+        if(!is_array($terms))return [];
+        set_transient('jaam_category_counts',['locale'=>get_locale(),'terms'=>$terms],900);
+        return $terms;
+    }
+    public static function groups(array $settings):array {
+        $hash=md5(serialize([$settings,get_locale(),home_url('/')]));
+        $cached=get_transient('jaam_mega');
+        if(is_array($cached) && $cached['hash']===$hash)return $cached['groups'];
+        $groups=self::resolve($settings);
+        set_transient('jaam_mega',compact('hash','groups'),900);
+        return $groups;
+    }
+    private static function resolve(array $settings): array
     {
         $groups = [];
         $mark = $settings['show_empty'];

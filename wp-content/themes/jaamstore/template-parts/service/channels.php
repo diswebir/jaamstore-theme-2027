@@ -1,7 +1,7 @@
 <?php $contact = jaam_settings('contact'); ?>
 <?php foreach (['mobile'=>'tel:','phone'=>'tel:','email'=>'mailto:'] as $key=>$prefix) : ?>
     <?php if ($contact[$key]) : ?>
-        <a class="contact-line" href="<?php echo esc_url($prefix.$contact[$key]); ?>"><bdi><?php echo esc_html($contact[$key]); ?></bdi></a>
+        <a class="contact-line" href="<?php echo esc_url($prefix.$contact[$key]); ?>"><bdi dir="ltr"><?php echo esc_html($contact[$key]); ?></bdi></a>
     <?php endif; ?>
 <?php endforeach; ?>
 <?php foreach ((empty($args['footer']) ? ['address','postal'] : []) as $key) : ?>

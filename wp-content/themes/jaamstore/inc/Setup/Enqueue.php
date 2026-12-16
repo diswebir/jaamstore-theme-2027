@@ -32,7 +32,6 @@ final class Enqueue {
             if ($ordering) wp_enqueue_script_module("jaam-orders",get_theme_file_uri("assets/js/orders.js"),[],filemtime(get_theme_file_path("assets/js/orders.js")));
             if (in_array('catalog',$bundles,true)) {
                 wp_enqueue_script_module('jaam-store',get_theme_file_uri('assets/js/store.js'),[],filemtime(get_theme_file_path('assets/js/store.js')));
-                if(function_exists('WC')) wp_enqueue_script('wc-add-to-cart');
             }
             if ($compare) { $bundles[] = 'compare'; }
             if ($ordering) { $bundles[] = 'orders'; }

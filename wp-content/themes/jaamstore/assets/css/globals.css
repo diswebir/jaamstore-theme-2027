@@ -8,7 +8,7 @@
   --ink: #18191d;
   --text: #303239;
   --secondary: #62666f;
-  --gray: #727782;
+  --gray: #585d67;
   --line: #e6e7eb;
   --light: #f5f6f8;
   --green: #157657;
@@ -99,7 +99,7 @@ details[open] > summary > svg:last-child {
   transform: rotate(180deg);
 }
 :focus-visible {
-  outline: 3px solid #b48700;
+  outline: 3px solid #936d00;
   outline-offset: 3px;
 }
 input,
@@ -110,7 +110,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #828793;
+  color: #606570;
   opacity: 1;
 }
 input[type='search']::-webkit-search-cancel-button {

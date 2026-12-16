@@ -7,7 +7,7 @@
 </head>
 <body id="jaam-top" <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<a class="skip-link" href="#main"><?php esc_html_e('پرش به محتوا','jaamstore'); ?></a>
+<a class="skip-link skip" href="#main"><?php esc_html_e('پرش به محتوا','jaamstore'); ?></a>
 <?php
 use JaamStore\Navigation\{MegaMenuResolver as Nav,Shell};
 use JaamStore\UI\Icons;
