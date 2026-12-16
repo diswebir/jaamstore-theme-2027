@@ -859,6 +859,40 @@
   grid-row: 2;
   grid-column: 2;
 }
+
+/* ————————————————————————————————
+   فاز ۵: اسلایدهای هیروی سروری + حالت بدون بنر کناری
+   ———————————————————————————————— */
+.showcase.no-side {
+  grid-template-columns: minmax(0, 1fr);
+}
+.showcase.no-side .main-banner {
+  aspect-ratio: 2.48/1;
+}
+.hero-track {
+  position: absolute;
+  inset: 0;
+}
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease-out;
+}
+.hero-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+.hero-slide[hidden] {
+  display: flex;
+}
+.quick-categories .category-orb svg {
+  color: #7b7f89;
+}
 @media (max-width: 1180px) {
   .main-banner {
     min-height: 291px;

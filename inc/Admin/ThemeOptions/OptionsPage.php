@@ -499,10 +499,21 @@ final class OptionsPage {
 		self::heading( __( 'مدیریت گروه‌های مشخصات فنی (Spec Groups Manager)', 'jaamstore' ) );
 		self::spec_groups( $v['spec_groups'] ?? array() );
 
+		self::heading( __( 'آرشیو فروشگاه و فیلترها', 'jaamstore' ) );
+		self::number( 'per_page', __( 'تعداد محصول در هر صفحهٔ آرشیو', 'jaamstore' ), $v['per_page'] ?? 24 );
+		self::text(
+			'filter_attrs',
+			__( 'ویژگی‌های فیلترپذیر اضافی سایدبار (جداشده با کاما)', 'jaamstore' ),
+			$v['filter_attrs'] ?? '',
+			__( 'نام taxonomy ویژگی‌ها را بدون پیشوند یا با پیشوند pa_ وارد کنید؛ مثلاً pa_connection,pa_capacity. فقط ویژگی‌های دارای محصول در دستهٔ جاری نمایش داده می‌شوند.', 'jaamstore' ),
+			'ltr'
+		);
+
 		self::heading( __( 'صفحه لیست قیمت روز (/daily-price)', 'jaamstore' ) );
 		self::term_search( 'daily_price_category', __( 'دسته‌بندی پیش‌فرض لیست قیمت', 'jaamstore' ), $v['daily_price_category'] ?? '' );
 		self::number( 'daily_price_per_page', __( 'تعداد ردیف در هر صفحه', 'jaamstore' ), $v['daily_price_per_page'] ?? 100 );
 		self::textarea( 'daily_price_banner', __( 'متن بنر بالای جدول', 'jaamstore' ), $v['daily_price_banner'] ?? '' );
+		self::checkbox( 'daily_price_banner_on', __( 'نمایش بنر اطلاع‌رسانی بالای جدول', 'jaamstore' ), ! empty( $v['daily_price_banner_on'] ) );
 	}
 
 	/**

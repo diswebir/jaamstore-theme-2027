@@ -21,6 +21,7 @@
  *     @type string $currency واحد ووکامرس (پیش‌فرض: خوانده‌شده از تنظیمات).
  *     @type string $unit     واحد نمایشی (پیش‌فرض: تومان).
  *     @type bool   $raw      در صورت true فقط عدد خام فارسی بدون واحد.
+ *     @type string $note     یادداشت اختیاری کنار قیمت (مثلاً «قیمت اقساط»).
  * }
  */
 
@@ -31,6 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $amount   = isset( $args['amount'] ) ? (float) $args['amount'] : 0.0;
+$note     = isset( $args['note'] ) ? trim( (string) $args['note'] ) : '';
 $currency = isset( $args['currency'] ) && $args['currency']
 	? (string) $args['currency']
 	: ( function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'IRR' );
@@ -50,4 +52,4 @@ if ( $raw ) {
 	return;
 }
 ?>
-<span class="money" data-amount="<?php echo esc_attr( (string) (int) $amount ); ?>"><b><?php echo esc_html( $formatted ); ?></b> <small><?php echo esc_html( $unit ); ?></small></span>
+<span class="money" data-amount="<?php echo esc_attr( (string) (int) $amount ); ?>"><b><?php echo esc_html( $formatted ); ?></b> <small><?php echo esc_html( $unit ); ?></small></span><?php if ( '' !== $note ) : ?> <small class="money-note"><?php echo esc_html( $note ); ?></small><?php endif; ?>

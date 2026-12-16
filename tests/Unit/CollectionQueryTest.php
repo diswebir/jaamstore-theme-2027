@@ -198,4 +198,77 @@ final class CollectionQueryTest extends TestCase {
 		$this->assertSame( array( '256', '512' ), $result['storage'] );
 		$this->assertSame( array( '8' ), $result['ram'] );
 	}
+
+	/* ------------------------------------------------- فیلترهای فاز ۵ */
+
+	public function test_from_request_collects_custom_attribute_filters(): void {
+		$args = CollectionQuery::from_request(
+			array(
+				'f_pa_color'  => 'red',
+				'f_pa_design' => 'modern',
+				'paged'       => '3',
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'pa_color'  => 'red',
+				'pa_design' => 'modern',
+			),
+			$args['tax']
+		);
+		$this->assertSame( 3, $args['page'] );
+	}
+
+	public function test_query_featured_meta_filter(): void {
+		CollectionQuery::query( array( 'featured' => true ) );
+
+		$featured = $this->last_query()['meta_query']['jaam_featured'];
+		$this->assertSame( '_featured', $featured['key'] );
+		$this->assertSame( 'yes', $featured['value'] );
+		$this->assertSame( '=', $featured['compare'] );
+	}
+
+	public function test_query_sale_meta_filter(): void {
+		CollectionQuery::query( array( 'sale' => true ) );
+
+		$this->assertArrayHasKey( 'jaam_sale', $this->last_query()['meta_query'] );
+	}
+
+	public function test_query_priced_filter(): void {
+		CollectionQuery::query( array( 'priced' => true ) );
+
+		$mq = $this->last_query()['meta_query'];
+		$this->assertArrayHasKey( 'jaam_priced', $mq );
+		$this->assertSame( 'EXISTS', $mq['jaam_priced'][0]['compare'] );
+
+		CollectionQuery::query( array( 'priced' => false ) );
+		$this->assertArrayNotHasKey( 'jaam_priced', $this->last_query()['meta_query'] );
+	}
+
+	public function test_query_custom_tax_filters_get_tax_query(): void {
+		CollectionQuery::query(
+			array(
+				'tax' => array(
+					'pa_color'  => 'red',
+					'pa_design' => array( 'a', 'b' ),
+				),
+			)
+		);
+
+		$tax = $this->last_query()['tax_query'];
+		$this->assertSame( array( 'relation' => 'AND' ), $tax['relation'] ?? array( 'relation' => 'AND' ) );
+		$this->assertSame( 'pa_color', $tax[0]['taxonomy'] );
+		$this->assertSame( 'red', $tax[0]['terms'] );
+		$this->assertSame( array( 'a', 'b' ), $tax[1]['terms'] );
+	}
+
+	public function test_request_filters_are_independent_of_search(): void {
+		// فیلتر ویژگی بدون جستجو و بدون دسته باید فقط tax_query بسازد.
+		CollectionQuery::query( array( 'tax' => array( 'pa_x' => 'y' ) ) );
+
+		// بدون جستجو: متای سرچ ساخته نمی‌شود؛ فقط tax_query ویژگی می‌آید.
+		$this->assertArrayNotHasKey( 'jaam_search_product', $this->last_query()['meta_query'] );
+		$this->assertSame( 'pa_x', $this->last_query()['tax_query'][0]['taxonomy'] );
+	}
 }

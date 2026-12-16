@@ -31,7 +31,7 @@ final class CollectionQuery {
 	 * @param array $args آرگومان‌ها:
 	 *   q (string), category (slug), available (bool), brand, storage, ram,
 	 *   min/max (تومان), sort (default|new|cheap|expensive), page, per_page,
-	 *   facets (bool).
+	 *   facets (bool), featured/sale/priced (bool)، tax (نگاشت taxonomy→slug).
 	 * @return array{products: array<int, array<string, mixed>>, total: int, page: int, pages: int, brands: string[], storage: string[], ram: string[], facets: array<string, array<string>>}
 	 */
 	public static function query( array $args ): array {
@@ -48,6 +48,11 @@ final class CollectionQuery {
 			'page'      => 1,
 			'per_page'  => 24,
 			'facets'    => false,
+			// فاز ۵: محصولات ویژه، تخفیف‌دار، فقط قیمت‌دار و فیلترهای دلخواه ویژگی.
+			'featured'  => false,
+			'sale'      => false,
+			'priced'    => false,
+			'tax'       => array(),
 		), $args );
 
 		// ————— ساختار فیلترها —————
@@ -87,6 +92,73 @@ final class CollectionQuery {
 				'value'   => $args['brand'],
 				'compare' => '=',
 			);
+		}
+
+		if ( ! empty( $args['featured'] ) ) {
+			$meta_query['jaam_featured'] = array(
+				'key'     => '_featured',
+				'value'   => 'yes',
+				'compare' => '=',
+			);
+		}
+
+		if ( ! empty( $args['sale'] ) ) {
+			$meta_query['jaam_sale'] = array(
+				'relation' => 'AND',
+				array(
+					'key'     => '_sale_price',
+					'compare' => 'EXISTS',
+				),
+				array(
+					'key'     => '_sale_price',
+					'value'   => '',
+					'compare' => '!=',
+				),
+			);
+		}
+
+		if ( ! empty( $args['priced'] ) ) {
+			$meta_query['jaam_priced'] = array(
+				'relation' => 'AND',
+				array(
+					'key'     => '_price',
+					'compare' => 'EXISTS',
+				),
+				array(
+					'key'     => '_price',
+					'value'   => '',
+					'compare' => '!=',
+				),
+				array(
+					'key'     => '_price',
+					'type'    => 'NUMERIC',
+					'compare' => '>',
+					'value'   => 0,
+				),
+			);
+		}
+
+		foreach ( (array) $args['tax'] as $taxonomy => $slug ) {
+			$taxonomy = sanitize_key( (string) $taxonomy );
+			if ( is_array( $slug ) ) {
+				$terms = array();
+				foreach ( $slug as $one ) {
+					$one = sanitize_title( (string) $one );
+					if ( '' !== $one ) {
+						$terms[] = $one;
+					}
+				}
+			} else {
+				$terms = sanitize_title( (string) $slug );
+			}
+			if ( $taxonomy && ( is_array( $terms ) ? (bool) $terms : '' !== $terms ) ) {
+				$tax_query[] = array(
+					'taxonomy'         => $taxonomy,
+					'field'            => 'slug',
+					'terms'            => $terms,
+					'include_children' => true,
+				);
+			}
 		}
 
 		if ( '' !== $args['storage'] && null !== $args['storage'] ) {
@@ -319,6 +391,18 @@ final class CollectionQuery {
 			$sort = 'default';
 		}
 
+		// فیلترهای دلخواه ویژگی: f_pa_connection=usb-c → tax[pa_connection]=usb-c.
+		$tax = array();
+		foreach ( $query as $key => $value ) {
+			$key = (string) $key;
+			if ( str_starts_with( $key, 'f_' ) && '' !== (string) $value ) {
+				$taxonomy = sanitize_key( substr( $key, 2 ) );
+				if ( $taxonomy ) {
+					$tax[ $taxonomy ] = sanitize_title( (string) $value );
+				}
+			}
+		}
+
 		return array(
 			'q'         => isset( $query['q'] ) ? sanitize_text_field( $query['q'] ) : '',
 			'category'  => isset( $query['category'] ) ? sanitize_title( $query['category'] ) : '',
@@ -332,6 +416,7 @@ final class CollectionQuery {
 			'page'      => isset( $query['paged'] ) ? (int) $query['paged'] : ( isset( $query['page'] ) ? (int) $query['page'] : 1 ),
 			'per_page'  => isset( $query['per_page'] ) ? (int) $query['per_page'] : 24,
 			'facets'    => ! empty( $query['facets'] ),
+			'tax'       => $tax,
 		);
 	}
 }

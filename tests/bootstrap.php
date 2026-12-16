@@ -99,7 +99,7 @@ function jaam_test_reset(): void {
 	$GLOBALS['jaam_test']['menu_locations'] = array();
 	$GLOBALS['jaam_test']['rest_routes']    = array();
 	$GLOBALS['jaam_test']['last_query'] = null;
-	GLOBALS['jaam_test']['wc_currency'] = 'IRR';
+	$GLOBALS['jaam_test']['wc_currency'] = 'IRR';
 	$GLOBALS['jaam_test']['taxonomies'] = array();
 }
 
@@ -706,7 +706,7 @@ if ( ! function_exists( 'get_terms' ) ) {
 		$taxonomy = is_array( $args ) ? (string) ( $args['taxonomy'] ?? '' ) : '';
 		$terms    = $GLOBALS['jaam_test']['term_list'][ $taxonomy ] ?? array();
 
-		if ( is_array( $args ) && ! empty( $args['parent'] ) ) {
+		if ( is_array( $args ) && array_key_exists( 'parent', $args ) && null !== $args['parent'] && '' !== $args['parent'] ) {
 			$terms = array_values(
 				array_filter( $terms, static fn( $t ) => (int) $t->parent === (int) $args['parent'] )
 			);
@@ -780,6 +780,183 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 if ( ! function_exists( 'absint' ) ) {
 	function absint( $value ): int {
 		return abs( (int) $value );
+	}
+}
+
+/* ==========================================================================
+   Stub های فاز ۵ (Storefront، قالب‌ها، رندر کارت)
+   ========================================================================== */
+
+if ( ! function_exists( 'add_query_arg' ) ) {
+	function add_query_arg( $key, $value = false, $url = false ) {
+		if ( is_array( $key ) ) {
+			$pairs = $key;
+			$url   = (string) ( $value ?: '' );
+		} else {
+			$pairs = array( (string) $key => $value );
+			$url   = (string) $url;
+		}
+
+		$parts  = explode( '?', $url, 2 );
+		$params = array();
+		if ( isset( $parts[1] ) ) {
+			parse_str( $parts[1], $params );
+		}
+		foreach ( $pairs as $name => $val ) {
+			if ( false === $val || null === $val ) {
+				unset( $params[ $name ] );
+			} else {
+				$params[ $name ] = $val;
+			}
+		}
+		$query = http_build_query( $params );
+
+		return $parts[0] . ( '' !== $query ? '?' . $query : '' );
+	}
+}
+
+if ( ! function_exists( 'admin_url' ) ) {
+	function admin_url( $path = '' ): string {
+		return 'https://example.test/wp-admin/' . ltrim( (string) $path, '/' );
+	}
+}
+
+if ( ! function_exists( 'is_admin' ) ) {
+	function is_admin(): bool {
+		return false;
+	}
+}
+
+if ( ! function_exists( 'get_header' ) ) {
+	function get_header( $name = null, $args = array() ): void {
+		$file = dirname( __DIR__ ) . ( $name ? '/header-' . $name . '.php' : '/header.php' );
+		if ( is_readable( $file ) ) {
+			require $file;
+		}
+	}
+}
+
+if ( ! function_exists( 'get_footer' ) ) {
+	function get_footer( $name = null, $args = array() ): void {
+		$file = dirname( __DIR__ ) . ( $name ? '/footer-' . $name . '.php' : '/footer.php' );
+		if ( is_readable( $file ) ) {
+			require $file;
+		}
+	}
+}
+
+if ( ! function_exists( 'do_action' ) ) {
+	function do_action( string $hook, ...$args ): void {
+		// در تست‌ها اکشن‌ها فقط ثبت می‌شوند؛ اجرایی در کار نیست.
+	}
+}
+
+if ( ! function_exists( 'get_template_part' ) ) {
+	function get_template_part( $slug, $name = null, $args = array() ) {
+		$file = dirname( __DIR__ ) . '/' . $slug . '.php';
+		if ( ! is_readable( $file ) ) {
+			return;
+		}
+		$args = is_array( $args ) ? $args : array();
+		require $file;
+	}
+}
+
+if ( ! function_exists( 'wp_strip_all_tags' ) ) {
+	function wp_strip_all_tags( $string, $remove_breaks = false ): string {
+		$string = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $string );
+		$string = strip_tags( (string) $string );
+		if ( $remove_breaks ) {
+			$string = preg_replace( '/[\r\n\t ]+/', ' ', $string ) ?? $string;
+		}
+
+		return trim( (string) $string );
+	}
+}
+
+if ( ! function_exists( 'wp_trim_words' ) ) {
+	function wp_trim_words( $text, $num_words = 55, $more = null ): string {
+		$words = preg_split( '/\s+/u', trim( (string) $text ), -1, PREG_SPLIT_NO_EMPTY ) ?: array();
+		if ( count( $words ) <= $num_words ) {
+			return implode( ' ', $words );
+		}
+		$trimmed = implode( ' ', array_slice( $words, 0, (int) $num_words ) );
+
+		return $trimmed . ( null === $more ? '…' : $more );
+	}
+}
+
+if ( ! function_exists( 'checked' ) ) {
+	function checked( $checked, $current = true, $echo = true ): string {
+		$result = (string) $checked === (string) $current ? ' checked' : '';
+		if ( $echo ) {
+			echo $result; // phpcs:ignore
+		}
+
+		return $result;
+	}
+}
+
+if ( ! function_exists( 'selected' ) ) {
+	function selected( $selected, $current = true, $echo = true ): string {
+		$result = (string) $selected === (string) $current ? ' selected' : '';
+		if ( $echo ) {
+			echo $result; // phpcs:ignore
+		}
+
+		return $result;
+	}
+}
+
+if ( ! function_exists( 'get_taxonomy' ) ) {
+	function get_taxonomy( $taxonomy ) {
+		$taxonomy = (string) $taxonomy;
+		if ( ! taxonomy_exists( $taxonomy ) ) {
+			return false;
+		}
+
+		return (object) array(
+			'name'        => $taxonomy,
+			'label'       => $taxonomy,
+			'labels'      => (object) array( 'singular_name' => $taxonomy, 'name' => $taxonomy ),
+			'object_type' => array( 'product' ),
+		);
+	}
+}
+
+if ( ! function_exists( 'get_ancestors' ) ) {
+	function get_ancestors( $post_id, $taxonomy = '', $type = 'taxonomy' ): array {
+		$ancestors = array();
+		$term      = get_term( (int) $post_id, $taxonomy );
+		while ( $term && ! is_wp_error( $term ) && ! empty( $term->parent ) ) {
+			$ancestors[] = (int) $term->parent;
+			$term        = get_term( (int) $term->parent, $taxonomy );
+		}
+
+		return $ancestors;
+	}
+}
+
+if ( ! function_exists( 'wc_get_page_permalink' ) ) {
+	function wc_get_page_permalink( $page ): string {
+		$id = (int) ( $GLOBALS['jaam_test']['wc_pages'][ (string) $page ] ?? 0 );
+		if ( $id ) {
+			return get_permalink( $id );
+		}
+
+		return home_url( '/' . sanitize_title( (string) $page ) . '/' );
+	}
+}
+
+if ( ! function_exists( 'get_queried_object' ) ) {
+	function get_queried_object() {
+		return $GLOBALS['jaam_test']['queried'] ?? null;
+	}
+}
+
+if ( ! function_exists( 'the_content' ) ) {
+	function the_content( $more_link_text = null, $strip_teaser = false ): void {
+		echo (string) ( $GLOBALS['jaam_test']['post_content'] ?? '' );
 	}
 }
 
