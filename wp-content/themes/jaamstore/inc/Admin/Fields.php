@@ -57,6 +57,48 @@ final class Fields
         return $result;
     }
 
+    public static function valid(array $fields, mixed $data): bool
+    {
+        if (!is_array($data) || array_diff_key($fields, $data) || array_diff_key($data, $fields)) {
+            return false;
+        }
+        foreach ($fields as $name => $field) {
+            $value = $data[$name];
+            $type = $field['type'] ?? 'text';
+            if ($type === 'rows' || $type === 'multi') {
+                if (!is_array($value) || !array_is_list($value)) {
+                    return false;
+                }
+                foreach ($value as $row) {
+                    if ($type === 'rows' ? !self::valid($field['rules'], $row) : (!is_string($row) || !isset($field['rules'][$row]))) {
+                        return false;
+                    }
+                }
+            } elseif (in_array($type, ['section', 'group'], true)) {
+                if (!self::valid($field['rules'], $value)) {
+                    return false;
+                }
+            } elseif ($type === 'toggle') {
+                if (!is_bool($value)) {
+                    return false;
+                }
+            } elseif (!is_string($value) && !is_int($value)) {
+                return false;
+            } elseif ($type === 'select' && !isset($field['rules'][$value])) {
+                return false;
+            } elseif ($type === 'email' && $value !== '' && !is_email((string) $value)) {
+                return false;
+            } elseif ($type === 'url' && $value !== '' && !esc_url_raw((string) $value, ['http','https','tel','mailto'])) {
+                return false;
+            } elseif ($type === 'count' && (!ctype_digit((string) $value) || (int) $value < 1 || (int) $value > 500)) {
+                return false;
+            } elseif ($type === 'number' && $value !== '' && !ctype_digit((string) $value)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static function map(string $html): string
     {
         $tags = new \WP_HTML_Tag_Processor($html);
@@ -74,7 +116,7 @@ final class Fields
 
     public static function render(string $key, array $schema, array $data): void
     {
-        $json = static fn($value) => esc_attr(wp_json_encode($value, JSON_UNESCAPED_UNICODE));
+        $json = static fn($value) => esc_attr(wp_json_encode($value, JSON_UNESCAPED_UNICODE | JSON_HEX_AMP));
         printf(
             '<div class="jaam-fields" data-schema="%s"><input type="hidden" disabled name="jaam[%s]" value="%s"></div>',
             $json($schema),

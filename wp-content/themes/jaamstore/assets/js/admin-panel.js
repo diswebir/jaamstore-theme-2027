@@ -18,8 +18,10 @@
     const response = await fetch(ajaxurl, {
       method: 'POST', body: new URLSearchParams({action:'jaam_admin', nonce:config.nonce, revision:config.revision, op, ...args}),
     });
+    if (response.status === 413) throw Error(__('حجم تنظیمات بیشتر از حد مجاز است.','jaamstore'));
     if (response.status === 403) throw Error(__('مجوز یا نشست معتبر نیست. صفحه را تازه کنید.','jaamstore'));
-    const result = await response.json();
+    const result = await response.json().catch(() => null);
+    if (!result || typeof result !== 'object') throw Error(__('پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید.','jaamstore'));
     if (!result.success) throw Error(result.data || __('درخواست ناموفق بود. صفحه را تازه کنید.','jaamstore'));
     return result.data;
   }
@@ -60,7 +62,7 @@
         // Only the theme's built-in SVG registry is trusted markup.
         if (config.icons[key]) preview.innerHTML = config.icons[key].svg;
       } else if (url || config.images[key]) {
-        el(preview,'img').src = url || config.images[key];
+        Object.assign(el(preview,'img'), {src:url || config.images[key],alt:box.querySelector('strong').textContent});
       } else if (key) {
         request('lookup',{kind:'image',id:key}).then(items => {
           if (current === key && items[key]) show(key,items[key]);
@@ -72,7 +74,8 @@
       button(box,__('رسانه وردپرس','jaamstore'),() => {
         const frame = wp.media({title:__('انتخاب تصویر','jaamstore'),library:{type:'image'},multiple:false});
         frame.on('select',() => {
-          const image = frame.state().get('selection').first().toJSON();
+          const image = frame.state().get('selection').first()?.toJSON();
+          if (!image?.id) return;
           set(String(image.id)); show(String(image.id),image.url);
         });
         frame.open();
@@ -82,7 +85,7 @@
     const title = icons ? __('انتخاب آیکون','jaamstore') : __('گالری استودیویی','jaamstore');
     button(box,title,() => picker(title,icons ? config.icons : config.images,(b,key,item) => {
       if (icons) b.innerHTML = item.svg;
-      else el(b,'img').src = item;
+      else Object.assign(el(b,'img'), {src:item,alt:''});
       el(b,'span','',icons ? item.label : key.split('/')[1]);
     },key => { set(key); show(key); }));
     button(box,__('حذف','jaamstore'),() => { set(''); show(''); },'button-link-delete');
@@ -106,6 +109,10 @@
         if (seq === ticket && items[value]) select(value,items[value]);
       }).catch(() => {});
     }
+    input.onkeydown = event => {
+      if (event.key === 'Enter') event.preventDefault();
+      if (event.key === 'Escape') { seq++; clearTimeout(timeout); list.replaceChildren(); }
+    };
     input.oninput = () => {
       const ticket = ++seq;
       clearTimeout(timeout); list.replaceChildren();
@@ -118,11 +125,24 @@
           Object.entries(items).forEach(([id,text]) => button(list,`${text} • ${id}`,() => {
             select(id,text); set(Number(id));
           }));
-        } catch (error) { list.textContent = error.message; }
+        } catch (error) { if (ticket === seq) list.textContent = error.message; }
       },300);
     };
   }
   function sortable(container, changed) {
+    // Keyboard and touch alternative to mouse-only dragging.
+    container.onclick = event => {
+      const move = event.target.closest('[data-move]');
+      const item = move?.closest('.j-row');
+      if (!item || item.parentElement !== container) return;
+      event.preventDefault();
+      const up = move.dataset.move === 'up';
+      const neighbor = up ? item.previousElementSibling : item.nextElementSibling;
+      if (!neighbor) return;
+      if (up) neighbor.before(item); else neighbor.after(item);
+      changed([...container.children].map(child => child.record));
+      move.focus();
+    };
     $(container).sortable({items:'> .j-row',handle:'.j-grip',axis:'y',update(event,ui) {
       if (ui.item.parent()[0] === container) changed([...container.children].map(row => row.record));
     }});
@@ -133,6 +153,11 @@
     const summary = el(details,'summary');
     el(summary,'span','j-grip','⠿');
     el(summary,'span','j-caption',title);
+    for (const [dir,arrow,name] of [['up','↑','انتقال به بالا'],['down','↓','انتقال به پایین']]) {
+      const move = button(summary,arrow,null,'button-link j-move');
+      move.dataset.move = dir;
+      move.setAttribute('aria-label',name);
+    }
     if (remove) button(summary,__('حذف','jaamstore'),event => {
       event.preventDefault(); event.stopPropagation();
       if (confirm(__('این مورد حذف شود؟','jaamstore'))) { details.remove(); remove(); }
@@ -181,7 +206,9 @@
         input.setAttribute('aria-label',label);
         if (type === 'toggle') { input.type = 'checkbox'; input.checked = value; }
         else {
-          if (['count','number'].includes(type)) { input.type = 'number'; input.min = type === 'count' ? 1 : 0; }
+          if (['count','number'].includes(type)) { input.type = 'number'; input.min = type === 'count' ? 1 : 0;
+            if (type === 'count') { input.required = true; input.max = 500; } }
+          if (type === 'email') input.type = 'email';
           if (['url','tel','email','badge','map'].includes(type)) input.dir = 'ltr';
           input.value = value;
         }
@@ -210,6 +237,7 @@
     const body = el(root,'div');
     function render(data) {
       if ($(body).hasClass('ui-sortable')) $(body).sortable('destroy');
+      body.onclick = null;
       $(body).empty();
       let ready = false;
       const sync = () => {
@@ -257,6 +285,17 @@
     const tab = tabs.find(t => !t.hidden).dataset.tab;
     if (['import','reset'].includes(op) && !confirm(__('مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
     const controls = panel.querySelector('.j-layout');
+    if (controls.inert) return;
+    if (op === 'save') {
+      const invalid = panel.querySelector('[data-tab]:not([hidden]) :invalid');
+      if (invalid) {
+        for (let node = invalid.parentElement; node !== panel; node = node.parentElement) {
+          if (node.matches('details')) node.open = true;
+        }
+        invalid.reportValidity();
+        return;
+      }
+    }
     controls.inert = true;
     try {
       if (op === 'export') {
@@ -270,13 +309,15 @@
         notify(`بازسازی کامل شد: ${count} محصول`);
       } else {
         if (file && file.size > config.maxBytes) throw Error(__('حداکثر حجم فایل یک مگابایت است.','jaamstore'));
-        const json = file ? await file.text() : editors.get(tab).hidden.value;
+        const json = file ? await file.text() : op === 'reset' ? '{}' : editors.get(tab).hidden.value;
+        const open = op === 'save' ? [...panel.querySelectorAll(`[data-tab="${tab}"] details`)].map(row => row.open) : [];
         if (file) {
           try { JSON.parse(json); } catch { throw Error(__('فایل پشتیبان JSON معتبر نیست.','jaamstore')); }
         }
         const {settings:data,revision} = await request(op,{tab,json});
         config.revision = revision;
         for (const key of op === 'import' ? Object.keys(data) : [tab]) editors.get(key)?.render(data[key]);
+        if (open.length) panel.querySelectorAll(`[data-tab="${tab}"] details`).forEach((row,i) => { row.open = !!open[i]; });
         notify(__('تنظیمات با موفقیت ذخیره شد.','jaamstore'));
       }
     } catch (error) { notify(error.message); }

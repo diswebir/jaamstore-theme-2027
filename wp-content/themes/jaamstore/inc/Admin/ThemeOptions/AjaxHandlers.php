@@ -24,7 +24,8 @@ final class AjaxHandlers
         check_ajax_referer('jaam_admin', 'nonce');
         $op = sanitize_key($_POST['op'] ?? '');
         if ($op === 'lookup') {
-            if (!current_user_can('edit_products') && !current_user_can('manage_woocommerce')) {
+            if (!current_user_can('manage_options') && !current_user_can('edit_products') && !current_user_can('manage_woocommerce')
+                && !(($_POST['kind'] ?? '') === 'image' && current_user_can('upload_files'))) {
                 wp_send_json_error(__('دسترسی غیرمجاز', 'jaamstore'), 403);
             }
             self::lookup();
@@ -62,16 +63,21 @@ final class AjaxHandlers
             wp_send_json_error(__('درخواست یا فایل نامعتبر است.','jaamstore'));
         }
         foreach ($changes as $tab => $values) {
-            if (!isset($schema[$tab]) || ($op !== 'reset' && !self::valid($schema[$tab], $values))) {
+            if (!isset($schema[$tab]) || ($op !== 'reset' && !Fields::valid($schema[$tab], $values))) {
                 wp_send_json_error(__('ساختار داده‌ها معتبر نیست.','jaamstore'));
             }
             $saved[$tab] = Fields::clean($schema[$tab], $op === 'reset' ? [] : $values);
         }
+        // Exports include defaults even for tabs that have never been saved.
+        $complete = $saved;
+        foreach ($schema as $section => $fields) {
+            $complete[$section] ??= Fields::clean($fields);
+        }
         if (
             strlen(
                 wp_json_encode(
-                    ['version' => 1, 'settings' => $saved],
-                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+                    ['version' => 1, 'settings' => $complete],
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS,
                 ),
             ) > self::MAX_BYTES
         ) {
@@ -116,34 +122,6 @@ final class AjaxHandlers
             wp_send_json_error(__('ذخیره انجام نشد.', 'jaamstore'), 500);
         }
         wp_send_json_success(['settings' => $saved, 'revision' => self::revision()]);
-    }
-
-    private static function valid(array $fields, mixed $data): bool
-    {
-        if (!is_array($data) || array_diff_key($fields, $data) || array_diff_key($data, $fields)) {
-            return false;
-        }
-        foreach ($fields as $name => $field) {
-            $value = $data[$name];
-            $type = $field['type'] ?? 'text';
-            if ($type === 'rows' || $type === 'multi') {
-                if (!is_array($value) || !array_is_list($value)) {
-                    return false;
-                }
-                foreach ($value as $row) {
-                    if ($type === 'rows' ? !self::valid($field['rules'], $row) : !is_string($row)) {
-                        return false;
-                    }
-                }
-            } elseif (in_array($type, ['section', 'group'], true)) {
-                if (!self::valid($field['rules'], $value)) {
-                    return false;
-                }
-            } elseif (!is_scalar($value)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static function lookup(): void

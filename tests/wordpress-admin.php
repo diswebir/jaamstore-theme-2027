@@ -14,8 +14,8 @@ $expect = static function ($condition,$name) use (&$checks) {
     if (!$condition) { throw new RuntimeException($name); }
     $checks++;
 };
-$send = static function ($op,$data,$revision,$tab='brand') {
-    $_POST = $_REQUEST = ['op'=>$op,'nonce'=>wp_create_nonce('jaam_admin'),'tab'=>$tab,
+$send = static function ($op,$data,$revision,$tab='brand',$extra=[]) {
+    $_POST = $_REQUEST = $extra + ['op'=>$op,'nonce'=>wp_create_nonce('jaam_admin'),'tab'=>$tab,
         'revision'=>$revision,'json'=>wp_slash(wp_json_encode($data))];
     $status = 200;
     $capture = static function ($line,$code) use (&$status) { $status = $code; return $line; };
@@ -33,7 +33,7 @@ $send = static function ($op,$data,$revision,$tab='brand') {
         remove_filter('status_header',$capture,10);
         remove_filter('wp_die_ajax_handler',$stop,1000);
         remove_filter('wp_doing_ajax','__return_true');
-        $_POST = $_REQUEST = [];
+        $_POST = $_REQUEST = $extra + [];
     }
     return [$status,json_decode($raw,true,32,JSON_THROW_ON_ERROR)];
 };
@@ -58,6 +58,12 @@ $brandWithMedia = jaam_settings('brand');
 $brandWithMedia['logo'] = (string)$attachment;
 [, $result] = $send('save', $brandWithMedia, AjaxHandlers::revision());
 $expect($result['success'] && JaamStore\Admin\ThemeOptions\StudioPresets::url(jaam_settings('brand')['logo']) === wp_get_attachment_url($attachment), 'attachment survives AJAX save');
+$owner=get_current_user_id();
+$author=wp_insert_user(['user_login'=>'jaam-media-author','role'=>'author','user_pass'=>wp_generate_password()]);
+wp_set_current_user($author);
+[, $result]=$send('lookup',[],'','brand',['kind'=>'image','id'=>$attachment]);
+$expect($result['success'] && isset($result['data'][$attachment]),'media preview for uploader without store access');
+wp_set_current_user($owner);
 wp_delete_attachment($attachment,true);
 $expect(jaam_settings('brand')['logo']==='', 'deleted attachment does not produce broken URL');
 $send('reset',[],AjaxHandlers::revision());
@@ -77,6 +83,11 @@ if (getenv('JAAM_NAV_HTML')) {
     }
     file_put_contents(getenv('JAAM_NAV_HTML').'.boxes',ob_get_clean());
 }
+ob_start();
+Fields::render('probe',[],['text'=>'&quot; &amp; &#34;']);
+$probe = new WP_HTML_Tag_Processor(ob_get_clean());
+$probe->next_tag('input');
+$expect(json_decode($probe->get_attribute('value'),true)['text']==='&quot; &amp; &#34;', 'HTML entity round trip');
 $initial = AjaxHandlers::revision();
 $brand = jaam_settings('brand');
 $brand['name'] = 'تست ذخیره';
@@ -107,6 +118,51 @@ $incomplete = $backup;
 unset($incomplete['settings']['orders']);
 [, $result] = $send('import',$incomplete,$before);
 $expect(!$result['success'] && AjaxHandlers::revision() === $before,'incomplete import');
+foreach ([['shop','page_size',0],['shop','page_size',501],['shop','page_size','2.5'],
+    ['contact','email','not-an-email'],['contact','instagram','javascript:bad'],
+    ['brand','name',false],['shop','filters',['unknown_tax']],['shop','color','missing']] as [$tab,$field,$bad]) {
+    $invalid=$backup;
+    $invalid['settings'][$tab][$field]=$bad;
+    [, $result]=$send('import',$invalid,$before);
+    $expect(!$result['success'] && AjaxHandlers::revision()===$before, 'atomic invalid import: '.$field);
+}
+// Exercise every schema path, including repeaters with no default rows.
+$exercise = static function (array $schema,array $values,string $path) use (&$exercise,$expect) {
+    foreach ($schema as $key=>$field) {
+        $type=$field['type'] ?? 'text';
+        $rules=$field['rules'] ?? [];
+        $name=$path.'.'.$key;
+        $value=match ($type) {
+            'rows'=>[$exercise($rules,Fields::clean($rules),$name)],
+            'group','section'=>$exercise($rules,$values[$key],$name),
+            'toggle'=>!$values[$key],
+            'count'=>37,
+            'select'=>array_key_last($rules),
+            'multi'=>array_keys($rules),
+            'color'=>'#abcdef',
+            'url'=>'https://example.org/?a=1&b=2',
+            'email'=>'panel@example.org',
+            'tel'=>'09123456789',
+            'image'=>'store/studio.webp',
+            'icon'=>'file-badge',
+            'text','area'=>'آزمون '.$key,
+            default=>$values[$key],
+        };
+        $expect(Fields::clean([$key=>$field],[$key=>$value])[$key]===$value,'clean path '.$name);
+        $values[$key]=$value;
+    }
+    return $values;
+};
+foreach (OptionsSchema::fields() as $tab=>$schema) {
+    $edited=$exercise($schema,jaam_settings($tab),$tab);
+    if ($tab==='home') $edited=array_reverse($edited,true);
+    [, $result]=$send('save',$edited,AjaxHandlers::revision(),$tab);
+    $expect($result['success'] && jaam_settings($tab)===$edited,'edited AJAX round trip '.$tab);
+    [, $result]=$send('export',[],AjaxHandlers::revision());
+    $expect($result['data']['settings'][$tab]===$edited,'edited export '.$tab);
+}
+[, $result]=$send('import',$backup,AjaxHandlers::revision());
+$expect($result['success'] && AjaxHandlers::revision()===$before,'restore original settings after path sweep');
 // CLI boots the front end; attach the actual editor hooks for these isolated submissions.
 if (!is_admin()) Manager::register();
 $submit = static function ($key, $fields, $data, $valid = true) {
@@ -123,6 +179,16 @@ $expect(!metadata_exists('post',$draft,'_jaam_price_mode'),'reject invalid produ
 $submit('product',ProductMetaBox::fields(),['price_mode'=>'inquiry','colors'=>[['title'=>'آبی','color'=>'#0066aa']]]);
 wp_update_post(['ID'=>$draft,'post_title'=>'Accepted']);
 $expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry' && get_post_meta($draft,'_jaam_colors',true)[0]['color']==='#0066aa','product fields');
+$submit('product',ProductMetaBox::fields(),['price_mode'=>'auto']);
+$_POST['post_ID']=$draft+1;
+wp_update_post(['ID'=>$draft,'post_title'=>'Secondary save']);
+$expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry','ignore secondary product update');
+unset($_POST['post_ID']);
+$broken=Fields::clean(ProductMetaBox::fields());
+$broken['colors']=[['title'=>'partial']];
+$_POST['jaam']['product']=wp_slash(wp_json_encode($broken));
+wp_update_post(['ID'=>$draft,'post_title'=>'Partial']);
+$expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry','reject partial nested product data');
 $_POST=[];
 wp_delete_post($draft,true);
 $submit('category',CategoryTermMeta::fields(),['show_orb'=>true,'orb_order'=>8]);

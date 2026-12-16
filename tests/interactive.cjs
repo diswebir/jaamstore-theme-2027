@@ -266,6 +266,11 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       const sequence = () =>
         p.locator('[data-tab=home] .jaam-fields > input').evaluate((el) => Object.keys(JSON.parse(el.value)));
       const before = await sequence();
+      const firstMove = p.locator('[data-tab=home] .jaam-fields > div > details > summary > [data-move=down]').first();
+      await firstMove.press('Enter');
+      assert.deepEqual(await sequence(), [before[1], before[0], ...before.slice(2)]);
+      await firstMove.click();
+      assert.deepEqual(await sequence(), before);
       const a = await grips.first().boundingBox(),
         b = await grips.nth(2).boundingBox();
       await p.mouse.move(a.x + 10, a.y + 10);
@@ -279,6 +284,26 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       await click('dialog .j-choice');
       assert.match(await p.locator('[data-tab=brand] .jaam-fields > input').inputValue(), /store\//);
       assert.deepEqual(errors, []);
+      await click('nav a[href="#shop"]');
+      const size = p.locator('[data-field=page_size] input');
+      for (const bad of ['0', '501', '1.5', '']) {
+        await size.fill(bad);
+        await click('[data-tab=shop] [data-tool=save]');
+        assert.ok(await size.evaluate(el => el.matches(':invalid:focus')));
+      }
+      await size.fill('24');
+      await click('nav a[href="#home"]');
+      await grips.first().click();
+      await p.evaluate(() => {
+        window.fetch = async (_, {body}) => {
+          const tab = body.get('tab');
+          const settings = {[tab]:JSON.parse(body.get('json'))};
+          return Response.json({success:true,data:{revision:'saved',settings}});
+        };
+      });
+      await click('[data-tab=home] [data-tool=save]');
+      await p.waitForFunction(() => JaamAdmin.revision === 'saved');
+      assert.ok(await grips.first().evaluate(el => el.closest('details').open));
       const values = (key) =>
         p.locator(`#jaam-${key} .jaam-fields > input`).evaluate((el) => JSON.parse(el.value));
       const choose = (key) => p.selectOption('#page_template', `page-templates/template-${key}.php`);

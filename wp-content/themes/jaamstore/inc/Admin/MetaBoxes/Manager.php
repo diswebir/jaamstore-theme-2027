@@ -24,7 +24,8 @@ final class Manager {
             }
         });
         add_action('save_post',static function ($id,$post) {
-            if (!isset($_POST['jaam']) || wp_is_post_autosave($id) || wp_is_post_revision($id) || !current_user_can('edit_post',$id)) { return; }
+            if ((isset($_POST['post_ID']) && absint($_POST['post_ID']) !== $id) || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)
+                || !isset($_POST['jaam']) || wp_is_post_autosave($id) || wp_is_post_revision($id) || !current_user_can('edit_post',$id)) { return; }
             self::save('post',$id,$post->post_type);
         },10,2);
         add_action('product_cat_add_form_fields',static function () {
@@ -39,7 +40,7 @@ final class Manager {
         });
         foreach (['created_product_cat','edited_product_cat'] as $hook) {
             add_action($hook,static function ($id) {
-                if (current_user_can('manage_product_terms') && current_user_can('edit_term',$id)) { self::save('term',$id,'product_cat'); }
+                if ((!isset($_POST['tag_ID']) || absint($_POST['tag_ID']) === $id) && current_user_can('manage_product_terms') && current_user_can('edit_term',$id)) { self::save('term',$id,'product_cat'); }
             });
         }
     }
@@ -62,7 +63,7 @@ final class Manager {
             $raw = $_POST['jaam'][$key] ?? null;
             if (!is_string($raw) || !is_string($_POST['jaam_nonce_'.$key] ?? null) || !wp_verify_nonce($_POST['jaam_nonce_'.$key], 'jaam_'.$key)) { continue; }
             $input = json_decode(wp_unslash($raw),true);
-            if (!is_array($input) || array_diff_key($fields,$input)) { continue; }
+            if (!Fields::valid($fields,$input)) { continue; }
             foreach (Fields::clean($fields,$input) as $name=>$value) {
                 update_metadata($kind,$id,'_jaam_'.$name,wp_slash(is_bool($value) ? (int)$value : $value));
             }

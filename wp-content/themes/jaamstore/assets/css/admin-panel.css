@@ -42,3 +42,8 @@
 .j-swatch { width:26px;height:26px;border-radius:50%;cursor:pointer;border:1px solid #0002; }
 .jaam-panel [hidden],.postbox[id^=jaam-][hidden] { display:none!important; }
 @media(max-width:960px){.j-layout {grid-template-columns:1fr}.j-layout nav {position:static;display:flex;flex-wrap:wrap}.j-layout section {padding:14px}.j-fields {grid-template-columns:1fr}}
+.j-row>summary { display:flex;flex-wrap:wrap;align-items:center;gap:6px; }
+.j-caption { flex:1;min-width:4em;overflow-wrap:anywhere; }
+.j-row .j-move { min-width:32px;min-height:32px;font-size:18px;cursor:pointer; }
+.j-layout>div,.j-row,.j-fields { min-width:0; }
+.j-selected,.j-results button { overflow-wrap:anywhere;white-space:normal;height:auto; }
