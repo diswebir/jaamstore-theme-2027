@@ -1,7 +1,0 @@
-body { direction: rtl; text-align: start; }
-:where(.jaam-rich,.woocommerce) :is(input[type=email],input[type=tel],input[type=url],code,pre) {
-  direction: ltr;
-  text-align: left;
-}
-.crumbs, .section-heading, .page-head { direction: rtl; }
-.jaam-amount { unicode-bidi: isolate; }
