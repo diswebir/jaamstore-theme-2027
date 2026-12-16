@@ -40,8 +40,12 @@ class MegaMenuResolver {
 	 */
 	public static function resolve( ?array $header_settings = null ): array {
 		if ( null === $header_settings ) {
-			$options         = OptionsSchema::get_options();
-			$header_settings = isset( $options['header'] ) && is_array( $options['header'] ) ? $options['header'] : [];
+			// کش گذرا (فاز ۸): فقط وقتی تنظیمات از ذخیره خوانده می‌شود؛ باطل‌سازی در FrontCache.
+			return \JaamStore\Setup\FrontCache::remember( 'megamenu', static function (): array {
+				$options = OptionsSchema::get_options();
+				$header = isset( $options['header'] ) && is_array( $options['header'] ) ? $options['header'] : [];
+				return self::resolve( $header );
+			} );
 		}
 
 		$raw_groups = isset( $header_settings['megamenu'] ) && is_array( $header_settings['megamenu'] ) ? $header_settings['megamenu'] : [];

@@ -668,4 +668,8 @@ function jaam_fake_reset_state(): void {
 	$GLOBALS['jaam_test_options'] = [];
 	$GLOBALS['jaam_fake_orders'] = [];
 	$GLOBALS['jaam_fake_next_page_id'] = 9000;
+	// memo درون‌پردازه‌ای کش فرانت (فاز ۸) هم باید بین تست‌ها پاک شود.
+	if ( class_exists( '\\JaamStore\\Setup\\FrontCache' ) ) {
+		\JaamStore\Setup\FrontCache::flush_all();
+	}
 }

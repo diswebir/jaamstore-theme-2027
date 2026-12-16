@@ -111,5 +111,9 @@ class ThemeSetup {
 		remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
 		remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
 		remove_action( 'wp_head', 'wp_generator' );
+		// لینک‌های قدیمی RSD/WLW و خروجی کوتاه‌لینک (فاز ۸): بدون مصرف واقعی در سایت.
+		remove_action( 'wp_head', 'rsd_link' );
+		remove_action( 'wp_head', 'wlwmanifest_link' );
+		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
 	}
 }

@@ -84,6 +84,14 @@ final class CategoryTree {
 
 	/** خانواده‌های دسته‌های محصول از وردپرس (فیلتر taxonomy در PHP هم اعمال می‌شود). */
 	public static function families(): array {
+		// کش گذرا (فاز ۸): شمارنده‌های دسته پرهزینه‌ترین بخش‌اند؛ باطل‌سازی در FrontCache.
+		return \JaamStore\Setup\FrontCache::remember( 'families', static function (): array {
+			return self::families_uncached();
+		} );
+	}
+
+	/** نسخه بدون کش خانواده‌ها (برای تولیدکننده کش و تست). */
+	public static function families_uncached(): array {
 		if ( ! function_exists( 'get_terms' ) ) {
 			return [];
 		}

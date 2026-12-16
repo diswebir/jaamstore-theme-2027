@@ -34,7 +34,8 @@ if ( ! is_array( $suggestions ) ) {
 			maxlength="100"
 			role="combobox"
 			aria-expanded="false"
-			aria-haspopup="dialog"
+			aria-haspopup="listbox"
+			aria-autocomplete="list"
 			aria-controls="search-results"
 			aria-label="<?php esc_attr_e( 'جستجو در فروشگاه', 'jaamstore' ); ?>"
 		>

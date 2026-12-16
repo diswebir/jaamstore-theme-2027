@@ -50,7 +50,12 @@ class Bootstrap {
 
 		// --- سرویس‌های مشترک فرانت‌اند و ادمین ---
 		ThemeSetup::register();
+		// متاتگ‌ها و اسکیمای JSON-LD خودکار (فاز ۸) — با افزونه سئو خاموش می‌شوند.
+		\JaamStore\Seo\MetaTags::register();
+		\JaamStore\Seo\SchemaBuilder::register();
 		ClassicMode::register();
+		\JaamStore\Setup\FrontendPerformance::register();
+		\JaamStore\Setup\FrontCache::register();
 		Enqueue::register();
 		Permalinks::register();
 

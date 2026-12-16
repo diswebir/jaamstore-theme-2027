@@ -143,6 +143,8 @@
 		document.querySelectorAll('[data-jaam-favorite]').forEach(function (btn) {
 			var on = !!favIds[btn.getAttribute('data-jaam-favorite')];
 			btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+			// برچسب داینامیک برای اسکرین‌ریدر (همگام با حالت دکمه).
+			btn.setAttribute('aria-label', on ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها');
 			var svg = btn.querySelector('svg');
 			if (svg) svg.setAttribute('fill', on ? 'currentColor' : 'none');
 		});
@@ -150,6 +152,7 @@
 		document.querySelectorAll('[data-jaam-compare]').forEach(function (btn) {
 			var on = !!compIds[btn.getAttribute('data-jaam-compare')];
 			btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+			btn.setAttribute('aria-label', on ? 'حذف از مقایسه' : 'افزودن به مقایسه');
 		});
 
 		document.querySelectorAll('[data-jaam-add-to-cart]').forEach(function (btn) {

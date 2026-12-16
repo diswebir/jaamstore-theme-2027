@@ -68,6 +68,11 @@ class OrdersController {
 	 * @return array|\WP_Error
 	 */
 	public static function handle_create( $request ) {
+		// محدودیت نرخ ضد اسپم (فاز ۸): حداکثر ۵ ثبت در دقیقه برای هر IP.
+		if ( ! \JaamStore\Orders\RateLimiter::hit( 'orders_create', \JaamStore\Orders\RateLimiter::client_ip(), 5, 60 ) ) {
+			return self::error( 'jaam_rate_limited', __( 'تعداد درخواست‌ها بیش از حد مجاز است؛ لطفاً کمی بعد دوباره تلاش کنید.', 'jaamstore' ), 429 );
+		}
+
 		$body = [];
 		if ( is_object( $request ) && method_exists( $request, 'get_json_params' ) ) {
 			$json = $request->get_json_params();
@@ -108,6 +113,11 @@ class OrdersController {
 	 * @return array|\WP_Error
 	 */
 	public static function handle_tracking( $request ) {
+		// محدودیت نرخ ضد حدس‌زدن کد پیگیری (فاز ۸): حداکثر ۲۰ تلاش در دقیقه برای هر IP.
+		if ( ! \JaamStore\Orders\RateLimiter::hit( 'orders_track', \JaamStore\Orders\RateLimiter::client_ip(), 20, 60 ) ) {
+			return self::error( 'jaam_rate_limited', __( 'تعداد تلاش‌ها بیش از حد مجاز است؛ لطفاً کمی بعد دوباره تلاش کنید.', 'jaamstore' ), 429 );
+		}
+
 		$code = trim( (string) $request->get_param( 'code' ) );
 		$phone = OrderService::normalize_phone( (string) $request->get_param( 'phone' ) );
 
