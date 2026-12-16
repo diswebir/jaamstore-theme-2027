@@ -4,8 +4,10 @@ use JaamStore\Setup\Seo;
 if (!defined('ABSPATH') || getenv('JAAM_DISPOSABLE') !== '1' || !current_user_can('manage_options')) {
     throw new RuntimeException('Disposable site required');
 }
-if (defined('WPSEO_VERSION') === defined('RANK_MATH_VERSION') || Seo::enabled()) {
-    throw new RuntimeException('Expected a single SEO provider instead of built-in SEO');
+$expected = getenv('JAAM_TEST_PROVIDER');
+$providers = array_intersect(['wordpress-seo/wp-seo.php','seo-by-rank-math/rank-math.php'],get_option('active_plugins',[]));
+if (count($providers)!==1 || ($expected && !in_array($expected,$providers,true)) || Seo::enabled()) {
+    throw new RuntimeException('SEO handoff failed for '.$expected.' active: '.implode(',', $providers).' built-in: '.(int)Seo::enabled());
 }
 $pages = get_option('jaam_pages');
 $faq = (int) $pages['faq'];
