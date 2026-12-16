@@ -97,7 +97,18 @@ $archive = $render('archive', 'cat=' . $topic);
 $assert(str_contains($archive, 'class="article-grid"'), 'category archive');
 $assert(ArticleMetaBox::minutes($feature) === 1, 'automatic minutes');
 update_post_meta($feature, '_jaam_reading_time', '9');
+$_SERVER['REMOTE_ADDR'] ??= '127.0.0.1';
+add_filter('pre_wp_mail', '__return_true');
+$comment = wp_handle_comment_submission(['comment_post_ID'=>$feature,'comment'=>'دیدگاه آزمایشی مجله']);
+$assert($comment instanceof WP_Comment, 'standard comment submission');
+$reply = wp_handle_comment_submission(['comment_post_ID'=>$feature,'comment_parent'=>$comment->comment_ID,'comment'=>'پاسخ آزمایشی مجله']);
+$assert($reply instanceof WP_Comment && (int)$reply->comment_parent === (int)$comment->comment_ID, 'threaded reply');
+remove_filter('pre_wp_mail', '__return_true');
 $single = $render('single', 'p=' . $feature);
+$assert(str_contains($single,'دیدگاه آزمایشی مجله') && str_contains($single,'پاسخ آزمایشی مجله'), 'render replies');
+wp_update_post(['ID'=>$feature,'comment_status'=>'closed']);
+$closed = $render('single','p='.$feature);
+$assert(str_contains($closed,'دیدگاه آزمایشی مجله') && !str_contains($closed,'id="commentform"'), 'closed article keeps history only');
 $assert(str_contains($single, '۹ دقیقه مطالعه'), 'manual minutes');
 $assert(
     str_contains($single, 'class="toc-mobile"') && substr_count($single, 'href="#anchor"') === 2,

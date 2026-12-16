@@ -27,7 +27,7 @@ final class Sessions
         }, 10, 4);
         add_action('jaam_cleanup', static function () {
             global $wpdb;
-            $wpdb->query("DELETE FROM {$wpdb->prefix}jaam_sessions WHERE expires < UNIX_TIMESTAMP()");
+            $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}jaam_sessions WHERE expires <= %d", time()));
         });
         add_action('rest_api_init', static function () {
             register_rest_route('jaamstore/v1', '/state', [

@@ -149,6 +149,7 @@
         sync();
       };
       const box = el(grid,'div',`j-field j-${type}`);
+      box.dataset.field = key;
       el(box,'strong','',label);
       if (type === 'rows') {
         const list = el(box,'div','j-list');

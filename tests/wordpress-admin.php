@@ -43,11 +43,40 @@ $panel = ob_get_clean();
 if (getenv('JAAM_NAV_HTML')) {
     file_put_contents(getenv('JAAM_NAV_HTML').'.admin', $panel);
     file_put_contents(getenv('JAAM_NAV_HTML').'.choices', wp_json_encode([
+        'colors'=>OptionsSchema::COLORS,
         'icons'=>JaamStore\UI\Icons::all_choices(),
         'images'=>JaamStore\Admin\ThemeOptions\StudioPresets::all(),
     ]));
 }
 $expect(substr_count($panel,'data-tab=') === 7,'rendered tab count');
+// Exercise WordPress upload handling and attachment cleanup without remote media.
+$tmp = wp_tempnam('jaam.png');
+copy(get_theme_file_path('assets/images/fallbacks/product-xiaomi.png'), $tmp);
+$attachment = media_handle_sideload(['name'=>'jaam.png','tmp_name'=>$tmp],0);
+$expect(!is_wp_error($attachment) && wp_attachment_is_image($attachment), 'media library sideload');
+$brandWithMedia = jaam_settings('brand');
+$brandWithMedia['logo'] = (string)$attachment;
+[, $result] = $send('save', $brandWithMedia, AjaxHandlers::revision());
+$expect($result['success'] && JaamStore\Admin\ThemeOptions\StudioPresets::url(jaam_settings('brand')['logo']) === wp_get_attachment_url($attachment), 'attachment survives AJAX save');
+wp_delete_attachment($attachment,true);
+$expect(jaam_settings('brand')['logo']==='', 'deleted attachment does not produce broken URL');
+$send('reset',[],AjaxHandlers::revision());
+if (getenv('JAAM_NAV_HTML')) {
+    ob_start();
+    $boxes = ['product'=>ProductMetaBox::fields(),'category'=>CategoryTermMeta::fields(),'article'=>ArticleMetaBox::fields()];
+    echo '<select id="page_template">';
+    foreach (ServicePagesMetaBox::fields() as $name => [$title,$fields]) {
+        $boxes[$name]=$fields;
+        printf('<option value="page-templates/template-%s.php">%s</option>',esc_attr($name),esc_html($title));
+    }
+    echo '</select>';
+    foreach ($boxes as $name=>$fields) {
+        printf('<section id="jaam-%s">',esc_attr($name));
+        Fields::render($name,$fields,Fields::clean($fields));
+        echo '</section>';
+    }
+    file_put_contents(getenv('JAAM_NAV_HTML').'.boxes',ob_get_clean());
+}
 $initial = AjaxHandlers::revision();
 $brand = jaam_settings('brand');
 $brand['name'] = 'تست ذخیره';

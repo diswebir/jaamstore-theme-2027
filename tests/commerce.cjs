@@ -49,7 +49,10 @@ async function run(checkout) {
     if (path.endsWith('state')) {
       for (const field of ['compare', 'favorites'])
         if (body[field]) data[field] = products.filter((p) => body[field].includes(p.id));
-      if (body.cart) data.cart[0].quantity = body.cart[0].quantity;
+      if (body.cart) {
+        if (body.cart[0].quantity) data.cart[0].quantity = body.cart[0].quantity;
+        else data.cart = [];
+      }
       response = structuredClone(data);
     } else if (path.endsWith('catalog')) {
       assert.equal(url.searchParams.get('limit'), '20');
@@ -110,6 +113,12 @@ async function run(checkout) {
     $('.cart-actions .quantity button').click();
     await tick();
     assert.equal(data.cart[0].quantity, 2);
+    assert.match($('[data-total] .cost-line b').textContent,/۲۰۰/);
+    assert.ok($('[data-empty-cart]').hidden);
+    $('.cart-actions > button:last-child').click();
+    await tick();
+    assert.ok(!$('[data-empty-cart]').hidden && $('[data-order-page=cart]').hidden);
+    assert.ok($('[data-empty-cart] .empty-state a[href]'));
   } else {
     const form = $('#inquiry');
     for (const [k, v] of Object.entries({

@@ -10,6 +10,11 @@ function orders() {
     const cart = J.data.cart,
       items = layout.querySelector('.cart-items'),
       total = layout.querySelector('[data-total]');
+    const empty = document.querySelector('[data-empty-cart]');
+    if (items && empty) {
+      empty.hidden = cart.length > 0;
+      layout.hidden = !cart.length;
+    }
     items?.replaceChildren();
     total.replaceChildren();
     let sum = 0,
@@ -20,7 +25,7 @@ function orders() {
       sum += p.price * n;
       if (p.mode !== 'buy' || n > 20) valid = false;
       const row = node('div', '', 'cost-line');
-      row.append(node('span', `${p.name} × ${fa(n)}`), node('b', J.price(p)));
+      row.append(node('span', `${p.name} × ${fa(n)}`), node('b', J.price({ ...p, price: p.price * n })));
       total.append(row);
       if (!items) continue;
       const card = node('article', '', 'cart-item'),
@@ -38,6 +43,8 @@ function orders() {
       };
       const plus = button('+', () => change(n + 1)),
         minus = button('−', () => change(n - 1));
+      plus.setAttribute('aria-label', `افزایش تعداد ${p.name}`);
+      minus.setAttribute('aria-label', `کاهش تعداد ${p.name}`);
       plus.disabled = n >= 20;
       minus.disabled = n <= 1;
       quantity.append(plus, node('span', fa(n)), minus);

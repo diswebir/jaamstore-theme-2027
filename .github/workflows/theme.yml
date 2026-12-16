@@ -72,6 +72,11 @@ jobs:
           wp eval-file "$root/tests/wordpress-commerce.php" --user=fixture
           wp eval-file "$root/tests/wordpress-journal.php" --user=fixture
           wp eval-file "$root/tests/wordpress-quality.php" --user=fixture
+          for provider in wordpress-seo seo-by-rank-math; do
+            wp plugin install "$provider" --activate
+            wp eval-file "$root/tests/wordpress-seo-handoff.php" --user=fixture
+            wp plugin deactivate "$provider"
+          done
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML"

@@ -60,9 +60,24 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       await p.waitForFunction(() => !!window.jaam);
       assert.deepEqual(errors, []);
     }
+    const auditState = async (state) => {
+      if (!process.env.JAAM_AXE) return;
+      if (!await p.evaluate(()=>!!window.axe)) await p.evaluate(require('axe-core').source);
+      const issues=await p.evaluate(async()=>{
+        const report=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});
+        return report.violations.map(rule=>[rule.id, rule.nodes.map(n=>n.target.join(' '))]);
+      });
+      if(issues.length)errors.push({state,issues});
+    };
     const visible = (selector) => p.locator(selector).first().waitFor({ state: 'visible' });
     const click = (selector) => p.locator(selector).first().click();
     const esc = () => p.keyboard.press('Escape');
+    await open('cart');
+    await visible('[data-empty-cart] .empty-state a[href]');
+    await auditState('empty cart');
+    await open('wishlist');
+    await visible('[data-no-favorites] .empty-state a[href]');
+    await auditState('empty wishlist');
     await open('shop');
     products = await p
       .locator('.product-card [data-list=compare]')
@@ -101,9 +116,11 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
     await visible('.search-panel');
     await p.fill('.header-search input', 'آزمون');
     await visible('.results .search-all');
+    await auditState('search');
     await esc();
     await click('.category-trigger');
     await visible('.mega-content:not([hidden])');
+    await auditState('mega');
     await p.keyboard.press('ArrowDown');
     assert.ok(await p.evaluate(() => !!document.activeElement.closest('.mega-rail')));
     await esc();
@@ -117,18 +134,21 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
     await visible('#phone-menu[open]');
     await click('.drawer-group button');
     await visible('.drawer-child:not([hidden])');
+    await auditState('drawer');
     await esc();
     await visible('.mobile-bottom');
     console.log('Browser: live search, mega, hero, mobile drawer and bottom bar OK');
     await open('shop');
     await click('.filter-toggle');
     await visible('#filters[open] .filter-form');
+    await auditState('filters');
     await esc();
     await p.setViewportSize({ width: 1440, height: 900 });
     await visible('.filter-side .filter-form');
     await open('product');
     await click('.detail-zoom');
     await visible('#image-viewer[open]');
+    await auditState('gallery');
     await esc();
     await click('#specs .segmented-tabs button:last-child');
     await visible('#specs [data-pane]:not([hidden])');
@@ -141,6 +161,7 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
     for (let i = 1; i < 4; i++) {
       await click('.comparison-controls .button');
       await visible('#picker[open] .picker-items button:enabled');
+      if(i===1)await auditState('picker');
       await click('.picker-items button:enabled');
       await p.waitForFunction((n) => document.querySelectorAll('.compare-product').length === n, i + 1);
     }
@@ -150,6 +171,7 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
     assert.equal(await shared.count(), 0);
     for (const width of [375, 900, 1440]) {
       await p.setViewportSize({ width, height: 850 });
+      await auditState(`compare-${width}`);
       assert.ok(
         await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         `comparison overflow ${width}`,
@@ -161,6 +183,7 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
     await p.setViewportSize({ width: 375, height: 850 });
     await click('.toc-mobile summary');
     await visible('.toc-mobile a');
+    await auditState('TOC');
     await click('.toc-mobile a');
     await click('[data-delta="1"]');
     await p.reload();
@@ -170,6 +193,7 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
     assert.equal(await p.locator('[data-faq] details:visible').count(), 1);
     await click('[data-faq] summary');
     await visible('[data-faq] details[open] p');
+    await auditState('FAQ');
     await open('compare');
     await click('.comparison-controls button:last-child');
     await visible('.compare-start');
@@ -186,7 +210,7 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       'Browser: filter relocation, gallery, tabs, daily list, four-column compare and reading preference OK',
     );
     if (process.env.WP_CORE_DIR) {
-      html = fs.readFileSync(fixture + '.admin', 'utf8');
+      html = fs.readFileSync(fixture + '.admin', 'utf8') + fs.readFileSync(fixture + '.boxes','utf8');
       await p.goto(origin + '/audit/admin');
       await p.addStyleTag({ path: path.join(root, 'css/admin-panel.css') });
       for (const file of ['jquery', 'ui/core', 'ui/mouse', 'ui/sortable'])
@@ -196,7 +220,7 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       await p.evaluate(
         (choices) => {
           window.wp = { i18n: { __: (s) => s } };
-          window.JaamAdmin = { ...choices, groups: [], colors: {} };
+          window.JaamAdmin = { ...choices, groups: [] };
           window.ajaxurl = '/ajax';
           window.jQuery.fn.wpColorPicker = function () {
             return this;
@@ -226,6 +250,32 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       await click('dialog .j-choice');
       assert.match(await p.locator('[data-tab=brand] .jaam-fields > input').inputValue(), /store\//);
       assert.deepEqual(errors, []);
+      const values = key => p.locator(`#jaam-${key} .jaam-fields > input`).evaluate(el=>JSON.parse(el.value));
+      const choose = key => p.selectOption('#page_template',`page-templates/template-${key}.php`);
+      await click('#jaam-product .j-swatch');
+      await p.selectOption('#jaam-product [data-field=price_mode] select','inquiry');
+      assert.equal((await values('product')).price_mode,'inquiry');
+      assert.equal((await values('product')).colors[0].color,'#242630');
+      await click('#jaam-category [data-field=show_orb] input');
+      await p.fill('#jaam-category [data-field=orb_order] input','8');
+      assert.ok((await values('category')).show_orb);
+      assert.equal(Number((await values('category')).orb_order),8);
+      await click('#jaam-article [data-field=enable_toc] input');
+      assert.equal((await values('article')).enable_toc,false);
+      for (const key of ['terms','contact','faq','licenses']) {
+        await choose(key); await visible('#jaam-'+key);
+        for (const other of ['terms','contact','faq','licenses']) {
+          assert.equal(await p.locator('#jaam-'+other).isVisible(),key===other);
+        }
+      }
+      await click('#jaam-licenses .j-icon button');
+      await click('dialog .j-choice');
+      const icon=(await values('licenses')).license_icon;
+      assert.ok(icon);
+      await choose('terms');await choose('licenses');
+      assert.equal((await values('licenses')).license_icon,icon);
+      assert.deepEqual(errors, []);
+      console.log('Browser: product, category, article and service metaboxes OK');
       console.log('Browser: seven admin tabs, WP jQuery UI drag and gallery selection OK');
     }
   } finally {

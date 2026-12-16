@@ -32,6 +32,14 @@ foreach($history->orders as $order): $summary=Orders::summary($order); ?>
 <?php if($page==='checkout'&&($config['mode']==='online'||is_wc_endpoint_url())): ?>
 <?php echo do_shortcode('[woocommerce_checkout]'); ?>
 <?php else: woocommerce_output_all_notices(); ?>
+<?php if($page==='cart'): ?>
+<div data-empty-cart hidden role="status">
+    <?php get_template_part('template-parts/ui/empty-state',null,[
+        'icon'=>'shopping-cart','title'=>'سبد خرید خالی است','description'=>'برای افزودن کالا به فروشگاه بروید.',
+        'label'=>'مشاهده فروشگاه','url'=>Nav::route('shop'),
+    ]); ?>
+</div>
+<?php endif; ?>
 <div class="order-layout" data-order-page="<?php echo esc_attr($page); ?>">
 <?php if($page==='cart'): ?><section class="cart-items" aria-live="polite"></section>
 <?php else: ?>

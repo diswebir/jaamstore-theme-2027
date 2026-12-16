@@ -66,6 +66,7 @@ else if (fixture === '--markup') markup(folders[0]);
 else {
   assert.ok(fixture, 'Missing rendered WP fixture');
   const jobs = [
+    run("Plan traceability", "tests/plan-index.cjs"),
     run('Classic admin', 'tests/admin.cjs', fixture),
     run('Design assets', __filename, '--assets'),
     run('Keyboard and navigation', 'tests/navigation.cjs', fixture),

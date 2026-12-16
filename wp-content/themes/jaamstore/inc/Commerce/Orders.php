@@ -8,11 +8,7 @@ final class Orders
     public const META = '_jaam_tracking';
     public static function register(): void
     {
-        add_action('jaam_order_unlock', static function ($key) {
-            if (str_starts_with($key, 'jaam_submit_')) {
-                delete_option($key);
-            }
-        });
+        add_action('jaam_order_unlock', [self::class, 'unlock'], 10, 2);
         add_action('init', static function () {
             register_post_status('wc-jaam-call', [
                 'label' => 'در انتظار تماس و تأیید',
@@ -79,6 +75,40 @@ final class Orders
             'total' => (int) round((float) $order->get_total() / ($order->get_currency() === 'IRR' ? 10 : 1)),
         ];
     }
+    // A delayed Cron event must never release a later request's lease.
+    public static function unlock(string $key, string $owner = ''): void
+    {
+        global $wpdb;
+        if (!preg_match('/^jaam_submit_[a-f0-9]{32}$/D', $key)) {
+            return;
+        }
+        if ($owner === '') {
+            // Events scheduled before the upgrade carry only the timestamp option.
+            $owner = (string) get_option($key, '');
+            if (!ctype_digit($owner) || (int) $owner > time() - MINUTE_IN_SECONDS) {
+                return;
+            }
+        }
+        $wpdb->delete($wpdb->options, ['option_name' => $key, 'option_value' => $owner]);
+        wp_cache_delete($key, 'options');
+    }
+
+    private static function claim(string $key, string $owner): bool
+    {
+        global $wpdb;
+        // Recover on the next request even if the site's Cron runner was disabled.
+        $wpdb->query($wpdb->prepare(
+            "DELETE FROM {$wpdb->options} WHERE option_name=%s AND SUBSTR(option_value,1,10) <= %s",
+            $key, (string) (time() - MINUTE_IN_SECONDS),
+        ));
+        $inserted = $wpdb->query($wpdb->prepare(
+            "INSERT IGNORE INTO {$wpdb->options} (option_name,option_value,autoload) VALUES (%s,%s,'no')",
+            $key, $owner,
+        ));
+        wp_cache_delete($key, 'options');
+        return $inserted === 1;
+    }
+
     public static function handle(\WP_REST_Request $request)
     {
         $post = $request->get_method() === 'POST';
@@ -148,15 +178,17 @@ final class Orders
             $items[] = [$p, $qty, $line['variation']];
         }
         $lock = 'jaam_submit_' . md5(Sessions::key() . $cart->get_cart_hash());
-        if (!add_option($lock, time(), '', false)) {
+        $owner = time() . ':' . wp_generate_uuid4();
+        if (!self::claim($lock, $owner)) {
             return Sessions::error('درخواست تکراری است', 409);
         }
-        wp_schedule_single_event(time() + 60, 'jaam_order_unlock', [$lock]);
-        $order = wc_create_order(['customer_id' => get_current_user_id(), 'created_via' => 'jaam-request']);
-        if (is_wp_error($order)) {
-            return Sessions::error('ثبت انجام نشد', 500);
-        }
+        $order = null;
         try {
+            wp_schedule_single_event(time() + MINUTE_IN_SECONDS, 'jaam_order_unlock', [$lock, $owner]);
+            $order = wc_create_order(['customer_id' => get_current_user_id(), 'created_via' => 'jaam-request']);
+            if (is_wp_error($order)) {
+                throw new \RuntimeException();
+            }
             foreach ($items as [$p, $qty, $variation]) {
                 if (!$order->add_product($p, $qty, ['variation' => $variation])) {
                     throw new \RuntimeException();
@@ -176,7 +208,17 @@ final class Orders
                 'Cache-Control' => 'private, no-store',
             ]);
         } catch (\Throwable $e) {
-            $order->update_status('failed');
+            if ($order instanceof \WC_Order) {
+                if ($order->has_status('jaam-call') && $order->get_meta(self::META)) {
+                    // Do not turn a committed order into a failed one on cart cleanup errors.
+                    $stored = wc_get_order($order->get_id());
+                    if ($stored instanceof \WC_Order && $stored->has_status('jaam-call')) {
+                        return new \WP_REST_Response(self::summary($stored), 201, ['Cache-Control'=>'private, no-store']);
+                    }
+                }
+                $order->update_status('failed');
+            }
+            self::unlock($lock, $owner);
             return Sessions::error('سفارش ثبت نشد', 500);
         }
     }
