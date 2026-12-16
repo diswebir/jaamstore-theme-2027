@@ -49,6 +49,7 @@ class Bootstrap {
 		require_once __DIR__ . '/Helpers.php';
 
 		// --- سرویس‌های مشترک فرانت‌اند و ادمین ---
+		self::declare_woocommerce_compatibility();
 		ThemeSetup::register();
 		// متاتگ‌ها و اسکیمای JSON-LD خودکار (فاز ۸) — با افزونه سئو خاموش می‌شوند.
 		\JaamStore\Seo\MetaTags::register();
@@ -80,6 +81,28 @@ class Bootstrap {
 			self::register_admin_services();
 			self::woocommerce_notice();
 		}
+	}
+
+	/**
+	 * اعلام سازگاری با HPOS و بلاک‌های سبد/تسویه ووکامرس.
+	 *
+	 * قالب سفارش‌ها را با API استاندارد ووکامرس می‌سازد و برای سبد/تسویه
+	 * قالب‌های کلاسیک PHP دارد؛ بدون این اعلام، ووکامرس هنگام فعال‌سازی
+	 * HPOS روی سایت هشدار ناسازگاری می‌دهد. Hook روی before_woocommerce_init
+	 * است تا فقط وقتی کلاس FeaturesUtil حاضر است اجرا شود.
+	 */
+	private static function declare_woocommerce_compatibility(): void {
+		add_action(
+			'before_woocommerce_init',
+			static function (): void {
+				if ( ! class_exists( '\\Automattic\\WooCommerce\\Utilities\\FeaturesUtil' ) ) {
+					return;
+				}
+				$main_file = function_exists( 'get_template_directory' ) ? get_template_directory() . '/functions.php' : __FILE__;
+				\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', $main_file, true );
+				\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', $main_file, true );
+			}
+		);
 	}
 
 	private static function register_autoloader(): void {

@@ -1,0 +1,62 @@
+<?php
+/**
+ * تست اعلام سازگاری ووکامرس (Bootstrap): HPOS و بلاک‌های سبد/تسویه روی
+ * before_woocommerce_init با FeaturesUtil اعلام می‌شوند.
+ *
+ * بازبینی دور ۴: این اعلام قبلاً وجود نداشت؛ بدون آن ووکامرس روی سایت
+ * هشدار ناسازگاری HPOS می‌دهد.
+ *
+ * @package JaamStore\Tests\Integration
+ */
+
+declare( strict_types=1 );
+
+namespace Automattic\WooCommerce\Utilities {
+
+	if ( ! \class_exists( FeaturesUtil::class, false ) ) {
+		/** FeaturesUtil جعلی برای ثبت اعلام‌های سازگاری. */
+		class FeaturesUtil {
+			/** @var array<string,array{0:string,1:bool}> */
+			public static $declared = [];
+
+			public static function declare_compatibility( string $feature, string $file, bool $compatible = true ): void {
+				self::$declared[ $feature ] = [ $file, $compatible ];
+			}
+		}
+	}
+}
+
+namespace JaamStore\Tests\Integration {
+
+	use JaamStore\Bootstrap;
+	use PHPUnit\Framework\TestCase;
+
+	require_once __DIR__ . '/FakeWordPress.php';
+
+	final class WcCompatibilityTest extends TestCase {
+
+		protected function setUp(): void {
+			parent::setUp();
+			jaam_fake_reset_state();
+			unset( $GLOBALS['jaam_fake_hooks'] );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::$declared = [];
+		}
+
+		public function test_compatibility_declared_on_woocommerce_init(): void {
+			Bootstrap::init();
+
+			$callbacks = $GLOBALS['jaam_fake_hooks']['actions']['before_woocommerce_init'] ?? [];
+			self::assertNotEmpty( $callbacks, 'هوک before_woocommerce_init ثبت شده باشد' );
+			foreach ( $callbacks as $cb ) {
+				call_user_func( $cb );
+			}
+
+			$declared = \Automattic\WooCommerce\Utilities\FeaturesUtil::$declared;
+			self::assertArrayHasKey( 'custom_order_tables', $declared );
+			self::assertArrayHasKey( 'cart_checkout_blocks', $declared );
+			self::assertTrue( $declared['custom_order_tables'][1], 'سازگاری HPOS فعال اعلام شود' );
+			self::assertTrue( $declared['cart_checkout_blocks'][1] );
+			self::assertStringEndsWith( 'functions.php', $declared['custom_order_tables'][0] );
+		}
+	}
+}

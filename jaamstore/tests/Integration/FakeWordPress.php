@@ -396,7 +396,9 @@ if ( ! function_exists( 'is_admin' ) ) {
 	function is_admin() { return false; }
 }
 if ( ! function_exists( 'current_user_can' ) ) {
-	function current_user_can( $capability ) { return true; }
+	function current_user_can( $capability ) { // phpcs:ignore -- پرچم تست برای مسیر رد دسترسی.
+		return $GLOBALS['jaam_fake_current_user_can'] ?? true;
+	}
 }
 if ( ! function_exists( 'wp_die' ) ) {
 	function wp_die( $message = '' ) { throw new RuntimeException( 'wp_die: ' . (string) $message ); }
@@ -617,6 +619,9 @@ if ( ! function_exists( 'wp_localize_script' ) ) {
 }
 if ( ! function_exists( 'wp_create_nonce' ) ) {
 	function wp_create_nonce( $action ) { return 'fake-nonce'; }
+}
+if ( ! function_exists( 'wp_verify_nonce' ) ) {
+	function wp_verify_nonce( $nonce, $action ) { return 'fake-nonce' === (string) $nonce; }
 }
 if ( ! function_exists( 'wp_enqueue_media' ) ) {
 	function wp_enqueue_media() { return true; }

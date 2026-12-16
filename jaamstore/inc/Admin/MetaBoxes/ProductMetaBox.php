@@ -165,7 +165,7 @@ class ProductMetaBox {
 				continue;
 			}
 			if ( '' === $name ) {
-				$name = $hex;
+				$name = strtolower( $hex );
 			}
 			$out[] = [ 'name' => $name, 'hex' => strtolower( $hex ) ];
 		}
