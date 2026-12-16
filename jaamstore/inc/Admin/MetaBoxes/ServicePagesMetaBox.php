@@ -19,9 +19,8 @@ class ServicePagesMetaBox {
 
 	use FieldRenderer;
 
-	// وضعیت صریح: فایل‌های این قالب‌ها هنوز ساخته نشده‌اند (فاز ۶) و هیچ‌جا assign
-	// نمی‌شوند؛ این نگاشت فقط تشخیص «قالب انتخاب‌شده» است. تا ساخته‌شدن قالب‌ها،
-	// متاباکس‌ها در حالت راهنما می‌مانند و برگه‌ها با page.php رندر می‌شوند.
+	// قالب‌ها در فاز ۷ ساخته شدند و در SYSTEM_PAGES قالب می‌گیرند؛ این نگاشت
+	// تشخیص «قالب انتخاب‌شده» است و فعال‌سازی متاباکس همان قالب (فاز ۲).
 	public const TEMPLATES = [
 		'faq' => 'page-templates/template-faq.php',
 		'terms' => 'page-templates/template-terms.php',

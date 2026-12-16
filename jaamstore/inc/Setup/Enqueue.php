@@ -208,6 +208,17 @@ class Enqueue {
 			);
 		}
 
+		// تعامل‌های مجله و FAQ (فاز ۷): اندازه متن مقاله و جستجوی زنده — روی بافت محتوا.
+		if ( $is_content_context ) {
+			wp_enqueue_script(
+				'jaamstore-magazine',
+				self::css_url( 'assets/js/magazine.js' ),
+				[ 'jaamstore-store' ],
+				self::version_for( 'assets/js/magazine.js' ),
+				true
+			);
+		}
+
 		// تعامل‌های ویترین/آرشیو/تک‌محصول (فاز ۵: اسلایدر، ریل، گالری، تب‌ها، فیلتر).
 		if ( $is_shop_context || $is_categories_page ) {
 			wp_enqueue_script(

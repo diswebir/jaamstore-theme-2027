@@ -19,9 +19,11 @@ get_header();
 			'template-parts/ui/empty-state',
 			null,
 			[
-				'icon' => 'search-x',
-				'title' => __( 'این صفحه پیدا نشد', 'jaamstore' ),
-				'text' => __( 'ممکن است آدرس را اشتباه وارد کرده باشید یا محصول/مقاله حذف شده باشد. از فروشگاه ادامه دهید.', 'jaamstore' ),
+				'icon'   => 'search-x',
+				'title'  => __( 'صفحه پیدا نشد', 'jaamstore' ),
+				'text'   => __( 'این نشانی معتبر نیست یا محتوای آن جابه‌جا شده است.', 'jaamstore' ),
+				'href'   => home_url( '/' ),
+				'action' => __( 'بازگشت به خانه', 'jaamstore' ),
 			]
 		);
 		?>

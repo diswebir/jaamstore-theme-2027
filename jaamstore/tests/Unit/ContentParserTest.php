@@ -39,4 +39,34 @@ final class ContentParserTest extends TestCase {
 		self::assertSame( 1, ContentParser::reading_time_from_content( '<p>' . str_repeat( 'کلمه ', 200 ) . '</p>' ) );
 		self::assertSame( 2, ContentParser::reading_time_from_content( '<p>' . str_repeat( 'کلمه ', 201 ) . '</p>' ) );
 	}
+
+	public function test_accordion_groups_split_on_headings(): void {
+		$content = '<p>مقدمه</p><h2>شرایط بازگشت</h2><p>متن اول</p><h3>هزینه ارسال</h3><p>متن دوم</p>';
+		$groups = ContentParser::accordion_groups_from_content( $content );
+
+		self::assertCount( 3, $groups );
+		self::assertSame( '', $groups[0]['title'] );
+		self::assertStringContainsString( 'مقدمه', $groups[0]['body'] );
+		self::assertSame( 'شرایط بازگشت', $groups[1]['title'] );
+		self::assertStringContainsString( 'متن اول', $groups[1]['body'] );
+		self::assertSame( 'هزینه ارسال', $groups[2]['title'] );
+		self::assertStringContainsString( 'متن دوم', $groups[2]['body'] );
+	}
+
+	public function test_accordion_groups_without_headings_and_empty(): void {
+		$groups = ContentParser::accordion_groups_from_content( '<p>فقط متن</p>' );
+		self::assertCount( 1, $groups );
+		self::assertSame( '', $groups[0]['title'] );
+		self::assertStringContainsString( 'فقط متن', $groups[0]['body'] );
+
+		self::assertSame( [], ContentParser::accordion_groups_from_content( '' ) );
+		self::assertSame( [], ContentParser::accordion_groups_from_content( '   ' ) );
+	}
+
+	public function test_accordion_groups_strip_heading_markup(): void {
+		$content = '<h2 id="x">عنوان <span>با</span> تگ</h2><p>بدنه</p>';
+		$groups = ContentParser::accordion_groups_from_content( $content );
+		self::assertCount( 1, $groups );
+		self::assertSame( 'عنوان با تگ', $groups[0]['title'] );
+	}
 }

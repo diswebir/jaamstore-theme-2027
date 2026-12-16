@@ -43,6 +43,7 @@ function jaam_fake_add_post( int $id, string $type, string $status, string $slug
 		'post_status' => $status,
 		'post_name' => $slug,
 		'post_date_ts' => $date_ts,
+		'post_date' => gmdate( 'Y-m-d H:i:s', $date_ts ),
 	];
 	$GLOBALS['jaam_fake_post_terms'][ $id ] = $term_ids;
 }
@@ -506,7 +507,26 @@ if ( ! function_exists( 'get_taxonomy' ) ) {
 	function get_taxonomy( $taxonomy ) { return false; }
 }
 if ( ! function_exists( 'get_the_terms' ) ) {
-	function get_the_terms( $post_id, $taxonomy ) { return false; }
+	function get_the_terms( $post_id, $taxonomy ) {
+		$ids = $GLOBALS['jaam_fake_post_terms'][ (int) $post_id ] ?? [];
+		if ( ! $ids ) {
+			return false;
+		}
+		$out = [];
+		foreach ( (array) $ids as $tid ) {
+			$row = $GLOBALS['jaam_fake_terms'][ (int) $tid ] ?? null;
+			if ( ! $row ) {
+				continue;
+			}
+			$obj = new stdClass();
+			$obj->term_id = (int) $row['term_id'];
+			$obj->name = (string) $row['name'];
+			$obj->slug = (string) $row['slug'];
+			$obj->taxonomy = (string) $taxonomy;
+			$out[] = $obj;
+		}
+		return $out ?: false;
+	}
 }
 if ( ! function_exists( 'get_the_title' ) ) {
 	function get_the_title( $post = null ) { return ''; }
@@ -623,6 +643,9 @@ if ( ! function_exists( 'get_post' ) ) {
 		$obj->post_type = (string) $row['post_type'];
 		$obj->post_status = (string) $row['post_status'];
 		$obj->post_name = (string) $row['post_name'];
+		$obj->post_date = (string) ( $row['post_date'] ?? gmdate( 'Y-m-d H:i:s', (int) ( $row['post_date_ts'] ?? 0 ) ) );
+		$obj->post_excerpt = '';
+		$obj->post_content = '';
 		return $obj;
 	}
 }

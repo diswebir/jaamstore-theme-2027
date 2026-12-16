@@ -84,6 +84,55 @@ class ContentParser {
 		return $text;
 	}
 
+	/**
+	 * گروه‌بندی آکاردئونی محتوا روی تیترهای H2/H3 (فاز ۷ — قوانین از ادیتور کلاسیک).
+	 *
+	 * هر تیتر آغاز یک گروه است؛ بدنه هر گروه HTML بین تیتر تا تیتر بعدی.
+	 * بدون تیتر: یک گروه بدون عنوان با کل محتوا. محتوای خالی ← آرایه خالی.
+	 *
+	 * @return array<int, array{title:string, body:string}>
+	 */
+	public static function accordion_groups_from_content( string $content ): array {
+		if ( '' === trim( $content ) ) {
+			return [];
+		}
+		if ( ! preg_match_all( '/<h[23][^>]*>(.*?)<\/h[23]>/is', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
+			return [ [ 'title' => '', 'body' => $content ] ];
+		}
+
+		$groups = [];
+		$pos = 0;
+		$current = null;
+		foreach ( $matches[0] as $idx => $full ) {
+			$offset = (int) $full[1];
+			$before = substr( $content, $pos, $offset - $pos );
+			if ( null === $current ) {
+				if ( '' !== trim( $before ) ) {
+					$groups[] = [ 'title' => '', 'body' => $before ];
+				}
+			} else {
+				$current['body'] = $before;
+				$groups[] = $current;
+			}
+			$title = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $matches[1][ $idx ][0] ) ) );
+			$current = [ 'title' => $title, 'body' => '' ];
+			$pos = $offset + strlen( (string) $full[0] );
+		}
+		if ( null !== $current ) {
+			$current['body'] = substr( $content, $pos );
+			$groups[] = $current;
+		}
+
+		return array_values(
+			array_filter(
+				$groups,
+				static function ( array $group ): bool {
+					return '' !== trim( $group['title'] ) || '' !== trim( wp_strip_all_tags( $group['body'] ) );
+				}
+			)
+		);
+	}
+
 	/** افزودن id به تیترهای H2/H3 محتوا بر اساس TOC (برای anchorهای TOC). */
 	public static function add_heading_ids( string $content, array $toc ): string {
 		if ( ! $toc ) {

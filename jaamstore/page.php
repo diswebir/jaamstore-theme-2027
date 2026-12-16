@@ -1,6 +1,9 @@
 <?php
 /**
- * قالب پیش‌فرض برگه‌های عمومی کلاسیک (قالب‌های اختصاصی در page-templates/ در فازهای ۵ تا ۷ می‌آیند).
+ * قالب پیش‌فرض برگه‌های عمومی کلاسیک (فاز ۷ گام ۲).
+ *
+ * هر برگه تازه‌ای (درباره ما، شرایط اقساط و…) بدون قالب اختصاصی با مسیر
+ * راهنما، سرتیتر استاندارد و تایپوگرافی .article-body رندر می‌شود.
  *
  * @package JaamStore
  */
@@ -23,6 +26,9 @@ get_header();
 				[ 'title' => get_the_title() ]
 			);
 			?>
+			<?php if ( has_post_thumbnail() ) : ?>
+				<?php the_post_thumbnail( 'jaam-article-cover', [ 'class' => 'article-cover', 'alt' => esc_attr( get_the_title() ) ] ); ?>
+			<?php endif; ?>
 			<div class="article-body">
 				<?php the_content(); ?>
 			</div>

@@ -36,10 +36,10 @@ class Permalinks {
 		'tracing' => [ 'tracing', 'پیگیری سفارش', 'page-templates/template-tracing.php' ],
 		'account' => [ 'my_account', 'حساب کاربری', 'page-templates/template-account.php' ],
 		'blog' => [ 'blog', 'مجله جم', null ],
-		'faq' => [ 'faq', 'سوالات متداول', null ],
-		'terms' => [ 'terms', 'قوانین و مقررات', null ],
-		'licenses' => [ 'licenses', 'مجوزهای فروشگاه', null ],
-		'contact' => [ 'contact', 'ارتباط با ما', null ],
+		'faq' => [ 'faq', 'سوالات متداول', 'page-templates/template-faq.php' ],
+		'terms' => [ 'terms', 'قوانین و مقررات', 'page-templates/template-terms.php' ],
+		'licenses' => [ 'licenses', 'مجوزهای فروشگاه', 'page-templates/template-licenses.php' ],
+		'contact' => [ 'contact', 'ارتباط با ما', 'page-templates/template-contact.php' ],
 	];
 
 	/** نامک مستعار => نامک اصلی برگه (فارسی و my-account). */
