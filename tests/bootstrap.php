@@ -28,6 +28,13 @@ if ( ! defined( 'JAAMSTORE_DIR' ) ) {
 if ( ! defined( 'JAAMSTORE_URI' ) ) {
 	define( 'JAAMSTORE_URI', 'https://example.test/wp-content/themes/jaamstore' );
 }
+if ( ! defined( 'ARRAY_A' ) ) {
+	define( 'ARRAY_A', 'ARRAY_A' );
+}
+if ( ! defined( 'OBJECT' ) ) {
+	define( 'OBJECT', 'OBJECT' );
+}
+
 if ( ! defined( 'JAAMSTORE_VERSION' ) ) {
 	define( 'JAAMSTORE_VERSION', '1.0.0' );
 }
@@ -60,11 +67,18 @@ $GLOBALS['jaam_test'] = array(
 	'termmeta'      => array(),
 	'transients'    => array(),
 	'posts'         => array(),
-	'terms'         => array(),
-	'last_query'    => null,
-	'wc_currency'   => 'IRR',
-	'attached_url'  => array(),
-	'permalink'     => array(),
+	'terms'          => array(),
+	'term_list'      => array(),
+	'pages'          => array(),
+	'wc_pages'       => array(),
+	'menus'          => array(),
+	'menu_items'     => array(),
+	'menu_locations' => array(),
+	'rest_routes'    => array(),
+	'last_query'     => null,
+	'wc_currency'    => 'IRR',
+	'attached_url'   => array(),
+	'permalink'      => array(),
 );
 
 /**
@@ -76,7 +90,14 @@ function jaam_test_reset(): void {
 	$GLOBALS['jaam_test']['termmeta']   = array();
 	$GLOBALS['jaam_test']['transients'] = array();
 	$GLOBALS['jaam_test']['posts']      = array();
-	$GLOBALS['jaam_test']['terms']      = array();
+	$GLOBALS['jaam_test']['terms']          = array();
+	$GLOBALS['jaam_test']['term_list']      = array();
+	$GLOBALS['jaam_test']['pages']          = array();
+	$GLOBALS['jaam_test']['wc_pages']       = array();
+	$GLOBALS['jaam_test']['menus']          = array();
+	$GLOBALS['jaam_test']['menu_items']     = array();
+	$GLOBALS['jaam_test']['menu_locations'] = array();
+	$GLOBALS['jaam_test']['rest_routes']    = array();
 	$GLOBALS['jaam_test']['last_query'] = null;
 	GLOBALS['jaam_test']['wc_currency'] = 'IRR';
 	$GLOBALS['jaam_test']['taxonomies'] = array();
@@ -592,7 +613,17 @@ if ( ! function_exists( 'get_term' ) ) {
 	 * stub ترم‌ها: registry با کلید term_id (در تست‌ها پر می‌شود).
 	 */
 	function get_term( $term, $taxonomy = '' ) {
-		return $GLOBALS['jaam_test']['terms'][ (int) $term ] ?? false;
+		$id = (int) $term;
+		if ( isset( $GLOBALS['jaam_test']['terms'][ $id ] ) ) {
+			return $GLOBALS['jaam_test']['terms'][ $id ];
+		}
+		foreach ( $GLOBALS['jaam_test']['term_list'][ $taxonomy ] ?? array() as $item ) {
+			if ( (int) $item->term_id === $id ) {
+				return $item;
+			}
+		}
+
+		return false;
 	}
 }
 
@@ -623,6 +654,132 @@ if ( ! class_exists( 'WP_Query' ) ) {
 			$per                = (int) ( $this->query_vars['posts_per_page'] ?? 10 );
 			$this->max_num_pages = $per > 0 ? (int) ceil( $this->found_posts / $per ) : 0;
 		}
+	}
+}
+
+/* ==========================================================================
+   Stub های ناوبری و REST (فاز ۴)
+   ========================================================================== */
+
+if ( ! function_exists( 'sanitize_html_class' ) ) {
+	function sanitize_html_class( $class, $fallback = '' ): string {
+		$class = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $class );
+
+		return '' !== $class ? $class : (string) $fallback;
+	}
+}
+
+if ( ! function_exists( 'get_page_by_path' ) ) {
+	function get_page_by_path( $path, $output = 'OBJECT', $post_type = 'page' ) {
+		foreach ( $GLOBALS['jaam_test']['pages'] as $page ) {
+			if ( (string) $page['post_name'] === (string) $path && ( $page['post_type'] ?? 'page' ) === $post_type ) {
+				return 'ARRAY_A' === $output ? $page : (object) $page;
+			}
+		}
+
+		return null;
+	}
+}
+
+if ( ! function_exists( 'get_term_by' ) ) {
+	function get_term_by( $field, $value, $taxonomy = '' ) {
+		foreach ( $GLOBALS['jaam_test']['term_list'][ $taxonomy ] ?? array() as $term ) {
+			if ( (string) ( $term->{$field} ?? '' ) === (string) $value ) {
+				return $term;
+			}
+		}
+
+		return false;
+	}
+}
+
+if ( ! function_exists( 'get_term_link' ) ) {
+	function get_term_link( $term, $taxonomy = '' ) {
+		$slug = is_object( $term ) ? (string) $term->slug : (string) $term;
+
+		return home_url( '/product-category/' . $slug );
+	}
+}
+
+if ( ! function_exists( 'get_terms' ) ) {
+	function get_terms( $args = array() ) {
+		$taxonomy = is_array( $args ) ? (string) ( $args['taxonomy'] ?? '' ) : '';
+		$terms    = $GLOBALS['jaam_test']['term_list'][ $taxonomy ] ?? array();
+
+		if ( is_array( $args ) && ! empty( $args['parent'] ) ) {
+			$terms = array_values(
+				array_filter( $terms, static fn( $t ) => (int) $t->parent === (int) $args['parent'] )
+			);
+		}
+
+		return $terms;
+	}
+}
+
+if ( ! function_exists( 'wc_get_page_id' ) ) {
+	function wc_get_page_id( $page ) {
+		return (int) ( $GLOBALS['jaam_test']['wc_pages'][ (string) $page ] ?? 0 );
+	}
+}
+
+if ( ! function_exists( 'get_nav_menu_locations' ) ) {
+	function get_nav_menu_locations(): array {
+		return $GLOBALS['jaam_test']['menu_locations'];
+	}
+}
+
+if ( ! function_exists( 'wp_get_nav_menu_object' ) ) {
+	function wp_get_nav_menu_object( $menu ) {
+		return $GLOBALS['jaam_test']['menus'][ (int) $menu ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'wp_get_nav_menu_items' ) ) {
+	function wp_get_nav_menu_items( $menu, $args = array() ) {
+		return $GLOBALS['jaam_test']['menu_items'][ (int) $menu ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'rest_url' ) ) {
+	function rest_url( $path = '' ): string {
+		return 'https://example.test/wp-json/' . ltrim( (string) $path, '/' );
+	}
+}
+
+if ( ! function_exists( 'register_rest_route' ) ) {
+	function register_rest_route( $namespace, $route, $args = array() ) {
+		$GLOBALS['jaam_test']['rest_routes'][ $namespace . $route ] = $args;
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'rest_sanitize_boolean' ) ) {
+	function rest_sanitize_boolean( $value ): bool {
+		return (bool) $value;
+	}
+}
+
+if ( ! class_exists( 'WP_REST_Request' ) ) {
+	/**
+	 * stub حداقلی درخواست REST.
+	 */
+	class WP_REST_Request {
+		private array $params = array();
+
+		public function set_param( string $key, $value ): void {
+			$this->params[ $key ] = $value;
+		}
+
+		public function get_param( string $key ) {
+			return $this->params[ $key ] ?? null;
+		}
+	}
+}
+
+if ( ! function_exists( 'absint' ) ) {
+	function absint( $value ): int {
+		return abs( (int) $value );
 	}
 }
 

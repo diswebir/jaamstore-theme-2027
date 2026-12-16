@@ -312,6 +312,7 @@ final class OptionsSchema {
 					array( 'title' => 'مقایسه محصولات', 'url' => '/compare', 'on' => true ),
 				),
 				'megamenu'           => self::default_megamenu(),
+				'megamenu_badge'     => true,
 			),
 
 			// ————————————————————————————————

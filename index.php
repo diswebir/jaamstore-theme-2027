@@ -4,7 +4,6 @@
  *
  * در فازهای بعدی، صفحات اصلی توسط front-page.php، قالب‌های برگه و
  * قالب‌های ووکامرس ارائه می‌شوند؛ این فایل صرفاً پشتیبان استاندارد وردپرس است.
- * (header.php و footer.php پوسته سراسری در فاز ۴ اضافه می‌شوند.)
  *
  * @package JaamStore
  */
@@ -12,18 +11,9 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-?>
-<!doctype html>
-<html <?php language_attributes(); ?>>
-<head>
-	<meta charset="<?php bloginfo( 'charset' ); ?>" />
-	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<?php wp_head(); ?>
-</head>
-<body <?php body_class(); ?>>
-<?php wp_body_open(); ?>
 
-<a class="skip" href="#content"><?php esc_html_e( 'رفتن به محتوای اصلی', 'jaamstore' ); ?></a>
+get_header();
+?>
 
 <main id="content" class="wrap inner-page">
 	<?php if ( have_posts() ) : ?>
@@ -51,6 +41,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<?php endif; ?>
 </main>
 
-<?php wp_footer(); ?>
-</body>
-</html>
+<?php
+get_footer();

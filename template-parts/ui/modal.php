@@ -35,10 +35,11 @@ $title   = isset( $args['title'] ) ? (string) $args['title'] : '';
 $content = isset( $args['content'] ) ? (string) $args['content'] : '';
 $size    = isset( $args['size'] ) ? (string) $args['size'] : 'default';
 $open    = ! empty( $args['open'] );
+$extra   = isset( $args['class'] ) ? ' ' . sanitize_html_class( (string) $args['class'] ) : '';
 
 $size_class = 'wide' === $size ? ' modal-wide' : ( 'full' === $size ? ' modal-full' : '' );
 ?>
-<dialog class="modal<?php echo esc_attr( $size_class ); ?>" id="<?php echo esc_attr( $id ); ?>" aria-label="<?php echo esc_attr( $title ); ?>"<?php echo $open ? ' open' : ''; ?>>
+<dialog class="modal<?php echo esc_attr( $size_class . $extra ); ?>" id="<?php echo esc_attr( $id ); ?>" aria-label="<?php echo esc_attr( $title ); ?>"<?php echo $open ? ' open' : ''; ?>>
 	<div class="modal-inside">
 		<div class="modal-title">
 			<h2><?php echo esc_html( $title ); ?></h2>

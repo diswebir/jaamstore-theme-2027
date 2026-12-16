@@ -295,6 +295,11 @@ final class OptionsPage {
 		);
 
 		self::heading( __( 'مگامنو ساز کلاسیک (Classic MegaMenu Builder)', 'jaamstore' ) );
+		self::checkbox(
+			'megamenu_badge',
+			__( 'نمایش برچسب «بدون محصول» زیر دسته‌های خالی در مگامنو و دراور', 'jaamstore' ),
+			! empty( $v['megamenu_badge'] )
+		);
 		self::megamenu( $v['megamenu'] ?? array() );
 	}
 

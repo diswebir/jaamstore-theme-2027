@@ -7,6 +7,9 @@
 
 namespace JaamStore\Setup;
 
+use JaamStore\Admin\ThemeOptions\OptionsSchema;
+use JaamStore\Navigation\MegaMenuResolver;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -72,6 +75,8 @@ final class Enqueue {
 			);
 		}
 
+		$enqueued = array();
+
 		foreach ( self::FRONT_JS as $name ) {
 			$file = JAAMSTORE_DIR . '/assets/js/' . $name . '.js';
 			if ( ! is_readable( $file ) ) {
@@ -84,7 +89,51 @@ final class Enqueue {
 				self::version( $file ),
 				true
 			);
+			$enqueued[] = $name;
 		}
+
+		// پیکربندی ناوبری فقط وقتی navigation.js بارگذاری شده باشد.
+		if ( in_array( 'navigation', $enqueued, true ) ) {
+			wp_localize_script( 'jaamstore-navigation', 'JaamNav', self::nav_config() );
+		}
+	}
+
+	/**
+	 * پیکربندی JS ناوبری (جستجوی زنده، لینک‌ها، متن‌های فارسی).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function nav_config(): array {
+		$suggested = array();
+		foreach ( MegaMenuResolver::suggested() as $item ) {
+			$suggested[] = array(
+				'title' => $item['title'],
+				'query' => $item['query'],
+			);
+		}
+
+		return array(
+			'rest'        => esc_url_raw( rest_url( 'jaamstore/v1/catalog' ) ),
+			'shopUrl'     => MegaMenuResolver::shop_url(),
+			'placeholder' => (string) OptionsSchema::get( 'header.search_placeholder', 'جستجو در محصولات، برندها و دسته‌بندی‌ها…' ),
+			'suggested'   => $suggested,
+			'urls'        => array(
+				'home'       => home_url( '/' ),
+				'categories' => MegaMenuResolver::url( '/categories' ),
+				'compare'    => MegaMenuResolver::url( '/compare' ),
+				'cart'       => MegaMenuResolver::url( '/cart' ),
+				'account'    => MegaMenuResolver::url( '/my_account' ),
+			),
+			'support'     => MegaMenuResolver::support(),
+			'i18n'        => array(
+				'searching' => 'در حال جستجو…',
+				'retry'     => 'تلاش دوباره',
+				'notFound'  => 'نتیجه‌ای پیدا نشد. نام دیگری را امتحان کنید.',
+				'inquiry'   => 'استعلام قیمت',
+				'out'       => 'ناموجود',
+				'toman'     => 'تومان',
+			),
+		);
 	}
 
 	/**

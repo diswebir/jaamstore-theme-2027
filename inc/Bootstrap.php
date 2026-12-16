@@ -42,6 +42,7 @@ final class Bootstrap {
 		Catalog\AttributeMapper::register();
 		Catalog\ProductAdapter::register();
 		Catalog\CollectionQuery::init();
+		REST\CatalogEndpoint::register();
 
 		// سرویس‌های ویژه پیشخوان ادمین.
 		if ( is_admin() ) {
