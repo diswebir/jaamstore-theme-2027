@@ -159,6 +159,9 @@ final class MetaTags {
 					: (string) ( $dto['details'] ?? $dto['caption'] ?? '' );
 				$ctx['canonical'] = (string) ( $dto['url'] ?? '' );
 				$ctx['image'] = (string) ( $dto['image'] ?? '' );
+				if ( '' === trim( $ctx['image'] ) ) {
+					$ctx['image'] = self::default_image();
+				}
 				$ctx['type'] = 'product';
 				return $ctx;
 			}

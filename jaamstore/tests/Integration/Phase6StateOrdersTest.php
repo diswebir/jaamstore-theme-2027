@@ -59,6 +59,29 @@ class JaamFakeWpdb {
 		$this->rows[ (string) $data['id'] ] = $data;
 		return 1;
 	}
+
+	/** DELETE ... WHERE updated_at < cutoff LIMIT n — فقط برای هرس نشست‌ها. */
+	public function query( string $query ): int {
+		if ( false === strpos( $query, 'DELETE' ) ) {
+			return 0;
+		}
+		$cutoff = (string) ( $this->last_args[0] ?? '' );
+		$limit  = 500;
+		if ( 1 === preg_match( '/LIMIT\s+(\d+)/i', $query, $m ) ) {
+			$limit = (int) $m[1];
+		}
+		$removed = 0;
+		foreach ( array_keys( $this->rows ) as $id ) {
+			if ( $removed >= $limit ) {
+				break;
+			}
+			if ( (string) $this->rows[ $id ]['updated_at'] < $cutoff ) {
+				unset( $this->rows[ $id ] );
+				++$removed;
+			}
+		}
+		return $removed;
+	}
 }
 
 /** سفارش جعلی برای attach_tracking_code. */
@@ -151,6 +174,23 @@ final class Phase6StateOrdersTest extends TestCase {
 		$loaded = SessionStore::load_for_request();
 		self::assertSame( $id, $loaded['id'] );
 		self::assertSame( $data, $loaded['data'] );
+	}
+
+	public function test_prune_expired_removes_only_old_sessions(): void {
+		/** @var JaamFakeWpdb $wpdb */
+		$wpdb = $GLOBALS['wpdb'];
+		$old_id = SessionStore::new_id();
+		$new_id = SessionStore::new_id();
+		$wpdb->replace( 'wp_jaam_sessions', [ 'id' => $old_id, 'user_id' => 0, 'data' => '[]', 'updated_at' => '2020-01-01 00:00:00' ] );
+		$wpdb->replace( 'wp_jaam_sessions', [ 'id' => $new_id, 'user_id' => 0, 'data' => '[]', 'updated_at' => date( 'Y-m-d H:i:s' ) ] );
+
+		$removed = SessionStore::prune_expired();
+
+		self::assertSame( 1, $removed );
+		self::assertArrayNotHasKey( $old_id, $wpdb->rows );
+		self::assertArrayHasKey( $new_id, $wpdb->rows );
+		// اجرای دوباره چیزی برای حذف ندارد.
+		self::assertSame( 0, SessionStore::prune_expired() );
 	}
 
 	public function test_session_unknown_cookie_has_no_data(): void {

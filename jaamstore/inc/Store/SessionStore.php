@@ -21,14 +21,50 @@ final class SessionStore {
 
 	private static bool $table_checked = false;
 
-	/** ثبت هوک نصب جدول هنگام فعال‌سازی قالب. */
+	/** ثبت هوک نصب جدول هنگام فعال‌سازی قالب + کرون روزانه هرس نشست‌های منقضی. */
 	public static function register(): void {
 		add_action( 'after_switch_theme', [ self::class, 'install' ] );
+		add_action( 'init', [ self::class, 'schedule_prune' ] );
+		add_action( 'jaam_sessions_prune', [ self::class, 'prune_expired' ] );
 	}
 
-	/** ساخت (یا به‌روزرسانی) جدول نشست‌ها. */
+	/** ساخت (یا به‌روزرسانی) جدول نشست‌ها و هرس فوری نشست‌های منقضی. */
 	public static function install(): void {
 		self::ensure_table( true );
+		self::prune_expired();
+	}
+
+	/** زمان‌بندی رویداد روزانه هرس (اگر کرون وردپرس در دسترس باشد). */
+	public static function schedule_prune(): void {
+		if ( ! function_exists( 'wp_next_scheduled' ) || ! function_exists( 'wp_schedule_event' ) ) {
+			return;
+		}
+		if ( ! wp_next_scheduled( 'jaam_sessions_prune' ) ) {
+			wp_schedule_event( time() + ( defined( 'HOUR_IN_SECONDS' ) ? HOUR_IN_SECONDS : 3600 ), 'daily', 'jaam_sessions_prune' );
+		}
+	}
+
+	/**
+	 * حذف نشست‌هایی که از آخرین به‌روزرسانی بیش از TTL کوکی (۹۰ روز) گذشته‌اند.
+	 * هر بار حداکثر ۵ دسته ۵۰۰ ردیفی تا قفل طولانی جدول رخ ندهد. @return تعداد حذف‌شده.
+	 */
+	public static function prune_expired(): int {
+		global $wpdb;
+		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) || ! method_exists( $wpdb, 'query' ) || ! method_exists( $wpdb, 'prepare' ) ) {
+			return 0;
+		}
+		self::ensure_table();
+		$cutoff  = date( 'Y-m-d H:i:s', time() - self::COOKIE_TTL );
+		$table   = self::table_name();
+		$removed = 0;
+		for ( $i = 0; $i < 5; $i++ ) {
+			$n = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE updated_at < %s LIMIT 500", $cutoff ) );
+			$removed += max( 0, $n );
+			if ( $n < 500 ) {
+				break;
+			}
+		}
+		return $removed;
 	}
 
 	public static function table_name(): string {

@@ -1239,6 +1239,10 @@ msgstr ""
 msgid "پیام موفقیت ثبت سفارش"
 msgstr ""
 
+#: inc/Admin/ThemeOptions/OptionsTabsRenderer.php:468
+msgid "نشانی ورود / حساب فروشگاه اصلی"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/OptionsTabsRenderer.php:47
 msgid "واتساپ"
 msgstr ""
