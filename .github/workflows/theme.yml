@@ -61,7 +61,7 @@ jobs:
           mkdir -p wp-content/themes/jaamstore
           cp -R "$root/wp-content/themes/jaamstore/." wp-content/themes/jaamstore/
           wp plugin install woocommerce --activate
-          wp theme activate jaamstore
+          wp eval 'switch_theme("jaamstore");' --user=fixture
           wp eval 'if (get_stylesheet() !== "jaamstore" || !class_exists("JaamStore\\Setup\\Permalinks")) WP_CLI::error("Theme not loaded: ".get_stylesheet()." / ".get_template_directory()." / ".PHP_VERSION);' --user=fixture
           wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
           wp eval-file "$root/tests/wordpress-admin.php" --user=fixture
