@@ -1,3 +1,0 @@
-<?php foreach (['favorites'=>['favorite-action','heart','علاقه‌مندی‌ها'],'compare'=>['compare-action','arrow-right-left','مقایسه']] as $key=>[$class,$icon,$text]): if (!empty($args['only']) && $args['only']!==$key) continue; ?>
-<button type="button" data-store="<?php echo esc_attr($key); ?>" data-id="<?php echo (int)$args['id']; ?>" aria-label="<?php echo esc_attr($text); ?>" aria-pressed="false" class="<?php echo esc_attr($class),empty($args['wide'])?' icon-button':' button outline'; ?>"><?php echo JaamStore\UI\Icons::get($icon); if (!empty($args['wide'])) echo '<span>افزودن به مقایسه</span>'; ?></button>
-<?php endforeach; ?>
