@@ -77,8 +77,7 @@ final class Seo
         }
         if (
             get_post_meta($p->get_id(), '_jaam_price_mode', true) !== 'inquiry' &&
-            $p->get_price() !== '' &&
-            (float) $p->get_price() > 0
+            ($p instanceof \WC_Product_Variable || (float) $p->get_price() > 0)
         ) {
             $currency = get_woocommerce_currency();
             $factor = match ($currency) {
@@ -96,9 +95,21 @@ final class Seo
                     (!$p->is_in_stock() ? 'OutOfStock' : ($p->is_on_backorder(1) ? 'BackOrder' : 'InStock')),
             ];
             if ($p instanceof \WC_Product_Variable) {
+                // The cheapest variation may be unavailable or inquiry-only.
+                $prices = [];
+                foreach ($p->get_variation_prices(true)['price'] as $id => $amount) {
+                    $child = wc_get_product($id);
+                    if ($child && $child->is_in_stock() && $child->is_purchasable() && (float) $amount > 0) {
+                        $prices[] = (float) $amount * $factor;
+                    }
+                }
+                if (!$prices) {
+                    return array_filter($data, static fn($v) => $v !== '');
+                }
                 $offer['@type'] = 'AggregateOffer';
-                $offer['lowPrice'] = (float) $p->get_variation_price('min', true) * $factor;
-                $offer['highPrice'] = (float) $p->get_variation_price('max', true) * $factor;
+                $offer['lowPrice'] = min($prices);
+                $offer['highPrice'] = max($prices);
+                $offer['offerCount'] = count($prices);
             } else {
                 $offer['price'] = wc_get_price_to_display($p) * $factor;
             }

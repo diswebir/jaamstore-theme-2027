@@ -6,7 +6,7 @@
             <?php if ($brand['back_top']) : ?><a class="back-top" href="#jaam-top"><?php esc_html_e('بازگشت به بالا','jaamstore'); ?></a><?php endif; ?>
         </div>
         <div class="footer-grid">
-            <div><p><?php echo nl2br(esc_html($brand['about'])); ?></p><a class="foot-address" href="<?php echo esc_url(JaamStore\Navigation\MegaMenuResolver::route('contact')); ?>"><?php echo esc_html(jaam_settings('contact')['address']); ?></a></div>
+            <div><p><?php echo nl2br(esc_html($brand['about'])); ?></p><a class="foot-address" href="<?php echo esc_url(JaamStore\Navigation\MegaMenuResolver::route('contact')); ?>"><?php echo esc_html(trim(jaam_settings('contact')['address']) ?: __('ارتباط با ما','jaamstore')); ?></a></div>
             <?php foreach (['footer_quick'=>__('دسترسی سریع','jaamstore'),'footer_service'=>__('خدمات مشتریان','jaamstore')] as $location=>$title) : ?>
                 <div>
                     <h3><?php echo esc_html($title); ?></h3>

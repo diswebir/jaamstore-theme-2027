@@ -23,7 +23,7 @@ async function run(checkout) {
   w.HTMLDialogElement.prototype.close = function () {
     this.open = false;
   };
-  const products = [1, 2, 3].map((id) => ({
+  const products = [1, 2, 3, 4].map((id) => ({
     id,
     price: id * 100,
     title: 'مدل ' + id,
@@ -94,6 +94,14 @@ async function run(checkout) {
   all('.picker-items button')[2].click();
   await tick();
   assert.equal(all('.compare-product').length, 3);
+  $('.comparison-controls button').click();
+  await tick();
+  all('.picker-items button')[3].click();
+  await tick();
+  assert.equal(all('.compare-product').length, 4);
+  assert.equal(all('.comparison-controls button').length, 1);
+  assert.equal(all('.compare-product button[aria-label]').length, 4);
+  assert.ok($('.comparison-controls [role=switch]').checked);
   $('[data-clear]').click();
   await tick();
   assert.equal(all('.compare-start button').length, 2);
@@ -122,6 +130,14 @@ async function run(checkout) {
   await track.onsubmit({ preventDefault() {} });
   assert.match($('.tracking-result').textContent, /تکمیل شده/);
   assert.match($('.tracking-result').textContent, /۱۴۰۲/);
+  let finishOld;
+  w.jaam.api = () => new Promise(resolve => { finishOld = resolve; });
+  const older = track.onsubmit({ preventDefault() {} });
+  w.jaam.api = async () => ({ status: 'جدید', date: 1700000000, total: 10 });
+  await track.onsubmit({ preventDefault() {} });
+  finishOld({ status: 'قدیمی', date: 1700000000, total: 5 });
+  await older;
+  assert.equal($('.tracking-result strong').textContent, 'جدید');
   w.close();
 }
 run(false)

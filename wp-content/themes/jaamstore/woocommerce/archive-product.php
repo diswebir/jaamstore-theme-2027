@@ -50,5 +50,5 @@ $value=Shop::input($key);if($value==='')continue; ?>
 <div class="product-grid shop-product-grid <?php if($list)echo 'as-list'; ?>"><?php while(have_posts()){the_post();get_template_part('template-parts/catalog/product-card',null,['id'=>get_the_ID()]);} ?></div>
 <?php Shop::pagination(max(1,(int)get_query_var('paged')),(int)$wp_query->max_num_pages,'paged');
 if($term)echo '<div class="jaam-entry">',wp_kses_post(term_description()),'</div>'; ?></div>
-<dialog id="filters" class="modal filter-sheet"><div class="modal-inside"></div></dialog></form></main>
+<dialog id="filters" aria-label="فیلترهای فروشگاه" class="modal filter-sheet"><div class="modal-inside"></div></dialog></form></main>
 <?php get_footer(); ?>

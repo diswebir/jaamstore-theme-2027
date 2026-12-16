@@ -111,6 +111,13 @@ $expect(
 $options = get_option(OptionsSchema::KEY, []);
 update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'online']] + $options);
 $expect($call('orders', $customer)->get_status() === 409, 'online guard');
+$checkout = static fn() => true;
+add_filter('woocommerce_is_checkout', $checkout);
+wp_enqueue_script('wc-checkout', home_url('/fixture-checkout.js'));
+do_action('wp_enqueue_scripts');
+$expect(wp_script_is('wc-checkout','enqueued'), 'online mode preserves Woo checkout assets');
+remove_filter('woocommerce_is_checkout', $checkout);
+wp_dequeue_script('wc-checkout');
 $paid=wc_create_order(['customer_id'=>$admin]);
 $paid->add_product(wc_get_product($fixture),1);
 $paid->calculate_totals();

@@ -50,7 +50,10 @@ final class ClassicMode
             'wp_enqueue_scripts',
             static function () {
                 // Leave dependencies registered for gateways and third-party integrations.
-                if (function_exists('is_wc_endpoint_url') && is_wc_endpoint_url()) {
+                if (
+                    (function_exists('is_wc_endpoint_url') && is_wc_endpoint_url()) ||
+                    (function_exists('is_checkout') && is_checkout() && jaam_settings('orders')['mode'] === 'online')
+                ) {
                     return;
                 }
                 foreach (

@@ -58,6 +58,9 @@ foreach (['128 GB'=>100,'512 GB'=>600] as $size=>$price) {
     $variation->save();
 }
 WC_Product_Variable::sync($variable);
+$offer = JaamStore\Setup\Seo::product(wc_get_product($variable))['offers'];
+$expect($offer['lowPrice'] === 600.0 && $offer['highPrice'] === 600.0 && $offer['offerCount'] === 1,
+    'structured price excludes cheaper out-of-stock variation');
 // Simulate an upgrade before shutdown has a chance to process the queued IDs.
 global $wpdb;
 foreach (['catalog','tokens','capacities'] as $table) { $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}jaam_$table"); }

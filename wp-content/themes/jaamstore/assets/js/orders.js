@@ -94,9 +94,11 @@ function orders() {
         draw();
       }
     };
+  let trackingRevision = 0;
   if (tracking)
     tracking.onsubmit = async (e) => {
       e.preventDefault();
+      const revision = ++trackingRevision;
       const result = document.querySelector('.tracking-result');
       result.textContent = 'در حال بررسی…';
       const { code, mobile } = Object.fromEntries(new FormData(tracking));
@@ -111,6 +113,7 @@ function orders() {
               .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)),
           },
         );
+        if (revision !== trackingRevision) return;
         const date = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
           timeZone: 'Asia/Tehran',
           dateStyle: 'long',
@@ -121,7 +124,7 @@ function orders() {
           node('b', `${fa(order.total)} تومان`),
         );
       } catch (err) {
-        result.textContent = err.message;
+        if (revision === trackingRevision) result.textContent = err.message;
       }
     };
 }

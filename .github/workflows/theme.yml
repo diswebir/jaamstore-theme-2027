@@ -64,9 +64,9 @@ jobs:
           wp eval 'switch_theme("jaamstore");' --user=fixture
           wp eval 'if (get_stylesheet() !== "jaamstore" || !class_exists("JaamStore\\Setup\\Permalinks")) WP_CLI::error("Theme not loaded: ".get_stylesheet()." / ".get_template_directory()." / ".PHP_VERSION);' --user=fixture
           wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
+          export JAAM_NAV_HTML="$RUNNER_TEMP/navigation.html"
           wp eval-file "$root/tests/wordpress-admin.php" --user=fixture
           wp eval-file "$root/tests/wordpress-smoke.php"
-          export JAAM_NAV_HTML="$RUNNER_TEMP/navigation.html"
           wp eval-file "$root/tests/wordpress-navigation.php" --user=fixture
           wp eval-file "$root/tests/wordpress-storefront.php" --user=fixture
           wp eval-file "$root/tests/wordpress-commerce.php" --user=fixture
@@ -74,8 +74,4 @@ jobs:
           wp eval-file "$root/tests/wordpress-quality.php" --user=fixture
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
-          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/navigation.cjs "$JAAM_NAV_HTML"
-          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/storefront.cjs "$JAAM_NAV_HTML.shop"
-          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/commerce.cjs "$JAAM_NAV_HTML.commerce"
-          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/journal.cjs "$JAAM_NAV_HTML.journal"
-          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/quality.cjs
+          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML"

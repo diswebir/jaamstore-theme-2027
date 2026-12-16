@@ -27,7 +27,7 @@ $thumbs=static function()use($images){
 <div><div class="detail-visual"><div class="detail-controls"><?php Shop::actions($d); ?></div>
 <button class="detail-zoom" data-modal-open="image-viewer"><img data-current src="<?php echo esc_url(array_key_first($images)); ?>" alt="<?php echo esc_attr($d['name']); ?>"><span><?php echo Icons::get('expand'); ?></span></button></div>
 <?php $thumbs(); ?></div>
-<dialog class="modal image-viewer" id="image-viewer"><div class="modal-inside"><button data-modal-close aria-label="بستن"><?php echo Icons::get('x'); ?></button><img data-current src="<?php echo esc_url(array_key_first($images)); ?>" alt="<?php echo esc_attr($d['name']); ?>"><?php $thumbs(); ?></div></dialog>
+<dialog class="modal image-viewer" id="image-viewer" aria-label="نمایش تصویر محصول"><div class="modal-inside"><button data-modal-close aria-label="بستن"><?php echo Icons::get('x'); ?></button><img data-current src="<?php echo esc_url(array_key_first($images)); ?>" alt="<?php echo esc_attr($d['name']); ?>"><?php $thumbs(); ?></div></dialog>
 <section class="detail-main"><div class="detail-brand"><a href="<?php echo esc_url(add_query_arg('brand',rawurlencode($d['brand']),Nav::route('shop'))); ?>"><?php echo esc_html($d['brand']); ?></a><i></i>کد کالا: <?php echo esc_html($product->get_sku() ?: Normalizer::fa((string)$d['id'])); ?></div>
 <h1><?php the_title(); ?></h1><p class="detail-caption"><?php echo esc_html($d['caption']); ?></p>
 <?php if(!$product->is_type('variable')): ?><div class="color-options"><?php foreach($d['colors'] as $color): ?><span><i style="background:<?php echo esc_attr(sanitize_hex_color($color['color'])); ?>"></i><?php echo esc_html($color['title']); ?></span><?php endforeach; ?></div><?php endif; ?>

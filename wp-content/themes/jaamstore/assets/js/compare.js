@@ -85,9 +85,11 @@ function compare() {
       check = node('input'),
       label = node('label', 'فقط تفاوت‌ها ');
     check.type = 'checkbox';
+    check.setAttribute('role','switch');
     check.checked = only;
     label.prepend(check);
     search.placeholder = 'جستجو در مشخصات';
+    search.setAttribute('aria-label', search.placeholder);
     search.value = filter;
     controls.append(search, label);
     if (items.length < 4) controls.append(button('افزودن محصول', open, 'button yellow'));
@@ -101,8 +103,10 @@ function compare() {
     const groups = new Map();
     const values = items.map((p) => {
       const card = node('div', '', 'compare-product');
+      const remove = button('×', () => J.toggle('compare', p));
+      remove.setAttribute('aria-label', `حذف ${p.title} از مقایسه`);
       card.append(
-        button('×', () => J.toggle('compare', p)),
+        remove,
         image(p),
         link(p),
         node('b', price(p)),

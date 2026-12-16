@@ -39,6 +39,7 @@
   function picker(title, values, draw, choose) {
     const dialog = el(document.body, 'dialog', 'jaam-picker');
     dialog.dir = 'rtl';
+    dialog.setAttribute('aria-label',title);
     button(dialog, __('بستن','jaamstore'), () => dialog.close());
     el(dialog,'h2','',title);
     const grid = el(dialog,'div','j-grid');

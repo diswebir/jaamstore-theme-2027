@@ -35,7 +35,7 @@ final class OptionsPage {
         wp_set_script_translations('jaam-panel','jaamstore',get_template_directory().'/languages');
         $groups = $product ? jaam_settings('shop')['groups'] : [];
         wp_localize_script('jaam-panel','JaamAdmin',[
-            'nonce'=>wp_create_nonce('jaam_admin'), 'icons'=>$panel ? Icons::all_choices() : [],
+            'nonce'=>wp_create_nonce('jaam_admin'), 'icons'=>($panel || $screen->post_type === 'page') ? Icons::all_choices() : [],
             'images'=>$media ? StudioPresets::all() : [], 'revision'=>$panel ? AjaxHandlers::revision() : '',
             'maxBytes'=>AjaxHandlers::MAX_BYTES,
             'colors'=>$product ? OptionsSchema::COLORS : [], 'groups'=>array_column($groups,'title'),

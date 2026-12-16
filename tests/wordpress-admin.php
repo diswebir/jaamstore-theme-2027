@@ -1,6 +1,7 @@
 <?php
 /** Run only after wordpress-integration.php on the same disposable site. */
 use JaamStore\Admin\Fields;
+use JaamStore\Admin\MetaBoxes\{Manager, ProductMetaBox, CategoryTermMeta, ArticleMetaBox, ServicePagesMetaBox};
 use JaamStore\Admin\ThemeOptions\AjaxHandlers;
 use JaamStore\Admin\ThemeOptions\OptionsSchema;
 
@@ -13,8 +14,8 @@ $expect = static function ($condition,$name) use (&$checks) {
     if (!$condition) { throw new RuntimeException($name); }
     $checks++;
 };
-$send = static function ($op,$data,$revision) {
-    $_POST = $_REQUEST = ['op'=>$op,'nonce'=>wp_create_nonce('jaam_admin'),'tab'=>'brand',
+$send = static function ($op,$data,$revision,$tab='brand') {
+    $_POST = $_REQUEST = ['op'=>$op,'nonce'=>wp_create_nonce('jaam_admin'),'tab'=>$tab,
         'revision'=>$revision,'json'=>wp_slash(wp_json_encode($data))];
     $status = 200;
     $capture = static function ($line,$code) use (&$status) { $status = $code; return $line; };
@@ -39,6 +40,13 @@ $send = static function ($op,$data,$revision) {
 ob_start();
 JaamStore\Admin\ThemeOptions\OptionsPage::render();
 $panel = ob_get_clean();
+if (getenv('JAAM_NAV_HTML')) {
+    file_put_contents(getenv('JAAM_NAV_HTML').'.admin', $panel);
+    file_put_contents(getenv('JAAM_NAV_HTML').'.choices', wp_json_encode([
+        'icons'=>JaamStore\UI\Icons::all_choices(),
+        'images'=>JaamStore\Admin\ThemeOptions\StudioPresets::all(),
+    ]));
+}
 $expect(substr_count($panel,'data-tab=') === 7,'rendered tab count');
 $initial = AjaxHandlers::revision();
 $brand = jaam_settings('brand');
@@ -60,6 +68,63 @@ $expect($result['success'],'reset');
 $expect($result['success'] && jaam_settings('brand')['name'] === $brand['name'],'import');
 $badge = Fields::clean(['html'=>['type'=>'badge']],['html'=>'<a id="tag"><img id="picture" alt="test"></a>']);
 $expect(!str_contains($badge['html'],'id='),'badge IDs');
+foreach (['contact','header','home','shop','orders'] as $section) {
+    $values = jaam_settings($section);
+    [, $result] = $send('save',$values,AjaxHandlers::revision(),$section);
+    $expect($result['success'] && jaam_settings($section) === $values && jaam_settings('brand')['name'] === $brand['name'], 'round trip: '.$section);
+}
+$before = AjaxHandlers::revision();
+$incomplete = $backup;
+unset($incomplete['settings']['orders']);
+[, $result] = $send('import',$incomplete,$before);
+$expect(!$result['success'] && AjaxHandlers::revision() === $before,'incomplete import');
+// CLI boots the front end; attach the actual editor hooks for these isolated submissions.
+if (!is_admin()) Manager::register();
+$submit = static function ($key, $fields, $data, $valid = true) {
+    $_POST = [
+        'jaam_nonce_'.$key => $valid ? wp_create_nonce('jaam_'.$key) : 'expired',
+        'jaam'=>[$key=>wp_slash(wp_json_encode(Fields::clean($fields, $data)))],
+        'page_template'=>"page-templates/template-$key.php",
+    ];
+};
+$draft = wp_insert_post(['post_title'=>'Editor check','post_type'=>'product']);
+$submit('product',ProductMetaBox::fields(),['price_mode'=>'inquiry'],false);
+wp_update_post(['ID'=>$draft,'post_title'=>'Rejected']);
+$expect(!metadata_exists('post',$draft,'_jaam_price_mode'),'reject invalid product nonce');
+$submit('product',ProductMetaBox::fields(),['price_mode'=>'inquiry','colors'=>[['title'=>'آبی','color'=>'#0066aa']]]);
+wp_update_post(['ID'=>$draft,'post_title'=>'Accepted']);
+$expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry' && get_post_meta($draft,'_jaam_colors',true)[0]['color']==='#0066aa','product fields');
+$_POST=[];
+wp_delete_post($draft,true);
+$submit('category',CategoryTermMeta::fields(),['show_orb'=>true,'orb_order'=>8]);
+$categoryId=wp_insert_term('Editor category','product_cat')['term_id'];
+$expect(get_term_meta($categoryId,'_jaam_show_orb',true)==='1','category create');
+$submit('category',CategoryTermMeta::fields(),['orb_order'=>9]);
+wp_update_term($categoryId,'product_cat',['name'=>'Updated category']);
+$expect(get_term_meta($categoryId,'_jaam_orb_order',true)==='9','category edit');
+$_POST=[];
+wp_delete_term($categoryId,'product_cat');
+$submit('article',ArticleMetaBox::fields(),['enable_toc'=>false]);
+$draft=wp_insert_post(['post_title'=>'Editor article']);
+$expect(get_post_meta($draft,'_jaam_enable_toc',true)==='0','unchecked TOC persists');
+$_POST=[];
+wp_delete_post($draft,true);
+$draft=wp_insert_post(['post_title'=>'Editor page','post_type'=>'page']);
+$services=ServicePagesMetaBox::fields();
+$submit('licenses',$services['licenses'][1],['license_icon'=>'file-badge']);
+wp_update_post(['ID'=>$draft,'post_title'=>'License']);
+$submit('terms',$services['terms'][1],['terms_notice'=>'Notice']);
+wp_update_post(['ID'=>$draft,'post_title'=>'Terms']);
+$expect(get_post_meta($draft,'_jaam_license_icon',true)==='file-badge' && get_post_meta($draft,'_jaam_terms_notice',true)==='Notice','service template switch');
+$_POST=[];
+wp_delete_post($draft,true);
+set_current_screen('dashboard');
+JaamStore\Admin\ThemeOptions\OptionsPage::assets('index.php');
+$expect(!wp_script_is('jaam-panel','enqueued'),'dashboard assets isolated');
+set_current_screen('page');
+JaamStore\Admin\ThemeOptions\OptionsPage::assets('post.php');
+$scriptData = wp_scripts()->get_data('jaam-panel','data');
+$expect(is_string($scriptData) && str_contains($scriptData,'file-badge'),'license icon choices on page editor');
 $admin = get_current_user_id();
 $editor = wp_insert_user(['user_login'=>'jaam-fixture-editor','role'=>'editor','user_pass'=>wp_generate_password()]);
 wp_set_current_user($editor);

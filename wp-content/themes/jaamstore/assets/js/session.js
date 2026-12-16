@@ -88,11 +88,9 @@ if (config) {
       group.replaceChildren();
       for (const p of items) {
         const item = node('div');
-        item.append(
-          image(p),
-          node('span', p.title),
-          button('×', () => toggle('compare', p)),
-        );
+        const remove = button('×', () => toggle('compare', p));
+        remove.setAttribute('aria-label', `حذف ${p.title} از مقایسه`);
+        item.append(image(p), node('span', p.title), remove);
         group.append(item);
       }
     }
