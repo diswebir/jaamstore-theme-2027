@@ -1,0 +1,10 @@
+parameters:
+    level: 0
+    paths:
+        - wp-content/themes/jaamstore/inc
+    scanFiles:
+        - wp-content/themes/jaamstore/functions.php
+    scanDirectories:
+        - .qa-site/wp-includes
+        - .qa-site/wp-admin/includes
+        - .qa-site/wp-content/plugins/woocommerce/includes

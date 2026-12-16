@@ -38,24 +38,25 @@
 
 ## ۳. ساختار پوشه‌بندی مستندات پلن اجرایی
 
-تمامی جزئیات فنی در **۹ پوشه فازبندی‌شده و ۲۵ فایل `.md`** به شرح زیر سازمان‌دهی شده‌اند:
+تمامی جزئیات فنی در **۹ پوشهٔ فازبندی‌شده** به شرح زیر سازمان‌دهی شده‌اند:
 
-### پوشه `00-discovery-and-architecture/` — شناخت رفرنس کامل و معماری پویا
+### [فاز صفر — شناخت، معماری و قرارداد تحویل](./00-discovery-and-architecture/README.md)
+
 1. [`01-reference-audit-and-assets.md`](./00-discovery-and-architecture/01-reference-audit-and-assets.md): بررسی کامل فایل‌های جدید `refrence/`، فهرست ۲۳ تصویر `public/store` و ۱۰ تصویر `public/images`، و پالایش المان‌های غیرفروشگاهی دمو.
 2. [`02-wordpress-dynamic-architecture.md`](./00-discovery-and-architecture/02-wordpress-dynamic-architecture.md): ساختار درختی فایل‌های قالب، معماری بدون هاردکد، یکپارچگی استاندارد با ووکامرس و حذف کامل گوتنبرگ.
 3. [`03-routing-permalinks-and-system-pages.md`](./00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md): نگاشت مسیرها، Permalinkها، Aliasهای فارسی و ابزار تک‌کلیکی ساخت برگه‌های سیستمی خالی.
 
-### پوشه `01-phase-1-foundation-and-design-system/` — فاز ۱: هسته قالب، حالت کلاسیک و سیستم طراحی
+### [فاز ۱: هسته قالب، حالت کلاسیک و سیستم طراحی](./01-phase-1-foundation-and-design-system/README.md)
 1. [`01-theme-scaffold-and-classic-mode.md`](./01-phase-1-foundation-and-design-system/01-theme-scaffold-and-classic-mode.md): راه‌اندازی هسته قالب، غیرفعال‌سازی سراسری گوتنبرگ و بهینه‌سازی ویرایشگر کلاسیک TinyMCE با فونت وزیرمتن.
 2. [`02-typography-tokens-and-css-pipeline.md`](./01-phase-1-foundation-and-design-system/02-typography-tokens-and-css-pipeline.md): فونت وزیرمتن، متغیرهای `:root`، انتقال ۶ فایل CSS اصلی رفرنس و استقرار تصاویر گرافیکی UI.
 3. [`03-svg-icons-and-ui-primitives.md`](./01-phase-1-foundation-and-design-system/03-svg-icons-and-ui-primitives.md): رجیستری آیکون‌های Lucide در PHP/JS و کامپوننت‌های پایه (`Crumbs`, `PageHead`, `SectionTitle`, `Empty`, `Modal`, `Toast`, `Money`).
 
-### پوشه `02-phase-2-classic-admin-dashboard-and-metaboxes/` — فاز ۲: داشبورد ادمین حرفه‌ای کلاسیک و متاباکس‌ها
+### [فاز ۲: داشبورد کلاسیک و متاباکس‌ها](./02-phase-2-classic-admin-dashboard-and-metaboxes/README.md)
 1. [`01-classic-theme-options-panel.md`](./02-phase-2-classic-admin-dashboard-and-metaboxes/01-classic-theme-options-panel.md): معماری و جزئیات ۷ تب «پنل تنظیمات کلاسیک جم استور» (عمومی، تماس، مگامنو ساز، صفحه اصلی ساز، فروشگاه و نگاشت ویژگی‌ها، سفارش‌ها، ابزارها).
 2. [`02-product-and-category-classic-metaboxes.md`](./02-phase-2-classic-admin-dashboard-and-metaboxes/02-product-and-category-classic-metaboxes.md): متاباکس‌های کلاسیک صفحه ویرایش محصول و صفحه افزودن/ویرایش دسته‌بندی ووکامرس (گالری آرت‌ورک استودیویی، استایل گوی، رنگ‌بندی، حالت استعلامی و مشخصات فنی).
 3. [`03-magazine-and-service-pages-metaboxes.md`](./02-phase-2-classic-admin-dashboard-and-metaboxes/03-magazine-and-service-pages-metaboxes.md): متاباکس‌های کلاسیک نوشته‌های مجله جم و تکرارگرهای (Repeater) کلاسیک برگه‌های خدماتی (`FAQ`, `Terms`, `Licenses`, `Contact`).
 
-### پوشه `03-phase-3-dynamic-catalog-and-search-engine/` — فاز ۳: اتصال پویا به ووکامرس و موتور جستجوی فارسی
+### [فاز ۳: اتصال پویا به ووکامرس و موتور جستجوی فارسی](./03-phase-3-dynamic-catalog-and-search-engine/README.md)
 1. [`01-woocommerce-dynamic-binding.md`](./03-phase-3-dynamic-catalog-and-search-engine/01-woocommerce-dynamic-binding.md): اتصال خودکار قالب به هر محصول، دسته‌بندی و ویژگی‌ای که شما در ووکامرس بسازید + نگاشت هوشمند برند، حافظه، رم، رنگ و گروه‌های مشخصات فنی.
 2. [`02-persian-latin-search-and-query-engine.md`](./03-phase-3-dynamic-catalog-and-search-engine/02-persian-latin-search-and-query-engine.md): موتور نرمال‌ساز دوطرفه فارسی/انگلیسی (`normalizeSearch`)، خلاصه‌ساز هوشمند عنوان (`shortName`) و ایندکس خودکار هنگام ذخیره محصول توسط ادمین.
 

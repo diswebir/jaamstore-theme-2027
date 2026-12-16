@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<ruleset name="JaamStore">
+  <file>wp-content/themes/jaamstore/inc</file>
+  <file>wp-content/mu-plugins</file>
+  <rule ref="Generic.PHP.DisallowShortOpenTag"/>
+  <rule ref="Generic.Files.ByteOrderMark"/>
+  <rule ref="Generic.PHP.DeprecatedFunctions"/>
+  <rule ref="Generic.CodeAnalysis.EmptyStatement"/>
+</ruleset>
