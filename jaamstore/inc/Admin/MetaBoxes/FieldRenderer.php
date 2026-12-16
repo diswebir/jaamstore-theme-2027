@@ -20,6 +20,14 @@ use JaamStore\UI\Icons;
 
 trait FieldRenderer {
 
+	/**
+	 * رشته امن از مقدار احتمالاً خراب دیتابیس: آرایه/آبجکت هرگز cast نمی‌شود
+	 * (هشدار «Array to string conversion» و نمایش "Array" در فرم ادمین).
+	 */
+	protected static function safe_str( $value, string $default = '' ): string {
+		return is_scalar( $value ) ? (string) $value : $default;
+	}
+
 	private function esc_attr_str( string $value ): string {
 		return function_exists( 'esc_attr' ) ? esc_attr( $value ) : htmlspecialchars( $value, ENT_QUOTES, 'UTF-8' );
 	}

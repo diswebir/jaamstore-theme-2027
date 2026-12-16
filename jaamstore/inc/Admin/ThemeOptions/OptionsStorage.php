@@ -104,9 +104,10 @@ final class OptionsStorage {
 			self::bump_revision();
 			return true;
 		}
-		// fallback: اگر مقدار تازه با مقدار ذخیره‌شده برابر است، موفق حساب شود.
+		// fallback: اگر مقدار تازه دقیقاً با مقدار ذخیره‌شده برابر است، موفق حساب شود.
+		// مقایسه strict: برابری شل ('0' == 0 و…) می‌توانست ذخیره ناموفق را موفق جلوه دهد.
 		$now = function_exists( 'get_option' ) ? get_option( OptionsSchema::OPTION_KEY, [] ) : [];
-		$written = is_array( $now ) && isset( $now[ $section ] ) && $now[ $section ] == $sanitized; // phpcs:ignore WordPress.PHP.StrictComparisons.LooseComparison
+		$written = is_array( $now ) && isset( $now[ $section ] ) && $now[ $section ] === $sanitized;
 		if ( $written ) {
 			self::bump_revision();
 		}

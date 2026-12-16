@@ -114,7 +114,7 @@ class ServicePagesMetaBox {
 			$sections,
 			static function ( string $idx, array $section ) use ( $i ): string {
 				$base = '_jaam_faq_sections[' . $idx . ']';
-				$out = $i->repeater_text( $base . '[title]', __( 'عنوان بخش', 'jaamstore' ), (string) ( $section['title'] ?? '' ), true );
+				$out = $i->repeater_text( $base . '[title]', __( 'عنوان بخش', 'jaamstore' ), self::safe_str( $section['title'] ?? '' ), true );
 				$questions = isset( $section['questions'] ) && is_array( $section['questions'] ) ? $section['questions'] : [];
 				$out .= $i->repeater(
 					'jaam-faq-questions-' . $idx,
@@ -122,8 +122,8 @@ class ServicePagesMetaBox {
 					$questions,
 					static function ( string $qidx, array $question ) use ( $i, $base ): string {
 						$qbase = $base . '[questions][' . $qidx . ']';
-						return $i->repeater_text( $qbase . '[q]', __( 'عنوان پرسش', 'jaamstore' ), (string) ( $question['q'] ?? '' ), true )
-							. $i->field_textarea( $qbase . '[a]', __( 'متن پاسخ', 'jaamstore' ), (string) ( $question['a'] ?? '' ) );
+						return $i->repeater_text( $qbase . '[q]', __( 'عنوان پرسش', 'jaamstore' ), self::safe_str( $question['q'] ?? '' ), true )
+							. $i->field_textarea( $qbase . '[a]', __( 'متن پاسخ', 'jaamstore' ), self::safe_str( $question['a'] ?? '' ) );
 					},
 					__( 'افزودن پرسش به این بخش', 'jaamstore' ),
 					[ 'q' => '', 'a' => '' ],
@@ -155,7 +155,7 @@ class ServicePagesMetaBox {
 			$html .= $note;
 		}
 		$html .= '<div class="jaam-service-fields">';
-		$html .= $i->field_textarea( '_jaam_terms_notice', __( 'متن کادر هشدار زرد بالای صفحه', 'jaamstore' ), (string) self::meta( $id, '_jaam_terms_notice' ) );
+		$html .= $i->field_textarea( '_jaam_terms_notice', __( 'متن کادر هشدار زرد بالای صفحه', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_terms_notice' ) ) );
 		$html .= '<p class="description">' . esc_html__( 'اگر تکرارگر بندها خالی باشد، در فرانت‌اند متن ویرایشگر کلاسیک برگه بر اساس تیترهای H2/H3 به آکاردئون تبدیل می‌شود.', 'jaamstore' ) . '</p>';
 		$html .= $i->repeater(
 			'jaam-terms-items',
@@ -163,8 +163,8 @@ class ServicePagesMetaBox {
 			$items,
 			static function ( string $idx, array $row ) use ( $i ): string {
 				$base = '_jaam_terms_items[' . $idx . ']';
-				return $i->repeater_text( $base . '[title]', __( 'عنوان سرفصل قانون', 'jaamstore' ), (string) ( $row['title'] ?? '' ), true )
-					. $i->field_textarea( $base . '[body]', __( 'متن کامل بند', 'jaamstore' ), (string) ( $row['body'] ?? '' ) );
+				return $i->repeater_text( $base . '[title]', __( 'عنوان سرفصل قانون', 'jaamstore' ), self::safe_str( $row['title'] ?? '' ), true )
+					. $i->field_textarea( $base . '[body]', __( 'متن کامل بند', 'jaamstore' ), self::safe_str( $row['body'] ?? '' ) );
 			},
 			__( 'افزودن بند قانون', 'jaamstore' ),
 			[ 'title' => '', 'body' => '' ]
@@ -190,8 +190,8 @@ class ServicePagesMetaBox {
 			$html .= $note;
 		}
 		$html .= '<div class="jaam-service-fields">';
-		$html .= $i->field_text( '_jaam_licenses_title', __( 'عنوان کارت مجوزها', 'jaamstore' ), (string) self::meta( $id, '_jaam_licenses_title' ), [], __( 'پیش‌فرض: مجوزهای شرکت همراه جم اسپادانا', 'jaamstore' ) );
-		$html .= $i->field_textarea( '_jaam_licenses_text', __( 'متن توضیحی کارت', 'jaamstore' ), (string) self::meta( $id, '_jaam_licenses_text' ) );
+		$html .= $i->field_text( '_jaam_licenses_title', __( 'عنوان کارت مجوزها', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_licenses_title' ) ), [], __( 'پیش‌فرض: مجوزهای شرکت همراه جم اسپادانا', 'jaamstore' ) );
+		$html .= $i->field_textarea( '_jaam_licenses_text', __( 'متن توضیحی کارت', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_licenses_text' ) ) );
 		$html .= '<p class="description">' . esc_html__( 'کد HTML نمادها (اینماد، نشان ملی ثبت، اتحادیه کسب‌وکارهای مجازی) فقط توسط مدیران سایت (manage_options) ذخیره می‌شود و در چیدمان کارت مجوزها نمایش داده می‌شود.', 'jaamstore' ) . '</p>';
 		$html .= $i->repeater(
 			'jaam-licenses-badges',
@@ -199,9 +199,9 @@ class ServicePagesMetaBox {
 			$badges,
 			static function ( string $idx, array $row ) use ( $i ): string {
 				$base = '_jaam_licenses_badges[' . $idx . ']';
-				return $i->repeater_text( $base . '[title]', __( 'عنوان نماد', 'jaamstore' ), (string) ( $row['title'] ?? '' ), true )
-					. $i->field_image( $base . '[image]', __( 'تصویر نماد (اختیاری)', 'jaamstore' ), (string) ( $row['image'] ?? '' ) )
-					. $i->field_textarea( $base . '[html]', __( 'کد HTML نماد', 'jaamstore' ), (string) ( $row['html'] ?? '' ) );
+				return $i->repeater_text( $base . '[title]', __( 'عنوان نماد', 'jaamstore' ), self::safe_str( $row['title'] ?? '' ), true )
+					. $i->field_image( $base . '[image]', __( 'تصویر نماد (اختیاری)', 'jaamstore' ), self::safe_str( $row['image'] ?? '' ) )
+					. $i->field_textarea( $base . '[html]', __( 'کد HTML نماد', 'jaamstore' ), self::safe_str( $row['html'] ?? '' ) );
 			},
 			__( 'افزودن نماد', 'jaamstore' ),
 			[ 'title' => '', 'image' => '', 'html' => '' ]
@@ -228,21 +228,21 @@ class ServicePagesMetaBox {
 		}
 		$html .= '<div class="jaam-service-fields">';
 		$html .= '<p class="description">' . esc_html__( 'اطلاعات تماس، آدرس و کد پستی از تب ۲ داشبورد جم استور خوانده می‌شود؛ موارد زیر فقط برای سفارشی‌سازی همین برگه است.', 'jaamstore' ) . '</p>';
-		$contact_image = (string) self::meta( $id, '_jaam_contact_image' );
+		$contact_image = self::safe_str( self::meta( $id, '_jaam_contact_image' ) );
 		if ( '' === $contact_image ) {
 			$contact_image = 'store:gear';
 		}
 		$html .= $i->field_image( '_jaam_contact_image', __( 'تصویر کارت فروشگاه', 'jaamstore' ), $contact_image, __( 'پیش‌فرض آرت‌ورک استودیویی gear است؛ می‌توانید عکس واقعی مغازه را آپلود کنید.', 'jaamstore' ) );
-		$html .= $i->field_textarea( '_jaam_contact_map_iframe', __( 'کد iframe نقشه (گوگل‌مپ / نشان / بلد)', 'jaamstore' ), (string) self::meta( $id, '_jaam_contact_map_iframe' ), [], __( 'فقط مدیران سایت می‌توانند iframe ذخیره کنند.', 'jaamstore' ) );
+		$html .= $i->field_textarea( '_jaam_contact_map_iframe', __( 'کد iframe نقشه (گوگل‌مپ / نشان / بلد)', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_contact_map_iframe' ) ), [], __( 'فقط مدیران سایت می‌توانند iframe ذخیره کنند.', 'jaamstore' ) );
 		$html .= $i->repeater(
 			'jaam-contact-channels',
 			__( 'کانال‌های ارتباطی اضافه (شعب دیگر، ساعات کاری و…)', 'jaamstore' ),
 			$channels,
 			static function ( string $idx, array $row ) use ( $i ): string {
 				$base = '_jaam_contact_channels[' . $idx . ']';
-				return $i->repeater_text( $base . '[label]', __( 'عنوان کانال', 'jaamstore' ), (string) ( $row['label'] ?? '' ), true )
-					. $i->field_text( $base . '[value]', __( 'مقدار نمایشی', 'jaamstore' ), (string) ( $row['value'] ?? '' ) )
-					. $i->field_text( $base . '[url]', __( 'لینک (اختیاری)', 'jaamstore' ), (string) ( $row['url'] ?? '' ) );
+				return $i->repeater_text( $base . '[label]', __( 'عنوان کانال', 'jaamstore' ), self::safe_str( $row['label'] ?? '' ), true )
+					. $i->field_text( $base . '[value]', __( 'مقدار نمایشی', 'jaamstore' ), self::safe_str( $row['value'] ?? '' ) )
+					. $i->field_text( $base . '[url]', __( 'لینک (اختیاری)', 'jaamstore' ), self::safe_str( $row['url'] ?? '' ) );
 			},
 			__( 'افزودن کانال ارتباطی', 'jaamstore' ),
 			[ 'label' => '', 'value' => '', 'url' => '' ]
@@ -367,7 +367,7 @@ class ServicePagesMetaBox {
 			}
 			$label = isset( $row['label'] ) ? self::clean_text( $row['label'] ) : '';
 			$value = isset( $row['value'] ) ? self::clean_text( $row['value'] ) : '';
-			$url_raw = isset( $row['url'] ) ? trim( (string) $row['url'] ) : '';
+			$url_raw = isset( $row['url'] ) ? trim( self::safe_str( $row['url'] ?? '' ) ) : '';
 			$url = '';
 			if ( '' !== $url_raw ) {
 				$url = function_exists( 'sanitize_url' ) ? sanitize_url( $url_raw ) : ( function_exists( 'esc_url' ) ? esc_url( $url_raw ) : $url_raw );
@@ -383,7 +383,8 @@ class ServicePagesMetaBox {
 	/* ---------------- save ---------------- */
 
 	public static function save( int $post_id ): void {
-		if ( ! isset( $_POST['jaam_service_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jaam_service_nonce'] ) ), 'jaam_service_meta' ) ) {
+		$nonce_raw = isset( $_POST['jaam_service_nonce'] ) ? wp_unslash( $_POST['jaam_service_nonce'] ) : null;
+		if ( ! is_scalar( $nonce_raw ) || ! wp_verify_nonce( sanitize_text_field( (string) $nonce_raw ), 'jaam_service_meta' ) ) {
 			return;
 		}
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -440,7 +441,7 @@ class ServicePagesMetaBox {
 	}
 
 	public static function terms_notice( int $post_id ): string {
-		return (string) self::meta( $post_id, '_jaam_terms_notice' );
+		return self::safe_str( self::meta( $post_id, '_jaam_terms_notice' ) );
 	}
 
 	public static function terms_items( int $post_id ): array {
@@ -449,12 +450,12 @@ class ServicePagesMetaBox {
 	}
 
 	public static function licenses_title( int $post_id ): string {
-		$value = trim( (string) self::meta( $post_id, '_jaam_licenses_title' ) );
+		$value = trim( self::safe_str( self::meta( $post_id, '_jaam_licenses_title' ) ) );
 		return '' !== $value ? $value : 'مجوزهای شرکت همراه جم اسپادانا';
 	}
 
 	public static function licenses_text( int $post_id ): string {
-		return (string) self::meta( $post_id, '_jaam_licenses_text' );
+		return self::safe_str( self::meta( $post_id, '_jaam_licenses_text' ) );
 	}
 
 	public static function licenses_badges( int $post_id ): array {
@@ -463,12 +464,12 @@ class ServicePagesMetaBox {
 	}
 
 	public static function contact_image_value( int $post_id ): string {
-		$value = trim( (string) self::meta( $post_id, '_jaam_contact_image' ) );
+		$value = trim( self::safe_str( self::meta( $post_id, '_jaam_contact_image' ) ) );
 		return '' !== $value ? $value : 'store:gear';
 	}
 
 	public static function contact_map_iframe( int $post_id ): string {
-		return (string) self::meta( $post_id, '_jaam_contact_map_iframe' );
+		return self::safe_str( self::meta( $post_id, '_jaam_contact_map_iframe' ) );
 	}
 
 	public static function contact_channels( int $post_id ): array {

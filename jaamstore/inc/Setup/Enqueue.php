@@ -253,10 +253,11 @@ class Enqueue {
 		if ( function_exists( 'wp_enqueue_media' ) ) {
 			wp_enqueue_media();
 		}
+		// بدون وابستگی jQuery: admin-panel.js خالص است (wp.media وابستگی خودش را دارد).
 		wp_enqueue_script(
 			'jaamstore-admin-panel',
 			self::css_url( 'assets/js/admin-panel.js' ),
-			[ 'jquery' ],
+			[],
 			self::version_for( 'assets/js/admin-panel.js' ),
 			true
 		);
@@ -265,7 +266,9 @@ class Enqueue {
 			'jaamstore-admin-panel',
 			'jaamAdmin',
 			[
-				'nonce' => wp_create_nonce( 'jaam_admin_nonce' ),
+				// nonce پنل فقط برای دارندگان manage_options لوکالایز می‌شود؛ صفحات
+				// ویرایش محصول/نوشته برای کاربران کم‌اختیارتر nonce معتبر نمی‌گیرند.
+				'nonce' => current_user_can( 'manage_options' ) ? wp_create_nonce( 'jaam_admin_nonce' ) : '',
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'i18n' => [
 					'saving' => __( 'در حال ذخیره…', 'jaamstore' ),

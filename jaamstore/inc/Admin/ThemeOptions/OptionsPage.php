@@ -65,7 +65,15 @@ class OptionsPage {
 			wp_die( esc_html__( 'دسترسی کافی ندارید.', 'jaamstore' ) );
 		}
 
-		$options = OptionsSchema::get_options();
+		// خواندن سکشن‌به‌سکشن با پرکردن کلیدهای غایب از پیش‌فرض: اگر مقدار
+		// ذخیره‌شده یک تب خراب (غیرآرایه) باشد، بقیه تب‌ها و کل پنل سالم
+		// رندر می‌شوند و آن تب با پیش‌فرض‌ها نمایش داده می‌شود (نه صفحه سفید).
+		$defaults = OptionsDefaults::defaults();
+		$options  = [];
+		foreach ( [ 'general', 'contact', 'header', 'homepage', 'shop', 'orders' ] as $section_key ) {
+			$saved         = OptionsSchema::get_section( $section_key );
+			$options[ $section_key ] = array_merge( is_array( $defaults[ $section_key ] ?? null ) ? $defaults[ $section_key ] : [], $saved );
+		}
 		$sections = OptionsSchema::sections();
 		$tab_icons = [
 			'general' => 'settings',
@@ -77,6 +85,7 @@ class OptionsPage {
 			'tools' => 'sliders-horizontal',
 		];
 		?>
+		<noscript><style>.jaam-tab-panel{display:block!important;margin-bottom:24px}</style></noscript>
 		<div class="wrap jaam-admin" dir="rtl">
 			<div class="jaam-admin-head">
 				<?php echo Icons::brand_svg( 44 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>

@@ -110,6 +110,10 @@ class StudioPresets {
 	 * ورودی: 'store:slug' | 'fallback:file' | شناسه عددی رسانه | URL | ''.
 	 */
 	public static function resolve_image_value( $value ): string {
+		// مقدار خراب (آرایه) هرگز cast نمی‌شود؛ تصویر خالی برمی‌گردد.
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
 		if ( is_numeric( $value ) && (int) $value > 0 ) {
 			if ( function_exists( 'wp_get_attachment_image_url' ) ) {
 				$url = wp_get_attachment_image_url( (int) $value, 'full' );

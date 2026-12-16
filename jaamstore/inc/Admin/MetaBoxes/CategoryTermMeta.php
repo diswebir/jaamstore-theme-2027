@@ -53,13 +53,13 @@ class CategoryTermMeta {
 		$i = new self();
 		$html = '<div class="jaam-metabox">';
 		$html .= wp_nonce_field( 'jaam_cat_meta', 'jaam_cat_nonce', true, false );
-		$html .= $i->field_image( '_jaam_cat_art', __( 'تصویر گرافیکی دسته / گوی', 'jaamstore' ), (string) self::meta( $term_id, '_jaam_cat_art' ), __( 'از رسانه وردپرس یا یکی از ۲۳ آرت‌ورک استودیویی آماده قالب.', 'jaamstore' ) );
-		$html .= $i->field_select( '_jaam_orb_style', __( 'استایل پس‌زمینه گوی دسته‌بندی', 'jaamstore' ), self::sanitize_orb_style( (string) self::meta( $term_id, '_jaam_orb_style' ) ), self::orb_styles() );
-		$html .= $i->field_toggle( '_jaam_orb_cord', __( 'نمایش سیم مکمل شارژر کنار گوی', 'jaamstore' ), '1' === (string) self::meta( $term_id, '_jaam_orb_cord' ) );
-		$html .= $i->field_image( '_jaam_fallback_img', __( 'تصویر پیش‌فرض محصولات بدون عکس در این دسته', 'jaamstore' ), (string) self::meta( $term_id, '_jaam_fallback_img' ), __( 'از ۱۰ تصویر جایگزین آماده یا آپلود دلخواه؛ روی کارت محصول و صفحه محصول (با برچسب «تصویر نمایشی است») دیده می‌شود.', 'jaamstore' ) );
-		$html .= $i->field_text( '_jaam_short_label', __( 'عنوان کوتاه در نوار فیلتر و برندها', 'jaamstore' ), (string) self::meta( $term_id, '_jaam_short_label' ), [], __( 'اختیاری؛ خالی بماند یعنی حذف خودکار پیشوند «گوشی » از نام دسته.', 'jaamstore' ) );
-		$html .= $i->field_toggle( '_jaam_show_home_orb', __( 'نمایش در ردیف دسته‌های سریع صفحه اصلی', 'jaamstore' ), '1' === (string) self::meta( $term_id, '_jaam_show_home_orb' ) );
-		$html .= $i->field_text( '_jaam_orb_order', __( 'ترتیب نمایش در ردیف گوی‌ها', 'jaamstore' ), (string) self::meta( $term_id, '_jaam_orb_order' ), [ 'type' => 'number', 'min' => 0 ] );
+		$html .= $i->field_image( '_jaam_cat_art', __( 'تصویر گرافیکی دسته / گوی', 'jaamstore' ), self::safe_str( self::meta( $term_id, '_jaam_cat_art' ) ), __( 'از رسانه وردپرس یا یکی از ۲۳ آرت‌ورک استودیویی آماده قالب.', 'jaamstore' ) );
+		$html .= $i->field_select( '_jaam_orb_style', __( 'استایل پس‌زمینه گوی دسته‌بندی', 'jaamstore' ), self::sanitize_orb_style( self::safe_str( self::meta( $term_id, '_jaam_orb_style' ) ) ), self::orb_styles() );
+		$html .= $i->field_toggle( '_jaam_orb_cord', __( 'نمایش سیم مکمل شارژر کنار گوی', 'jaamstore' ), '1' === self::safe_str( self::meta( $term_id, '_jaam_orb_cord' ) ) );
+		$html .= $i->field_image( '_jaam_fallback_img', __( 'تصویر پیش‌فرض محصولات بدون عکس در این دسته', 'jaamstore' ), self::safe_str( self::meta( $term_id, '_jaam_fallback_img' ) ), __( 'از ۱۰ تصویر جایگزین آماده یا آپلود دلخواه؛ روی کارت محصول و صفحه محصول (با برچسب «تصویر نمایشی است») دیده می‌شود.', 'jaamstore' ) );
+		$html .= $i->field_text( '_jaam_short_label', __( 'عنوان کوتاه در نوار فیلتر و برندها', 'jaamstore' ), self::safe_str( self::meta( $term_id, '_jaam_short_label' ) ), [], __( 'اختیاری؛ خالی بماند یعنی حذف خودکار پیشوند «گوشی » از نام دسته.', 'jaamstore' ) );
+		$html .= $i->field_toggle( '_jaam_show_home_orb', __( 'نمایش در ردیف دسته‌های سریع صفحه اصلی', 'jaamstore' ), '1' === self::safe_str( self::meta( $term_id, '_jaam_show_home_orb' ) ) );
+		$html .= $i->field_text( '_jaam_orb_order', __( 'ترتیب نمایش در ردیف گوی‌ها', 'jaamstore' ), self::safe_str( self::meta( $term_id, '_jaam_orb_order' ) ), [ 'type' => 'number', 'min' => 0 ] );
 		$html .= '</div>';
 		return $html;
 	}
@@ -82,7 +82,8 @@ class CategoryTermMeta {
 	}
 
 	public static function save( int $term_id ): void {
-		if ( ! isset( $_POST['jaam_cat_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jaam_cat_nonce'] ) ), 'jaam_cat_meta' ) ) {
+		$nonce_raw = isset( $_POST['jaam_cat_nonce'] ) ? wp_unslash( $_POST['jaam_cat_nonce'] ) : null;
+		if ( ! is_scalar( $nonce_raw ) || ! wp_verify_nonce( sanitize_text_field( (string) $nonce_raw ), 'jaam_cat_meta' ) ) {
 			return;
 		}
 		$allowed = current_user_can( 'manage_woocommerce' ) || current_user_can( 'manage_product_terms' ) || current_user_can( 'manage_categories' );
@@ -113,13 +114,13 @@ class CategoryTermMeta {
 		update_term_meta( $term_id, '_jaam_fallback_img', $image( '_jaam_fallback_img' ) );
 		update_term_meta( $term_id, '_jaam_short_label', $text( '_jaam_short_label' ) );
 		update_term_meta( $term_id, '_jaam_show_home_orb', isset( $_POST['_jaam_show_home_orb'] ) ? '1' : '0' );
-		update_term_meta( $term_id, '_jaam_orb_order', (string) max( 0, (int) $text( '_jaam_orb_order' ) ) );
+		update_term_meta( $term_id, '_jaam_orb_order', (string) max( 0, (int) \JaamStore\Catalog\Normalizer::latin_digits( $text( '_jaam_orb_order' ) ) ) );
 	}
 
 	/* ---------------- getterهای مورد استفاده قالب/آداپتر ---------------- */
 
 	public static function art_value( int $term_id ): string {
-		return (string) self::meta( $term_id, '_jaam_cat_art' );
+		return self::safe_str( self::meta( $term_id, '_jaam_cat_art' ) );
 	}
 
 	public static function art_url( int $term_id ): string {
@@ -127,15 +128,15 @@ class CategoryTermMeta {
 	}
 
 	public static function orb_style( int $term_id ): string {
-		return self::sanitize_orb_style( (string) self::meta( $term_id, '_jaam_orb_style' ) );
+		return self::sanitize_orb_style( self::safe_str( self::meta( $term_id, '_jaam_orb_style' ) ) );
 	}
 
 	public static function orb_cord( int $term_id ): bool {
-		return '1' === (string) self::meta( $term_id, '_jaam_orb_cord' );
+		return '1' === self::safe_str( self::meta( $term_id, '_jaam_orb_cord' ) );
 	}
 
 	public static function fallback_value( int $term_id ): string {
-		return (string) self::meta( $term_id, '_jaam_fallback_img' );
+		return self::safe_str( self::meta( $term_id, '_jaam_fallback_img' ) );
 	}
 
 	public static function fallback_url( int $term_id ): string {
@@ -144,7 +145,7 @@ class CategoryTermMeta {
 
 	/** عنوان کوتاه دسته: متای دستی ← نام دسته بدون پیشوند «گوشی ». */
 	public static function short_label( int $term_id, string $category_name = '' ): string {
-		$label = trim( (string) self::meta( $term_id, '_jaam_short_label' ) );
+		$label = trim( self::safe_str( self::meta( $term_id, '_jaam_short_label' ) ) );
 		if ( '' !== $label ) {
 			return $label;
 		}
@@ -152,7 +153,7 @@ class CategoryTermMeta {
 	}
 
 	public static function show_home_orb( int $term_id ): bool {
-		return '1' === (string) self::meta( $term_id, '_jaam_show_home_orb' );
+		return '1' === self::safe_str( self::meta( $term_id, '_jaam_show_home_orb' ) );
 	}
 
 	public static function orb_order( int $term_id ): int {

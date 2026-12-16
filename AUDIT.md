@@ -181,3 +181,98 @@ ADRها) + کد رفرنس (کامپوننت‌ها، libها و روت‌های
 ### اعتبارسنجی نهایی دور ۶
 - سوئیت PHPUnit: **352 تست / 1450 assertion سبز (۴۵ فایل)**؛ تست JS: **۲۴/۲۴**؛ Lint: **۱۰۱ فایل، ۰ خطا**.
 - امتیازدهی اورکستراتور پس از دور ۶: **۹٫۶ از ۱۰** — هر ۷ یافته کدی ممیزی (A تا G) در کد رفع و با تست قفل شد؛ کسر باقی‌مانده فقط راستی‌آزمایی‌های محیط واقعی است که در sandbox ممکن نیست و صریحاً «انجام نشد» علامت خوردند: WP/WC زنده، اسکرین‌شات، سنجش زمان کوئری روی ۷۵۲ محصول، PHPStan.
+
+## دور ۷ — ممیزی عمیق عملکردی کل پنل ادمین (باگ‌یابی و رفع)
+
+دامنه: `inc/Admin/ThemeOptions/*`، `inc/Admin/MetaBoxes/*`، `inc/Admin/Orders/OrderAdminColumns.php`، `assets/js/admin-panel.js` و مصرف‌کننده‌های داده پنل (`HomepageResolver`، `MegaMenuResolver`، `StudioPresets`). همه یافته‌ها با پروب اجرایی (هارنس PHP) اثبات شدند؛ تست‌های تشخیصی موقت پس از استخراج حذف و به `PanelAuditFixesTest` (۱۶ تست) تبدیل شدند.
+
+### ۱. کلاس آرایه روی فیلد اسکالر (هشدار و آلودگی خروجی)
+- **اثبات:** ۹ هشدار `Array to string conversion` در پروب روی سکشن‌های general/header/shop/contact/homepage + هشدار ذخیره متاباکس‌ها. ریشه: cast کور `(string)` در هلپرهای sanitize و رندررها.
+- **رفع:** `OptionsSanitizer::scalar_string` + گارد در `bool_value`/`int_value`/`sanitize_image_value`/`sanitize_icon`/`sanitize_contact`/`attribute_map`/`keys_text`؛ `FieldRenderer::safe_str` و جایگزینی ~۱۴۶ cast در `OptionsTabsRenderer` و هر ۴ متاباکس؛ `StudioPresets::resolve_image_value`؛ مصرف‌کننده‌ها `HomepageResolver::str` (۴۲ سایت) و `MegaMenuResolver::str` (۱۷ سایت).
+- **شاهد:** `PanelAuditFixesTest::test_array_input_on_scalar_fields_produces_no_warnings`، `test_metabox_saves_tolerate_array_inputs`، `test_tabs_render_with_corrupted_stored_data` (هیچ «Array» در HTML).
+
+### ۲. دور زدن قفل revision با آرایه
+- **اثبات:** `guard_revision` روی `(int)$raw`؛ ‏`(int)آرایه = ۱` پس در revision=۱ مقدار `revision[]=x` قفل را دور می‌زد.
+- **رفع:** `AjaxHandlers.php` — فقط اسکالر معتبر است، وگرنه ‎-1‎ و ۴۰۹.
+- **شاهد:** `test_array_revision_cannot_bypass_lock`.
+
+### ۳. نانس و پارامترهای AJAX در برابر آرایه
+- **رفع:** `post_string()` برای `section`/`paged`/`q`/`json` (قبلاً `(string)$_POST['json']` هشدار می‌داد)؛ گارد `is_scalar` روی نانس هر ۴ متاباکس؛ cast امن DTO در `product_item`.
+- همین‌طور fallback ایمپورت: موفقیت فقط با برابری strict با مقدار درون‌ریزی‌شده (قبلاً صرف وجود کلید آپشن کافی بود) و مقایسه strict در `OptionsStorage::update_section`.
+- **شاهد:** `test_array_nonce_rejected_without_warning` + `AjaxRevisionFlowTest` سبز.
+
+### ۴. ردیف‌های خالی تکرارگرها ذخیره می‌شدند
+- **اثبات (قبل):** اسلاید/مزیت/برند/گوی/دسکتاپ‌بار/گروه مگامنو خالی هر کدام ۱ ردیف خالی داشتند؛ در فرانت ردیف مرده رندر می‌شد.
+- **رفع:** فیلتر ردیف کاملاً خالی در `sanitize_header` (دسکتاپ‌بار، لینک/ستون/گروه مگامنو) و `sanitize_homepage` (اسلاید، گوی، برند، مزیت).
+- **شاهد:** `test_empty_repeater_rows_are_dropped` + `test_nonempty_rows_survive_filter`.
+
+### ۵. `manual_ids` بدون dedupe و سقف
+- **اثبات (قبل):** ۵۰۰ شناسه تکراری = ۵۰۰ مقدار ذخیره‌شده.
+- **رفع:** dedupe با حفظ ترتیب + سقف ۲۰۰ در `sanitize_rail`.
+- **شاهد:** `test_manual_ids_deduped_and_capped`.
+
+### ۶. ردیف تازه تکرارگر با تاگل خاموش متولد می‌شد
+- **رفع:** `OptionsTabsRenderer` برای آیتم منو/گروه مگامنو/بخش، `empty_item=['enabled'=>1]` می‌فرستد تا ردیف جدید کاربر فعال شروع شود (قبلاً `enabled` غایب ← خاموش، و ذخیره بدون تیک = ردیف نامرئی).
+- **شاهد:** کد رندر (`!empty($row['enabled'])`) + راندتریپ تست‌ها.
+
+### ۷. حذف بخش در «ترتیب بخش‌های خانه» بی‌اثر بود
+- **اثبات:** بخش غایب با پیش‌فرض **فعال** (۱) برمی‌گشت؛ حذف در UI عملاً هیچ‌وقت اعمال نمی‌شد.
+- **رفع:** در مسیر فرم (`from_form`) بخش جاافتاده خاموش اضافه می‌شود؛ در درون‌ریزی JSON پیش‌فرض فعال می‌ماند.
+- **شاهد:** `test_deleted_section_stays_disabled_after_form_save` + `test_import_missing_section_keeps_default_enabled`.
+
+### ۸. ارقام فارسی در فیلدهای عددی پنل رد می‌شدند
+- **اثبات (قبل):** `count='۱۲'` در ریل ← پیش‌فرض؛ `reading_time='۱۲'` ← خالی؛ `per_page='۵۰'` ← ۱۰۰؛ `orb_order='۱۲'` ← ۰.
+- **رفع:** `int_value` با `Normalizer::latin_digits`؛ `ArticleMetaBox::sanitize_reading_time`؛ ذخیره `_jaam_orb_order` در `CategoryTermMeta`.
+- **شاهد:** `test_persian_digits_accepted_in_numeric_fields` + `test_orb_order_persian_digits_via_term_save`.
+
+### ۹. شناسه منفی ذخیره می‌شد
+- **اثبات (قبل):** `category_id=-3` در ریل ذخیره می‌شد.
+- **رفع:** `id_value()` (clamp ≥0) در ریل/برند/مجله/قیمت روزانه/نگاشت والد.
+- **شاهد:** در تست ارقام فارسی (بالا).
+
+### ۱۰. HTML خام در کلیدهای مشخصات (`keys_text`)
+- **اثبات (قبل):** `<script>alert(1)</script>` عیناً وارد آپشن می‌شد.
+- **رفع:** هر کلید با `self::text()` پاک‌سازی می‌شود (تگ حذف، متن می‌ماند) + گارد `preg_split` و اسکالر روی ورودی `keys`.
+- **شاهد:** `test_spec_keys_strip_html`.
+
+### ۱۱. URLهای پیش‌فرض مگامنو با فاصله هنگام اولین ذخیره می‌شکستند
+- **اثبات:** `/blog?topic=نقد و بررسی` پس از sanitize به `/blog?topic=نقدوبررسی` تبدیل می‌شد (حذف فاصله) — راندتریپ پیش‌فرض‌ها در پروب diag1 idempotent بود ولی identity نبود.
+- **رفع:** `OptionsSanitizer::url()` فاصله را `%20` می‌کند؛ پیش‌فرض‌ها در `OptionsDefaults` به شکل `%20` اصلاح شدند.
+- **شاهد:** `test_defaults_roundtrip_through_sanitize_unchanged`.
+
+### ۱۲. سقف ردیف تکرارگر نبود
+- **رفع:** `MAX_ROWS=200` در `sanitize_rows` (ایمپورت/POST بزرگ آپشن را باد نمی‌کند).
+- **شاهد:** `test_repeater_row_cap`.
+
+### ۱۳. رندر تب‌ها با داده ذخیره‌شده خراب/ناقص هشدار و «Array» می‌داد
+- **اثبات:** نبودن کلید `rail2` ← `Undefined array key`؛ `per_page` آرایه‌ای ← هشدار؛ `implode` روی `keys` آرایه‌ای؛ کست‌های `(array) $o[...]` بدون `??`.
+- **رفع:** همه `(array) $o['x']` ← `(array) ( $o['x'] ?? [] )`؛ `safe_str` برای `count/source/per_page`؛ `is_scalar` برای `category_id/manual_ids`؛ `implode` امن.
+- **شاهد:** `test_tabs_render_with_corrupted_stored_data` (هر ۶ تب، صفر هشدار).
+- **بررسی تطابق رندر↔سانیتایزر (قبلاً علامت‌خورده `general.logo_id`):** با پروب کامل، هیچ فیلد رندرشده‌ای توسط sanitizer دور ریخته نمی‌شود؛ `logo_id` مشتق و مصرف در `MetaTags` است؛ `keys` شکل ذخیره‌ای `keys_text` رندرشده است. **باگ نبود.**
+
+### ۱۴. صفحه تنظیمات با یک تب خراب سفید می‌شد
+- **رفع:** `OptionsPage::render` سکشن‌به‌سکشن می‌خواند و کلیدهای غایب را از پیش‌فرض پر می‌کند؛ تب خراب با پیش‌فرض رندر می‌شود و بقیه تب‌ها سالم‌اند.
+- **شاهد:** همان تست رندر خراب + کد merge.
+
+### ۱۵. فرانت `admin-panel.js`
+- درگ بین دو تکرارگر متفاوت قفل شد (قبلاً آیتم می‌توانست به لیست اشتباه از جمله سطح توکار برود و ساختار POST خراب شود) — `dragover` فقط درون همان والد.
+- نشت لیسنر روی `document`: ‏`mouseup` درگ (به‌ازای هر آیتم) و کلیک بیرون جستجوگر (به‌ازای هر فیلد و هر کلون) ← هر دو به هندلر سراسری یک‌بارمصرف تبدیل شدند.
+- جستجوگر AJAX: ‏Enter فرم را submit نمی‌کرد و حالا نمی‌کند؛ تایپ دستی انتخاب قبلی را بی‌اعتبار می‌کند (شناسه/چیپ پاک)؛ پاسخ کهنه با `searchSeq` دور ریخته می‌شود (race).
+- ارسال تکراری فرم تب قفل شد (`saving` + غیرفعال‌شدن دکمه) تا ذخیره دوم ۴۰۹ نگیرد؛ پیام خطای سرور در reset/tools گم نمی‌شود و `.catch` اضافه شد؛ دکمه‌های ساخت برگه/ایمپورت هنگام خطا دوباره فعال می‌شوند.
+- گارد رسانه: `selection.first()` می‌تواند null باشد (قبلاً `.toJSON()` روی null کرش می‌کرد).
+- بوت مقاوم: اگر اسکریپت بعد از `DOMContentLoaded` رسید، مستقیم بوت می‌شود (قبلاً کل پنل بی‌صدا مرده می‌ماند)؛ `<noscript>` در صفحه تنظیمات همه تب‌ها را بدون JS نشان می‌دهد (قبلاً فقط تب عمومی از سرور `is-active` داشت).
+
+### ۱۶. سطح حمله نانس در لوکالایز
+- **رفع:** `Enqueue::enqueue_admin` نانس `jaam_admin_nonce` را فقط برای `manage_options` لوکالایز می‌کند (قبلاً روی صفحات ویرایش محصول/نوشته هم برای کاربران کم‌اختیارتر لوکالایز می‌شد) و وابستگی اضافی `jquery` حذف شد (اسکریپت خالص است).
+
+### موارد بررسی‌شده و سالم (باگ نبودند)
+- کش فرانت هنگام ذخیره تنظیمات: `FrontCache` روی `updated_option(jaamstore_options)` گوش می‌دهد و flush می‌کند.
+- `sanitize_trusted_html` با `<script src>` فقط برای `manage_options` و با allowlist محدود — طراحی مستند قابلیت «HTML مطمئن» است.
+- راندتریپ پیش‌فرض‌ها idempotent بود؛ تنها عدم identity همان URLهای فاصله‌دار بند ۱۱ بود.
+- گاردهای nonce/autosave/revision/capability هر ۴ متاباکس و هر ۸ اکشن AJAX حاضر بودند.
+- بازشماری ایندکس تکرارگرها (`renumberAllRepeaters`) و قرارداد `__INDEX__/__QINDEX__` سالم بود.
+
+### اعتبارسنجی نهایی دور ۷
+- سوئیت PHPUnit: **368 تست / 1513 assertion سبز (۴۶ فایل)** (۱۶ تست تازه رگرسیون در `PanelAuditFixesTest`)؛ تست JS نرمال‌ساز: **۲۴/۲۴**؛ Lint: **۱۰۱ فایل، ۰ خطا**؛ `node --check` روی `admin-panel.js` سبز.
+- **تست مرورگری واقعی پنل (ذخیره ۷ تب، درگ‌ودراپ، مدیا پیکر) در WP زنده: انجام نشد** (sandbox محیط زنده ندارد؛ همه سناریوها در سطح PHP/JS استاتیک پوشش داده شدند).
+- **PHPStan واقعی: انجام نشد** (دلیل قبلی: دانلود ابزار با SSL در sandbox ممکن نیست).

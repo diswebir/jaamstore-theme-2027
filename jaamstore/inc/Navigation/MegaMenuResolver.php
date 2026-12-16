@@ -79,12 +79,12 @@ class MegaMenuResolver {
 	 * @return array<string,mixed>
 	 */
 	private static function build_group( array $raw, int $index, array $terms, array $slug_counts ): array {
-		$title = trim( (string) ( $raw['title'] ?? '' ) );
-		$icon  = trim( (string) ( $raw['icon'] ?? '' ) );
+		$title = trim( self::str( $raw['title'] ?? '' ) );
+		$icon  = trim( self::str( $raw['icon'] ?? '' ) );
 		if ( '' === $icon || ! Icons::has( $icon ) ) {
 			$icon = 'layout-grid';
 		}
-		$mode      = 'manual' === (string) ( $raw['mode'] ?? 'auto' ) ? 'manual' : 'auto';
+		$mode      = 'manual' === self::str( $raw['mode'] ?? 'auto' ) ? 'manual' : 'auto';
 		$auto_id   = isset( $raw['auto_category_id'] ) ? (int) $raw['auto_category_id'] : 0;
 		$parent    = null;
 		$children  = [];
@@ -104,7 +104,7 @@ class MegaMenuResolver {
 			}
 		}
 
-		$href = trim( (string) ( $raw['href'] ?? '' ) );
+		$href = trim( self::str( $raw['href'] ?? '' ) );
 		if ( '' === $href && null !== $parent ) {
 			$href = self::term_url( $parent );
 		}
@@ -171,19 +171,19 @@ class MegaMenuResolver {
 		if ( ! $raw_promo ) {
 			return null;
 		}
-		$style = trim( (string) ( $raw_promo['style'] ?? 'promo-phones' ) );
+		$style = trim( self::str( $raw_promo['style'] ?? 'promo-phones' ) );
 		if ( '' === $style ) {
 			$style = 'promo-phones';
 		}
-		$image = self::resolve_image( trim( (string) ( $raw_promo['image'] ?? '' ) ) );
-		$title = trim( (string) ( $raw_promo['title'] ?? '' ) );
+		$image = self::resolve_image( trim( self::str( $raw_promo['image'] ?? '' ) ) );
+		$title = trim( self::str( $raw_promo['title'] ?? '' ) );
 		if ( '' === $title && '' === $image ) {
 			return null;
 		}
-		$href = trim( (string) ( $raw_promo['href'] ?? '' ) );
+		$href = trim( self::str( $raw_promo['href'] ?? '' ) );
 
 		return [
-			'label' => trim( (string) ( $raw_promo['label'] ?? '' ) ),
+			'label' => trim( self::str( $raw_promo['label'] ?? '' ) ),
 			'title' => $title,
 			'image' => $image,
 			'style' => $style,
@@ -195,6 +195,11 @@ class MegaMenuResolver {
 	}
 
 	/** تبدیل مقدار تصویر پرومو به URL (پیشوند `store:` یعنی پرست استودیویی). */
+	/** رشته امن از مقدار احتمالاً خراب تنظیمات (آرایه هرگز cast نمی‌شود). */
+	private static function str( $value ): string {
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
 	private static function resolve_image( string $value ): string {
 		if ( '' === $value ) {
 			return '';
@@ -250,8 +255,8 @@ class MegaMenuResolver {
 			if ( ! is_array( $item ) || empty( $item['enabled'] ) ) {
 				continue;
 			}
-			$url   = trim( (string) ( $item['url'] ?? '' ) );
-			$label = trim( (string) ( $item['label'] ?? '' ) );
+			$url   = trim( self::str( $item['url'] ?? '' ) );
+			$label = trim( self::str( $item['label'] ?? '' ) );
 			if ( '' === $url && '' === $label ) {
 				continue;
 			}
@@ -324,8 +329,8 @@ class MegaMenuResolver {
 	public static function column_from_links( array $links, string $title ): array {
 		$out = [];
 		foreach ( array_slice( $links, 0, self::MAX_AUTO_LINKS ) as $link ) {
-			$label = trim( (string) ( $link['label'] ?? '' ) );
-			$url   = trim( (string) ( $link['url'] ?? '' ) );
+			$label = trim( self::str( $link['label'] ?? '' ) );
+			$url   = trim( self::str( $link['url'] ?? '' ) );
 			if ( '' === $label && '' === $url ) {
 				continue;
 			}
@@ -359,8 +364,8 @@ class MegaMenuResolver {
 				if ( ! is_array( $link ) ) {
 					continue;
 				}
-				$label = trim( (string) ( $link['label'] ?? '' ) );
-				$url   = trim( (string) ( $link['url'] ?? '' ) );
+				$label = trim( self::str( $link['label'] ?? '' ) );
+				$url   = trim( self::str( $link['url'] ?? '' ) );
 				if ( '' === $label && '' === $url ) {
 					continue;
 				}
@@ -371,7 +376,7 @@ class MegaMenuResolver {
 				];
 			}
 			$out[] = [
-				'title' => trim( (string) ( $column['title'] ?? '' ) ),
+				'title' => trim( self::str( $column['title'] ?? '' ) ),
 				'links' => $links,
 			];
 		}
@@ -475,7 +480,7 @@ class MegaMenuResolver {
 		if ( is_object( $term ) ) {
 			$slug = (string) ( $term->slug ?? '' );
 		} elseif ( is_array( $term ) ) {
-			$slug = (string) ( $term['slug'] ?? '' );
+			$slug = self::str( $term['slug'] ?? '' );
 		}
 		$path = '/product-category/' . $slug;
 		return function_exists( 'home_url' ) ? home_url( $path ) : $path;

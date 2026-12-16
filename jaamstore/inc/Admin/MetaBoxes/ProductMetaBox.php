@@ -48,12 +48,12 @@ class ProductMetaBox {
 		$html = '<div class="jaam-metabox">';
 
 		$html .= '<h4 class="jaam-sub-title">' . esc_html__( 'عنوان کارت و وضعیت فروش', 'jaamstore' ) . '</h4>';
-		$html .= $i->field_text( '_jaam_short_name', __( 'نام کوتاه نمایشی در کارت', 'jaamstore' ), (string) self::meta( $id, '_jaam_short_name' ), [], __( 'اختیاری؛ خالی بماند یعنی ساخت خودکار از عنوان کامل محصول. مثال: آیفون ۱۷ پرو مکس', 'jaamstore' ) );
-		$html .= $i->field_text( '_jaam_caption', __( 'زیرعنوان کوتاه کارت', 'jaamstore' ), (string) self::meta( $id, '_jaam_caption' ), [], __( 'اختیاری؛ خالی بماند یعنی تولید خودکار از حافظه/رم. مثال: ۲۵۶ گیگابایت | رم ۸ گیگابایت', 'jaamstore' ) );
+		$html .= $i->field_text( '_jaam_short_name', __( 'نام کوتاه نمایشی در کارت', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_short_name' ) ), [], __( 'اختیاری؛ خالی بماند یعنی ساخت خودکار از عنوان کامل محصول. مثال: آیفون ۱۷ پرو مکس', 'jaamstore' ) );
+		$html .= $i->field_text( '_jaam_caption', __( 'زیرعنوان کوتاه کارت', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_caption' ) ), [], __( 'اختیاری؛ خالی بماند یعنی تولید خودکار از حافظه/رم. مثال: ۲۵۶ گیگابایت | رم ۸ گیگابایت', 'jaamstore' ) );
 		$html .= $i->field_select(
 			'_jaam_price_mode',
 			__( 'حالت نمایش قیمت و خرید', 'jaamstore' ),
-			(string) self::meta( $id, '_jaam_price_mode' ),
+			self::safe_str( self::meta( $id, '_jaam_price_mode' ) ),
 			[
 				'auto' => 'خودکار استاندارد (موجود+قیمت ← خرید؛ موجود بی‌قیمت ← استعلام؛ ناموجود ← ناموجود)',
 				'force_inquiry' => 'اجبار به استعلام قیمت تلفنی',
@@ -75,8 +75,8 @@ class ProductMetaBox {
 			__( 'رنگ‌های محصول', 'jaamstore' ),
 			$colors,
 			static function ( string $idx, array $row ) use ( $i ): string {
-				$name = isset( $row['name'] ) ? (string) $row['name'] : '';
-				$hex = isset( $row['hex'] ) ? (string) $row['hex'] : '';
+				$name = isset( $row['name'] ) ? self::safe_str( $row['name'] ?? '' ) : '';
+				$hex = isset( $row['hex'] ) ? self::safe_str( $row['hex'] ?? '' ) : '';
 				if ( '' === $hex && '' !== $name ) {
 					$hex = AttributeMapper::color_to_hex( $name );
 				}
@@ -95,8 +95,8 @@ class ProductMetaBox {
 		);
 
 		$html .= '<h4 class="jaam-sub-title">' . esc_html__( 'گارانتی و اقلام همراه', 'jaamstore' ) . '</h4>';
-		$html .= $i->field_text( '_jaam_warranty', __( 'گارانتی محصول', 'jaamstore' ), (string) self::meta( $id, '_jaam_warranty' ), [], __( 'نمایش در تب «درباره محصول». مثال: گارانتی ۱۸ ماهه شرکتی + کد فعال‌سازی همتا', 'jaamstore' ) );
-		$html .= $i->field_text( '_jaam_in_box', __( 'اقلام همراه کالا', 'jaamstore' ), (string) self::meta( $id, '_jaam_in_box' ), [], __( 'مثال: کابل USB-C، دفترچه راهنما، سوزن سیم‌کارت', 'jaamstore' ) );
+		$html .= $i->field_text( '_jaam_warranty', __( 'گارانتی محصول', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_warranty' ) ), [], __( 'نمایش در تب «درباره محصول». مثال: گارانتی ۱۸ ماهه شرکتی + کد فعال‌سازی همتا', 'jaamstore' ) );
+		$html .= $i->field_text( '_jaam_in_box', __( 'اقلام همراه کالا', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_in_box' ) ), [], __( 'مثال: کابل USB-C، دفترچه راهنما، سوزن سیم‌کارت', 'jaamstore' ) );
 
 		$html .= '<h4 class="jaam-sub-title">' . esc_html__( 'مشخصات فنی سریع', 'jaamstore' ) . '</h4>';
 		$html .= '<p class="description">' . esc_html__( 'می‌توانید مشخصات را از تب استاندارد «ویژگی‌ها»ی ووکامرس هم وارد کنید (برای فیلترها بهتر است)؛ قالب هر دو منبع را ادغام می‌کند و ویژگی ووکامرس اولویت دارد.', 'jaamstore' ) . '</p>';
@@ -105,8 +105,8 @@ class ProductMetaBox {
 		$shop_options = function_exists( 'jaam_option' ) ? jaam_option( 'shop', 'spec_groups', null ) : null;
 		$groups_for_options = is_array( $shop_options ) && $shop_options ? $shop_options : AttributeMapper::default_spec_groups();
 		foreach ( $groups_for_options as $group ) {
-			if ( isset( $group['name'] ) && '' !== (string) $group['name'] ) {
-				$group_options[ (string) $group['name'] ] = (string) $group['name'];
+			if ( isset( $group['name'] ) && '' !== self::safe_str( $group['name'] ?? '' ) ) {
+				$group_options[ self::safe_str( $group['name'] ?? '' ) ] = self::safe_str( $group['name'] ?? '' );
 			}
 		}
 
@@ -118,7 +118,7 @@ class ProductMetaBox {
 			$custom_specs,
 			static function ( string $idx, array $row ) use ( $i, $group_options ): string {
 				$base = '_jaam_custom_specs[' . $idx . ']';
-				$group = isset( $row['group'] ) ? (string) $row['group'] : 'سایر مشخصات';
+				$group = isset( $row['group'] ) ? self::safe_str( $row['group'] ?? '' ) : 'سایر مشخصات';
 				if ( ! isset( $group_options[ $group ] ) ) {
 					$group_options_local = $group_options;
 					$group_options_local[ $group ] = $group;
@@ -127,8 +127,8 @@ class ProductMetaBox {
 				}
 				return '<div class="jaam-repeater-body jaam-spec-row" style="display:contents">'
 					. $i->field_select( $base . '[group]', __( 'گروه', 'jaamstore' ), $group, $group_options_local )
-					. $i->repeater_text( $base . '[key]', __( 'نام مشخصه', 'jaamstore' ), (string) ( $row['key'] ?? '' ), true )
-					. $i->field_text( $base . '[value]', __( 'مقدار', 'jaamstore' ), (string) ( $row['value'] ?? '' ) )
+					. $i->repeater_text( $base . '[key]', __( 'نام مشخصه', 'jaamstore' ), self::safe_str( $row['key'] ?? '' ), true )
+					. $i->field_text( $base . '[value]', __( 'مقدار', 'jaamstore' ), self::safe_str( $row['value'] ?? '' ) )
 					. '</div>';
 			},
 			__( 'افزودن مشخصه', 'jaamstore' ),
@@ -152,8 +152,8 @@ class ProductMetaBox {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$name = isset( $row['name'] ) ? trim( (string) $row['name'] ) : '';
-			$hex = isset( $row['hex'] ) ? trim( (string) $row['hex'] ) : '';
+			$name = isset( $row['name'] ) ? trim( self::safe_str( $row['name'] ?? '' ) ) : '';
+			$hex = isset( $row['hex'] ) ? trim( self::safe_str( $row['hex'] ?? '' ) ) : '';
 			$name = function_exists( 'sanitize_text_field' ) ? sanitize_text_field( $name ) : trim( strip_tags( $name ) );
 			if ( '' !== $hex && ! preg_match( '/^#[0-9a-fA-F]{6}$/', $hex ) ) {
 				$hex = '';
@@ -206,7 +206,8 @@ class ProductMetaBox {
 	}
 
 	public static function save( int $post_id ): void {
-		if ( ! isset( $_POST['jaam_product_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jaam_product_nonce'] ) ), 'jaam_product_meta' ) ) {
+		$nonce_raw = isset( $_POST['jaam_product_nonce'] ) ? wp_unslash( $_POST['jaam_product_nonce'] ) : null;
+		if ( ! is_scalar( $nonce_raw ) || ! wp_verify_nonce( sanitize_text_field( (string) $nonce_raw ), 'jaam_product_meta' ) ) {
 			return;
 		}
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -232,7 +233,8 @@ class ProductMetaBox {
 
 		update_post_meta( $post_id, '_jaam_short_name', $text( '_jaam_short_name' ) );
 		update_post_meta( $post_id, '_jaam_caption', $text( '_jaam_caption' ) );
-		update_post_meta( $post_id, '_jaam_price_mode', self::sanitize_price_mode( isset( $_POST['_jaam_price_mode'] ) ? sanitize_text_field( wp_unslash( $_POST['_jaam_price_mode'] ) ) : 'auto' ) );
+		$price_mode_raw = isset( $_POST['_jaam_price_mode'] ) ? wp_unslash( $_POST['_jaam_price_mode'] ) : 'auto';
+		update_post_meta( $post_id, '_jaam_price_mode', self::sanitize_price_mode( is_scalar( $price_mode_raw ) ? sanitize_text_field( (string) $price_mode_raw ) : 'auto' ) );
 
 		$colors = isset( $_POST['_jaam_colors'] ) && is_array( $_POST['_jaam_colors'] ) ? wp_unslash( $_POST['_jaam_colors'] ) : [];
 		update_post_meta( $post_id, '_jaam_colors', self::sanitize_colors( $colors ) );

@@ -43,17 +43,21 @@ class ArticleMetaBox {
 
 		$i = new self();
 		$html = '<div class="jaam-metabox">';
-		$html .= $i->field_toggle( '_jaam_is_featured_post', __( 'مقاله ویژه بالای مجله جم', 'jaamstore' ), '1' === (string) self::meta( $id, '_jaam_is_featured_post' ), __( 'در کارت عریض طلایی بالای صفحه /blog نمایش داده می‌شود.', 'jaamstore' ) );
-		$html .= $i->field_text( '_jaam_menu_short_title', __( 'عنوان کوتاه در مگامنو', 'jaamstore' ), (string) self::meta( $id, '_jaam_menu_short_title' ), [], __( 'اختیاری؛ برای نمایش خلاصه‌تر در ستون مقالات مگامنو.', 'jaamstore' ) );
-		$html .= $i->field_text( '_jaam_reading_time', __( 'زمان مطالعه دستی (دقیقه)', 'jaamstore' ), (string) self::meta( $id, '_jaam_reading_time' ), [ 'type' => 'number', 'min' => 0 ], __( 'اختیاری؛ خالی بماند یعنی محاسبه خودکار از تعداد کلمات متن (÷ ۲۰۰). دسته‌بندی‌های نوشته در بالای صفحه مجله به‌صورت کپسول موضوعی نمایش داده می‌شوند.', 'jaamstore' ) );
+		$html .= $i->field_toggle( '_jaam_is_featured_post', __( 'مقاله ویژه بالای مجله جم', 'jaamstore' ), '1' === self::safe_str( self::meta( $id, '_jaam_is_featured_post' ) ), __( 'در کارت عریض طلایی بالای صفحه /blog نمایش داده می‌شود.', 'jaamstore' ) );
+		$html .= $i->field_text( '_jaam_menu_short_title', __( 'عنوان کوتاه در مگامنو', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_menu_short_title' ) ), [], __( 'اختیاری؛ برای نمایش خلاصه‌تر در ستون مقالات مگامنو.', 'jaamstore' ) );
+		$html .= $i->field_text( '_jaam_reading_time', __( 'زمان مطالعه دستی (دقیقه)', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_reading_time' ) ), [ 'type' => 'number', 'min' => 0 ], __( 'اختیاری؛ خالی بماند یعنی محاسبه خودکار از تعداد کلمات متن (÷ ۲۰۰). دسته‌بندی‌های نوشته در بالای صفحه مجله به‌صورت کپسول موضوعی نمایش داده می‌شوند.', 'jaamstore' ) );
 		// فهرست مطالب پیش‌فرض فعال است؛ فقط وقتی صریحاً ۰ ذخیره شده خاموش است.
-		$html .= $i->field_toggle( '_jaam_enable_toc', __( 'فهرست مطالب خودکار (TOC)', 'jaamstore' ), '0' !== (string) self::meta( $id, '_jaam_enable_toc' ), __( 'از تیترهای H2/H3 متن ویرایشگر کلاسیک ساخته می‌شود.', 'jaamstore' ) );
+		$html .= $i->field_toggle( '_jaam_enable_toc', __( 'فهرست مطالب خودکار (TOC)', 'jaamstore' ), '0' !== self::safe_str( self::meta( $id, '_jaam_enable_toc' ) ), __( 'از تیترهای H2/H3 متن ویرایشگر کلاسیک ساخته می‌شود.', 'jaamstore' ) );
 		$html .= '</div>';
 
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی FieldRenderer داخلی قالب.
 	}
 
 	public static function sanitize_reading_time( $value ): string {
+		// ارقام فارسی/عربی هم عددند (۱۲ ← 12)؛ قبلاً بی‌صدا ۰/خالی می‌شدند.
+		if ( is_string( $value ) ) {
+			$value = \JaamStore\Catalog\Normalizer::latin_digits( $value );
+		}
 		$minutes = is_numeric( $value ) ? (int) $value : 0;
 		if ( $minutes < 0 ) {
 			$minutes = 0;
@@ -65,7 +69,8 @@ class ArticleMetaBox {
 	}
 
 	public static function save( int $post_id ): void {
-		if ( ! isset( $_POST['jaam_article_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jaam_article_nonce'] ) ), 'jaam_article_meta' ) ) {
+		$nonce_raw = isset( $_POST['jaam_article_nonce'] ) ? wp_unslash( $_POST['jaam_article_nonce'] ) : null;
+		if ( ! is_scalar( $nonce_raw ) || ! wp_verify_nonce( sanitize_text_field( (string) $nonce_raw ), 'jaam_article_meta' ) ) {
 			return;
 		}
 		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
@@ -83,7 +88,8 @@ class ArticleMetaBox {
 
 		update_post_meta( $post_id, '_jaam_is_featured_post', isset( $_POST['_jaam_is_featured_post'] ) ? '1' : '0' );
 
-		$short_title = isset( $_POST['_jaam_menu_short_title'] ) ? sanitize_text_field( wp_unslash( $_POST['_jaam_menu_short_title'] ) ) : '';
+		$short_title_raw = isset( $_POST['_jaam_menu_short_title'] ) ? wp_unslash( $_POST['_jaam_menu_short_title'] ) : '';
+		$short_title = is_scalar( $short_title_raw ) ? sanitize_text_field( (string) $short_title_raw ) : '';
 		update_post_meta( $post_id, '_jaam_menu_short_title', $short_title );
 
 		$reading = isset( $_POST['_jaam_reading_time'] ) ? self::sanitize_reading_time( wp_unslash( $_POST['_jaam_reading_time'] ) ) : '';
@@ -95,19 +101,19 @@ class ArticleMetaBox {
 	/* ---------------- getterها ---------------- */
 
 	public static function is_featured( int $post_id ): bool {
-		return '1' === (string) self::meta( $post_id, '_jaam_is_featured_post' );
+		return '1' === self::safe_str( self::meta( $post_id, '_jaam_is_featured_post' ) );
 	}
 
 	public static function menu_short_title( int $post_id, string $fallback = '' ): string {
-		$value = trim( (string) self::meta( $post_id, '_jaam_menu_short_title' ) );
+		$value = trim( self::safe_str( self::meta( $post_id, '_jaam_menu_short_title' ) ) );
 		return '' !== $value ? $value : $fallback;
 	}
 
 	public static function reading_time_value( int $post_id ): string {
-		return (string) self::meta( $post_id, '_jaam_reading_time' );
+		return self::safe_str( self::meta( $post_id, '_jaam_reading_time' ) );
 	}
 
 	public static function toc_enabled( int $post_id ): bool {
-		return '0' !== (string) self::meta( $post_id, '_jaam_enable_toc' );
+		return '0' !== self::safe_str( self::meta( $post_id, '_jaam_enable_toc' ) );
 	}
 }

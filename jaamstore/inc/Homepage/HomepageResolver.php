@@ -53,13 +53,13 @@ final class HomepageResolver {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$key = isset( $row['key'] ) ? (string) $row['key'] : '';
+			$key = self::str( $row['key'] ?? '' );
 			if ( '' === $key || ! array_key_exists( $key, $own_enabled ) ) {
 				continue;
 			}
 			$sections[] = [
 				'key'     => $key,
-				'label'   => isset( $row['label'] ) ? (string) $row['label'] : '',
+				'label'   => self::str( $row['label'] ?? '' ),
 				'enabled' => ! empty( $row['enabled'] ) && $own_enabled[ $key ],
 			];
 		}
@@ -87,22 +87,22 @@ final class HomepageResolver {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$image = isset( $row['image'] ) ? (string) $row['image'] : '';
-			$title = isset( $row['title'] ) ? (string) $row['title'] : '';
+			$image = self::str( $row['image'] ?? '' );
+			$title = self::str( $row['title'] ?? '' );
 			if ( '' === $title && '' === $image ) {
 				continue;
 			}
-			$icon = isset( $row['icon'] ) ? (string) $row['icon'] : '';
+			$icon = self::str( $row['icon'] ?? '' );
 			$slides[] = [
 				'title'       => $title,
-				'subtitle'    => isset( $row['subtitle'] ) ? (string) $row['subtitle'] : '',
-				'button_text' => isset( $row['button_text'] ) ? (string) $row['button_text'] : '',
-				'url'         => self::url( isset( $row['url'] ) ? (string) $row['url'] : '' ),
+				'subtitle'    => self::str( $row['subtitle'] ?? '' ),
+				'button_text' => self::str( $row['button_text'] ?? '' ),
+				'url'         => self::url( self::str( $row['url'] ?? '' ) ),
 				'icon'        => Icons::has( $icon ) ? $icon : '',
 				'image_url'   => StudioPresets::resolve_image_value( $image ),
 				'art'         => self::art_from_image( $image ),
-				'background'  => isset( $row['background'] ) ? (string) $row['background'] : '',
-				'alt'         => isset( $row['alt'] ) ? (string) $row['alt'] : '',
+				'background'  => self::str( $row['background'] ?? '' ),
+				'alt'         => self::str( $row['alt'] ?? '' ),
 			];
 		}
 		return $slides;
@@ -117,11 +117,11 @@ final class HomepageResolver {
 		foreach ( [ 'top' => 'ad-audio', 'bottom' => 'ad-watch' ] as $pos => $class ) {
 			$row = isset( $side[ $pos ] ) && is_array( $side[ $pos ] ) ? $side[ $pos ] : [];
 			$out[ $pos ] = [
-				'title'        => isset( $row['title'] ) ? (string) $row['title'] : '',
-				'mobile_label' => isset( $row['mobile_label'] ) ? (string) $row['mobile_label'] : '',
-				'image_url'    => StudioPresets::resolve_image_value( isset( $row['image'] ) ? (string) $row['image'] : '' ),
-				'url'          => self::url( isset( $row['url'] ) ? (string) $row['url'] : '' ),
-				'background'   => isset( $row['background'] ) ? (string) $row['background'] : '',
+				'title'        => self::str( $row['title'] ?? '' ),
+				'mobile_label' => self::str( $row['mobile_label'] ?? '' ),
+				'image_url'    => StudioPresets::resolve_image_value( self::str( $row['image'] ?? '' ) ),
+				'url'          => self::url( self::str( $row['url'] ?? '' ) ),
+				'background'   => self::str( $row['background'] ?? '' ),
 				'class'        => $class,
 			];
 		}
@@ -140,15 +140,15 @@ final class HomepageResolver {
 				if ( ! is_array( $row ) ) {
 					continue;
 				}
-				$label = isset( $row['label'] ) ? (string) $row['label'] : '';
+				$label = self::str( $row['label'] ?? '' );
 				if ( '' === $label ) {
 					continue;
 				}
 				$items[] = [
 					'label'     => $label,
-					'url'       => self::url( isset( $row['url'] ) ? (string) $row['url'] : '' ),
-					'image_url' => StudioPresets::resolve_image_value( isset( $row['image'] ) ? (string) $row['image'] : '' ),
-					'art'       => isset( $row['style'] ) ? (string) $row['style'] : self::art_from_image( isset( $row['image'] ) ? (string) $row['image'] : '' ),
+					'url'       => self::url( self::str( $row['url'] ?? '' ) ),
+					'image_url' => StudioPresets::resolve_image_value( self::str( $row['image'] ?? '' ) ),
+					'art'       => isset( $row['style'] ) ? self::str( $row['style'] ) : self::art_from_image( self::str( $row['image'] ?? '' ) ),
 					'cord'      => ! empty( $row['cord'] ),
 				];
 			}
@@ -190,9 +190,9 @@ final class HomepageResolver {
 	private static function resolve_rail( array $rail ): array {
 		return [
 			'enabled'     => ! empty( $rail['enabled'] ),
-			'title'       => isset( $rail['title'] ) ? (string) $rail['title'] : '',
+			'title'       => self::str( $rail['title'] ?? '' ),
 			'icon'        => isset( $rail['icon'] ) && Icons::has( (string) $rail['icon'] ) ? (string) $rail['icon'] : '',
-			'url'         => self::url( isset( $rail['url'] ) ? (string) $rail['url'] : '' ),
+			'url'         => self::url( self::str( $rail['url'] ?? '' ) ),
 			'count'       => max( 1, min( 50, isset( $rail['count'] ) ? (int) $rail['count'] : 12 ) ),
 			'source'      => isset( $rail['source'] ) ? (string) $rail['source'] : 'featured',
 			'category_id' => isset( $rail['category_id'] ) ? (int) $rail['category_id'] : 0,
@@ -241,19 +241,19 @@ final class HomepageResolver {
 		$price = isset( $decision['price'] ) && is_array( $decision['price'] ) ? $decision['price'] : [];
 		return [
 			'compare' => [
-				'title'      => isset( $compare['title'] ) ? (string) $compare['title'] : '',
-				'text'       => isset( $compare['text'] ) ? (string) $compare['text'] : '',
-				'link_text'  => isset( $compare['link_text'] ) ? (string) $compare['link_text'] : '',
-				'image1_url' => StudioPresets::resolve_image_value( isset( $compare['image1'] ) ? (string) $compare['image1'] : '' ),
-				'image2_url' => StudioPresets::resolve_image_value( isset( $compare['image2'] ) ? (string) $compare['image2'] : '' ),
-				'url'        => self::url( isset( $compare['url'] ) ? (string) $compare['url'] : '' ),
+				'title'      => self::str( $compare['title'] ?? '' ),
+				'text'       => self::str( $compare['text'] ?? '' ),
+				'link_text'  => self::str( $compare['link_text'] ?? '' ),
+				'image1_url' => StudioPresets::resolve_image_value( self::str( $compare['image1'] ?? '' ) ),
+				'image2_url' => StudioPresets::resolve_image_value( self::str( $compare['image2'] ?? '' ) ),
+				'url'        => self::url( self::str( $compare['url'] ?? '' ) ),
 			],
 			'price' => [
-				'title'      => isset( $price['title'] ) ? (string) $price['title'] : '',
-				'text'       => isset( $price['text'] ) ? (string) $price['text'] : '',
-				'link_text'  => isset( $price['link_text'] ) ? (string) $price['link_text'] : '',
-				'image_url'  => StudioPresets::resolve_image_value( isset( $price['image'] ) ? (string) $price['image'] : '' ),
-				'url'        => self::url( isset( $price['url'] ) ? (string) $price['url'] : '' ),
+				'title'      => self::str( $price['title'] ?? '' ),
+				'text'       => self::str( $price['text'] ?? '' ),
+				'link_text'  => self::str( $price['link_text'] ?? '' ),
+				'image_url'  => StudioPresets::resolve_image_value( self::str( $price['image'] ?? '' ) ),
+				'url'        => self::url( self::str( $price['url'] ?? '' ) ),
 			],
 		];
 	}
@@ -264,8 +264,8 @@ final class HomepageResolver {
 	 * اگر صفر باشد عین رفرنس زیردسته‌های «گوشی موبایل» (mobile-phone) — سقف ۶.
 	 */
 	private static function resolve_brands( array $brands ): array {
-		$title = isset( $brands['title'] ) ? (string) $brands['title'] : '';
-		$url = self::url( isset( $brands['url'] ) ? (string) $brands['url'] : '' );
+		$title = self::str( $brands['title'] ?? '' );
+		$url = self::url( self::str( $brands['url'] ?? '' ) );
 		$items = [];
 
 		if ( isset( $brands['mode'] ) && 'manual' === $brands['mode'] ) {
@@ -273,11 +273,11 @@ final class HomepageResolver {
 				if ( ! is_array( $row ) ) {
 					continue;
 				}
-				$label = isset( $row['label'] ) ? (string) $row['label'] : '';
+				$label = self::str( $row['label'] ?? '' );
 				if ( '' === $label ) {
 					continue;
 				}
-				$items[] = [ 'label' => $label, 'url' => self::url( isset( $row['url'] ) ? (string) $row['url'] : '' ) ];
+				$items[] = [ 'label' => $label, 'url' => self::url( self::str( $row['url'] ?? '' ) ) ];
 			}
 			return [ 'title' => $title, 'url' => $url, 'items' => $items ];
 		}
@@ -302,8 +302,8 @@ final class HomepageResolver {
 	private static function resolve_magazine( array $magazine ): array {
 		return [
 			'enabled'     => ! empty( $magazine['enabled'] ),
-			'title'       => isset( $magazine['title'] ) ? (string) $magazine['title'] : '',
-			'url'         => self::url( isset( $magazine['url'] ) ? (string) $magazine['url'] : '' ),
+			'title'       => self::str( $magazine['title'] ?? '' ),
+			'url'         => self::url( self::str( $magazine['url'] ?? '' ) ),
 			'count'       => max( 1, min( 12, isset( $magazine['count'] ) ? (int) $magazine['count'] : 3 ) ),
 			'category_id' => isset( $magazine['category_id'] ) ? (int) $magazine['category_id'] : 0,
 		];
@@ -316,16 +316,16 @@ final class HomepageResolver {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$title = isset( $row['title'] ) ? (string) $row['title'] : '';
+			$title = self::str( $row['title'] ?? '' );
 			if ( '' === $title ) {
 				continue;
 			}
-			$icon = isset( $row['icon'] ) ? (string) $row['icon'] : '';
+			$icon = self::str( $row['icon'] ?? '' );
 			$out[] = [
 				'icon'  => Icons::has( $icon ) ? $icon : '',
 				'title' => $title,
-				'text'  => isset( $row['text'] ) ? (string) $row['text'] : '',
-				'url'   => self::url( isset( $row['url'] ) ? (string) $row['url'] : '' ),
+				'text'  => self::str( $row['text'] ?? '' ),
+				'url'   => self::url( self::str( $row['url'] ?? '' ) ),
 			];
 		}
 		return $out;
@@ -334,6 +334,11 @@ final class HomepageResolver {
 	/* ---------------- کمکی‌ها ---------------- */
 
 	/** استخراج اسلاگ استودیویی از مقدار تصویر (`store:air` ← `air`) برای کلاس slide-*. */
+	/** رشته امن از مقدار احتمالاً خراب تنظیمات (آرایه هرگز cast نمی‌شود). */
+	private static function str( $value ): string {
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
 	private static function art_from_image( string $value ): string {
 		if ( preg_match( '#^store:([a-z0-9_-]+)$#i', trim( $value ), $m ) ) {
 			return strtolower( $m[1] );

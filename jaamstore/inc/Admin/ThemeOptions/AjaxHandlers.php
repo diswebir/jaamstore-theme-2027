@@ -49,16 +49,26 @@ class AjaxHandlers {
 	 */
 	private static function guard_revision(): void {
 		$raw = isset( $_POST['revision'] ) ? wp_unslash( $_POST['revision'] ) : ( isset( $_POST['jaam_revision'] ) ? wp_unslash( $_POST['jaam_revision'] ) : null );
-		$sent = null === $raw ? -1 : (int) $raw;
+		// آرایه هرگز revision معتبر نیست؛ (int)آرایه برابر ۱ می‌شد و در revision=۱ قفل را دور می‌زد.
+		$sent = is_scalar( $raw ) ? (int) $raw : -1;
 		if ( $sent !== OptionsSchema::revision() ) {
 			wp_send_json_error( [ 'message' => __( 'تنظیمات در جای دیگری تغییر کرده است؛ صفحه را تازه کنید و دوباره ذخیره کنید.', 'jaamstore' ) ], 409 );
 		}
 	}
 
+	/** مقدار اسکالر امن از POST (آرایه هرگز به توابع رشته‌ای نمی‌رسد؛ sanitize_key روی آرایه فتال می‌دهد). */
+	private static function post_string( string $key ): string {
+		if ( ! isset( $_POST[ $key ] ) ) {
+			return '';
+		}
+		$value = wp_unslash( $_POST[ $key ] );
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
 	public static function save_options(): void {
 		self::guard();
 
-		$section = isset( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
+		$section = sanitize_key( self::post_string( 'section' ) );
 		if ( ! isset( OptionsSchema::sections()[ $section ] ) || 'tools' === $section ) {
 			wp_send_json_error( [ 'message' => __( 'تب ارسال‌شده معتبر نیست.', 'jaamstore' ) ], 400 );
 		}
@@ -86,7 +96,7 @@ class AjaxHandlers {
 	public static function reset_section(): void {
 		self::guard();
 
-		$section = isset( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
+		$section = sanitize_key( self::post_string( 'section' ) );
 		if ( ! isset( OptionsSchema::sections()[ $section ] ) || 'tools' === $section ) {
 			wp_send_json_error( [ 'message' => __( 'تب ارسال‌شده معتبر نیست.', 'jaamstore' ) ], 400 );
 		}
@@ -103,7 +113,7 @@ class AjaxHandlers {
 	public static function search_products(): void {
 		self::guard();
 
-		$query = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
+		$query = sanitize_text_field( self::post_string( 'q' ) );
 		$items = [];
 
 		if ( strlen( $query ) >= 2 && class_exists( 'WP_Query' ) ) {
@@ -174,8 +184,8 @@ class AjaxHandlers {
 			$product = wc_get_product( $id );
 			if ( $product ) {
 				$dto = ProductAdapter::to_dto( $product );
-				$image = (string) $dto['image'];
-				$sub = (string) $dto['price_label'];
+				$image = is_scalar( $dto['image'] ?? null ) ? (string) $dto['image'] : '';
+				$sub = is_scalar( $dto['price_label'] ?? null ) ? (string) $dto['price_label'] : '';
 			}
 		}
 		return [
@@ -197,7 +207,7 @@ class AjaxHandlers {
 	private static function search_terms( string $taxonomy ): void {
 		self::guard();
 
-		$query = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
+		$query = sanitize_text_field( self::post_string( 'q' ) );
 		$items = [];
 		if ( strlen( $query ) >= 2 && function_exists( 'get_terms' ) ) {
 			$terms = get_terms(
@@ -241,7 +251,7 @@ class AjaxHandlers {
 	public static function rebuild_index(): void {
 		self::guard();
 
-		$paged = isset( $_POST['paged'] ) ? max( 1, (int) sanitize_key( wp_unslash( $_POST['paged'] ) ) ) : 1;
+		$paged = max( 1, (int) self::post_string( 'paged' ) );
 
 		// بازسازی بچِ قابل ادامه: در هر درخواست چند بچ ۳۰تایی تا سقف زمانی،
 		// با cursor برگشتی؛ فرانت تا done شدن ادامه می‌دهد.
@@ -279,16 +289,17 @@ class AjaxHandlers {
 		self::guard();
 		self::guard_revision();
 
-		$json = isset( $_POST['json'] ) ? wp_unslash( $_POST['json'] ) : '';
-		$sanitized = OptionsSchema::sanitize_import( (string) $json );
+		$json = self::post_string( 'json' );
+		$sanitized = OptionsSchema::sanitize_import( $json );
 		if ( null === $sanitized ) {
 			wp_send_json_error( [ 'message' => __( 'فایل JSON معتبر نیست.', 'jaamstore' ) ], 400 );
 		}
 
 		if ( ! function_exists( 'update_option' ) || ! update_option( OptionsSchema::OPTION_KEY, $sanitized, false ) ) {
-			// update_option اگر مقدار بدون تغییر باشد false می‌دهد؛ وجود داشتن کلید کافی است.
+			// update_option اگر مقدار بدون تغییر باشد false می‌دهد؛ فقط وقتی مقدار
+			// فعلی دقیقاً همان درون‌ریزی‌شده است موفق حساب می‌شود (نه صرف وجود کلید).
 			$current = function_exists( 'get_option' ) ? get_option( OptionsSchema::OPTION_KEY, null ) : null;
-			if ( null === $current ) {
+			if ( $current !== $sanitized ) {
 				wp_send_json_error( [ 'message' => __( 'درون‌ریزی تنظیمات ناموفق بود.', 'jaamstore' ) ], 500 );
 			}
 		}

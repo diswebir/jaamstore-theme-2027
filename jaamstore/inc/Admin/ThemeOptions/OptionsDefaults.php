@@ -218,9 +218,9 @@ final class OptionsDefaults {
 					[
 						'title' => 'موضوعات',
 						'links' => [
-							$link( 'نقد و بررسی', '/blog?topic=نقد و بررسی' ),
+							$link( 'نقد و بررسی', '/blog?topic=نقد%20و%20بررسی' ),
 							$link( 'مقایسه', '/blog?topic=مقایسه' ),
-							$link( 'راهنمای خرید', '/blog?topic=راهنمای خرید' ),
+							$link( 'راهنمای خرید', '/blog?topic=راهنمای%20خرید' ),
 							$link( 'فناوری', '/blog?topic=فناوری' ),
 						],
 					],

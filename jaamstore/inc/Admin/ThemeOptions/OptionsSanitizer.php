@@ -37,6 +37,8 @@ final class OptionsSanitizer {
 		if ( '' === $value ) {
 			return '';
 		}
+		// فاصله داخل URL (مثل پارامتر جستجوی فارسی) حذف نمی‌شود که URL بشکند؛ %20 می‌شود.
+		$value = str_replace( ' ', '%20', $value );
 		if ( function_exists( 'sanitize_url' ) ) {
 			return sanitize_url( $value );
 		}
@@ -54,11 +56,20 @@ final class OptionsSanitizer {
 		return strtolower( preg_replace( '/[^a-zA-Z0-9_\-]/', '', $value ) );
 	}
 
+	/** رشته امن از ورودی خام: آرایه/آبجکت هرگز cast نمی‌شود (هشدار Array to string). */
+	private static function scalar_string( $value ): string {
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
 	private static function bool_value( array $input, string $key, int $default, bool $from_form ): int {
 		if ( array_key_exists( $key, $input ) ) {
 			$value = $input[ $key ];
 			if ( is_bool( $value ) ) {
 				return $value ? 1 : 0;
+			}
+			if ( is_array( $value ) || is_object( $value ) ) {
+				// مقدار بدشکل (دستکاری POST) مثل غایب رفتار می‌کند.
+				return $from_form ? 0 : $default;
 			}
 			if ( is_numeric( $value ) ) {
 				return (int) $value ? 1 : 0;
@@ -68,8 +79,20 @@ final class OptionsSanitizer {
 		return $from_form ? 0 : $default;
 	}
 
+	/**
+	 * عدد صحیح با پشتیبانی از ارقام فارسی/عربی (۱۲ ← 12)؛ ورودی غیرعددی پیش‌فرض.
+	 * قبلاً «۱۲» غیرعددی حساب می‌شد و بی‌صدا پیش‌فرض (یا ۰) می‌گرفت.
+	 */
 	private static function int_value( $value, int $default = 0 ): int {
+		if ( is_string( $value ) && function_exists( 'mb_strlen' ) ) {
+			$value = \JaamStore\Catalog\Normalizer::latin_digits( $value );
+		}
 		return is_numeric( $value ) ? (int) $value : $default;
+	}
+
+	/** شناسه دیتابیس: هرگز منفی ذخیره نمی‌شود. */
+	private static function id_value( $value ): int {
+		return max( 0, self::int_value( $value ) );
 	}
 
 	/** اعتبارسنجی مقدار تصویر ذخیره‌شده (store:/fallback:/رسانه/URL). */
@@ -78,7 +101,7 @@ final class OptionsSanitizer {
 			$id = (int) $value;
 			return $id > 0 ? (string) $id : '';
 		}
-		$value = trim( (string) $value );
+		$value = trim( self::scalar_string( $value ) );
 		if ( '' === $value ) {
 			return '';
 		}
@@ -101,13 +124,16 @@ final class OptionsSanitizer {
 	}
 
 	public static function sanitize_icon( $value ): string {
-		$value = trim( (string) $value );
+		$value = trim( self::scalar_string( $value ) );
 		if ( '' === $value ) {
 			return '';
 		}
 		$normalized = Icons::normalize_name( $value );
 		return Icons::has( $normalized ) ? $normalized : '';
 	}
+
+	/** سقف ردیف هر تکرارگر (ایمپورت JSON یا POST دستکاری‌شده آپشن را باد نمی‌کند). */
+	private const MAX_ROWS = 200;
 
 	/** اجرای sanitize روی ردیف‌های تکرارگر و بازشماری آن‌ها. */
 	private static function sanitize_rows( $rows, callable $row_sanitizer ): array {
@@ -122,6 +148,9 @@ final class OptionsSanitizer {
 			$clean = call_user_func( $row_sanitizer, $row );
 			if ( null !== $clean ) {
 				$out[] = $clean;
+				if ( count( $out ) >= self::MAX_ROWS ) {
+					break;
+				}
 			}
 		}
 		return $out;
@@ -184,7 +213,7 @@ final class OptionsSanitizer {
 
 	private static function sanitize_contact( array $input, bool $from_form ): array {
 		$default = OptionsDefaults::defaults()['contact'];
-		$email = isset( $input['email'] ) ? trim( (string) $input['email'] ) : $default['email'];
+		$email = isset( $input['email'] ) ? trim( self::scalar_string( $input['email'] ) ) : $default['email'];
 		if ( function_exists( 'sanitize_email' ) ) {
 			$email = sanitize_email( $email );
 		}
@@ -234,33 +263,43 @@ final class OptionsSanitizer {
 				}
 			)
 			: $default['desktop_bar_items'];
+		// ردیف کاملاً خالی (افزوده‌شده و رها‌شده در UI) ذخیره نمی‌شود.
+		$desktop_bar = array_values( array_filter( $desktop_bar, static function ( array $row ): bool {
+			return '' !== $row['label'] || '' !== $row['url'];
+		} ) );
 
 		$megamenu = isset( $input['megamenu'] )
 			? self::sanitize_rows(
 				$input['megamenu'],
 				static function ( array $row ) use ( $from_form ): array {
 					$columns = isset( $row['columns'] )
-						? self::sanitize_rows(
-							$row['columns'],
-							static function ( array $column ): array {
-								$links = isset( $column['links'] )
-									? self::sanitize_rows(
-										$column['links'],
-										static function ( array $link_row ): array {
-											return [
-												'label' => isset( $link_row['label'] ) ? self::text( $link_row['label'] ) : '',
-												'url' => isset( $link_row['url'] ) ? self::url( $link_row['url'] ) : '',
-											];
-										}
-									)
-									: [];
-								return [
-									'title' => isset( $column['title'] ) ? self::text( $column['title'] ) : '',
-									'links' => $links,
-								];
-							}
-						)
-						: [];
+					? self::sanitize_rows(
+						$row['columns'],
+						static function ( array $column ): array {
+							$links = isset( $column['links'] )
+								? self::sanitize_rows(
+									$column['links'],
+									static function ( array $link_row ): array {
+										return [
+											'label' => isset( $link_row['label'] ) ? self::text( $link_row['label'] ) : '',
+											'url' => isset( $link_row['url'] ) ? self::url( $link_row['url'] ) : '',
+										];
+									}
+								)
+								: [];
+							$links = array_values( array_filter( $links, static function ( array $l ): bool {
+								return '' !== $l['label'] || '' !== $l['url'];
+							} ) );
+							return [
+								'title' => isset( $column['title'] ) ? self::text( $column['title'] ) : '',
+								'links' => $links,
+							];
+						}
+					)
+					: [];
+					$columns = array_values( array_filter( $columns, static function ( array $c ): bool {
+						return '' !== $c['title'] || [] !== $c['links'];
+					} ) );
 					$promo_in = isset( $row['promo'] ) && is_array( $row['promo'] ) ? $row['promo'] : [];
 					$promo_style = isset( $promo_in['style'] ) ? self::key( $promo_in['style'] ) : '';
 					if ( ! in_array( $promo_style, [ 'promo-phones', 'promo-gear', 'promo-mac', 'promo-used', 'promo-journal' ], true ) ) {
@@ -273,7 +312,7 @@ final class OptionsSanitizer {
 						'icon' => isset( $row['icon'] ) ? self::sanitize_icon( $row['icon'] ) : '',
 						'href' => isset( $row['href'] ) ? self::url( $row['href'] ) : '',
 						'mode' => 'manual' === $mode ? 'manual' : 'auto',
-						'auto_category_id' => isset( $row['auto_category_id'] ) ? self::int_value( $row['auto_category_id'] ) : 0,
+						'auto_category_id' => isset( $row['auto_category_id'] ) ? self::id_value( $row['auto_category_id'] ) : 0,
 						'columns' => $columns,
 						'promo' => [
 							'label' => isset( $promo_in['label'] ) ? self::text( $promo_in['label'] ) : '',
@@ -286,6 +325,15 @@ final class OptionsSanitizer {
 				}
 			)
 			: $default['megamenu'];
+		// گروه کاملاً خالی (بدون عنوان/ستون/پرومو) رندر نمی‌شود و ذخیره هم نمی‌شود.
+		$megamenu = array_values( array_filter( $megamenu, static function ( array $g ): bool {
+			$promo = isset( $g['promo'] ) && is_array( $g['promo'] ) ? $g['promo'] : [];
+			return '' !== ( $g['title'] ?? '' )
+				|| [] !== ( $g['columns'] ?? [] )
+				|| '' !== ( $promo['title'] ?? '' )
+				|| '' !== ( $promo['image'] ?? '' )
+				|| '' !== ( $promo['label'] ?? '' );
+		} ) );
 
 		return [
 			'search_placeholder' => isset( $input['search_placeholder'] ) ? self::text( $input['search_placeholder'] ) : $default['search_placeholder'],
@@ -302,15 +350,21 @@ final class OptionsSanitizer {
 		}
 		$manual_ids = [];
 		if ( isset( $input['manual_ids'] ) && is_array( $input['manual_ids'] ) ) {
+			$seen_ids = [];
 			foreach ( $input['manual_ids'] as $row ) {
 				$id = 0;
 				if ( is_array( $row ) && isset( $row['product_id'] ) ) {
-					$id = self::int_value( $row['product_id'] );
+					$id = self::id_value( $row['product_id'] );
 				} elseif ( is_numeric( $row ) ) {
 					$id = (int) $row;
 				}
-				if ( $id > 0 ) {
-					$manual_ids[] = $id;
+				// dedupe با حفظ ترتیب + سقف ۲۰۰ (واردسازی JSON عظیم دیتابیس را باد نمی‌کند).
+				if ( $id > 0 && ! isset( $seen_ids[ $id ] ) ) {
+					$seen_ids[ $id ] = true;
+					$manual_ids[]    = $id;
+					if ( count( $manual_ids ) >= 200 ) {
+						break;
+					}
 				}
 			}
 		} elseif ( isset( $default['manual_ids'] ) ) {
@@ -330,7 +384,7 @@ final class OptionsSanitizer {
 			'url' => isset( $input['url'] ) ? self::url( $input['url'] ) : (string) $default['url'],
 			'count' => $count,
 			'source' => $source,
-			'category_id' => isset( $input['category_id'] ) ? self::int_value( $input['category_id'] ) : (int) $default['category_id'],
+			'category_id' => isset( $input['category_id'] ) ? self::id_value( $input['category_id'] ) : (int) $default['category_id'],
 			'manual_ids' => $manual_ids,
 		];
 	}
@@ -370,6 +424,11 @@ final class OptionsSanitizer {
 		}
 		foreach ( $known_sections as $skey => $default_section ) {
 			if ( ! isset( $seen_sections[ $skey ] ) ) {
+				// بخش جاافتاده: در درون‌ریزی JSON با پیش‌فرض فعال برمی‌گردد؛ اما در فرم
+				// یعنی ادمین ردیف را حذف کرده — خاموش اضافه می‌شود تا حذف در UI بی‌اثر نشود.
+				if ( $from_form ) {
+					$default_section['enabled'] = 0;
+				}
 				$clean_sections[] = $default_section;
 			}
 		}
@@ -392,6 +451,9 @@ final class OptionsSanitizer {
 				}
 			)
 			: $default['slides'];
+		$slides = array_values( array_filter( $slides, static function ( array $s ): bool {
+			return '' !== $s['title'] || '' !== $s['subtitle'] || '' !== $s['image'] || '' !== $s['button_text'] || '' !== $s['url'];
+		} ) );
 
 		$banner = static function ( $row, array $fallback ): array {
 			if ( ! is_array( $row ) ) {
@@ -428,6 +490,9 @@ final class OptionsSanitizer {
 				}
 			)
 			: $default['category_row']['items'];
+		$cat_items = array_values( array_filter( $cat_items, static function ( array $r ): bool {
+			return '' !== $r['label'] || '' !== $r['url'] || '' !== $r['image'];
+		} ) );
 
 		$rail1_in = isset( $input['rail1'] ) && is_array( $input['rail1'] ) ? $input['rail1'] : $default['rail1'];
 		$rail2_in = isset( $input['rail2'] ) && is_array( $input['rail2'] ) ? $input['rail2'] : $default['rail2'];
@@ -444,11 +509,14 @@ final class OptionsSanitizer {
 					return [
 						'label' => isset( $row['label'] ) ? self::text( $row['label'] ) : '',
 						'url' => isset( $row['url'] ) ? self::url( $row['url'] ) : '',
-						'category_id' => isset( $row['category_id'] ) ? self::int_value( $row['category_id'] ) : 0,
+						'category_id' => isset( $row['category_id'] ) ? self::id_value( $row['category_id'] ) : 0,
 					];
 				}
 			)
 			: $default['brands']['items'];
+		$brands_items = array_values( array_filter( $brands_items, static function ( array $r ): bool {
+			return '' !== $r['label'] || '' !== $r['url'] || $r['category_id'] > 0;
+		} ) );
 
 		$mag_in = isset( $input['magazine'] ) && is_array( $input['magazine'] ) ? $input['magazine'] : $default['magazine'];
 		$mag_count = isset( $mag_in['count'] ) ? self::int_value( $mag_in['count'], (int) $default['magazine']['count'] ) : (int) $default['magazine']['count'];
@@ -472,6 +540,9 @@ final class OptionsSanitizer {
 				}
 			)
 			: $default['benefits'];
+		$benefits = array_values( array_filter( $benefits, static function ( array $r ): bool {
+			return '' !== $r['title'] || '' !== $r['text'] || '' !== $r['icon'] || '' !== $r['url'];
+		} ) );
 
 		return [
 			'sections_order' => $sections_order,
@@ -506,7 +577,7 @@ final class OptionsSanitizer {
 				'title' => isset( $brands_in['title'] ) ? self::text( $brands_in['title'] ) : $default['brands']['title'],
 				'url' => isset( $brands_in['url'] ) ? self::url( $brands_in['url'] ) : $default['brands']['url'],
 				'mode' => isset( $brands_in['mode'] ) && 'manual' === self::key( $brands_in['mode'] ) ? 'manual' : 'auto',
-				'parent_category_id' => isset( $brands_in['parent_category_id'] ) ? self::int_value( $brands_in['parent_category_id'] ) : 0,
+				'parent_category_id' => isset( $brands_in['parent_category_id'] ) ? self::id_value( $brands_in['parent_category_id'] ) : 0,
 				'items' => $brands_items,
 			],
 			'rail2' => self::sanitize_rail( $rail2_in, $default['rail2'], $from_form ),
@@ -514,7 +585,7 @@ final class OptionsSanitizer {
 				'enabled' => self::bool_value( $mag_in, 'enabled', 1, $from_form ),
 				'title' => isset( $mag_in['title'] ) ? self::text( $mag_in['title'] ) : $default['magazine']['title'],
 				'count' => $mag_count,
-				'category_id' => isset( $mag_in['category_id'] ) ? self::int_value( $mag_in['category_id'] ) : 0,
+				'category_id' => isset( $mag_in['category_id'] ) ? self::id_value( $mag_in['category_id'] ) : 0,
 				'url' => isset( $mag_in['url'] ) ? self::url( $mag_in['url'] ) : $default['magazine']['url'],
 			],
 			'benefits' => $benefits,
@@ -528,7 +599,7 @@ final class OptionsSanitizer {
 			if ( ! isset( $map_in[ $field ] ) ) {
 				return (string) $default['attribute_map'][ $field ];
 			}
-			$value = trim( (string) $map_in[ $field ] );
+			$value = trim( self::scalar_string( $map_in[ $field ] ) );
 			if ( '' === $value ) {
 				return '';
 			}
@@ -544,14 +615,16 @@ final class OptionsSanitizer {
 					$keys = [];
 					$raw_keys = '';
 					if ( isset( $row['keys_text'] ) ) {
-						$raw_keys = (string) $row['keys_text'];
+						$raw_keys = self::scalar_string( $row['keys_text'] );
 					} elseif ( isset( $row['keys'] ) && is_array( $row['keys'] ) ) {
-						$raw_keys = implode( "\n", $row['keys'] );
+						$raw_keys = implode( "\n", array_map( static fn( $k ) => self::scalar_string( $k ), $row['keys'] ) );
 					} elseif ( isset( $row['keys'] ) ) {
-						$raw_keys = (string) $row['keys'];
+						$raw_keys = self::scalar_string( $row['keys'] );
 					}
-					foreach ( preg_split( '/[\r\n،,]+/u', $raw_keys ) as $key ) {
-						$key = trim( $key );
+					$split = preg_split( '/[\r\n،,]+/u', $raw_keys );
+					foreach ( false === $split ? [] : $split as $key ) {
+						// کلید مشخصات متن ساده است؛ HTML خام هرگز وارد آپشن نمی‌شود.
+						$key = self::text( $key );
 						if ( '' !== $key ) {
 							$keys[] = $key;
 						}
@@ -604,7 +677,7 @@ final class OptionsSanitizer {
 			],
 			'spec_groups' => $spec_groups,
 			'daily_price' => [
-				'category_id' => isset( $daily_in['category_id'] ) ? self::int_value( $daily_in['category_id'] ) : 0,
+				'category_id' => isset( $daily_in['category_id'] ) ? self::id_value( $daily_in['category_id'] ) : 0,
 				'per_page' => $per_page,
 				'banner_text' => isset( $daily_in['banner_text'] ) ? self::text( $daily_in['banner_text'] ) : '',
 			],

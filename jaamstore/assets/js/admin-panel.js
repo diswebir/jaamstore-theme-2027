@@ -234,14 +234,24 @@
     initDrag(item);
   }
 
+  // یک هندلر سراسری mouseup برای همه آیتم‌ها (قبلاً هر آیتم یک لیسنر جدید روی document می‌افزود).
+  var dragMouseupBound = false;
+  function bindDragMouseupOnce() {
+    if (dragMouseupBound) return;
+    dragMouseupBound = true;
+    document.addEventListener('mouseup', function () {
+      qsa('[data-jaam-repeater-item][draggable="true"]').forEach(function (el) {
+        el.removeAttribute('draggable');
+      });
+    });
+  }
+
   function initDrag(item) {
     var handle = qs('[data-jaam-drag-handle]', item);
     if (!handle) return;
+    bindDragMouseupOnce();
     handle.addEventListener('mousedown', function () {
       item.setAttribute('draggable', 'true');
-    });
-    document.addEventListener('mouseup', function () {
-      item.removeAttribute('draggable');
     });
     item.addEventListener('dragstart', function (event) {
       item.classList.add('is-dragging');
@@ -259,6 +269,9 @@
     item.addEventListener('dragover', function (event) {
       var dragging = qs('.jaam-repeater-item.is-dragging');
       if (!dragging || dragging === item) return;
+      // فقط داخل همان لیست: درگ نباید آیتم را به تکرارگر دیگر (یا سطح توکار) ببرد
+      // چون ساختار POST و نام فیلدها به هم می‌ریزد.
+      if (dragging.parentNode !== item.parentNode) return;
       event.preventDefault();
       var list = item.parentNode;
       if (!list) return;
@@ -413,7 +426,10 @@
             multiple: false
           });
           frame.on('select', function () {
-            var attachment = frame.state().get('selection').first().toJSON();
+            var selection = frame.state().get('selection');
+            var first = selection && selection.first ? selection.first() : null;
+            if (!first) return;
+            var attachment = first.toJSON();
             var url = attachment.url || '';
             if (attachment.sizes && attachment.sizes.medium) url = attachment.sizes.medium.url;
             setImageValue(field, String(attachment.id), url);
@@ -518,14 +534,30 @@
         });
       }
 
+      // Enter داخل ورودی جستجو نباید فرم تب/متاباکس را submit کند.
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+        }
+      });
+
+      var searchSeq = 0;
       input.addEventListener('input', function () {
         window.clearTimeout(timer);
+        // تایپ دستی یعنی انتخاب قبلی دیگر معتبر نیست: شناسه و چیپ پاک می‌شوند
+        // تا متن نمایشی ورودی با شناسه ذخیره‌شده ناهمخوان نماند.
+        if (hidden.value) {
+          hidden.value = '';
+          if (chosen) chosen.classList.remove('is-visible');
+        }
         var q = input.value.trim();
         if (q.length < 2) {
+          searchSeq++;
           results.classList.remove('is-open');
           results.innerHTML = '';
           return;
         }
+        var mySeq = ++searchSeq;
         timer = window.setTimeout(function () {
           postAjax({
             action:
@@ -537,6 +569,8 @@
             q: q
           })
             .then(function (res) {
+              // پاسخ قدیمی‌تر از جستجوی تازه‌تر نادیده گرفته می‌شود (race).
+              if (mySeq !== searchSeq) return;
               results.innerHTML = '';
               var items = (res && res.data && res.data.items) || [];
               if (!items.length) {
@@ -582,15 +616,27 @@
               results.classList.add('is-open');
             })
             .catch(function () {
+              if (mySeq !== searchSeq) return;
               results.classList.remove('is-open');
             });
         }, 220);
       });
 
-      document.addEventListener('click', function (event) {
-        if (!wrap.contains(event.target)) {
-          results.classList.remove('is-open');
-        }
+      bindAjaxOutsideOnce();
+    });
+  }
+
+  // یک لیسنر document برای بستن نتایج همه جستجوگرها (قبلاً هر فیلد — و هر کلون
+  // تکرارگر — یک لیسنر دائمی روی document می‌افزود و هرگز حذف نمی‌شد).
+  var ajaxOutsideBound = false;
+  function bindAjaxOutsideOnce() {
+    if (ajaxOutsideBound) return;
+    ajaxOutsideBound = true;
+    document.addEventListener('click', function (event) {
+      qsa('[data-jaam-ajax-select]').forEach(function (wrap) {
+        if (wrap.contains(event.target)) return;
+        var res = qs('.jaam-ajax-results', wrap);
+        if (res) res.classList.remove('is-open');
       });
     });
   }
@@ -600,8 +646,14 @@
   function initOptionForms() {
     qsa('form.jaam-options-form').forEach(function (form) {
       var status = qs('.jaam-form-status', form);
+      var submitBtn = qs('button[type="submit"]', form);
+      var saving = false;
       form.addEventListener('submit', function (event) {
         event.preventDefault();
+        // ارسال تکراری هم‌زمان دو revision می‌سازد و دومی 409 می‌خورد؛ در حین ذخیره قفل است.
+        if (saving) return;
+        saving = true;
+        if (submitBtn) submitBtn.disabled = true;
         var section = form.getAttribute('data-section') || '';
         var body = new FormData(form);
         body.append('action', 'jaam_save_options');
@@ -616,6 +668,8 @@
             return res.json();
           })
           .then(function (res) {
+            saving = false;
+            if (submitBtn) submitBtn.disabled = false;
             if (res && res.success) {
               if (status) status.textContent = (res.data && res.data.message) || i18n.saved || 'ذخیره شد.';
               adminToast((res.data && res.data.message) || i18n.saved || 'ذخیره شد.');
@@ -637,10 +691,13 @@
             }
           })
           .catch(function () {
+            saving = false;
+            if (submitBtn) submitBtn.disabled = false;
             if (status) {
               status.textContent = i18n.error || 'خطا در ذخیره';
               status.classList.add('is-error');
             }
+            adminToast(i18n.error || 'خطا در ذخیره', true);
           });
       });
 
@@ -653,13 +710,18 @@
             action: 'jaam_reset_options_section',
             section: form.getAttribute('data-section') || '',
             revision: revInput ? revInput.value : ''
-          }).then(function (res) {
-            if (res && res.success) {
-              window.location.reload();
-            } else {
+          })
+            .then(function (res) {
+              if (res && res.success) {
+                window.location.reload();
+              } else {
+                // پیام سرور (مثلاً راهنمای 409) گم نمی‌شود.
+                adminToast((res && res.data && res.data.message) || i18n.error || 'خطا در بازنشانی', true);
+              }
+            })
+            .catch(function () {
               adminToast(i18n.error || 'خطا در بازنشانی', true);
-            }
-          });
+            });
         });
       }
     });
@@ -672,22 +734,29 @@
     if (createBtn) {
       createBtn.addEventListener('click', function () {
         if (!window.confirm(i18n.confirmPages || '')) return;
-        postAjax({ action: 'jaam_create_system_pages' }).then(function (res) {
-          if (res && res.success) {
-            var d = res.data || {};
-            var msg =
-              (i18n.pagesCreated || 'برگه‌های سیستمی آماده شدند.') +
-              ' (' +
-              (d.created_count || 0) +
-              ' ساخته شد، ' +
-              (d.skipped_count || 0) +
-              ' از قبل بود)';
-            adminToast(msg);
-            createBtn.disabled = true;
-          } else {
+        createBtn.disabled = true;
+        postAjax({ action: 'jaam_create_system_pages' })
+          .then(function (res) {
+            if (res && res.success) {
+              var d = res.data || {};
+              var msg =
+                (i18n.pagesCreated || 'برگه‌های سیستمی آماده شدند.') +
+                ' (' +
+                (d.created_count || 0) +
+                ' ساخته شد، ' +
+                (d.skipped_count || 0) +
+                ' از قبل بود)';
+              adminToast(msg);
+              // موفق: دکمه تا رفرش صفحه غیرفعال می‌ماند.
+            } else {
+              createBtn.disabled = false;
+              adminToast((res && res.data && res.data.message) || i18n.error || 'خطا', true);
+            }
+          })
+          .catch(function () {
+            createBtn.disabled = false;
             adminToast(i18n.error || 'خطا', true);
-          }
-        });
+          });
       });
     }
 
@@ -709,7 +778,7 @@
                 return runBatch(d.paged || 1);
               }
             } else {
-              adminToast(i18n.error || 'خطا', true);
+              adminToast((res && res.data && res.data.message) || i18n.error || 'خطا', true);
               rebuildBtn.disabled = false;
             }
           });
@@ -741,10 +810,20 @@
     if (fileInput && jsonBox) {
       fileInput.addEventListener('change', function () {
         var file = fileInput.files && fileInput.files[0];
+        // مقدار ورودی فایل پاک می‌شود تا انتخاب دوباره همان فایل هم رویداد change بدهد.
+        fileInput.value = '';
         if (!file) return;
+        // سقف سمت سرور ۱MB است؛ فایل بزرگ‌تر اصلاً خوانده نمی‌شود.
+        if (file.size > 1048576) {
+          adminToast(i18n.error || 'فایل بیش از حد بزرگ است (حداکثر ۱ مگابایت).', true);
+          return;
+        }
         var reader = new FileReader();
         reader.onload = function () {
           jsonBox.value = String(reader.result || '');
+        };
+        reader.onerror = function () {
+          adminToast(i18n.error || 'خطا در خواندن فایل', true);
         };
         reader.readAsText(file);
       });
@@ -754,13 +833,20 @@
     if (importBtn && jsonBox) {
       importBtn.addEventListener('click', function () {
         var revEl = document.getElementById('jaam-options-revision');
-        postAjax({ action: 'jaam_import_options', json: jsonBox.value, revision: revEl ? revEl.value : '' }).then(function (res) {
-          if (res && res.success) {
-            window.location.reload();
-          } else {
-            adminToast((res && res.data && res.data.message) || i18n.error || 'خطا در درون‌ریزی', true);
-          }
-        });
+        importBtn.disabled = true;
+        postAjax({ action: 'jaam_import_options', json: jsonBox.value, revision: revEl ? revEl.value : '' })
+          .then(function (res) {
+            if (res && res.success) {
+              window.location.reload();
+            } else {
+              importBtn.disabled = false;
+              adminToast((res && res.data && res.data.message) || i18n.error || 'خطا در درون‌ریزی', true);
+            }
+          })
+          .catch(function () {
+            importBtn.disabled = false;
+            adminToast(i18n.error || 'خطا در درون‌ریزی', true);
+          });
       });
     }
   }
@@ -789,7 +875,7 @@
     syncServiceBoxes();
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function bootAdminPanel() {
     initTabs();
     initRepeaters();
     initImageFields();
@@ -800,5 +886,13 @@
     initTools();
     initServiceTemplateToggle();
     initRepeaterRenumber();
-  });
+  }
+
+  // اگر اسکریپت دیرتر از DOMContentLoaded رسید (concat/defer)، بوت مستقیم اجرا شود؛
+  // وگرنه کل پنل (تب‌ها، تکرارگرها) بدون هیچ خطایی مرده می‌ماند.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootAdminPanel);
+  } else {
+    bootAdminPanel();
+  }
 })();
