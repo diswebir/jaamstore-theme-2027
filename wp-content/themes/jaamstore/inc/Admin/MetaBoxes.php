@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Admin;
 final class MetaBoxes
 {
@@ -8,9 +9,9 @@ final class MetaBoxes
         'template-faq.php' => 'faq',
         'template-terms.php' => 'terms',
     ];
-    static function boot()
+    public static function boot(): void
     {
-        add_action('add_meta_boxes', function () {
+        add_action('add_meta_boxes', function (): void {
             foreach (
                 [
                     'product' => 'تنظیمات نمایشی و مشخصات جم استور',
@@ -22,7 +23,7 @@ final class MetaBoxes
                 add_meta_box(
                     'jaam-meta',
                     $label,
-                    function ($post) {
+                    function (\WP_Post $post): void {
                         wp_nonce_field('jaam_meta', 'jaam_nonce');
                         foreach ($post->post_type === 'page' ? self::SERVICES : [$post->post_type] as $tab) {
                             self::form($tab, $post->ID);
@@ -35,7 +36,7 @@ final class MetaBoxes
         });
         add_action(
             'save_post',
-            function ($id, $post) {
+            function (int $id, \WP_Post $post): void {
                 if (
                     !in_array($post->post_type, ['product', 'post', 'page']) ||
                     wp_is_post_revision($id) ||
@@ -55,25 +56,25 @@ final class MetaBoxes
             5,
             2,
         );
-        add_action('product_cat_add_form_fields', function () {
+        add_action('product_cat_add_form_fields', function (): void {
             wp_nonce_field('jaam_meta', 'jaam_nonce');
             self::form('product_cat', 0);
         });
-        add_action('product_cat_edit_form_fields', function ($term) {
+        add_action('product_cat_edit_form_fields', function (\WP_Term $term): void {
             echo '<tr><th>جم استور</th><td>';
             wp_nonce_field('jaam_meta', 'jaam_nonce');
             self::form('product_cat', $term->term_id);
             echo '</td></tr>';
         });
         foreach (['created', 'edited'] as $event) {
-            add_action($event . '_product_cat', function ($id) {
+            add_action($event . '_product_cat', function (int $id): void {
                 if (current_user_can('edit_term', $id)) {
                     self::save('product_cat', $id);
                 }
             });
         }
     }
-    static function form($tab, $id)
+    public static function form(string $tab, int $id): void
     {
         $values = Content::values($tab, $id);
         if ($tab === 'licenses' && !current_user_can('manage_options')) {
@@ -81,7 +82,7 @@ final class MetaBoxes
         }
         Panel::mount($tab, $values);
     }
-    static function save($tab, $id)
+    public static function save(string $tab, int $id): void
     {
         if (!$tab || !wp_verify_nonce($_POST['jaam_nonce'] ?? '', 'jaam_meta')) {
             return;
@@ -104,7 +105,7 @@ final class MetaBoxes
             update_metadata($tab === 'product_cat' ? 'term' : 'post', $id, '_jaam_' . $key, wp_slash($v));
         }
     }
-    static function minutes($id)
+    public static function minutes(int $id): int
     {
         return (int) get_post_meta($id, '_jaam_reading_time', true) ?:
             max(

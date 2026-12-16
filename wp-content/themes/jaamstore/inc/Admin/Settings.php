@@ -41,6 +41,12 @@ final class Settings
             $complete = $file['version'] === 2;
             $file = $file['settings'];
         }
+        if ($complete && is_array($file['shop'] ?? null)) {
+            $file['shop'] += ['per_page'=>24,'facets'=>[]];
+            foreach ((array)($file['home']['decisions'] ?? []) as $i=>$row) {
+                if (is_array($row)) $file['home']['decisions'][$i] += ['pair'=>''];
+            }
+        }
         $all = [];
         foreach (self::tabs() as $tab) {
             if (
@@ -108,6 +114,7 @@ final class Settings
 
     public static function prepare(string $tab, array $data): array
     {
+        if ($tab === 'shop') $data += ['per_page'=>24];
         $fields = Schema::fields($tab);
         self::validate($fields, $data);
         $clean = Schema::clean($fields, $data);
@@ -122,6 +129,7 @@ final class Settings
                 }
             }
         }
+        if ($tab === 'shop' && ($clean['per_page'] < 1 || $clean['per_page'] > 100)) throw new InvalidArgumentException('تعداد محصولات باید بین ۱ و ۱۰۰ باشد.');
         if ($tab === 'shop' && ($clean['limit'] < 1 || $clean['limit'] > 250)) {
             throw new InvalidArgumentException('تعداد ردیف قیمت روز باید بین ۱ تا ۲۵۰ باشد.');
         }

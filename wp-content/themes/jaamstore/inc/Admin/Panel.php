@@ -1,14 +1,15 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Admin;
 use JaamStore\{Bootstrap, UI\Icons, Catalog\Rebuild};
 final class Panel
 {
     const PAGES = \JaamStore\Setup\Permalinks::PAGES;
-    static function boot()
+    public static function boot(): void
     {
         add_action(
             'admin_menu',
-            fn() => add_menu_page(
+            fn(): string => add_menu_page(
                 'داشبورد جم استور',
                 'جم استور',
                 'manage_options',
@@ -18,7 +19,7 @@ final class Panel
                 58,
             ),
         );
-        add_action('admin_enqueue_scripts', function ($hook) {
+        add_action('admin_enqueue_scripts', function (string $hook): void {
             $screen = get_current_screen();
             if (
                 $hook !== 'toplevel_page_jaamstore' &&
@@ -27,8 +28,10 @@ final class Panel
             ) {
                 return;
             }
-            wp_enqueue_media();
-            wp_enqueue_editor();
+            $page = $screen->base === 'post' && $screen->post_type === 'page';
+            $media = $page || $hook === 'toplevel_page_jaamstore' || $screen->taxonomy === 'product_cat';
+            if ($media) wp_enqueue_media();
+            if ($page) wp_enqueue_editor();
             wp_enqueue_style(
                 'jaam-font',
                 get_theme_file_uri('assets/css/fonts.css'),
@@ -48,15 +51,19 @@ final class Panel
                 \JaamStore\Setup\Enqueue::version('assets/js/admin-panel.js'),
                 true,
             );
-            $images = [];
-            foreach (['store', 'fallbacks'] as $dir) {
-                foreach (glob(get_theme_file_path("assets/images/$dir/*")) as $file) {
-                    $images[] = get_theme_file_uri("assets/images/$dir/" . basename($file));
+            $images = $media ? get_transient('jaam_studio') : [];
+            if (!is_array($images)) {
+                $images = [];
+                foreach (['store', 'fallbacks'] as $dir) {
+                    foreach (glob(get_theme_file_path("assets/images/$dir/*")) ?: [] as $file) {
+                        $images[] = "assets/images/$dir/" . basename($file);
+                    }
                 }
+                set_transient('jaam_studio', $images, DAY_IN_SECONDS);
             }
             wp_localize_script('jaam-panel', 'JaamAdmin', [
                 'nonce' => wp_create_nonce('jaam_panel'),
-                'images' => $images,
+                'images' => array_map('get_theme_file_uri', $images),
                 'icons' => Icons::all_choices(),
                 'palette' => Schema::PALETTE,
                 'groups' => array_column(Bootstrap::settings('shop')['groups'], 'title'),
@@ -65,7 +72,7 @@ final class Panel
         });
         add_action('wp_ajax_jaam_panel', [self::class, 'request']);
     }
-    static function mount($tab, $values)
+    public static function mount(string $tab, array $values): void
     {
         $config = ['fields' => Schema::fields($tab), 'values' => $values];
         if (in_array($tab, Settings::tabs(), true)) {
@@ -77,23 +84,26 @@ final class Panel
             esc_attr(wp_json_encode($config, JSON_UNESCAPED_UNICODE | JSON_HEX_AMP)),
             '"></div>';
     }
-    static function screen()
+    public static function screen(): void
     {
         echo '<div class="wrap jaam-panel"><h1>داشبورد جم استور</h1><nav aria-label="بخش‌های تنظیمات">';
         foreach (Schema::TABS as $id => $name) {
-            echo '<a href="#', $id, '">', $name, '</a>';
+            echo '<a href="#', esc_attr($id), '">', esc_html($name), '</a>';
         }
         echo '</nav><main><div role="status"></div>';
-        if (Rebuild::required()) {
-            echo '<p class="jaam-index-warning">برای به‌روزرسانی فیلترها و جستجوی محصولات قبلی، در <a href="#tools">ابزارها</a> ایندکس را بازسازی کنید.</p>';
-        }
         foreach (Schema::TABS as $id => $name) {
-            echo '<section hidden id="jaam-', $id, '"><h2>', $name, '</h2>';
+            echo '<section hidden id="jaam-', esc_attr($id), '"><h2>', esc_html($name), '</h2>';
             if ($id === 'tools') {
-                $preview = add_query_arg('jaam_preview', wp_create_nonce('jaam_preview'), home_url('/'));
-                echo '<p><a class="button" target="_blank" rel="noopener" href="',
-                    esc_url($preview),
-                    '">پیش‌نمایش سیستم طراحی ↗</a></p>';
+                if (Rebuild::required()) {
+                    $state = get_option('jaam_catalog_rebuild');
+                    $label = $state ? 'در حال بازسازی خودکار ایندکس' :
+                        (wp_next_scheduled(Rebuild::EVENT) ? 'بازسازی خودکار در صف است' : 'زمان‌بندی ایندکس نیاز به بررسی دارد');
+                    echo '<p class="jaam-index-warning">', esc_html($label), '؛ تعداد پردازش‌شده: ',
+                        esc_html((string) ($state['processed'] ?? 0)), '</p>';
+                }
+                echo '<form method="post" target="_blank" rel="noopener" action="', esc_url(home_url('/')), '">';
+                wp_nonce_field('jaam_preview', 'jaam_preview', false);
+                echo '<button type="submit" class="button">پیش‌نمایش سیستم طراحی ↗</button></form>';
                 foreach (
                     [
                         'pages' => 'ساخت برگه‌های سیستمی',
@@ -102,7 +112,7 @@ final class Panel
                     ]
                     as $op => $title
                 ) {
-                    echo '<button class="button" data-op="', $op, '">', $title, '</button>';
+                    echo '<button class="button" data-op="', esc_attr($op), '">', esc_html($title), '</button>';
                 }
                 echo '<p>درون‌ریزی JSON <input type="file" accept=".json"></p>';
             } else {
@@ -113,7 +123,7 @@ final class Panel
         }
         echo '</main></div>';
     }
-    static function request()
+    public static function request(): void
     {
         check_ajax_referer('jaam_panel', 'nonce');
         $op = sanitize_key($_POST['op'] ?? '');
@@ -189,12 +199,11 @@ final class Panel
         }
         wp_send_json_success();
     }
-    static function lookup($type)
+    public static function lookup(string $type): void
     {
         if (
-            !current_user_can('edit_posts') &&
             !current_user_can('edit_products') &&
-            !current_user_can('manage_options')
+            !current_user_can('manage_woocommerce')
         ) {
             wp_send_json_error(null, 403);
         }
@@ -218,6 +227,7 @@ final class Panel
             foreach (
                 get_posts([
                     'post_type' => $type,
+                    'post_status' => 'publish',
                     's' => $q,
                     'post__in' => $id ? [$id] : [],
                     'posts_per_page' => 20,

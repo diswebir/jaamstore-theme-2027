@@ -52,10 +52,18 @@ final class Permalinks
         return null;
     }
 
+    private static array $urls = [];
+    public static function reset(): void { self::$urls = []; }
+
     public static function url(string $role): string
     {
         $role = self::ALIASES[$role] ?? $role;
         if (!isset(self::PAGES[$role])) return '';
+        return self::$urls[$role] ??= self::resolve($role);
+    }
+
+    private static function resolve(string $role): string
+    {
         $page = self::find($role);
         if (!$page || $page->post_status !== 'publish') return '';
         if ((int) get_option(self::option($role)) !== $page->ID) {

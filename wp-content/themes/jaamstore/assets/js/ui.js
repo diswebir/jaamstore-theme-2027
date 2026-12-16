@@ -38,12 +38,16 @@
 
 // Initial image errors may precede this footer script; later replacements use capture.
 function replaceBrokenImage(image) {
-  if (!(image instanceof HTMLImageElement) || !image.dataset.jaamFallback) return;
-  const fallback = image.dataset.jaamFallback;
+  if (!(image instanceof HTMLImageElement) || image.dataset.jaamReplaced) return;
+  const gallery = image.closest('.woocommerce-product-gallery');
+  const fallback = image.dataset.jaamFallback ||
+    ((gallery || image.matches('.products .product img.attachment-woocommerce_thumbnail')) && window.JaamImages?.fallback);
+  if (!fallback || image.src === fallback) return;
+  image.dataset.jaamReplaced = '1';
   delete image.dataset.jaamFallback;
   image.removeAttribute('srcset');
   image.src = fallback;
-  if (!image.dataset.jaamGallery) return;
+  if (!gallery && !image.dataset.jaamGallery) return;
   image.dataset.large_image = fallback;
   const link = image.closest('a');
   if (link) link.href = fallback;
@@ -52,6 +56,6 @@ function replaceBrokenImage(image) {
   (link || image).after(label);
 }
 document.addEventListener('error', event => replaceBrokenImage(event.target), true);
-document.querySelectorAll('img[data-jaam-fallback]').forEach(image => {
+document.querySelectorAll('img[data-jaam-fallback], .woocommerce-product-gallery img, .products .product img.attachment-woocommerce_thumbnail').forEach(image => {
   if (image.complete && !image.naturalWidth) replaceBrokenImage(image);
 });

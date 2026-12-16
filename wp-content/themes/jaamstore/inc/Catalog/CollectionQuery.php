@@ -20,7 +20,16 @@ final class CollectionQuery
                     return;
                 }
                 $params = wp_unslash($_GET);
+                $query->set('posts_per_page', Storefront::limit());
+                $query->set('has_password',false);
+                $extra = Storefront::tax($params);
+                if ($extra) {
+                    $tax = $query->get('tax_query') ?: [];
+                    $query->set('tax_query', $tax ? [$tax,$extra] : [$extra]);
+                }
                 $args = self::filters($params, $query->get('meta_query') ?: []);
+                // The archive switch requires a positive price on the same in-stock offer.
+                if (($params['available'] ?? '') === '1') $args['jaam_offers']['min'] ??= 1;
                 if (isset($params['orderby']) && !isset($params['sort'])) {
                     $args['jaam_sort'] = 'native';
                 }
@@ -143,7 +152,7 @@ final class CollectionQuery
         return $sql;
     }
 
-    public static function run(array $params = [], int $page = 1, int $limit = 24, bool $facets = true): array
+    public static function run(array $params = [], int $page = 1, int $limit = 24, bool $facets = true, bool $extraFacets = false): array
     {
         $empty = array_fill_keys(self::FACETS, []);
         if (!function_exists('wc_get_product_visibility_term_ids')) {
@@ -166,11 +175,13 @@ final class CollectionQuery
         if (!empty($params['category'])) {
             $tax[] = self::category($params['category']);
         }
+        if ($extra = Storefront::tax($params)) $tax[] = $extra;
         $args = $filters + [
             'post_type' => 'product',
             'post_status' => 'publish',
             'has_password' => false,
             'tax_query' => $tax,
+            'jaam_attributes' => $extraFacets ? Storefront::attributes() : [],
             'fields' => 'ids',
             'paged' => max(1, $page),
             'posts_per_page' => min(250, max(1, $limit)),
@@ -233,6 +244,18 @@ final class CollectionQuery
                         $options[$key][$value] = $value;
                     }
                 }
+            }
+            // Scope optional Woo attributes to the same visible parents, not all terms on the site.
+            $taxonomies = $query->get('jaam_attributes');
+            if ($taxonomies) {
+                $placeholders = implode(',',array_fill(0,count($taxonomies),'%s'));
+                $allowed = $wpdb->prepare("tt.taxonomy IN ($placeholders)",array_values($taxonomies));
+                $terms = $wpdb->get_results("SELECT DISTINCT tt.taxonomy,tt.term_id
+                    FROM ({$query->request}) matched
+                    JOIN {$wpdb->term_relationships} tr ON tr.object_id=matched.ID
+                    JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id
+                    WHERE $allowed");
+                foreach ($terms as $term) $options['attr_'.$term->taxonomy][] = (int)$term->term_id;
             }
             return [];
         };

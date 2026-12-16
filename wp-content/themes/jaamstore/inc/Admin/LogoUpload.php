@@ -5,6 +5,19 @@ final class LogoUpload
 {
     static function boot()
     {
+        // Only retire an owned logo once the replacement has actually been saved.
+        $retire = static function ($old, $new) {
+            $url = $old['logo'] ?? '';
+            if (!$url || $url === ($new['logo'] ?? '')) return;
+            $id = attachment_url_to_postid($url);
+            if ($id && get_post_meta($id, '_jaam_owned_logo', true)) {
+                wp_schedule_single_event(time()+300, 'jaam_retire_logo', [$id]);
+            }
+        };
+        add_action('update_option_jaam_identity', $retire, 10, 2);
+        add_action('delete_option_jaam_identity', static function () use ($retire) {
+            $retire(get_option('jaam_identity'), []);
+        });
         add_action('wp_ajax_jaam_logo', [self::class, 'upload']);
     }
     static function upload()
@@ -28,15 +41,29 @@ final class LogoUpload
         }
         $output = new \DOMDocument();
         self::copy($input->documentElement, $output);
-        add_filter('upload_mimes', fn($mimes) => $mimes + ['svg' => 'image/svg+xml']);
-        $file = wp_upload_bits('jaam-logo.svg', null, $output->saveXML($output->documentElement));
+        $allow = static fn($mimes) => $mimes + ['svg' => 'image/svg+xml'];
+        add_filter('upload_mimes', $allow);
+        try {
+            $file = wp_upload_bits('jaam-logo.svg', null, $output->saveXML($output->documentElement));
+        } finally {
+            remove_filter('upload_mimes', $allow);
+        }
         if ($file['error']) {
             wp_send_json_error();
         }
+        $id = wp_insert_attachment([
+            'post_title'=>'لوگوی جم استور', 'post_mime_type'=>'image/svg+xml', 'post_status'=>'inherit',
+        ], $file['file'], 0, true);
+        if (is_wp_error($id) || !$id) {
+            wp_delete_file($file['file']);
+            wp_send_json_error();
+        }
+        update_post_meta($id, '_jaam_owned_logo', 1);
         wp_send_json_success($file['url']);
     }
-    private static function copy($node, $parent)
+    private static function copy($node, $parent, int $depth = 0)
     {
+        if ($depth > 32) wp_send_json_error();
         $doc = $parent instanceof \DOMDocument ? $parent : $parent->ownerDocument;
         if (
             !in_array(
@@ -94,7 +121,7 @@ final class LogoUpload
         }
         foreach ($node->childNodes as $child) {
             if ($child instanceof \DOMElement) {
-                self::copy($child, $clean);
+                self::copy($child, $clean, $depth + 1);
             }
         }
     }

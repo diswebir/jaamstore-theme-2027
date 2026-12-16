@@ -100,30 +100,11 @@ final class AttributeMapper
                 $brand = $brands[0] ?? '';
             }
         }
-        if (!$brand || ($settings['brand'] ?? '') === 'category') {
-            $categoryOnly = ($settings['brand'] ?? '') === 'category' && $categories;
-            $source = Normalizer::normalize(
-                implode(' ', $categories) . ($categoryOnly ? '' : ' ' . $product->get_name()),
-            );
-            if (
-                preg_match(
-                    '/\b(apple|iphone|macbook|samsung|galaxy|xiaomi|redmi|poco|honor|huawei|motorola)\b/',
-                    $source,
-                    $m,
-                )
-            ) {
-                $brand = match ($m[1]) {
-                    'iphone', 'macbook' => 'apple',
-                    'galaxy' => 'samsung',
-                    'redmi', 'poco' => 'xiaomi',
-                    default => $m[1],
-                };
-            } elseif (($settings['brand'] ?? '') === 'category') {
-                $brand = preg_replace('/^گوشی\s+/u', '', $categories[0] ?? '');
-            }
+        if (($settings['brand'] ?? '') === 'category') {
+            $categoryBrand = Normalizer::brand('', '', $categories);
+            if ($categoryBrand !== '') $brand = $categoryBrand;
         }
-        $brand = Normalizer::normalize($brand);
-        if (in_array($brand, ['iphone','macbook'], true)) $brand = 'apple';
+        $brand = Normalizer::brand($product->get_name(), $brand, $categories);
         $capacities = [
             'storage' => Normalizer::capacities($roles['storage'] ?? []),
             'ram' => Normalizer::capacities($roles['ram'] ?? []),

@@ -42,6 +42,7 @@ final class OfferIndex
     {
         $rows = $skus = [];
         $min = null;
+        $regular = 0;
         $available = false;
         $call = ProductAdapter::callOnly($product);
         foreach (self::products($product) as $child) {
@@ -49,8 +50,9 @@ final class OfferIndex
             $price = $call ? 0 : max(0, (float) $child->get_price());
             if ($stock) {
                 $available = true;
-                if ($price > 0) {
-                    $min = min($min ?? $price, $price);
+                if ($price > 0 && ($min === null || $price < $min)) {
+                    $min = $price;
+                    $regular = $child->is_on_sale() ? (float)$child->get_regular_price() : 0;
                 }
             }
             if ($child->get_sku()) {
@@ -69,6 +71,7 @@ final class OfferIndex
             'skus' => $skus,
             'available' => $available,
             'price' => $min ?? 0,
+            'regular' => $regular,
         ];
     }
 

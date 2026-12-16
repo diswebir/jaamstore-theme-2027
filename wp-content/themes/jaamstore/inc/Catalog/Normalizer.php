@@ -91,6 +91,27 @@ final class Normalizer
             'i phone' => 'iphone',
         ]);
     }
+    public static function brand(string $title, string $explicit, array $categories): string
+    {
+        $title = self::normalize($title);
+        $explicit = self::normalize($explicit);
+        if (preg_match('/\bmacbook\b/', $title)) return 'apple';
+        if (preg_match('/\bmobo\b|(?:^| )موبو(?: |$)/u', $title)) return 'mobo';
+        $known = '/\b(apple|iphone|macbook|mobo|samsung|galaxy|xiaomi|redmi|poco|honor|huawei|motorola)\b/';
+        foreach ([$explicit, $title, self::normalize(implode(' ', $categories))] as $i => $source) {
+            if (preg_match($known, $source, $m)) {
+                return match ($m[1]) {
+                    'iphone', 'macbook' => 'apple',
+                    'galaxy' => 'samsung',
+                    'redmi', 'poco' => 'xiaomi',
+                    default => $m[1],
+                };
+            }
+            if (!$i && $explicit !== '' && !in_array($explicit, ['ساعت هوشمند','گوشی','لپ تاپ','موبایل'], true)) return $explicit;
+        }
+        return '';
+    }
+
     /** Keep series with their number: the letter in Samsung is not the A in A56. */
     public static function tokens(string $query): array
     {

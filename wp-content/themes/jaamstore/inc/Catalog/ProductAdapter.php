@@ -5,9 +5,20 @@ final class ProductAdapter
 {
     static function boot()
     {
-        add_action('init', [Lookup::class, 'install'], 1);
+        add_action('init', static function () {
+            if (function_exists('wc_get_product') && Lookup::install()) Rebuild::schedule();
+        }, 20);
+        add_action(Rebuild::EVENT, [Rebuild::class, 'worker']);
+        add_action('jaam_retry_index', [self::class, 'queue']);
+        add_action('switch_theme', static function () {
+            wp_unschedule_hook(Rebuild::EVENT);
+            wp_unschedule_hook('jaam_retry_index');
+        });
         add_action('before_delete_post', static function ($id) {
-            if (get_post_type($id) === 'product') Lookup::remove($id);
+            if (get_post_type($id) === 'product') {
+                unset(self::$pending[$id]);
+                Mutex::run('product:' . $id, static fn() => Lookup::remove($id));
+            }
         });
         foreach (
             [
@@ -22,7 +33,7 @@ final class ProductAdapter
             ]
             as $event
         ) {
-            add_action('woocommerce_' . $event, [self::class, 'index'], 99);
+            add_action('woocommerce_' . $event, [self::class, 'queue'], 99);
         }
         add_action(
             'set_object_terms',
@@ -62,15 +73,7 @@ final class ProductAdapter
                 3,
             );
         }
-        add_action(
-            'shutdown',
-            static function () {
-                foreach (array_keys(self::$pending) as $id) {
-                    self::index($id);
-                }
-            },
-            50,
-        );
+        add_action('shutdown', [self::class, 'flush'], 50);
         add_action(
             'before_delete_post',
             function ($id, $post) {
@@ -182,6 +185,9 @@ final class ProductAdapter
                     $data['display_price'] = $data['display_regular_price'] = 0;
                 }
                 $data['price_html'] = $child->get_price_html();
+                if (!self::callOnly($child) && $child->is_in_stock() && $child->is_on_sale() && (float)$child->get_price()>0) {
+                    $data['price_html'] = '<del>'.\JaamStore\UI\Money::html($child->get_regular_price()).'</del> '.$data['price_html'];
+                }
                 if ($child->is_in_stock() && (self::callOnly($child) || (float) $child->get_price() <= 0)) {
                     $data['availability_html'] = self::callButton();
                     $data['is_purchasable'] = false;
@@ -194,7 +200,7 @@ final class ProductAdapter
     }
     private static function callButton(): string
     {
-        $mobile = Normalizer::digits(Bootstrap::settings('contact')['mobile']);
+        $mobile = Storefront::phone();
         $number = preg_replace('/[^0-9+]/', '', $mobile);
         return $number
             ? '<a class="button yellow" href="tel:' . esc_attr($number) . '">استعلام از فروشگاه</a>'
@@ -238,7 +244,7 @@ final class ProductAdapter
         return get_post_meta($product->get_id(), '_jaam_caption', true) ?: self::automaticCaption($data);
     }
 
-    private static function automaticCaption(array $data): string
+    public static function automaticCaption(array $data): string
     {
         $parts = [];
         foreach ($data['capacities'] as $role => $values) {
@@ -273,7 +279,7 @@ final class ProductAdapter
         $name = self::name($p);
         $caption = self::caption($p, $data);
         $image = get_the_post_thumbnail_url($id, 'jaam-product-card');
-        $fallback = ProductImage::fallback($p);
+        $fallback = $image ? get_theme_file_uri('assets/images/fallbacks/category-tech.png') : ProductImage::fallback($p);
         $illustrative = !$image;
         $image = $image ?: $fallback;
         return $data +
@@ -289,6 +295,7 @@ final class ProductAdapter
                 'fallback',
                 'illustrative',
             ) + [
+                'regular' => $offers['regular'],
                 'gallery' => $p->get_gallery_image_ids(),
                 'url' => get_permalink($id),
                 'summary' => Normalizer::details_summary($data['specs']),
@@ -298,8 +305,21 @@ final class ProductAdapter
     }
     private static array $prices = [];
     private static array $pending = [];
-    private static function queue($id): void
+    public static function flush(): void
     {
+        foreach (array_keys(self::$pending) as $id) {
+            unset(self::$pending[$id]);
+            if (get_post_type($id) === 'product' && !self::index($id) && !wp_next_scheduled('jaam_retry_index', [$id])) {
+                wp_schedule_single_event(time()+60, 'jaam_retry_index', [$id]);
+            }
+        }
+    }
+
+    public static function queue($id): void
+    {
+        if ($id instanceof \WC_Product) $id = $id->get_id();
+        if (get_post_type($id) === 'product_variation') $id = wp_get_post_parent_id($id);
+        if (!$id) return;
         if (function_exists('wc_get_product') && get_post_type($id) === 'product') {
             AttributeMapper::invalidate((int)$id);
             unset(self::$prices[$id]);
@@ -309,17 +329,16 @@ final class ProductAdapter
 
     static function index($id): bool
     {
-        $p = is_object($id) ? $id : wc_get_product($id);
-        if (!$p) {
-            return false;
-        }
-        if ($p->is_type('variation')) {
-            $id = $p->get_parent_id();
-            if (!$id || !($p = wc_get_product($id))) {
-                return false;
-            }
-        }
-        $id = $p->get_id();
+        if (is_object($id)) $id = $id->get_id();
+        if (get_post_type($id) === 'product_variation') $id = wp_get_post_parent_id($id);
+        if (!$id || !Lookup::install()) return false;
+        return Mutex::run('product:' . $id, static fn() => self::write((int) $id));
+    }
+
+    private static function write(int $id): bool
+    {
+        $p = wc_get_product($id);
+        if (!$p) return false;
         unset(self::$pending[$id], self::$prices[$id]);
         AttributeMapper::invalidate($id);
         // Avoid image fallback, gallery, permalink and UI work while rebuilding the index.
@@ -345,9 +364,6 @@ final class ProductAdapter
             'price' => (int) round(Normalizer::toman($offers['price'])),
             'image' => (int) has_post_thumbnail($id),
         ];
-        if (!Lookup::write($id, $meta, $offers['rows'])) return false;
-        wp_cache_set_posts_last_changed();
-        do_action('jaam_index_written', $id);
-        return true;
+        return Lookup::write($id, $meta, $offers['rows']);
     }
 }

@@ -7,7 +7,7 @@ final class Enqueue
 {
     public static function boot(): void
     {
-        add_action('wp_enqueue_scripts', [self::class, 'frontend']);
+        add_action('wp_enqueue_scripts', [self::class, 'frontend'], 30);
         add_filter('wp_preload_resources', static function (array $resources): array {
             $resources[] = [
                 'href' => get_theme_file_uri('assets/fonts/vazirmatn/variable.woff2'),
@@ -40,8 +40,7 @@ final class Enqueue
 
     public static function frontend(): void
     {
-        $dependencies = [];
-        $preview = isset($_GET['jaam_preview']) && current_user_can('manage_options');
+        $preview = isset($_POST['jaam_preview']) && current_user_can('manage_options');
         $commerce = function_exists('is_woocommerce') && is_woocommerce();
         $orders = function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page());
         $template = basename((string) get_page_template_slug(get_queried_object_id()), '.php');
@@ -57,11 +56,22 @@ final class Enqueue
         foreach ($styles as $name => $enabled) {
             if (!$enabled && !$preview) continue;
             $file = "assets/css/$name.css";
+            if (!str_ends_with($name, '.bundle')) $file = "assets/css/$name.min.css";
             $name = str_replace('.bundle', '', $name);
-            wp_enqueue_style("jaam-$name", get_theme_file_uri($file), $dependencies, self::version($file));
-            $dependencies = ["jaam-$name"];
+            wp_enqueue_style("jaam-$name", get_theme_file_uri($file), [], self::version($file));
+        }
+        if (is_front_page() || $commerce || $template === 'template-daily-price') {
+            foreach (['store','sliders'] as $name) {
+                $file = "assets/js/$name.js";
+                wp_enqueue_script('jaam-'.$name,get_theme_file_uri($file),['jaam-ui'],self::version($file),true);
+            }
+            if (wp_script_is('wc-add-to-cart','registered')) wp_enqueue_script('wc-add-to-cart');
+            wp_localize_script('jaam-store','JaamShop',['cart'=>jaam_page_url('cart')]);
         }
         $file = 'assets/js/ui.js';
         wp_enqueue_script('jaam-ui', get_theme_file_uri($file), [], self::version($file), true);
+        wp_localize_script('jaam-ui', 'JaamImages', [
+            'fallback' => get_theme_file_uri('assets/images/fallbacks/category-tech.png'),
+        ]);
     }
 }

@@ -6,7 +6,7 @@ use JaamStore\Bootstrap;
 /** Keep batch state server-side. A retried request resumes from the last completed ID. */
 final class Rebuild
 {
-    private const VERSION = 4;
+    private const VERSION = 5;
     private const SIZE = 30;
     private const STATE = 'jaam_catalog_rebuild';
     private const STAMP = 'jaam_catalog_stamp';
@@ -25,17 +25,51 @@ final class Rebuild
         return function_exists('wc_get_product') && get_option(self::STAMP) !== self::signature();
     }
 
+    public const EVENT = 'jaam_backfill';
+
+    public static function schedule(int $delay = 1): void
+    {
+        if (self::required() && !wp_next_scheduled(self::EVENT)) {
+            wp_schedule_single_event(time() + $delay, self::EVENT);
+        }
+    }
+
+    public static function worker(): void
+    {
+        if (!self::required()) return;
+        try {
+            self::batch('auto');
+        } catch (\RuntimeException $error) {
+            error_log('JaamStore: ' . $error->getMessage());
+            self::schedule(120);
+            return;
+        }
+        self::schedule();
+    }
+
     public static function batch(string $run): array
+    {
+        $result = Mutex::run('backfill', static fn() => self::step($run));
+        if (!$result) throw new \RuntimeException('بازسازی دیگری در حال اجراست.');
+        return $result;
+    }
+
+    private static function step(string $run): array
     {
         global $wpdb;
         $signature = self::signature();
+        if ($run === 'auto') {
+            if (!self::required()) return ['more'=>false];
+            $current = get_option(self::STATE);
+            $run = ($current['signature'] ?? '') === $signature ? $current['run'] : '';
+        }
         if ($run === '') {
             $state = ['run' => wp_generate_uuid4(), 'signature' => $signature, 'last' => 0, 'processed' => 0];
             delete_option(self::STAMP);
             delete_transient('jaam_counts');
             wc_delete_product_transients();
         } else {
-            $state = get_transient(self::STATE);
+            $state = get_option(self::STATE);
             if (!$state || $state['run'] !== $run || $state['signature'] !== $signature) {
                 throw new \RuntimeException(
                     'نوبت بازسازی یا تنظیمات تغییر کرده است. بازسازی را دوباره آغاز کنید.',
@@ -65,11 +99,11 @@ final class Rebuild
             $state['processed']++;
         }
         if ($more) {
-            if (!set_transient(self::STATE, $state, HOUR_IN_SECONDS)) {
+            if (!update_option(self::STATE, $state, false)) {
                 throw new \RuntimeException('ذخیرهٔ وضعیت بازسازی انجام نشد.');
             }
         } else {
-            delete_transient(self::STATE);
+            delete_option(self::STATE);
             update_option(self::STAMP, $signature, false);
             if (self::required()) throw new \RuntimeException('ثبت نسخهٔ نهایی ایندکس انجام نشد.');
         }

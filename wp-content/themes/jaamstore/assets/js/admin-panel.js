@@ -549,7 +549,7 @@ jQuery(function ($) {
       if (root.length) {
         root.data('config').revision = result.revision;
         if (result.needsIndex && !panel.find('.jaam-index-warning').length) {
-          $('<p class="jaam-index-warning">برای به‌روزرسانی جستجو و فیلترها از <a href="#tools">ابزارها</a> ایندکس را بازسازی کنید.</p>').insertAfter(panel.find('main > [role=status]'));
+          $('<p class="jaam-index-warning">بازسازی خودکار ایندکس در صف است. <a href="#tools">ابزارها</a></p>').insertAfter(panel.find('main > [role=status]'));
         }
         const expanded = root
           .find('details')

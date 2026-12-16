@@ -45,6 +45,11 @@ try {
     $assert(Settings::decode($file) === Settings::decode($defaults), 'legacy settings backup');
     $backup = Settings::backup();
     $assert($backup['version'] === 2 && Settings::decode($backup) === $backup['settings'], 'complete backup round trip');
+    $previous = $backup;
+    unset($previous['settings']['shop']['facets'], $previous['settings']['shop']['per_page']);
+    foreach ($previous['settings']['home']['decisions'] as &$decision) unset($decision['pair']);
+    unset($decision);
+    $assert(Settings::decode($previous)['shop']['per_page'] === 24, 'pre-storefront backup');
     $invalid = [array_replace($file, ['version' => 99])];
     $missing = $backup;
     unset($missing['settings']['identity']['logo']);
@@ -65,6 +70,9 @@ try {
     $duplicate = $defaults;
     $duplicate['home']['sections'][1] = $duplicate['home']['sections'][0];
     $invalid[] = $duplicate;
+    $badPage = $defaults;
+    $badPage['shop']['per_page'] = 101;
+    $invalid[] = $badPage;
     $badLimit = $defaults;
     $badLimit['shop']['limit'] = 251;
     $invalid[] = $badLimit;
@@ -82,7 +90,7 @@ try {
         ['key' => 'first', 'enabled' => false],
         ['key' => 'slides', 'enabled' => true],
     ];
-    $resolved = \JaamStore\Catalog\Sources::homepage($home);
+    $resolved = \JaamStore\Admin\Content::homepage($home);
     $assert(array_keys($resolved) === ['decisions', 'slides'], 'enabled homepage sections in saved order');
     $pageId = wp_insert_post([
         'post_type' => 'page', 'post_status' => 'publish',
@@ -178,9 +186,16 @@ try {
     $call = $create(500, 'instock', true);
     $out = $create(400, 'outofstock');
     $free = $create(0);
+    ProductAdapter::flush();
     $assert(ProductAdapter::index($one->get_id()) && ProductAdapter::index($one->get_id()), 'repeat indexing');
     global $wpdb;
     $assert((int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->prefix}jaam_offers WHERE post_id=%d", $one->get_id())) === 1, 'no duplicate offers');
+    $revisionSql = $wpdb->prepare("SELECT revision FROM {$wpdb->prefix}jaam_catalog WHERE post_id=%d", $one->get_id());
+    $revision = $wpdb->get_var($revisionSql);
+    ProductAdapter::queue($one);
+    ProductAdapter::queue($one->get_id());
+    ProductAdapter::flush();
+    $assert($revision && $wpdb->get_var($revisionSql) === $revision, 'unchanged generation');
     $data = ProductAdapter::read($one);
     $assert(
         $data['canOrder'] && $data['brand'] === 'apple' && $data['ram'] === '8' && $data['storage'] === '256',
@@ -192,6 +207,19 @@ try {
     foreach ([$call, $free] as $p) {
         $assert(ProductAdapter::read($p)['status'] === 'استعلام قیمت' && !$p->is_purchasable(), 'call only');
     }
+    $renderCard = static function ($item) {
+        ob_start();
+        get_template_part('template-parts/catalog/product-card', null, compact('item'));
+        return ob_get_clean();
+    };
+    $assert(str_contains($renderCard($one), 'ajax_add_to_cart'), 'simple card purchase');
+    $assert(!str_contains($renderCard($call), 'ajax_add_to_cart'), 'call card has no purchase');
+    $assert(str_contains($renderCard($out), 'ناموجود'), 'out of stock card');
+    $daily = CollectionQuery::run(['category'=>$parent,'min'=>1,'available'=>1,'sort'=>'cheap'],1,24,false);
+    $assert($daily['ids'] === [$one->get_id(),$two->get_id()], 'daily excludes unavailable, zero and inquiry');
+    $rail = \JaamStore\Admin\Content::homepage(['sections'=>[['key'=>'first','enabled'=>true]],
+        'first'=>['source'=>'manual','products'=>[['id'=>$two->get_id()],['id'=>$one->get_id()]]]]);
+    $assert(array_map(fn($p)=>$p->get_id(),$rail['first']['items']) === [$two->get_id(),$one->get_id()], 'manual rail order');
     $base = [
         'category' => $terms[0],
         'brand' => 'اپل',
@@ -215,6 +243,7 @@ try {
     );
     $one->set_regular_price('30000');
     $one->save();
+    ProductAdapter::flush();
     $assert((int) $wpdb->get_var($wpdb->prepare("SELECT price FROM {$wpdb->prefix}jaam_catalog WHERE post_id=%d", $one->get_id())) === 3000, 'automatic update');
     $assert(CollectionQuery::run($base + ['sort'=>'cheap'], 1, 2)['ids'][0] === $two->get_id(), 'cached order invalidation');
     $variable = new WC_Product_Variable();
@@ -269,6 +298,7 @@ try {
     $assert(isset($modelData['colors']['یاسی'], $modelData['colors']['مشکی']), 'variation swatches');
     $child->set_stock_status('outofstock');
     $child->save();
+    ProductAdapter::flush();
     $assert(CollectionQuery::run($filter + ['ram'=>12])['total'] === 0, 'stock refresh');
     $assert(CollectionQuery::run($filter)['facets']['ram'] === ['8'], 'only in-stock options');
 } finally {

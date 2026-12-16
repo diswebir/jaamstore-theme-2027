@@ -1,20 +1,21 @@
 <?php
+declare(strict_types=1);
 namespace JaamStore\Setup;
 
 use JaamStore\Bootstrap;
 
 final class ThemeSetup
 {
-    static function boot()
+    public static function boot(): void
     {
         add_filter('woocommerce_enqueue_styles', '__return_empty_array');
-        add_filter('document_title_separator', fn() => '|');
+        add_filter('document_title_separator', fn(): string => '|');
         add_filter('document_title_parts', static function (array $parts): array {
             $name = trim(Bootstrap::settings('identity')['name'] ?? '');
             if ($name !== '' && isset($parts['site'])) $parts['site'] = $name;
             return $parts;
         });
-        add_action('after_setup_theme', function () {
+        add_action('after_setup_theme', function (): void {
             foreach (
                 [
                     'title-tag',
