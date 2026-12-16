@@ -168,7 +168,7 @@
           });
         }
       } else if (type === 'group') fields(box,choices,value,sync);
-      else if (['product','page','product_cat','category'].includes(type)) lookup(box,type,value,set,label);
+      else if (['product','post','page','product_cat','category'].includes(type)) lookup(box,type,value,set,label);
       else if (['image','icon'].includes(type)) artwork(box,type,value,set);
       else if (['select','multi'].includes(type)) {
         const select = el(box,'select'); select.multiple = type === 'multi'; select.setAttribute('aria-label',label);

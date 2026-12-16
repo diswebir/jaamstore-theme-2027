@@ -35,7 +35,7 @@ final class Fields
                 'icon' => Icons::get($text) ? $text : '',
                 'count' => max(1, min(500, (int) $text)),
                 'number' => $text === '' ? '' : absint($text),
-                'product', 'page' => $text && get_post_type(absint($text)) === $type ? absint($text) : 0,
+                'product', 'post', 'page' => $text && get_post_type(absint($text)) === $type ? absint($text) : 0,
                 'product_cat', 'category' => $text && term_exists(absint($text), $type) ? absint($text) : 0,
                 'url' => esc_url_raw($text, ['http', 'https', 'tel', 'mailto']),
                 'email' => sanitize_email($text),

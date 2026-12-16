@@ -1203,3 +1203,12 @@ body:has(.compare-tray) .footer {
     width: 16px;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.back-top) { scroll-behavior: smooth; }
+}
+.drawer-services > a { display:flex; padding:10px 0; }
+.lookup-state.loading::before { content:''; width:18px; height:18px; border:2px solid #ddd; border-top-color:currentColor; border-radius:50%; animation:jaam-load .7s linear infinite; }
+@keyframes jaam-load { to { transform:rotate(360deg); } }
+.mega-groups:not(:has(.menu-promo)) { grid-template-columns:1fr; }
+.nav-row { overflow-x:auto; min-width:0; }
+.nav-row > * { flex-shrink:0; }

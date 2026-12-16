@@ -199,37 +199,38 @@ final class OptionsSchema
     private static function header(): array
     {
         $link = [
+            'post' => ['label' => __('مقاله', 'jaamstore'), 'type' => 'post'],
             'title' => ['label' => __('عنوان', 'jaamstore')],
             'category' => ['label' => __('دسته', 'jaamstore'), 'type' => 'product_cat'],
             'page' => ['label' => __('برگه', 'jaamstore'), 'type' => 'page'],
             'url' => ['label' => __('لینک یا فیلتر سفارشی', 'jaamstore'), 'type' => 'url'],
         ];
-        $groups = [];
-        foreach (
-            [
-                ['phones', 'گوشی موبایل', 'smartphone', 'خانواده اپل', 'سری آیفون ۱۷', 'orange'],
-                ['gear', 'لوازم جانبی', 'headphones', 'گجت‌های پوشیدنی', 'ساعت هوشمند', 'ultra'],
-                ['mac', 'مک‌بوک اپل', 'laptop', 'سبک و قدرتمند', 'مک‌بوک ایر', 'air'],
-                ['used', 'گوشی کارکرده', 'refresh-cw', 'خرید اقتصادی', 'آیفون کارکرده', 'blue'],
-                ['journal', 'مجله جم', 'book-open', 'از مجله جم', 'بررسی ایرپاد پرو ۲', 'buds'],
-            ]
-            as [$style, $title, $icon, $badge, $promo, $art]
-        ) {
-            $groups[] = compact('title', 'icon', 'badge', 'promo') + [
-                'style' => 'promo-' . $style,
-                'image' => "store/$art.webp",
-            ];
-        }
-        $nav = array_map(fn($title) => compact('title'), [
-            'دسته‌بندی کالاها',
-            'فروشگاه',
-            'لیست قیمت',
-            'مقایسه محصولات',
-            'مجله جم',
-        ]);
+        $groups = [
+            ['title' => 'محصولات', 'icon' => 'layout-grid', 'mode' => 'roots'],
+            ['title' => 'مجله جم', 'icon' => 'book-open', 'mode' => 'journal', 'style' => 'promo-journal'],
+        ];
+        $routes = [
+            'categories' => 'دسته‌بندی کالاها',
+            'shop' => 'فروشگاه',
+            'daily-price' => 'لیست قیمت',
+            'compare' => 'مقایسه محصولات',
+            'blog' => 'مجله جم',
+        ];
+        $nav = array_map(
+            fn($route, $title) => compact('route', 'title'),
+            array_keys($routes),
+            array_values($routes),
+        );
         $navFields =
-            ['enabled' => ['label' => __('نمایش', 'jaamstore'), 'type' => 'toggle', 'initial' => true]] +
-            $link;
+            [
+                'enabled' => ['label' => __('نمایش', 'jaamstore'), 'type' => 'toggle', 'initial' => true],
+                'route' => [
+                    'label' => __('مسیر پیش‌فرض', 'jaamstore'),
+                    'type' => 'select',
+                    'initial' => '',
+                    'rules' => ['' => 'سفارشی'] + $routes,
+                ],
+            ] + $link;
         return [
             'placeholder' => [
                 'label' => __('متن جستجو', 'jaamstore'),
@@ -264,6 +265,11 @@ final class OptionsSchema
                 'initial' => array_slice($nav, 0, 4),
                 'rules' => $navFields,
             ],
+            'show_empty' => [
+                'label' => __('برچسب بدون محصول', 'jaamstore'),
+                'type' => 'toggle',
+                'initial' => true,
+            ],
             'mega' => [
                 'label' => __('گروه‌های مگامنو', 'jaamstore'),
                 'type' => 'rows',
@@ -276,8 +282,14 @@ final class OptionsSchema
                         'label' => __('چیدمان', 'jaamstore'),
                         'type' => 'select',
                         'initial' => 'auto',
-                        'rules' => ['auto' => 'از زیردسته‌ها', 'manual' => 'ستون‌های دستی'],
+                        'rules' => [
+                            'roots' => 'دسته‌های اصلی',
+                            'auto' => 'از زیردسته‌ها',
+                            'manual' => 'ستون‌های دستی',
+                            'journal' => 'تازه‌های مجله',
+                        ],
                     ],
+                    'topic' => ['label' => __('موضوع مقالات', 'jaamstore'), 'type' => 'category'],
                     'parent' => ['label' => __('دسته مادر', 'jaamstore'), 'type' => 'product_cat'],
                     'columns' => [
                         'label' => __('ستون‌های دستی', 'jaamstore'),
@@ -474,6 +486,7 @@ final class OptionsSchema
                 'خرید بر اساس برند',
                 [
                     'mode' => $mode,
+                    'topic' => ['label' => __('موضوع مقالات', 'jaamstore'), 'type' => 'category'],
                     'parent' => ['label' => __('دسته مادر', 'jaamstore'), 'type' => 'product_cat'],
                     'items' => [
                         'label' => __('برندها', 'jaamstore'),

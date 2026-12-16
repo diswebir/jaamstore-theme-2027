@@ -16,6 +16,7 @@ final class Enqueue {
             }
         }, 1);
         add_action('wp_enqueue_scripts', static function () {
+            wp_enqueue_script_module("jaam-navigation", get_theme_file_uri("assets/js/navigation.js"), [], filemtime(get_theme_file_path("assets/js/navigation.js")));
             wp_enqueue_script_module('jaam-ui', get_theme_file_uri('assets/js/main.js'), [], filemtime(get_theme_file_path('assets/js/main.js')));
             $template = is_page() ? basename((string)get_page_template_slug()) : '';
             $bundles = ['base'];

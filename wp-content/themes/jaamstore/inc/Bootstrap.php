@@ -6,6 +6,7 @@ final class Bootstrap {
     public static function boot(): void {
         add_action('after_setup_theme', [Setup\ThemeSetup::class, 'register']);
         Setup\ClassicMode::register();
+        add_filter("woocommerce_add_to_cart_fragments", [Navigation\Shell::class, "fragments"]);
         Catalog\ProductAdapter::register();
         Catalog\ProductImages::register();
         Catalog\ProductIndex::register();

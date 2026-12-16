@@ -32,7 +32,9 @@ final class CollectionQuery
                 'methods' => 'GET',
                 'permission_callback' => '__return_true',
                 'callback' => static fn($request) => rest_ensure_response(
-                    self::run($request->get_query_params()),
+                    self::run($request->get_query_params()) + [
+                        'categories' => \JaamStore\Navigation\MegaMenuResolver::matches(trim((string)$request['q'])),
+                    ],
                 ),
             ]);
         });

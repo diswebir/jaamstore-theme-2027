@@ -174,7 +174,7 @@ final class AjaxHandlers
                     $items[$term->term_id] = $term->name;
                 }
             }
-        } elseif (in_array($kind, ['product', 'page'], true)) {
+        } elseif (in_array($kind, ['product', 'post', 'page'], true)) {
             foreach (
                 get_posts([
                     'post_type' => $kind,

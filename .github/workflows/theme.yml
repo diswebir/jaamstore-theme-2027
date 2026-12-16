@@ -50,3 +50,8 @@ jobs:
           wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
           wp eval-file "$root/tests/wordpress-admin.php" --user=fixture
           wp eval-file "$root/tests/wordpress-smoke.php"
+          export JAAM_NAV_HTML="$RUNNER_TEMP/navigation.html"
+          wp eval-file "$root/tests/wordpress-navigation.php" --user=fixture
+          cd "$root"
+          npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
+          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/navigation.cjs "$JAAM_NAV_HTML"
