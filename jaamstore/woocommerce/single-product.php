@@ -100,25 +100,28 @@ if ( '' === $in_box && isset( $specs['اقلام همراه'] ) ) {
 // رنگ‌ها: [hex => [hex, name]].
 $colors = isset( $dto['colors'] ) && is_array( $dto['colors'] ) ? $dto['colors'] : [];
 
-// محصولات مشابه: هم‌دسته قابل خرید بدون خود محصول (یک بیشتر می‌گیریم تا حذف جا بیندازد).
+// محصولات مشابه: خانواده دسته (دسته مادر یا خود دسته) عین relatedProducts
+// رفرنس؛ پالایش/مرتب‌سازی/حذف تکراری تصویر در ProductAdapter::related_from.
 $related = [];
 $primary_cat = (string) ( $dto['category'] ?? '' );
 if ( '' !== $primary_cat ) {
-	$related_result = CollectionQuery::query(
-		[
-			'category' => $primary_cat,
-			'limit'    => 9,
-		]
-	);
-	foreach ( (array) ( $related_result['products'] ?? [] ) as $item ) {
-		if ( (int) ( $item['id'] ?? 0 ) === (int) $product->get_id() ) {
-			continue;
-		}
-		$related[] = $item;
-		if ( count( $related ) >= 8 ) {
-			break;
+	$family_param = $primary_cat;
+	if ( ! empty( $dto['primary_category_id'] ) && function_exists( 'get_term' ) ) {
+		$cat_term_obj = get_term( (int) $dto['primary_category_id'], 'product_cat' );
+		if ( $cat_term_obj && ! is_wp_error( $cat_term_obj ) && ! empty( $cat_term_obj->parent ) ) {
+			$family_param = (string) (int) $cat_term_obj->parent;
 		}
 	}
+	$related_result = CollectionQuery::query(
+		[
+			'category' => $family_param,
+			'limit'    => 40,
+		]
+	);
+	$related = ProductAdapter::related_from(
+		isset( $related_result['products'] ) && is_array( $related_result['products'] ) ? $related_result['products'] : [],
+		$dto
+	);
 }
 $related_url = '';
 if ( ! empty( $dto['primary_category_id'] ) ) {

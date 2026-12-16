@@ -95,9 +95,48 @@ class ThemeSetup {
 		if ( '' === trim( $brand ) ) {
 			$brand = function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'name' ) : 'جم استور';
 		}
-		if ( '' !== trim( $brand ) ) {
+		$brand = trim( $brand );
+		if ( '' !== $brand ) {
 			$parts['site'] = $brand;
 		}
+
+		// عنوان تک‌محصول: نام کوتاه عین generateMetadata رفرنس (shortName)،
+		// نه نام کامل وردپرس (ممیزی BUG-6).
+		if ( function_exists( 'is_product' ) && is_product() && function_exists( 'wc_get_product' ) && function_exists( 'get_the_ID' ) ) {
+			$product = wc_get_product( get_the_ID() );
+			if ( $product ) {
+				$dto = \JaamStore\Catalog\ProductAdapter::to_dto( $product );
+				$short = trim( (string) ( $dto['short_name'] ?? '' ) );
+				if ( '' !== $short ) {
+					$parts['title'] = $short;
+				}
+			}
+		}
+
+		// ۴۰۴: عبارت عین رفرنس (صفحه پیدا نشد)، نه ترجمه پیش‌فرض هسته (BUG-10).
+		if ( function_exists( 'is_404' ) && is_404() ) {
+			$parts['title'] = __( 'صفحه پیدا نشد', 'jaamstore' );
+		}
+
+		// صفحه اصلی: وقتی عنوان هسته با نام برند یکی است («جم استور | جم استور»
+		// تکراری می‌شود)، عنوان پیش‌فرض رفرنس ساخته می‌شود:
+		// «جم استور | فروشگاه موبایل و لوازم جانبی» (BUG-10).
+		$is_home_ctx = ( function_exists( 'is_front_page' ) && is_front_page() )
+			|| ( function_exists( 'is_home' ) && is_home() );
+		$current_title = trim( (string) ( $parts['title'] ?? '' ) );
+		if ( $is_home_ctx && '' !== $brand && ( '' === $current_title || $current_title === $brand ) ) {
+			$parts['title'] = $brand;
+			unset( $parts['site'] );
+			$tagline = function_exists( 'get_bloginfo' ) ? trim( (string) get_bloginfo( 'description' ) ) : '';
+			// شعار پیش‌فرض لاتین وردپرس («Just another…») هرگز در عنوان نمی‌آید.
+			if ( '' === $tagline || ! preg_match( '/[\x{0600}-\x{06FF}]/u', $tagline ) ) {
+				$tagline = 'فروشگاه موبایل و لوازم جانبی';
+			}
+			if ( $tagline !== $brand ) {
+				$parts['tagline'] = $tagline;
+			}
+		}
+
 		return $parts;
 	}
 

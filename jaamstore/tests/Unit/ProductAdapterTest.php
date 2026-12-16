@@ -206,4 +206,56 @@ final class ProductAdapterTest extends TestCase {
 		self::assertSame( 'سامسونگ', get_post_meta( 200, '_jaam_brand', true ) );
 		self::assertSame( '', get_post_meta( 102, '_jaam_brand', true ) );
 	}
+
+	/* ---------------- محصولات مشابه (ممیزی BUG-8) ---------------- */
+
+	private function related_dto( array $overrides ): array {
+		return array_merge( [
+			'id'                => 0,
+			'name'              => 'کالا',
+			'category'          => 'apple-phone',
+			'brand'             => 'اپل',
+			'can_order'         => true,
+			'image'             => '',
+			'image_is_original' => true,
+		], $overrides );
+	}
+
+	public function test_related_from_filters_sorts_and_dedupes_like_reference(): void {
+		$current = $this->related_dto( [ 'id' => 1, 'image' => 'self.jpg' ] );
+		$candidates = [
+			// خود محصول حذف می‌شود.
+			$this->related_dto( [ 'id' => 1, 'image' => 'self.jpg' ] ),
+			// تصویر غیراصلی حذف می‌شود.
+			$this->related_dto( [ 'id' => 2, 'image' => 'fake.jpg', 'image_is_original' => false ] ),
+			// هم‌دسته ولی ناموجود و برند متفاوت: آخرتر از قابل‌سفارش هم‌برند.
+			$this->related_dto( [ 'id' => 3, 'image' => 'c.jpg', 'brand' => 'سامسونگ', 'can_order' => false ] ),
+			// هم‌دسته + قابل‌سفارش + هم‌برند: اول.
+			$this->related_dto( [ 'id' => 4, 'image' => 'd.jpg' ] ),
+			// تصویر تکراری با id=4 حذف می‌شود.
+			$this->related_dto( [ 'id' => 5, 'image' => 'd.jpg' ] ),
+			// دسته دیگر خانواده (سامسونگ) ولی قابل‌سفارش: بعد از هم‌دسته‌ها.
+			$this->related_dto( [ 'id' => 6, 'category' => 'samsung-phone', 'brand' => 'سامسونگ', 'image' => 'e.jpg' ] ),
+		];
+
+		$related = ProductAdapter::related_from( $candidates, $current );
+		$ids = array_column( $related, 'id' );
+
+		self::assertSame( [ 4, 3, 6 ], $ids );
+	}
+
+	public function test_related_from_caps_at_eight(): void {
+		$current = $this->related_dto( [ 'id' => 1 ] );
+		$candidates = [];
+		for ( $i = 2; $i <= 15; $i++ ) {
+			$candidates[] = $this->related_dto( [ 'id' => $i, 'image' => 'img-' . $i . '.jpg' ] );
+		}
+
+		$related = ProductAdapter::related_from( $candidates, $current );
+
+		self::assertCount( 8, $related );
+		// تساوی کامل شرایط ← ترتیب ورودی حفظ می‌شود (مرتب‌سازی پایدار).
+		self::assertSame( 2, $related[0]['id'] );
+		self::assertSame( 9, $related[7]['id'] );
+	}
 }

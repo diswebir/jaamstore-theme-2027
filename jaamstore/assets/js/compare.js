@@ -31,6 +31,10 @@
 	}
 
 	function normalizeSearch(value) {
+		// نسخه کامل مشترک با جستجوی سرور (store.js)؛ فال‌بک سبک اگر نبود.
+		if (window.JaamStore && typeof window.JaamStore.normalizeSearch === 'function') {
+			return window.JaamStore.normalizeSearch(value);
+		}
 		return String(value || '')
 			.toLowerCase()
 			.replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })

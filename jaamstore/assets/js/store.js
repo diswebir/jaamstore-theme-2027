@@ -42,6 +42,61 @@
 		return String(value).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[Number(d)]; });
 	}
 
+	// نرمال‌ساز کامل جستجو (پورت normalizeSearch رفرنس + افزوده‌های مستند فاز ۳
+	// در PHP) تا فیلترهای سمت کلاینت (مجله/مقایسه) دقیقاً مثل جستجوی سرور باشند.
+	var SEARCH_WORDS = [
+		[/ای\s*فون/g, 'iphone'],
+		[/گلکسی/g, 'galaxy'],
+		[/ردمی/g, 'redmi'],
+		[/مک\s*بوک/g, 'macbook'],
+		[/ایر\s*پاد|air\s*pods?/g, 'airpod'],
+		[/اپل/g, 'apple'],
+		[/پرو/g, 'pro'],
+		[/مکس/g, 'max'],
+		[/مینی/g, 'mini'],
+		[/اولترا/g, 'ultra'],
+		[/پوکو/g, 'poco'],
+		[/سامسونگ/g, 'samsung'],
+		[/شیایومی|شیائومی|شیاومی/g, 'xiaomi'],
+		[/واتچ|واچ/g, 'watch'],
+		[/بادز/g, 'buds'],
+		[/انر|هانر/g, 'honor'],
+		[/پاور\s*بانک/g, 'powerbank'],
+		[/\bpower\s*bank/g, 'powerbank'],
+		[/ای\s*(?=\d)/g, 'a'],
+		[/اس\s*(?=\d)/g, 's'],
+		[/(^|\s)ا\s*(?=\d)/g, '$1a'],
+		[/ایکس\s*(?=\d)/g, 'x'],
+		[/نوت/g, 'note'],
+		[/هندزفری/g, 'هدفون'],
+		[/موتورولا/g, 'motorola'],
+		[/پلاس/g, 'plus'],
+		[/لایت/g, 'lite'],
+		[/هواوی/g, 'huawei'],
+		[/ایر/g, 'air']
+	];
+
+	function normalizeSearch(value) {
+		var str = String(value || '')
+			.replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+			.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+			.toLowerCase()
+			.replace(/ي|ى/g, 'ی')
+			.replace(/ك/g, 'ک')
+			.replace(/آ/g, 'ا')
+			.replace(/[ً-ٟـ]/g, '')
+			.replace(/[-_+\u200c|.()،,\/]/g, ' ');
+		for (var i = 0; i < SEARCH_WORDS.length; i++) {
+			str = str.replace(SEARCH_WORDS[i][0], SEARCH_WORDS[i][1]);
+		}
+		return str
+			.replace(/(iphone|samsung|galaxy|redmi|note|poco|pro|xiaomi|airpod)(?=[a-z0-9])/g, '$1 ')
+			.replace(/([a-z])(\d)/g, '$1 $2')
+			.replace(/(\d)([a-z])/g, '$1 $2')
+			.replace(/\s+/g, ' ')
+			.trim();
+	}
+
 	function validData(value) {
 		return !!value && typeof value === 'object' &&
 			Array.isArray(value.favorites) && Array.isArray(value.compare) && Array.isArray(value.cart);
@@ -175,19 +230,6 @@
 		});
 	}
 
-	function bindCounts() {
-		var counts = {
-			favorites: state.favorites.length,
-			compare: state.compare.length,
-			cartItems: state.cart.length,
-			cartQty: cartQty()
-		};
-		document.querySelectorAll('[data-jaam-count-for]').forEach(function (el) {
-			var key = el.getAttribute('data-jaam-count-for');
-			if (key in counts) el.textContent = fa(counts[key]);
-		});
-	}
-
 	function renderTray() {
 		var tray = document.querySelector('[data-jaam-compare-tray]');
 		var mini = document.querySelector('[data-jaam-tray-mini]');
@@ -246,7 +288,6 @@
 			});
 		}
 		syncButtons();
-		bindCounts();
 		renderTray();
 		document.dispatchEvent(new window.CustomEvent('jaamstore:state', { detail: snapshot() }));
 	}
@@ -439,7 +480,8 @@
 		clearCart: clearCart,
 		clearCompare: clearCompare,
 		ensureProduct: ensureProduct,
-		fa: fa
+		fa: fa,
+		normalizeSearch: normalizeSearch
 	};
 	window.JaamStore = api;
 

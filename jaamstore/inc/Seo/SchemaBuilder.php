@@ -167,7 +167,8 @@ final class SchemaBuilder {
 						'url'  => '' !== $slug && function_exists( 'get_term_link' ) ? (string) get_term_link( $slug, 'product_cat' ) : '',
 					];
 				}
-				$items[] = [ 'name' => (string) ( $dto['name'] ?? '' ), 'url' => (string) ( $dto['url'] ?? '' ) ];
+				// آیتم جاری اسکیما با بردکرامب بصری یکی باشد (نام کوتاه محصول).
+				$items[] = [ 'name' => (string) ( $dto['short_name'] ?? $dto['name'] ?? '' ), 'url' => (string) ( $dto['url'] ?? '' ) ];
 			}
 			return $items;
 		}

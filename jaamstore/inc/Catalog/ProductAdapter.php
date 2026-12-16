@@ -756,6 +756,78 @@ class ProductAdapter {
 	}
 
 	/**
+	 * محصولات مشابه از روی نامزدهای هم‌خانواده (عین relatedProducts رفرنس):
+	 * حذف خود محصول و محصولات بدون تصویر اصلی، حذف تکراری بر اساس تصویر،
+	 * مرتب‌سازی «هم‌دسته ← قابل‌سفارش ← هم‌برند» و سقف ۸.
+	 * محدوده خانواده (دسته مادر) را فراخواننده با کوئری تعیین می‌کند.
+	 *
+	 * @param array<int,array<string,mixed>> $candidates DTOهای نامزد
+	 * @param array<string,mixed>            $current    DTO محصول جاری
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function related_from( array $candidates, array $current ): array {
+		$self_id = (int) ( $current['id'] ?? 0 );
+		$self_cat = (string) ( $current['category'] ?? '' );
+		$self_brand = trim( (string) ( $current['brand'] ?? '' ) );
+
+		$pool = [];
+		foreach ( $candidates as $dto ) {
+			if ( ! is_array( $dto ) || (int) ( $dto['id'] ?? 0 ) === $self_id ) {
+				continue;
+			}
+			if ( empty( $dto['image_is_original'] ) ) {
+				continue;
+			}
+			// موقعیت اصلی برای مرتب‌سازی پایدار (عین ثبات Array.sort در JS رفرنس).
+			$dto['_jaam_related_pos'] = count( $pool );
+			$pool[] = $dto;
+		}
+
+		usort(
+			$pool,
+			static function ( array $a, array $b ) use ( $self_cat, $self_brand ): int {
+				$same_cat = ( (string) ( $a['category'] ?? '' ) === $self_cat ? 1 : 0 ) <=> ( (string) ( $b['category'] ?? '' ) === $self_cat ? 1 : 0 );
+				if ( 0 !== $same_cat ) {
+					return -$same_cat;
+				}
+				$can_a = ! empty( $a['can_order'] ) ? 1 : 0;
+				$can_b = ! empty( $b['can_order'] ) ? 1 : 0;
+				if ( $can_a !== $can_b ) {
+					return $can_b <=> $can_a;
+				}
+				if ( '' !== $self_brand ) {
+					$brand_a = ( trim( (string) ( $a['brand'] ?? '' ) ) === $self_brand ) ? 1 : 0;
+					$brand_b = ( trim( (string) ( $b['brand'] ?? '' ) ) === $self_brand ) ? 1 : 0;
+					if ( $brand_a !== $brand_b ) {
+						return $brand_b <=> $brand_a;
+					}
+				}
+				// تساوی کامل ← ترتیب ورودی (مرتب‌سازی پایدار JS).
+				return (int) ( $a['_jaam_related_pos'] ?? 0 ) <=> (int) ( $b['_jaam_related_pos'] ?? 0 );
+			}
+		);
+
+		$out = [];
+		$seen_images = [];
+		foreach ( $pool as $dto ) {
+			$image = trim( (string) ( $dto['image'] ?? '' ) );
+			if ( '' !== $image ) {
+				if ( isset( $seen_images[ $image ] ) ) {
+					continue;
+				}
+				$seen_images[ $image ] = true;
+			}
+			unset( $dto['_jaam_related_pos'] );
+			$out[] = $dto;
+			if ( count( $out ) >= 8 ) {
+				break;
+			}
+		}
+
+		return $out;
+	}
+
+	/**
 	 * گروه‌های دستی مشخصات سریع متاباکس روی گروه‌بندی خودکار سوار می‌شوند:
 	 * کلید مشخصات سریع اگر گروهش در خروجی نیست، در همان گروه (پیش از «سایر»)
 	 * قرار می‌گیرد تا گروه‌بندی دستی مدیر حفظ شود.

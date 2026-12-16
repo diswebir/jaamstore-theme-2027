@@ -25,7 +25,10 @@ $contact = OptionsStorage::get_section( 'contact' );
 $per_page = isset( $daily['per_page'] ) ? max( 1, min( 500, (int) $daily['per_page'] ) ) : 100;
 $banner_text = trim( (string) ( $daily['banner_text'] ?? '' ) );
 
-$raw = [ 'limit' => $per_page ];
+// لیست قیمت روز فقط کالاهای قابل سفارش را نشان می‌دهد (عین daily رفرنس:
+// available=1 + دسته انتخابی تب ۵؛ پیش‌فرض رفرنس دسته موبایل بود که این‌جا
+// با category_id تنظیمات قابل تغییر است — ممیزی BUG-7).
+$raw = [ 'limit' => $per_page, 'available' => '1' ];
 foreach ( [ 'q', 'brand', 'sort', 'page' ] as $key ) {
 	if ( isset( $_GET[ $key ] ) ) {
 		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );

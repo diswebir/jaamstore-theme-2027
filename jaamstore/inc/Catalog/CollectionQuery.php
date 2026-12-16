@@ -38,8 +38,11 @@ class CollectionQuery {
 		if ( $limit < 1 ) {
 			$limit = 24;
 		}
-		if ( $limit > 100 ) {
-			$limit = 100;
+		// سقف ۵۰۰ هم‌خوان با سقف تنظیم per_page لیست قیمت روز (رفرنس: ۱۰۰ ثابت
+		// برای daily-price و ۲۴ برای فروشگاه پیش‌فرض‌اند؛ سقف داخلی ۵۰۰ است تا
+		// تنظیم ادمین تا ۵۰۰ واقعاً اعمال شود — ممیزی BUG-5).
+		if ( $limit > 500 ) {
+			$limit = 500;
 		}
 
 		$page = isset( $raw['page'] ) ? (int) Normalizer::latin_digits( (string) $raw['page'] ) : 1;

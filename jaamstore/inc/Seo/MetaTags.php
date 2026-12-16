@@ -128,7 +128,15 @@ final class MetaTags {
 		}
 
 		if ( function_exists( 'is_front_page' ) && is_front_page() ) {
-			$ctx['title'] = $site_name;
+			// عنوان پیش‌فرض رفرنس: «جم استور | فروشگاه موبایل و لوازم جانبی»
+			// (شعار فارسی تنظیمات وردپرس اگر بود، وگرنه توصیف پیش‌فرض رفرنس).
+			$tagline = function_exists( 'get_bloginfo' ) ? trim( (string) get_bloginfo( 'description' ) ) : '';
+			if ( '' === $tagline || ! preg_match( '/[\x{0600}-\x{06FF}]/u', $tagline ) ) {
+				$tagline = 'فروشگاه موبایل و لوازم جانبی';
+			}
+			$ctx['title'] = '' !== $site_name && $tagline !== $site_name
+				? $site_name . ' | ' . $tagline
+				: $site_name;
 			$desc = function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'description' ) : '';
 			if ( '' === trim( $desc ) && function_exists( 'jaam_option' ) ) {
 				$desc = (string) jaam_option( 'general', 'footer_about', '' );
@@ -143,7 +151,8 @@ final class MetaTags {
 			$product = wc_get_product( get_the_ID() );
 			$dto = $product ? ProductAdapter::to_dto( $product ) : null;
 			if ( is_array( $dto ) ) {
-				$ctx['title'] = (string) ( $dto['name'] ?? '' );
+				// og:title محصول با نام کوتاه عین متادیتای رفرنس (BUG-6).
+				$ctx['title'] = (string) ( $dto['short_name'] ?? $dto['name'] ?? '' );
 				$excerpt = function_exists( 'get_the_excerpt' ) ? (string) get_the_excerpt( get_the_ID() ) : '';
 				$ctx['description'] = '' !== trim( $excerpt )
 					? $excerpt

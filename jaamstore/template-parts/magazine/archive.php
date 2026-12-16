@@ -81,7 +81,7 @@ ob_start();
 <?php
 $head_actions = (string) ob_get_clean();
 ?>
-<div class="wrap inner-page mag-page">
+<main id="main-content" class="wrap inner-page mag-page">
 	<?php
 	get_template_part(
 		'template-parts/ui/crumbs',
@@ -207,4 +207,4 @@ $head_actions = (string) ob_get_clean();
 		);
 		?>
 	<?php endif; ?>
-</div>
+</main>

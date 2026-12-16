@@ -559,7 +559,23 @@ if ( ! function_exists( 'register_sidebar' ) ) {
 	function register_sidebar( $args = [] ) { return 1; }
 }
 if ( ! function_exists( 'get_bloginfo' ) ) {
-	function get_bloginfo( $show = '' ) { return 'example.test'; }
+	function get_bloginfo( $show = '' ) { return $GLOBALS['jaam_fake_bloginfo'][ $show ] ?? 'example.test'; }
+}
+// بافت جاری برای تست‌های عنوان سند (ThemeSetup::title_parts) — ممیزی ۲۰۲۶.
+if ( ! function_exists( 'get_the_ID' ) ) {
+	function get_the_ID() { return (int) ( $GLOBALS['jaam_fake_current_id'] ?? 0 ); }
+}
+if ( ! function_exists( 'is_product' ) ) {
+	function is_product() { return ! empty( $GLOBALS['jaam_fake_is_product'] ); }
+}
+if ( ! function_exists( 'is_404' ) ) {
+	function is_404() { return ! empty( $GLOBALS['jaam_fake_is_404'] ); }
+}
+if ( ! function_exists( 'is_front_page' ) ) {
+	function is_front_page() { return ! empty( $GLOBALS['jaam_fake_is_front_page'] ); }
+}
+if ( ! function_exists( 'is_home' ) ) {
+	function is_home() { return ! empty( $GLOBALS['jaam_fake_is_home'] ); }
 }
 if ( ! function_exists( 'wp_get_theme' ) ) {
 	function wp_get_theme() {
@@ -668,6 +684,12 @@ function jaam_fake_reset_state(): void {
 	$GLOBALS['jaam_test_options'] = [];
 	$GLOBALS['jaam_fake_orders'] = [];
 	$GLOBALS['jaam_fake_next_page_id'] = 9000;
+	$GLOBALS['jaam_fake_bloginfo'] = [];
+	$GLOBALS['jaam_fake_current_id'] = 0;
+	$GLOBALS['jaam_fake_is_product'] = false;
+	$GLOBALS['jaam_fake_is_404'] = false;
+	$GLOBALS['jaam_fake_is_front_page'] = false;
+	$GLOBALS['jaam_fake_is_home'] = false;
 	// memo درون‌پردازه‌ای کش فرانت (فاز ۸) هم باید بین تست‌ها پاک شود.
 	if ( class_exists( '\\JaamStore\\Setup\\FrontCache' ) ) {
 		\JaamStore\Setup\FrontCache::flush_all();

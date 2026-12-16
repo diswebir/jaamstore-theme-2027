@@ -14,6 +14,17 @@ $favicon_url = jaam_resolve_image( (string) jaam_option( 'general', 'favicon_url
 if ( '' === $favicon_url ) {
 	$favicon_url = get_template_directory_uri() . '/assets/images/favicon.svg';
 }
+// نوع MIME بر اساس پسوند واقعی فایل (پنل ممکن است PNG/JPG بگیرد، نه فقط SVG).
+$favicon_path = parse_url( $favicon_url, PHP_URL_PATH );
+$favicon_ext  = is_string( $favicon_path ) ? strtolower( pathinfo( $favicon_path, PATHINFO_EXTENSION ) ) : '';
+$favicon_type = [
+	'svg'  => 'image/svg+xml',
+	'png'  => 'image/png',
+	'jpg'  => 'image/jpeg',
+	'jpeg' => 'image/jpeg',
+	'webp' => 'image/webp',
+	'ico'  => 'image/x-icon',
+][ $favicon_ext ] ?? '';
 
 $mega           = MegaMenuResolver::resolve();
 $bar_items      = isset( $mega['bar'] ) && is_array( $mega['bar'] ) ? $mega['bar'] : [];
@@ -29,7 +40,7 @@ $support_href   = MegaMenuResolver::tel_href( $support_raw );
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<link rel="icon" href="<?php echo esc_url( $favicon_url ); ?>" type="image/svg+xml">
+	<link rel="icon" href="<?php echo esc_url( $favicon_url ); ?>"<?php echo '' !== $favicon_type ? ' type="' . esc_attr( $favicon_type ) . '"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی از نگاشت پسوند. ?>>
 	<?php wp_head(); ?>
 </head>
 <body id="top" <?php body_class(); ?>>

@@ -84,7 +84,8 @@ final class CollectionQueryTest extends TestCase {
 		self::assertSame( 'default', CollectionQuery::normalize_params( [ 'sort' => 'cheapest' ] )['sort'] );
 		self::assertSame( 'default', CollectionQuery::normalize_params( [ 'sort' => 'recommended' ] )['sort'] );
 		self::assertSame( 24, CollectionQuery::normalize_params( [ 'limit' => 0 ] )['limit'] );
-		self::assertSame( 100, CollectionQuery::normalize_params( [ 'limit' => 999 ] )['limit'] );
+		self::assertSame( 500, CollectionQuery::normalize_params( [ 'limit' => 999 ] )['limit'] );
+		self::assertSame( 250, CollectionQuery::normalize_params( [ 'limit' => 250 ] )['limit'] );
 		self::assertSame( 1, CollectionQuery::normalize_params( [ 'page' => 0 ] )['page'] );
 		self::assertSame( 0.0, CollectionQuery::normalize_params( [ 'min' => -5 ] )['min'] );
 		self::assertFalse( CollectionQuery::normalize_params( [ 'available' => '0' ] )['available'] );
