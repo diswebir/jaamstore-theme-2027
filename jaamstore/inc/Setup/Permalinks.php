@@ -56,6 +56,46 @@ class Permalinks {
 
 	public static function register(): void {
 		add_action( 'init', [ __CLASS__, 'register_rewrites' ] );
+		// ساخت خودکار برگه‌های سیستمی هنگام فعال‌سازی قالب و یک بار هم روی
+		// اولین admin_init پس از فعال‌سازی (برای مسیرهایی که ساخت برگه در
+		// after_switch_theme ممکن نیست) — بدون نیاز به اقدام دستی ادمین.
+		add_action( 'after_switch_theme', [ __CLASS__, 'on_theme_activation' ] );
+		add_action( 'admin_init', [ __CLASS__, 'ensure_pages_after_activation' ] );
+	}
+
+	/** نشانگر نصب برگه‌های سیستمی (فقط برای اجرای یک‌باره پس از فعال‌سازی). */
+	private const PAGES_INSTALLED_OPTION = 'jaamstore_system_pages_ready';
+
+	/** فعال‌سازی قالب: ساخت برگه‌ها + flush قوانین بازنویسی (aliasهای فارسی). */
+	public static function on_theme_activation(): void {
+		self::create_system_pages();
+		self::mark_pages_ready();
+		self::register_rewrites();
+		if ( function_exists( 'flush_rewrite_rules' ) ) {
+			flush_rewrite_rules();
+		}
+	}
+
+	/**
+	 * اجرای یک‌باره پس از فعال‌سازی روی اولین admin_init — اگر به هر دلیلی
+	 * after_switch_theme برگه‌ها را نساخت، اینجا ساخته و flush می‌شوند.
+	 * پس از ثبت نشانگر دیگر هرگز خودکار اجرا نمی‌شود (حذف عمدی برگه توسط
+	 * ادمین محترم است؛ دکمه پنل همچنان قابل استفاده است).
+	 */
+	public static function ensure_pages_after_activation(): void {
+		if ( ! function_exists( 'get_option' ) || ! function_exists( 'update_option' ) ) {
+			return;
+		}
+		if ( get_option( self::PAGES_INSTALLED_OPTION ) ) {
+			return;
+		}
+		self::on_theme_activation();
+	}
+
+	private static function mark_pages_ready(): void {
+		if ( function_exists( 'update_option' ) ) {
+			update_option( self::PAGES_INSTALLED_OPTION, '1', false );
+		}
 	}
 
 	public static function system_pages(): array {
@@ -184,6 +224,14 @@ class Permalinks {
 			}
 
 			$created[] = $key;
+		}
+
+		self::mark_pages_ready();
+
+		// وقتی برگه تازه ساخته شد، قوانین بازنویسی (از جمله aliasهای فارسی)
+		// باید بلافاصله معتبر شوند؛ flush کردن در مسیر فعال‌سازی هم انجام می‌شود.
+		if ( $created && function_exists( 'flush_rewrite_rules' ) ) {
+			flush_rewrite_rules();
 		}
 
 		return [ 'created' => $created, 'skipped' => $skipped ];

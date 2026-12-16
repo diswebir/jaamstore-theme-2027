@@ -475,7 +475,7 @@ trait OptionsTabsRenderer {
 		$i = self::instance();
 		?>
 		<div class="jaam-tab-panel" id="jaam-tab-tools" role="tabpanel">
-			<input type="hidden" id="jaam-options-revision" value="<?php echo esc_attr( (string) OptionsSchema::revision() ); ?>">
+			<input type="hidden" id="jaam-options-revision" name="jaam_revision" value="<?php echo esc_attr( (string) OptionsSchema::revision() ); ?>">
 			<h2><?php esc_html_e( 'ابزارهای سیستم و پشتیبان‌گیری', 'jaamstore' ); ?></h2>
 			<p class="jaam-tab-desc"><?php esc_html_e( 'ساخت برگه‌های سیستمی خالی (بدون هیچ محصول یا مقاله تستی)، بازسازی ایندکس جستجوی فارسی و برون‌بری/درون‌ریزی تنظیمات قالب.', 'jaamstore' ); ?></p>
 

@@ -50,34 +50,43 @@
 		[/ردمی/g, 'redmi'],
 		[/مک\s*بوک/g, 'macbook'],
 		[/ایر\s*پاد|air\s*pods?/g, 'airpod'],
-		[/اپل/g, 'apple'],
-		[/پرو/g, 'pro'],
-		[/مکس/g, 'max'],
-		[/مینی/g, 'mini'],
-		[/اولترا/g, 'ultra'],
+		// اصطلاحات کوتاه فقط مستقل از واژه‌های فارسی جایگزین می‌شوند (هم‌گام با PHP، بند E ممیزی).
+		[/(?<![\u0600-\u06FF])اپل(?![\u0600-\u06FF])/g, 'apple'],
+		[/(?<![\u0600-\u06FF])پرو(?![\u0600-\u06FF])/g, 'pro'],
+		[/(?<![\u0600-\u06FF])مکس(?![\u0600-\u06FF])/g, 'max'],
+		[/(?<![\u0600-\u06FF])مینی(?![\u0600-\u06FF])/g, 'mini'],
+		[/(?<![\u0600-\u06FF])اولترا(?![\u0600-\u06FF])/g, 'ultra'],
 		[/پوکو/g, 'poco'],
 		[/سامسونگ/g, 'samsung'],
 		[/شیایومی|شیائومی|شیاومی/g, 'xiaomi'],
 		[/واتچ|واچ/g, 'watch'],
 		[/بادز/g, 'buds'],
-		[/انر|هانر/g, 'honor'],
+		[/(?<![\u0600-\u06FF])(?:انر|هانر)(?![\u0600-\u06FF])/g, 'honor'],
 		[/پاور\s*بانک/g, 'powerbank'],
 		[/\bpower\s*bank/g, 'powerbank'],
 		[/ای\s*(?=\d)/g, 'a'],
 		[/اس\s*(?=\d)/g, 's'],
 		[/(^|\s)ا\s*(?=\d)/g, '$1a'],
 		[/ایکس\s*(?=\d)/g, 'x'],
-		[/نوت/g, 'note'],
+		[/(?<![\u0600-\u06FF])نوت(?![\u0600-\u06FF])/g, 'note'],
 		[/هندزفری/g, 'هدفون'],
 		[/موتورولا/g, 'motorola'],
-		[/پلاس/g, 'plus'],
-		[/لایت/g, 'lite'],
+		[/(?<![\u0600-\u06FF])پلاس(?![\u0600-\u06FF])/g, 'plus'],
+		[/(?<![\u0600-\u06FF])لایت(?![\u0600-\u06FF])/g, 'lite'],
 		[/هواووی|هواوی/g, 'huawei'],
-		[/ایر/g, 'air']
+		[/(?<![\u0600-\u06FF])ایر(?![\u0600-\u06FF])/g, 'air']
 	];
 
 	function normalizeSearch(value) {
-		var str = String(value || '')
+		var str = String(value || '');
+		// decode تکه‌های percent-encoded معتبر (هم‌گام با PHP، بند E ممیزی) تا
+		// تکه‌های %XX وارد ایندکس/جستجوی کلاینت نشوند؛ توالی نامعتبر دست‌نخورده می‌ماند.
+		if (str.indexOf('%') !== -1) {
+			str = str.replace(/(?:%[0-9A-Fa-f]{2})+/g, function (run) {
+				try { return decodeURIComponent(run); } catch (e) { return run; }
+			});
+		}
+		str = str
 			.replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
 			.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
 			.toLowerCase()

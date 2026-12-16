@@ -24,6 +24,9 @@ namespace JaamStore\Catalog;
 
 class CollectionQuery {
 
+	/** در این درخواست کوئری از ایندکس تایپ‌دار آمده است (CatalogIndex) یا نه. */
+	private static bool $table_driven = false;
+
 	/** نرمال‌سازی و اعتبارسنجی پارامترهای خام ورودی (قابل تست بدون وردپرس). */
 	public static function normalize_params( array $raw ): array {
 		$q = isset( $raw['q'] ) ? (string) $raw['q'] : '';
@@ -369,6 +372,24 @@ class CollectionQuery {
 		if ( '' !== $params['slug'] ) {
 			unset( $facet_args['post_name__in'] );
 		}
+		if ( self::$table_driven ) {
+			// facets از مجموعه «جستجو+دسته» بدون فیلترهای فرعی: شناسه‌های تایپ‌دار
+			// فقط با ترم جستجو (و قانون airpod) دوباره حل می‌شوند؛ دسته با tax_query می‌ماند.
+			$facet_ids = CatalogIndex::query_ids(
+				[
+					'terms'             => array_values( $q_terms ),
+					'force_brand_apple' => in_array( 'airpod', $q_terms, true ),
+				]
+			);
+			if ( null !== $facet_ids ) {
+				if ( ! $facet_ids ) {
+					return [];
+				}
+				$facet_args['post__in'] = $facet_ids;
+				unset( $facet_args['meta_query'] );
+				return self::fetch_ids_chunked( $facet_args );
+			}
+		}
 		$facet_meta = self::build_meta_query( $params, false );
 		// محدودیت خاص airpod (فقط برند اپل) در facets هم حفظ می‌شود.
 		if ( in_array( 'airpod', $q_terms, true ) ) {
@@ -646,9 +667,55 @@ class CollectionQuery {
 		if ( $tax_query ) {
 			$base_args['tax_query'] = $tax_query;
 		}
-		$meta_facets = self::build_meta_query( $params, true );
-		if ( $meta_facets ) {
-			$base_args['meta_query'] = $meta_facets;
+		// مسیر تایپ‌دار (بند B): جستجو و همه فست‌ها از جدول CatalogIndex حل
+		// می‌شوند و به post__in تبدیل می‌گردند؛ meta_query جستجو/فست دیگر ساخته
+		// نمی‌شود. اگر جدول در دسترس نبود (مثلاً محیط تست) مسیر قدیمی متا فعال است.
+		self::$table_driven = false;
+		$needs_index        = (bool) $q_terms
+			|| '' !== $params['brand']
+			|| '' !== $params['storage']
+			|| '' !== $params['ram']
+			|| $params['min'] > 0
+			|| $params['max'] > 0
+			|| $params['available']
+			|| in_array( 'featured', [ (string) ( $params['source'] ?? '' ) ], true )
+			|| in_array( 'sale', [ (string) ( $params['source'] ?? '' ) ], true )
+			|| in_array( 'airpod', $q_terms, true );
+		if ( $needs_index && CatalogIndex::ensure_ready() ) {
+			$table_ids = CatalogIndex::query_ids(
+				[
+					'terms'              => array_values( $q_terms ),
+					'brand'              => $params['brand'],
+					'storage'            => $params['storage'],
+					'ram'                => $params['ram'],
+					'min'                => $params['min'],
+					'max'                => $params['max'],
+					'available'          => $params['available'],
+					'require_orderable'  => $params['min'] > 0 || $params['max'] > 0,
+					'source'             => (string) ( $params['source'] ?? '' ),
+					'force_brand_apple'  => in_array( 'airpod', $q_terms, true ),
+				]
+			);
+			if ( null !== $table_ids ) {
+				if ( ! empty( $params['include'] ) ) {
+					$include   = array_map( 'intval', (array) $params['include'] );
+					$table_ids = array_values( array_filter( $include, static function ( $id ) use ( $table_ids ) {
+						return in_array( $id, $table_ids, true );
+					} ) );
+				}
+				if ( ! $table_ids ) {
+					return $empty;
+				}
+				$base_args['post__in']   = $table_ids;
+				self::$table_driven      = true;
+			}
+		}
+
+		if ( ! self::$table_driven ) {
+			$meta_facets = self::build_meta_query( $params, true );
+			if ( $meta_facets ) {
+				$base_args['meta_query'] = $meta_facets;
+			}
 		}
 		if ( $post__not_in ) {
 			$base_args['post__not_in'] = $post__not_in;
@@ -656,11 +723,11 @@ class CollectionQuery {
 		if ( '' !== $params['slug'] ) {
 			$base_args['post_name__in'] = [ $params['slug'] ];
 		}
-		if ( ! empty( $params['include'] ) ) {
+		if ( ! empty( $params['include'] ) && ! self::$table_driven ) {
 			$base_args['post__in'] = $params['include'];
 		}
-		// جستجوی airpod فقط برند اپل (عین رفرنس).
-		if ( in_array( 'airpod', $q_terms, true ) ) {
+		// جستجوی airpod فقط برند اپل (عین رفرنس) — در مسیر تایپ‌دار force_brand_apple همین کار را کرد.
+		if ( in_array( 'airpod', $q_terms, true ) && ! self::$table_driven ) {
 			$base_args['meta_query'] = isset( $base_args['meta_query'] ) && is_array( $base_args['meta_query'] ) ? $base_args['meta_query'] : [ 'relation' => 'AND' ];
 			$base_args['meta_query'][] = [ 'key' => '_jaam_brand', 'value' => 'اپل', 'compare' => '=' ];
 		}

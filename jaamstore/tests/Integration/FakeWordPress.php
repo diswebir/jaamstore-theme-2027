@@ -623,6 +623,78 @@ if ( ! function_exists( 'wp_create_nonce' ) ) {
 if ( ! function_exists( 'wp_verify_nonce' ) ) {
 	function wp_verify_nonce( $nonce, $action ) { return 'fake-nonce' === (string) $nonce; }
 }
+if ( ! class_exists( 'JaamFakeJsonResponse' ) ) {
+	/** جایگزین wp_die در wp_send_json_*: پاسخ را برای assert در تست حمل می‌کند. */
+	class JaamFakeJsonResponse extends RuntimeException {
+		/** @param mixed $data */
+		public function __construct( public bool $success, public $data, public int $status ) {
+			parent::__construct( 'wp_send_json_' . ( $success ? 'success' : 'error' ) );
+		}
+	}
+}
+if ( ! function_exists( 'wp_send_json_success' ) ) {
+	function wp_send_json_success( $data = null, $status = 200 ) {
+		throw new JaamFakeJsonResponse( true, $data, is_int( $status ) ? $status : 200 );
+	}
+}
+if ( ! function_exists( 'wp_send_json_error' ) ) {
+	function wp_send_json_error( $data = null, $status = 200 ) {
+		throw new JaamFakeJsonResponse( false, $data, is_int( $status ) ? $status : 403 );
+	}
+}
+if ( ! function_exists( 'add_rewrite_rule' ) ) {
+	function add_rewrite_rule( $regex, $query, $priority = 'bottom' ) {
+		$GLOBALS['jaam_fake_rewrite_rules'][ (string) $regex ] = [
+			'query'    => (string) $query,
+			'priority' => (string) $priority,
+		];
+		return true;
+	}
+}
+if ( ! function_exists( 'flush_rewrite_rules' ) ) {
+	function flush_rewrite_rules( $hard = true ) {
+		$GLOBALS['jaam_fake_flush_count'] = ( $GLOBALS['jaam_fake_flush_count'] ?? 0 ) + 1;
+		return true;
+	}
+}
+if ( ! function_exists( 'dbDelta' ) ) {
+	function dbDelta( $queries = '', $execute = true ) {
+		$GLOBALS['jaam_fake_dbdelta'][] = is_array( $queries ) ? implode( "\n", $queries ) : (string) $queries;
+		// جدول جعلی ساخته‌شده فرض می‌شود تا مسیرهای نصب/خودترمیم تست‌پذیر باشند.
+		$GLOBALS['jaam_fake_table_exists'] = true;
+		return [];
+	}
+}
+if ( ! function_exists( 'current_time' ) ) {
+	function current_time( $type = 'mysql' ) {
+		return 'timestamp' === $type ? time() : gmdate( 'Y-m-d H:i:s' );
+	}
+}
+if ( ! function_exists( 'wp_count_posts' ) ) {
+	function wp_count_posts( $post_type = 'post' ) {
+		$counts = new stdClass();
+		foreach ( (array) ( $GLOBALS['jaam_fake_posts'] ?? [] ) as $post ) {
+			if ( ( $post['post_type'] ?? '' ) === (string) $post_type ) {
+				$status            = (string) ( $post['post_status'] ?? 'publish' );
+				$counts->$status   = ( $counts->$status ?? 0 ) + 1;
+			}
+		}
+		if ( ! isset( $counts->publish ) ) {
+			$counts->publish = 0;
+		}
+		return $counts;
+	}
+}
+if ( ! function_exists( 'check_ajax_referer' ) ) {
+	function check_ajax_referer( $action = -1 ) {
+		$nonce = $_REQUEST['_ajax_nonce'] ?? $_POST['_ajax_nonce'] ?? '';
+		// مثل WP واقعی: nonce نامعتبر پاسخ را متوقف می‌کند.
+		if ( ! wp_verify_nonce( (string) $nonce, (string) $action ) ) {
+			throw new JaamFakeJsonResponse( false, [ 'message' => 'invalid nonce' ], 403 );
+		}
+		return true;
+	}
+}
 if ( ! function_exists( 'wp_enqueue_media' ) ) {
 	function wp_enqueue_media() { return true; }
 }
@@ -689,6 +761,11 @@ function jaam_fake_reset_state(): void {
 	$GLOBALS['jaam_test_options'] = [];
 	$GLOBALS['jaam_fake_orders'] = [];
 	$GLOBALS['jaam_fake_next_page_id'] = 9000;
+	$GLOBALS['jaam_fake_dbdelta'] = [];
+	$GLOBALS['jaam_fake_table_exists'] = false;
+	$GLOBALS['jaam_fake_flush_count'] = 0;
+	$GLOBALS['jaam_fake_rewrite_rules'] = [];
+	unset( $GLOBALS['wpdb'] );
 	$GLOBALS['jaam_fake_bloginfo'] = [];
 	$GLOBALS['jaam_fake_current_id'] = 0;
 	$GLOBALS['jaam_fake_is_product'] = false;

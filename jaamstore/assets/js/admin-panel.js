@@ -619,9 +619,13 @@
             if (res && res.success) {
               if (status) status.textContent = (res.data && res.data.message) || i18n.saved || 'ذخیره شد.';
               adminToast((res.data && res.data.message) || i18n.saved || 'ذخیره شد.');
-              var revField = form.querySelector('input[name="jaam_revision"]');
-              if (revField && res.data && res.data.revision != null) {
-                revField.value = String(res.data.revision);
+              // همه فرم‌های تب‌ها یک revision مشترک دارند؛ پس از ذخیره موفق،
+              // فیلد revision همه فرم‌ها (و فیلد ابزارها) تازه می‌شود تا ذخیره
+              // پشت‌سرهم تب‌های دیگر بدون refresh صفحه با 409 رد نشود.
+              if (res.data && res.data.revision != null) {
+                document.querySelectorAll('input[name="jaam_revision"], #jaam-options-revision').forEach(function (f) {
+                  f.value = String(res.data.revision);
+                });
               }
             } else {
               var msg = (res && res.data && res.data.message) || i18n.error || 'خطا در ذخیره';

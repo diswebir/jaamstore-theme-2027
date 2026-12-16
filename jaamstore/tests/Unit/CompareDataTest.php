@@ -37,7 +37,7 @@ final class CompareDataTest extends TestCase {
 		);
 	}
 
-	private function groups(): array {
+	private function specGroups(): array {
 		return [
 			[ 'name' => 'نمایشگر', 'keys' => [ 'اندازه صفحه', 'نرخ نوسازی' ] ],
 			[ 'name' => 'باتری', 'keys' => [ 'ظرفیت باتری' ] ],
@@ -47,7 +47,7 @@ final class CompareDataTest extends TestCase {
 	public function test_general_group_first_with_reference_keys(): void {
 		$board = CompareData::build(
 			[ $this->dto( [] ), $this->dto( [ 'id' => 2, 'brand' => 'سامسونگ', 'price' => 80.0, 'price_label' => '۸۰ تومان' ] ) ],
-			$this->groups()
+			$this->specGroups()
 		);
 
 		self::assertSame( CompareData::GENERAL_GROUP, $board['groups'][0]['name'] );
@@ -68,7 +68,7 @@ final class CompareDataTest extends TestCase {
 		$a = $this->dto( [ 'specs' => [ 'اندازه صفحه' => '6.1 اینچ', 'رنگ بدنه' => 'مشکی' ] ] );
 		$b = $this->dto( [ 'id' => 2, 'specs' => [ 'اندازه صفحه' => '6.7 اینچ', 'ظرفیت باتری' => '5000' ] ] );
 
-		$board = CompareData::build( [ $a, $b ], $this->groups() );
+		$board = CompareData::build( [ $a, $b ], $this->specGroups() );
 		$names = array_column( $board['groups'], 'name' );
 
 		self::assertContains( 'نمایشگر', $names );
@@ -103,22 +103,22 @@ final class CompareDataTest extends TestCase {
 				// ارزان‌ترین مطلق ولی غیرقابل‌سفارش (استعلامی) نادیده گرفته می‌شود.
 				$this->dto( [ 'id' => 3, 'price' => 50.0, 'can_order' => false, 'price_label' => 'استعلام قیمت' ] ),
 			],
-			$this->groups()
+			$this->specGroups()
 		);
 		self::assertSame( 2, $board['min_price_id'] );
 
-		$single = CompareData::build( [ $this->dto( [] ) ], $this->groups() );
+		$single = CompareData::build( [ $this->dto( [] ) ], $this->specGroups() );
 		self::assertSame( 0, $single['min_price_id'], 'با یک محصول کمترین قیمت معنا ندارد' );
 
 		$equal = CompareData::build(
 			[ $this->dto( [ 'id' => 1 ] ), $this->dto( [ 'id' => 2 ] ) ],
-			$this->groups()
+			$this->specGroups()
 		);
 		self::assertSame( 0, $equal['min_price_id'], 'قیمت‌های برابر نشان نمی‌گیرند' );
 	}
 
 	public function test_empty_board(): void {
-		$board = CompareData::build( [], $this->groups() );
+		$board = CompareData::build( [], $this->specGroups() );
 		self::assertSame( [], $board['products'] );
 		self::assertSame( [], $board['groups'] );
 		self::assertSame( 0, $board['min_price_id'] );
@@ -131,14 +131,14 @@ final class CompareDataTest extends TestCase {
 		// اما دو مقدار صرفاً با رقم فارسی/لاتین باید یکسان تشخیص داده شوند.
 		$c = $this->dto( [ 'id' => 3, 'specs' => [ 'ظرفیت باتری' => '۵۰۰۰ mAh' ] ] );
 
-		$board = CompareData::build( [ $a, $c ], $this->groups() );
+		$board = CompareData::build( [ $a, $c ], $this->specGroups() );
 		foreach ( $board['groups'] as $group ) {
 			if ( 'باتری' === $group['name'] ) {
 				self::assertFalse( $group['rows'][0]['differs'] );
 			}
 		}
 
-		$board2 = CompareData::build( [ $a, $b ], $this->groups() );
+		$board2 = CompareData::build( [ $a, $b ], $this->specGroups() );
 		foreach ( $board2['groups'] as $group ) {
 			if ( 'باتری' === $group['name'] ) {
 				self::assertTrue( $group['rows'][0]['differs'] );

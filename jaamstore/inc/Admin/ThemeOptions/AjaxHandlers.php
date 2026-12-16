@@ -97,7 +97,7 @@ class AjaxHandlers {
 			wp_send_json_error( [ 'message' => __( 'بازنشانی ناموفق بود.', 'jaamstore' ) ], 500 );
 		}
 
-		wp_send_json_success( [ 'message' => __( 'این تب به پیش‌فرض برگشت.', 'jaamstore' ), 'section' => $section ] );
+		wp_send_json_success( [ 'message' => __( 'این تب به پیش‌فرض برگشت.', 'jaamstore' ), 'section' => $section, 'revision' => OptionsSchema::revision() ] );
 	}
 
 	public static function search_products(): void {
@@ -117,8 +117,16 @@ class AjaxHandlers {
 				'order' => 'DESC',
 			];
 			$normalized = \JaamStore\Catalog\Normalizer::normalize_search( $query );
-			$terms = array_filter( explode( ' ', $normalized ) );
-			if ( $terms ) {
+			$terms      = array_values( array_filter( explode( ' ', $normalized ) ) );
+			$typed_ids  = null;
+			if ( $terms && \JaamStore\Catalog\CatalogIndex::ensure_ready() ) {
+				$typed_ids = \JaamStore\Catalog\CatalogIndex::query_ids( [ 'terms' => $terms ] );
+			}
+			if ( null !== $typed_ids ) {
+				// مسیر تایپ‌دار (بند B): LIKE روی postmeta حذف شد؛ خالی یعنی بدون نتیجه
+				// (و مسیر fallback عنوان پایین‌تر همچنان فعال است).
+				$args['post__in'] = $typed_ids ? $typed_ids : [ 0 ];
+			} elseif ( $terms ) {
 				$meta_query = [ 'relation' => 'AND' ];
 				foreach ( $terms as $term ) {
 					$meta_query[] = [ 'key' => '_jaam_search_index', 'value' => $term, 'compare' => 'LIKE' ];

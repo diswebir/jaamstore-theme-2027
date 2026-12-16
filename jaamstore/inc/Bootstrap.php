@@ -63,6 +63,7 @@ class Bootstrap {
 		// ایندکس‌سازی خودکار محصول هنگام ذخیره (فاز ۳) — در همه بافت‌ها (ادمین، REST، CLI)
 		// ثبت می‌شود تا ذخیره محصول از هر مسیر، ایندکس جستجو را تازه نگه دارد.
 		\JaamStore\Catalog\ProductAdapter::register_hooks();
+		\JaamStore\Catalog\CatalogIndex::register_hooks();
 
 		// اندپوینت جستجوی کاتالوگ برای هدر (فاز ۴) — ثبت روی rest_api_init انجام می‌شود.
 		\JaamStore\Rest\CatalogController::register();

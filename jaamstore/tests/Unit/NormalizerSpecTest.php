@@ -64,6 +64,24 @@ final class NormalizerSpecTest extends TestCase {
 		self::assertSame( 'iphone', Normalizer::normalize_search( 'ایـفون' ) );
 	}
 
+	public function test_short_terms_do_not_corrupt_persian_words(): void {
+		// بند E ممیزی سخت‌گیرانه: جایگزینی لاتین نباید وسط واژه فارسی بیفتد.
+		self::assertSame( 'وایرلس', Normalizer::normalize_search( 'وایرلس' ) );
+		self::assertSame( 'الومینیوم', Normalizer::normalize_search( 'آلومینیوم' ) );
+		self::assertSame( 'اولتراسونیک', Normalizer::normalize_search( 'اولتراسونیک' ) );
+		self::assertStringNotContainsString( 'وairلس', Normalizer::normalize_search( 'وایرلس' ) );
+		// اما اصطلاح مستقل همچنان جایگزین می‌شود.
+		self::assertSame( 'air', Normalizer::normalize_search( 'ایر' ) );
+		self::assertSame( 'mini', Normalizer::normalize_search( 'مینی' ) );
+	}
+
+	public function test_percent_encoded_text_is_decoded_before_indexing(): void {
+		// تکه‌های percent-encoded نباید وارد ایندکس شوند (بند E).
+		self::assertSame( 'iphone 15', Normalizer::normalize_search( '%D8%A7%DB%8C%D9%81%D9%88%D9%86%20%DB%B1%DB%B5' ) );
+		self::assertSame( 'iphone 17', Normalizer::normalize_search( 'iphone%2017' ) );
+		self::assertStringNotContainsString( '%', Normalizer::normalize_search( 'گوشی %D8%A7%DB%8C%D9%81%D9%88%D9%86' ) );
+	}
+
 	public function test_handsfree_maps_to_headphones_term(): void {
 		// سند: هندزفری ↔ هدفون (جایگزینی با هدفون انجام می‌شود).
 		self::assertStringContainsString( 'هدفون', Normalizer::normalize_search( 'هندزفری' ) );

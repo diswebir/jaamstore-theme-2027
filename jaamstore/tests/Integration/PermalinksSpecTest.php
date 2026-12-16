@@ -97,4 +97,35 @@ final class PermalinksSpecTest extends TestCase {
 		self::assertCount( 14, $second['skipped'] );
 		self::assertCount( 14, $GLOBALS['jaam_fake_pages'] ?? [] );
 	}
+
+	public function test_activation_hook_creates_pages_without_manual_step(): void {
+		// بند C ممیزی سخت‌گیرانه: روی نصب تازه، فعال‌سازی قالب باید برگه‌ها را
+		// خودکار بسازد (پیش از اصلاح فقط دکمه دستی پنل این کار را می‌کرد و
+		// aliasهای فارسی تا آن موقع ۴۰۴ می‌دادند).
+		$GLOBALS['jaam_fake_pages'] = [];
+		unset( $GLOBALS['jaam_test_options']['jaamstore_system_pages_ready'] );
+
+		Permalinks::on_theme_activation();
+
+		self::assertCount( 14, $GLOBALS['jaam_fake_pages'] ?? [] );
+		self::assertArrayHasKey( 'compare', $GLOBALS['jaam_fake_pages'] );
+		self::assertArrayHasKey( 'blog', $GLOBALS['jaam_fake_pages'] );
+		self::assertSame( '1', (string) ( $GLOBALS['jaam_test_options']['jaamstore_system_pages_ready'] ?? '' ) );
+
+		// admin_init پس از فعال‌سازی هم بی‌اثر است (نشانگر ثبت شده).
+		Permalinks::ensure_pages_after_activation();
+		self::assertCount( 14, $GLOBALS['jaam_fake_pages'] );
+	}
+
+	public function test_admin_init_fallback_creates_pages_once(): void {
+		// اگر after_switch_theme اجرا نشده باشد (مثلاً فعال‌سازی از مسیر دیگر)،
+		// اولین admin_init برگه‌ها را می‌سازد و نشانگر می‌گذارد.
+		$GLOBALS['jaam_fake_pages'] = [];
+		unset( $GLOBALS['jaam_test_options']['jaamstore_system_pages_ready'] );
+
+		Permalinks::ensure_pages_after_activation();
+
+		self::assertCount( 14, $GLOBALS['jaam_fake_pages'] ?? [] );
+		self::assertSame( '1', (string) ( $GLOBALS['jaam_test_options']['jaamstore_system_pages_ready'] ?? '' ) );
+	}
 }

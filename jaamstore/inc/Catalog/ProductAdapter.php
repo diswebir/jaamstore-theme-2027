@@ -40,6 +40,9 @@ class ProductAdapter {
 			// تغییر قیمت/موجودی/رنگ یک متغیر، ایندکس والد را هم تازه می‌کند.
 			add_action( 'save_post_product_variation', [ __CLASS__, 'handle_save_post' ], 20, 2 );
 			add_action( 'woocommerce_save_product_variation', [ __CLASS__, 'index_product_by_id' ], 10, 2 );
+			// حذف ردیف تایپ‌دار هنگام زباله/حذف محصول.
+			add_action( 'wp_trash_post', [ CatalogIndex::class, 'delete_product_by_id' ] );
+			add_action( 'before_delete_post', [ CatalogIndex::class, 'delete_product_by_id' ] );
 		}
 	}
 
@@ -54,6 +57,11 @@ class ProductAdapter {
 			return;
 		}
 		self::index_product_by_id( (int) $post_id );
+	}
+
+	/** پاک‌کردن memo درون‌درخواستی (برای بک‌فیل خودترمیم ایندکس تایپ‌دار). */
+	public static function clear_request_memo(): void {
+		self::$indexed_in_request = [];
 	}
 
 	/** ایندکس یک محصول با شناسه؛ DTO را برمی‌گرداند یا null اگر محصول یافت نشد. */
@@ -232,6 +240,9 @@ class ProductAdapter {
 		update_post_meta( $id, '_jaam_on_sale', ! empty( $dto['on_sale'] ) ? '1' : '0' );
 		update_post_meta( $id, '_jaam_price', (string) (float) $dto['price'] );
 		update_post_meta( $id, '_jaam_search_index', (string) $dto['search_index'] );
+		// ایندکس تایپ‌دار (بند B): همان DTO در جدول اختصاصی هم upsert می‌شود؛
+		// مسیر جستجو/فست از این جدول می‌خواند. dedupe در index_product_by_id است.
+		CatalogIndex::upsert_product( $id, $dto );
 	}
 
 	private static function meta( int $id, string $key ) {
