@@ -58,6 +58,20 @@ class Enqueue {
 		$is_daily_price_page = ( function_exists( 'is_page' ) && is_page( 'daily-price' ) )
 			|| ( function_exists( 'is_page_template' ) && is_page_template( 'page-templates/template-daily-price.php' ) );
 
+		// صفحات سیستمی فاز ۶ (مقایسه، علاقه‌مندی، سبد، تسویه، پیگیری، حساب).
+		$page_template_is = static function ( string $slug, string $template ): bool {
+			return ( function_exists( 'is_page' ) && is_page( $slug ) )
+				|| ( function_exists( 'is_page_template' ) && is_page_template( $template ) );
+		};
+		$is_compare_page  = $page_template_is( 'compare', 'page-templates/template-compare.php' );
+		$is_wishlist_page = $page_template_is( 'wishlist', 'page-templates/template-wishlist.php' )
+			|| ( function_exists( 'is_page' ) && is_page( 'لیست-علاقه-مندی' ) );
+		$is_cart_page     = $page_template_is( 'cart', 'page-templates/template-cart.php' );
+		$is_checkout_page = $page_template_is( 'checkout', 'page-templates/template-checkout.php' );
+		$is_tracing_page  = $page_template_is( 'tracing', 'page-templates/template-tracing.php' );
+		$is_account_page  = $page_template_is( 'my_account', 'page-templates/template-account.php' )
+			|| ( function_exists( 'is_page' ) && ( is_page( 'account' ) || is_page( 'my-account' ) ) );
+
 		if ( ( function_exists( 'is_front_page' ) && is_front_page() ) || $is_categories_page ) {
 			$enqueue_bundle( 'jaamstore-storefront', 'bundle-storefront.css' );
 		}
@@ -68,12 +82,16 @@ class Enqueue {
 			|| ( function_exists( 'is_product_archive' ) && is_product_archive() )
 			|| ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() )
 			|| ( function_exists( 'is_search' ) && is_search() )
-			|| $is_daily_price_page;
+			|| $is_daily_price_page
+			// گرید علاقه‌مندی و ریل پیشنهادهای مقایسه از کارت محصول (باندل shop) استفاده می‌کنند.
+			|| $is_wishlist_page
+			|| $is_compare_page;
 		if ( $is_shop_context ) {
 			$enqueue_bundle( 'jaamstore-shop', 'bundle-shop.css' );
 		}
 
-		$is_compare_context = ( function_exists( 'is_page' ) && ( is_page( 'compare' ) || is_page( 'مقایسه' ) ) );
+		$is_compare_context = $is_compare_page
+			|| ( function_exists( 'is_page' ) && is_page( 'مقایسه' ) );
 		if ( $is_compare_context ) {
 			$enqueue_bundle( 'jaamstore-compare', 'bundle-compare.css' );
 		}
@@ -90,7 +108,11 @@ class Enqueue {
 		$is_orders_context = ( function_exists( 'is_cart' ) && is_cart() )
 			|| ( function_exists( 'is_checkout' ) && is_checkout() )
 			|| ( function_exists( 'is_account_page' ) && is_account_page() )
-			|| ( function_exists( 'is_page' ) && ( is_page( 'cart' ) || is_page( 'checkout' ) || is_page( 'tracing' ) || is_page( 'my_account' ) || is_page( 'account' ) ) );
+			|| $is_cart_page
+			|| $is_checkout_page
+			|| $is_tracing_page
+			|| $is_wishlist_page
+			|| $is_account_page;
 		if ( $is_orders_context ) {
 			$enqueue_bundle( 'jaamstore-orders', 'bundle-orders.css' );
 		}
@@ -136,6 +158,55 @@ class Enqueue {
 				],
 			]
 		);
+
+		// موتور State فروشگاه (فاز ۶) — سراسری فرانت؛ روی ui/navigation سوار است.
+		wp_enqueue_script(
+			'jaamstore-store',
+			self::css_url( 'assets/js/store.js' ),
+			[ 'jaamstore-ui', 'jaamstore-navigation' ],
+			self::version_for( 'assets/js/store.js' ),
+			true
+		);
+		$orders_mode = function_exists( 'jaam_option' ) ? (string) jaam_option( 'orders', 'mode', 'request' ) : 'request';
+		wp_localize_script(
+			'jaamstore-store',
+			'JaamStoreCfg',
+			[
+				'stateUrl'    => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/state' ) : '/wp-json/jaamstore/v1/state',
+				'productsUrl' => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/products' ) : '/wp-json/jaamstore/v1/products',
+				'compareUrl'  => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/compare' ) : '/wp-json/jaamstore/v1/compare',
+				'catalogUrl'  => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/catalog' ) : '/wp-json/jaamstore/v1/catalog',
+				'ordersUrl'   => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/orders' ) : '/wp-json/jaamstore/v1/orders',
+				'cartUrl'     => function_exists( 'jaam_page_url' ) ? jaam_page_url( 'cart', '/cart' ) : home_url( '/cart' ),
+				'shopUrl'     => function_exists( 'jaam_page_url' ) ? jaam_page_url( 'shop', '/shop' ) : home_url( '/shop' ),
+				'mode'        => 'online' === $orders_mode ? 'online' : 'request',
+				// همگام‌سازی بهترین‌تلاش سبد ووکامرس در حالت آنلاین (سبد استاندارد مرجع نهایی است).
+				'wcAjaxBase'  => 'online' === $orders_mode ? home_url( '/?wc-ajax=' ) : '',
+				'wcAddNonce'  => 'online' === $orders_mode && function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'woocommerce-add-to-cart' ) : '',
+			]
+		);
+
+		// صفحه مقایسه (فاز ۶ گام ۲).
+		if ( $is_compare_context ) {
+			wp_enqueue_script(
+				'jaamstore-compare',
+				self::css_url( 'assets/js/compare.js' ),
+				[ 'jaamstore-store' ],
+				self::version_for( 'assets/js/compare.js' ),
+				true
+			);
+		}
+
+		// صفحات سفارش/علاقه‌مندی/حساب (فاز ۶ گام ۳).
+		if ( $is_orders_context ) {
+			wp_enqueue_script(
+				'jaamstore-orders',
+				self::css_url( 'assets/js/orders.js' ),
+				[ 'jaamstore-store' ],
+				self::version_for( 'assets/js/orders.js' ),
+				true
+			);
+		}
 
 		// تعامل‌های ویترین/آرشیو/تک‌محصول (فاز ۵: اسلایدر، ریل، گالری، تب‌ها، فیلتر).
 		if ( $is_shop_context || $is_categories_page ) {

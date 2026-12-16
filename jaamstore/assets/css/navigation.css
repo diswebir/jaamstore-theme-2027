@@ -767,7 +767,7 @@
   box-shadow: 0 -8px 25px #1217250d;
   border-top: 1px solid var(--line);
 }
-body:has(.compare-tray) .footer {
+body:has(.compare-tray:not([hidden])) .footer {
   padding-bottom: 80px;
 }
 .tray-inner,

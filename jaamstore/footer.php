@@ -138,6 +138,7 @@ $service_fallback = [
 		<?php endif; ?>
 	</div>
 </footer>
+<?php get_template_part( 'template-parts/navigation/compare-tray' ); ?>
 <?php get_template_part( 'template-parts/ui/toast' ); ?>
 <?php wp_footer(); ?>
 </body>

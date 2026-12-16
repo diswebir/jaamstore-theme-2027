@@ -61,6 +61,16 @@ class Bootstrap {
 		// اندپوینت جستجوی کاتالوگ برای هدر (فاز ۴) — ثبت روی rest_api_init انجام می‌شود.
 		\JaamStore\Rest\CatalogController::register();
 
+		// مخزن نشست کلاینت (فاز ۶) — جدول روی فعال‌سازی قالب ساخته می‌شود.
+		\JaamStore\Store\SessionStore::register();
+		\JaamStore\Rest\StateController::register();
+		\JaamStore\Rest\OrdersController::register();
+		\JaamStore\Rest\CompareController::register();
+
+		// وضعیت سفارشی «در انتظار تماس و تأیید» برای درخواست‌های سایت (فاز ۶).
+		\JaamStore\Orders\OrderService::register_status();
+		\JaamStore\Orders\OrderService::register_tracking_code_hook();
+
 		if ( is_admin() ) {
 			self::register_admin_services();
 			self::woocommerce_notice();
@@ -91,6 +101,9 @@ class Bootstrap {
 		\JaamStore\Admin\MetaBoxes\CategoryTermMeta::register();
 		\JaamStore\Admin\MetaBoxes\ArticleMetaBox::register();
 		\JaamStore\Admin\MetaBoxes\ServicePagesMetaBox::register();
+
+		// ستون‌های کد پیگیری و موبایل در لیست سفارش‌های ووکامرس (فاز ۶).
+		\JaamStore\Admin\Orders\OrderAdminColumns::register();
 	}
 
 	/** هشدار نبود ووکامرس (فال‌بک خالی قالب کار می‌کند ولی فروشگاه خالی است). */

@@ -23,8 +23,12 @@ use JaamStore\Navigation\MegaMenuResolver;
 
 class CatalogController {
 
-	/** سقف محصولات در پاسخ جستجوی زنده هدر. */
-	private const MAX_LIMIT = 10;
+	/**
+	 * سقف محصولات در پاسخ.
+	 *
+	 * جستجوی هدر حداکثر ۱۰ می‌فرستد؛ پیکر مقایسه (فاز ۶) تا ۲۰ در صفحه می‌خواهد.
+	 */
+	private const MAX_LIMIT = 20;
 
 	/** پیش‌فرض تعداد محصولات وقتی limit نامعتبر است. */
 	private const DEFAULT_LIMIT = 5;
@@ -52,13 +56,22 @@ class CatalogController {
 					return true;
 				},
 				'args'                => [
-					'q'     => [
+					'q'        => [
 						'type'    => 'string',
 						'default' => '',
 					],
-					'limit' => [
+					'limit'    => [
 						'type'    => 'integer',
 						'default' => self::DEFAULT_LIMIT,
+					],
+					// پیکر مقایسه (فاز ۶): فیلتر دسته (slug/id) و صفحه‌بندی.
+					'category' => [
+						'type'    => 'string',
+						'default' => '',
+					],
+					'page'     => [
+						'type'    => 'integer',
+						'default' => 1,
 					],
 				],
 			]
@@ -72,10 +85,14 @@ class CatalogController {
 	 * @return array{q:string,total:int,products:array<int,array<string,mixed>>,categories:array<int,array<string,mixed>>}
 	 */
 	public static function handle_catalog( $request ): array {
-		$q     = trim( (string) $request->get_param( 'q' ) );
-		$limit = self::clamp_limit( $request->get_param( 'limit' ) );
+		$q        = trim( (string) $request->get_param( 'q' ) );
+		$limit    = self::clamp_limit( $request->get_param( 'limit' ) );
+		$category = trim( (string) $request->get_param( 'category' ) );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 
-		if ( '' === $q ) {
+		// کوئری کاملاً خالی پاسخ کوتاه می‌دهد و دیتابیس را درگیر نمی‌کند؛
+		// ولی پیکر مقایسه با دسته خالی هم مرور می‌کند (فاز ۶).
+		if ( '' === $q && '' === $category ) {
 			return [
 				'q'          => '',
 				'total'      => 0,
@@ -86,9 +103,10 @@ class CatalogController {
 
 		$result   = CollectionQuery::query(
 			[
-				'q'     => $q,
-				'limit' => $limit,
-				'page'  => 1,
+				'q'        => $q,
+				'limit'    => $limit,
+				'page'     => $page,
+				'category' => $category,
 			]
 		);
 		$products = [];

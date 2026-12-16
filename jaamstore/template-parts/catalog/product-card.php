@@ -33,7 +33,7 @@ $can_order = ! empty( $p['can_order'] );
 $in_stock = ! empty( $p['in_stock'] );
 $colors = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : [];
 ?>
-<article class="product-card">
+<article class="product-card" data-jaam-product-id="<?php echo esc_attr( $id ); ?>">
 	<div class="card-visual">
 		<a class="product-image" href="<?php echo esc_url( $url ); ?>">
 			<?php if ( '' !== $image ) : ?>

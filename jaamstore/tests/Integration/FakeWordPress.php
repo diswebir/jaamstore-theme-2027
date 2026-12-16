@@ -604,6 +604,29 @@ if ( ! function_exists( 'apply_filters' ) ) {
 	function apply_filters( $hook, $value, ...$args ) { return $value; }
 }
 
+if ( ! function_exists( 'wc_get_order' ) ) {
+	/** سفارش جعلی از فروشگاه `$GLOBALS['jaam_fake_orders']` (فاز ۶). */
+	function wc_get_order( $order_id ) { // phpcs:ignore
+		return $GLOBALS['jaam_fake_orders'][ (int) $order_id ] ?? false;
+	}
+}
+if ( ! function_exists( 'get_post' ) ) {
+	/** پست جعلی از فروشگاه پست‌های هارنس. */
+	function get_post( $post ) { // phpcs:ignore
+		$id = is_object( $post ) && isset( $post->ID ) ? (int) $post->ID : (int) $post;
+		if ( ! isset( $GLOBALS['jaam_fake_posts'][ $id ] ) ) {
+			return null;
+		}
+		$row = $GLOBALS['jaam_fake_posts'][ $id ];
+		$obj = new stdClass();
+		$obj->ID = (int) $row['ID'];
+		$obj->post_type = (string) $row['post_type'];
+		$obj->post_status = (string) $row['post_status'];
+		$obj->post_name = (string) $row['post_name'];
+		return $obj;
+	}
+}
+
 /** تصفير همه فروشگاه‌های جعلی بین تست‌ها. */
 function jaam_fake_reset_state(): void {
 	$GLOBALS['jaam_fake_posts'] = [];
@@ -620,5 +643,6 @@ function jaam_fake_reset_state(): void {
 	$GLOBALS['jaam_test_term_meta'] = [];
 	$GLOBALS['jaam_test_products'] = [];
 	$GLOBALS['jaam_test_options'] = [];
+	$GLOBALS['jaam_fake_orders'] = [];
 	$GLOBALS['jaam_fake_next_page_id'] = 9000;
 }
