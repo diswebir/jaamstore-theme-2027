@@ -123,6 +123,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 			return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 		}
 	}
+	if ( ! function_exists( 'esc_js' ) ) {
+		function esc_js( $text ) { // phpcs:ignore — escape حداقلی برای رشته JS تک‌نقل‌قولی.
+			$safe = preg_replace( '/[\r\n\t]+/', ' ', (string) $text );
+			return str_replace( "'", "\\'", $safe ?? '' );
+		}
+	}
 	if ( ! function_exists( 'wp_unslash' ) ) {
 		function wp_unslash( $value ) { // phpcs:ignore
 			return is_array( $value ) ? array_map( 'wp_unslash', $value ) : stripslashes( (string) $value );
