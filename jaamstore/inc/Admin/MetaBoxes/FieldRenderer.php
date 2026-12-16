@@ -38,7 +38,7 @@ trait FieldRenderer {
 			if ( null === $value || false === $value ) {
 				continue;
 			}
-			$out .= ' ' . $attr . '="' . $this->esc_attr_str( (string) $value ) . '"';
+			$out .= ' ' . $attr . '="' . $this->esc_attr_str( self::safe_str( $value ) ) . '"';
 		}
 		return $out;
 	}
@@ -46,6 +46,10 @@ trait FieldRenderer {
 	protected function field_text( string $name, string $label, string $value = '', array $attrs = [], string $description = '' ): string {
 		$type = isset( $attrs['type'] ) ? (string) $attrs['type'] : 'text';
 		unset( $attrs['type'] );
+		if ( 'number' === $type ) {
+			// مقدار ذخیره‌شده با ارقام فارسی (۱۲) در ورودی number خالی دیده می‌شود؛ لاتین شود.
+			$value = \JaamStore\Catalog\Normalizer::latin_digits( $value );
+		}
 		$html = '<div class="jaam-field">';
 		$html .= '<label for="' . $this->esc_attr_str( 'f-' . preg_replace( '/[^a-zA-Z0-9_\-]/', '-', $name ) ) . '">' . esc_html( $label ) . '</label>';
 		$html .= '<input type="' . $this->esc_attr_str( $type ) . '" name="' . $this->esc_attr_str( $name ) . '" id="' . $this->esc_attr_str( 'f-' . preg_replace( '/[^a-zA-Z0-9_\-]/', '-', $name ) ) . '" value="' . $this->esc_attr_str( $value ) . '"' . $this->attrs_to_string( $attrs ) . '>';
@@ -68,11 +72,16 @@ trait FieldRenderer {
 	}
 
 	protected function field_select( string $name, string $label, string $value = '', array $options = [], string $description = '' ): string {
+		// مقدار ذخیره‌شده خارج از گزینه‌های فعلی (قدیمی/سفارشی) گم نمی‌شود و بی‌صدا
+		// با اولین گزینه جایگزین نمی‌گردد؛ به‌عنوان گزینه اضطراری اضافه می‌شود.
+		if ( '' !== $value && ! array_key_exists( $value, $options ) ) {
+			$options[ $value ] = $value;
+		}
 		$html = '<div class="jaam-field">';
 		$html .= '<label for="' . $this->esc_attr_str( 'f-' . preg_replace( '/[^a-zA-Z0-9_\-]/', '-', $name ) ) . '">' . esc_html( $label ) . '</label>';
 		$html .= '<select name="' . $this->esc_attr_str( $name ) . '" id="' . $this->esc_attr_str( 'f-' . preg_replace( '/[^a-zA-Z0-9_\-]/', '-', $name ) ) . '">';
 		foreach ( $options as $opt_value => $opt_label ) {
-			$html .= '<option value="' . $this->esc_attr_str( (string) $opt_value ) . '"' . selected( $value, (string) $opt_value, false ) . '>' . esc_html( (string) $opt_label ) . '</option>';
+			$html .= '<option value="' . $this->esc_attr_str( (string) $opt_value ) . '"' . selected( $value, (string) $opt_value, false ) . '>' . esc_html( self::safe_str( $opt_label ) ) . '</option>';
 		}
 		$html .= '</select>';
 		if ( '' !== $description ) {

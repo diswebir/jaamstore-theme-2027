@@ -104,7 +104,7 @@ trait OptionsTabsRenderer {
 				$html .= $i->field_select(
 					$base . '[mode]',
 					__( 'حالت تولید ستون‌ها', 'jaamstore' ),
-					(string) ( $row['mode'] ?? 'auto' ),
+					self::safe_str( $row['mode'] ?? 'auto' ),
 					[
 						'auto' => 'خودکار هوشمند (زیردسته‌های دسته مادر)',
 						'manual' => 'چیدمان دستی کلاسیک',
@@ -146,7 +146,7 @@ trait OptionsTabsRenderer {
 				$html .= $i->field_select(
 					$base . '[promo][style]',
 					__( 'استایل رنگ پس‌زمینه کارت', 'jaamstore' ),
-					(string) ( $promo['style'] ?? 'promo-phones' ),
+					self::safe_str( $promo['style'] ?? 'promo-phones' ),
 					[
 						'promo-phones' => 'promo-phones (گوشی)',
 						'promo-gear' => 'promo-gear (لوازم جانبی)',
@@ -266,7 +266,7 @@ trait OptionsTabsRenderer {
 		echo $i->field_select(
 			$p . '[category_row][mode]',
 			__( 'حالت گوی‌ها', 'jaamstore' ),
-			(string) ( $cat_row['mode'] ?? 'auto' ),
+			self::safe_str( $cat_row['mode'] ?? 'auto' ),
 			[
 				'auto' => 'خودکار (دسته‌های تیک‌خورده در متاباکس دسته)',
 				'manual' => 'چیدمان دستی گوی‌ها',
@@ -285,7 +285,7 @@ trait OptionsTabsRenderer {
 					. $i->field_select(
 						$base . '[style]',
 						__( 'استایل رنگ گوی', 'jaamstore' ),
-						(string) ( $row['style'] ?? 'orange' ),
+						self::safe_str( $row['style'] ?? 'orange' ),
 						[
 							'orange' => 'نارنجی موبایل (orange)',
 							'air' => 'آبی مک‌بوک (air)',
@@ -333,7 +333,7 @@ trait OptionsTabsRenderer {
 			. $i->field_select(
 				$p . '[brands][mode]',
 				__( 'حالت انتخاب برندها', 'jaamstore' ),
-				(string) ( $brands['mode'] ?? 'auto' ),
+				self::safe_str( $brands['mode'] ?? 'auto' ),
 				[
 					'auto' => 'خودکار (زیردسته‌های دسته مادر)',
 					'manual' => 'انتخاب دستی برندها',
@@ -363,7 +363,7 @@ trait OptionsTabsRenderer {
 			$i->field_toggle( $p . '[magazine][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $mag['enabled'] ) )
 			. $i->field_text( $p . '[magazine][title]', __( 'عنوان بخش', 'jaamstore' ), self::safe_str( $mag['title'] ?? '' ) )
 			. '<div class="jaam-field-row">'
-			. $i->field_text( $p . '[magazine][count]', __( 'تعداد مقاله نمایشی', 'jaamstore' ), (string) ( $mag['count'] ?? 3 ), [ 'type' => 'number', 'min' => 1, 'max' => 12 ] )
+			. $i->field_text( $p . '[magazine][count]', __( 'تعداد مقاله نمایشی', 'jaamstore' ), self::safe_str( $mag['count'] ?? 3 ), [ 'type' => 'number', 'min' => 1, 'max' => 12 ] )
 			. $i->field_ajax_select( $p . '[magazine][category_id]', __( 'دسته نوشته (خالی = همه دسته‌ها)', 'jaamstore' ), 'post_categories', isset( $mag['category_id'] ) ? (int) $mag['category_id'] : 0, self::term_title( isset( $mag['category_id'] ) ? (int) $mag['category_id'] : 0, 'category' ) )
 			. '</div>'
 			. $i->field_text( $p . '[magazine][url]', __( 'لینک «همه مقاله‌ها»', 'jaamstore' ), self::safe_str( $mag['url'] ?? '' ) )

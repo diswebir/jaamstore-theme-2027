@@ -191,10 +191,10 @@ final class HomepageResolver {
 		return [
 			'enabled'     => ! empty( $rail['enabled'] ),
 			'title'       => self::str( $rail['title'] ?? '' ),
-			'icon'        => isset( $rail['icon'] ) && Icons::has( (string) $rail['icon'] ) ? (string) $rail['icon'] : '',
+			'icon'        => isset( $rail['icon'] ) && Icons::has( self::str( $rail['icon'] ) ) ? self::str( $rail['icon'] ) : '',
 			'url'         => self::url( self::str( $rail['url'] ?? '' ) ),
 			'count'       => max( 1, min( 50, isset( $rail['count'] ) ? (int) $rail['count'] : 12 ) ),
-			'source'      => isset( $rail['source'] ) ? (string) $rail['source'] : 'featured',
+			'source'      => isset( $rail['source'] ) ? self::str( $rail['source'] ) : 'featured',
 			'category_id' => isset( $rail['category_id'] ) ? (int) $rail['category_id'] : 0,
 			'manual_ids'  => isset( $rail['manual_ids'] ) && is_array( $rail['manual_ids'] ) ? array_map( 'intval', $rail['manual_ids'] ) : [],
 			'query'       => self::rail_query( $rail ),
@@ -208,7 +208,7 @@ final class HomepageResolver {
 	 */
 	public static function rail_query( array $rail ): array {
 		$count = max( 1, min( 50, isset( $rail['count'] ) ? (int) $rail['count'] : 12 ) );
-		$source = isset( $rail['source'] ) ? (string) $rail['source'] : 'featured';
+		$source = isset( $rail['source'] ) ? self::str( $rail['source'] ) : 'featured';
 
 		switch ( $source ) {
 			case 'manual':

@@ -403,7 +403,8 @@ class ServicePagesMetaBox {
 		// قالب انتخاب‌شده در همین درخواست (پیش از ذخیره) ملاک است تا داده قالب دیگر پاک نشود.
 		$template = '';
 		if ( isset( $_POST['page_template'] ) ) {
-			$template = sanitize_text_field( wp_unslash( $_POST['page_template'] ) );
+			$template_raw = wp_unslash( $_POST['page_template'] );
+			$template = is_scalar( $template_raw ) ? sanitize_text_field( (string) $template_raw ) : '';
 		}
 		if ( '' === $template || 'default' === $template ) {
 			$template = self::current_template( $post_id );

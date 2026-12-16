@@ -620,6 +620,11 @@ if ( ! function_exists( 'wp_localize_script' ) ) {
 if ( ! function_exists( 'wp_create_nonce' ) ) {
 	function wp_create_nonce( $action ) { return 'fake-nonce'; }
 }
+if ( ! function_exists( 'wp_nonce_field' ) ) {
+	function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $display = true ) { // phpcs:ignore -- استاب تست.
+		return '<input type="hidden" name="' . $name . '" value="fake-nonce">';
+	}
+}
 if ( ! function_exists( 'wp_verify_nonce' ) ) {
 	function wp_verify_nonce( $nonce, $action ) { return 'fake-nonce' === (string) $nonce; }
 }

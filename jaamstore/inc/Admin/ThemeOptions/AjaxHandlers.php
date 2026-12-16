@@ -116,7 +116,7 @@ class AjaxHandlers {
 		$query = sanitize_text_field( self::post_string( 'q' ) );
 		$items = [];
 
-		if ( strlen( $query ) >= 2 && class_exists( 'WP_Query' ) ) {
+		if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $query ) : strlen( $query ) ) >= 2 && class_exists( 'WP_Query' ) ) {
 			// جستجوی استاندارد وردپرس روی عنوان/اسلاگ + تطابق نرمال‌شده روی ایندکس برای فارسی/لاتین.
 			$args = [
 				'post_type' => 'product',
@@ -209,7 +209,7 @@ class AjaxHandlers {
 
 		$query = sanitize_text_field( self::post_string( 'q' ) );
 		$items = [];
-		if ( strlen( $query ) >= 2 && function_exists( 'get_terms' ) ) {
+		if ( ( function_exists( 'mb_strlen' ) ? mb_strlen( $query ) : strlen( $query ) ) >= 2 && function_exists( 'get_terms' ) ) {
 			$terms = get_terms(
 				[
 					'taxonomy' => $taxonomy,

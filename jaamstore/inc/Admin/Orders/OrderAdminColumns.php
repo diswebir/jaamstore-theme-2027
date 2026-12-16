@@ -97,7 +97,8 @@ class OrderAdminColumns {
 		}
 
 		if ( self::CODE_COLUMN === $column ) {
-			$code = (string) $order->get_meta( '_jaam_tracking_code' );
+			$code_raw = $order->get_meta( '_jaam_tracking_code' );
+			$code = is_scalar( $code_raw ) ? (string) $code_raw : '';
 			if ( '' !== $code ) {
 				echo esc_html( $code );
 			}
@@ -106,10 +107,12 @@ class OrderAdminColumns {
 
 		$mobile = '';
 		if ( method_exists( $order, 'get_billing_phone' ) ) {
-			$mobile = (string) $order->get_billing_phone();
+			$phone_raw = $order->get_billing_phone();
+			$mobile = is_scalar( $phone_raw ) ? (string) $phone_raw : '';
 		}
 		if ( '' === trim( $mobile ) ) {
-			$mobile = (string) $order->get_meta( '_jaam_mobile' );
+			$meta_mobile = $order->get_meta( '_jaam_mobile' );
+			$mobile = is_scalar( $meta_mobile ) ? (string) $meta_mobile : '';
 		}
 		$mobile = trim( $mobile );
 		if ( '' === $mobile ) {
@@ -138,7 +141,8 @@ class OrderAdminColumns {
 		if ( 'shop_order' !== $post_type ) {
 			return;
 		}
-		$search = trim( (string) $query->get( 's' ) );
+		$search_raw = $query->get( 's' );
+		$search = trim( is_scalar( $search_raw ) ? (string) $search_raw : '' );
 		if ( '' === $search || 0 !== stripos( $search, 'JM' ) ) {
 			return;
 		}

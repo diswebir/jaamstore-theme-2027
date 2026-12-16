@@ -766,7 +766,17 @@
         if (!window.confirm(i18n.confirmRebuild || '')) return;
         // بازسازی بچِ قابل ادامه: تا done شدن با cursor صفحه ادامه می‌دهد.
         rebuildBtn.disabled = true;
+        var batchCount = 0;
+        var lastPaged = 0;
         var runBatch = function (paged) {
+          batchCount++;
+          // حلقه بی‌نهایت: اگر سرور paged را جلو نبرد یا بچ‌ها بیش از حد شدند، متوقف شو.
+          if (batchCount > 500 || paged <= lastPaged) {
+            adminToast(i18n.error || 'خطا', true);
+            rebuildBtn.disabled = false;
+            return Promise.resolve();
+          }
+          lastPaged = paged;
           return postAjax({ action: 'jaam_rebuild_index', paged: paged }).then(function (res) {
             if (res && res.success) {
               var d = res.data || {};
@@ -802,7 +812,8 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        URL.revokeObjectURL(url);
+        // revoke هم‌زمان بعد از click در بعضی مرورگرها دانلود را لغو می‌کند.
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
       });
     }
 
