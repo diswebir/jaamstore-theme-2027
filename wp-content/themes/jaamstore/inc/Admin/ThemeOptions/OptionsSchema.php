@@ -112,6 +112,8 @@ final class OptionsSchema
             'header' => self::header(),
             'home' => self::home(),
             'shop' => [
+                'page_size'=>['label'=>__('محصولات هر صفحه','jaamstore'),'type'=>'count','initial'=>24],
+                'filters'=>['label'=>__('فیلترهای ویژگی','jaamstore'),'type'=>'multi','initial'=>[],'rules'=>$attributes],
                 'brand' => [
                     'label' => __('برند', 'jaamstore'),
                     'type' => 'select',
@@ -471,13 +473,13 @@ final class OptionsSchema
                     'compare' => [
                         'label' => __('مقایسه', 'jaamstore'),
                         'type' => 'group',
-                        'initial' => ['title' => 'مقایسه محصولات', 'image' => 'store/phones.webp'],
-                        'rules' => $card,
+                        'initial' => ['title' => 'مقایسه محصولات', 'image' => 'store/lilac.webp','pair'=>'store/sage.webp'],
+                        'rules' => $card + ['pair'=>['type'=>'image','label'=>__('تصویر دوم','jaamstore')]],
                     ],
                     'daily' => [
                         'label' => __('قیمت روز', 'jaamstore'),
                         'type' => 'group',
-                        'initial' => ['title' => 'لیست قیمت موبایل', 'image' => 'store/orange.webp'],
+                        'initial' => ['title' => 'لیست قیمت موبایل', 'image' => 'store/galaxy.webp'],
                         'rules' => $card,
                     ],
                 ],
@@ -507,7 +509,7 @@ final class OptionsSchema
                         'type' => 'text',
                         'initial' => 'تازه‌های مجله جم',
                     ],
-                    'count' => ['label' => __('تعداد', 'jaamstore'), 'type' => 'count', 'initial' => 4],
+                    'count' => ['label' => __('تعداد', 'jaamstore'), 'type' => 'count', 'initial' => 3],
                     'category' => ['label' => __('دسته نوشته‌ها', 'jaamstore'), 'type' => 'category'],
                 ],
             ],

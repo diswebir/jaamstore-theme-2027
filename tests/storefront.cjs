@@ -1,0 +1,82 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { JSDOM } = require('jsdom');
+const { window: w } = new JSDOM(fs.readFileSync(process.argv[2], 'utf8'), {
+  url: 'https://store.test/',
+  runScripts: 'outside-only',
+});
+const d = w.document,
+  $ = (q) => d.querySelector(q),
+  all = (q) => [...d.querySelectorAll(q)];
+const media = {
+  matches: false,
+  addEventListener(type, fn) {
+    this.change = fn;
+  },
+};
+w.matchMedia = () => media;
+let added;
+w.jQuery = () => ({
+  on: (event, fn) => {
+    added = fn;
+  },
+});
+w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/store.js', 'utf8'));
+const hero = $('.main-banner'),
+  active = () => all('[data-slide]').findIndex((el) => !el.hidden);
+assert.equal(active(), 0);
+hero.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight' }));
+assert.equal(active(), 3);
+$('.slide-arrows button:last-child').click();
+assert.equal(active(), 0);
+hero.ontouchstart({ touches: [{ clientX: 50 }] });
+hero.ontouchend({ changedTouches: [{ clientX: 170 }] });
+assert.equal(active(), 1);
+all('.slide-dots button')[2].click();
+assert.equal(active(), 2);
+const rail = $('.product-rail');
+Object.defineProperties(rail, { scrollWidth: { value: 900 }, clientWidth: { value: 500 } });
+Object.defineProperty(rail.children[1], 'offsetLeft', { value: -100 });
+rail.scrollTo = ({ left }) => (rail.scrollLeft = left);
+const next = $('.rail-arrows button:last-child');
+next.click();
+assert.equal(rail.scrollLeft, -200);
+next.click();
+next.click();
+assert.ok(rail.scrollLeft === 0);
+const read = () => JSON.parse(w.localStorage.getItem('jaam-store-v1'));
+const compare = [...rail.querySelectorAll('.compare-action')];
+compare.forEach((el) => el.click());
+assert.equal(read().compare.length, 4);
+compare[0].click();
+assert.equal(read().compare.length, 3);
+$('.favorite-action').click();
+assert.equal(read().favorites.length, 1);
+const buy = $('.ajax_add_to_cart');
+added({}, {}, '', [buy]);
+assert.ok(buy.classList.contains('added'));
+assert.equal(buy.textContent, '✓');
+$('.segmented-tabs button:last-child').click();
+assert.equal($('.about-product').hidden, false);
+all('[data-photo]')[1].click();
+assert.ok(all('[data-current]').every((img) => img.src.endsWith('/two.jpg')));
+const [min, max] = all('[data-amount]');
+min.value = '۱۲۳۴۵';
+min.oninput();
+assert.equal(min.value, '۱۲٬۳۴۵');
+max.value = '100';
+max.oninput();
+assert.ok(!max.validity.valid);
+max.value = '20000';
+max.oninput();
+assert.ok(max.validity.valid);
+media.matches = true;
+media.change();
+assert.ok($('.filter-sheet .filter-form'));
+media.matches = false;
+media.change();
+assert.ok($('.filter-side .filter-form'));
+console.log(
+  'Storefront DOM: slides, swipe, RTL loop, favorites, compare cap, cart event, tabs, gallery, Persian prices and responsive filters OK',
+);
+w.close();

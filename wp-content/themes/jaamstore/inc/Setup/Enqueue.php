@@ -27,6 +27,10 @@ final class Enqueue {
                 || in_array($template,['template-categories.php','template-daily-price.php','template-wishlist.php'],true)) {
                 $bundles[] = 'catalog';
             }
+            if (in_array('catalog',$bundles,true)) {
+                wp_enqueue_script_module('jaam-store',get_theme_file_uri('assets/js/store.js'),[],filemtime(get_theme_file_path('assets/js/store.js')));
+                if(function_exists('WC')) wp_enqueue_script('wc-add-to-cart');
+            }
             if ($compare) { $bundles[] = 'compare'; }
             if ($ordering) { $bundles[] = 'orders'; }
             if (is_singular('product') || is_front_page() || !in_array('catalog',$bundles,true)) { $bundles[] = 'content'; }

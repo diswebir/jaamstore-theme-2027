@@ -150,6 +150,7 @@ final class ProductAdapter
     {
         $stock = $product->is_in_stock();
         $price = 0;
+        $priced = $product;
         if ($stock && !self::forced($product)) {
             if ($product->is_type('variable')) {
                 // WooCommerce sorts the active variation prices in ascending order.
@@ -162,6 +163,7 @@ final class ProductAdapter
                     $child = wc_get_product($id);
                     if ($child && $child->is_in_stock() && $child->is_purchasable()) {
                         $price = (float) $amount;
+                        $priced = $child;
                         break;
                     }
                 }
@@ -170,7 +172,9 @@ final class ProductAdapter
             }
         }
         $toman = (int) round($price / (get_woocommerce_currency() === 'IRR' ? 10 : 1));
+        $regular = $price && is_callable([$priced, 'get_regular_price']) ? (float)$priced->get_regular_price() : 0;
         return [
+            'regular' => $regular > $price ? (int)round($regular/(get_woocommerce_currency()==='IRR'?10:1)) : 0,
             'price' => max(0, $toman),
             'inStock' => $stock,
             'canOrder' => $toman > 0,
@@ -186,7 +190,8 @@ final class ProductAdapter
         if (!$offer['canOrder']) {
             return esc_html__('استعلام قیمت', 'jaamstore');
         }
-        return '<span class="money">' .
+        $previous=$offer['regular']?'<del>'.Normalizer::fa(number_format($offer['regular'],0,'','٬')).'</del> ':'';
+        return $previous.'<span class="money">' .
             Normalizer::fa(number_format($offer['price'], 0, '', '٬')) .
             ' <small>' . esc_html__('تومان','jaamstore') . '</small></span>';
     }

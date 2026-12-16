@@ -1,0 +1,54 @@
+<?php
+use JaamStore\Catalog\{CollectionQuery,Normalizer,Storefront as Shop};
+use JaamStore\Navigation\MegaMenuResolver as Nav;
+use JaamStore\UI\Icons;
+global $wp_query;
+get_header();
+$term=is_tax('product_cat')?get_queried_object():null;
+$base=is_tax()?get_term_link(get_queried_object()):Nav::route('shop');
+$q=Shop::input('q');
+$category=$term?$term->term_id:Shop::input('category');
+$facets=CollectionQuery::run(['category'=>$category,'q'=>$q],0,true);
+$filters=[];
+foreach(['brand'=>'برند','storage'=>'حافظه داخلی','ram'=>'رم'] as $key=>$label){
+    $values=$facets[$key==='brand'?'brands':$key]??[];
+    if($values)$filters[$key]=[$label,array_combine($values,$values)];
+}
+foreach(jaam_settings('shop')['filters'] as $tax){
+    $terms=get_terms(['taxonomy'=>$tax,'hide_empty'=>true]);
+    if(is_array($terms)&&$terms)$filters['facet_'.$tax]=[wc_attribute_label($tax),wp_list_pluck($terms,'name','term_id')];
+}
+$children=get_terms(['taxonomy'=>'product_cat','parent'=>$term->term_id??0,'hide_empty'=>false]);
+if(!$children && $term)$children=get_terms(['taxonomy'=>'product_cat','parent'=>$term->parent,'hide_empty'=>false]);
+$title=$q?'نتایج جستجو برای «'.$q.'»':woocommerce_page_title(false);
+$list=Shop::input('view')==='list';
+?>
+<main class="wrap inner-page" id="main">
+<?php get_template_part('template-parts/ui/crumbs'); woocommerce_output_all_notices(); ?>
+<h1><?php echo esc_html($title); ?> <small><?php echo Normalizer::fa((string)$wp_query->found_posts); ?> محصول</small></h1>
+<nav class="category-strip"><?php if(is_array($children))foreach($children as $child): ?>
+<a href="<?php echo esc_url(get_term_link($child)); ?>" <?php if($child->term_id===($term->term_id??0))echo 'aria-current="page"'; ?>><?php echo esc_html($child->name); ?></a><?php endforeach; ?></nav>
+<form class="listing-layout" action="<?php echo esc_url($base); ?>" data-catalog>
+<?php parse_str((string)wp_parse_url($base,PHP_URL_QUERY),$routing);
+foreach($routing+['q'=>$q,'category'=>Shop::input('category'),'view'=>$list?'list':'grid'] as $key=>$value)if($value && is_scalar($value))printf('<input type="hidden" name="%s" value="%s">',esc_attr($key),esc_attr((string)$value)); ?>
+<aside class="filter-side"><div class="filter-form">
+<div class="filter-top"><strong>فیلترها</strong><a href="<?php echo esc_url($base); ?>">حذف همه</a><button type="button" data-modal-close>بستن</button></div>
+<label class="toggle-line"><input type="checkbox" name="available" value="1" <?php checked(Shop::input('available'),'1'); ?>> فقط محصولات موجود</label>
+<details open class="filter-group"><summary>قیمت (تومان)</summary><div class="amount-inputs"><?php foreach(['min'=>'از','max'=>'تا'] as $key=>$label): ?><label><?php echo $label; ?><input name="<?php echo $key; ?>" inputmode="numeric" data-amount value="<?php echo esc_attr(Shop::input($key)); ?>"></label><?php endforeach; ?></div></details>
+<?php foreach($filters as $key=>[$label,$values]): ?>
+<details class="filter-group" open><summary><?php echo esc_html($label); ?></summary><div class="filter-options">
+<?php foreach($values as $value=>$text): ?><label><input type="radio" name="<?php echo esc_attr($key); ?>" value="<?php echo esc_attr((string)$value); ?>" <?php checked(Shop::input($key),(string)$value); ?>><?php echo esc_html(Normalizer::fa((string)$text)); ?></label><?php endforeach; ?></div></details>
+<?php endforeach; ?><button class="button yellow" name="sort" value="<?php echo esc_attr(Shop::input('sort')?:'default'); ?>">اعمال فیلترها</button></div></aside>
+<div class="listing-main">
+<div class="results-toolbar"><button type="button" class="filter-toggle" data-modal-open="filters">فیلترها</button>
+<?php get_template_part('template-parts/catalog/sort'); ?>
+<div class="view-modes"><?php foreach(['grid'=>'layout-grid','list'=>'list'] as $mode=>$icon): ?><a aria-label="<?php echo $mode==='list'?'فهرست':'شبکه'; ?>" href="<?php echo esc_url(add_query_arg('view',$mode)); ?>"><?php echo Icons::get($icon); ?></a><?php endforeach; ?></div></div>
+<div class="applied-filters"><?php foreach($filters+['available'=>['موجود',[]],'min'=>['از',[]],'max'=>['تا',[]],'q'=>['جستجو',[]]] as $key=>[$label,$values]):
+$value=Shop::input($key);if($value==='')continue; ?>
+<a href="<?php echo esc_url(remove_query_arg([$key,'paged'],get_pagenum_link(1,false))); ?>"><?php echo esc_html($label.' '.Normalizer::fa((string)($values[$value]??$value))); ?> ×</a><?php endforeach; ?></div>
+<?php if(!have_posts())get_template_part('template-parts/ui/empty-state'); ?>
+<div class="product-grid shop-product-grid <?php if($list)echo 'as-list'; ?>"><?php while(have_posts()){the_post();get_template_part('template-parts/catalog/product-card',null,['id'=>get_the_ID()]);} ?></div>
+<?php Shop::pagination(max(1,(int)get_query_var('paged')),(int)$wp_query->max_num_pages,'paged');
+if($term)echo '<div class="jaam-entry">',wp_kses_post(term_description()),'</div>'; ?></div>
+<dialog id="filters" class="modal filter-sheet"><div class="modal-inside"></div></dialog></form></main>
+<?php get_footer(); ?>

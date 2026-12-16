@@ -16,6 +16,12 @@ final class CollectionQuery
                 }
                 $params = self::params(wp_unslash($_GET));
                 $query->set('jaam_filters', $params);
+                $query->set('posts_per_page', jaam_settings('shop')['page_size']);
+                $tax = $query->get('tax_query') ?: [];
+                foreach (Storefront::attributes() as $key => $value) {
+                    $tax[] = ['taxonomy' => $key, 'field' => 'term_id', 'terms' => [$value]];
+                }
+                $query->set('tax_query', $tax);
                 if ($params['category'] !== '') {
                     $tax = $query->get('tax_query') ?: [];
                     $tax[] = self::category($params['category']);
@@ -33,7 +39,9 @@ final class CollectionQuery
                 'permission_callback' => '__return_true',
                 'callback' => static fn($request) => rest_ensure_response(
                     self::run($request->get_query_params()) + [
-                        'categories' => \JaamStore\Navigation\MegaMenuResolver::matches(trim((string)$request['q'])),
+                        'categories' => \JaamStore\Navigation\MegaMenuResolver::matches(
+                            trim((string) $request['q']),
+                        ),
                     ],
                 ),
             ]);
@@ -231,7 +239,7 @@ final class CollectionQuery
         return $sets;
     }
 
-    public static function run(array $input): array
+    public static function run(array $input, int $pageSize = 0, bool $facetsOnly = false): array
     {
         $p = self::params($input);
         $empty = [
@@ -271,6 +279,12 @@ final class CollectionQuery
             'jaam_filters' => $p,
             'posts_per_page' => $p['limit'],
         ];
+        if ($facetsOnly) {
+            return self::aggregate($args, true);
+        }
+        if ($pageSize > 0) {
+            $args['posts_per_page'] = $p['limit'] = min(500, $pageSize);
+        }
         $total = self::aggregate($args, false)['total'];
         $pages = max(1, (int) ceil($total / $p['limit']));
         $p['page'] = min($pages, $p['page']);
