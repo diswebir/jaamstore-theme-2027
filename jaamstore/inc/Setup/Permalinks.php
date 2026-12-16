@@ -19,16 +19,16 @@ class Permalinks {
 	/**
 	 * نگاشت کلید داخلی صفحه => [نامک پیش‌فرض برگه، عنوان برگه، فایل قالب برگه].
 	 *
-	 * وضعیت صریح (بند ب بریف اصلاحات): در فاز ۳ هیچ قالب برگه‌ای assign نمی‌شود.
-	 * فایل‌های page-templates/ در فازهای ۵ تا ۷ ساخته خواهند شد؛ تا آن زمان همه
-	 * برگه‌ها با page.php پیش‌فرض وردپرس رندر می‌شوند و برگه خطا نمی‌دهد. وقتی
-	 * قالب واقعی ساخته شد، مسیرش در همین جدول ثبت می‌شود و create_system_pages()
-	 * با گارد locate_template() آن را assign می‌کند (هرگز قالب ناموجود assign نمی‌شود).
+	 * وضعیت صریح (بند ب بریف اصلاحات): قالب برگه فقط وقتی assign می‌شود که
+	 * فایلش در جدول ثبت و روی دیسک موجود باشد (گارد locate_template در
+	 * create_system_pages؛ هرگز قالب ناموجود assign نمی‌شود). فاز ۵ قالب‌های
+	 * categories و daily-price را ثبت کرد؛ بقیه در فازهای ۶ و ۷ می‌آیند و تا
+	 * آن زمان با page.php پیش‌فرض رندر می‌شوند.
 	 */
 	private const SYSTEM_PAGES = [
 		'shop' => [ 'shop', 'فروشگاه', null ],
-		'categories' => [ 'categories', 'همه دسته‌بندی‌ها', null ],
-		'daily-price' => [ 'daily-price', 'لیست قیمت روز', null ],
+		'categories' => [ 'categories', 'همه دسته‌بندی‌ها', 'page-templates/template-categories.php' ],
+		'daily-price' => [ 'daily-price', 'لیست قیمت روز', 'page-templates/template-daily-price.php' ],
 		'compare' => [ 'compare', 'مقایسه محصولات', null ],
 		'wishlist' => [ 'wishlist', 'علاقه‌مندی‌ها', null ],
 		'cart' => [ 'cart', 'سبد خرید جم استور', null ],

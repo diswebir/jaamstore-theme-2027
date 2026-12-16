@@ -39,6 +39,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 			return trim( strip_tags( (string) $text ) );
 		}
 	}
+	// ترجمه حداقلی (فاز ۵: کلاس‌های جدید نام‌فضادار __() صدا می‌زنند).
+	if ( ! function_exists( '__' ) ) {
+		function __( $text, $domain = 'default' ) { // phpcs:ignore
+			return $text;
+		}
+	}
+	if ( ! function_exists( 'esc_html__' ) ) {
+		function esc_html__( $text, $domain = 'default' ) { // phpcs:ignore
+			return $text;
+		}
+	}
+	if ( ! function_exists( '_e' ) ) {
+		function _e( $text, $domain = 'default' ) { // phpcs:ignore
+			echo $text;
+		}
+	}
 	if ( ! function_exists( 'sanitize_text_field' ) ) {
 		function sanitize_text_field( $str ) { // phpcs:ignore
 			$str = strip_tags( (string) $str );

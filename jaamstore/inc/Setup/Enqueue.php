@@ -52,7 +52,13 @@ class Enqueue {
 			$previous = $handle;
 		};
 
-		if ( function_exists( 'is_front_page' ) && is_front_page() ) {
+		// صفحات سیستمی فاز ۵ (برگه همه دسته‌بندی‌ها و لیست قیمت روز).
+		$is_categories_page = ( function_exists( 'is_page' ) && is_page( 'categories' ) )
+			|| ( function_exists( 'is_page_template' ) && is_page_template( 'page-templates/template-categories.php' ) );
+		$is_daily_price_page = ( function_exists( 'is_page' ) && is_page( 'daily-price' ) )
+			|| ( function_exists( 'is_page_template' ) && is_page_template( 'page-templates/template-daily-price.php' ) );
+
+		if ( ( function_exists( 'is_front_page' ) && is_front_page() ) || $is_categories_page ) {
 			$enqueue_bundle( 'jaamstore-storefront', 'bundle-storefront.css' );
 		}
 
@@ -61,7 +67,8 @@ class Enqueue {
 			|| ( function_exists( 'is_product' ) && is_product() )
 			|| ( function_exists( 'is_product_archive' ) && is_product_archive() )
 			|| ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() )
-			|| ( function_exists( 'is_search' ) && is_search() );
+			|| ( function_exists( 'is_search' ) && is_search() )
+			|| $is_daily_price_page;
 		if ( $is_shop_context ) {
 			$enqueue_bundle( 'jaamstore-shop', 'bundle-shop.css' );
 		}
@@ -129,6 +136,17 @@ class Enqueue {
 				],
 			]
 		);
+
+		// تعامل‌های ویترین/آرشیو/تک‌محصول (فاز ۵: اسلایدر، ریل، گالری، تب‌ها، فیلتر).
+		if ( $is_shop_context || $is_categories_page ) {
+			wp_enqueue_script(
+				'jaamstore-sliders',
+				self::css_url( 'assets/js/sliders.js' ),
+				[ 'jaamstore-ui' ],
+				self::version_for( 'assets/js/sliders.js' ),
+				true
+			);
+		}
 	}
 
 	/** preload فونت اصلی برای نمایش فوری متن بدون پرش چیدمان (CLS = 0). */

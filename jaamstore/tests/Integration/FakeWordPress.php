@@ -220,6 +220,12 @@ if ( ! class_exists( 'WP_Query' ) ) {
 				$rows = array_filter( $rows, static fn( $post ) => in_array( (string) $post['post_name'], $names, true ) );
 			}
 
+			// فاز ۵: فهرست دستی ریل‌ها (post__in) — فیلتر + ترتیب پنل با orderby=post__in.
+			if ( ! empty( $args['post__in'] ) && is_array( $args['post__in'] ) ) {
+				$listed = array_map( 'intval', $args['post__in'] );
+				$rows = array_filter( $rows, static fn( $post ) => in_array( (int) $post['ID'], $listed, true ) );
+			}
+
 			$rows = array_values( $rows );
 
 			// مرتب‌سازی.
@@ -245,6 +251,9 @@ if ( ! class_exists( 'WP_Query' ) ) {
 				);
 			} elseif ( 'ID' === $orderby ) {
 				usort( $rows, static fn( $a, $b ) => ( (int) $a['ID'] <=> (int) $b['ID'] ) * ( 'ASC' === $order ? 1 : -1 ) );
+			} elseif ( 'post__in' === $orderby ) {
+				$position = array_flip( array_map( 'intval', (array) ( $args['post__in'] ?? [] ) ) );
+				usort( $rows, static fn( $a, $b ) => ( $position[ (int) $a['ID'] ] ?? PHP_INT_MAX ) <=> ( $position[ (int) $b['ID'] ] ?? PHP_INT_MAX ) );
 			} else {
 				// date پیش‌فرض نزولی.
 				usort( $rows, static fn( $a, $b ) => ( (int) $b['post_date_ts'] <=> (int) $a['post_date_ts'] ) * ( 'ASC' === $order ? -1 : 1 ) );

@@ -62,8 +62,33 @@ class CollectionQuery {
 		}
 
 		$sort = isset( $raw['sort'] ) ? (string) $raw['sort'] : 'default';
-		if ( ! in_array( $sort, [ 'default', 'new', 'cheap', 'expensive' ], true ) ) {
+		if ( ! in_array( $sort, [ 'default', 'new', 'cheap', 'expensive', 'manual' ], true ) ) {
 			$sort = 'default';
+		}
+
+		// منبع ریل صفحه اصلی (فاز ۵): ویژه/تخفیف‌دار روی متاهای ایندکس.
+		$source = isset( $raw['source'] ) ? (string) $raw['source'] : '';
+		if ( ! in_array( $source, [ '', 'featured', 'sale' ], true ) ) {
+			$source = '';
+		}
+
+		// فهرست دستی شناسه‌ها (ریل دستی پنل) — ترتیب ارسال حفظ می‌شود؛ سقف ۵۰ شناسه.
+		$include = [];
+		if ( isset( $raw['include'] ) ) {
+			$raw_include = is_array( $raw['include'] ) ? $raw['include'] : explode( ',', (string) $raw['include'] );
+			foreach ( $raw_include as $id ) {
+				$id = (int) Normalizer::latin_digits( (string) $id );
+				if ( $id > 0 && ! in_array( $id, $include, true ) ) {
+					$include[] = $id;
+				}
+				if ( count( $include ) >= 50 ) {
+					break;
+				}
+			}
+		}
+		// ریل دستی بدون sort صریح: ترتیب پنل عیناً حفظ می‌شود.
+		if ( $include && ! isset( $raw['sort'] ) ) {
+			$sort = 'manual';
 		}
 
 		$storage = isset( $raw['storage'] ) ? trim( (string) $raw['storage'] ) : '';
@@ -90,6 +115,8 @@ class CollectionQuery {
 			'min' => $min,
 			'max' => $max,
 			'available' => isset( $raw['available'] ) && '1' === Normalizer::latin_digits( (string) $raw['available'] ),
+			'source' => $source,
+			'include' => $include,
 			'sort' => $sort,
 			'page' => $page,
 			'limit' => $limit,
@@ -150,6 +177,8 @@ class CollectionQuery {
 			'min' => $params['min'],
 			'max' => $params['max'],
 			'available' => $params['available'],
+			'source' => $params['source'] ?? '',
+			'include' => $params['include'] ?? [],
 			'slug' => $params['slug'],
 			'sort' => $params['sort'],
 		];
@@ -251,8 +280,14 @@ class CollectionQuery {
 			$args = $base_args;
 			$args['posts_per_page'] = $limit;
 			$args['paged'] = max( 1, $page );
-			$args['orderby'] = 'date';
-			$args['order'] = 'DESC';
+			if ( ! empty( $params['include'] ) ) {
+				// ترتیب دستی پنل (post__in) — WP_Query آن را عیناً حفظ می‌کند.
+				$args['orderby'] = 'post__in';
+				$args['order'] = 'ASC';
+			} else {
+				$args['orderby'] = 'date';
+				$args['order'] = 'DESC';
+			}
 			$args['no_found_rows'] = true;
 			unset( $args['offset'] );
 			return array_map( 'intval', (array) ( new \WP_Query( $args ) )->posts );
@@ -392,6 +427,10 @@ class CollectionQuery {
 	 * و لیست‌های دستی؛ کوئری WP با meta ordering همین منطق را روی دیتابیس اجرا می‌کند.
 	 */
 	public static function sort_dtos( array $dtos, string $sort = 'default' ): array {
+		// ریل دستی (فاز ۵): ترتیب پنل عیناً می‌ماند.
+		if ( 'manual' === $sort ) {
+			return $dtos;
+		}
 		usort(
 			$dtos,
 			static function ( array $a, array $b ) use ( $sort ): int {
@@ -503,6 +542,12 @@ class CollectionQuery {
 			if ( $params['min'] > 0 || $params['max'] > 0 ) {
 				$meta_query[] = [ 'key' => '_jaam_can_order', 'value' => '1', 'compare' => '=' ];
 			}
+			// منبع ریل صفحه اصلی (فاز ۵).
+			if ( 'featured' === ( $params['source'] ?? '' ) ) {
+				$meta_query[] = [ 'key' => '_jaam_featured', 'value' => '1', 'compare' => '=' ];
+			} elseif ( 'sale' === ( $params['source'] ?? '' ) ) {
+				$meta_query[] = [ 'key' => '_jaam_on_sale', 'value' => '1', 'compare' => '=' ];
+			}
 		}
 
 		return count( $meta_query ) > 1 ? $meta_query : [];
@@ -608,6 +653,9 @@ class CollectionQuery {
 		if ( '' !== $params['slug'] ) {
 			$base_args['post_name__in'] = [ $params['slug'] ];
 		}
+		if ( ! empty( $params['include'] ) ) {
+			$base_args['post__in'] = $params['include'];
+		}
 		// جستجوی airpod فقط برند اپل (عین رفرنس).
 		if ( in_array( 'airpod', $q_terms, true ) ) {
 			$base_args['meta_query'] = isset( $base_args['meta_query'] ) && is_array( $base_args['meta_query'] ) ? $base_args['meta_query'] : [ 'relation' => 'AND' ];
@@ -617,7 +665,8 @@ class CollectionQuery {
 		// کش ترنزینت فقط شمارنده گروه‌ها و facets را نگه می‌دارد (کلید هش فیلتر + نسخه
 		// ایندکس)؛ شناسه‌های صفحه جاری در هر درخواست با کوئری محدود SQL (صفحه‌بندی در
 		// دیتابیس، بدون واکشی نامحدود و بدون برش در PHP) واکشی می‌شوند.
-		$is_new = 'new' === $params['sort'];
+		// ریل دستی (include) مثل مسیر new تک‌کوئری است تا ترتیب پنل حفظ شود.
+		$is_new = 'new' === $params['sort'] || ! empty( $params['include'] );
 		$cache_key = self::cache_key( $params, $is_new ? 'new2' : 'groups2', $extra_category_ids );
 		$payload = self::cache_get( $cache_key );
 		if ( ! is_array( $payload ) || ! isset( $payload['counts'] ) ) {
@@ -641,7 +690,7 @@ class CollectionQuery {
 				$products[] = ProductAdapter::to_dto( $product );
 			}
 		}
-		if ( 'new' !== $params['sort'] && $products ) {
+		if ( 'new' !== $params['sort'] && 'manual' !== $params['sort'] && $products ) {
 			// بازمرتب‌سازی درون صفحه با همان منطق sort_dtos (حفظ گروه‌ها و قیمت).
 			$products = self::sort_dtos( $products, $params['sort'] );
 		}

@@ -20,7 +20,7 @@ namespace JaamStore\Catalog;
 class ProductAdapter {
 
 	/** نسخه طرح ایندکس متا؛ با تغییر کلیدها/ساختار بالا می‌رود و backfill خودکار اجرا می‌شود. */
-	private const INDEX_VERSION = 1;
+	private const INDEX_VERSION = 2;
 
 	/** ایندکس‌شده‌های همین درخواست (dedupe هوک‌ها: چند هوک ذخیره ← یک اجرا). */
 	private static $indexed_in_request = [];
@@ -227,6 +227,9 @@ class ProductAdapter {
 		update_post_meta( $id, '_jaam_can_order', $dto['can_order'] ? '1' : '0' );
 		update_post_meta( $id, '_jaam_in_stock', $dto['in_stock'] ? '1' : '0' );
 		update_post_meta( $id, '_jaam_has_image', $dto['image_is_original'] ? '1' : '0' );
+		// کالاهای ویژه/تخفیف‌دار برای ریل‌های صفحه اصلی (فاز ۵).
+		update_post_meta( $id, '_jaam_featured', ! empty( $dto['featured'] ) ? '1' : '0' );
+		update_post_meta( $id, '_jaam_on_sale', ! empty( $dto['on_sale'] ) ? '1' : '0' );
 		update_post_meta( $id, '_jaam_price', (string) (float) $dto['price'] );
 		update_post_meta( $id, '_jaam_search_index', (string) $dto['search_index'] );
 	}
