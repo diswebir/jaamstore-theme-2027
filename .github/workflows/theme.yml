@@ -38,6 +38,18 @@ jobs:
         env:
           JAAM_DISPOSABLE: '1'
         run: |
+          # Keep the failing WP-CLI command and first diagnostic visible in PR checks.
+          wp() {
+            local log="$RUNNER_TEMP/wp-cli.log" status error
+            command wp "$@" >"$log" 2>&1 || {
+              status=$?
+              cat "$log"
+              error=$(grep -im1 -E 'error:|exception|fatal' "$log" || tail -1 "$log")
+              echo "::error::wp $1 $2: ${error:0:450}"
+              return "$status"
+            }
+            cat "$log"
+          }
           root="$PWD"
           mkdir "$RUNNER_TEMP/wordpress"
           cd "$RUNNER_TEMP/wordpress"
