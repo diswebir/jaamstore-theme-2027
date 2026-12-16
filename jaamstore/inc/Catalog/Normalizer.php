@@ -80,7 +80,7 @@ class Normalizer {
 			[ '/موتورولا/u', 'motorola' ],
 			[ '/پلاس/u', 'plus' ],
 			[ '/لایت/u', 'lite' ],
-			[ '/هواوی/u', 'huawei' ],
+			[ '/هواووی|هواوی/u', 'huawei' ],
 			[ '/ایر/u', 'air' ],
 		];
 	}

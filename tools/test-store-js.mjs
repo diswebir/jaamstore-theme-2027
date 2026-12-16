@@ -88,6 +88,7 @@ const cases = [
   ['ایفون 15Plus', 'iphone 15 plus'],
   ['ایفون 15 لایت', 'iphone 15 lite'],
   ['هواوی nova 13', 'huawei nova 13'],
+  ['هواووی', 'huawei'],
 ];
 
 let failures = 0;

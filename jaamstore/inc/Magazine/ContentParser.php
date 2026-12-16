@@ -48,7 +48,7 @@ class ContentParser {
 		$used_ids = [];
 		foreach ( $matches as $match ) {
 			$level = 'h3' === strtolower( $match[1] ) ? 3 : 2;
-			$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $match[3] ) ) );
+			$text = trim( (string) preg_replace( '/\s+/u', ' ', str_replace( "\u{00A0}", ' ', html_entity_decode( wp_strip_all_tags( $match[3] ), ENT_QUOTES, 'UTF-8' ) ) ) );
 			if ( '' === $text ) {
 				continue;
 			}
