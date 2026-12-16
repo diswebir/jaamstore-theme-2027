@@ -71,6 +71,7 @@ final class OptionsSchema
         $groups = ['صفحه‌نمایش و طراحی', 'سخت‌افزار و حافظه', 'دوربین', 'باتری و شارژ', 'ارتباطات و امکانات'];
         return $schema = [
             'brand' => [
+                'journal_subtitle' => ['label'=>__('زیرعنوان مجله','jaamstore'),'type'=>'area'],
                 'name' => ['label' => __('نام برند', 'jaamstore'), 'type' => 'text', 'initial' => 'جم استور'],
                 'logo' => ['label' => __('لوگو • خالی برای لوگوی پیش‌فرض', 'jaamstore'), 'type' => 'image'],
                 'favicon' => ['label' => __('نماد سایت', 'jaamstore'), 'type' => 'image'],

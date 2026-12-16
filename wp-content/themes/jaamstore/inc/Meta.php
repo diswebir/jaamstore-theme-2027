@@ -45,6 +45,7 @@ final class Meta
                 continue;
             }
             $questions = self::rows($section['questions'] ?? null, ['title', 'answer']);
+            $questions = array_values(array_filter($questions, static fn($q)=>trim($q['title']) !== '' && trim($q['answer']) !== ''));
             if ($questions) {
                 $sections[] = ['title' => $section['title'], 'questions' => $questions];
             }

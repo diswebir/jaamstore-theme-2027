@@ -47,10 +47,11 @@ final class ServicePagesMetaBox
             'licenses' => [
                 'مجوزهای فروشگاه',
                 [
+                    'license_icon' => ['label'=>__('آیکون کارت','jaamstore'),'type'=>'icon','initial'=>'file-badge'],
                     'license_title' => [
                         'label' => __('عنوان کارت', 'jaamstore'),
                         'type' => 'text',
-                        'initial' => 'مجوزهای شرکت همراه جم اسپادانا',
+                        'initial' => 'مجوزهای فروشگاه',
                     ],
                     'license_description' => ['label' => __('توضیحات', 'jaamstore'), 'type' => 'area'],
                     'badges' => [
@@ -71,6 +72,7 @@ final class ServicePagesMetaBox
             'contact' => [
                 'ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور',
                 [
+                    'location_title' => ['label'=>__('عنوان مکان','jaamstore'),'initial'=>'نشانی فروشگاه'],
                     'contact_art' => [
                         'label' => __('تصویر فروشگاه', 'jaamstore'),
                         'type' => 'image',

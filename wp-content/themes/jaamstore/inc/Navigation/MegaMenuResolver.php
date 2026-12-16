@@ -79,7 +79,10 @@ final class MegaMenuResolver
                 $columns[] = [
                     'title' => __('تازه‌های مجله', 'jaamstore'),
                     'links' => array_map(
-                        fn($p) => ['title' => $p->post_title, 'url' => get_permalink($p)],
+                        fn($p) => [
+                            'title' => \JaamStore\Meta::text(get_post_meta($p->ID,'_jaam_menu_short_title',true)) ?: $p->post_title,
+                            'url' => get_permalink($p),
+                        ],
                         $posts,
                     ),
                 ];

@@ -1,10 +1,10 @@
 <?php
 $sections = JaamStore\Meta::sections(get_post_meta(get_the_ID(),'_jaam_faq_sections',true)) ?: [];
 $entities = [];
-if (!$sections) { return; }
+if (!$sections) { echo '<div class="jaam-entry">'; the_content(); echo '</div>'; return; }
 ?>
 <div data-faq>
-    <input type="search" aria-label="<?php esc_attr_e('جستجو در سوالات','jaamstore'); ?>" placeholder="<?php esc_attr_e('جستجو در سوالات','jaamstore'); ?>">
+    <input class="input-search" type="search" aria-label="<?php esc_attr_e('جستجو در سوالات','jaamstore'); ?>" placeholder="<?php esc_attr_e('جستجو در سوالات','jaamstore'); ?>">
     <?php foreach ($sections as $section) : ?>
         <section>
             <h2><?php echo esc_html($section['title']); ?></h2>

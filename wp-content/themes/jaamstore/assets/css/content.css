@@ -734,3 +734,31 @@
 .jaam-licenses { display:flex; flex-wrap:wrap; gap:var(--gap); margin-block:24px; }
 .jaam-licenses figure { border:1px solid var(--line); border-radius:var(--radius); text-align:center; padding:16px; }
 .jaam-licenses img { max-width:160px; margin:auto; }
+.mag-page .category-strip,.mag-page .pages-links{display:flex;gap:9px;overflow:auto;padding-block:8px}
+.mag-page .category-strip a,.mag-page .page-numbers{padding:8px 16px;background:var(--light);border-radius:12px;white-space:nowrap}
+.mag-page .pages-links{margin-top:24px;justify-content:center}
+.mag-page .category-strip a[aria-current],.mag-page .current{background:var(--yellow);font-weight:700}
+.mag-page [aria-busy=true]{opacity:.55}
+.mag-page input,.service-main input[type=search],.journal-comments :is(input:not([type=submit],[type=checkbox]),textarea){width:100%;max-width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:white}
+.mag-page form{max-width:100%}
+.read-sidebar .toc-h3{padding-inline-start:18px}
+.type-size button:disabled{opacity:.45}
+.article-body{font-size:17px;display:flow-root}
+.article-body :is(h2,h3){scroll-margin-top:60px}
+.jaam-entry :is(.wp-caption,video,iframe){max-width:100%}
+.jaam-entry .aligncenter{display:block;margin-inline:auto}
+.jaam-entry .alignright{float:right;margin:0 0 16px 20px}
+.jaam-entry .alignleft{float:left;margin:0 20px 16px 0}
+.jaam-entry :is(.wp-caption-text,figcaption){text-align:center;color:var(--secondary);font-size:.85em}
+.jaam-entry :is(iframe,video){display:block;width:100%;height:auto;aspect-ratio:16/9}
+.jaam-entry a,.journal-comments a{color:#715800;text-decoration:underline}
+.classic-page,.license-card,.journal-comments{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,3vw,34px);display:flow-root}
+.license-card{text-align:center;background:var(--cream)}
+.license-card>svg{margin:0 auto 14px}
+.journal-comments{margin-top:32px;overflow-wrap:anywhere}
+.journal-comments :is(.comment-body,.comment-form p){margin-block:16px}
+.journal-comments .children{border-inline-start:2px solid var(--yellow);padding-inline-start:14px}
+.journal-comments .avatar{border-radius:50%;display:inline;margin-inline-end:8px}
+.journal-comments .comment-meta{font-size:14px;color:var(--secondary)}
+.related-posts>h2,[data-faq] h2{margin-block:20px 12px;font-size:20px;font-weight:800}
+@media(max-width:600px){.jaam-entry :is(.alignright,.alignleft){float:none;margin-inline:auto}.mag-page .page-head form,.mag-page .input-search{width:100%}}
