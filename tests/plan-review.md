@@ -16,34 +16,38 @@
 |---|---|---|---:|
 |00.01|دارایی و حذف دمو؛ assets/images، footer.php:1|audit.cjs:8، تطبیق ۲۳+۱۰ فایل|10|
 |00.02|راه‌اندازی پویا؛ inc/Bootstrap.php:6، functions.php:5|smoke و رندر دو کاتالوگ؛ ساختار فایل‌ها عین درخت پیشنهادی نیست|9.5|
-|00.03|۱۴ برگه و مسیرهای جایگزین؛ inc/Setup/Permalinks.php:58,109|wordpress-integration.php:16، اجرای تکراری؛ همه redirectهای فارسی در HTTP مستقل تست نشده|9|
-|00.04|نصب؛ inc/Setup/Permalinks.php:99|فعال‌سازی در CI؛ تنظیم پیوند یکتا و خانه ثابت با مدیر است|9|
+|00.03|۱۴ برگه و مسیرهای جایگزین؛ inc/Setup/Permalinks.php:58,109|درخواست واقعی مسیرهای مستعار در WP-WASM، جزئیات زیر|10|
+|00.04|نصب؛ inc/Setup/Permalinks.php:99|خانه ثابت و مجله با پیوند یکتا در WP-WASM اجرا شد؛ نصب روی هاست مقصد باز است|9.5|
 |01.01|قالب کلاسیک؛ style.css:8، inc/Setup/ClassicMode.php:7|wordpress-quality، نسخه فعلی ۱٫۱٫۰ به جای ۱٫۰٫۰ سند؛ نسخه عقب نرفت|9.5|
-|01.02|فونت و خروجی CSS؛ assets/css/fonts.css:1، tools/build-css.mjs|بازسازی و Chromium؛ همه توکن‌ها و پیکسل‌ها مقایسه نشده|9|
-|01.03|SVG و اجزای مشترک؛ inc/UI/Icons.php:32، template-parts/ui/crumbs.php:1|admin و بررسی سند؛ همه حالت‌های آیکون دستی بررسی نشده|9|
-|02.01|۷ تب و تنظیمات؛ inc/Admin/ThemeOptions/OptionsPage.php:19|admin.cjs و wordpress-admin.php:72؛ رسانه و sortable شبیه‌سازی شده‌اند|9|
+|01.02|فونت و خروجی CSS؛ assets/css/fonts.css:1، tools/build-css.mjs|interactive:83 شش وزن فارسی و لاتین در مرورگر؛ تطابق دقیق توکن‌ها باز است|9.5|
+|01.03|SVG و اجزای مشترک؛ inc/UI/Icons.php:32، template-parts/ui/crumbs.php:1|interactive:90 اعتبار XML و viewBox هر ۶۱ آیکون و audit برای مارکاپ|10|
+|02.01|۷ تب و تنظیمات؛ inc/Admin/ThemeOptions/OptionsPage.php:19|interactive:188 هفت تب، جابه‌جایی با ماوس و گالری؛ آپلود رسانه واقعی باز است|9.5|
 |02.02|محصول و دسته؛ inc/Admin/MetaBoxes/Manager.php:26,42|wordpress-admin.php:90، nonce نامعتبر، ایجاد و ویرایش؛ بدون مرورگر واقعی پیشخوان|9|
 |02.03|مقاله و خدمات؛ inc/Admin/MetaBoxes/ServicePagesMetaBox.php:50|wordpress-admin.php:105، خاموشی TOC و حفظ داده بین قالب‌ها|9|
-|02.04|پذیرش پنل؛ inc/Admin/ThemeOptions/AjaxHandlers.php:24|wordpress-admin.php:43، ذخیره و بازیابی، رد نسخه ناقص؛ آپلود واقعی باز است|9|
+|02.04|پذیرش پنل؛ inc/Admin/ThemeOptions/AjaxHandlers.php:24|wordpress-admin.php:43 و interactive:188؛ آزمون مرورگر و ذخیره AJAX جدا از هم اجرا شدند|9.5|
 |03.01|اتصال داده و ایندکس؛ inc/Catalog/ProductIndex.php:11|wordpress-integration و متغیر ناموجود در قیمت ساختاریافته|10|
 |03.02|جستجوی فارسی، لاتین و فیلتر؛ inc/Catalog/Normalizer.php:1|catalog.php:16 و یکپارچگی Woo و REST|10|
 |03.03|قرارداد کاتالوگ؛ inc/Catalog/CollectionQuery.php:1|catalog و integration؛ تطابق قیمت تنوع و موجودی|10|
-|04.01|جستجوی زنده؛ assets/js/navigation.js:17|navigation.cjs، تأخیر، لغو و تکرار؛ شبکه شبیه‌سازی شده|9|
-|04.02|مگامنو؛ inc/Navigation/MegaMenuResolver.php:57|wordpress-navigation و navigation.cjs، کش و پیمایش؛ مقایسه بصری حالت باز مانده|9|
-|04.03|موبایل و فوتر؛ footer.php:9، template-parts/navigation/mobile-drawer.php:5|navigation و axe؛ آزمون لمس دستگاه واقعی باز است|9|
-|05.01|خانه پویا؛ front-page.php:12، assets/css/storefront.css:50|storefront و پنل، چیدمان و بنر؛ تطابق تصویری باز|9|
-|05.02|کارت و ریل؛ template-parts/catalog/product-card.php:12|storefront.cjs، swipe و حلقه؛ تأیید بصری باز|9|
-|05.03|آرشیو و فیلتر؛ woocommerce/archive-product.php:31|storefront و بررسی دیالوگ در audit؛ ظاهر باز فیلتر دستی|9|
-|05.04|محصول و قیمت روز؛ woocommerce/single-product.php:30، page-templates/template-daily-price.php:11|quality و storefront؛ AJAX تنوع پرتعداد واقعی باز|9|
+|04.01|جستجوی زنده؛ assets/js/navigation.js:17|interactive:100 ورودی واقعی و کلید /؛ پاسخ شبکه شبیه‌سازی شد|9.5|
+|04.02|مگامنو؛ inc/Navigation/MegaMenuResolver.php:57|interactive:105 بازشدن، فوکوس ریل با کیبورد، Escape و تست کش وردپرس|10|
+|04.03|موبایل و فوتر؛ footer.php:9، template-parts/navigation/mobile-drawer.php:5|interactive:117 باز و بسته شدن دراور و زیرگروه، نمایش نوار پایین؛ axe فوتر|10|
+|05.01|خانه پویا؛ front-page.php:12، assets/css/storefront.css:50|interactive:112 تغییر اسلاید در مرورگر و ترتیب خانه در پنل؛ تطابق تصویری باز|9.5|
+|05.02|کارت و ریل؛ template-parts/catalog/product-card.php:12|interactive:179 حرکت واقعی ریل RTL در کنار تست swipe و کارت‌ها|10|
+|05.03|آرشیو و فیلتر؛ woocommerce/archive-product.php:31|interactive:124 بازشدن فیلتر و جابه‌جایی کنترل‌ها بعد از تغییر عرض، در کنار تست کوئری|10|
+|05.04|محصول و قیمت روز؛ woocommerce/single-product.php:30، page-templates/template-daily-price.php:11|interactive:129 گالری، زبانه‌ها و انتقال از قیمت روز؛ مسیر AJAX پرتعداد واقعی باز|9.5|
 |06.01|نشست و REST؛ inc/Commerce/Sessions.php:77|wordpress-commerce و commerce؛ انقضای زمان واقعی و هم‌زمانی باز|9|
-|06.02|مقایسه چهارتایی؛ assets/js/compare.js:70|commerce.cjs:76، فیلتر، انتخابگر و سقف چهار؛ ظاهر پرشده باز|9|
+|06.02|مقایسه چهارتایی؛ assets/js/compare.js:70|interactive:140 افزودن تا چهار ستون، تفاوت‌ها، پاک‌سازی و کنترل سرریز در سه عرض، REST شبیه‌سازی شده|10|
 |06.03|سفارش و پیگیری؛ inc/Setup/ClassicMode.php:53، assets/js/orders.js:96|wordpress-commerce.php:112، commerce.cjs؛ دارایی پرداخت و رویداد تأیید شد، بانک واقعی نه|9|
-|07.01|مجله و مطالعه؛ inc/Magazine/ContentParser.php:8|wordpress-journal و journal.cjs؛ ویدیو و ارسال دیدگاه واقعی باز|9|
-|07.02|خدمات و ۴۰۴؛ template-parts/service/page.php:8، 404.php:2|wordpress-journal و HTTP؛ نشان و نقشه بیرونی باز|9|
+|07.01|مجله و مطالعه؛ inc/Magazine/ContentParser.php:8|interactive:159 پیمایش فهرست در دو عرض و ماندگاری بعد از بازخوانی؛ ویدیو و ثبت نظر واقعی باز|9.5|
+|07.02|خدمات و ۴۰۴؛ template-parts/service/page.php:8، 404.php:2|interactive:168 جستجوی پاسخ و بازشدن آکاردئون، HTTP 404؛ نشان و نقشه بیرونی باز|9.5|
 |08.01|سئو و دسترسی؛ inc/Setup/Seo.php:61، tests/responsive.cjs در ریشه|quality، integration، axe و JSON-LD؛ افزونه‌های واقعی و صفحه‌خوان باز|9|
 |08.02|امنیت، کارایی و QA؛ inc/Commerce/Orders.php:85، inc/Setup/ClassicMode.php:30|quality و مرورگر؛ LCP/INP/CLS واقعی و مقایسه کامل رفرنس هنوز نداریم|9|
 
-میانگین شواهد: ۲۵۷ از ۲۸۰ = **۹٫۱۸ از ۱۰**. این امتیاز با تکرار همان تست‌های سبز بالا نمی‌رود. برای گذر از ۹٫۵ حداقل ۱۰ امتیاز دیگر در ستون شواهد لازم است. اولویت بعدی: مقایسه تصویری با داده همسان، آزمون تعامل واقعی پنل و پرداخت آزمایشی.
+میانگین شواهد پس از مرحله نخست: ۲۵۷ از ۲۸۰ (۹٫۱۸). بعد از افزودن آزمون تعاملی مستقل Chromium و آزمون مسیرها: **268.5/280 = 9.59/10**. تغییر نمره مربوط به شواهد تازه است، نه تغییر وزن‌ها. میانگین، تضمین عبور تک‌تک سندها نیست. وضعیت تطابق پیکسل‌به‌پیکسل، افزونه و سرویس بیرونی و بانک مستقل از این عدد است.
+
+در آزمون محلی مسیرها، خانه ثابت تازه و `show_on_front=page`، نامک `new-compare` و ساختار `/blog/%postname%/` روی نسخه موقت نصب شدند. خانه، مجله، مقصد مقایسه و my-account پاسخ ۲۰۰ داشتند. compare، مقایسه، وبلاگ، سوالات-متداول، قوانین-و-مقررات، مجوز-ها، ارتباط-با-ما، لیست-علاقه-مندی و product-category پاسخ ۳۰۲ با حفظ `?q=sample` به صفحه متناظر دادند. دیتابیس پس از سناریو بازیابی شد.
+
+ارجاع interactive در جدول همان `tests/interactive.cjs` است. این کارگر دوازدهم، JS واقعی پوسته را با داده محلی و API شبیه‌سازی‌شده اجرا می‌کند. HTML مقاله و FAQ از fixture وردپرس در پوسته همان صفحه قرار می‌گیرند. برای بخش مدیریت، کتابخانه jQuery UI هسته واقعی و HTML پنل استفاده می‌شود؛ مترجم و رنگ‌گزین جایگزین آزمایشی‌اند، آزمون کشیدن با ماوس و انتخاب تصویر واقعی در Chromium است. آپلود وردپرس و پرداخت واقعی انجام نمی‌شود.
 
 ## اجرای مجدد
 
@@ -53,8 +57,8 @@
 node tests/audit.cjs "$JAAM_NAV_HTML"
 ```
 
-برای کارگران مرورگر، `playwright-core@1.50` و `axe-core@4.10.3` نیز نصب شوند. دو پوشه HTML طبق tests/phase-8.md تهیه شوند؛ Html حاوی داده مشتری استفاده نشود. خروجی مرورگر آفلاین است، scriptهای صفحه حذف می‌شوند؛ فقط اسکنر محلی با قواعد WCAG A/AA تا ۲٫۱ اجرا می‌شود. نتایج incomplete و وضعیت‌های تعاملی، تأیید دستی می‌خواهند. CI فقط کارگران بدون نیاز به پوشه صفحات را اجرا می‌کند.
+برای کارگران مرورگر، `playwright-core@1.50` و `axe-core@4.10.3` نیز نصب شوند. دو پوشه HTML طبق tests/phase-8.md تهیه شوند؛ Html حاوی داده مشتری استفاده نشود. در کارگر responsive خروجی مرورگر آفلاین است، scriptهای صفحه حذف می‌شوند؛ فقط اسکنر محلی با قواعد WCAG A/AA تا ۲٫۱ اجرا می‌شود. نتایج incomplete و وضعیت‌های تعاملی، تأیید دستی می‌خواهند. CI فقط کارگران بدون نیاز به پوشه صفحات را اجرا می‌کند.
 
 ```sh
-JAAM_AXE=1 CHROMIUM_PATH=/path/to/chromium node tests/audit.cjs "$JAAM_NAV_HTML" /path/to/full /path/to/empty
+WP_CORE_DIR=/path/to/wordpress JAAM_AXE=1 CHROMIUM_PATH=/path/to/chromium node tests/audit.cjs "$JAAM_NAV_HTML" /path/to/full /path/to/empty
 ```

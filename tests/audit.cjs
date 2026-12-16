@@ -74,6 +74,7 @@ else {
     run('Publishing', 'tests/journal.cjs', fixture + '.journal'),
     run('Variations', 'tests/quality.cjs'),
   ];
+  if (folders.length) jobs.push(run('Browser interactions', 'tests/interactive.cjs', folders[0], fixture));
   for (const dir of folders) {
     jobs.push(run('Document integrity', __filename, '--markup', dir));
     jobs.push(run('Responsive and accessibility', 'tests/responsive.cjs', dir, process.env.CHROMIUM_PATH));

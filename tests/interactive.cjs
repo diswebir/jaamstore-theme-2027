@@ -1,0 +1,237 @@
+// Browser checks on disposable full-catalog snapshots; serve only local theme assets.
+const { chromium } = require('playwright-core');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const [dir, fixture] = process.argv.slice(2);
+const content = fs.readFileSync(fixture + '.journal', 'utf8').match(/<main\b[\s\S]*?<\/main>/g);
+assert.equal(content.length, 3);
+const root = path.resolve('wp-content/themes/jaamstore/assets');
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ['--disable-gpu'],
+  });
+  try {
+    const p = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    p.setDefaultTimeout(4500);
+    const errors = [];
+    p.on('pageerror', (err) => errors.push(err.message));
+    let html,
+      products = [];
+    const state = { favorites: [], compare: [], cart: [] };
+    const origin = new URL(
+      fs.readFileSync(path.join(dir, 'home.html'), 'utf8').match(/data-api="(https?:[^" ]+)/)[1],
+    ).origin;
+    await p.route('**/*', (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (url.origin !== origin) return route.abort();
+      if (req.isNavigationRequest() && req.frame() === p.mainFrame())
+        return route.fulfill({ contentType: 'text/html', body: html });
+      const resource = url.pathname.split('/themes/jaamstore/assets/')[1];
+      if (
+        resource &&
+        /^[a-zA-Z0-9_./-]+$/.test(resource) &&
+        !resource.includes('..') &&
+        fs.existsSync(path.join(root, resource))
+      )
+        return route.fulfill({ path: path.join(root, resource) });
+      const rest = url.searchParams.get('rest_route') || url.pathname;
+      if (rest.endsWith('/state')) {
+        const body = req.postDataJSON() || {};
+        for (const key of ['favorites', 'compare'])
+          if (body[key]) state[key] = products.filter((item) => body[key].includes(item.id));
+        return route.fulfill({ json: state });
+      }
+      if (rest.endsWith('/catalog'))
+        return route.fulfill({ json: { products, total: products.length, pages: 1 } });
+      return route.abort();
+    });
+    async function open(name, main) {
+      html = fs
+        .readFileSync(path.join(dir, name + '.html'), 'utf8')
+        .replace(
+          /<script\b(?![^>]*src="[^" ]*\/themes\/jaamstore\/assets\/js\/)[^>]*>[\s\S]*?<\/script>/gi,
+          '',
+        );
+      if (main) html = html.replace(/<main\b[\s\S]*?<\/main>/, () => main);
+      await p.goto(`${origin}/audit/${name}`, { waitUntil: 'load' });
+      await p.waitForFunction(() => !!window.jaam);
+      assert.deepEqual(errors, []);
+    }
+    const visible = (selector) => p.locator(selector).first().waitFor({ state: 'visible' });
+    const click = (selector) => p.locator(selector).first().click();
+    const esc = () => p.keyboard.press('Escape');
+    await open('shop');
+    products = await p
+      .locator('.product-card [data-list=compare]')
+      .evaluateAll((nodes) =>
+        nodes.map((n, i) => ({
+          ...JSON.parse(n.dataset.item),
+          price: i + 1,
+          mode: 'buy',
+          specs: { تست: { مشترک: 'بله', مقدار: String(i) } },
+        })),
+      );
+    assert.ok(products.length >= 4);
+    await open('home');
+    const icons = JSON.parse(fs.readFileSync(fixture + '.choices', 'utf8')).icons;
+    const count = await p.evaluate(async (icons) => {
+      for (const weight of [400, 500, 600, 700, 800, 900])
+        for (const text of ['جم', 'Store']) {
+          const faces = await document.fonts.load(`${weight} 16px Vazirmatn`, text);
+          if (!faces.length || faces.some((face) => face.status !== 'loaded'))
+            throw Error(`Font ${weight} ${text}`);
+        }
+      const parser = new DOMParser();
+      for (const [name, item] of Object.entries(icons)) {
+        const doc = parser.parseFromString(item.svg, 'image/svg+xml');
+        if (
+          doc.querySelector('parsererror,script') ||
+          !doc.querySelector('svg[viewBox][aria-hidden=true] > *')
+        )
+          throw Error(name);
+      }
+      return Object.keys(icons).length;
+    }, icons);
+    assert.ok(count > 0);
+    console.log('Browser: local Persian/Latin font weights and ' + count + ' SVG icons OK');
+    await p.keyboard.press('/');
+    await visible('.search-panel');
+    await p.fill('.header-search input', 'آزمون');
+    await visible('.results .search-all');
+    await esc();
+    await click('.category-trigger');
+    await visible('.mega-content:not([hidden])');
+    await p.keyboard.press('ArrowDown');
+    assert.ok(await p.evaluate(() => !!document.activeElement.closest('.mega-rail')));
+    await esc();
+    assert.ok(await p.locator('.mega-container').isHidden());
+    const firstSlide = await p.locator('[data-slide]:not([hidden])').innerText();
+    await p.locator('.main-banner').press('ArrowRight');
+    assert.equal(await p.locator('[data-slide]:not([hidden])').count(), 1);
+    assert.notEqual(await p.locator('[data-slide]:not([hidden])').innerText(), firstSlide);
+    await p.setViewportSize({ width: 375, height: 850 });
+    await click('.mobile-menu-button');
+    await visible('#phone-menu[open]');
+    await click('.drawer-group button');
+    await visible('.drawer-child:not([hidden])');
+    await esc();
+    await visible('.mobile-bottom');
+    console.log('Browser: live search, mega, hero, mobile drawer and bottom bar OK');
+    await open('shop');
+    await click('.filter-toggle');
+    await visible('#filters[open] .filter-form');
+    await esc();
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await visible('.filter-side .filter-form');
+    await open('product');
+    await click('.detail-zoom');
+    await visible('#image-viewer[open]');
+    await esc();
+    await click('#specs .segmented-tabs button:last-child');
+    await visible('#specs [data-pane]:not([hidden])');
+    await open('daily-price');
+    await visible('.daily-line a');
+    await click('.daily-line [data-list=compare]');
+    await p.waitForFunction(() => window.jaam.data.compare.length === 1);
+    await open('compare');
+    await visible('.compare-product');
+    for (let i = 1; i < 4; i++) {
+      await click('.comparison-controls .button');
+      await visible('#picker[open] .picker-items button:enabled');
+      await click('.picker-items button:enabled');
+      await p.waitForFunction((n) => document.querySelectorAll('.compare-product').length === n, i + 1);
+    }
+    const shared = p.locator('.comparison-key').filter({ hasText: 'مشترک' });
+    assert.equal(await shared.count(), 1);
+    await click('.comparison-controls label');
+    assert.equal(await shared.count(), 0);
+    for (const width of [375, 900, 1440]) {
+      await p.setViewportSize({ width, height: 850 });
+      assert.ok(
+        await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        `comparison overflow ${width}`,
+      );
+    }
+    await open('article', content[1]);
+    await click('.toc a');
+    assert.equal(new URL(p.url()).hash, '#anchor');
+    await p.setViewportSize({ width: 375, height: 850 });
+    await click('.toc-mobile summary');
+    await visible('.toc-mobile a');
+    await click('.toc-mobile a');
+    await click('[data-delta="1"]');
+    await p.reload();
+    await p.waitForFunction(() => document.querySelector('.article-body').style.fontSize === '18px');
+    await open('faq', content[2]);
+    await p.fill('[data-faq] input', 'پیشتاز');
+    assert.equal(await p.locator('[data-faq] details:visible').count(), 1);
+    await click('[data-faq] summary');
+    await visible('[data-faq] details[open] p');
+    await open('compare');
+    await click('.comparison-controls button:last-child');
+    await visible('.compare-start');
+    await visible('.product-rail .product-card');
+    await p.setViewportSize({ width: 1100, height: 900 });
+
+    await visible('.rail-arrows button');
+    {
+      await click('.rail-arrows button:last-child');
+      await p.waitForFunction(() => Math.abs(document.querySelector('.product-rail').scrollLeft) > 1);
+    }
+    assert.deepEqual(errors, []);
+    console.log(
+      'Browser: filter relocation, gallery, tabs, daily list, four-column compare and reading preference OK',
+    );
+    if (process.env.WP_CORE_DIR) {
+      html = fs.readFileSync(fixture + '.admin', 'utf8');
+      await p.goto(origin + '/audit/admin');
+      await p.addStyleTag({ path: path.join(root, 'css/admin-panel.css') });
+      for (const file of ['jquery', 'ui/core', 'ui/mouse', 'ui/sortable'])
+        await p.addScriptTag({
+          path: path.join(process.env.WP_CORE_DIR, 'wp-includes/js/jquery', file + '.js'),
+        });
+      await p.evaluate(
+        (choices) => {
+          window.wp = { i18n: { __: (s) => s } };
+          window.JaamAdmin = { ...choices, groups: [], colors: {} };
+          window.ajaxurl = '/ajax';
+          window.jQuery.fn.wpColorPicker = function () {
+            return this;
+          };
+        },
+        JSON.parse(fs.readFileSync(fixture + '.choices', 'utf8')),
+      );
+      await p.addScriptTag({ path: path.join(root, 'js/admin-panel.js') });
+      for (const id of ['brand', 'contact', 'header', 'shop', 'orders', 'tools', 'home']) {
+        await click(`nav a[href="#${id}"]`);
+        await visible(`[data-tab="${id}"]`);
+      }
+      const grips = p.locator('[data-tab=home] .jaam-fields > div > details > summary > .j-grip');
+      const sequence = () =>
+        p.locator('[data-tab=home] .jaam-fields > input').evaluate((el) => Object.keys(JSON.parse(el.value)));
+      const before = await sequence();
+      const a = await grips.first().boundingBox(),
+        b = await grips.nth(2).boundingBox();
+      await p.mouse.move(a.x + 10, a.y + 10);
+      await p.mouse.down();
+      await p.mouse.move(b.x + 10, b.y + 10, { steps: 18 });
+      await p.mouse.up();
+      assert.notDeepEqual(await sequence(), before);
+      await click('nav a[href="#brand"]');
+      await p.locator('[data-tab=brand] button').filter({ hasText: 'گالری استودیویی' }).first().click();
+      assert.equal(await p.locator('dialog[open] .j-choice').count(), 33);
+      await click('dialog .j-choice');
+      assert.match(await p.locator('[data-tab=brand] .jaam-fields > input').inputValue(), /store\//);
+      assert.deepEqual(errors, []);
+      console.log('Browser: seven admin tabs, WP jQuery UI drag and gallery selection OK');
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
