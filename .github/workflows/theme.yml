@@ -74,7 +74,11 @@ jobs:
           wp eval-file "$root/tests/wordpress-quality.php" --user=fixture
           for plugin in wordpress-seo/wp-seo.php seo-by-rank-math/rank-math.php; do
             export JAAM_TEST_PROVIDER="$plugin"
-            wp plugin install "${plugin%%/*}" --user=fixture
+            # Use the official release ZIP, not a soft-success WP-CLI slug lookup.
+            slug="${plugin%%/*}"
+            curl --fail --silent --show-error --location --retry 3 "https://downloads.wordpress.org/plugin/${slug}.latest-stable.zip" -o "$RUNNER_TEMP/$slug.zip"
+            unzip -qo "$RUNNER_TEMP/$slug.zip" -d wp-content/plugins
+            test -f "wp-content/plugins/$plugin" || { echo "::error::Missing plugin entry point $plugin"; exit 1; }
             wp eval 'require_once ABSPATH."wp-admin/includes/plugin.php"; $r = activate_plugin(getenv("JAAM_TEST_PROVIDER")); if (is_wp_error($r)) WP_CLI::error($r->get_error_message());' --user=fixture
             wp eval-file "$root/tests/wordpress-seo-handoff.php" --user=fixture
             wp eval 'require_once ABSPATH."wp-admin/includes/plugin.php"; deactivate_plugins(getenv("JAAM_TEST_PROVIDER"));' --user=fixture

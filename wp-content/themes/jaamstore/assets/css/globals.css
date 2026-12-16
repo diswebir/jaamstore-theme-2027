@@ -497,7 +497,7 @@ main {
   overscroll-behavior: contain;
 }
 .modal[open] {
-  animation: shade 0.16s ease-out;
+  animation: pop 0.16s ease-out;
 }
 .modal::backdrop {
   background: #10141d60;
@@ -559,11 +559,9 @@ main {
 }
 @keyframes pop {
   from {
-    opacity: 0;
     transform: translateY(-5px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }

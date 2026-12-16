@@ -351,7 +351,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;
-  animation: shade 0.17s ease-out;
+  animation: pop 0.17s ease-out;
 }
 .mega-rail {
   display: flex;
@@ -401,7 +401,7 @@
 }
 .mega-content {
   padding: 19px 30px 29px;
-  animation: shade 0.14s ease-out;
+  animation: pop 0.14s ease-out;
 }
 .mega-heading {
   display: flex;

@@ -200,10 +200,10 @@
   border-radius: 9px;
   border: 1px solid var(--line);
   font-weight: 400;
-  color: #6c707b;
+  color: var(--secondary);
 }
 .amount-inputs label:focus-within {
-  border-color: #c9a900;
+  border-color: #936d00;
 }
 .amount-inputs input {
   flex: 1;
