@@ -465,6 +465,7 @@ trait OptionsTabsRenderer {
 		echo $i->field_text( $p . '[shipping_note]', __( 'متن هزینه / شیوه ارسال', 'jaamstore' ), (string) $o['shipping_note'] );
 		echo $i->field_textarea( $p . '[checkout_notice_text]', __( 'متن هشدار بالای فرم ثبت سفارش', 'jaamstore' ), (string) $o['checkout_notice_text'] );
 		echo $i->field_textarea( $p . '[success_message]', __( 'پیام موفقیت ثبت سفارش', 'jaamstore' ), (string) $o['success_message'] );
+		echo $i->field_text( $p . '[main_store_url]', __( 'نشانی ورود / حساب فروشگاه اصلی', 'jaamstore' ), (string) $o['main_store_url'], [ 'type' => 'url', 'dir' => 'ltr' ] );
 		self::close_form();
 	}
 

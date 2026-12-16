@@ -18,9 +18,9 @@ $compare_url  = jaam_page_url( 'compare', '/compare' );
 $cart_url     = jaam_page_url( 'cart', '/cart' );
 $tracing_url  = jaam_page_url( 'tracing', '/tracing' );
 
-// ورود/ثبت‌نام فروشگاه اصلی (external رفرنس — از تنظیمات تب سفارش‌ها اگر باشد).
-$external_url = (string) jaam_option( 'orders', 'main_store_url', '' );
-if ( '' === trim( $external_url ) ) {
+// ورود/ثبت‌نام فروشگاه اصلی (external رفرنس — از تنظیمات تب سفارش‌ها).
+$external_url = trim( (string) jaam_option( 'orders', 'main_store_url', 'https://jaamstore.ir/my_account/' ) );
+if ( '' === $external_url ) {
 	$external_url = 'https://jaamstore.ir/my_account/';
 }
 

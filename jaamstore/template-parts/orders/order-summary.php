@@ -18,6 +18,10 @@ use JaamStore\UI\Icons;
 $checkout     = ! empty( $args['checkout'] );
 $cart_url     = isset( $args['cart_url'] ) ? (string) $args['cart_url'] : home_url( '/cart' );
 $checkout_url = isset( $args['checkout_url'] ) ? (string) $args['checkout_url'] : home_url( '/checkout' );
+$shipping_note = trim( (string) jaam_option( 'orders', 'shipping_note', '' ) );
+if ( '' === $shipping_note ) {
+	$shipping_note = __( 'پس از هماهنگی', 'jaamstore' );
+}
 ?>
 <aside class="summary-wrap">
 	<div class="summary-box">

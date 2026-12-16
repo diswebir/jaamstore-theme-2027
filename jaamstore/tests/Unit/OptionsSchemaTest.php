@@ -115,9 +115,9 @@ final class OptionsSchemaTest extends TestCase {
 		// مقدار استودیویی حفظ می‌شود و چون عددی نیست، logo_id از آن مشتق نمی‌شود.
 		self::assertSame( 'store:orange', $clean['logo_url'] );
 		self::assertSame( 0, $clean['logo_id'] );
-		// شناسه رسانه عددی هم در URL می‌ماند و هم logo_id/favicon_id را پر می‌کند.
+		// شناسه رسانه عددی در URL می‌ماند (favicon_id حذف شد؛ هرگز مصرف نمی‌شد).
 		self::assertSame( '456', $clean['favicon_url'] );
-		self::assertSame( 456, $clean['favicon_id'] );
+		self::assertArrayNotHasKey( 'favicon_id', $clean );
 
 		$media = OptionsSchema::sanitize_section( 'general', [ 'logo_url' => '123' ], false );
 		self::assertSame( '123', $media['logo_url'] );
@@ -129,6 +129,28 @@ final class OptionsSchemaTest extends TestCase {
 		], false );
 		self::assertSame( '', $evil['logo_url'] );
 		self::assertSame( '', $evil['favicon_url'] );
+	}
+
+	public function test_sanitizer_covers_every_default_key_in_both_modes(): void {
+		// پوشش کامل: هر کلید defaults در خروجی sanitize (فرم و غیرفرم) هست و کلید اضافه‌ای نیست.
+		$defaults = OptionsSchema::defaults();
+		foreach ( $defaults as $section => $values ) {
+			foreach ( [ false, true ] as $from_form ) {
+				$clean = OptionsSchema::sanitize_section( $section, $values, $from_form );
+				$missing = array_values( array_diff( array_keys( $values ), array_keys( $clean ) ) );
+				$extra   = array_values( array_diff( array_keys( $clean ), array_keys( $values ) ) );
+				self::assertSame( [], $missing, $section . ' missing: ' . implode( ',', $missing ) );
+				self::assertSame( [], $extra, $section . ' extra: ' . implode( ',', $extra ) );
+			}
+		}
+	}
+
+	public function test_orders_main_store_url_default_and_sanitization(): void {
+		self::assertSame( 'https://jaamstore.ir/my_account/', OptionsSchema::defaults()['orders']['main_store_url'] );
+		$clean = OptionsSchema::sanitize_section( 'orders', [ 'main_store_url' => 'https://example.com/account' ], false );
+		self::assertSame( 'https://example.com/account', $clean['main_store_url'] );
+		$evil = OptionsSchema::sanitize_section( 'orders', [ 'main_store_url' => 'javascript:alert(1)' ], false );
+		self::assertSame( '', $evil['main_store_url'] );
 	}
 
 	public function test_homepage_sections_order_is_normalized_to_known_keys(): void {

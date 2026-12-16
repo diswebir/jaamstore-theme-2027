@@ -55,7 +55,11 @@ $first_art = $slides ? (string) $slides[0]['art'] : '';
 				<?php echo Icons::get( (string) $slide['icon'], 34, [ 'class' => 'apple-mark' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 			<?php endif; ?>
 			<?php if ( '' !== $slide['title'] ) : ?>
+			<?php if ( 0 === $i ) : ?>
 			<h1><?php echo esc_html( $slide['title'] ); ?></h1>
+			<?php else : ?>
+			<h2><?php echo esc_html( $slide['title'] ); ?></h2>
+			<?php endif; ?>
 			<?php endif; ?>
 			<?php if ( '' !== $slide['subtitle'] ) : ?>
 			<p><?php echo esc_html( $slide['subtitle'] ); ?></p>

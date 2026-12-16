@@ -146,7 +146,7 @@ $head_actions = (string) ob_get_clean();
 								</div>
 								<div class="cost-line">
 									<span><?php esc_html_e( 'هزینه ارسال', 'jaamstore' ); ?></span>
-									<b><?php esc_html_e( 'پس از هماهنگی', 'jaamstore' ); ?></b>
+									<b><?php echo esc_html( trim( (string) jaam_option( 'orders', 'shipping_note', '' ) ) ?: __( 'پس از هماهنگی', 'jaamstore' ) ); ?></b>
 								</div>
 								<button type="submit" class="button outline" name="update_cart" value="<?php esc_attr_e( 'به‌روزرسانی سبد', 'jaamstore' ); ?>">
 									<?php esc_html_e( 'به‌روزرسانی سبد', 'jaamstore' ); ?>

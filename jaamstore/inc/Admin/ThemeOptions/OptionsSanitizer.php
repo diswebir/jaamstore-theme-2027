@@ -165,17 +165,15 @@ final class OptionsSanitizer {
 	private static function sanitize_general( array $input, bool $from_form ): array {
 		$default = OptionsDefaults::defaults()['general'];
 		// لوگو/فاوآیکون مقدار تصویرند (store:/fallback:/شناسه رسانه/URL) نه URL خام؛
-		// شناسه رسانه از مقدار عددی مشتق می‌شود تا logo_id/favicon_id معنادار بمانند.
+		// شناسه رسانه لوگو از مقدار عددی مشتق می‌شود تا logo_id (مصرف در اسکیما) معنادار بماند.
 		$logo = isset( $input['logo_url'] ) ? self::sanitize_image_value( $input['logo_url'] ) : $default['logo_url'];
 		$favicon = isset( $input['favicon_url'] ) ? self::sanitize_image_value( $input['favicon_url'] ) : $default['favicon_url'];
 		$logo_id = is_numeric( $logo ) ? (int) $logo : ( '' === $logo && isset( $input['logo_id'] ) ? self::int_value( $input['logo_id'] ) : 0 );
-		$favicon_id = is_numeric( $favicon ) ? (int) $favicon : ( '' === $favicon && isset( $input['favicon_id'] ) ? self::int_value( $input['favicon_id'] ) : 0 );
 		return [
 			'brand_name' => isset( $input['brand_name'] ) ? self::text( $input['brand_name'] ) : $default['brand_name'],
 			'logo_url' => $logo,
 			'logo_id' => $logo_id,
 			'favicon_url' => $favicon,
-			'favicon_id' => $favicon_id,
 			'footer_about' => isset( $input['footer_about'] ) ? self::textarea( $input['footer_about'] ) : $default['footer_about'],
 			'copyright_text' => isset( $input['copyright_text'] ) ? self::text( $input['copyright_text'] ) : $default['copyright_text'],
 			'back_to_top' => self::bool_value( $input, 'back_to_top', (int) $default['back_to_top'], $from_form ),
@@ -623,6 +621,7 @@ final class OptionsSanitizer {
 			'shipping_note' => isset( $input['shipping_note'] ) ? self::text( $input['shipping_note'] ) : $default['shipping_note'],
 			'checkout_notice_text' => isset( $input['checkout_notice_text'] ) ? self::textarea( $input['checkout_notice_text'] ) : $default['checkout_notice_text'],
 			'success_message' => isset( $input['success_message'] ) ? self::textarea( $input['success_message'] ) : $default['success_message'],
+			'main_store_url' => isset( $input['main_store_url'] ) ? self::url( $input['main_store_url'] ) : $default['main_store_url'],
 		];
 	}
 

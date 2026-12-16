@@ -31,7 +31,6 @@ final class OptionsDefaults {
 				'logo_url' => '',
 				'logo_id' => 0,
 				'favicon_url' => '',
-				'favicon_id' => 0,
 				'footer_about' => 'فروشگاه آنلاین و حضوری تلفن همراه و لوازم جانبی در اصفهان. مشخصات گوشی‌ها را بررسی کنید، مدل‌ها را کنار هم بگذارید و برای خرید با ما در تماس باشید.',
 				'copyright_text' => 'تمامی حقوق این وب‌سایت متعلق به جم استور است.',
 				'back_to_top' => 1,
@@ -89,6 +88,7 @@ final class OptionsDefaults {
 				'shipping_note' => '',
 				'checkout_notice_text' => '',
 				'success_message' => 'درخواست شما ثبت شد؛ کارشناسان جم استور برای تأیید موجودی و هماهنگی ارسال با شما تماس می‌گیرند.',
+				'main_store_url' => 'https://jaamstore.ir/my_account/',
 			],
 			'tools' => [],
 		];
