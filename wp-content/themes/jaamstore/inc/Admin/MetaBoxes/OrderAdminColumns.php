@@ -1,0 +1,53 @@
+<?php
+declare(strict_types=1);
+namespace JaamStore\Admin\MetaBoxes;
+use JaamStore\Commerce\Orders;
+final class OrderAdminColumns
+{
+    public static function register(): void
+    {
+        foreach (['edit-shop_order', 'woocommerce_page_wc-orders'] as $screen) {
+            add_filter(
+                "manage_{$screen}_columns",
+                static fn($cols) => $cols + [
+                    'jaam_code' => 'کد پیگیری جم استور',
+                    'jaam_mobile' => 'موبایل مشتری',
+                ],
+            );
+        }
+        foreach (
+            ['manage_shop_order_posts_custom_column', 'manage_woocommerce_page_wc-orders_custom_column']
+            as $hook
+        ) {
+            add_action(
+                $hook,
+                static function ($column, $item) {
+                    if (!in_array($column, ['jaam_code', 'jaam_mobile'], true)) {
+                        return;
+                    }
+                    $order = is_object($item) ? $item : wc_get_order($item);
+                    if (!$order) {
+                        return;
+                    }
+                    if ($column === 'jaam_code') {
+                        echo esc_html($order->get_meta(Orders::META));
+                    } else {
+                        printf(
+                            '<a href="%s">%s</a>',
+                            esc_url('tel:' . $order->get_billing_phone()),
+                            esc_html($order->get_billing_phone()),
+                        );
+                    }
+                },
+                10,
+                2,
+            );
+        }
+        foreach (
+            ['woocommerce_shop_order_search_fields', 'woocommerce_order_table_search_query_meta_keys']
+            as $hook
+        ) {
+            add_filter($hook, static fn($keys) => array_merge($keys, [Orders::META]));
+        }
+    }
+}

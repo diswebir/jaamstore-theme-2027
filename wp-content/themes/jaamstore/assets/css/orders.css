@@ -633,3 +633,9 @@
     font-size: 17px;
   }
 }
+.order-page .form-panel label{display:grid;gap:8px;margin-block:16px}
+.order-page .form-panel :is(input,textarea){border:1px solid var(--line);padding:12px;border-radius:10px;width:100%;background:#fafafa}
+.order-page textarea{min-height:116px}
+.order-page .cart-actions{flex-wrap:wrap;gap:12px}
+.order-page .order-steps li[aria-current] span{background:var(--yellow)}
+.account-area .cost-line{padding:14px;border-bottom:1px solid var(--line)}

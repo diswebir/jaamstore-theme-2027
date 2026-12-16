@@ -297,6 +297,7 @@ final class CollectionQuery
                 continue;
             }
             $data = ProductAdapter::card($product);
+            $data["specs"] = $data["groups"];
             $products[] = array_intersect_key(
                 $data,
                 array_flip([
@@ -306,6 +307,7 @@ final class CollectionQuery
                     'slug',
                     'url',
                     'caption',
+                    'specs',
                     'image',
                     'imageIsOriginal',
                     'brand',

@@ -1,0 +1,147 @@
+<?php
+use JaamStore\Commerce\{Orders, Sessions};
+use JaamStore\Catalog\CollectionQuery;
+use JaamStore\Admin\ThemeOptions\OptionsSchema;
+if (!defined('ABSPATH') || getenv('JAAM_DISPOSABLE') !== '1' || !current_user_can('manage_options')) {
+    throw new RuntimeException('Use only a disposable site');
+}
+$count = 0;
+$expect = static function ($ok, $label) use (&$count) {
+    if (!$ok) {
+        throw new RuntimeException($label);
+    }
+    $count++;
+};
+$call = static function ($path, $body = null, $params = [], $nonce = true) {
+    $r = new WP_REST_Request($body === null ? 'GET' : 'POST', '/jaamstore/v1/' . $path);
+    if ($nonce) {
+        $r->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
+    }
+    $r->set_query_params($params);
+    if ($body !== null) {
+        $r->set_header('Content-Type', 'application/json');
+        $r->set_body(wp_json_encode($body));
+    }
+    return rest_do_request($r);
+};
+$expect(get_option('jaam_session_schema') === '1', 'schema');
+$expect($call('state', null, [], false)->get_status() >= 400, 'nonce');
+$foreign = new WP_REST_Request('GET','/jaamstore/v1/state');
+$foreign->set_header('Origin','https://other.example');
+$foreign->set_header('X-WP-Nonce',wp_create_nonce('wp_rest'));
+$expect(!Sessions::permit($foreign),'foreign origin');
+$catalog = $call('catalog', null, ['limit' => 20])->get_data();
+$expect(array_key_exists('specs', $catalog['products'][0]), 'catalog specs');
+$ids = array_column($catalog['products'], 'id');
+$fixture = CollectionQuery::run(['q' => 'samsung'])['products'][0]['id'];
+$expect(
+    $call('state', ['favorites' => array_fill(0, 101, $fixture)])->get_status() === 400,
+    'favorites limit',
+);
+$expect($call('state', ['compare' => $ids])->get_status() === 400, 'compare limit');
+$expect($call('state', ['compare' => [['id' => 2]]])->get_status() === 400, 'invalid payload');
+$saved = $call('state', ['favorites' => [$fixture, $fixture], 'compare' => array_slice($ids, 0, 2)]);
+$expect($saved->get_status() === 200, 'state save ' . wp_json_encode($saved->get_data()));
+$read = $call('state')->get_data();
+$expect(count($read['favorites']) === 1 && count($read['compare']) === 2, 'roundtrip');
+$admin = get_current_user_id();
+wp_set_current_user(0);
+$expect(!$call('state')->get_data()['favorites'], 'guest isolation');
+$call('state',['compare'=>[$fixture]]);
+$cookie=$_COOKIE['jaam_session'];
+unset($_COOKIE['jaam_session']);
+$expect(!$call('state')->get_data()['compare'],'new guest session');
+$_COOKIE['jaam_session']=$cookie;
+$expect(array_column($call('state')->get_data()['compare'],'id')===[$fixture],'returning guest');
+wp_set_current_user($admin);
+WC()->cart->empty_cart();
+$expect(
+    $call('state', ['cart' => [['id' => $fixture, 'quantity' => 1]]])->get_status() === 200 &&
+        WC()->cart->get_cart_contents_count() === 1,
+    'add by id',
+);
+WC()->cart->empty_cart();
+$item = WC()->cart->add_to_cart($fixture, 1);
+$expect((bool) $item, 'native add');
+$expect($call('state', ['cart' => [['key' => $item, 'quantity' => 21]]])->get_status() === 400, 'quantity');
+$changed = $call('state', ['cart' => [['key' => $item, 'quantity' => 2]]])->get_data();
+$expect($changed['cart'][0]['quantity'] === 2 && WC()->cart->get_cart_contents_count() === 2, 'cart sync');
+$product = wc_get_product($fixture);
+$price = $product->get_regular_price();
+$product->set_regular_price('890');
+$product->save();
+$expect($call('state')->get_data()['cart'][0]['product']['price'] === 89, 'live price');
+$customer = [
+    'name' => 'مشتری آزمایشی',
+    'mobile' => '۰۹۱۲۳۴۵۶۷۸۹',
+    'address' => 'تهران، خیابان آزمون، پلاک ۱۲',
+];
+foreach (['name' => '', 'mobile' => '091', 'address' => 'x'] as $k => $v) {
+    $expect($call('orders', [$k => $v] + $customer)->get_status() === 400, 'invalid ' . $k);
+}
+$product->set_stock_status('outofstock');
+$product->save();
+$expect($call('orders', $customer)->get_status() === 400, 'unavailable');
+$product->set_stock_status('instock');
+$product->set_regular_price($price);
+$product->save();
+$response = $call('orders', $customer);
+$result = $response->get_data();
+$expect($response->get_status() === 201, 'create ' . wp_json_encode($result));
+$expect(str_starts_with($result['code'], 'JM') && WC()->cart->is_empty(), 'code and clear');
+$expect($call('orders', $customer)->get_status() === 400, 'empty replay');
+$query = ['code' => $result['code'], 'mobile' => $customer['mobile']];
+$expect($call('orders', null, ['mobile' => '09120000000'] + $query)->get_status() === 404, 'wrong mobile');
+$expect($call('orders', null, ['code' => 'JM000000000000000'] + $query)->get_status() === 404, 'wrong code');
+$tracked = $call('orders', null, $query)->get_data();
+$expect($tracked['status'] === 'در انتظار تماس و تأیید' && !isset($tracked['address']), 'tracking');
+$order = wc_get_order((int) substr($result['code'], 2, -12));
+$expect($order->get_customer_id() === $admin && $order->get_item_count() === 2, 'order ownership and items');
+$order->update_status('completed');
+$expect(
+    $call('orders', null, ['code' => (string) $order->get_id()] + $query)->get_data()['status'] ===
+        wc_get_order_status_name('completed'),
+    'status update',
+);
+$expect(isset(apply_filters('manage_woocommerce_page_wc-orders_columns', [])['jaam_code']), 'HPOS column');
+$expect(
+    in_array(Orders::META, apply_filters('woocommerce_shop_order_search_fields', []), true),
+    'legacy search',
+);
+$options = get_option(OptionsSchema::KEY, []);
+update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'online']] + $options);
+$expect($call('orders', $customer)->get_status() === 409, 'online guard');
+$paid=wc_create_order(['customer_id'=>$admin]);
+$paid->add_product(wc_get_product($fixture),1);
+$paid->calculate_totals();
+$paid->payment_complete('fixture-payment');
+$paid=wc_get_order($paid->get_id());
+$expect(str_starts_with((string)$paid->get_meta(Orders::META),'JM'),'payment complete code');
+$expect(Orders::code($paid)===$paid->get_meta(Orders::META),'stable payment code');
+$paid->delete(true);
+update_option(OptionsSchema::KEY, $options);
+$markup = '';
+foreach (['compare', 'wishlist', 'cart', 'checkout', 'tracing', 'account'] as $page) {
+    ob_start();
+    get_template_part('page-templates/template-' . $page);
+    $markup .= ob_get_clean();
+}
+foreach (
+    [
+        'id="comparison"',
+        'data-wishlist',
+        'class="cart-items"',
+        'id="inquiry"',
+        'id="tracking"',
+        'account-cards',
+        'id="jaam-api"',
+    ]
+    as $marker
+) {
+    $expect(str_contains($markup, $marker), $marker);
+}
+if (getenv('JAAM_NAV_HTML')) {
+    file_put_contents(getenv('JAAM_NAV_HTML') . '.commerce', $markup);
+}
+$order->delete(true);
+echo "$count commerce checks passed\n";

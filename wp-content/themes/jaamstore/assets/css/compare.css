@@ -514,3 +514,8 @@
     left: 2px;
   }
 }
+.compare-picker .picker-items{overflow:auto;max-height:55vh}
+.comparison-board .compare-product img{width:100%;height:134px;object-fit:contain}
+.comparison-controls{flex-wrap:wrap}
+.comparison-controls input:not([type=checkbox]),.compare-picker :is(input,select){border:1px solid var(--line);padding:10px;border-radius:10px}
+.compare-product small{color:#076642;background:#e2ffef;padding:4px 8px;border-radius:8px}

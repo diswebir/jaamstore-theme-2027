@@ -20,6 +20,7 @@ function refresh() {
 }
 for (const btn of all('[data-item]'))
   btn.onclick = () => {
+    if (window.jaam) return window.jaam.toggle(btn.dataset.list, JSON.parse(btn.dataset.item));
     try {
       const data = state(),
         item = JSON.parse(btn.dataset.item),

@@ -21,6 +21,7 @@
 <div class="toast" id="jaam-toast" role="status" aria-live="polite" hidden>
     <?php echo JaamStore\UI\Icons::get('circle-check-big'); ?><span></span>
 </div>
+<?php if(function_exists("WC"))get_template_part("template-parts/navigation/compare-tray"); ?>
 <?php wp_footer(); ?>
 </body>
 </html>
