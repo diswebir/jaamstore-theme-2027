@@ -101,6 +101,17 @@ function jaam_test_reset(): void {
 	$GLOBALS['jaam_test']['last_query'] = null;
 	$GLOBALS['jaam_test']['wc_currency'] = 'IRR';
 	$GLOBALS['jaam_test']['taxonomies'] = array();
+	$GLOBALS['jaam_test']['sessions'] = array();
+	$GLOBALS['jaam_test']['orders'] = array();
+	$GLOBALS['jaam_test']['order_seq'] = 0;
+	$GLOBALS['jaam_test']['post_statuses'] = array();
+	$GLOBALS['jaam_test']['gateways'] = array();
+	$GLOBALS['jaam_test']['current_user'] = 0;
+
+	// کش سراسری نشست (فاز ۶).
+	if ( class_exists( \JaamStore\State\SessionStore::class ) ) {
+		\JaamStore\State\SessionStore::reset();
+	}
 }
 
 /* ==========================================================================
@@ -526,6 +537,14 @@ if ( ! class_exists( 'WC_Product' ) ) {
 			$this->in_stock = $stock;
 		}
 
+		public function set_stock_status( string $status ): void {
+			$this->in_stock = 'instock' === $status;
+		}
+
+		public function is_purchasable(): bool {
+			return $this->in_stock && '' !== $this->price;
+		}
+
 		public function is_on_sale(): bool {
 			return $this->regular_price !== '' && (float) $this->regular_price > (float) $this->price;
 		}
@@ -766,6 +785,7 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 	 */
 	class WP_REST_Request {
 		private array $params = array();
+		private array $json   = array();
 
 		public function set_param( string $key, $value ): void {
 			$this->params[ $key ] = $value;
@@ -773,6 +793,42 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 
 		public function get_param( string $key ) {
 			return $this->params[ $key ] ?? null;
+		}
+
+		public function set_json_params( array $params ): void {
+			$this->json = $params;
+		}
+
+		public function get_json_params() {
+			return $this->json;
+		}
+
+		public function get_params() {
+			return array_merge( $this->params, $this->json );
+		}
+	}
+}
+
+if ( ! class_exists( 'WP_REST_Response' ) ) {
+	/** stub حداقلی پاسخ REST. */
+	class WP_REST_Response {
+		/** @var mixed */
+		public $data;
+
+		/** @var int */
+		public int $status;
+
+		public function __construct( $data = array(), $status = 200 ) {
+			$this->data   = $data;
+			$this->status = (int) $status;
+		}
+
+		public function get_data() {
+			return $this->data;
+		}
+
+		public function get_status(): int {
+			return $this->status;
 		}
 	}
 }
@@ -962,3 +1018,348 @@ if ( ! function_exists( 'the_content' ) ) {
 
 // ریست وضعیت در آغاز هر فایل تست.
 jaam_test_reset();
+
+/* ==========================================================================
+   Stub های فاز ۶ (نشست، REST وضعیت/سفارش، وضعیت سفارش سفارشی)
+   ========================================================================== */
+
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	function wp_json_encode( $data, $options = 0 ) {
+		return json_encode( $data, $options | JSON_UNESCAPED_UNICODE ); // phpcs:ignore
+	}
+}
+
+if ( ! function_exists( 'current_time' ) ) {
+	function current_time( $type = 'mysql' ) {
+		return 'timestamp' === $type ? time() : gmdate( 'Y-m-d H:i:s' );
+	}
+}
+
+if ( ! function_exists( 'is_ssl' ) ) {
+	function is_ssl(): bool {
+		return false;
+	}
+}
+
+if ( ! function_exists( 'dbDelta' ) ) {
+	function dbDelta( $queries = '' ): void {
+		// در تست‌ها جدول در حافظه ساخته می‌شود؛ dbDelta فقط باید وجود داشته باشد.
+	}
+}
+
+if ( ! function_exists( '_n_noop' ) ) {
+	function _n_noop( $single, $plural, $domain = null ): array {
+		return array( $single, $plural );
+	}
+}
+
+if ( ! function_exists( 'get_current_user_id' ) ) {
+	function get_current_user_id(): int {
+		return (int) ( $GLOBALS['jaam_test']['current_user'] ?? 0 );
+	}
+}
+
+if ( ! function_exists( 'is_user_logged_in' ) ) {
+	function is_user_logged_in(): bool {
+		return (int) ( $GLOBALS['jaam_test']['current_user'] ?? 0 ) > 0;
+	}
+}
+
+if ( ! function_exists( 'woocommerce_register_post_status' ) ) {
+	function woocommerce_register_post_status( $slug, $args = array() ): void {
+		$GLOBALS['jaam_test']['post_statuses'][ (string) $slug ] = (string) ( $args['label'] ?? $slug );
+	}
+}
+
+if ( ! function_exists( 'wc_get_order_status_name' ) ) {
+	function wc_get_order_status_name( $status ): string {
+		$defaults = array(
+			'wc-pending'    => 'در انتظار',
+			'wc-processing' => 'در حال پردازش',
+			'wc-on-hold'    => 'در انتظار',
+			'wc-completed'  => 'تکمیل‌شده',
+			'wc-cancelled'  => 'لغوشده',
+			'wc-refunded'   => 'مسترد',
+			'wc-failed'     => 'ناموفق',
+		);
+		$all        = array_merge( $defaults, $GLOBALS['jaam_test']['post_statuses'] ?? array() );
+		$status     = (string) $status;
+
+		return $all[ $status ] ?? $all[ 'wc-' . $status ] ?? $status;
+	}
+}
+
+if ( ! class_exists( 'JaamStore_Test_DateTime' ) ) {
+	class JaamStore_Test_DateTime {
+		public function date( string $format = 'Y-m-d' ): string {
+			return date( $format ); // phpcs:ignore
+		}
+	}
+}
+
+if ( ! class_exists( 'WC_Order' ) ) {
+	/** سفارش سبک برای تست‌های فاز ۶. */
+	class WC_Order {
+		/** @var int */
+		private int $id = 0;
+
+		/** @var array<string, float> */
+		private array $totals = array();
+
+		/** @var array<string, string> */
+		private array $billing = array();
+
+		/** @var int */
+		private int $customer = 0;
+
+		/** @var string */
+		private string $status = 'pending';
+
+		/** @var string */
+		private string $gateway = '';
+
+		/** @var array<string, mixed> */
+		private array $meta = array();
+
+		/** @var float */
+		private float $total = 0.0;
+
+		public function __construct( int $id = 0 ) {
+			$this->id = $id;
+		}
+
+		public function get_id(): int {
+			return $this->id;
+		}
+
+		public function add_product( $product, int $qty = 1 ): void {
+			$price            = (float) $product->get_price();
+			$this->total     += $price * $qty;
+			$this->totals[]   = $price;
+		}
+
+		public function set_address( array $address, string $type = '' ): void {
+			if ( 'billing' === $type ) {
+				foreach ( $address as $key => $value ) {
+					$this->billing[ $key ] = (string) $value;
+				}
+			}
+		}
+
+		public function set_customer_id( int $id ): void {
+			$this->customer = $id;
+		}
+
+		public function set_payment_method( $method ): void {
+			$this->gateway = is_object( $method ) && method_exists( $method, 'get_id' ) ? (string) $method->get_id() : (string) $method;
+		}
+
+		public function get_payment_method(): string {
+			return $this->gateway;
+		}
+
+		public function update_status( string $status, string $note = '', bool $manual = false ): void {
+			$this->status = $status;
+		}
+
+		public function get_status(): string {
+			return str_starts_with( $this->status, 'wc-' ) ? substr( $this->status, 3 ) : $this->status;
+		}
+
+		public function update_meta_data( $key, $value ): void {
+			$this->meta[ (string) $key ] = $value;
+		}
+
+		public function get_meta( $key = '', $single = true, $context = 'view' ) {
+			return $this->meta[ (string) $key ] ?? '';
+		}
+
+		public function get_total( $context = 'view' ): float {
+			return $this->total;
+		}
+
+		public function get_billing_phone( $context = 'view' ): string {
+			return $this->billing['phone'] ?? '';
+		}
+
+		public function get_date_created() {
+			return new JaamStore_Test_DateTime();
+		}
+
+		public function get_checkout_payment_url( $on_checkout = false ): string {
+			return 'https://example.test/checkout/?order-pay=' . $this->id . '&pay_for_order=true';
+		}
+
+		public function get_customer_id(): int {
+			return $this->customer;
+		}
+
+		public function save(): int {
+			if ( ! $this->id ) {
+				$GLOBALS['jaam_test']['order_seq']   = ( (int) ( $GLOBALS['jaam_test']['order_seq'] ?? 0 ) ) + 1;
+				$this->id                            = 1000 + (int) $GLOBALS['jaam_test']['order_seq'];
+			}
+			$GLOBALS['jaam_test']['orders'][ $this->id ] = $this;
+
+			return $this->id;
+		}
+
+		public function delete( $force_delete = false ): void {
+			unset( $GLOBALS['jaam_test']['orders'][ $this->id ] );
+		}
+	}
+}
+
+if ( ! function_exists( 'wc_create_order' ) ) {
+	function wc_create_order( $args = array() ) {
+		return new WC_Order();
+	}
+}
+
+if ( ! function_exists( 'wc_get_order' ) ) {
+	function wc_get_order( $id ) {
+		return $GLOBALS['jaam_test']['orders'][ (int) $id ] ?? false;
+	}
+}
+
+if ( ! function_exists( 'wc_get_orders' ) ) {
+	function wc_get_orders( $args = array() ) {
+		$found = array();
+		foreach ( $GLOBALS['jaam_test']['orders'] ?? array() as $order ) {
+			if ( isset( $args['meta_key'] ) && (string) $order->get_meta( $args['meta_key'] ) !== (string) $args['meta_value'] ) {
+				continue;
+			}
+			if ( isset( $args['customer_id'] ) && (int) $order->get_customer_id() !== (int) $args['customer_id'] ) {
+				continue;
+			}
+			$found[] = $order;
+		}
+		usort( $found, static fn( $a, $b ) => $b->get_id() <=> $a->get_id() );
+		$limit = isset( $args['limit'] ) ? max( 1, (int) $args['limit'] ) : count( $found );
+
+		return array_slice( $found, 0, $limit );
+	}
+}
+
+if ( ! class_exists( 'JaamStore_Test_Gateway' ) ) {
+	/** درگاه پرداخت سبک. */
+	class JaamStore_Test_Gateway {
+		/** @var string */
+		private string $id;
+
+		/** @var string */
+		private string $title;
+
+		public function __construct( string $id, string $title ) {
+			$this->id    = $id;
+			$this->title = $title;
+		}
+
+		public function get_id(): string {
+			return $this->id;
+		}
+
+		public function get_title(): string {
+			return $this->title;
+		}
+	}
+}
+
+if ( ! class_exists( 'JaamStore_Test_WC' ) ) {
+	class JaamStore_Test_WC {
+		public function payment_gateways(): object {
+			$gateways = array();
+			foreach ( $GLOBALS['jaam_test']['gateways'] ?? array() as $id => $title ) {
+				$gateways[ $id ] = new JaamStore_Test_Gateway( (string) $id, (string) $title );
+			}
+
+			return new class( $gateways ) {
+				/** @var array<string, JaamStore_Test_Gateway> */
+				private array $gateways;
+
+				public function __construct( array $gateways ) {
+					$this->gateways = $gateways;
+				}
+
+				public function get_available_payment_gateways(): array {
+					return $this->gateways;
+				}
+			};
+		}
+	}
+}
+
+if ( ! function_exists( 'WC' ) ) {
+	function WC() {
+		return new JaamStore_Test_WC();
+	}
+}
+
+if ( ! class_exists( 'JaamStore_Test_WPDB' ) ) {
+	/** wpdb سبک برای جدول نشست. */
+	class JaamStore_Test_WPDB {
+		/** @var string */
+		public string $prefix = 'wp_';
+
+		public function get_charset_collate(): string {
+			return '';
+		}
+
+		public function prepare( $query, ...$args ) {
+			if ( 1 === count( $args ) && is_array( $args[0] ) ) {
+				$args = $args[0];
+			}
+			$i = 0;
+
+			return preg_replace_callback(
+				'/%[sdf]/',
+				static function ( $m ) use ( &$i, $args ) {
+					$value = $args[ $i ] ?? '';
+					$i++;
+					if ( '%d' === $m[0] ) {
+						return (string) (int) $value;
+					}
+					if ( '%f' === $m[0] ) {
+						return (string) (float) $value;
+					}
+
+					// فقط نقل‌وجین تک‌گوشیه (خواندن در همان حافظه انجام می‌شود).
+					return "'" . str_replace( "'", "''", (string) $value ) . "'";
+				},
+				(string) $query
+			);
+		}
+
+		public function get_var( $query ) {
+			$sql = (string) $query;
+			if ( preg_match( "/session_id = '([^']+)'/", $sql, $m ) ) {
+				return $GLOBALS['jaam_test']['sessions'][ $m[1] ]['data'] ?? null;
+			}
+
+			return null;
+		}
+
+		public function query( $query ) {
+			$sql = (string) $query;
+			if ( preg_match(
+				"/VALUES \('([^']*)', '([^']*)', '((?:[^']|'')*)', '([^']*)'\)/",
+				$sql,
+				$m
+			) ) {
+				$GLOBALS['jaam_test']['sessions'][ $m[1] ] = array(
+					'user_id'    => $m[2],
+					'data'       => str_replace( "''", "'", $m[3] ),
+					'updated_at' => $m[4],
+				);
+
+				return 1;
+			}
+
+			return 0;
+		}
+	}
+}
+
+if ( ! isset( $GLOBALS['wpdb'] ) || ! $GLOBALS['wpdb'] instanceof JaamStore_Test_WPDB ) {
+	$GLOBALS['wpdb'] = new JaamStore_Test_WPDB();
+}

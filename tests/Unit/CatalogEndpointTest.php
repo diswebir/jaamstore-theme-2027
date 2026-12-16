@@ -129,4 +129,42 @@ final class CatalogEndpointTest extends TestCase {
 		$this->assertSame( 'ایفون', $result['q'] );
 		$this->assertSame( 20, $GLOBALS['jaam_test']['last_query']['posts_per_page'] );
 	}
+
+	/* ------------------------------------------- فیلتر دسته و صفحه (فاز ۶) */
+
+	public function test_search_by_category_without_query(): void {
+		$GLOBALS['jaam_test']['query_posts'] = array( (object) array( 'ID' => 71 ) );
+		$GLOBALS['jaam_test']['query_found']  = 1;
+		$product                             = new \WC_Product( 71 );
+		$product->set_name( 'کالا' );
+		$product->set_price( '1000' );
+		$GLOBALS['jaam_test']['wc_products'][71] = $product;
+
+		$result = CatalogEndpoint::search( '', 20, false, 'mobile-phone', 1 );
+
+		$this->assertGreaterThan( 0, $result['total'] );
+		$tax = $GLOBALS['jaam_test']['last_query']['tax_query'];
+		$this->assertSame( 'mobile-phone', $tax[0]['terms'] );
+	}
+
+	public function test_search_page_moves_results(): void {
+		$GLOBALS['jaam_test']['query_posts'] = array( (object) array( 'ID' => 72 ) );
+		$GLOBALS['jaam_test']['query_found']  = 40;
+		$product                             = new \WC_Product( 72 );
+		$product->set_name( 'کالا' );
+		$product->set_price( '1000' );
+		$GLOBALS['jaam_test']['wc_products'][72] = $product;
+
+		CatalogEndpoint::search( 'کیف', 20, false, '', 2 );
+
+		$this->assertSame( 2, $GLOBALS['jaam_test']['last_query']['paged'] );
+		$this->assertSame( 20, $GLOBALS['jaam_test']['last_query']['posts_per_page'] );
+	}
+
+	public function test_empty_query_and_category_stays_empty(): void {
+		$result = CatalogEndpoint::search( '' );
+
+		$this->assertSame( 0, $result['total'] );
+		$this->assertNull( $GLOBALS['jaam_test']['last_query'], 'کوئری نباید بخورد.' );
+	}
 }

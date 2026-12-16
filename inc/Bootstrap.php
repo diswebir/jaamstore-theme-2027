@@ -43,6 +43,10 @@ final class Bootstrap {
 		Catalog\ProductAdapter::register();
 		Catalog\CollectionQuery::init();
 		REST\CatalogEndpoint::register();
+		REST\StateEndpoint::register();
+		REST\OrdersEndpoint::register();
+		State\SessionStore::register();
+		Setup\OrderStatus::register();
 
 		// سرویس‌های ویژه پیشخوان ادمین.
 		if ( is_admin() ) {
@@ -53,6 +57,7 @@ final class Bootstrap {
 			Admin\MetaBoxes\CategoryTermMeta::register();
 			Admin\MetaBoxes\ArticleMetaBox::register();
 			Admin\MetaBoxes\ServicePagesMetaBox::register();
+			Admin\MetaBoxes\OrderAdminColumns::register();
 		}
 	}
 

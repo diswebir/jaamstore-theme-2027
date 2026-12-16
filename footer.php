@@ -100,5 +100,10 @@ $brand    = (string) OptionsSchema::get( 'general.brand_name', 'جم استور'
 			<div class="footer-end"><?php echo esc_html( $copy ); ?></div>
 		<?php endif; ?>
 	</div>
+<?php
+	// اعلان شناور + نوار مقایسه (فاز ۶).
+	get_template_part( 'template-parts/ui/toast' );
+	get_template_part( 'template-parts/navigation/compare-tray' );
+	?>
 </footer>
 <?php wp_footer(); ?>

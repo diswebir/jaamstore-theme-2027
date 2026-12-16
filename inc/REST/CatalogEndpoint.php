@@ -50,10 +50,21 @@ final class CatalogEndpoint {
 						'maximum'           => 20,
 						'sanitize_callback' => 'absint',
 					),
-					'full'  => array(
+					'full'     => array(
 						'type'              => 'boolean',
 						'default'           => false,
 						'sanitize_callback' => 'rest_sanitize_boolean',
+					),
+					'category' => array(
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_title',
+					),
+					'page'     => array(
+						'type'              => 'integer',
+						'default'           => 1,
+						'minimum'           => 1,
+						'sanitize_callback' => 'absint',
 					),
 				),
 			)
@@ -67,9 +78,11 @@ final class CatalogEndpoint {
 	 * @return array<string, mixed>
 	 */
 	public static function handle( $request ): array {
-		$q     = sanitize_text_field( (string) $request->get_param( 'q' ) );
-		$limit = (int) $request->get_param( 'limit' );
-		$full  = (bool) $request->get_param( 'full' );
+		$q        = sanitize_text_field( (string) $request->get_param( 'q' ) );
+		$limit    = (int) $request->get_param( 'limit' );
+		$full     = (bool) $request->get_param( 'full' );
+		$category = sanitize_title( (string) $request->get_param( 'category' ) );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
 
 		if ( $limit < 1 ) {
 			$limit = 5;
@@ -78,19 +91,22 @@ final class CatalogEndpoint {
 			$limit = 20;
 		}
 
-		return self::search( $q, $limit, $full );
+		return self::search( $q, $limit, $full, $category, $page );
 	}
 
 	/**
 	 * هستهٔ جستجو (قابل تست بدون WP_REST_Request).
 	 *
-	 * @param string $q     عبارت جستجو.
-	 * @param int    $limit حداکثر نتیجهٔ محصول (۱..۲۰).
-	 * @param bool   $full  در صورت true مشخصات کامل `specs`/`spec_groups` هم برمی‌گردد.
+	 * @param string $q        عبارت جستجو.
+	 * @param int    $limit     حداکثر نتیجهٔ محصول (۱..۲۰).
+	 * @param bool   $full      در صورت true مشخصات کامل `specs`/`spec_groups` هم برمی‌گردد.
+	 * @param string $category  اسلاگ دسته (برای انتخابگر مقایسه).
+	 * @param int    $page      شمارهٔ صفحه (صفحه‌بندی ۲۰تایی).
 	 * @return array{q: string, total: int, products: array<int, array<string, mixed>>, categories: array<int, array<string, string|int>>}
 	 */
-	public static function search( string $q, int $limit = 5, bool $full = false ): array {
+	public static function search( string $q, int $limit = 5, bool $full = false, string $category = '', int $page = 1 ): array {
 		$limit = max( 1, min( 20, $limit ) );
+		$page  = max( 1, $page );
 		$norm  = Normalizer::normalize_search( $q );
 
 		$empty = array(
@@ -100,7 +116,8 @@ final class CatalogEndpoint {
 			'categories' => array(),
 		);
 
-		if ( '' === $norm ) {
+		// بدون عبارت و بدون دسته: خروجی خالی (رفتار قبلی حفظ شود).
+		if ( '' === $norm && '' === $category ) {
 			return $empty;
 		}
 
@@ -108,8 +125,9 @@ final class CatalogEndpoint {
 		$result = CollectionQuery::query(
 			array(
 				'q'        => $q,
+				'category' => $category,
 				'per_page' => $limit,
-				'page'     => 1,
+				'page'     => $page,
 				'facets'   => false,
 			)
 		);

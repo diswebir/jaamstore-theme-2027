@@ -50,6 +50,16 @@ if ( ! $products ) {
 			<button type="button" class="icon-button compare-action" data-compare data-product-id="<?php echo esc_attr( (string) $id ); ?>" aria-label="<?php esc_attr_e( 'افزودن به مقایسه', 'jaamstore' ); ?>" aria-pressed="false">
 				<?php echo Icons::get( 'ArrowRightLeft', 19 ); // phpcs:ignore ?>
 			</button>
+			<?php
+			$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'IRR';
+			$to_toman = in_array( strtoupper( $currency ), array( 'IRR', 'RIAL' ), true );
+			$json     = $product;
+			if ( $to_toman ) {
+				$json['price']   = (float) $json['price'] / 10;
+				$json['regular'] = (float) $json['regular'] / 10;
+			}
+			?>
+			<script type="application/json" class="product-json"><?php echo wp_json_encode( $json ); // phpcs:ignore ?></script>
 		</div>
 	<?php endforeach; ?>
 </div>

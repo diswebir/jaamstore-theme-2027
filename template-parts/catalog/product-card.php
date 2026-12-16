@@ -98,4 +98,15 @@ $add_url = $url ? add_query_arg( 'add-to-cart', $id, $url ) : ( home_url( '/' ) 
 			</a>
 		<?php endif; ?>
 	</div>
+	<?php
+	// DTO جاسازی‌شده برای store.js (افزودن بدون رفرش).
+	$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'IRR';
+	$to_toman = in_array( strtoupper( $currency ), array( 'IRR', 'RIAL' ), true );
+	$json     = $p;
+	if ( $to_toman ) {
+		$json['price']   = (float) $json['price'] / 10;
+		$json['regular'] = (float) $json['regular'] / 10;
+	}
+	?>
+	<script type="application/json" class="product-json"><?php echo wp_json_encode( $json ); // phpcs:ignore ?></script>
 </article>

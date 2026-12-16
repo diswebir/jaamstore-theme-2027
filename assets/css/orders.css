@@ -420,6 +420,81 @@
   margin-bottom: 23px;
   font-weight: 600;
 }
+/* ————— فاز ۶: تاریخچه سفارش‌های حساب کاربری ————— */
+.account-history {
+  margin-top: 26px;
+}
+.account-history h2 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid var(--line, #e7e7ee);
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  transition: border-color 0.15s ease;
+}
+.history-row:hover {
+  border-color: var(--ink, #171c2b);
+}
+.history-row code {
+  background: #f4f5f8;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.history-row span {
+  color: var(--secondary, #636873);
+}
+.history-row b {
+  margin-inline-start: auto;
+}
+.history-status {
+  background: #fff9df;
+  color: #615120 !important;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ————— فاز ۶: انتخاب درگاه پرداخت (حالت آنلاین) ————— */
+.gateway-list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.gateway-list h3 {
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.gateway-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line, #e7e7ee);
+  border-radius: 11px;
+  padding: 12px 15px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.gateway-option:has(input:checked) {
+  border-color: var(--ink, #171c2b);
+  background: #fffbed;
+}
+.gateway-option input {
+  accent-color: var(--ink, #171c2b);
+}
+
 @media (max-width: 1040px) {
   .order-layout {
     gap: 15px;
