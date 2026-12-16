@@ -104,6 +104,31 @@ class Enqueue {
 			self::version_for( 'assets/js/ui.js' ),
 			true
 		);
+
+		// رفتار پوسته هدر/مگامنو/دراور (فاز ۴) — روی JaamUI سوار است.
+		wp_enqueue_script(
+			'jaamstore-navigation',
+			self::css_url( 'assets/js/navigation.js' ),
+			[ 'jaamstore-ui' ],
+			self::version_for( 'assets/js/navigation.js' ),
+			true
+		);
+		wp_localize_script(
+			'jaamstore-navigation',
+			'jaamNav',
+			[
+				'restUrl' => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/catalog' ) : '/wp-json/jaamstore/v1/catalog',
+				'shopUrl' => function_exists( 'jaam_page_url' ) ? jaam_page_url( 'shop', '/shop' ) : home_url( '/shop' ),
+				'i18n'    => [
+					'loading'     => __( 'در حال جستجو…', 'jaamstore' ),
+					'retry'       => __( 'تلاش دوباره', 'jaamstore' ),
+					'empty'       => __( 'نتیجه‌ای پیدا نشد. نام دیگری را امتحان کنید.', 'jaamstore' ),
+					'allResults'  => __( 'مشاهده همه نتایج', 'jaamstore' ),
+					'clear'       => __( 'پاک کردن جستجو', 'jaamstore' ),
+					'closeSearch' => __( 'بستن جستجو', 'jaamstore' ),
+				],
+			]
+		);
 	}
 
 	/** preload فونت اصلی برای نمایش فوری متن بدون پرش چیدمان (CLS = 0). */

@@ -73,6 +73,9 @@ function jaam_fake_term_object( array $term ) {
 	$obj->slug = (string) $term['slug'];
 	$obj->name = (string) $term['name'];
 	$obj->parent = (int) $term['parent'];
+	// count/taxonomy هم مثل وردپرس واقعی روی آبجکت ترم هست (فاز ۴ برای «بدون محصول» لازم دارد).
+	$obj->count = (int) ( $term['count'] ?? 0 );
+	$obj->taxonomy = (string) ( $term['taxonomy'] ?? 'product_cat' );
 	return $obj;
 }
 
@@ -596,6 +599,7 @@ if ( ! function_exists( 'apply_filters' ) ) {
 function jaam_fake_reset_state(): void {
 	$GLOBALS['jaam_fake_posts'] = [];
 	$GLOBALS['jaam_fake_post_terms'] = [];
+	$GLOBALS['jaam_fake_terms'] = [];
 	$GLOBALS['jaam_fake_pages'] = [];
 	$GLOBALS['jaam_fake_queries'] = [];
 	$GLOBALS['jaam_fake_hooks'] = [ 'actions' => [], 'filters' => [] ];

@@ -58,6 +58,9 @@ class Bootstrap {
 		// ثبت می‌شود تا ذخیره محصول از هر مسیر، ایندکس جستجو را تازه نگه دارد.
 		\JaamStore\Catalog\ProductAdapter::register_hooks();
 
+		// اندپوینت جستجوی کاتالوگ برای هدر (فاز ۴) — ثبت روی rest_api_init انجام می‌شود.
+		\JaamStore\Rest\CatalogController::register();
+
 		if ( is_admin() ) {
 			self::register_admin_services();
 			self::woocommerce_notice();
