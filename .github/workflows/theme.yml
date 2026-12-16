@@ -55,6 +55,8 @@ jobs:
           cd "$RUNNER_TEMP/wordpress"
           wp core download --version=7.2
           wp config create --dbname=jaam_tests --dbhost=127.0.0.1 --dbuser=root --dbpass=''
+          wp config set WP_DEBUG true --raw
+          wp config set WP_DISABLE_FATAL_ERROR_HANDLER true --raw
           wp core install --url=http://example.test --title=Test --admin_user=fixture --admin_email=fixture@example.test --skip-email
           cp -R "$root/wp-content/themes/jaamstore" wp-content/themes/
           wp plugin install woocommerce --activate
