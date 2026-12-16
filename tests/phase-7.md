@@ -17,7 +17,7 @@
 |۷.۱۱ دسترسی به بخش‌ها|فهرست دسکتاپ و details موبایل با مقصد معتبر، حذف در حالت خاموش یا خالی|single.php:20، W two TOCs و disabled و empty، D مقصدها|
 |۷.۱۲ اندازه خواندن|کم و زیاد کردن و ماندگاری ۱۵ تا ۲۲ پیکسل|assets/js/journal.js:1، D persisted size|
 |۷.۱۳ زمان مطالعه|زمان محاسباتی یا جایگزین دستی همراه تاریخ و دسته|single.php:34، W automatic و manual minutes|
-|۷.۱۴ متن کلاسیک|حفظ نقل قول، جدول، فهرست، تصویر ترازدار، کپشن، ویدیو و iframe|assets/css/content.css:790، W classic HTML؛ دستی پخش و تراز|
+|۷.۱۴ متن کلاسیک|حفظ نقل قول، جدول، فهرست، تصویر ترازدار، کپشن، ویدیو و iframe|assets/css/content.css:746، W classic HTML؛ دستی پخش و تراز|
 |۷.۱۵ دیدگاه|فهرست، فرم در وضعیت باز و پاسخ تودرتو|comments.php:2، W comments؛ دستی ثبت پاسخ|
 |۷.۱۶ مرتبط|حداکثر سه هم‌دسته عمومی به جز خود مقاله|single.php:45، W related cap|
 |۷.۱۷ خدمات مشترک|منوی راست، محتوای چپ، دعوت تماس، رعایت رمز|template-parts/service/page.php:8، W shared layout؛ دستی RTL|
