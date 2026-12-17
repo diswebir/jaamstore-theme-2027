@@ -5,43 +5,62 @@ use JaamStore\Catalog\{ProductAdapter, ProductImages};
 use WP_Error;
 
 /** Coordinate customer state with the current WooCommerce cart. */
-final class Sessions
-{
-    public static function register(): void
-    {
-        add_action('after_switch_theme', [self::class, 'install']);
-        add_action('init', [self::class, 'install']);
+final class Sessions {
+
+    /** Register the hooks and filters for this service. */
+    public static function register(): void {
+        add_action( 'after_switch_theme', array( self::class, 'install' ) );
+        add_action( 'init', array( self::class, 'install' ) );
         // Keep Woo's native cart alive for the same window, including variation data.
-        add_filter('wc_session_expiration', static fn() => 90 * DAY_IN_SECONDS);
-        add_filter('wc_session_expiring', static fn() => 89 * DAY_IN_SECONDS);
-        add_filter('woocommerce_add_to_cart_validation', static function ($valid, $id, $quantity, $variationId=0) {
-            if (!$valid || !self::cart()) return $valid;
-            $target = $variationId ?: $id;
-            foreach (WC()->cart->get_cart() as $line) {
-                if ((int)($line['variation_id'] ?: $line['product_id']) === (int)$target) {
-                    $quantity += $line['quantity'];
+        add_filter( 'wc_session_expiration', static fn() => 90 * DAY_IN_SECONDS );
+        add_filter( 'wc_session_expiring', static fn() => 89 * DAY_IN_SECONDS );
+        add_filter(
+            'woocommerce_add_to_cart_validation',
+            static function ( $valid, $id, $quantity, $variationId = 0 ) {
+                if ( ! $valid || ! self::cart() ) {
+                    return $valid;
                 }
+                $target = $variationId ?: $id;
+                foreach ( WC()->cart->get_cart() as $line ) {
+                    if ( (int) ( $line['variation_id'] ?: $line['product_id'] ) === (int) $target ) {
+                        $quantity += $line['quantity'];
+                    }
+                }
+                if ( $quantity <= 20 ) {
+                    return true;
+                }
+                wc_add_notice( __( 'حداکثر تعداد مجاز هر کالا ۲۰ عدد است', 'jaamstore' ), 'error' );
+                return false;
+            },
+            10,
+            4
+        );
+        add_action(
+            'jaam_cleanup',
+            static function () {
+                global $wpdb;
+                $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}jaam_sessions WHERE expires <= %d", time() ) );
             }
-            if ($quantity <= 20) return true;
-            wc_add_notice(__('حداکثر تعداد مجاز هر کالا ۲۰ عدد است','jaamstore'),'error');
-            return false;
-        }, 10, 4);
-        add_action('jaam_cleanup', static function () {
-            global $wpdb;
-            $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}jaam_sessions WHERE expires <= %d", time()));
-        });
-        add_action('rest_api_init', static function () {
-            register_rest_route('jaamstore/v1', '/state', [
-                'methods' => 'GET,POST',
-                'permission_callback' => [self::class, 'permit'],
-                'callback' => [self::class, 'handle'],
-            ]);
-        });
+        );
+        add_action(
+            'rest_api_init',
+            static function () {
+                register_rest_route(
+                    'jaamstore/v1',
+                    '/state',
+                    array(
+                        'methods'             => 'GET,POST',
+                        'permission_callback' => array( self::class, 'permit' ),
+                        'callback'            => array( self::class, 'handle' ),
+                    )
+                );
+            }
+        );
     }
-    public static function install(): void
-    {
+    /** Create or migrate the required database tables. */
+    public static function install(): void {
         global $wpdb;
-        if (get_option('jaam_session_schema') !== '1') {
+        if ( get_option( 'jaam_session_schema' ) !== '1' ) {
             require_once ABSPATH . 'wp-admin/includes/upgrade.php';
             dbDelta(
                 "CREATE TABLE {$wpdb->prefix}jaam_sessions (
@@ -55,59 +74,62 @@ final class Sessions
                     $wpdb->get_charset_collate() .
                     ';',
             );
-            if (!$wpdb->last_error) {
-                update_option('jaam_session_schema', '1');
+            if ( ! $wpdb->last_error ) {
+                update_option( 'jaam_session_schema', '1' );
             }
         }
-        if (!wp_next_scheduled('jaam_cleanup')) {
-            wp_schedule_event(time() + DAY_IN_SECONDS, 'daily', 'jaam_cleanup');
+        if ( ! wp_next_scheduled( 'jaam_cleanup' ) ) {
+            wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'jaam_cleanup' );
         }
     }
-    public static function permit(\WP_REST_Request $request): bool
-    {
-        $origin = $request->get_header('origin') ?: get_http_origin();
-        $home = wp_parse_url(home_url());
+    /** Check the session request origin and REST credentials. */
+    public static function permit( \WP_REST_Request $request ): bool {
+        $origin   = $request->get_header( 'origin' ) ?: get_http_origin();
+        $home     = wp_parse_url( home_url() );
         $expected =
-            $home['scheme'] . '://' . $home['host'] . (isset($home['port']) ? ':' . $home['port'] : '');
-        return function_exists('WC') &&
-            (!$origin || $origin === $expected) &&
-            (bool) wp_verify_nonce($request->get_header('X-WP-Nonce') ?? '', 'wp_rest');
-    }
-    public static function key(): string
-    {
+            $home['scheme'] . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
+        return function_exists( 'WC' ) &&
+            ( ! $origin || $origin === $expected ) &&
+            (bool) wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ) ?? '', 'wp_rest' );
+        }
+    /** Hash the current account or anonymous cookie identity. */
+    public static function key(): string {
         $token = $_COOKIE['jaam_session'] ?? '';
-        if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/D', $token)) {
-            $token = bin2hex(random_bytes(32));
-            if (!headers_sent()) {
-                setcookie('jaam_session', $token, [
-                    'expires' => time() + 90 * DAY_IN_SECONDS,
-                    'path' => '/',
-                    'httponly' => true,
-                    'secure' => is_ssl(),
-                    'samesite' => 'Lax',
-                ]);
+        if ( ! is_string( $token ) || ! preg_match( '/^[a-f0-9]{64}$/D', $token ) ) {
+            $token = bin2hex( random_bytes( 32 ) );
+            if ( ! headers_sent() ) {
+                setcookie(
+                    'jaam_session',
+                    $token,
+                    array(
+                        'expires'  => time() + 90 * DAY_IN_SECONDS,
+                        'path'     => '/',
+                        'httponly' => true,
+                        'secure'   => is_ssl(),
+                        'samesite' => 'Lax',
+                    )
+                );
             }
             $_COOKIE['jaam_session'] = $token;
         }
-        return hash_hmac('sha256', is_user_logged_in() ? 'user:' . get_current_user_id() : $token, wp_salt());
+        return hash_hmac( 'sha256', is_user_logged_in() ? 'user:' . get_current_user_id() : $token, wp_salt() );
     }
     /** WooCommerce does not initialize the cart on every REST request. */
-    public static function cart(): ?\WC_Cart
-    {
-        return function_exists('WC') ? WC()->cart : null;
+    public static function cart(): ?\WC_Cart {
+        return function_exists( 'WC' ) ? WC()->cart : null;
     }
 
-    public static function product(int $id): ?\WC_Product
-    {
-        $p = wc_get_product($id);
-        if (!$p) {
+    /** Return a published product or variation without a password barrier. */
+    public static function product( int $id ): ?\WC_Product {
+        $p = wc_get_product( $id );
+        if ( ! $p ) {
             return null;
         }
-        $parent = $p->is_type('variation') ? $p->get_parent_id() : $id;
+        $parent = $p->is_type( 'variation' ) ? $p->get_parent_id() : $id;
         if (
-            get_post_status($parent) !== 'publish' ||
+            get_post_status( $parent ) !== 'publish' ||
             $p->get_status() !== 'publish' ||
-            get_post_field('post_password', $parent) !== ''
+            get_post_field( 'post_password', $parent ) !== ''
         ) {
             return null;
         }
@@ -117,142 +139,151 @@ final class Sessions
      * @param array<int,int> $ids
      * @return array<int,array<string,mixed>>
      */
-    private static function cards(array $ids, bool $specs): array
-    {
-        if (!$ids) {
-            return [];
+    private static function cards( array $ids, bool $specs ): array {
+        if ( ! $ids ) {
+            return array();
         }
-        $posts = get_posts([
-            'post_type' => 'product',
-            'post_status' => 'publish',
-            'has_password' => false,
-            'post__in' => $ids,
-            'orderby' => 'post__in',
-            'numberposts' => count($ids),
-        ]);
-        ProductImages::prime($posts);
-        $cards = [];
-        foreach ($posts as $post) {
-            $p = wc_get_product($post->ID);
-            if (!$p || $p->get_catalog_visibility() === 'hidden') {
+        $posts = get_posts(
+            array(
+                'post_type'    => 'product',
+                'post_status'  => 'publish',
+                'has_password' => false,
+                'post__in'     => $ids,
+                'orderby'      => 'post__in',
+                'numberposts'  => count( $ids ),
+            )
+        );
+        ProductImages::prime( $posts );
+        $cards = array();
+        foreach ( $posts as $post ) {
+            $p = wc_get_product( $post->ID );
+            if ( ! $p || $p->get_catalog_visibility() === 'hidden' ) {
                 continue;
             }
-            $data = ProductAdapter::card($p);
+            $data = ProductAdapter::card( $p );
             $card = array_intersect_key(
                 $data,
-                array_flip([
-                    'id',
-                    'title',
-                    'name',
-                    'url',
-                    'image',
-                    'caption',
-                    'price',
-                    'mode',
-                    'brand',
-                    'storage',
-                    'ram',
-                    'slug',
-                ]),
+                array_flip(
+                    array(
+                        'id',
+                        'title',
+                        'name',
+                        'url',
+                        'image',
+                        'caption',
+                        'price',
+                        'mode',
+                        'brand',
+                        'storage',
+                        'ram',
+                        'slug',
+                    )
+                ),
             );
-            if ($specs) {
+            if ( $specs ) {
                 $card['specs'] = $data['groups'];
             }
             $cards[] = $card;
         }
         return $cards;
     }
-    public static function error(string $message = '', int $status = 400): WP_Error
-    {
-        return new WP_Error('jaam_invalid', $message ?: __( 'اطلاعات نامعتبر است', 'jaamstore' ), ['status' => $status]);
+    /** Build the shared REST validation error response. */
+    public static function error( string $message = '', int $status = 400 ): WP_Error {
+        return new WP_Error( 'jaam_invalid', $message ?: __( 'اطلاعات نامعتبر است', 'jaamstore' ), array( 'status' => $status ) );
     }
     /**
      * @param array<int,mixed> $rows
      */
-    private static function change(array $rows): bool|WP_Error
-    {
-        $cart = WC()->cart;
+    private static function change( array $rows ): bool|WP_Error {
+        $cart     = WC()->cart;
         $existing = $cart->get_cart();
-        if (count($rows) > 100 || !array_is_list($rows)) {
+        if ( count( $rows ) > 100 || ! array_is_list( $rows ) ) {
             return self::error();
         }
         // New simple items use IDs. Updates use Woo line keys to disambiguate variations.
-        if (count($rows) === 1 && isset($rows[0]['id']) && !isset($rows[0]['key'])) {
-            $id = $rows[0]['id'];
+        if ( count( $rows ) === 1 && isset( $rows[0]['id'] ) && ! isset( $rows[0]['key'] ) ) {
+            $id  = $rows[0]['id'];
             $qty = $rows[0]['quantity'] ?? null;
-            if (!is_int($id) || $id < 1 || !is_int($qty) || $qty < 1 || $qty > 20) {
+            if ( ! is_int( $id ) || $id < 1 || ! is_int( $qty ) || $qty < 1 || $qty > 20 ) {
                 return self::error();
             }
-            $p = self::product($id);
+            $p = self::product( $id );
             if (
-                !$p ||
-                !$p->is_type('simple') ||
-                !$p->is_visible() ||
-                !ProductAdapter::offer($p)['canOrder'] ||
-                !$p->has_enough_stock($qty)
+                ! $p ||
+                ! $p->is_type( 'simple' ) ||
+                ! $p->is_visible() ||
+                ! ProductAdapter::offer( $p )['canOrder'] ||
+                ! $p->has_enough_stock( $qty )
             ) {
                 return self::error();
             }
-            foreach ($existing as $key => $line) {
-                if ((int) $line['product_id'] === $id) {
-                    return self::change([['key' => $key, 'quantity' => $qty]]);
+            foreach ( $existing as $key => $line ) {
+                if ( (int) $line['product_id'] === $id ) {
+                    return self::change(
+                        array(
+                            array(
+                                'key'      => $key,
+                                'quantity' => $qty,
+                            ),
+                        )
+                    );
                 }
             }
             if (
-                !apply_filters('woocommerce_add_to_cart_validation', true, $id, $qty) ||
-                !$cart->add_to_cart($id, $qty)
+                ! apply_filters( 'woocommerce_add_to_cart_validation', true, $id, $qty ) ||
+                ! $cart->add_to_cart( $id, $qty )
             ) {
                 return self::error();
             }
             return true;
         }
-        $changes = [];
-        foreach ($rows as $row) {
+        $changes = array();
+        foreach ( $rows as $row ) {
             $qty = $row['quantity'] ?? null;
             $key = $row['key'] ?? '';
             if (
-                !is_string($key) ||
-                !is_int($qty) ||
+                ! is_string( $key ) ||
+                ! is_int( $qty ) ||
                 $qty < 0 ||
                 $qty > 20 ||
-                !isset($existing[$key]) ||
-                isset($changes[$key])
+                ! isset( $existing[ $key ] ) ||
+                isset( $changes[ $key ] )
             ) {
                 return self::error();
             }
-            $changes[$key] = $qty;
+            $changes[ $key ] = $qty;
         }
         // Removal must remain possible even when another line has sold out.
-        $removing = !array_filter($changes);
-        $totals = [];
-        foreach ($existing as $key => $line) {
-            $qty = $changes[$key] ?? $line['quantity'];
-            if (!$qty || $removing) {
+        $removing = ! array_filter( $changes );
+        $totals   = array();
+        foreach ( $existing as $key => $line ) {
+            $qty = $changes[ $key ] ?? $line['quantity'];
+            if ( ! $qty || $removing ) {
                 continue;
             }
-            $p = self::product((int) ($line['variation_id'] ?: $line['product_id']));
-            if (!$p || !ProductAdapter::offer($p)['canOrder'] || ($p->is_sold_individually() && $qty > 1)) {
-                return self::error(__( 'محصول قابل خرید نیست', 'jaamstore' ));
+            $p = self::product( (int) ( $line['variation_id'] ?: $line['product_id'] ) );
+            if ( ! $p || ! ProductAdapter::offer( $p )['canOrder'] || ( $p->is_sold_individually() && $qty > 1 ) ) {
+                return self::error( __( 'محصول قابل خرید نیست', 'jaamstore' ) );
             }
-            $stock = $p->get_stock_managed_by_id();
-            $totals[$stock] = ($totals[$stock] ?? 0) + $qty;
-            if (!$p->has_enough_stock($totals[$stock])) {
-                return self::error(__( 'موجودی کافی نیست', 'jaamstore' ));
+            $stock            = $p->get_stock_managed_by_id();
+            $totals[ $stock ] = ( $totals[ $stock ] ?? 0 ) + $qty;
+            if ( ! $p->has_enough_stock( $totals[ $stock ] ) ) {
+                return self::error( __( 'موجودی کافی نیست', 'jaamstore' ) );
             }
         }
-        foreach ($changes as $key => $qty) {
-            $cart->set_quantity($key, $qty, false);
+        foreach ( $changes as $key => $qty ) {
+            $cart->set_quantity( $key, $qty, false );
         }
         $cart->calculate_totals();
         return true;
     }
-    public static function handle(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
-    {
+    /** Read or update the customer state and WooCommerce cart. */
+    public static function handle( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
         global $wpdb;
-        if (!self::cart()) {
+        if ( ! self::cart() ) {
             wc_load_cart();
         }
-        $key = self::key();
+        $key   = self::key();
         $table = $wpdb->prefix . 'jaam_sessions';
         $saved =
             json_decode(
@@ -265,65 +296,76 @@ final class Sessions
                 ),
                 true,
             ) ?:
-            [];
-        if (!is_array($saved)) $saved=[];
+            array();
+        if ( ! is_array( $saved ) ) {
+            $saved = array();
+        }
         $previous = $saved;
-        $input = $request->get_method() === 'POST' ? $request->get_json_params() : [];
-        if (!is_array($input) || array_diff(array_keys($input), ['favorites', 'compare', 'cart'])) {
+        $input    = $request->get_method() === 'POST' ? $request->get_json_params() : array();
+        if ( ! is_array( $input ) || array_diff( array_keys( $input ), array( 'favorites', 'compare', 'cart' ) ) ) {
             return self::error();
         }
-        $out = [];
-        foreach (['favorites' => 100, 'compare' => 4] as $name => $max) {
-            $ids = array_key_exists($name, $input) ? $input[$name] : $saved[$name] ?? [];
-            if (!is_array($ids) || !array_is_list($ids) || count($ids) > $max) {
+        $out = array();
+        foreach ( array(
+            'favorites' => 100,
+            'compare'   => 4,
+        ) as $name => $max ) {
+            $ids = array_key_exists( $name, $input ) ? $input[ $name ] : $saved[ $name ] ?? array();
+            if ( ! is_array( $ids ) || ! array_is_list( $ids ) || count( $ids ) > $max ) {
                 return self::error();
             }
-            foreach ($ids as $id) {
-                if (!is_int($id) || $id < 1) {
+            foreach ( $ids as $id ) {
+                if ( ! is_int( $id ) || $id < 1 ) {
                     return self::error();
                 }
             }
-            $out[$name] = self::cards(array_unique($ids), $name === 'compare');
-            $saved[$name] = array_column($out[$name], 'id');
+            $out[ $name ]   = self::cards( array_unique( $ids ), $name === 'compare' );
+            $saved[ $name ] = array_column( $out[ $name ], 'id' );
         }
-        if (array_key_exists('cart', $input)) {
-            if (!is_array($input['cart'])) {
+        if ( array_key_exists( 'cart', $input ) ) {
+            if ( ! is_array( $input['cart'] ) ) {
                 return self::error();
             }
-            $ok = self::change($input['cart']);
-            if (is_wp_error($ok)) {
+            $ok = self::change( $input['cart'] );
+            if ( is_wp_error( $ok ) ) {
                 return $ok;
             }
         }
         // Native WooCommerce owns variation attributes, persistent user carts and checkout.
-        $saved['cart'] = $out['cart'] = [];
-        foreach (WC()->cart->get_cart() as $lineKey => $line) {
-            $id = (int) ($line['variation_id'] ?: $line['product_id']);
-            $p = self::product($id);
-            if (!$p) {
+        $saved['cart'] = $out['cart'] = array();
+        foreach ( WC()->cart->get_cart() as $lineKey => $line ) {
+            $id = (int) ( $line['variation_id'] ?: $line['product_id'] );
+            $p  = self::product( $id );
+            if ( ! $p ) {
                 continue;
             }
-            $saved['cart'][] = ['id' => $id, 'quantity' => $line['quantity']];
-            $out['cart'][] = [
-                'key' => $lineKey,
+            $saved['cart'][] = array(
+                'id'       => $id,
                 'quantity' => $line['quantity'],
-                'parent' => $line['product_id'],
-                'product' => ProductAdapter::card($p),
-            ];
+            );
+            $out['cart'][]   = array(
+                'key'      => $lineKey,
+                'quantity' => $line['quantity'],
+                'parent'   => $line['product_id'],
+                'product'  => ProductAdapter::card( $p ),
+            );
         }
-        if ($previous !== $saved && ($previous || $input || $saved['cart'])) {
+        if ( $previous !== $saved && ( $previous || $input || $saved['cart'] ) ) {
             if (
                 false ===
-                $wpdb->replace($table, [
-                    'session_key' => $key,
-                    'user_id' => get_current_user_id(),
-                    'expires' => time() + 90 * DAY_IN_SECONDS,
-                    'payload' => wp_json_encode($saved),
-                ])
+                $wpdb->replace(
+                    $table,
+                    array(
+                        'session_key' => $key,
+                        'user_id'     => get_current_user_id(),
+                        'expires'     => time() + 90 * DAY_IN_SECONDS,
+                        'payload'     => wp_json_encode( $saved ),
+                    )
+                )
             ) {
-                return self::error(__( 'ذخیره انجام نشد', 'jaamstore' ), 500);
+                return self::error( __( 'ذخیره انجام نشد', 'jaamstore' ), 500 );
             }
         }
-        return new \WP_REST_Response($out, 200, ['Cache-Control' => 'private, no-store']);
+        return new \WP_REST_Response( $out, 200, array( 'Cache-Control' => 'private, no-store' ) );
     }
 }
