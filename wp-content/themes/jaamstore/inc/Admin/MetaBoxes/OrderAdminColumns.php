@@ -48,7 +48,9 @@ final class OrderAdminColumns {
             array( 'woocommerce_shop_order_search_fields', 'woocommerce_order_table_search_query_meta_keys' )
             as $hook
         ) {
-            add_filter( $hook, static fn( $keys ) => array_merge( $keys, array( Orders::META ) ) );
+            if ( ! has_filter( $hook, 'JaamStore\\OrderLookup\\search_fields' ) ) {
+                add_filter( $hook, static fn( $keys ) => array_merge( $keys, array( Orders::META ) ) );
+            }
         }
     }
 }

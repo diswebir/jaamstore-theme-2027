@@ -12,6 +12,19 @@ $expect = static function ($ok, $label) use (&$count) {
     }
     $count++;
 };
+if (getenv('JAAM_TEST_ORDER_LOOKUP') === '1' || defined('JaamStore\\OrderLookup\\PLUGIN_FILE')) {
+    $expect(did_action('before_woocommerce_init') > 0, 'WooCommerce initialization hook ran');
+    $expect(has_action('before_woocommerce_init', [JaamStore\Bootstrap::class, 'declare_compatibility']) !== false, 'theme registers declarations');
+    $controller = wc_get_container()->get(Automattic\WooCommerce\Internal\Features\FeaturesController::class);
+    $declared = $controller->get_compatible_features_for_plugin('jaamstore-orders/jaamstore-orders.php', false, false);
+    foreach (['custom_order_tables', 'cart_checkout_blocks'] as $feature) {
+        $expect(in_array($feature, $declared['compatible'], true), 'explicit compatibility: '.$feature);
+    }
+    foreach (['woocommerce_shop_order_search_fields','woocommerce_order_table_search_query_meta_keys'] as $filter) {
+        $keys = apply_filters($filter, []);
+        $expect(count(array_keys($keys, Orders::META, true)) === 1, 'unique tracking key: '.$filter);
+    }
+}
 $call = static function ($path, $body = null, $params = [], $nonce = true) {
     $r = new WP_REST_Request($body === null ? 'GET' : 'POST', '/jaamstore/v1/' . $path);
     if ($nonce) {

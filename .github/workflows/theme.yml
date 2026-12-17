@@ -26,7 +26,7 @@ jobs:
           node-version: 22
       - name: Lint and rebuild CSS
         run: |
-          find wp-content/themes/jaamstore tests -name '*.php' -exec php -l {} +
+          find wp-content tests -name '*.php' -exec php -l {} +
           for f in wp-content/themes/jaamstore/assets/js/*.js; do node --check "$f"; done
           node tools/build-css.mjs
           git diff --exit-code -- '*.min.css'
@@ -83,6 +83,9 @@ jobs:
           wp eval-file "$root/tests/wordpress-smoke.php"
           wp eval-file "$root/tests/wordpress-navigation.php" --user=fixture
           wp eval-file "$root/tests/wordpress-storefront.php" --user=fixture
+          cp -R "$root/wp-content/plugins/jaamstore-orders" wp-content/plugins/
+          wp plugin activate jaamstore-orders --user=fixture
+          export JAAM_TEST_ORDER_LOOKUP=1
           wp eval-file "$root/tests/wordpress-commerce.php" --user=fixture
           wp eval-file "$root/tests/wordpress-journal.php" --user=fixture
           wp eval-file "$root/tests/wordpress-quality.php" --user=fixture
