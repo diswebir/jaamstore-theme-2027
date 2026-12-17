@@ -34,6 +34,11 @@ jobs:
           bash tools/quality-stubs.sh
           phpstan analyse --no-progress --debug --memory-limit=3G
       - run: php tests/catalog.php
+      - name: Search parity and installable package
+        run: |
+          node tests/normalizer-parity.cjs
+          node tools/build-zip.mjs
+          php -r '$f="wp-content/themes/jaamstore/screenshot.png"; exit(filesize($f)<150000 && array_slice(getimagesize($f),0,2)===[1200,900] ? 0 : 1);'
       - name: WordPress and WooCommerce (disposable database only)
         env:
           JAAM_DISPOSABLE: '1'

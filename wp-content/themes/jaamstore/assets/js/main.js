@@ -29,11 +29,61 @@ export function toast(message) {
 
 document.addEventListener('jaam:toast', event => toast(event.detail));
 
+// Catalog search rules mirror Catalog/Normalizer.php, including ASCII-only case folding.
+export function normalizeSearch(value) {
+  const aliases = {
+    'اپل': 'apple',
+    'سامسونگ': 'samsung',
+    'گلکسی': 'galaxy',
+    'شیائومی': 'xiaomi',
+    'شیایومی': 'xiaomi',
+    'شیاومی': 'xiaomi',
+    'ردمی': 'redmi',
+    'پوکو': 'poco',
+    'هانر': 'honor',
+    'هواوی': 'huawei',
+    'هواووی': 'huawei',
+    'موتورولا': 'motorola',
+    'واتچ': 'watch',
+    'واچ': 'watch',
+    'بادز': 'buds',
+    'پرو': 'pro',
+    'مکس': 'max',
+    'اولترا': 'ultra',
+    'پلاس': 'plus',
+    'مینی': 'mini',
+    'لایت': 'lite',
+    'نوت': 'note',
+    'ایر': 'air',
+  };
+  const letters = { ي: 'ی', ى: 'ی', ك: 'ک', آ: 'ا' };
+  return value.replace(/[A-Z]/g, ch => ch.toLowerCase())
+    .replace(/[۰-۹٠-٩]/g, ch => String(ch.charCodeAt(0) & 15))
+    .replace(/[يىكآ]/g, ch => letters[ch])
+    .replace(/[\u064b-\u065fـ]/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/ای *فون|i +phone/g, ' iphone ')
+    .replace(/مک *بوک|mac +book/g, ' macbook ')
+    .replace(/ایر *پاد|air *pods?/g, ' airpod ')
+    .replace(/پاور *بانک|power +bank/g, ' powerbank ')
+    .replace(/هندز *فری|هدفون|headphones?/g, ' headphone ')
+    .replace(/ساعت *هوشمند|smart *watch/g, 'watch')
+    .replace(/(?<!\p{L})انر(?!\p{L})/gu, 'honor')
+    .replace(new RegExp(Object.keys(aliases).join('|'), 'gu'), word => aliases[word])
+    .replace(/(?<!\p{L})(?:ای|ا) *(?=\p{Nd})/gu, 'a')
+    .replace(/(?<!\p{L})اس *(?=\p{Nd})/gu, 's')
+    .replace(/(?<!\p{L})ایکس *(?=\p{Nd})/gu, 'x')
+    .replace(/(?<=\p{L})(?=\p{Nd})|(?<=\p{Nd})(?=\p{L})/gu, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
 for (const faq of document.querySelectorAll('[data-faq]')) {
   const normalize = text => text.toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]/g,'');
   faq.querySelector('input').addEventListener('input', event => {
     const query = normalize(event.target.value);
-    for (const item of faq.querySelectorAll('details')) item.hidden = !normalize(item.textContent).includes(query);
+    const catalogQuery = normalizeSearch(event.target.value);
+    for (const item of faq.querySelectorAll('details')) item.hidden = !normalize(item.textContent).includes(query) &&
+      !(catalogQuery && normalizeSearch(item.textContent).includes(catalogQuery));
     for (const group of faq.querySelectorAll('section')) group.hidden = !group.querySelector('details:not([hidden])');
     faq.querySelector('[role=status]').hidden = !!faq.querySelector('section:not([hidden])');
   });
