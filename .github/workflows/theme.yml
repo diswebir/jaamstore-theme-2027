@@ -67,6 +67,11 @@ jobs:
             wp theme list
             wp eval 'echo "exists=" . (wp_get_theme("jaamstore")->exists() ? "y" : "n") . " name=" . wp_get_theme("jaamstore")->get("Name") . " errors=" . wp_get_theme("jaamstore")->errors() . PHP_EOL;'
             wp theme activate jaamstore
+            if [ "$(wp option get template)" != "jaamstore" ]; then
+              wp option update template jaamstore
+              wp option update stylesheet jaamstore
+            fi
+            test "$(wp option get template)" = "jaamstore"
             wp theme list --status=active
             wp eval 'echo "template=" . get_template() . " fn=" . (function_exists("jaam_page_url") ? "y" : "n") . " bootstrap=" . (class_exists("JaamStore\\Bootstrap") ? "y" : "n") . " wc=" . (class_exists("WC_Product_Simple") ? "y" : "n") . PHP_EOL;'
             wp eval-file "$GITHUB_WORKSPACE/tests/wordpress.php" --user=qa | tee integration.log
