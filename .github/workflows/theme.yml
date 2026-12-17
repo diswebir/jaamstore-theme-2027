@@ -51,6 +51,7 @@ jobs:
           JAAM_CI_UPGRADE: 'yes'
         run: |
           set -x
+          set -o pipefail
           (
             mkdir "$RUNNER_TEMP/site"
             cd "$RUNNER_TEMP/site"
