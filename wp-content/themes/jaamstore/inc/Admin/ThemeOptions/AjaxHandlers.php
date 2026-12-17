@@ -4,6 +4,7 @@ namespace JaamStore\Admin\ThemeOptions;
 
 use JaamStore\Admin\Fields;
 
+/** Process versioned settings updates and editor lookups. */
 final class AjaxHandlers
 {
     public const MAX_BYTES = 1048576;

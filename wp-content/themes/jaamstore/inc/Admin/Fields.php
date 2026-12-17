@@ -6,8 +6,14 @@ use JaamStore\Admin\ThemeOptions\StudioPresets;
 use JaamStore\UI\Icons;
 use JaamStore\Catalog\Normalizer;
 
+/** Validate, sanitize and serialize classic editor fields. */
 final class Fields
 {
+    /**
+     * @param array<string,mixed> $schema
+     * @param array<array-key,mixed> $input
+     * @return array<string,mixed>
+     */
     public static function clean(array $schema, array $input = []): array
     {
         $result = [];
@@ -61,6 +67,9 @@ final class Fields
         return $result;
     }
 
+    /**
+     * @param array<string,mixed> $fields
+     */
     public static function valid(array $fields, mixed $data): bool
     {
         if (!is_array($data) || array_diff_key($fields, $data) || array_diff_key($data, $fields)) {
@@ -121,6 +130,10 @@ final class Fields
             '"></iframe>';
     }
 
+    /**
+     * @param array<string,mixed> $schema
+     * @param array<string,mixed> $data
+     */
     public static function render(string $key, array $schema, array $data): void
     {
         $json = static fn($value) => esc_attr(wp_json_encode($value, JSON_UNESCAPED_UNICODE | JSON_HEX_AMP));

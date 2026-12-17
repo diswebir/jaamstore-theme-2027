@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Setup;
 
+/** Load only the assets needed by the current view. */
 final class Enqueue {
     public static function register(): void {
         add_action('wp_head', static function () {

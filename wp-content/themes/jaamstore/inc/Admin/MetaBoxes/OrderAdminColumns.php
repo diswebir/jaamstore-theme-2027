@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Admin\MetaBoxes;
 use JaamStore\Commerce\Orders;
+/** Extend both legacy and HPOS order lists. */
 final class OrderAdminColumns
 {
     public static function register(): void

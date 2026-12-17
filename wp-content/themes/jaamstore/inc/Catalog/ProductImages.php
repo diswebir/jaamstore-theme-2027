@@ -6,8 +6,12 @@ use JaamStore\Meta;
 
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 
+/** Prime image caches and choose category fallbacks. */
 final class ProductImages
 {
+    /**
+     * @param array<int,\WP_Post|int> $posts
+     */
     public static function prime(array $posts): void
     {
         $ids = [];

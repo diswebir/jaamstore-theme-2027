@@ -2,8 +2,12 @@
 declare(strict_types=1);
 namespace JaamStore\Admin\MetaBoxes;
 
+/** Describe the four service page editors. */
 final class ServicePagesMetaBox
 {
+    /**
+     * @return array<string,mixed>
+     */
     public static function fields(): array
     {
         return [

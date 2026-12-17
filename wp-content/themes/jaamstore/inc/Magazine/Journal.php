@@ -4,6 +4,7 @@ namespace JaamStore\Magazine;
 use JaamStore\Meta;
 use JaamStore\Catalog\Normalizer;
 
+/** Configure article listings, search and Persian dates. */
 final class Journal
 {
     public static function search(): string

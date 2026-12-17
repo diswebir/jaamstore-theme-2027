@@ -5,6 +5,7 @@ namespace JaamStore\Setup;
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 use JaamStore\Catalog\AttributeMapper;
 
+/** Emit metadata when no external SEO provider owns the page. */
 final class Seo
 {
     public static function enabled(): bool
@@ -34,6 +35,9 @@ final class Seo
             );
         });
     }
+    /**
+     * @param array<string,mixed> $data
+     */
     public static function schema(array $data): void
     {
         if (self::enabled()) {
@@ -45,6 +49,9 @@ final class Seo
                 '</script>';
         }
     }
+    /**
+     * @param array<int,array<int,string>> $items
+     */
     public static function crumbs(array $items): void
     {
         $rows = [];
@@ -58,6 +65,9 @@ final class Seo
         }
         self::schema(['@type' => 'BreadcrumbList', 'itemListElement' => $rows]);
     }
+    /**
+     * @return array<string,mixed>
+     */
     public static function product(\WC_Product $p): array
     {
         $data = [

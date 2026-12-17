@@ -4,8 +4,10 @@ namespace JaamStore\Catalog;
 
 use JaamStore\Meta;
 
+/** Refresh product search projections after WooCommerce changes. */
 final class ProductIndex
 {
+    /** @var array<int,true> */
     private static array $pending = [];
 
     public static function register(): void
@@ -85,7 +87,7 @@ final class ProductIndex
                 }
                 $ids = get_objects_in_term($id, $taxonomy);
                 if (is_array($ids)) {
-                    self::affected($ids);
+                    self::affected(array_map('intval', $ids));
                 }
             },
             10,
@@ -95,7 +97,7 @@ final class ProductIndex
             'delete_term',
             static function ($id, $tt, $taxonomy, $term, $ids) {
                 if (self::tracked($taxonomy)) {
-                    self::affected($ids);
+                    self::affected(array_map('intval', $ids));
                 }
             },
             10,
@@ -119,6 +121,9 @@ final class ProductIndex
             str_starts_with($taxonomy, 'pa_');
     }
 
+    /**
+     * @param array<int,int> $ids
+     */
     private static function affected(array $ids): void
     {
         IndexStore::invalidate();

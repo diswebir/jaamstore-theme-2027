@@ -2,7 +2,11 @@
 declare(strict_types=1);
 namespace JaamStore\Admin\ThemeOptions;
 
+/** Resolve approved theme images and media library attachments. */
 final class StudioPresets {
+    /**
+     * @return array<string,string>
+     */
     public static function all(): array {
         static $items = [];
         if (!$items) {

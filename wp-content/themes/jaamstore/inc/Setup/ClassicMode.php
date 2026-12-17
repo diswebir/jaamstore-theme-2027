@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Setup;
 
+/** Keep the classic editing and storefront integration paths active. */
 final class ClassicMode
 {
     public static function register(): void

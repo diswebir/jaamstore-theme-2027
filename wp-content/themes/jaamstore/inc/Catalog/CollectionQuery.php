@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Catalog;
 
+/** Resolve catalog filters, facets and paginated product cards. */
 final class CollectionQuery
 {
     private const SORTS = ['default', 'new', 'cheap', 'expensive'];
@@ -48,6 +49,9 @@ final class CollectionQuery
         });
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private static function restArgs(): array
     {
         $args = array_fill_keys(
@@ -63,6 +67,10 @@ final class CollectionQuery
         return $args;
     }
 
+    /**
+     * @param array<array-key,mixed> $input
+     * @return array<string,mixed>
+     */
     private static function params(array $input): array
     {
         $params = [];
@@ -108,6 +116,9 @@ final class CollectionQuery
         return $params;
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private static function category(string $category): array
     {
         $byId = ctype_digit($category);
@@ -120,6 +131,10 @@ final class CollectionQuery
     }
 
     // Only our catalog queries use these indexed post IDs. Each field has one row per product.
+    /**
+     * @param array<string,string> $sql
+     * @return array<string,string>
+     */
     public static function clauses(array $sql, \WP_Query $query): array
     {
         global $wpdb;
@@ -178,6 +193,10 @@ final class CollectionQuery
     }
 
     // Hash the final WP scope, including visibility, translated taxonomies and other plugin constraints.
+    /**
+     * @param array<string,mixed> $args
+     * @return array<string,mixed>
+     */
     private static function aggregate(array $args, bool $facets): array
     {
         global $wpdb;
@@ -219,6 +238,9 @@ final class CollectionQuery
         return $result;
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private static function facets(string $scopeSql): array
     {
         global $wpdb;
@@ -239,6 +261,10 @@ final class CollectionQuery
         return $sets;
     }
 
+    /**
+     * @param array<array-key,mixed> $input
+     * @return array<string,mixed>
+     */
     public static function run(array $input, int $pageSize = 0, bool $facetsOnly = false): array
     {
         $p = self::params($input);

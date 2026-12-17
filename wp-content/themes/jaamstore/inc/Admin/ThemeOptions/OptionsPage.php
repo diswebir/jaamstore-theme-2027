@@ -6,6 +6,7 @@ use JaamStore\Admin\Fields;
 use JaamStore\Setup\Permalinks;
 use JaamStore\UI\Icons;
 
+/** Register the settings dashboard and its screen-specific assets. */
 final class OptionsPage {
     public static function register(): void {
         add_action('admin_menu',static function () {

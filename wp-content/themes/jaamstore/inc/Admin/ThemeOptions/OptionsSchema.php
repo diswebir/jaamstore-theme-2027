@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Admin\ThemeOptions;
 
+/** Describe editor controls and defaults for each settings tab. */
 final class OptionsSchema
 {
     public const KEY = 'jaamstore_options';
@@ -14,6 +15,9 @@ final class OptionsSchema
         'orders' => 'ثبت و پیگیری سفارش',
         'tools' => 'ابزارها و پشتیبان‌گیری',
     ];
+    /**
+     * @return array<string,string>
+     */
     public static function tabs(): array
     {
         return [
@@ -38,6 +42,9 @@ final class OptionsSchema
         'sage' => 'سبز',
         'lilac' => 'یاسی',
     ];
+    /**
+     * @return array<string,string>
+     */
     public static function orbs(): array
     {
         return [
@@ -76,6 +83,9 @@ final class OptionsSchema
         'سفید' => '#f6f6f6',
         'تیتانیوم' => '#b6aa9c',
     ];
+    /**
+     * @return array<string,string>
+     */
     public static function colors(): array
     {
         return [
@@ -104,6 +114,9 @@ final class OptionsSchema
 
 
     // Rules are choices on selects and nested field definitions on containers.
+    /**
+     * @return array<string,mixed>
+     */
     public static function fields(): array
     {
         static $schema;
@@ -249,6 +262,9 @@ final class OptionsSchema
         ];
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private static function header(): array
     {
         $link = [
@@ -379,6 +395,9 @@ final class OptionsSchema
         ];
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     private static function home(): array
     {
         $banner = [

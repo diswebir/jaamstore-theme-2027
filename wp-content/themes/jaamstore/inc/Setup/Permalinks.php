@@ -2,7 +2,11 @@
 declare(strict_types=1);
 namespace JaamStore\Setup;
 
+/** Resolve and provision system pages without replacing content. */
 final class Permalinks {
+    /**
+     * @return array<string,string>
+     */
     private static function pages(): array {
         return [
         'shop' => __( 'فروشگاه', 'jaamstore' ), 'categories' => __( 'همه دسته‌بندی‌ها', 'jaamstore' ), 'daily-price' => __( 'لیست قیمت موبایل', 'jaamstore' ),

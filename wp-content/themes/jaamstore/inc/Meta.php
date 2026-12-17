@@ -11,6 +11,10 @@ final class Meta
         return is_int($value) || is_float($value) ? (string) $value : '';
     }
 
+    /**
+     * @param list<string> $keys
+     * @return list<array<string,string>>
+     */
     public static function rows(mixed $raw, array $keys): array
     {
         $result = [];
@@ -37,6 +41,9 @@ final class Meta
         return self::text(get_post_meta(get_the_ID(), '_jaam_' . $name, true));
     }
 
+    /**
+     * @return list<array<string,mixed>>
+     */
     public static function sections(mixed $raw): array
     {
         $sections = [];

@@ -3,8 +3,12 @@ declare(strict_types=1);
 namespace JaamStore\Admin\MetaBoxes;
 use JaamStore\Admin\ThemeOptions\OptionsSchema;
 
+/** Configure product category artwork and ordering. */
 final class CategoryTermMeta
 {
+    /**
+     * @return array<string,mixed>
+     */
     public static function fields(): array
     {
         return [

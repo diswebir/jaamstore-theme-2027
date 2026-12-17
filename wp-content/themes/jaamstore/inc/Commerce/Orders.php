@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace JaamStore\Commerce;
 use JaamStore\Catalog\{Normalizer, ProductAdapter};
 
+/** Create and track customer orders through WooCommerce CRUD. */
 final class Orders
 {
     public const META = '_jaam_tracking';
@@ -41,7 +42,7 @@ final class Orders
                 $order &&
                 is_string($_GET['key'] ?? null) &&
                 $order->is_paid() &&
-                $order->key_is_valid(wc_clean(wp_unslash($_GET['key'] ?? '')))
+                $order->key_is_valid(wc_clean(wp_unslash($_GET['key'])))
             ) {
                 echo '<p class="code-box">' . esc_html__( 'کد پیگیری:', 'jaamstore' ) . ' ', esc_html(self::code($order)), '</p>';
             }
@@ -65,6 +66,9 @@ final class Orders
             preg_replace('/[\s()-]/', '', Normalizer::latin($value)),
         );
     }
+    /**
+     * @return array<string,mixed>
+     */
     public static function summary(\WC_Order $order): array
     {
         $date = $order->get_date_created();
@@ -109,7 +113,7 @@ final class Orders
         return $inserted === 1;
     }
 
-    public static function handle(\WP_REST_Request $request)
+    public static function handle(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
         $post = $request->get_method() === 'POST';
         $limit = 'jaam_rate_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . ($post ? 'write' : 'read'));
@@ -155,7 +159,7 @@ final class Orders
         ) {
             return Sessions::error(__( 'نام و نشانی کامل را وارد کنید', 'jaamstore' ));
         }
-        if (!WC()->cart) {
+        if (!Sessions::cart()) {
             wc_load_cart();
         }
         $cart = WC()->cart;

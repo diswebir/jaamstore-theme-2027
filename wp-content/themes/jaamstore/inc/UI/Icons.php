@@ -3,11 +3,17 @@ declare(strict_types=1);
 namespace JaamStore\UI;
 
 final class Icons {
+    /**
+     * @return array<string,array{string,string}>
+     */
     private static function paths(): array {
         static $paths;
         return $paths ??= require __DIR__ . '/paths.php';
     }
 
+    /**
+     * @param array<string,mixed> $attrs
+     */
     public static function get(string $name, int $size = 20, array $attrs = []): string {
         $name = strtolower(preg_replace('/(?<=[a-z0-9])[A-Z]/', '-$0', $name));
         $icon = self::paths()[$name] ?? null;
@@ -29,6 +35,9 @@ final class Icons {
         return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 $box\" width=\"$size\" height=\"$height\" $paint$extra>{$icon[1]}</svg>";
     }
 
+    /**
+     * @return array<string,array{label:string,svg:string}>
+     */
     public static function all_choices(): array {
         $choices = [];
         foreach (self::paths() as $name => [$label]) {

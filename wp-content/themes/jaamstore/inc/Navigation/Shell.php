@@ -4,12 +4,13 @@ namespace JaamStore\Navigation;
 use JaamStore\UI\Icons;
 use JaamStore\Catalog\Normalizer;
 
+/** Render shared navigation controls and cart counters. */
 final class Shell
 {
     public static function badge(string $name): string
     {
         $n =
-            $name === 'cart' && function_exists('WC') && WC()->cart
+            $name === 'cart' && function_exists('WC') && \JaamStore\Commerce\Sessions::cart()
                 ? WC()->cart->get_cart_contents_count()
                 : 0;
         return sprintf(
@@ -19,11 +20,18 @@ final class Shell
             esc_html(Normalizer::fa((string) $n)),
         );
     }
+    /**
+     * @param array<string,string> $fragments
+     * @return array<string,string>
+     */
     public static function fragments(array $fragments): array
     {
         $fragments['i[data-count="cart"]'] = self::badge('cart');
         return $fragments;
     }
+    /**
+     * @param array<int,array<string,mixed>> $groups
+     */
     public static function menu(string $location, array $groups = [], bool $drawer = false): void
     {
         $defaults = [

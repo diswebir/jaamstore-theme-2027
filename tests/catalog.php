@@ -40,6 +40,7 @@ class WC_Product {
     public function get_id(){ return $this->id; }
     public function get_parent_id(){ return 1; }
     public function is_in_stock(){ return $this->stock; }
+    public function get_regular_price(){ return $this->price; }
     public function get_price(){ return $this->price; }
     public function is_purchasable(){ return true; }
     public function get_variation_prices($display){ return ['price'=>[2=>100,3=>230,4=>280]]; }

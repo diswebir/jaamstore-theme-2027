@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace JaamStore\Catalog;
 
 /** V1 stored only compatibility metadata. V2 adds a typed projection and two inverted indexes. */
+/** Store searchable catalog projections and invalidate their caches. */
 final class IndexStore
 {
     public const VERSION = '2';
@@ -76,6 +77,9 @@ final class IndexStore
         return sprintf('%u', crc32($brand));
     }
 
+    /**
+     * @return list<string>
+     */
     public static function tokens(string $normalized): array
     {
         $words = explode(' ', $normalized);
@@ -105,7 +109,11 @@ final class IndexStore
         self::invalidate();
     }
 
-    /** Write the fingerprint last so an interrupted projection is retried on the next sync. */
+    /**
+     * Write the fingerprint last so an interrupted projection is retried on the next sync.
+     *
+     * @param array<string,mixed> $index
+     */
     public static function project(int $id, array $index, bool $stock, string $hash): bool
     {
         global $wpdb;

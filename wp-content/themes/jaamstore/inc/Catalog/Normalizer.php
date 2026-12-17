@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Catalog;
 
+/** Canonicalize Persian text, digits and catalog specifications. */
 final class Normalizer
 {
     private const FA = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -9,12 +10,12 @@ final class Normalizer
 
     public static function latin(string $value): string
     {
-        return str_replace(self::FA, range(0, 9), str_replace(self::AR, range(0, 9), $value));
+        return str_replace(self::FA, str_split('0123456789'), str_replace(self::AR, str_split('0123456789'), $value));
     }
 
     public static function fa(string $value): string
     {
-        return str_replace(range(0, 9), self::FA, self::latin($value));
+        return str_replace(str_split('0123456789'), self::FA, self::latin($value));
     }
 
     public static function search(string $text): string
@@ -69,6 +70,9 @@ final class Normalizer
         return trim(preg_replace('/\s+/u', ' ', $text));
     }
 
+    /**
+     * @return list<int>
+     */
     public static function capacities(string $text): array
     {
         preg_match_all('/(\d+)\s*(tb|ترابایت|ترا)?/iu', self::latin($text), $matches, PREG_SET_ORDER);
@@ -119,6 +123,10 @@ final class Normalizer
         return self::fa(trim(preg_replace('/\s+/u', ' ', $name), ' -,') ?: $title);
     }
 
+    /**
+     * @param array<string,mixed> $attributes
+     * @return array<string,string>
+     */
     public static function details_summary(array $attributes): array
     {
         $specs = [];
@@ -134,7 +142,7 @@ final class Normalizer
             'تراشه' => $specs['تراشه'] ?? ($specs['پردازنده'] ?? ''),
         ];
         $result = [];
-        foreach (array_filter($preferred, 'strlen') + $specs as $key => $value) {
+        foreach (array_filter($preferred, static fn($value): bool => strlen($value) > 0) + $specs as $key => $value) {
             if (
                 $value === '' ||
                 in_array(self::fa($value), $result, true) ||

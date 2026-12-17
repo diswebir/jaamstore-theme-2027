@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Navigation;
 
+/** Resolve cached menu groups and public link targets. */
 final class MegaMenuResolver
 {
     public static function route(string $key): string
@@ -10,6 +11,9 @@ final class MegaMenuResolver
         return $urls[$key] ??= jaam_page_url($key) ?: home_url('/' . $key . '/');
     }
 
+    /**
+     * @return array<string,mixed>|null
+     */
     private static function termLink(\WP_Term $term, bool $mark): ?array
     {
         $url = get_term_link($term);
@@ -18,6 +22,9 @@ final class MegaMenuResolver
             : ['title' => $term->name, 'url' => $url, 'empty' => $mark && !$term->count];
     }
 
+    /**
+     * @return list<array<string,mixed>>
+     */
     public static function matches(string $query): array
     {
         if ($query === '' || !taxonomy_exists('product_cat')) {
@@ -34,6 +41,10 @@ final class MegaMenuResolver
             : [];
     }
 
+    /**
+     * @param array<string,mixed> $row
+     * @return array<string,mixed>|null
+     */
     public static function link(array $row, bool $mark = false): ?array
     {
         $title = $row['title'];
@@ -63,6 +74,9 @@ final class MegaMenuResolver
         delete_transient('jaam_mega');
         delete_transient('jaam_category_counts');
     }
+    /**
+     * @return array<int,\WP_Term>
+     */
     public static function categories():array {
         $cached=get_transient('jaam_category_counts');
         if(is_array($cached) && $cached['locale']===get_locale())return $cached['terms'];
@@ -71,6 +85,10 @@ final class MegaMenuResolver
         set_transient('jaam_category_counts',['locale'=>get_locale(),'terms'=>$terms],900);
         return $terms;
     }
+    /**
+     * @param array<string,mixed> $settings
+     * @return array<int,array<string,mixed>>
+     */
     public static function groups(array $settings):array {
         $hash=md5(serialize([$settings,get_locale(),home_url('/')]));
         $cached=get_transient('jaam_mega');
@@ -79,6 +97,10 @@ final class MegaMenuResolver
         set_transient('jaam_mega',compact('hash','groups'),900);
         return $groups;
     }
+    /**
+     * @param array<string,mixed> $settings
+     * @return array<int,array<string,mixed>>
+     */
     private static function resolve(array $settings): array
     {
         $groups = [];

@@ -2,8 +2,12 @@
 declare(strict_types=1);
 namespace JaamStore\Admin\MetaBoxes;
 
+/** Define journal overrides and estimate reading duration. */
 final class ArticleMetaBox
 {
+    /**
+     * @return array<string,mixed>
+     */
     public static function fields(): array
     {
         return [

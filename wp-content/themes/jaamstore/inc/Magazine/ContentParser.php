@@ -2,9 +2,14 @@
 declare(strict_types=1);
 namespace JaamStore\Magazine;
 
+/** Add stable heading anchors without replacing editor markup. */
 final class ContentParser
 {
-    /** Preserve editor markup and anchors, including IDs owned by later non-heading elements. */
+    /**
+     * Preserve editor markup and anchors, including IDs owned by later non-heading elements.
+     *
+     * @return array{html:string,toc:list<array<string,mixed>>}
+     */
     public static function parse(string $html): array
     {
         $reserved = [];

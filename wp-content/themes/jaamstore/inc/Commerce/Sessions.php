@@ -4,6 +4,7 @@ namespace JaamStore\Commerce;
 use JaamStore\Catalog\{ProductAdapter, ProductImages};
 use WP_Error;
 
+/** Coordinate customer state with the current WooCommerce cart. */
 final class Sessions
 {
     public static function register(): void
@@ -14,7 +15,7 @@ final class Sessions
         add_filter('wc_session_expiration', static fn() => 90 * DAY_IN_SECONDS);
         add_filter('wc_session_expiring', static fn() => 89 * DAY_IN_SECONDS);
         add_filter('woocommerce_add_to_cart_validation', static function ($valid, $id, $quantity, $variationId=0) {
-            if (!$valid || !WC()->cart) return $valid;
+            if (!$valid || !self::cart()) return $valid;
             $target = $variationId ?: $id;
             foreach (WC()->cart->get_cart() as $line) {
                 if ((int)($line['variation_id'] ?: $line['product_id']) === (int)$target) {
@@ -90,7 +91,13 @@ final class Sessions
         }
         return hash_hmac('sha256', is_user_logged_in() ? 'user:' . get_current_user_id() : $token, wp_salt());
     }
-    public static function product(int $id)
+    /** WooCommerce does not initialize the cart on every REST request. */
+    public static function cart(): ?\WC_Cart
+    {
+        return function_exists('WC') ? WC()->cart : null;
+    }
+
+    public static function product(int $id): ?\WC_Product
     {
         $p = wc_get_product($id);
         if (!$p) {
@@ -106,6 +113,10 @@ final class Sessions
         }
         return $p;
     }
+    /**
+     * @param array<int,int> $ids
+     * @return array<int,array<string,mixed>>
+     */
     private static function cards(array $ids, bool $specs): array
     {
         if (!$ids) {
@@ -155,7 +166,10 @@ final class Sessions
     {
         return new WP_Error('jaam_invalid', $message ?: __( 'اطلاعات نامعتبر است', 'jaamstore' ), ['status' => $status]);
     }
-    private static function change(array $rows)
+    /**
+     * @param array<int,mixed> $rows
+     */
+    private static function change(array $rows): bool|WP_Error
     {
         $cart = WC()->cart;
         $existing = $cart->get_cart();
@@ -232,10 +246,10 @@ final class Sessions
         $cart->calculate_totals();
         return true;
     }
-    public static function handle(\WP_REST_Request $request)
+    public static function handle(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
         global $wpdb;
-        if (!WC()->cart) {
+        if (!self::cart()) {
             wc_load_cart();
         }
         $key = self::key();

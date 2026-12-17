@@ -19,6 +19,9 @@ function jaam_page_url(string $key): string {
 
 JaamStore\Bootstrap::boot();
 
+/**
+ * @return array<string,mixed>
+ */
 function jaam_settings(string $section): array {
     static $sections = [];
     $generation = did_action('update_option_jaamstore_options') + did_action('add_option_jaamstore_options')

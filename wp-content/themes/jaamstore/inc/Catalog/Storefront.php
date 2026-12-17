@@ -5,12 +5,16 @@ use JaamStore\Meta;
 use JaamStore\UI\Icons;
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 
+/** Supply shared catalog template data and actions. */
 final class Storefront
 {
     public static function input(string $key): string
     {
         return sanitize_text_field(wp_unslash(Meta::text($_GET[$key] ?? '')));
     }
+    /**
+     * @return array<string,int>
+     */
     public static function attributes(): array
     {
         $values = [];
@@ -30,6 +34,10 @@ final class Storefront
                 'medium',
             );
     }
+    /**
+     * @param array<string,mixed> $rail
+     * @return array<int,\WP_Post>
+     */
     public static function products(array $rail, int $exclude = 0): array
     {
         if (!function_exists('wc_get_product')) {
@@ -79,6 +87,9 @@ final class Storefront
         ProductImages::prime($posts);
         return $posts;
     }
+    /**
+     * @param array<string,mixed> $data
+     */
     public static function actions(array $data, bool $compareOnly = false): void
     {
         $item = wp_json_encode(
@@ -102,6 +113,9 @@ final class Storefront
             );
         }
     }
+    /**
+     * @param array<string,mixed> $data
+     */
     public static function money(array $data): void
     {
         if ($data['mode'] !== 'buy') {

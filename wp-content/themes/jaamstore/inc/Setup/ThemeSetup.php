@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Setup;
 
+/** Render trusted local SVG paths and editor choices. */
 final class ThemeSetup {
     public static function register(): void {
         load_theme_textdomain('jaamstore', get_template_directory().'/languages');

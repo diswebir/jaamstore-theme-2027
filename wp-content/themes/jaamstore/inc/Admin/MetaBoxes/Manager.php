@@ -3,7 +3,11 @@ declare(strict_types=1);
 namespace JaamStore\Admin\MetaBoxes;
 use JaamStore\Admin\Fields;
 
+/** Render and persist classic post and taxonomy editors. */
 final class Manager {
+    /**
+     * @return array<string,array{string,array<string,mixed>}>
+     */
     private static function boxes(string $type): array {
         return match ($type) {
             'product'=>['product'=>[__( 'تنظیمات نمایشی و مشخصات جم استور', 'jaamstore' ),ProductMetaBox::fields()]],
@@ -45,6 +49,9 @@ final class Manager {
         }
     }
 
+    /**
+     * @param array<string,mixed> $fields
+     */
     private static function render(string $kind,int $id,string $key,array $fields): void {
         wp_nonce_field('jaam_'.$key,'jaam_nonce_'.$key,false);
         $data = [];

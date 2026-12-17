@@ -4,6 +4,7 @@ namespace JaamStore\Catalog;
 
 use JaamStore\Meta;
 
+/** Convert WooCommerce products to storefront offers and cards. */
 final class ProductAdapter
 {
     public static function register(): void
@@ -145,6 +146,9 @@ final class ProductAdapter
         return get_post_meta($id, '_jaam_price_mode', true) === 'inquiry';
     }
 
+    /**
+     * @return array{regular:int,price:int,inStock:bool,canOrder:bool,mode:string}
+     */
     public static function offer(\WC_Product $product): array
     {
         $stock = $product->is_in_stock();
@@ -171,7 +175,7 @@ final class ProductAdapter
             }
         }
         $toman = (int) round($price / (get_woocommerce_currency() === 'IRR' ? 10 : 1));
-        $regular = $price && is_callable([$priced, 'get_regular_price']) ? (float)$priced->get_regular_price() : 0;
+        $regular = $price ? (float)$priced->get_regular_price() : 0;
         return [
             'regular' => $regular > $price ? (int)round($regular/(get_woocommerce_currency()==='IRR'?10:1)) : 0,
             'price' => max(0, $toman),
@@ -181,6 +185,9 @@ final class ProductAdapter
         ];
     }
 
+    /**
+     * @param array<string,mixed> $offer
+     */
     private static function priceHtml(array $offer): string
     {
         if (!$offer['inStock']) {
@@ -195,10 +202,13 @@ final class ProductAdapter
             ' <small>' . esc_html__('تومان','jaamstore') . '</small></span>';
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     public static function card(\WC_Product $product): array
     {
         $attributes = AttributeMapper::read($product);
-        $image = wp_get_attachment_image_url($product->get_image_id(), 'jaam-product-card');
+        $image = wp_get_attachment_image_url((int) $product->get_image_id(), 'jaam-product-card');
         $caption = implode(
             ' | ',
             array_filter([$attributes['storage'], $attributes['ram'] ? 'رم ' . $attributes['ram'] : '']),

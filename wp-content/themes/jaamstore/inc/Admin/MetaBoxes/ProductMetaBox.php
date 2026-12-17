@@ -2,8 +2,12 @@
 declare(strict_types=1);
 namespace JaamStore\Admin\MetaBoxes;
 
+/** Define per-product display and selling overrides. */
 final class ProductMetaBox
 {
+    /**
+     * @return array<string,mixed>
+     */
     public static function fields(): array
     {
         return [

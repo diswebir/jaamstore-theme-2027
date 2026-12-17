@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore;
 
+/** Wire theme subsystems into the WordPress lifecycle. */
 final class Bootstrap {
     public static function boot(): void {
         add_action('after_setup_theme', [Setup\ThemeSetup::class, 'register']);

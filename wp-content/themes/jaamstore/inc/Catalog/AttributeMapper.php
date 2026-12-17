@@ -6,6 +6,7 @@ use JaamStore\Meta;
 
 use JaamStore\Admin\ThemeOptions\OptionsSchema;
 
+/** Map WooCommerce attributes to catalog roles. */
 final class AttributeMapper
 {
     private const ALIASES = [
@@ -21,6 +22,9 @@ final class AttributeMapper
         return preg_replace('/^pa_|[\s‌_-]+/u', '', $name);
     }
 
+    /**
+     * @param array<string,mixed> $settings
+     */
     private static function role(string $name, string $label, array $settings): ?string
     {
         foreach (self::ALIASES as $role => $aliases) {
@@ -89,6 +93,9 @@ final class AttributeMapper
         return is_array($terms) && !empty($terms[0]->parent) ? $labels[0] : '';
     }
 
+    /**
+     * @return array<string,mixed>
+     */
     public static function read(\WC_Product $product): array
     {
         $settings = jaam_settings('shop');
