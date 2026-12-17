@@ -1,0 +1,1027 @@
+{
+ "task": "JS-P0-T01",
+ "source": "refrence/public/store/*.webp + refrence/public/images/*",
+ "counts": {
+  "store_webp": 23,
+  "images": 10,
+  "total": 33
+ },
+ "assets": [
+  {
+   "path": "refrence/public/store/a57.webp",
+   "destination": "assets/images/store/a57.webp",
+   "sha256": "c8979f872ea5325457e037e5d5399ded18a952e2ba99e2bf9d8c4e27cf382be3",
+   "bytes": 5464,
+   "width": 249,
+   "height": 300,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/lib/catalog.ts:28",
+    "refrence/src/lib/catalog.ts:30",
+    "refrence/src/lib/catalog.ts:32",
+    "refrence/src/lib/catalog.ts:34"
+   ],
+   "role": "گوی/کارت دسته گوشی‌های آنر، نوکیا، اوپو و ناتینگ",
+   "category_mapping": "دسته‌های honor-phone، nokia-phone، oppo، nothing (art پیش‌فرض catalog.ts)",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/air.webp",
+   "destination": "assets/images/store/air.webp",
+   "sha256": "995ad4f9306d2cbffbdc34f7d3b26942bb2accbfde2e5ef2f8fb4e85c493da3c",
+   "bytes": 42686,
+   "width": 614,
+   "height": 373,
+   "format": "WEBP",
+   "usage": "بنر استودیویی (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:38",
+    "refrence/src/components/home.tsx:177",
+    "refrence/src/lib/catalog.ts:21",
+    "refrence/src/lib/catalog.ts:122",
+    "refrence/src/lib/navigation.ts:136"
+   ],
+   "role": "اسلاید ۲ هیرو (مک‌بوک ایر) + گوی دسته مک‌بوک + پروموی مگامنو مک‌بوک",
+   "category_mapping": "دسته apple-macbook؛ اسلاید هیرو مک‌بوک ایر",
+   "alt_rule": "alt اسلاید هیرو: «مک‌بوک ایر اپل»؛ در گوی/پرومو تزئینی",
+   "crop": "object-fit: contain در اسلاید هیرو (slide-air) و گوی؛ بزرگ‌تر از عرض ذاتی 614px ممنوع",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/battery.webp",
+   "destination": "assets/images/store/battery.webp",
+   "sha256": "3ac1fd5f42b7e2a5586c7b366c43b60ed322cf3d1161ddfa04f333d588ab0e14",
+   "bytes": 2040,
+   "width": 127,
+   "height": 270,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:181"
+   ],
+   "role": "گوی دسته پاوربانک",
+   "category_mapping": "میانبر پاوربانک زیر janebi (quickCategories خانه)",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/blue.webp",
+   "destination": "assets/images/store/blue.webp",
+   "sha256": "1d4da2a580b215240f9fad04b1ba9f364e8b59b69d36876e66b0c22f6c02d70a",
+   "bytes": 10088,
+   "width": 245,
+   "height": 300,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:183",
+    "refrence/src/lib/catalog.ts:23",
+    "refrence/src/lib/navigation.ts:172"
+   ],
+   "role": "گوی دسته گوشی کارکرده + پروموی مگامنو گوشی کارکرده",
+   "category_mapping": "دسته stock",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/buds.webp",
+   "destination": "assets/images/store/buds.webp",
+   "sha256": "1f6ff14125a5d148883f14f2abe7e23e7c434b6ee80e04bc9decdf7e9315f551",
+   "bytes": 9996,
+   "width": 273,
+   "height": 300,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:179",
+    "refrence/src/lib/catalog.ts:37",
+    "refrence/src/lib/catalog.ts:111",
+    "refrence/src/lib/navigation.ts:194",
+    "refrence/src/lib/source-catalog.ts:85"
+   ],
+   "role": "گوی دسته هدفون و هندزفری + fallback محصول دسته صدا",
+   "category_mapping": "دسته handsf؛ fallback محصول handsf در source-catalog",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)؛ در کارت محصول هم contain",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/cord.webp",
+   "destination": "assets/images/store/cord.webp",
+   "sha256": "cc0499cad7a03371015047d3f753740a62ee8aeaf138f2c3c3d39d3950f18ed0",
+   "bytes": 12258,
+   "width": 223,
+   "height": 240,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:192",
+    "refrence/src/lib/catalog.ts:40"
+   ],
+   "role": "گوی دسته فلش و مموری + لایه روی گوی کابل و شارژر",
+   "category_mapping": "دسته ramm؛ overlay گوی plug در خانه",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain؛ به‌صورت لایه مطلق روی گوی plug هم contain؛ بزرگ‌تر از عرض ذاتی 223px ممنوع",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/galaxy.webp",
+   "destination": "assets/images/store/galaxy.webp",
+   "sha256": "2a84df2f4996f331310271f0b4efeb2c8e9e87bc8fe34fb8f9729c0670b8baa6",
+   "bytes": 7712,
+   "width": 271,
+   "height": 275,
+   "format": "WEBP",
+   "usage": "بنر استودیویی (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:46",
+    "refrence/src/components/home.tsx:287",
+    "refrence/src/lib/catalog.ts:24",
+    "refrence/src/lib/catalog.ts:31",
+    "refrence/src/lib/catalog.ts:33",
+    "refrence/src/lib/catalog.ts:35",
+    "refrence/src/lib/catalog.ts:43",
+    "refrence/src/lib/catalog.ts:98"
+   ],
+   "role": "اسلاید ۳ هیرو (سامسونگ) + گوی دسته سامسونگ و هم‌خانواده‌ها + تصویر بنر تصمیم قیمت",
+   "category_mapping": "دسته‌های samsung-phone، lg-phone، daria، wiko، used-samsung",
+   "alt_rule": "alt اسلاید هیرو: «گلکسی اولترا با قلم هوشمند»؛ در گوی/بنر تصمیم تزئینی",
+   "crop": "object-fit: contain در اسلاید هیرو (slide-galaxy)، گوی و بنر تصمیم؛ بزرگ‌تر از عرض ذاتی ممنوع",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/gear.webp",
+   "destination": "assets/images/store/gear.webp",
+   "sha256": "0a20ddfcc7f64822bf4c2d36b74a3a274d586abbc24959e3625b482e1ae55acc",
+   "bytes": 19212,
+   "width": 700,
+   "height": 467,
+   "format": "WEBP",
+   "usage": "تماس (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/service.tsx:175"
+   ],
+   "role": "تصویر برگه تماس (کنار نشانی فروشگاه)",
+   "category_mapping": "برگه تماس؛ دسته ندارد و preset دسته نیست",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: cover در قاب تماس (contact-location، نسبت ذاتی 700×467≈3:2)؛ برش فقط از لبه‌ها، سوژه وسط",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/graphite.webp",
+   "destination": "assets/images/store/graphite.webp",
+   "sha256": "de3eb1c4ec9c979e563ce287f270d9199760c29492fd1d4d4547385bff0a2487",
+   "bytes": 28016,
+   "width": 249,
+   "height": 294,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:178",
+    "refrence/src/lib/catalog.ts:36"
+   ],
+   "role": "گوی دسته ساعت هوشمند",
+   "category_mapping": "دسته watch",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/lilac.webp",
+   "destination": "assets/images/store/lilac.webp",
+   "sha256": "5cda2ca15aaf812d8e6a5916b8bbda5bc8d9a97330229e9bdc730de7f48cec2c",
+   "bytes": 14156,
+   "width": 217,
+   "height": 380,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:272",
+    "refrence/src/lib/catalog.ts:41"
+   ],
+   "role": "گوی دسته گارد و گلس + تصویر بنر تصمیم مقایسه",
+   "category_mapping": "دسته guard؛ بنر تصمیم مقایسه خانه",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)؛ در بنر تصمیم هم contain",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/max.webp",
+   "destination": "assets/images/store/max.webp",
+   "sha256": "eab481ebe1e92953bd94abe29cd1513dd9c873d63332e1cd4273c115173f75fa",
+   "bytes": 55204,
+   "width": 461,
+   "height": 510,
+   "format": "WEBP",
+   "usage": "بنر استودیویی (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:148",
+    "refrence/src/lib/catalog.ts:22",
+    "refrence/src/lib/catalog.ts:104"
+   ],
+   "role": "بنر کناری هیرو (هدفون و هندزفری) + گوی/کارت دسته لوازم جانبی",
+   "category_mapping": "بنر کناری handsf؛ دسته janebi (art پیش‌فرض catalog.ts)",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در بنر کناری (ad-image، با چرخش نمایشی CSS) و کارت خانواده؛ بزرگ‌تر از عرض ذاتی 461px ممنوع",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/midnight.webp",
+   "destination": "assets/images/store/midnight.webp",
+   "sha256": "b8f4577e0ea41472e87dd39ac107517229e958bb9b68332db0940918c1578ee5",
+   "bytes": 10536,
+   "width": 257,
+   "height": 330,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/lib/catalog.ts:25"
+   ],
+   "role": "گوی دسته گوشی اپل + art پیش‌فرض fallback محصول بی‌دسته مشخص",
+   "category_mapping": "دسته apple-phone؛ پیش‌فرض source-catalog وقتی دسته art ندارد",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/note.webp",
+   "destination": "assets/images/store/note.webp",
+   "sha256": "615716cf920fabb7b76a0170b4ec5d21acdcd6148a67739a46f1d76964a3612b",
+   "bytes": 9242,
+   "width": 216,
+   "height": 274,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/lib/catalog.ts:27",
+    "refrence/src/lib/catalog.ts:29",
+    "refrence/src/lib/catalog.ts:44",
+    "refrence/src/lib/catalog.ts:119"
+   ],
+   "role": "گوی/کارت دسته موتورولا، هواوی و شیائومی کارکرده",
+   "category_mapping": "دسته‌های motorola، huawei-phone، used-xiaomi",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/orange.webp",
+   "destination": "assets/images/store/orange.webp",
+   "sha256": "53c925f1c115b58995f995ae5cfb200d26b41f827990ce898cbe352f15a1f443",
+   "bytes": 16104,
+   "width": 312,
+   "height": 400,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:176",
+    "refrence/src/lib/catalog.ts:20",
+    "refrence/src/lib/navigation.ts:60"
+   ],
+   "role": "گوی دسته گوشی موبایل + پروموی مگامنو گوشی موبایل",
+   "category_mapping": "دسته mobile-phone",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/phones.webp",
+   "destination": "assets/images/store/phones.webp",
+   "sha256": "88bd97d86cfaf37f3faadf8dc34d69d759a86805f1b600331e3bddddb336bd8b",
+   "bytes": 19212,
+   "width": 920,
+   "height": 613,
+   "format": "WEBP",
+   "usage": "بنر استودیویی (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:54"
+   ],
+   "role": "اسلاید ۴ هیرو (مقایسه هوشمند)",
+   "category_mapping": "اسلاید هیروی مقایسه؛ دسته ندارد",
+   "alt_rule": "alt اسلاید هیرو: «گوشی‌های هوشمند در کنار هم»",
+   "crop": "object-fit: cover با object-position: center 52% و ماسک محو لبه (slide-phones)؛ فقط در قاب هیرو",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/plug.webp",
+   "destination": "assets/images/store/plug.webp",
+   "sha256": "cc073a258d497fe4e1aa5d1be13c595487ba4a24254a61ebe93aa35cfafa3ead",
+   "bytes": 5264,
+   "width": 140,
+   "height": 280,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:182",
+    "refrence/src/lib/catalog.ts:39",
+    "refrence/src/lib/source-catalog.ts:91"
+   ],
+   "role": "گوی دسته کابل و شارژر + fallback محصول همان دسته",
+   "category_mapping": "دسته kabl؛ fallback محصول kabl در source-catalog",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)؛ لایه cord روی آن می‌نشیند",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/redmi.webp",
+   "destination": "assets/images/store/redmi.webp",
+   "sha256": "29a610fdd60fb20c04db8433e6da0033afeeadce407ac2eed3c6a08f5ff45ddf",
+   "bytes": 8016,
+   "width": 210,
+   "height": 271,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/lib/catalog.ts:26",
+    "refrence/src/lib/catalog.ts:99"
+   ],
+   "role": "گوی/کارت دسته گوشی شیائومی",
+   "category_mapping": "دسته xiaomi-phone",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/sage.webp",
+   "destination": "assets/images/store/sage.webp",
+   "sha256": "02a5b307a8810edffffaf887175c145d8502cacffc275252bb47426f35dac0af",
+   "bytes": 12432,
+   "width": 191,
+   "height": 334,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:276",
+    "refrence/src/lib/catalog.ts:42"
+   ],
+   "role": "گوی/کارت دسته آیفون کارکرده + تصویر بنر تصمیم مقایسه",
+   "category_mapping": "دسته used-iphone؛ بنر تصمیم مقایسه خانه",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی دسته/کارت خانواده؛ نمایش بزرگ‌تر از عرض ذاتی ممنوع (01/02 §۸)؛ در بنر تصمیم هم contain",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/sky.webp",
+   "destination": "assets/images/store/sky.webp",
+   "sha256": "91a7ee08ef3309a2289c7392f195d14f6ff4b6cb0e0996ff15cd1877c507d504",
+   "bytes": 22004,
+   "width": 350,
+   "height": 213,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/lib/source-catalog.ts:89"
+   ],
+   "role": "fallback محصول مک‌بوک (کارت محصول)",
+   "category_mapping": "دسته apple-macbook در source-catalog؛ گوی دسته نیست",
+   "alt_rule": "نام محصول + «تصویر نمایشی» در کارت محصول",
+   "crop": "object-fit: contain در کارت محصول؛ عرض ذاتی 350px و نمایش بزرگ‌تر از آن ممنوع",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/speaker.webp",
+   "destination": "assets/images/store/speaker.webp",
+   "sha256": "16baa4281101c62870bf3794d0b53687b9954035c002b7543adf6ffb196ea8db",
+   "bytes": 16494,
+   "width": 320,
+   "height": 109,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:180",
+    "refrence/src/lib/catalog.ts:38"
+   ],
+   "role": "گوی دسته اسپیکر",
+   "category_mapping": "دسته speaker",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در گوی؛ فایل پهن و کوتاه است (320×109) و عرض نمایشی از 320px و ارتفاع قاب گوی بیشتر نمی‌شود",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/studio.webp",
+   "destination": "assets-src/store/studio.webp",
+   "sha256": "136d0ca975cd23becadcf4adc6d078c0076b26d1d4f1343b188358a5d479b807",
+   "bytes": 77578,
+   "width": 2090,
+   "height": 832,
+   "format": "WEBP",
+   "usage": "بنر استودیویی (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:30"
+   ],
+   "role": "اسلاید ۱ هیرو (آیفون ۱۷ پرو مکس)، بنر بزرگ تمام‌قاب هیرو",
+   "category_mapping": "اسلاید هیروی آیفون ۱۷؛ دسته ندارد و preset دسته نیست",
+   "alt_rule": "alt اسلاید هیرو: «آیفون‌های سری ۱۷ پرو به رنگ نقره‌ای و سرمه‌ای»",
+   "crop": "object-fit: cover با object-position: 36% center در قاب هیرو؛ اصل 2090px سرو نمی‌شود و مشتق عرضی می‌گیرد (delivery)",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     640,
+     960,
+     1280,
+     1920
+    ],
+    "derivative_name": "studio-{width}.webp",
+    "derivative_destination": "assets/images/store/studio-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل studio.webp (2090px) فقط آرشیو بایت‌به‌بایت در assets-src/store/ بیرون بسته قالب است و روی وب قابل دسترسی نیست؛ نسخه سرو‌شده مشتق عرضی با نام جدا و srcset/sizes هیروست (01/02 §۸) و مشتق نقش LCP زیر سقف README §۷ است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/tower.webp",
+   "destination": "assets/images/store/tower.webp",
+   "sha256": "6b499cd7714ead4d2889867fed6187e6b905eb10ae894c7d7e522d9e606f99d6",
+   "bytes": 6928,
+   "width": 110,
+   "height": 240,
+   "format": "WEBP",
+   "usage": "گوی/کارت دسته (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/lib/source-catalog.ts:97"
+   ],
+   "role": "fallback محصول اسپیکر (کارت محصول)",
+   "category_mapping": "دسته speaker در source-catalog؛ گوی دسته نیست (گوی speaker.webp است)",
+   "alt_rule": "نام محصول + «تصویر نمایشی» در کارت محصول",
+   "crop": "object-fit: contain در کارت محصول؛ بزرگ‌تر از عرض ذاتی 110px ممنوع",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/store/ultra.webp",
+   "destination": "assets/images/store/ultra.webp",
+   "sha256": "1a793c4e9bf4946fe233230def3940de1ebd437a0f10de6396ddecdf5f9acb47",
+   "bytes": 102706,
+   "width": 469,
+   "height": 555,
+   "format": "WEBP",
+   "usage": "بنر استودیویی (00/01 §۱) ← assets/images/store/",
+   "references": [
+    "refrence/src/components/home.tsx:162",
+    "refrence/src/lib/catalog.ts:106",
+    "refrence/src/lib/navigation.ts:102"
+   ],
+   "role": "بنر کناری هیرو (ساعت هوشمند) + پروموی مگامنو لوازم جانبی",
+   "category_mapping": "بنر کناری watch؛ پروموی بخش gear مگامنو",
+   "alt_rule": "تزئینی: alt خالی (نام دسته/عنوان کنار تصویر متن است)",
+   "crop": "object-fit: contain در بنر کناری (ad-image، با چرخش نمایشی CSS) و پرومو؛ بزرگ‌تر از عرض ذاتی 469px ممنوع",
+   "delivery": {
+    "served_original": true,
+    "rule": "webp استودیویی عیناً سرو می‌شود؛ سقف LCP README §۷ همچنان گیت است"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/images/category-tech.png",
+   "destination": "assets-src/fallbacks/category-tech.png",
+   "sha256": "1e53d50dc1a683868a305f0f157e7c6c4b7564725c258a9d2906191b42042d98",
+   "bytes": 970614,
+   "width": 1248,
+   "height": 832,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [],
+   "role": "fallback عمومی دسته/نامشخص",
+   "category_mapping": "دسته بدون نگاشت و محصول بدون دسته مشخص",
+   "alt_rule": "نام دسته + «تصویر نمایشی»",
+   "crop": "3:2 cover مرکز",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": true
+  },
+  {
+   "path": "refrence/public/images/hero-phones.png",
+   "destination": "assets-src/fallbacks/hero-phones.png",
+   "sha256": "4c521797d0d6930a49a5e87069e14ecb9a1d6100485834aafe28547f373b1566",
+   "bytes": 792302,
+   "width": 1248,
+   "height": 832,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [],
+   "role": "fallback هیرو",
+   "category_mapping": "هیرو بدون تصویر فروشنده",
+   "alt_rule": "تزئینی: alt خالی (عنوان هیرو متن است)",
+   "crop": "3:2 cover مرکز، نقطه کانونی وسط",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": true
+  },
+  {
+   "path": "refrence/public/images/pro-studio.jpg",
+   "destination": "assets-src/fallbacks/pro-studio.jpg",
+   "sha256": "9b049ed76629047d7b9838195512ba8547766aa58bfab3e8e27cacce2936189a",
+   "bytes": 70619,
+   "width": 1248,
+   "height": 832,
+   "format": "JPEG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [],
+   "role": "fallback بنر استودیویی",
+   "category_mapping": "بنر/استودیو بدون تصویر فروشنده",
+   "alt_rule": "تزئینی: alt خالی",
+   "crop": "3:2 cover مرکز",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": true
+  },
+  {
+   "path": "refrence/public/images/product-buds.png",
+   "destination": "assets-src/fallbacks/product-buds.png",
+   "sha256": "dda89c2ca4d9012aac1488b678688a30e2b5090dd64e26849e34d00c02a74916",
+   "bytes": 341282,
+   "width": 1024,
+   "height": 1024,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [],
+   "role": "fallback هندزفری/بادز",
+   "category_mapping": "دسته صدا/هندزفری",
+   "alt_rule": "نام محصول + «تصویر نمایشی»",
+   "crop": "1:1 contain روی پس‌زمینه روشن",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": true
+  },
+  {
+   "path": "refrence/public/images/product-iphone.png",
+   "destination": "assets-src/fallbacks/product-iphone.png",
+   "sha256": "2aae4bdeaa2700523c9a278994306c43f86f4df56195ea41613babae1bd0440e",
+   "bytes": 485654,
+   "width": 1024,
+   "height": 1024,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [
+    "refrence/src/lib/source-catalog.ts:93"
+   ],
+   "role": "fallback محصول آیفون",
+   "category_mapping": "دسته/برند آیفون",
+   "alt_rule": "نام محصول + «تصویر نمایشی»",
+   "crop": "1:1 contain روی پس‌زمینه روشن",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/images/product-laptop.png",
+   "destination": "assets-src/fallbacks/product-laptop.png",
+   "sha256": "0ac842de338281599ccc8c6c5d60c4df6314911356f62d1887b0b9a61dd4fc19",
+   "bytes": 538923,
+   "width": 1024,
+   "height": 1024,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [],
+   "role": "fallback لپ‌تاپ",
+   "category_mapping": "دسته لپ‌تاپ/کامپیوتر",
+   "alt_rule": "نام محصول + «تصویر نمایشی»",
+   "crop": "1:1 contain روی پس‌زمینه روشن",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": true
+  },
+  {
+   "path": "refrence/public/images/product-powerbank.png",
+   "destination": "assets-src/fallbacks/product-powerbank.png",
+   "sha256": "e855f1090d2443b31c55f38d022f53bb5000e8097f3991469301e51233954376",
+   "bytes": 392636,
+   "width": 1024,
+   "height": 1024,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [],
+   "role": "fallback پاوربانک",
+   "category_mapping": "دسته پاوربانک/شارژ",
+   "alt_rule": "نام محصول + «تصویر نمایشی»",
+   "crop": "1:1 contain روی پس‌زمینه روشن",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": true
+  },
+  {
+   "path": "refrence/public/images/product-samsung.png",
+   "destination": "assets-src/fallbacks/product-samsung.png",
+   "sha256": "75f27eb2230cab6f5d63a3a2e52922fcde47c756f37b535a078a787400674ea3",
+   "bytes": 489584,
+   "width": 1024,
+   "height": 1024,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [
+    "refrence/src/lib/source-catalog.ts:99"
+   ],
+   "role": "fallback محصول سامسونگ",
+   "category_mapping": "دسته/برند سامسونگ",
+   "alt_rule": "نام محصول + «تصویر نمایشی»",
+   "crop": "1:1 contain روی پس‌زمینه روشن",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/images/product-watch.png",
+   "destination": "assets-src/fallbacks/product-watch.png",
+   "sha256": "c7f6fdec76003241149709c1f3f96523a9fa5a6f89d63ec5c51128a0a1d1f2fd",
+   "bytes": 568342,
+   "width": 1024,
+   "height": 1024,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [
+    "refrence/src/lib/source-catalog.ts:87"
+   ],
+   "role": "fallback ساعت هوشمند",
+   "category_mapping": "دسته ساعت/پوشیدنی",
+   "alt_rule": "نام محصول + «تصویر نمایشی»",
+   "crop": "1:1 contain روی پس‌زمینه روشن",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": false
+  },
+  {
+   "path": "refrence/public/images/product-xiaomi.png",
+   "destination": "assets-src/fallbacks/product-xiaomi.png",
+   "sha256": "bd25a66b7700e569cbc10a5e3ff7aec94dabb44b48a27f00e6e245779889ffa9",
+   "bytes": 294376,
+   "width": 1024,
+   "height": 1024,
+   "format": "PNG",
+   "usage": "fallback (00/01 §۱) ← اصل در assets-src/fallbacks/ (بیرون بسته)، مشتق در assets/images/fallbacks/",
+   "references": [
+    "refrence/src/lib/source-catalog.ts:95"
+   ],
+   "role": "fallback محصول شیائومی",
+   "category_mapping": "دسته/برند شیائومی",
+   "alt_rule": "نام محصول + «تصویر نمایشی»",
+   "crop": "1:1 contain روی پس‌زمینه روشن",
+   "delivery": {
+    "served_original": false,
+    "derivative_format": "webp",
+    "derivative_widths": [
+     320,
+     640,
+     960
+    ],
+    "derivative_name": "{stem}-{width}.webp",
+    "derivative_destination": "assets/images/fallbacks/{stem}-{width}.webp",
+    "encoder": {
+     "name": "sharp",
+     "version": "0.35.6",
+     "format": "webp",
+     "effort": 6,
+     "quality_ladder": [
+      82,
+      76,
+      70,
+      64,
+      58
+     ],
+     "builder": "scripts/build-image-derivatives.mjs"
+    },
+    "budget_ref": "README §۷ (ردیف وزن تصویر و داده بار اول؛ عدد فقط همان‌جا)",
+    "quality_ladder": "انکودر WebP lossy پین‌شده (sharp در package-lock.json، effort 6) با حذف فراداده؛ کیفیت آغازین 82؛ اگر مشتق نقش LCP از سقف README §۷ رد شد، به‌ترتیب کیفیت 76، 70، 64، 58 در همان عرض و کیفیت انتخاب‌شده در خروجی بیلد ثبت می‌شود؛ باز هم رد شد یعنی گیت قرمز و ADR مالک (عرض نمایشی کمتر یا سقف تازه در README §۷)، نه سرو اصل، نه upscale و نه کیفیت زیر 58",
+    "rule": "اصل بایت‌به‌بایت در assets-src/fallbacks/ بیرون بسته قالب آرشیو است و روی وب قابل دسترسی نیست؛ فقط مشتق WebP با نام جدا از assets/images/fallbacks/ سرو می‌شود (00/01 §۱)"
+   },
+   "unreferenced_in_reference": false
+  }
+ ]
+}

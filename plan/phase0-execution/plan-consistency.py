@@ -1,0 +1,1723 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+plan-consistency — بررسی مکانیکی خودِ پلن (00/06 §7، تسک JS-P0-T73)
+اجرا:  python3 plan/phase0-execution/plan-consistency.py [--root <repo>]
+خروجی: گزارش مارک‌داون روی stdout؛ کد خروج 0 = سبز، 1 = قرمز.
+دامنه پارس تسک: plan/**/*.md به‌جز plan/reviews/ و plan/phase0-execution/
+       (تسک فقط در سند پلن تعریف می‌شود). دامنه grep مقابله ۸ گسترده‌تر است:
+       گزارش‌های اجرای فاز ۰ در plan/phase0-execution/*.md هم داخل‌اند و فقط
+       زیرپوشه‌های ممیزی/اصلاح (audit-round-*/fix-round-*/، نقل الگو به‌عنوان
+       شاهد) و خروجی تولیدی plan-consistency-output.md بیرون‌اند (00/06 §7).
+هشت مقابله 00/06 §7 مکانیکی پیاده شده؛ ورودی ناموجود (manifest بصری) صریح
+«ناموجود» هشدار می‌گیرد، نه سبز جعلی، و manifest موجود اعتبارسنجی کامل می‌شود.
+"""
+import argparse, datetime, hashlib, json, re, subprocess, sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+FA = "۰۱۲۳۴۵۶۷۸۹"
+def fa2en(s):
+    return "".join(str(FA.index(c)) if c in FA else c for c in s).replace("٫", ".").replace("٬", "")
+def num(s):
+    m = re.search(r"[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?", s or "")
+    return float(fa2en(m.group())) if m else None
+def fa_num(x):
+    s = f"{x:.3f}".rstrip("0").rstrip(".")
+    return "".join(FA[int(c)] if c.isdigit() else "٫" for c in s)
+
+FAIL, WARN, INFO = [], [], []
+def fail(check, msg): FAIL.append((check, msg))
+def warn(check, msg): WARN.append((check, msg))
+def info(check, msg): INFO.append((check, msg))
+
+ID_RE = re.compile(r"JS-P([0-8])-T([0-9]{2})")
+CANON_OWNERS = {"توسعه‌دهنده قالب", "توسعه‌دهنده core", "QA", "امنیت", "سئو", "تحویل"}
+
+def split_row(line):
+    """سلول‌های ردیف جدول با احترام به پایپ escapeشده \\|"""
+    cells, cur, i = [], "", 0
+    s = line.strip()
+    if s.startswith("|"): s = s[1:]
+    if s.endswith("|") and not s.endswith("\\|"): s = s[:-1]
+    while i < len(s):
+        if s[i] == "\\" and i + 1 < len(s) and s[i+1] == "|":
+            cur += "|"; i += 2
+        elif s[i] == "|":
+            cells.append(cur.strip()); cur = ""; i += 1
+        else:
+            cur += s[i]; i += 1
+    cells.append(cur.strip())
+    return cells
+
+def is_sep(cells):
+    return all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c != "")
+
+# ---------- پارس تسک‌ها (تشخیص مکانیکی هدر/بلوک، 00/06 §7) ----------
+def parse_tasks(plan):
+    tasks, orphans, cell_mismatch = [], [], []
+    files = sorted(p for p in plan.rglob("*.md")
+                   if "reviews" not in p.parts and "phase0-execution" not in p.parts)
+    for f in files:
+        lines = f.read_text(encoding="utf-8").splitlines()
+        header = None  # (cells, block_id)
+        block = 0
+        for ln, line in enumerate(lines, 1):
+            if not line.lstrip().startswith("|"):
+                header = None; block += 1; continue
+            cells = split_row(line)
+            if not cells: continue
+            first = cells[0].strip("` ")
+            if first in ("شناسه", "ID") and any("برآورد" in c for c in cells):
+                header = (cells, block); continue
+            if is_sep(cells): continue
+            m = ID_RE.fullmatch(first)
+            if m:
+                if header is None or header[1] != block:
+                    orphans.append(f"{f.relative_to(plan.parent)}:{ln} {first}")
+                    continue
+                h = header[0]
+                if len(cells) != len(h):
+                    cell_mismatch.append(f"{first} در {f.name}:{ln}: {len(cells)} سلول ≠ هدر {len(h)}")
+                    continue
+                row = dict(zip(h, cells))
+                def col(*names):
+                    for n in names:
+                        for k, v in row.items():
+                            if n in k: return v
+                    return ""
+                tasks.append({
+                    "id": first, "phase": int(m.group(1)), "num": int(m.group(2)),
+                    "file": str(f.relative_to(plan.parent)), "line": ln,
+                    "dep": col("وابستگی"), "files": col("فایل‌ها"),
+                    "estimate_raw": col("برآورد"), "estimate": num(col("برآورد")),
+                    "priority": col("اولویت"), "owner": col("مالک"),
+                    "type": col("نوع"), "owner_phase": col("فاز مالک"),
+                    "close_gate": col("گیت بستن"),
+                    "cells": cells,
+                })
+    return tasks, orphans, cell_mismatch, files
+
+def dep_refs(dep):
+    """(شناسه‌ها، گیت‌ها، خطاهای قالب) از ستون وابستگی"""
+    ids = ID_RE.findall(dep)
+    ids = [f"JS-P{a}-T{b}" for a, b in ids]
+    rest = ID_RE.sub("", dep)
+    gates = re.findall(r"(?<![A-Za-z0-9])G([0-8])(?![0-9])", rest)
+    rest2 = re.sub(r"(?<![A-Za-z0-9])G[0-8](?![0-9])", "", rest)
+    errs = []
+    if re.search(r"T[0-9]{2}\s*[–\-—]\s*T?[0-9]{2}", dep) or "–" in dep:
+        errs.append("بازه در ستون وابستگی")
+    if re.search(r"(?<![A-Za-z0-9\-])T[0-9]{2}(?![0-9])", rest2):
+        errs.append("مخفف Tnn در ستون وابستگی")
+    if re.search(r"G[0-8]\s*[–\-—]\s*G?[0-8]", dep):
+        errs.append("بازه گیت در ستون وابستگی")
+    return ids, [f"G{g}" for g in gates], errs
+
+def longest_path(nodes, edges, weight):
+    """طولانی‌ترین مسیر وزنی در DAG؛ edges: prereq->dependent. برمی‌گرداند (مقدار، زنجیره) یا (None, چرخه)"""
+    succ, indeg = defaultdict(list), {n: 0 for n in nodes}
+    for a, b in edges:
+        if a in indeg and b in indeg:
+            succ[a].append(b); indeg[b] += 1
+    from collections import deque
+    q = deque([n for n in nodes if indeg[n] == 0]); topo = []
+    while q:
+        n = q.popleft(); topo.append(n)
+        for b in succ[n]:
+            indeg[b] -= 1
+            if indeg[b] == 0: q.append(b)
+    if len(topo) != len(nodes):
+        return None, [n for n in nodes if indeg[n] > 0]
+    dist = {n: weight.get(n, 0.0) for n in nodes}; prev = {}
+    pred = defaultdict(list)
+    for a, b in edges:
+        if a in dist and b in dist: pred[b].append(a)
+    for n in topo:
+        for a in pred[n]:
+            if dist[a] + weight.get(n, 0.0) > dist[n] + 1e-12:
+                dist[n] = dist[a] + weight.get(n, 0.0); prev[n] = a
+    end = max(dist, key=lambda n: (dist[n], n.startswith('G'))); chain = [end]
+    while chain[-1] in prev: chain.append(prev[chain[-1]])
+    return dist[end], list(reversed(chain))
+
+# ---------- مقادیر حاکم README §۱۱ و §۵ (عدد پارس‌شده باید با این‌ها یکی باشد) ----------
+EXPECTED = {
+    "total_tasks": 389,
+    "contract": (36, 22.0), "probe_spike": (38, 24.5),
+    "probe_by_owner": {1: 9.0, 2: 1.0, 3: 4.0, 4: 1.0, 5: 1.0, 6: 3.0, 8: 5.5},
+    "impl": {1: (42, 29.5), 2: (62, 37.0), 3: (34, 23.25), 4: (32, 16.0),
+             5: (33, 20.625), 6: (34, 23.875), 7: (27, 17.0), 8: (51, 41.0)},
+    "impl_total": 208.25, "grand_total": 254.75, "buffer": 38.21, "with_buffer": 292.96,
+    "edges_total": 773, "edges_hard": 743, "edges_soft": 30, "gate_edges": 66,
+    "cpm_hard": 18.0, "cpm_gate": 26.875,
+    "critical": (290, 195.875), "deferrable": (25, 12.375),
+    "deferrable_by_phase": {1: 5, 2: 5, 3: 1, 4: 2, 5: 3, 6: 2, 7: 4, 8: 3},
+    "visual_cells": 567, "trace_rows": 79,
+}
+
+
+# ---------- مقابله ۱: مقادیر مورد انتظار از README §۱۱ پارس می‌شوند ----------
+# EXPECTED بالا فقط fallback/مقابله دوم است؛ مقدار پارس‌شده README و EXPECTED
+# و مقدار بازمحاسبه‌شده از جدول‌های تسک هر سه باید یکی باشند، وگرنه قرمز.
+def _n(x): return float(fa2en(x))
+def parse_readme_expected(readme, doc08=""):
+    sec = readme.split("## ۱۱.")[1] if "## ۱۱." in readme else ""
+    out = {}
+    def grab(key, pat, conv=lambda m: _n(m.group(1))):
+        m = re.search(pat, sec)
+        if m: out[key] = conv(m)
+        else: fail("۱-پارس README", f"مقدار {key} در README §۱۱ پیدا نشد (قالب بند عوض شده؟)")
+    grab("total_tasks", r"کل پلن \*\*([0-9۰-۹]+) تسک", lambda m: int(fa2en(m.group(1))))
+    grab("contract", r"`contract` فاز ۰ = \*\*([0-9۰-۹٫.]+) روز-نفر\*\* \(([0-9۰-۹]+) تسک",
+         lambda m: (int(fa2en(m.group(2))), _n(m.group(1))))
+    grab("probe_spike", r"`probe`/`spike` فاز ۰ = \*\*([0-9۰-۹٫.]+) روز-نفر\*\* \(([0-9۰-۹]+) تسک",
+         lambda m: (int(fa2en(m.group(2))), _n(m.group(1))))
+    m = re.search(r"فقط در فاز مالک شمرده می‌شوند: ([^)]+)\)", sec)
+    if m:
+        out["probe_by_owner"] = {int(fa2en(a)): _n(b) for a, b in
+                                 re.findall(r"فاز ([0-9۰-۹]+): ([0-9۰-۹٫.]+)", m.group(1))}
+    else: fail("۱-پارس README", "توزیع probe/spike به تفکیک فاز مالک در README §۱۱ پیدا نشد")
+    grab("impl_total", r"پیاده‌سازی فازهای ۱ تا ۸ = \*\*([0-9۰-۹٫.]+) روز-نفر\*\*")
+    m = re.search(r"پیاده‌سازی فازهای ۱ تا ۸ = \*\*[0-9۰-۹٫.]+ روز-نفر\*\* \(([^)]+)\)", sec)
+    if m:
+        impl = {}
+        for a, b, c in re.findall(r"فاز ([0-9۰-۹]+): ([0-9۰-۹]+)(?: تسک)?/([0-9۰-۹٫.]+)", m.group(1)):
+            impl[int(fa2en(a))] = (int(fa2en(b)), _n(c))
+        if len(impl) == 8: out["impl"] = impl
+        else: fail("۱-پارس README", f"جمع پیاده‌سازی هر فاز در README §۱۱ کامل پارس نشد: {impl}")
+    else: fail("۱-پارس README", "جمع پیاده‌سازی فازها در README §۱۱ پیدا نشد")
+    grab("grand_total", r"جمع کل پروژه = [^=]*= ([0-9۰-۹٫.]+) روز-نفر")
+    grab("buffer", r"بافر ۱۵٪\*\* \(([0-9۰-۹٫.]+) روز-نفر")
+    grab("with_buffer", r"= \*\*([0-9۰-۹٫.]+) روز-نفر\*\*\.")
+    grab("edges_total", r"با ([0-9۰-۹]+) یال صریح", lambda m: int(fa2en(m.group(1))))
+    grab("edges_hard", r"\(([0-9۰-۹]+) یال سخت", lambda m: int(fa2en(m.group(1))))
+    grab("edges_soft", r"([0-9۰-۹]+) یال نرم", lambda m: int(fa2en(m.group(1))))
+    grab("gate_edges", r"و ([0-9۰-۹]+) یال گیت", lambda m: int(fa2en(m.group(1))))
+    grab("cpm_hard", r"یال‌های سخت صریح \*\*([0-9۰-۹٫.]+) روز-نفر\*\*")
+    grab("cpm_gate", r"تا G8 برابر \*\*([0-9۰-۹٫.]+) روز-نفر\*\*")
+    # تریاژ/سلول/ردیابی هم از سند حاکم پارس می‌شوند (دور اصلاح ۲): EXPECTED فقط
+    # مقابله دوم است و رانش یک‌طرفه هر چهار عدد قرمز است.
+    m = re.search(r"([0-9۰-۹]+) حیاتی لانچ \(([0-9۰-۹٫.]+) روز-نفر\) و ([0-9۰-۹]+) قابل تعویق \(([0-9۰-۹٫.]+) روز-نفر", readme)
+    if m:
+        out["critical"] = (int(fa2en(m.group(1))), _n(m.group(2)))
+        out["deferrable"] = (int(fa2en(m.group(3))), _n(m.group(4)))
+    else: fail("۱-پارس README", "تریاژ حیاتی/قابل‌تعویق در README §۵ پیدا نشد")
+    m = re.search(r"قابل‌تعویق هر فاز: فاز ۱ (\S+)، فاز ۲ (\S+)، فاز ۳ (\S+)، فاز ۴ (\S+)، فاز ۵ (\S+)، فاز ۶ (\S+)، فاز ۷ (\S+) و فاز ۸ (\S+) تسک", readme)
+    WORD_NUM = {"یک": 1, "دو": 2, "سه": 3, "چهار": 4, "پنج": 5, "شش": 6, "هفت": 7, "هشت": 8}
+    if m and all(g in WORD_NUM for g in m.groups()):
+        out["deferrable_by_phase"] = {i + 1: WORD_NUM[g] for i, g in enumerate(m.groups())}
+    else: fail("۱-پارس README", "قابل‌تعویق هر فاز در README §۵ پیدا نشد")
+    m = re.search(r"شمارش رسمی سلول‌ها: ([0-9۰-۹]+) سلول", readme)
+    if m: out["visual_cells"] = int(fa2en(m.group(1)))
+    else: fail("۱-پارس README", "شمارش رسمی سلول در README §۲.۱ پیدا نشد")
+    m = re.search(r"ردیابی معنایی ([0-9۰-۹]+) ردیف", doc08)
+    if m: out["trace_rows"] = int(fa2en(m.group(1)))
+    else: fail("۱-پارس README", "شمار ردیف ردیابی در 00/08 ADR-020 پیدا نشد")
+    for k, v in out.items():
+        if k in EXPECTED and EXPECTED[k] != v:
+            fail("۱-رانش README", f"{k}: README §۱۱ برابر {v} است ولی مقابله دوم (EXPECTED) {EXPECTED[k]}؛ "
+                                   "رانش یک‌طرفه سند حاکم قرمز است")
+    if out:
+        info("۱-پارس README", "مقادیر مورد انتظار از README §۱۱ پارس و با مقابله دوم یکی شد: " +
+             "، ".join(sorted(out)))
+    return out
+
+# ---------- مقابله ۸ معنایی: regex قطعی الگوهای 00/06 §7 ----------
+# هر قاعده: (نام، regex ادعای مثبت متن بازنده). نفی فقط وقتی معاف می‌کند که در
+# همان بند (clause) الگو و بیرون خود متن الگو باشد (دور اصلاح ۲): «بدون» یا
+# «نیست» در بند دیگری از خط بلند، حکم بازنده را معاف نمی‌کند و واژه‌های ضعیف
+# («بدون»، «ندارد») به‌تنهایی نفی حاکم شمرده نمی‌شوند.
+NEG = ("وجود ندارد", "نیست", "نمی‌شود", "نمی شود", "ممنوع", "هرگز", "باطل",
+       "نباید", "نمی‌نشیند", "نمی‌سازد", "نمی‌گیرد", "نمی‌کند", "نمی‌فرستد",
+       "نمی‌ماند", "نمی‌آید", "نمی‌رود", "رد می‌شود", "معتبر نیست", "ارسال نمی‌شود",
+       "ساخته نمی‌شود", "شمرده نمی‌شود", "حدس زده نمی‌شود", "استنتاج نمی‌شود",
+       "نمی‌سازند", "نمی‌کنند", "نیستند", "نمی‌شود ساخت", "ساخته نمی‌شوند",
+       "نمی‌گردد", "نمی‌خورد", "نمی‌دهد", "نمی‌خواند", "نمی‌نویسد",
+       "رد می‌شوند", "رد است", "رد می‌شود", "نشدن", "نخواهد شد")
+CLAUSE_SPLIT = re.compile(r"[؛|]|\.\s|؟")
+def clauses(line):
+    """بندهای خط با بازه (start, end, text): جداکننده ؛ | . ؟"""
+    out, start = [], 0
+    for m in CLAUSE_SPLIT.finditer(line):
+        out.append((start, m.start(), line[start:m.start()]))
+        start = m.end()
+    out.append((start, len(line), line[start:]))
+    return out
+# بند معنایی ریزتر است (دور اصلاح ۳): ویرگول و «و» مستقل هم جداکننده‌اند تا
+# نفی نامرتبطِ بند بعدی («… فعال است و این حکم ممنوع نیست») الگو را معاف نکند.
+SEMANTIC_CLAUSE_SPLIT = re.compile(r"[؛|،]|\.\s|؟|\s+و\s+")
+def semantic_clauses(line):
+    out, start = [], 0
+    for m in SEMANTIC_CLAUSE_SPLIT.finditer(line):
+        out.append(line[start:m.start()])
+        start = m.end()
+    out.append(line[start:])
+    return out
+POSITIVE_ASSERT = ("فعال است", "ساخته می‌شود", "تعریف می‌شود", "وجود دارد",
+                   "ارسال می‌شود", "اجرا می‌شود", "ثبت می‌شود", "استفاده می‌شود")
+def negated_for_match(seg, match):
+    """نفی فقط وقتی معاف می‌کند که گره‌خورده به خود الگو باشد (دور اصلاح ۳):
+    «نه/بدون/هرگز» چسبیده پیش از الگو، یا عبارت نفی چسبیده پس از الگو
+    (حداکثر ۲۵ نویسه فاصله و بدون ادعای مثبت میان الگو و نفی)، یا عبارت
+    نفی چسبیده پیش از الگو. نفی دوردست همان بند معاف نمی‌کند."""
+    before = seg[:match.start()]
+    after = seg[match.end():]
+    if before.rstrip(" `«(").endswith(("نه", "بدون", "هرگز", "نباید")):
+        return True
+    for n in NEG:
+        i = after.find(n)
+        if 0 <= i <= 25 and not any(p in after[:i] for p in POSITIVE_ASSERT):
+            return True
+        j = before.rfind(n)
+        if j >= 0 and len(before) - (j + len(n)) <= 25 \
+                and not any(p in before[j + len(n):] for p in POSITIVE_ASSERT):
+            return True
+    return False
+SEMANTIC8 = [
+    ("s-in-rest", r"پارامتر `s` در (?:درخواست )?REST|`s` پارامتر REST|REST[^\n]{0,30}[?&]s="),
+    ("view-in-rest-or-localstorage", r"`view` در REST|view[^\n؛|]{0,25}در localStorage|ذخیره[^\n؛|]{0,25}`?view`?[^\n؛|]{0,25}localStorage"),
+    ("catalog-mode-from-limit", r"تشخیص حالت[^\n]{0,45}(?:limit|per_page)|حالت از (?:وجود )?(?:`?limit`?|`?per_page`?)"),
+    ("orderby-second-vocab", r"orderby\s*=\s*(?:price_asc|price_desc|popular|newest|rating)\b|مرتب‌سازی[^\n]{0,35}`(?:price_asc|price_desc|popular|newest|rating)`"),
+    ("brand-landing-without-record", r"فرود برند بدون رکورد"),
+    ("self-heal-invisible", r"self-heal نامرئی|نامرئی[^\n]{0,25}self-heal"),
+    ("seen-badge", r"نشان[^\n]{0,35}دیده‌نشده|دیده‌نشده[^\n]{0,35}نشان"),
+    ("second-counter", r"شمارنده دوم"),
+    ("sms-v1-channel", r"پیامک[^\n؛|]{0,55}(?:کانال (?:v1|نسخه ۱|فعال)|ارسال می‌شود|فعال است|در v1|در نسخه ۱)"),
+    ("full-code-in-email", r"کد کامل[^\n؛|]{0,45}ایمیل"),
+    ("rate-counter-on-cache", r"شمارنده نرخ[^\n]{0,40}(?:روی|در|با) (?:object cache|transient|options|آپشن)|شمارنده[^\n]{0,30}روی (?:object cache|transient|options)"),
+    ("rate-from-mirror-0005", r"نرخ‌ها? (?:فقط )?(?:از|در|طبق) `?00/05|عدد نرخ[^\n]{0,35}00/05 § ?[۵5]"),
+    ("report-to-v1", r"report-to|Reporting-Endpoints"),
+    ("charset-hardcoded-ddl", r"charset\s*=\s*(?:utf8|latin)|DEFAULT CHARSET|CHARACTER SET (?:utf8|latin)"),
+    ("variation-null-pk", r"variation_id[^|\n]{0,45}NULL[^|\n]{0,45}(?:PK|PRIMARY KEY|کلید اصلی)|(?:PK|PRIMARY KEY)[^\n]{0,65}variation_id[^\n]{0,35}NULL"),
+    ("second-schema-version", r"نسخه اسکیمای دوم|schema_version دوم|دومین نسخه اسکیما"),
+    ("table-outside-migration-registry", r"جدول[^\n]{0,45}بیرون رجیستری مهاجرت ساخته|ساخته می‌شود[^\n]{0,45}بیرون رجیستری"),
+    ("non-atomic-cas", r"CAS غیراتمیک|چک-بعد-نوشتن"),
+    ("brand-from-category", r"برند از دسته|برند[^\n]{0,35}از دسته‌بندی|دسته[^\n]{0,25}برند است"),
+    ("cart-truth-session", r"(?:session|localStorage)[^\n]{0,40}منبع حقیقت[^\n]{0,20}سبد|سبد[^\n]{0,35}در (?:session|localStorage)[^\n]{0,45}منبع حقیقت|منبع حقیقت سبد\s*(?:فقط\s*)?`?(?:session|localStorage)|ذخیره سبد در (?:session|localStorage)[^\n]{0,45}منبع حقیقت"),
+    ("domain-under-inc", r"inc/(?:Catalog|Orders|Api|Security|Index|Migration|Session|Pricing|Domain)/"),
+    ("two-factor-mandatory", r"دوعاملی الزامی|الزام دوعاملی|احراز دوعاملی[^\n]{0,45}(?:الزامی|اجباری)"),
+    ("offercount-sample-length", r"offerCount[^\n؛|]{0,65}(?:برابر|مساوی|=)[^\n؛|]{0,25}(?:طول نمونه|طول `?offers|offers\[\][^\n؛|]{0,20}length)"),
+    ("nonce-on-rest-pre-dispatch", r"(?:نانس|nonce)[^\n؛|]{0,45}rest_pre_dispatch|rest_pre_dispatch[^\n؛|]{0,45}(?:نانس|nonce)"),
+    ("dispatcher-in-request-flag", r"پرچم درون‌درخواستی[^\n]{0,45}دیسپچر|دیسپچر اعلان[^\n]{0,65}پرچم"),
+    ("reissue-cap-bypass", r"صدور دوباره[^\n]{0,85}(?:عبور از سقف|تأیید مدیر)|عبور از سقف صدور دوباره"),
+    ("coupon-save-hook-no-pre", r"گارد[^\n]{0,45}هوک ذخیره کوپن(?!.*pre_)"),
+    ("capability-second-matrix", r"ماتریس capability دوم"),
+]
+# allowlist موردی مقابله ۸: (فایل، نام الگو) -> (دلیل، زیررشته الزامی خط)؛
+# معافیت کلی فایل ممنوع است و هر مدخل اثرانگشت خط دارد (دور اصلاح ۳: شش
+# مدخل بی‌اثرانگشت هم اثرانگشت گرفتند)؛ ذکر آینده همان الگو در همان فایل
+# بدون اثرانگشت معاف نیست و مدخل بی‌اثرانگشت هیچ خطی را معاف نمی‌کند.
+ALLOW8 = {
+    ("plan/README.md", "capability-matrix-mention"): ("فهرست اسناد README: نام سند 00/05 است، ماتریس دوم نیست", "مدل تهدید، ماتریس capability، nonce/CSRF"),
+    ("plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md", "capability-matrix-mention"): ("ردیف ردیابی: ارجاع به ماتریس یگانه فاز ۲ §7.1 و آینه 05 §2", "نقش فروشنده و ماتریس capability و آنبوردینگ زمان‌دار"),
+    ("plan/ORCHESTRATOR-LOG.md", "capability-matrix-mention"): ("سابقه تاریخی دور ۴", "حذف ماتریس capability از `00/05`"),
+    ("plan/ORCHESTRATOR-LOG.md", "budget"): ("خط تاریخی لاگ دور ۶ (00/06 §7)", "دور ۶"),
+    ("plan/ORCHESTRATOR-LOG.md", "coupon_cap_exceeded"): ("خط تاریخی لاگ دور ۸/۹: ذکر متنی allowlist، نه حکم دوم", "allowlist"),
+    ("plan/ORCHESTRATOR-LOG.md", "cell-count-534"): ("دو خط تاریخی لاگ با عدد ۵۳۴ (00/06 §7)؛ ورودی تازه حق عدد کهنه ندارد", ("اصلاح شمارش رسمی به ۵۳۴ سلول", "۵۳۴ سلول) ادعاها را تأیید کرد")),
+    ("plan/07-phase-7-magazine-and-service-templates/01-jaam-magazine-classic-templates.md", "budget"): ("ردیف ریسک مقاله بلند: سقف حجم مقاله کنار ذکر TTFB، نه بودجه مسیر (00/06 §7)", "مقاله بلند"),
+    ("plan/00/page-state-matrix.md", "cell-subtotal-513"): ("زیرجمع ۵۷ حالت همه‌عرضی ×۹؛ جمع رسمی ۵۶۷ در خط بعد همان سند", "۵۷ حالت (`V-A01` تا `V-A57`) × ۹ عرض = 513 سلول"),
+    ("plan/00/page-state-matrix.md", "cell-subtotal-24"): ("زیرجمع ۸ حالت دسکتاپی ×۳؛ جمع رسمی ۵۶۷ در خط بعد همان سند", "۸ حالت (`V-D01` تا `V-D08`) × ۳ عرض (1440/1160/960) = 24 سلول"),
+    ("plan/00/page-state-matrix.md", "cell-subtotal-30"): ("زیرجمع ۵ حالت موبایلی ×۶؛ جمع رسمی ۵۶۷ در خط بعد همان سند", "۵ حالت (`V-M01` تا `V-M05`) × ۶ عرض (959/730/650/390/364/320) = 30 سلول"),
+    ("plan/phase0-execution/qa-pm.md", "نفر-روز"): ("گزارش اجرا: نام الگوی بازنده در جدول نتیجه مقابله ۸، نه واحد برآورد", ("واحد دوم (ساعت/نفر-روز)", "«نفر-روز»")),
+    ("plan/phase0-execution/qa-pm.md", "coupon_cap_exceeded"): ("گزارش اجرا: نام الگو در هشدار پوشش مقابله ۸، نه حکم دوم", ("شکل‌های مجاز `coupon_cap_exceeded`", "دلیل `coupon_cap_exceeded`")),
+    ("plan/phase0-execution/FINAL-REPORT.md", "capability-matrix-mention"): ("گزارش اجرا: ارجاع شمارشی به ماتریس یگانه فاز ۲ §7.1، ماتریس دوم نیست", ("ماتریس capability فاز ۲ §7.1", "ماتریس capability با فاز ۲ §7.1")),
+    ("plan/phase0-execution/threat-model-signoff.md", "capability-matrix-mention"): ("گزارش اجرا: مقابله ماتریس یگانه فاز ۲ §7.1، ماتریس دوم نیست", ("ماتریس capability فاز ۲ §7.1", "ماتریس capability با فاز ۲ §7.1")),
+    ("plan/phase0-execution/threat-model-signoff.md", "capability-second-matrix"): ("گزارش اجرا: تیتر مقابله با ماتریس یگانه فاز ۲ §7.1، جدول ماتریس دوم نیست", "مقابله ماتریس capability با فاز ۲"),
+    ("plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md", "capability-matrix-mention"): ("ارجاع §7 بند ۲ به ماتریس یگانه فاز ۲ §7.1 برای بازشماری، ماتریس دوم نیست", ("ماتریس capability فاز ۲ §7.1", "ماتریس capability با فاز ۲ §7.1")),
+    ("plan/phase0-execution/qa-pm.md", "capability-second-matrix"): ("نام الگو در فهرست مقابله ۸ گزارش اجرا، ماتریس دوم نیست", "ماتریس capability دوم، دلیل"),
+    ("plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md", "budget"): ("زمان‌بندی گام کات‌اور، نه بودجه بک‌فیل ایندکس README §۷", "کات‌اور"),
+    ("plan/00-discovery-and-architecture/04-contracts-and-data-model.md", "budget"): ("خطای برآورد صدک هیستوگرام RUM، نه سقف مسیر README §۷", "هیستوگرام"),
+    ("plan/phase0-execution/wp-woo-contracts.md", "canonical-sequence"): ("گزارش اجرا: نقل توالی حاکم 00/03 §5 به‌عنوان شاهد قرارداد، حکم دوم نیست", ("توالی ثابت", "`attr_{slug}`های ثبت‌شده")),
+}
+# نگاشت حاکم اسلاگ صفحه/حالت manifest بصری (دور اصلاح ۳): کلیدها ستون
+# «صفحه» و «حالت» ماتریس plan/00/page-state-matrix.md هستند (نرمال‌شده:
+# بی‌نیم‌فاصله/فاصله/بک‌تیک و با ارقام لاتین) و مقدار اسلاگ قطعی همان
+# سلول است؛ page/state هر اسلاگ دلخواهی نیست و از همین نگاشت می‌آید.
+def _slug_key(s):
+    return fa2en(str(s)).replace("‌", "").replace(" ", "").replace("`", "").lower()
+PAGE_SLUGS = {
+    "خانه": "home", "هدر/فوتر": "header-footer", "فروشگاه/دسته": "shop-category",
+    "تکمحصول": "product", "قیمتروزانه": "daily-price",
+    "مقایسه/علاقهمندی": "compare-wishlist",
+    "سبد/ثبتسفارش/پیگیری/حساب": "cart-checkout-tracing-account",
+    "مجله/مقاله": "magazine-article", "خدمات/404": "services-404",
+    "حالتهایسراسری": "global", "همهدستهبندیها": "categories",
+    "هدر/مگامنو/جستجو": "header-megamenu-search",
+    "ناوبری/فیلتر/جستجویموبایل": "mobile-nav-filter-search",
+}
+STATE_SLUGS = {
+    "پیشفرض": "default", "هیرواسلاید2": "hero-slide-2",
+    "ریلاسکرولشده": "rail-scrolled", "empty(بدونمحصول)": "empty-no-product",
+    "بدونمقاله": "no-article", "شمارندهسبد/مقایسهپر": "counters-full",
+    "شبکهای": "grid", "فهرستی.as-list": "list", "فیلترفعال": "filter-active",
+    "مرتبسازیمحبوبیت": "sort-popularity", "مرتبسازیتازهترین": "sort-date",
+    "مرتبسازیارزانترین": "sort-price", "مرتبسازیگرانترین": "sort-price-desc",
+    "بدوننتیجه": "no-results", "صفحه2": "page-2", "گالری/زوم": "gallery-zoom",
+    "متغیرانتخابشده": "variation-selected", "استعلامی": "inquiry",
+    "ناموجود": "out-of-stock", "بدونتصویر(fallback+برچسب)": "no-image",
+    "مشخصاتباز": "specs-open", "پر": "full", "خالی": "empty",
+    "جستجویتابل": "table-search", "جستجویجدول": "table-search",
+    "مقایسه0محصول": "compare-0", "مقایسه1محصول": "compare-1",
+    "مقایسه4محصول": "compare-4", "فقطتفاوتها": "diff-only",
+    "مودالانتخابگر": "picker-modal", "trayشناور": "tray-floating",
+    "سبدخالی": "cart-empty", "سبدپر": "cart-full",
+    "خطایفرمثبتسفارش": "checkout-form-error", "موفقیتjm...": "success",
+    "پیگیرییافت": "tracing-found", "پیگیرینیافت": "tracing-not-found",
+    "فهرست+فیلترموضوع": "list-topic-filter", "مقالهباtoc": "article-toc",
+    "فونت15": "font-15", "فونت22": "font-22", "faqباز": "faq-open",
+    "تماس": "contact", "مجوزها": "licenses", "قوانین": "terms",
+    "404": "not-found", "آفلاین": "offline", "خطایشبکه": "network-error",
+    "نانسمنقضی(nonce_expired)": "nonce-expired",
+    "بازگشتناموفقدرگاه": "gateway-return-failed", "toastخطا": "toast-error",
+    "اسکلتونبارگذاری": "skeleton-loading", "ورود": "login",
+    "ثبتنام": "register", "بازیابیرمز": "lost-password",
+    "برگه" + "دستهبندیها" + "با" + "گوی" + "و" + "زیرگروه": "categories-orbs",
+    "مگامنوبازبخش1": "megamenu-1", "مگامنوبازبخش2": "megamenu-2",
+    "مگامنوبازبخش3": "megamenu-3", "مگامنوبازبخش4": "megamenu-4",
+    "مگامنوبازبخش5": "megamenu-5",
+    "پیشنهاد/نتیجهجستجودسکتاپ": "search-suggest-desktop",
+    "خطایجستجویدسکتاپ": "search-error-desktop",
+    "خالیجستجویدسکتاپ": "search-empty-desktop",
+    "دراورباز": "drawer-open", "شیتفیلترباز": "filter-sheet-open",
+    "پیشنهادجستجویموبایل": "search-suggest-mobile",
+    "خطایجستجویموبایل": "search-error-mobile",
+    "خالیجستجویموبایل": "search-empty-mobile",
+}
+def visual_page_state(page_fa, state_fa):
+    """(page, state) حاکم از ستون‌های ماتریس صفحه/حالت؛ None اگر نگاشت نیست."""
+    page = PAGE_SLUGS.get(_slug_key(page_fa))
+    state = STATE_SLUGS.get(_slug_key(state_fa))
+    return (page, state) if page and state else None
+# مقادیر حاکم سلول manifest (00/06 §5، دور اصلاح ۳): آفست اسکرول و
+# lazy/sticky مقدار آزاد نیستند و از همین قاعده می‌آیند.
+VISUAL_SCROLL_PAD = (80, 64)  # (top, bottom) برای لنگر نام‌دار؛ top یعنی (0, 0)
+def visual_cell_governing(anchor, width):
+    return {
+        "lazy_load_trigger": "none" if anchor == "top" else "scroll-into-view",
+        "sticky_state": "sticky-header+mobile-bottom-bar" if width <= 959 else "sticky-header",
+        "scroll_pad_top": 0 if anchor == "top" else VISUAL_SCROLL_PAD[0],
+        "scroll_pad_bottom": 0 if anchor == "top" else VISUAL_SCROLL_PAD[1],
+    }
+GOVERNING_CAP = "plan/02-phase-2-classic-admin-dashboard-and-metaboxes/01-classic-theme-options-panel.md"
+DOC06 = "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md"
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--root", default=".")
+    root = Path(ap.parse_args().root).resolve(); plan = root / "plan"
+    tasks, orphans, mism, files = parse_tasks(plan)
+    by_id = {}
+    for t in tasks:
+        if t["id"] in by_id: fail("۱-شناسه", f"شناسه تکراری {t['id']}")
+        by_id[t["id"]] = t
+    readme = (plan / "README.md").read_text(encoding="utf-8")
+    doc08_text = (plan / "00-discovery-and-architecture/08-decisions-risks-and-traceability.md").read_text(encoding="utf-8")
+    EXP = dict(EXPECTED); EXP.update(parse_readme_expected(readme, doc08_text))
+
+    # ===== مقابله ۳: شمار سلول و مرز بلوک =====
+    for o in orphans: fail("۳-بلوک", f"ردیف تسک یتیم بیرون بلوک هدر: {o}")
+    for mm in mism: fail("۳-سلول", mm)
+    info("۳-بلوک/سلول", f"{fa_num(len(tasks))} ردیف تسک در بلوک هدر خودش، {fa_num(len(orphans))} یتیم، {fa_num(len(mism))} ناهم‌شمار")
+
+    # ===== مقابله ۱: شمارش، پیوستگی، جمع برآورد =====
+    if len(tasks) != EXP["total_tasks"]:
+        fail("۱-شمارش", f"جمع تسک {len(tasks)} ≠ {EXP['total_tasks']} (README §۱۱)")
+    per_phase = Counter(t["phase"] for t in tasks)
+    for ph in range(9):
+        nums = sorted(t["num"] for t in tasks if t["phase"] == ph)
+        if nums != list(range(1, len(nums) + 1)):
+            fail("۱-پیوستگی", f"فاز {ph}: شماره‌ها پیوسته نیستند: {nums}")
+    info("۱-شمارش", "تسک هر فاز: " + "، ".join(f"فاز {fa_num(p)}={fa_num(per_phase[p])}" for p in range(9)))
+
+    for t in tasks:  # مقابله ۴: سقف اتمیک
+        if t["estimate"] is None: fail("۴-برآورد", f"{t['id']}: برآورد بی‌عدد «{t['estimate_raw']}»")
+        elif t["estimate"] > 1.0 + 1e-9: fail("۴-برآورد", f"{t['id']}: برآورد {t['estimate']} > ۱٫۰ روز-نفر")
+        if not re.fullmatch(r"[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?(?:\s*روز-نفر)?", t["estimate_raw"].strip()):
+            fail("۴-برآورد", f"{t['id']}: واحد برآورد غیر از «روز-نفر» یا قالب نامعتبر «{t['estimate_raw']}»")
+    est = lambda ts: round(sum(t["estimate"] or 0 for t in ts), 3)
+    p0 = [t for t in tasks if t["phase"] == 0]
+    contract = [t for t in p0 if t["type"].strip("` ") == "contract"]
+    probe = [t for t in p0 if t["type"].strip("` ") in ("probe", "spike")]
+    other0 = [t for t in p0 if t not in contract and t not in probe]
+    if other0: fail("۱-نوع فاز۰", f"تسک فاز ۰ بدون برچسب contract/probe/spike: {[t['id'] for t in other0]}")
+    def cmp(label, got, want):
+        if got != want: fail("۱-جمع", f"{label}: پارس‌شده {got} ≠ README §۱۱ {want}")
+        else: info("۱-جمع", f"{label} = {fa_num(got[1]) if isinstance(got,tuple) else fa_num(got)} ✓")
+    cmp("contract فاز ۰ (شمار، روز-نفر)", (len(contract), est(contract)), EXP["contract"])
+    cmp("probe/spike فاز ۰", (len(probe), est(probe)), EXP["probe_spike"])
+    for ph, want in EXP["probe_by_owner"].items():
+        got = est([t for t in probe if num(t["owner_phase"]) == ph])
+        if got != want: fail("۱-جمع", f"probe/spike فاز مالک {ph}: {got} ≠ {want}")
+    if any(num(t["owner_phase"]) == 7 for t in probe):
+        fail("۱-جمع", "probe/spike با فاز مالک ۷ هست (README §۵: عمداً نیست)")
+    impl = [t for t in tasks if t["phase"] >= 1]
+    for ph, want in EXP["impl"].items():
+        ts = [t for t in impl if t["phase"] == ph]
+        cmp(f"پیاده‌سازی فاز {fa_num(ph)}", (len(ts), est(ts)), want)
+    cmp("جمع پیاده‌سازی", est(impl), EXP["impl_total"])
+    grand = round(est(contract) + est(probe) + est(impl), 3)
+    cmp("جمع کل پروژه", grand, EXP["grand_total"])
+    buffer = round(grand * 0.15, 2)
+    cmp("بافر ۱۵٪", buffer, EXP["buffer"])
+    cmp("جمع با بافر", round(grand + buffer, 2), EXP["with_buffer"])
+    for token in ("۲۵۴٫۷۵", "۲۹۲٫۹۶", "۳۸٫۲۱", "۲۰۸٫۲۵"):
+        if token not in readme: fail("۱-جمع", f"عدد {token} در README §۱۱ پیدا نشد (رانش سند)")
+
+    # ===== وابستگی‌ها، یال نرم/سخت، چرخه، CPM (مقابله ۱ و ۷) =====
+    hard, soft, gate_deps = [], [], []
+    for t in tasks:
+        ids, gates, errs = dep_refs(t["dep"])
+        for e in errs: fail("۱-وابستگی", f"{t['id']}: {e} («{t['dep']}»)")
+        for g in gates: gate_deps.append((g, t["id"]))
+        for pid in ids:
+            if pid not in by_id:
+                fail("۱-وابستگی", f"{t['id']}: ارجاع به شناسه تعریف‌نشده {pid}"); continue
+            pre = by_id[pid]
+            def _cg(x):
+                m = re.search(r"G([0-8])", x["close_gate"]); return int(m.group(1)) if m else None
+            is_soft = (t["phase"] == 0 and t["type"].strip("` ") == "contract" and _cg(t) == 0
+                       and pre["phase"] == 0 and pre["type"].strip("` ") in ("probe", "spike")
+                       and _cg(pre) is not None and 1 <= _cg(pre) <= 8)
+            (soft if is_soft else hard).append((pid, t["id"]))
+    info("۷-یال نرم", f"{fa_num(len(soft))} یال نرم (contract وابسته به probe/spike): " +
+         "، ".join(f"{a}←{b}" for a, b in sorted(soft)))
+    if len(soft) != EXP["edges_soft"]:
+        fail("۷-یال نرم", f"یال نرم {len(soft)} ≠ ۳۰ (README §۵)")
+    if len(hard) != EXP["edges_hard"]:
+        fail("۱-گراف", f"یال سخت {len(hard)} ≠ {EXP['edges_hard']} (README §۱۱)")
+    if len(hard) + len(soft) != EXP["edges_total"]:
+        fail("۱-گراف", f"جمع یال {len(hard)+len(soft)} ≠ {EXP['edges_total']}")
+    if len(gate_deps) != EXP["gate_edges"]:
+        fail("۱-گراف", f"یال گیت {len(gate_deps)} ≠ {EXP['gate_edges']}")
+    info("۱-گراف", f"یال سخت {fa_num(len(hard))} + نرم {fa_num(len(soft))} + گیت {fa_num(len(gate_deps))}")
+    # ترتیب گیت بستن یال سخت
+    def close_gate(t):
+        if t["phase"] == 0:
+            m = re.search(r"G([0-8])", t["close_gate"]); return int(m.group(1)) if m else None
+        return t["phase"]
+    for a, b in hard:
+        ga, gb = close_gate(by_id[a]), close_gate(by_id[b])
+        if ga is not None and gb is not None and gb < ga:
+            fail("۷-ترتیب گیت", f"یال سخت {a}(G{ga})←{b}(G{gb}): وابسته زودتر از پیش‌نیاز بسته می‌شود")
+    weight = {t["id"]: t["estimate"] or 0 for t in tasks}
+    cpm, chain = longest_path([t["id"] for t in tasks], hard, weight)
+    if cpm is None: fail("۱-چرخه", f"چرخه یال سخت میان: {chain}")
+    else:
+        info("۱-CPM سخت", f"{fa_num(round(cpm,3))} روز-نفر: " + " ← ".join(chain))
+        if round(cpm, 3) != EXP["cpm_hard"]:
+            fail("۱-CPM", f"CPM سخت {round(cpm,3)} ≠ {EXP['cpm_hard']} (README §۱۱)")
+    # CPM گیت‌گسترش‌یافته: گیت Gk پس از تسک‌های حیاتی فاز k (G0: contractها و
+    # probe/spike بسته‌شونده در G0 اگر هست) و پیش‌نیاز تسک‌های وابسته به Gk
+    gnodes = [t["id"] for t in tasks] + [f"G{k}" for k in range(9)]
+    gedges = list(hard) + [(g, tid) for g, tid in gate_deps]
+    for k in range(9):
+        crit = [t["id"] for t in tasks if (k == 0 and t["phase"] == 0 and t["type"].strip("` ") == "contract")
+                or (k >= 1 and t["phase"] == k and "حیاتی" in t["priority"])]
+        gedges += [(c, f"G{k}") for c in crit]
+    gcpm, gchain = longest_path(gnodes, gedges, weight)
+    if gcpm is None: fail("۱-چرخه", f"چرخه در گراف گیت‌گسترش‌یافته: {gchain}")
+    else:
+        info("۱-CPM گیت‌گسترش‌یافته", f"{fa_num(round(gcpm,3))} روز-نفر: " + " ← ".join(gchain))
+        if round(gcpm, 3) != EXP["cpm_gate"]:
+            fail("۱-CPM", f"CPM گیت‌گسترش‌یافته {round(gcpm,3)} ≠ {EXP['cpm_gate']} (README §۱۱)")
+
+    # ===== مقابله ۵: مالک، اولویت، تریاژ =====
+    for t in impl:
+        if t["owner"].strip() not in CANON_OWNERS:
+            fail("۵-مالک", f"{t['id']}: مالک بیرون کانن شش‌نقشی «{t['owner']}»")
+        if t["priority"].strip() not in ("حیاتی لانچ", "قابل تعویق"):
+            fail("۵-اولویت", f"{t['id']}: اولویت نامعتبر «{t['priority']}»")
+    crit = [t for t in impl if t["priority"].strip() == "حیاتی لانچ"]
+    defer = [t for t in impl if t["priority"].strip() == "قابل تعویق"]
+    cmp("حیاتی لانچ", (len(crit), est(crit)), EXP["critical"])
+    cmp("قابل تعویق", (len(defer), est(defer)), EXP["deferrable"])
+    for ph, want in EXP["deferrable_by_phase"].items():
+        got = len([t for t in defer if t["phase"] == ph])
+        if got != want: fail("۵-تریاژ", f"قابل‌تعویق فاز {ph}: {got} ≠ {want}")
+        if got == 0: fail("۵-تریاژ", f"فاز {ph} تمام‌حیاتی است")
+    defer_ids = {t["id"] for t in defer}
+    for a, b in hard:
+        if a in defer_ids and by_id[b]["priority"].strip() == "حیاتی لانچ":
+            fail("۵-تریاژ", f"قابل‌تعویق {a} پیش‌نیاز حیاتی {b} است")
+    if "*" in "".join(t["files"] for t in tasks):
+        for t in tasks:
+            if "*" in t["files"]: fail("۸-wildcard", f"{t['id']}: wildcard در ستون فایل «{t['files']}»")
+
+    # ===== مقابله ۲: ردیابی 00/08 §4 =====
+    doc08 = (plan / "00-discovery-and-architecture/08-decisions-risks-and-traceability.md").read_text(encoding="utf-8")
+    sec4 = doc08.split("## ۴. ماتریس ردیابی")[1].split("قاعده: نیازمندی جدید")[0]
+    rows = [split_row(l) for l in sec4.splitlines() if l.startswith("|")]
+    rows = [r for r in rows if len(r) == 6 and r[0] not in ("نیازمندی",) and not is_sep(r)]
+    if len(rows) != EXP["trace_rows"]:
+        fail("۲-ردیابی", f"ردیف ردیابی {len(rows)} ≠ {EXP['trace_rows']} (ADR-020)")
+    mentions, max_row, longest = [], 0, {2: 0, 3: 0}
+    for r in rows:
+        row_ids = []
+        for col in (2, 3):
+            ids = [f"JS-P{a}-T{b}" for a, b in ID_RE.findall(r[col])]
+            row_ids += ids
+            # بلندترین بازه پیوسته یک فاز در این ستون
+            byph = defaultdict(list)
+            for i in ids: byph[int(i[4])].append(int(i[-2:]))
+            for ns in byph.values():
+                ns = sorted(set(ns)); run = best = 1
+                for x, y in zip(ns, ns[1:]):
+                    run = run + 1 if y == x + 1 else 1; best = max(best, run)
+                longest[col] = max(longest[col], best)
+                if best >= 8 and re.search(r"بخش\s*[0-9۰-۹]|^همه|^کل", r[0]):
+                    fail("۲-ردیابی", f"بازه {best}تایی زیر عنوان کلی «{r[0]}»")
+        mentions += row_ids; max_row = max(max_row, len(row_ids))
+        if len(row_ids) > 11: fail("۲-ردیابی", f"ردیف «{r[0]}» {len(row_ids)} شناسه > ۱۱ (سقف معنایی اصلاح دور ۲)")
+    mc = Counter(mentions)
+    missing = [i for i in by_id if mc[i] == 0]; dup = [i for i, c in mc.items() if c > 1]
+    undef = [i for i in mc if i not in by_id]
+    if missing: fail("۲-ردیابی", f"بدون ردیف ردیابی ({len(missing)}): {missing[:10]}")
+    if dup: fail("۲-ردیابی", f"ذکر تکراری در ردیابی: {dup[:10]}")
+    if undef: fail("۲-ردیابی", f"شناسه تعریف‌نشده در ردیابی: {undef}")
+    if len(mentions) > 1.15 * len(tasks):
+        fail("۲-ردیابی", f"ذکر {len(mentions)} > ۱٫۱۵ برابر تسک‌ها")
+    info("۲-ردیابی", f"{fa_num(len(rows))} ردیف، {fa_num(len(mentions))} ذکر برای {fa_num(len(tasks))} تسک، "
+         f"پوشش {fa_num(len(tasks)-len(missing))}/{fa_num(len(tasks))}، پهن‌ترین ردیف {fa_num(max_row)}، "
+         f"بلندترین بازه ستون قرارداد {fa_num(longest[2])} و پیاده‌سازی {fa_num(longest[3])}")
+
+    # گیت بستن کنار هر شناسه فاز ۰ در ماتریس = ستون گیت بستن جدول تسک و داخل ستون گیت ردیف
+    for r in rows:
+        for tid, g in re.findall(r"(JS-P0-T[0-9]{2}) \(G([0-8])(?:؛|\))", r[2]):
+            want = close_gate(by_id[tid]) if tid in by_id else None
+            if want is None or int(g) != want:
+                fail("۲-گیت ماتریس", f"{tid}: گیت کنار شناسه G{g} ≠ گیت بستن جدول تسک G{want}")
+            if f"G{g}" not in r[5]:
+                fail("۲-گیت ماتریس", f"{tid}: G{g} در ستون گیت ردیف «{r[0]}» نیست ({r[5]})")
+        for tid in [f"JS-P{a}-T{b}" for a, b in ID_RE.findall(r[2]) if a == "0"]:
+            if not re.search(re.escape(tid) + r" \(G[0-8](?:؛ اجرا [^)]+)?\)", r[2]):
+                fail("۲-گیت ماتریس", f"{tid}: گیت بستن کنار شناسه در ماتریس نیست")
+    info("۲-گیت ماتریس", "گیت بستن هر ۷۴ تسک فاز ۰ کنار شناسه در ماتریس با جدول تسک و ستون گیت ردیف مقابله شد")
+    # ستون گیت هر ردیف دقیقاً مجموعه گیت‌های همان ردیف است (نه اضافی، نه گمشده)
+    ANN_EXEC = {"JS-P0-T18": {1}, "JS-P0-T26": {1, 8}, "JS-P0-T40": {3, 6},
+                "JS-P0-T48": {8}, "JS-P0-T73": {1}}
+    for r in rows:
+        want = set()
+        for tid in [f"JS-P{a}-T{b}" for a, b in ID_RE.findall(r[2])]:
+            if tid in by_id: want.add(close_gate(by_id[tid]))
+            m_ann = re.search(re.escape(tid) + r" \(G[0-8]؛ اجرا ((?:G[0-8]/)*G[0-8])\)", r[2])
+            if tid in ANN_EXEC:
+                if not m_ann:
+                    fail("۲-گیت ماتریس", f"{tid}: حاشیه گیت اجرا در ردیف «{r[0]}» نیست")
+                elif {int(x[1]) for x in m_ann.group(1).split("/")} != ANN_EXEC[tid]:
+                    fail("۲-گیت ماتریس", f"{tid}: گیت اجرای حاشیه {m_ann.group(1)} ≠ {sorted(ANN_EXEC[tid])}")
+                want |= ANN_EXEC[tid]
+        for tid in [f"JS-P{a}-T{b}" for a, b in ID_RE.findall(r[3])]:
+            if tid in by_id: want.add(by_id[tid]["phase"])
+        got = {int(g) for g in re.findall(r"G([0-8])", r[5])}
+        if got != want:
+            fail("۲-گیت ماتریس", f"ردیف «{r[0]}»: ستون گیت {sorted(got)} ≠ مجموعه گیت تسک‌های ردیف {sorted(want)}")
+    info("۲-گیت ماتریس", "ستون گیت هر ردیف دقیقاً مجموعه گیت بستن فاز ۰ و گیت فاز پیاده‌سازی و گیت اجرای پنج تسک تعویقی/اجرای باز است")
+    # هر probe/spike دقیقاً یک ردیف در جدول ورودی سند فاز مالکش دارد (پارس جدول،
+    # نه substring): نوع/برآورد/وابستگی/گیت با جدول تسک یکی و نقطه ورود گره‌خورده
+    # به دست‌کم یک تسک پیاده‌سازی همان فاز است (اصلاح دور ۲، ممیزی PM بند ۲)
+    entry_rows = []
+    for f in files:
+        m = re.match(r"plan/(0[1-8])-", str(f.relative_to(root)))
+        if not m: continue
+        fphase = int(m.group(1)); in_entry = False
+        for ln, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if line.startswith("## ") and "تسک‌های ورودی فاز ۰" in line: in_entry = True; continue
+            if in_entry and line.startswith("## "): in_entry = False
+            if not in_entry or not line.lstrip().startswith("|"): continue
+            cells = split_row(line)
+            if len(cells) != 7 or cells[0] in ("تسک ورودی", "—") or is_sep(cells): continue
+            mm = ID_RE.search(cells[0])
+            if mm: entry_rows.append((fphase, str(f.relative_to(root)), ln, cells))
+    seen_entry = Counter()
+    entry_links = []
+    for fphase, rel, ln, cells in entry_rows:
+        tid = f"JS-P{ID_RE.search(cells[0]).group(1)}-T{ID_RE.search(cells[0]).group(2)}"
+        seen_entry[tid] += 1
+        tsk = by_id.get(tid)
+        if tsk is None:
+            fail("۲-جدول ورودی", f"{rel}:{ln} شناسه تعریف‌نشده {tid}"); continue
+        owner = int(num(tsk["owner_phase"]) or 0)
+        if fphase != owner:
+            fail("۲-جدول ورودی", f"{tid}: ردیف در سند فاز {fphase} است نه فاز مالک {owner}")
+        if cells[1].strip("` ") != tsk["type"].strip("` "):
+            fail("۲-جدول ورودی", f"{tid}: نوع ردیف «{cells[1]}» ≠ جدول تسک «{tsk['type']}»")
+        if num(cells[2]) != tsk["estimate"]:
+            fail("۲-جدول ورودی", f"{tid}: برآورد ردیف «{cells[2]}» ≠ جدول تسک {tsk['estimate']}")
+        if cells[5].strip() != tsk["close_gate"].strip():
+            fail("۲-جدول ورودی", f"{tid}: گیت ردیف «{cells[5]}» ≠ جدول تسک «{tsk['close_gate']}»")
+        dep_row = {f"JS-P{a}-T{b}" for a, b in ID_RE.findall(cells[3])}
+        dep_task = {f"JS-P{a}-T{b}" for a, b in ID_RE.findall(tsk["dep"])}
+        if dep_row != dep_task:
+            fail("۲-جدول ورودی", f"{tid}: وابستگی ردیف {sorted(dep_row)} ≠ جدول تسک {sorted(dep_task)}")
+        tied = [f"JS-P{a}-T{b}" for a, b in ID_RE.findall(cells[6])
+                if int(a) == fphase and f"JS-P{a}-T{b}" in by_id]
+        if not tied:
+            fail("۲-جدول ورودی", f"{tid}: نقطه ورود هیچ تسک پیاده‌سازی فاز {fphase} را نام نمی‌برد («{cells[6][:60]}»)")
+        if "ابتدای فاز، پیش از تسک‌های وابسته" in cells[6]:
+            fail("۲-جدول ورودی", f"{tid}: نقطه ورود قالب عمومی قدیمی است، نه گره‌خورده به تسک همان فاز")
+        # مقابله متقابل نقطه ورود (اصلاح دور ۳، ممیزی PM بند ۲): هر پیوند
+        # «پیش‌نیاز شروع/بستن» باید عیناً یال سخت ستون وابستگی تسک مقصد باشد
+        # تا ترتیب اجرا و CPM از گراف خوانده شود، نه از متن جدول ورودی.
+        for seg in re.finditer(r"پیش‌نیاز\s+(شروع|بستن)\s+([^؛]+)", cells[6]):
+            kind, rest = seg.group(1), seg.group(2)
+            parts = re.split(r"\s+و\s+(شروع|بستن)\s+", rest)
+            chunks = [(kind, parts[0])] + [(parts[i], parts[i+1]) for i in range(1, len(parts), 2)]
+            for knd, chunk in chunks:
+                for a, b in ID_RE.findall(chunk):
+                    dest = f"JS-P{a}-T{b}"
+                    if int(a) != fphase or dest not in by_id: continue
+                    entry_links.append((tid, knd, dest))
+                    dest_deps = {f"JS-P{x}-T{y}" for x, y in ID_RE.findall(by_id[dest]["dep"])}
+                    if tid not in dest_deps:
+                        fail("۲-جدول ورودی", f"{tid}: پیش‌نیاز {knd} {dest} در ستون وابستگی {dest} نیست "
+                                              "(پیوند نقطه ورود بیرون گراف است)")
+    for tsk in probe:
+        if seen_entry[tsk["id"]] != 1:
+            fail("۲-جدول ورودی", f"{tsk['id']}: {seen_entry[tsk['id']]} ردیف در جدول ورودی فاز مالک دارد (باید دقیقاً ۱)")
+    # جهت عکس: هر یال سخت probe/spike فاز ۰ به تسک پیاده‌سازی باید پیوند
+    # اعلام‌شده جدول ورودی باشد؛ یال اعلام‌نشده یا پیوند تکراری شکست است.
+    declared = Counter((p, d) for p, _, d in entry_links)
+    for (p, d), c in declared.items():
+        if c > 1: fail("۲-جدول ورودی", f"پیوند نقطه ورود {p}←{d} {c} بار اعلام شده است")
+    probe_owner = {t["id"]: int(num(t["owner_phase"]) or 0) for t in probe}
+    for a, b in hard:
+        # فقط یال به تسک همان فاز مالک probe پیوند نقطه ورود است؛ یال
+        # بین‌فازی دیرتر (مثل JS-P0-T19←JS-P3-T29) وابستگی عادی گراف است.
+        if a in probe_owner and by_id[b]["phase"] == probe_owner[a] and (a, b) not in declared:
+            fail("۲-جدول ورودی", f"یال سخت {a}←{b} در جدول ورودی اعلام نشده است")
+    # معنای شروع «پیش‌نیاز بستن» (اصلاح دور ۴، ممیزی PM بند ۲): جمله معافیت
+    # بند ① DoR برای شروع اسکلت مقصد باید در متن حاکم README §۵ باشد تا
+    # حکم شروع یک جمله یگانه بماند و با حذفش ابهام برنگردد.
+    readme5 = (plan / "README.md").read_text(encoding="utf-8")
+    for phrase in ("«پیش‌نیاز بستن» از بند ① DoR فقط برای شروع اسکلت/بخش افزایشی مقصد مستثناست",
+                   "شروع اسکلت هر ۵۲ مقصد پیش از بستن probe/spike مجاز و نقض DoR نیست",
+                   "«پیش‌نیاز شروع» هیچ معافیتی ندارد"):
+        if phrase not in readme5:
+            fail("۲-جدول ورودی", f"جمله معافیت شروع «پیش‌نیاز بستن» در README §۵ نیست: «{phrase}»")
+    n_start = sum(1 for _, k, _ in entry_links if k == "شروع")
+    info("۲-جدول ورودی", f"{fa_num(len(entry_rows))} ردیف جدول ورودی پارس شد؛ هر {fa_num(len(probe))} تسک probe/spike "
+         "دقیقاً یک ردیف در فاز مالکش با نوع/برآورد/وابستگی/گیت برابر جدول تسک و نقطه ورود گره‌خورده به تسک همان فاز دارد؛ "
+         f"{fa_num(len(entry_links))} پیوند نقطه ورود ({fa_num(n_start)} پیش‌نیاز شروع و "
+         f"{fa_num(len(entry_links)-n_start)} پیش‌نیاز بستن) عیناً در ستون وابستگی تسک مقصد نشسته و "
+         "مقابله متقابل هر دو جهت سبز است")
+
+    # ===== اصلاح دور ۲: راستی‌آزمایی و لنگر شاهد ۳۶ contract در رکورد G0 =====
+    g0_path = plan / "gate-records/G0.md"
+    g0_rows = []
+    if g0_path.exists():
+        for line in g0_path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"\| `(JS-P0-T[0-9]{2})` \(G0[^)]*\) \|", line)
+            if m: g0_rows.append((m.group(1), split_row(line)))
+    if {r[0] for r in g0_rows} != {t["id"] for t in contract} or len(g0_rows) != len(contract):
+        fail("۹-G0", f"جدول وضعیت G0 {len(g0_rows)} ردیف دارد و مجموعه‌اش ۳۶ contract نیست")
+    for tid, cells in g0_rows:
+        if len(cells) != 5:
+            fail("۹-G0", f"{tid}: ردیف G0 {len(cells)} سلول دارد نه ۵"); continue
+        ev = re.search(r"`(plan/phase0-execution/[A-Za-z0-9_.-]+\.md) (§[^`]+)`", cells[3])
+        if not ev:
+            fail("۹-G0", f"{tid}: شاهد لنگر بخش ندارد («{cells[3][:60]}»)"); continue
+        ev_path = root / ev.group(1); anchor = ev.group(2)[1:].strip()
+        if not ev_path.exists():
+            fail("۹-G0", f"{tid}: فایل شاهد {ev.group(1)} وجود ندارد")
+        elif not any(l.startswith("#") and anchor in l for l in ev_path.read_text(encoding="utf-8").splitlines()):
+            fail("۹-G0", f"{tid}: لنگر «{anchor}» در تیترهای {ev.group(1)} نیست")
+        ver_ids = [f"JS-P{a}-T{b}" for a, b in ID_RE.findall(cells[4])]
+        if not ver_ids or any(v not in by_id for v in ver_ids):
+            fail("۹-G0", f"{tid}: راستی‌آزمایی شناسه تسک معتبر ندارد («{cells[4][:60]}»)")
+        if not re.search(r"G[0-8]", cells[4]):
+            fail("۹-G0", f"{tid}: راستی‌آزمایی گیت ندارد")
+        if "تسک پیاده‌سازی فاز مالک" in cells[4]:
+            fail("۹-G0", f"{tid}: راستی‌آزمایی قالب عمومی بی‌شناسه است")
+    info("۹-G0", f"هر {fa_num(len(g0_rows))} ردیف contract رکورد G0 شاهد با لنگر بخش موجود و راستی‌آزمایی با شناسه تسک و گیت دارد")
+
+    # ===== اصلاح دور ۲: زیرخروجی و نقطه وارسی هر تسک ۱٫۰ در سند مالکش =====
+    umbrella = [t for t in p0 if t["estimate"] == 1.0]
+    for tsk in umbrella:
+        doc = (root / tsk["file"]).read_text(encoding="utf-8")
+        sec_u = doc.split("## زیرخروجی و نقطه وارسی تسک‌های ۱٫۰")[1].split("## تسک‌های اتمی")[0] \
+            if "## زیرخروجی و نقطه وارسی تسک‌های ۱٫۰" in doc else ""
+        row_u = [split_row(l) for l in sec_u.splitlines()
+                 if l.startswith(f"| **{tsk['id']}** |")]
+        if len(row_u) != 1 or len(row_u[0]) != 4 or not all(row_u[0][1:]) or "نصف" not in row_u[0][3]:
+            fail("۹-چتری", f"{tsk['id']}: ردیف زیرخروجی/نقطه وارسی نصف سقف در سند مالکش ({tsk['file']}) نیست یا ناقص است")
+    info("۹-چتری", f"هر {fa_num(len(umbrella))} تسک ۱٫۰ فاز ۰ در سند مالکش دو زیرخروجی و نقطه وارسی نصف سقف دارد")
+
+    # ===== اصلاح دور ۲: خروجی و پذیرش spike = تصمیم، نه کد تولیدی =====
+    spikes = [t for t in p0 if t["type"].strip("` ") == "spike"]
+    for tsk in spikes:
+        files_cell, acc_cell = tsk["cells"][2], tsk["cells"][3]
+        if not re.search(r"ADR|قرارداد|دفتر شواهد|چک‌لیست|رکورد تمرین|تصمیم", files_cell):
+            fail("۹-spike", f"{tsk['id']}: خروجی ردیف تسک تصمیم نیست («{files_cell[:60]}»)")
+        if not re.search(r"ADR|قرارداد|تصمیم|رکورد|چک‌لیست", acc_cell):
+            fail("۹-spike", f"{tsk['id']}: پذیرش ردیف تسک به خروجی تصمیم گره نخورده است")
+        doc = (root / tsk["file"]).read_text(encoding="utf-8")
+        tbl = [split_row(l) for l in doc.splitlines()
+               if l.startswith(f"| `{tsk['id']}` (G")]
+        if len(tbl) != 1 or not re.search(r"[0-9۰-۹]", tbl[0][2] + tbl[0][3]):
+            fail("۹-spike", f"{tsk['id']}: جدول spike سند مالکش با شاهد عددی قبولی/رد نیست")
+    t63 = by_id.get("JS-P0-T63")
+    if t63 and "۱۲۰ دقیقه" not in t63["cells"][3]:
+        fail("۹-spike", "JS-P0-T63: طول عددی پنجره فریز (۱۲۰ دقیقه) در پذیرش قفل نیست")
+    info("۹-spike", f"هر {fa_num(len(spikes))} spike خروجی و پذیرش تصمیم‌محور و شاهد عددی دارد؛ پنجره JS-P0-T63 عددی است")
+
+    # ===== اصلاح دور ۲: tasks.json کهنه نیست (مقابله سلول‌به‌سلول با جدول تسک) =====
+    tj_path = plan / "phase0-execution/tasks.json"
+    if not tj_path.exists():
+        fail("۹-tasks.json", "tasks.json وجود ندارد")
+    else:
+        try:
+            tj = json.loads(tj_path.read_text(encoding="utf-8"))
+        except Exception as e:
+            tj = None; fail("۹-tasks.json", f"JSON نامعتبر ({e})")
+        if isinstance(tj, dict):
+            if set(tj) != {t["id"] for t in p0}:
+                fail("۹-tasks.json", f"کلیدهای tasks.json با {len(p0)} تسک فاز ۰ یکی نیست")
+            stale = [t["id"] for t in p0
+                     if tj.get(t["id"], {}).get("file") != t["file"]
+                     or tj.get(t["id"], {}).get("cells") != t["cells"]]
+            if stale:
+                fail("۹-tasks.json", f"tasks.json کهنه است؛ سلول ناهماهنگ: {stale[:10]} "
+                     "(بازتولید: python3 plan/phase0-execution/make-tasks-json.py)")
+            else:
+                info("۹-tasks.json", f"tasks.json با هر {fa_num(len(p0))} ردیف جدول تسک فاز ۰ سلول‌به‌سلول یکی است")
+
+    # شمارش ردیف ماتریس capability فاز ۲ §7.1 از خود جدول
+    doc_p2 = (plan / "02-phase-2-classic-admin-dashboard-and-metaboxes/01-classic-theme-options-panel.md").read_text(encoding="utf-8")
+    sec71 = doc_p2.split("### ۷.۱")[1].split("**قابلیت‌های فیلدی")[0]
+    cap_rows = [l for l in sec71.splitlines() if l.startswith("|") and "---" not in l and "اقدام |" not in l]
+    if len(cap_rows) != 35:
+        fail("۲-ماتریس capability", f"ردیف اقدام §7.1 برابر {len(cap_rows)} است نه ۳۵")
+    # عدد متن هر دو سند امضا هم با شمار جدول مقابله می‌شود (نه فقط عدد ثابت):
+    # اگر متن امضا دوباره ۳۴ شود، همین مقابله قرمز می‌شود.
+    for signoff_rel, pat in (
+        ("phase0-execution/threat-model-signoff.md", r"جدول §7\.1 دارای ([0-9۰-۹]+) ردیف اقدام"),
+        ("phase0-execution/security-merchant.md", r"تست مثبت/منفی هر ([0-9۰-۹]+) ردیف"),
+    ):
+        signoff_text = (plan / signoff_rel).read_text(encoding="utf-8")
+        m_cnt = re.search(pat, signoff_text)
+        if not m_cnt:
+            fail("۲-ماتریس capability", f"عدد ردیف ماتریس در متن {signoff_rel} پیدا نشد")
+        elif int(fa2en(m_cnt.group(1))) != len(cap_rows):
+            fail("۲-ماتریس capability",
+                 f"عدد متن {signoff_rel} ({m_cnt.group(1)}) با شمار جدول §7.1 ({len(cap_rows)}) یکی نیست")
+    info("۲-ماتریس capability", f"ماتریس فاز ۲ §7.1 دارای {fa_num(len(cap_rows))} ردیف اقدام است (شمارش از خود جدول و مقابله عدد متن هر دو سند امضا)")
+
+    # ===== مقابله ۶: بازشماری سلول بصری از 00/01 §4 =====
+    doc01 = (plan / "00-discovery-and-architecture/01-reference-audit-and-assets.md").read_text(encoding="utf-8")
+    sec = doc01.split("## ۴. ماتریس صفحه/حالت")[1].split("## ۵.")[0]
+    counts = Counter(); anchors = {}
+    for line in sec.splitlines():
+        if not line.startswith("|"): continue
+        cells = split_row(line)
+        if len(cells) != 4: continue
+        m = re.findall(r"V-([ADM])(\d{2})", cells[0])
+        if not m: continue
+        paren = re.search(r"\(([0-9۰-۹]+)", cells[0])
+        lo, hi = int(m[0][1]), int(m[-1][1]); kind = m[0][0]
+        span = hi - lo + 1
+        names = [x for x in cells[2].split("،") if x.strip()]
+        anch = [x.strip().strip("`") for x in cells[3].split("،") if x.strip()]
+        if not (span == len(names) == len(anch) and paren and int(fa2en(paren.group(1))) == span):
+            fail("۶-بصری", f"ردیف {cells[0]}: بازه {span}، پرانتز {paren.group(1) if paren else '—'}، "
+                           f"نام‌ها {len(names)}، لنگرها {len(anch)} برابر نیستند")
+        counts[kind] += span
+        for i, a in enumerate(anch): anchors[f"V-{kind}{lo+i:02d}"] = a
+    cells_total = counts["A"] * 9 + counts["D"] * 3 + counts["M"] * 6
+    info("۶-بصری", f"A={fa_num(counts['A'])}×۹ + D={fa_num(counts['D'])}×۳ + M={fa_num(counts['M'])}×۶ "
+         f"= {fa_num(cells_total)} سلول، {fa_num(len(anchors))} لنگر برشمرده")
+    if (counts["A"], counts["D"], counts["M"]) != (57, 8, 5) or cells_total != EXP["visual_cells"]:
+        fail("۶-بصری", f"شمارش سلول {cells_total} ≠ ۵۶۷ (README §۲.۱)")
+    # ماتریس صفحه/حالت حاکم manifest است (دور اصلاح ۳): page/state و لنگر و
+    # anchor_selector هر شناسه از plan/00/page-state-matrix.md می‌آید و با
+    # فهرست لنگر 00/01 §4 مقابله می‌شود؛ نگاشت اسلاگ ناقص خودش شکست است.
+    matrix = {}
+    matrix_path = plan / "00/page-state-matrix.md"
+    if matrix_path.exists():
+        for line in matrix_path.read_text(encoding="utf-8").splitlines():
+            if not line.startswith("| `V-"):
+                continue
+            cells_m = split_row(line)
+            if len(cells_m) != 9:
+                continue
+            cid_m = cells_m[0].strip("` ")
+            slug_pair = visual_page_state(cells_m[1], cells_m[2])
+            if slug_pair is None:
+                fail("۶-manifest", f"{cid_m}: صفحه/حالت «{cells_m[1]} / {cells_m[2]}» "
+                     "در نگاشت اسلاگ حاکم نیست")
+                continue
+            matrix[cid_m] = {"page": slug_pair[0], "state": slug_pair[1],
+                             "anchor": cells_m[3].strip("` "),
+                             "anchor_selector": cells_m[4].strip("` ")}
+    if set(matrix) != set(anchors):
+        fail("۶-manifest", f"ماتریس صفحه/حالت {len(matrix)} شناسه دارد ولی فهرست "
+             f"00/01 §4 {len(anchors)} شناسه؛ مجموعه‌ها یکی نیستند")
+    for cid_m, row_m in matrix.items():
+        if cid_m in anchors and row_m["anchor"] != anchors[cid_m]:
+            fail("۶-manifest", f"{cid_m}: لنگر ماتریس {row_m['anchor']} ≠ "
+                 f"لنگر برشمرده 00/01 §4 {anchors[cid_m]}")
+    # نسخه مرورگر حاکم از قفل ابزار 00/06 §2 پارس می‌شود، نه رشته آزاد سلول.
+    doc06_text = (plan / "00-discovery-and-architecture/"
+                  "06-test-strategy-and-fixtures.md").read_text(encoding="utf-8")
+    browser_m = re.search(r"Chrome for Testing ‏`([0-9.]+)`", doc06_text)
+    governing_browser = browser_m.group(1) if browser_m else None
+    if not governing_browser:
+        fail("۶-manifest", "نسخه Chromium قفل‌شده در 00/06 §2 پیدا نشد")
+    # مسیر قطعی manifest (دور اصلاح ۲): فقط tests/visual/manifest.json؛
+    # manifest با نام/مسیر دیگر از اعتبارسنجی فرار نمی‌کند، خودش شکست است.
+    # دور اصلاح ۳: manifest سرگردان بیرون tests/ هم گرفته می‌شود (به‌جز
+    # مانیفست دارایی و فیکسچر که manifest بصری نیستند).
+    CANON_MANIFEST = "tests/visual/manifest.json"
+    LEGIT_MANIFESTS = {CANON_MANIFEST, "plan/00/assets-manifest.json",
+                       "fixtures/manifest.json"}
+    stray = []
+    import os as _os
+    for dirpath, dirnames, filenames in _os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in
+                       ("node_modules", "vendor", ".git", "refrence",
+                        "__pycache__", "coverage")]
+        for fn in filenames:
+            if not fn.endswith(".json"):
+                continue
+            q = Path(dirpath) / fn
+            rel_q = str(q.relative_to(root))
+            if rel_q in LEGIT_MANIFESTS:
+                continue
+            if fn == "manifest.json" or ("manifest" in fn and "visual" in fn) \
+                    or "visual" in q.parts:
+                stray.append(q)
+    stray = sorted(set(stray))
+    for q in stray:
+        fail("۶-manifest", f"{q.relative_to(root)}: manifest بصری فقط در مسیر قطعی {CANON_MANIFEST} معتبر است")
+    manifest = [root / CANON_MANIFEST] if (root / CANON_MANIFEST).exists() else []
+    if not manifest and not stray:
+        warn("۶-manifest", "manifest بصری هنوز وجود ندارد (مالک JS-P0-T05؛ تولید baseline پس از اسپایک فونت G1 و تکمیل G4، ورودی رندر قالب هنوز نیست)؛ "
+                           "مقابله لنگر داخل نام فایل و anchor_selector فعلاً ناممکن است، نه پاس‌شده")
+    WIDTHS = {"A": [1440, 1160, 960, 959, 730, 650, 390, 364, 320],
+              "D": [1440, 1160, 960], "M": [959, 730, 650, 390, 364, 320]}
+    # اسکیمای کامل هر سلول (00/06 §5): هیچ فیلدی اختیاری نیست.
+    CELL_FIELDS = {"id", "page", "state", "anchor", "anchor_selector", "width",
+                   "file", "template_hash", "reference_hash", "fixture_hash",
+                   "browser_version", "dpr", "lazy_load_trigger", "sticky_state",
+                   "scroll_pad_top", "scroll_pad_bottom"}
+    SHA256 = re.compile(r"^[0-9a-f]{64}$")
+    SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+    expected_cells = {(cid, w) for cid in anchors for w in WIDTHS[cid[2]]}
+    for mf in manifest:
+        rel_m = str(mf.relative_to(root))
+        try:
+            data = json.loads(mf.read_text(encoding="utf-8"))
+        except Exception as e:
+            fail("۶-manifest", f"{rel_m}: JSON نامعتبر ({e})"); continue
+        cells = data.get("cells") if isinstance(data, dict) else data
+        if not isinstance(cells, list):
+            fail("۶-manifest", f"{rel_m}: فیلد cells فهرست نیست"); continue
+        if len(cells) != EXP["visual_cells"]:
+            fail("۶-manifest", f"{rel_m}: شمار سلول {len(cells)} ≠ ۵۶۷ (manifest خالی/کم‌سلول قرمز است)")
+        seen, selectors, filenames, bad = set(), {}, {}, 0
+        uniform = {}
+        for c in cells:
+            if not isinstance(c, dict): bad += 1; continue
+            cid, anch, sel = c.get("id"), c.get("anchor"), c.get("anchor_selector")
+            width, fname = c.get("width"), str(c.get("file") or "")
+            problems = []
+            missing = CELL_FIELDS - set(c)
+            extra = set(c) - CELL_FIELDS
+            if missing: problems.append(f"فیلد گمشده اسکیما: {sorted(missing)}")
+            if extra: problems.append(f"فیلد بیرون اسکیما: {sorted(extra)}")
+            if cid not in anchors: problems.append(f"شناسه ناشناخته {cid}")
+            elif anch != anchors[cid]: problems.append(f"لنگر {anch} ≠ برشمرده {anchors[cid]}")
+            gov = matrix.get(cid) if isinstance(cid, str) else None
+            if gov is None:
+                problems.append(f"شناسه {cid} در ماتریس صفحه/حالت حاکم نیست")
+            else:
+                for f in ("page", "state"):
+                    if c.get(f) != gov[f]:
+                        problems.append(f"{f} برابر {c.get(f)!r} است نه مقدار حاکم ماتریس {gov[f]!r}")
+                if sel != gov["anchor_selector"]:
+                    problems.append(f"anchor_selector برابر {sel!r} است نه سلکتور حاکم ماتریس {gov['anchor_selector']!r}")
+            if not (isinstance(sel, str) and sel.strip()): problems.append("anchor_selector خالی")
+            elif cid in selectors and selectors[cid] != sel:
+                problems.append("anchor_selector متفاوت به‌ازای عرض همان شناسه")
+            else: selectors[cid] = sel
+            if anch == "top" and sel != "body":
+                problems.append("لنگر top باید anchor_selector=body با اسکرول صفر باشد")
+            kind = cid[2] if isinstance(cid, str) and len(cid) > 2 else "?"
+            if width not in WIDTHS.get(kind, []): problems.append(f"عرض {width} بیرون ماتریس {kind}")
+            if (cid, width) in seen: problems.append("سلول تکراری شناسه+عرض")
+            seen.add((cid, width))
+            want_name = f"{c.get('page')}--{c.get('state')}--{anch}--{width}.png"
+            if fname != want_name:
+                problems.append(f"نام فایل {fname} ≠ قالب قطعی {want_name}")
+            if fname in filenames:
+                problems.append(f"نام فایل تکراری {fname} (۵۶۷ سلول = ۵۶۷ فایل)")
+            filenames[fname] = cid
+            for f in ("template_hash", "reference_hash", "fixture_hash"):
+                if not (isinstance(c.get(f), str) and SHA256.match(c[f])):
+                    problems.append(f"{f} هش sha256 معتبر نیست")
+            if c.get("dpr") != 1: problems.append(f"dpr برابر {c.get('dpr')} است نه 1")
+            if governing_browser and c.get("browser_version") != governing_browser:
+                problems.append(f"browser_version برابر {c.get('browser_version')!r} است "
+                                f"نه Chromium قفل‌شده 00/06 §2 ({governing_browser})")
+            if isinstance(width, int) and isinstance(anch, str):
+                for f, want_v in visual_cell_governing(anch, width).items():
+                    if c.get(f) != want_v:
+                        problems.append(f"{f} برابر {c.get(f)!r} است نه مقدار حاکم 00/06 §5 ({want_v!r})")
+            for f in ("template_hash", "reference_hash", "fixture_hash",
+                      "browser_version", "dpr"):
+                if f in uniform and uniform[f] != c.get(f):
+                    problems.append(f"{f} میان سلول‌ها یکدست نیست")
+                else: uniform[f] = c.get(f)
+            if problems:
+                bad += 1
+                if bad <= 10: fail("۶-manifest", f"{rel_m} {cid}: " + "؛ ".join(problems))
+        if seen != expected_cells:
+            fail("۶-manifest", f"{rel_m}: مجموعه شناسه+عرض کامل نیست؛ گمشده "
+                 f"{sorted(expected_cells - seen)[:5]} و اضافه {sorted(seen - expected_cells)[:5]}")
+        if len(filenames) != len(cells):
+            fail("۶-manifest", f"{rel_m}: {len(cells)} سلول ولی {len(filenames)} نام فایل یکتا (۵۶۷ سلول = ۵۶۷ فایل)")
+        # وجود واقعی فایل روی دیسک (دور اصلاح ۳): نام یکتا کافی نیست؛ هر
+        # سلول فایل PNG غیرخالی خودش را در tests/visual/ دارد و فایل
+        # اضافه بیرون manifest هم شکست است (۵۶۷ سلول = ۵۶۷ فایل واقعی).
+        manifest_dir = mf.parent
+        on_disk = {q.name for q in manifest_dir.glob("*.png")} \
+            if manifest_dir.exists() else set()
+        missing_files = sorted(set(filenames) - on_disk)
+        extra_files = sorted(on_disk - set(filenames))
+        if missing_files:
+            fail("۶-manifest", f"{rel_m}: {len(missing_files)} فایل baseline روی دیسک نیست "
+                 f"(نخستین: {missing_files[:5]})")
+        if extra_files:
+            fail("۶-manifest", f"{rel_m}: {len(extra_files)} فایل PNG بیرون manifest در "
+                 f"tests/visual/ هست (نخستین: {extra_files[:5]})")
+        bad_png = []
+        for fname in sorted(set(filenames) & on_disk):
+            fp = manifest_dir / fname
+            try:
+                head = fp.read_bytes()[:8]
+            except OSError:
+                head = b""
+            if head != b"\x89PNG\r\n\x1a\n" or fp.stat().st_size <= 8:
+                bad_png.append(fname)
+        if bad_png:
+            fail("۶-manifest", f"{rel_m}: {len(bad_png)} فایل baseline PNG معتبر غیرخالی نیست "
+                 f"(نخستین: {bad_png[:5]})")
+        if bad > 10: fail("۶-manifest", f"{rel_m}: {bad} سلول نامعتبر (فقط ۱۰ تای اول چاپ شد)")
+        if len(cells) == EXP["visual_cells"] and not bad and seen == expected_cells \
+                and not missing_files and not extra_files and not bad_png:
+            info("۶-manifest", f"{rel_m}: ۵۶۷ سلول = ۵۶۷ فایل واقعی روی دیسک، اسکیمای کامل 00/06 §5 "
+                 "(page/state و سلکتور از ماتریس حاکم، سه هش، Chromium قفل‌شده، DPR=1، "
+                 "lazy/sticky/آفست اسکرول حاکم) مقابله شد")
+
+    # ===== ADR و ریسک (JS-P0-T69 و T72) =====
+    adr_rows = {}
+    for line in doc08.splitlines():
+        m = re.match(r"\| (ADR-(\d{3})) \|", line)
+        if m:
+            cells = split_row(line)
+            if len(cells) >= 3: adr_rows[m.group(1)] = cells[2]
+    adr_max = max((int(k[-3:]) for k in adr_rows), default=21)
+    for n in range(1, adr_max + 1):
+        k = f"ADR-{n:03d}"
+        if k not in adr_rows: fail("ADR", f"{k} در 00/08 §۲ نیست"); continue
+        st = adr_rows[k]
+        if "پیشنهادی" in st or re.search(r"(?<!ن)باز(?![\w])", st):
+            fail("ADR", f"{k}: وضعیت باز/پیشنهادی «{st[:60]}»")
+        elif "پذیرفته" not in st and "جایگزین‌شده" not in st:
+            fail("ADR", f"{k}: وضعیت نامشخص «{st[:60]}»")
+    # جایگزین‌شده جزئی (فقط بند نام‌برده، بقیه حکم‌ها حاکم) با جایگزین‌شده
+    # کامل یکی نیست (اصلاح دور ۵، ممیزی معمار): ADR-020/021 فقط بند CPM
+    # جزئی جایگزین شده‌اند و خروجی نباید آن‌ها را کامل جایگزین‌شده بشمارد.
+    adr_full, adr_partial = [], []
+    for k, v in adr_rows.items():
+        if "جایگزین‌شده جزئی" in v:
+            m_clause = re.search(r"(بند [^؛|]+?) جایگزین‌شده جزئی", v)
+            adr_partial.append(k + (f" (فقط {m_clause.group(1).strip()})" if m_clause else ""))
+        elif "جایگزین‌شده" in v and "پذیرفته" not in v:
+            adr_full.append(k)
+        elif "جایگزین‌شده" in v:
+            adr_partial.append(k)
+    info("ADR", f"{fa_num(len(adr_rows))} ADR (001 تا {adr_max:03d})؛ جایگزین‌شده کامل: " +
+         ("، ".join(adr_full) or "هیچ") + "؛ جایگزین‌شده جزئی (بقیه حکم‌ها حاکم): " +
+         ("، ".join(adr_partial) or "هیچ") + "؛ باز: صفر" if not FAIL else
+         f"{fa_num(len(adr_rows))} ADR بررسی شد")
+    if "ADR-001 تا ADR-020" in doc08:
+        warn("ADR", "پذیرش JS-P0-T69 هنوز «ADR-001 تا ADR-020» می‌گوید ولی ADR-021 هم هست؛ متن تسک باید به‌روز شود")
+    risk_sec = doc08.split("## ۳. ریسک‌رجیستر")[1].split("## ۴.")[0]
+    risks = []
+    for line in risk_sec.splitlines():
+        m = re.match(r"\| (R-\d{2}) \|", line)
+        if m:
+            cells = split_row(line)
+            score = num(cells[2].split("=")[-1]) if len(cells) > 2 else None
+            risks.append((m.group(1), score, cells[4] if len(cells) > 4 else ""))
+    hi = [r for r in risks if (r[1] or 0) >= 12]
+    for rid, score, owner in hi:
+        if not owner.strip(): fail("ریسک", f"{rid} (امتیاز {score}) مالک ندارد")
+    info("ریسک", f"{fa_num(len(risks))} ریسک، {fa_num(len(hi))} ریسک ≥۱۲ همه مالک‌دار: " +
+         "، ".join(f"{r[0]}({fa_num(r[1])}، {r[2]})" for r in hi))
+
+    # ===== مقابله ۸: grep متن‌های بازنده =====
+    loser_literals = ["aggregate_cap_exceeded", "coupon_over_cap", "stock_unavailable",
+        "quantity_limit", "permission_denied", "session_expired", "order_not_found",
+        "src/Contracts/ProductCardDTO.php", "/catalog/search", "/catalog/query",
+        "/catalog/compare", "/orders/track", "/archive/fragment", "نفر-روز",
+        "price_state", "CatalogSearchDTO", "active_filters", "brand:{id"]
+    DOC03 = "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md"
+    def pattern_region(rel, lines):
+        """بازه معاف فقط فهرست الگوهای 00/06 §7 بند ۸ است، نه کل سند (دور اصلاح ۲):
+        حکم بازنده‌ای که بیرون فهرست الگوها در خود 00/06 بنشیند قرمز است."""
+        if rel != DOC06: return set()
+        a = next((i for i, l in enumerate(lines, 1) if "**grep متن‌های بازنده" in l), None)
+        b = next((i for i, l in enumerate(lines, 1) if l.startswith("## تسک‌های اتمی")), len(lines) + 1)
+        return set(range(a, b)) if a else set()
+    def doc03_sec5(rel, lines):
+        if rel != DOC03: return set()
+        a = next((i for i, l in enumerate(lines, 1) if l.startswith("## ۵.")), None)
+        b = next((i for i, l in enumerate(lines, 1) if l.startswith("## تسک‌های اتمی")), len(lines) + 1)
+        return set(range(a, b)) if a else set()
+    # allowlist موردی نفی صریح سند حاکم: (فایل، الگو) -> (دلیل، زیررشته الزامی خط)
+    allow = {}
+    for pat in ("/catalog/search", "/catalog/query", "/catalog/compare", "/orders/track", "/archive/fragment",
+                "permission_denied", "session_expired", "order_not_found", "internal_error"):
+        allow[("plan/00-discovery-and-architecture/04-contracts-and-data-model.md", pat)] = \
+            ("جمله نفی صریح 00/04 §5", "باطل")
+    allow[("plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+           "src/Contracts/ProductCardDTO.php")] = ("جمله نفی صریح درخت 00/02 §3", "باطل")
+    def allowed(rel, name, line):
+        ent = ALLOW8.get((rel, name)) or allow.get((rel, name))
+        if not ent: return False
+        _reason, fingerprint = ent
+        if not fingerprint: return False
+        if isinstance(fingerprint, tuple):
+            return any(fp in line for fp in fingerprint)
+        return fingerprint in line
+    exec_reports = sorted(q for q in (plan / "phase0-execution").glob("*.md")
+                          if q.name != "plan-consistency-output.md")
+    grep_files = files + exec_reports
+    hits = 0
+    def hit(rel, ln, name, extra="", line=""):
+        nonlocal hits
+        if allowed(rel, name, line): return
+        fail("۸-بازنده", f"{rel}:{ln} «{name}»{extra}"); hits += 1
+    # بودجه: نشان متریک ذاتی سقف است؛ نشان حجم (gzip/فونت/تصویر/JSON-LD/بک‌فیل)
+    # فقط با واژه سقف برخورد است تا اندازه‌گیری موجودی رفرنس بودجه شمرده نشود.
+    BUDGET_MARK = re.compile(r"LCP|TBT|CLS|TTFB|INP|p95|کوئری DB|سقف کوئری|درخواست بار اول")
+    BUDGET_SIZE_MARK = re.compile(r"gzip|وزن کل|وزن تصویر|تصویر LCP|JSON-LD|فونت|بک‌فیل")
+    # مقادیر حاکم README §۷ برای مقابله عددِ همراه ارجاع (دور اصلاح ۳ و ۴):
+    # ارجاع README §۷ معافیت کور نیست و عدد باید عین مقدار حاکمِ همان
+    # متریک باشد، نه هر مقدار هم‌واحد جدول (دور ۴: «LCP برابر ۴۰۰ms» که
+    # سقف TTFB است و «فونت ۲۰KB» که سقف JS است هر دو قرمزند). واحدهای
+    # KiB/MiB و seconds/milliseconds هم شناخته و نرمال می‌شوند.
+    sec7 = readme.split("## ۷.")[1].split("## ۸.")[0] if "## ۷." in readme else ""
+    # اصلاح دور ۶ (ممیزی QA): واحد حجمی به بزرگی حروف حساس نیست («20kB»
+    # فرار می‌کرد) و متریک انگلیسی کامل «JavaScript» هم نشان JS است
+    # («JavaScript bundle cap: twenty kilobytes» فرار می‌کرد)؛ طرح
+    # کوچک‌نویس `javascript:` نشان متریک نیست تا متن مشروع طرح URL
+    # برخورد بودجه نشود و واحد لاتین چسبیده به حرف دیگر واحد نیست
+    # («kbps» نرخ است نه سقف حجمی)؛ «256gb» بازنده هم بی‌نشان متریک
+    # نزدیک برخورد نیست.
+    JS_TOKEN = r"(?:JS|JavaScript|Javascript|JAVASCRIPT|javascript(?!:))"
+    SIZE_UNIT = (r"(?:(?i:KiB|MiB|GiB|KB|MB|GB|kilobytes?|megabytes?|"
+                 r"gigabytes?|bytes?)(?![A-Za-z])|"
+                 r"کیلوبایت|مگابایت|گیگابایت|بایت)")
+    BUDGET_UNIT = (r"(?:milliseconds?|seconds?|secs?|ms|"
+                   r"(?i:KiB|MiB|GiB|KB|MB|GB)|٪|%|"
+                   r"(?i:kilobytes?|megabytes?|gigabytes?)|"
+                   r"کیلوبایت|مگابایت|گیگابایت|"
+                   r"میلی‌ثانیه|ثانیه|دقیقه|بایت|(?i:bytes?)|"
+                   r"(?<![A-Za-z])B(?![A-Za-z])|"
+                   r"(?<![A-Za-z])s(?![A-Za-z]))(?![A-Za-z])")
+    NUMU = r"([0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?)\s*(" + BUDGET_UNIT + r")"
+    def norm_budget(value, unit):
+        u = unit.lower()
+        if u in ("میلی‌ثانیه", "millisecond", "milliseconds"): return (value, "ms")
+        if u in ("ثانیه", "second", "seconds", "sec", "secs"): return (value, "s")
+        if u in ("kib", "kb", "kilobyte", "kilobytes", "کیلوبایت"):
+            return (value, "KB")
+        if u in ("mib", "mb", "megabyte", "megabytes", "مگابایت"):
+            return (value, "MB")
+        if u in ("gib", "gigabyte", "gigabytes", "گیگابایت"):
+            return (value * 1024, "MB")
+        if u == "gb": return (value, "GB")
+        if u in ("بایت", "byte", "bytes", "b"): return (value / 1024, "KB")
+        if unit == "٪": return (value, "%")
+        return (value, unit)
+    def budget_value_ok(value, unit, allowed):
+        v, u = norm_budget(value, unit)
+        if (v, u) in allowed: return True
+        conv = {("ms", "s"): v / 1000, ("s", "ms"): v * 1000,
+                ("KB", "MB"): v / 1024, ("MB", "KB"): v * 1024,
+                ("دقیقه", "s"): v * 60, ("s", "دقیقه"): v / 60}
+        return any((conv[(u, au)], au) in allowed
+                   for _av, au in allowed if (u, au) in conv)
+    GOVERNING_BUDGET = set()
+    for _v, _u in re.findall(NUMU, sec7):
+        GOVERNING_BUDGET.add(norm_budget(float(fa2en(_v)), _u))
+    def governing_budget_ok(value, unit):
+        return budget_value_ok(value, unit, GOVERNING_BUDGET)
+    # جدول حاکم متریک‌به‌متریک از خود §۷ پارس می‌شود (نه عدد دستی در کد):
+    METRIC_BUDGET = defaultdict(set)
+    def add_metric(metric, text):
+        for _v, _u in re.findall(NUMU, text or ""):
+            METRIC_BUDGET[metric].add(norm_budget(float(fa2en(_v)), _u))
+    def add_metric_unitless(metric, text):
+        m = re.search(r"([0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?)", text or "")
+        if m: METRIC_BUDGET[metric].add((float(fa2en(m.group(1))), ""))
+    # مقابله بودجه مسیرمحور (اصلاح دور ۵، ممیزی SEO): عدد همراه ارجاع و نام
+    # مسیر فقط با سقف همان ردیف مسیر سنجیده می‌شود؛ «JS خانه ۲۲KB» سقف
+    # فروشگاه است و برای خانه قرمز است، هرچند در جدول §۷ هست.
+    ROUTE_KEYWORDS = [
+        ("خانه", ("خانه",)), ("فروشگاه", ("فروشگاه",)),
+        ("تک‌محصول", ("تک‌محصول", "تک محصول")), ("مقایسه", ("مقایسه",)),
+        ("مجله", ("مجله", "مقاله", "خدمات")),
+        ("قیمت روزانه", ("قیمت روزانه", "همه دسته‌ها", "فرود برند", "نتیجه جستجو")),
+        ("سبد", ("سبد", "ثبت سفارش", "پیگیری")),
+        ("پنل", ("پنل کلاسیک", "پنل")),
+    ]
+    ROUTE_BUDGET = []  # [(keywords, {metric: {(value, unit)}})]
+    for _line in sec7.splitlines():
+        if not _line.lstrip().startswith("|"): continue
+        _cells = split_row(_line)
+        if is_sep(_cells): continue
+        if len(_cells) >= 7 and "LCP" not in _cells[1]:
+            _route = defaultdict(set)
+            def _radd(metric, text, _route=_route):
+                for _v, _u in re.findall(NUMU, text or ""):
+                    _route[metric].add(norm_budget(float(fa2en(_v)), _u))
+            _radd("LCP", _cells[1]); _radd("TBT", _cells[2])
+            _mcls = re.search(r"([0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?)", _cells[3])
+            if _mcls: _route["CLS"].add((float(fa2en(_mcls.group(1))), ""))
+            _radd("JS", _cells[4]); _radd("CSS", _cells[5])
+            for _m in re.finditer(r"TTFB[^؛|]*?" + NUMU, _cells[6]):
+                _route["TTFB"].add(norm_budget(float(fa2en(_m.group(1))), _m.group(2)))
+            for _m in re.finditer(r"DB\s*≤\s*([0-9۰-۹]+)\s*کوئری", _cells[6]):
+                _route["DB"].add((float(fa2en(_m.group(1))), "کوئری"))
+            for _m in re.finditer(r"DB[^؛|]*?" + NUMU, _cells[6]):
+                _route["DB-time"].add(norm_budget(float(fa2en(_m.group(1))), _m.group(2)))
+            for _m in re.finditer(r"وزن کل[^؛|]*?" + NUMU, _cells[6]):
+                _route["total-weight"].add(norm_budget(float(fa2en(_m.group(1))), _m.group(2)))
+            for _prefix, _kws in ROUTE_KEYWORDS:
+                if _cells[0].startswith(_prefix):
+                    ROUTE_BUDGET.append((_kws, dict(_route))); break
+            add_metric("LCP", _cells[1]); add_metric("TBT", _cells[2])
+            add_metric_unitless("CLS", _cells[3])
+            add_metric("JS", _cells[4]); add_metric("CSS", _cells[5])
+            _extra = _cells[6]
+            for _m in re.finditer(r"TTFB[^؛|]*?" + NUMU, _extra):
+                METRIC_BUDGET["TTFB"].add(norm_budget(float(fa2en(_m.group(1))), _m.group(2)))
+            for _m in re.finditer(r"DB\s*≤\s*([0-9۰-۹]+)\s*کوئری", _extra):
+                METRIC_BUDGET["DB"].add((float(fa2en(_m.group(1))), "کوئری"))
+            for _m in re.finditer(r"DB[^؛|]*?" + NUMU, _extra):
+                METRIC_BUDGET["DB-time"].add(norm_budget(float(fa2en(_m.group(1))), _m.group(2)))
+            for _m in re.finditer(r"وزن کل[^؛|]*?" + NUMU, _extra):
+                METRIC_BUDGET["total-weight"].add(norm_budget(float(fa2en(_m.group(1))), _m.group(2)))
+        elif len(_cells) == 3:
+            _name, _cap = _cells[0], _cells[1]
+            if "INP" in _name: add_metric("INP", _cap)
+            if "LCP میدانی" in _name:
+                _parts = _cap.split("/")
+                add_metric("LCP", _parts[0])
+                if len(_parts) > 1: add_metric_unitless("CLS", _parts[1])
+            if "درخواست بار اول" in _name: add_metric_unitless("requests", _cap)
+            if "وزن تصویر" in _name:
+                for _label, _metric in (("تصویر LCP", "image-lcp"),
+                                        ("مجموع تصاویر", "images-total"),
+                                        ("JSON-LD", "JSON-LD")):
+                    for _m in re.finditer(re.escape(_label) + r"[^؛|]*?" + NUMU, _cap):
+                        METRIC_BUDGET[_metric].add(
+                            norm_budget(float(fa2en(_m.group(1))), _m.group(2)))
+            if "TTFB میدانی" in _name: add_metric("TTFB", _cap)
+            if "p95" in _cap:
+                add_metric("p95", _cap)
+                if _name.startswith("REST"): add_metric("p95-rest", _cap)
+            if "بک‌فیل" in _name: add_metric("backfill", _cap)
+            if "فونت" in _name: add_metric("font", _cap)
+    METRIC_MENTION = [
+        (r"تصویر LCP", "image-lcp"),
+        (r"مجموع تصاویر|تصاویر هر (?:ریل|گالری)", "images-total"),
+        (r"JSON-LD", "JSON-LD"), (r"فونت", "font"), (r"LCP", "LCP"),
+        (r"JS\s*/\s*CSS", ("JS", "CSS")),
+        (r"(?<![A-Za-z])" + JS_TOKEN + r"(?![A-Za-z])", "JS"),
+        (r"(?<![A-Za-z])CSS(?![A-Za-z])", "CSS"),
+        (r"TTFB", "TTFB"), (r"TBT", "TBT"), (r"CLS", "CLS"), (r"INP", "INP"),
+        (r"(?<![A-Za-z])DB(?![A-Za-z])|کوئری", "DB"),
+        (r"وزن کل", "total-weight"), (r"بک‌فیل", "backfill"),
+        (r"درخواست بار اول", "requests"), (r"p95", "p95"),
+        (r"gzip", ("JS", "CSS")),
+    ]
+    def metric_budget_ok_at(seg, pos, value, unit):
+        """عدد همراه ارجاع فقط با سقف متریک نزدیک خودش سنجیده می‌شود."""
+        mentions = []
+        for pat, metric in METRIC_MENTION:
+            for m in re.finditer(pat, seg):
+                mentions.append((m.start(), m.end(), metric))
+        mentions.sort(key=lambda t: (t[0], -(t[1] - t[0])))
+        kept, occupied = [], []
+        for a, b, metric in mentions:
+            if any(a < ob and oa < b for oa, ob in occupied): continue
+            kept.append((a, b, metric)); occupied.append((a, b))
+        if not kept:
+            return governing_budget_ok(value, unit)
+        # نشان پیش از عدد مالک آن است («بک‌فیل ≤۵ دقیقه و p95 …» عدد مال
+        # بک‌فیل است نه p95 بعدی)؛ فقط اگر نشان پیشینی نیست، نزدیک‌ترین
+        # نشان پس از عدد («۴۰۰ms برای TTFB») گرفته می‌شود.
+        preceding = [t for t in kept if t[1] <= pos]
+        if preceding:
+            _a, _b, metric = max(preceding, key=lambda t: t[1])
+        else:
+            _a, _b, metric = min(kept, key=lambda t: t[0])
+        metrics = metric if isinstance(metric, tuple) else (metric,)
+        if "p95" in metrics and "REST" in seg:
+            metrics = ("p95-rest",)
+        # مسیر نام‌برده در همان بند، سقف را به ردیف همان مسیر می‌بندد؛
+        # چند مسیر در یک بند مبهم است و مقابله متریک‌محور کلی می‌ماند.
+        route_rows = [row for kws, row in ROUTE_BUDGET
+                      if any(kw in seg for kw in kws)]
+        for m in metrics:
+            key = "DB-time" if m == "DB" and norm_budget(value, unit)[1] == "ms" else m
+            if len(route_rows) == 1 and route_rows[0].get(key):
+                if budget_value_ok(value, unit, route_rows[0][key]):
+                    return True
+                continue
+            if budget_value_ok(value, unit, METRIC_BUDGET.get(key, set())):
+                return True
+        return False
+    BUDGET_NUM = re.compile(r"[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?\s*" + BUDGET_UNIT)
+    CAP_WORD = re.compile(r"سقف|حداکثر|≤|برابر|بیش از|زیر|تا\s|maximum|at most")
+    RATE_OK = {"دقیقه": {10, 20, 30, 60, 120}, "ساعت": {3, 5, 10, 50}}
+    VIS_WIDTHS = {1440, 1160, 960, 959, 730, 650, 390, 364, 320}
+    def strip_ids(seg):
+        seg = ID_RE.sub("", seg)
+        seg = re.sub(r"§\s*[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?", "", seg)
+        seg = re.sub(r"(?<![A-Za-z0-9])G[0-8](?![0-9])", "", seg)
+        return seg
+    # عدد واژه‌ای + واحد واژه‌ای هم بازچاپ بودجه است (اصلاح دور ۵، ممیزی QA:
+    # «حداکثر بیست کیلوبایت» و «20 kilobytes» فرار می‌کردند). عدد فارسی
+    # مرکب («بیست‌وپنج»، «یک‌صد و بیست») و انگلیسی («twenty-five») پارس
+    # می‌شود تا با ارجاع README §۷ هم متریک‌محور سنجیده شود، نه معاف کور.
+    FA_WORD_NUM = {"صفر": 0, "یک": 1, "دو": 2, "سه": 3, "چهار": 4, "پنج": 5,
+                   "شش": 6, "هفت": 7, "هشت": 8, "نه": 9, "ده": 10,
+                   "یازده": 11, "دوازده": 12, "سیزده": 13, "چهارده": 14,
+                   "پانزده": 15, "شانزده": 16, "هفده": 17, "هجده": 18,
+                   "نوزده": 19, "بیست": 20, "سی": 30, "چهل": 40, "پنجاه": 50,
+                   "شصت": 60, "هفتاد": 70, "هشتاد": 80, "نود": 90,
+                   "صد": 100, "یک‌صد": 100, "دویست": 200, "سیصد": 300,
+                   "چهارصد": 400, "پانصد": 500, "ششصد": 600, "هفتصد": 700,
+                   "هشتصد": 800, "نهصد": 900, "هزار": 1000}
+    EN_WORD_NUM = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4,
+                   "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+                   "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
+                   "fourteen": 14, "fifteen": 15, "sixteen": 16,
+                   "seventeen": 17, "eighteen": 18, "nineteen": 19,
+                   "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+                   "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+                   "hundred": 100, "thousand": 1000}
+    SIZE_UNIT_WORD = (r"کیلوبایت|مگابایت|گیگابایت|بایت|"
+                      r"(?i:kilobytes?|megabytes?|gigabytes?|bytes?)"
+                      r"(?![A-Za-z])")
+    def _word_num_value(tokens, table):
+        total, current = 0, 0
+        for tok in tokens:
+            if tok not in table: return None
+            v = table[tok]
+            if v == 1000:
+                total += (current or 1) * 1000; current = 0
+            elif v == 100:
+                current = (current or 1) * 100
+            else:
+                current += v
+        return total + current
+    def word_budget_numbers(seg):
+        """[(pos, value, unit)] عدد واژه‌ای چسبیده به واحد حجمی واژه‌ای."""
+        out = []
+        if not re.search(SIZE_UNIT_WORD, seg): return out
+        for m in re.finditer(SIZE_UNIT_WORD, seg):
+            before = seg[:m.start()].rstrip()
+            fa_tokens = [t for t in re.split(r"[\s‌]+", before)
+                         if t and t != "و"][-4:]
+            # فقط دنباله پایانیِ همه‌واژه‌عددی شمرده می‌شود
+            run = []
+            for tok in reversed(fa_tokens):
+                if tok in FA_WORD_NUM: run.append(tok)
+                else: break
+            if run:
+                run.reverse()
+                # «و» میان اجزا باید واقعاً در متن باشد یا نیم‌فاصله؛
+                # دنباله بدون پیوند («بیست پنج کیلوبایت») عدد مرکب نیست
+                phrase = before[before.rfind(run[0]):]
+                if len(run) == 1 or re.search(r"و|‌", phrase):
+                    val = _word_num_value(run, FA_WORD_NUM)
+                    if val is not None:
+                        out.append((before.rfind(run[0]), float(val), m.group()))
+                        continue
+            en_tokens = [t.lower() for t in re.split(r"[\s-]+", before)
+                         if t and t.lower() != "and"][-4:]
+            run = []
+            for tok in reversed(en_tokens):
+                if tok in EN_WORD_NUM: run.append(tok)
+                else: break
+            if run:
+                run.reverse()
+                val = _word_num_value(run, EN_WORD_NUM)
+                if val is not None:
+                    out.append((m.start(), float(val), m.group()))
+        return out
+    for f in grep_files:
+        rel = str(f.relative_to(root))
+        section = ""
+        doc_lines = f.read_text(encoding="utf-8").splitlines()
+        exempt = pattern_region(rel, doc_lines)
+        for ln, line in enumerate(doc_lines, 1):
+            if line.startswith("## "): section = line[3:].strip()
+            # لاگ ضربان حکم حاکم نیست (اصلاح دور ۵): بخش Heartbeat در
+            # BUILD-STATE و کل WATCHDOG-LOG از grep بیرون‌اند، همان دلیل
+            # بیرون‌بودنشان از هش؛ نقل عدد اندازه‌گیری در لاگ بازچاپ بودجه
+            # نیست. بخش وضعیت BUILD-STATE داخل grep می‌ماند.
+            if rel == "plan/WATCHDOG-LOG.md": continue
+            if rel == "plan/BUILD-STATE.md" and section == "Heartbeat": continue
+            in_pattern_list = ln in exempt
+            if not in_pattern_list:
+                for pat in loser_literals:
+                    if pat in line and not allowed(rel, pat, line):
+                        fail("۸-بازنده", f"{rel}:{ln} «{pat}»"); hits += 1
+                if re.search(r"(?<![A-Za-z0-9_])internal_error(?![A-Za-z0-9_])", line) \
+                   and not allowed(rel, "internal_error", line):
+                    fail("۸-بازنده", f"{rel}:{ln} «internal_error»"); hits += 1
+            if re.search(r"JS-P[0-8]-T[0-9]{2}[a-z]\b", line):
+                fail("۸-بازنده", f"{rel}:{ln} پسوند حرفی شناسه تسک"); hits += 1
+            # coupon_cap_exceeded: فقط شکل‌های مجاز 00/06 §7
+            if "coupon_cap_exceeded" in line and not in_pattern_list:
+                ok_form = bool(re.search(r"details\.reason\s*=\s*'?seller_cap'?|details:\{reason:'seller_cap'\}|reason:'seller_cap'", line))
+                distinction = ("seller_cap" in line and "coupon_invalid" in line and "aggregate_cap" in line
+                               and any(w in line for w in ("هرگز", "نیست", "فقط `coupon_invalid`", "معتبر نیست")))
+                ok_allow = (allowed(rel, "coupon_cap_exceeded", line)
+                            or (rel.endswith("08-phase-8-optimization-security-and-qa/02-performance-security-and-qa-checklist.md")
+                                and ("خودش (REST)" in line or "JS-P8-T37" in line))
+                            or (rel.endswith("08-decisions-risks-and-traceability.md")
+                                and any(a in line for a in ("ADR-014", "ADR-020", "ADR-021")))
+                            or "کد ذخیره کوپن بالای سقف فروشنده فقط `coupon_cap_exceeded` حاکم است" in line)
+                aggregate_attributed = any(
+                    "coupon_cap_exceeded" in seg and "aggregate_cap" in seg
+                    and "coupon_invalid" not in seg
+                    and not any(w in seg for w in ("هرگز", "نیست", "معتبر نیست", "نمی‌شود"))
+                    for seg in re.split(r"؛|\.\s", line))
+                if aggregate_attributed or not (ok_form or distinction or ok_allow):
+                    fail("۸-بازنده", f"{rel}:{ln} coupon_cap_exceeded بیرون شکل‌های مجاز 00/06 §7"); hits += 1
+            if re.search(r"سلول|baseline|manifest|ماتریس", line):
+                for n in re.findall(r"([0-9۰-۹]{3})\s*سلول", line):
+                    v = int(fa2en(n))
+                    if v != 567 and not allowed(rel, f"cell-subtotal-{v}", line) \
+                       and not allowed(rel, f"cell-count-{v}", line):
+                        fail("۸-سلول", f"{rel}:{ln} شمارش سلول {n} ≠ ۵۶۷"); hits += 1
+            # الگوهای معنایی: نفی فقط در همان بند الگو معاف می‌کند
+            if not in_pattern_list:
+                for name, pat in SEMANTIC8:
+                    found = False
+                    for seg in semantic_clauses(line):
+                        for m in re.finditer(pat, seg):
+                            if name == "sms-v1-channel" and "نبود پیامک" in seg:
+                                continue
+                            # نفی فقط گره‌خورده به خود الگو معاف می‌کند (دور اصلاح ۳)
+                            if negated_for_match(seg, m):
+                                continue
+                            hit(rel, ln, name, line=line); found = True; break
+                        if found: break
+            if "ماتریس capability" in line and not in_pattern_list and "ماتریس capability دوم" not in line:
+                hit(rel, ln, "capability-matrix-mention", " (ماتریس یگانه فقط فاز ۲ §7.1 است)", line)
+            if rel != GOVERNING_CAP and not in_pattern_list:
+                if re.match(r"#{2,4}\s.*ماتریس (?:نقش|قابلیت|دسترسی|capability)", line):
+                    hit(rel, ln, "capability-second-matrix", " (تیتر ماتریس بیرون فاز ۲ §7.1)", line)
+                if line.lstrip().startswith("|") and ln < len(doc_lines) \
+                        and is_sep(split_row(doc_lines[ln])):
+                    hdr = " ".join(split_row(line))
+                    if (any(w in hdr for w in ("نقش", "role")) and
+                            any(w in hdr for w in ("capability", "قابلیت", "دسترسی"))):
+                        hit(rel, ln, "capability-second-matrix", " (هدر جدول نقش/capability بیرون فاز ۲ §7.1)", line)
+            # بودجه بیرون README §۷: ارجاع README §۷ فقط همان بند را معاف می‌کند،
+            # نه کل خط؛ واحد فارسی/بایت/B و عدد بی‌واحد با واژه سقف و عدد در
+            # بند/خط مجاور هم گرفته می‌شود.
+            in_readme7 = rel == "plan/README.md" and section.startswith("۷.")
+            if not in_readme7 and not in_pattern_list:
+                def near(mark_spans, num_spans, dist=60):
+                    return any(abs(a - b) <= dist for a, _ in mark_spans
+                               for b, _ in num_spans)
+                def seg_budget_hit(seg):
+                    if "/csp-report" in seg or "/rum" in seg: return False
+                    if re.match(r"\|\s*`/(?:rum|csp-report)`", line): return False
+                    if "README §۷" in seg or "README §7" in seg:
+                        # ارجاع با عدد: عدد باید عین سقف حاکم همان متریک باشد
+                        # (دور ۴، نه هر مقدار هم‌واحد جدول §۷)
+                        if BUDGET_MARK.search(seg) or BUDGET_SIZE_MARK.search(seg) \
+                                or re.search(JS_TOKEN + r"|CSS|DB", seg):
+                            for nm in re.finditer(NUMU, seg):
+                                if not metric_budget_ok_at(
+                                        seg, nm.start(),
+                                        float(fa2en(nm.group(1))), nm.group(2)):
+                                    return True
+                            for _pos, _val, _unit in word_budget_numbers(seg):
+                                if not metric_budget_ok_at(seg, _pos, _val, _unit):
+                                    return True
+                            # شمارش بی‌واحد متریک‌دار هم با ارجاع سنجیده می‌شود:
+                            # DB کوئری، CLS و درخواست بار اول
+                            for pat, metric, unit in (
+                                    (r"([0-9۰-۹]+)\s*کوئری", "DB", "کوئری"),
+                                    (r"CLS[^؛|]{0,20}?(?:≤|برابر|حداکثر|=|:)\s*([0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?)", "CLS", ""),
+                                    (r"درخواست بار اول[^؛|]{0,20}?(?:≤|برابر|حداکثر|=|:)\s*([0-9۰-۹]+)", "requests", "")):
+                                for nm in re.finditer(pat, seg):
+                                    if not budget_value_ok(
+                                            float(fa2en(nm.group(1))), unit,
+                                            METRIC_BUDGET.get(metric, set())):
+                                        return True
+                        return False
+                    # قالب‌های صریح JS/CSS و DB: ≤ و «حداکثر»/maximum هر دو
+                    # (دور ۴: فرم حداکثر پیش‌تر فرار می‌کرد) و KiB/MiB
+                    capform = r"(?:≤|<=|حداکثر|سقف|maximum|max\.?|at most)"
+                    sizeunit = SIZE_UNIT
+                    if re.search(
+                            r"(?:" + JS_TOKEN + r"|CSS)[^\n؛|]{0,25}" + capform +
+                            r"\s*[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?\s*" + sizeunit +
+                            r"|" + capform +
+                            r"\s*[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?\s*" + sizeunit +
+                            r"[^\n؛|]{0,25}(?:" + JS_TOKEN + r"|CSS)"
+                            r"|DB[^\n؛|]{0,20}" + capform + r"\s*[0-9۰-۹]+\s*کوئری"
+                            r"|" + capform + r"\s*[0-9۰-۹]+\s*کوئری[^\n؛|]{0,20}DB"
+                            r"|[0-9۰-۹]+\s*کوئری\s*DB", seg):
+                        return True
+                    # نشان JS/CSS با عدد حجمی نزدیک، با یا بدون واژه سقف و
+                    # با هر فاصله‌ای میان حداکثر و متریک، بازچاپ بودجه است
+                    # (اصلاح دور ۵: «حداکثر وزن JS قالب 20KB»، «JS budget
+                    # is 20 kilobytes» و «JS قالب ≤ 20000 bytes»).
+                    js_marks = [m.span() for m in re.finditer(
+                        r"(?<![A-Za-z])(?:" + JS_TOKEN + r"|CSS)(?![A-Za-z])",
+                        seg)]
+                    size_nums = [m.span() for m in re.finditer(
+                        r"[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?\s*" + sizeunit, seg)]
+                    if js_marks and size_nums and near(js_marks, size_nums):
+                        return True
+                    word_nums = word_budget_numbers(seg)
+                    if word_nums and (js_marks or BUDGET_MARK.search(seg)
+                                      or BUDGET_SIZE_MARK.search(seg)
+                                      or CAP_WORD.search(seg)):
+                        return True
+                    marks = [m.span() for m in BUDGET_MARK.finditer(seg)]
+                    if CAP_WORD.search(seg):
+                        marks += [m.span() for m in BUDGET_SIZE_MARK.finditer(seg)]
+                    # نشان حجم با عدد KB/MB/KiB بدون واژه سقف هم بازچاپ است
+                    # («فونت 999KB است»)؛ اندازه‌گیری بایتی موجودی برخورد نیست.
+                    size_marks = [m.span() for m in BUDGET_SIZE_MARK.finditer(seg)]
+                    # فقط واحد کیلو/مگا/گیگا (مخفف یا واژه‌ای، بی‌حساسیت
+                    # حروف)؛ بایت/bytes موجودی رفرنس برخورد نیست.
+                    kb_nums = [m.span() for m in re.finditer(
+                        r"[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?\s*"
+                        r"(?:(?i:KiB|MiB|GiB|KB|MB|GB|kilobytes?|"
+                        r"megabytes?|gigabytes?)(?![A-Za-z])|"
+                        r"کیلوبایت|مگابایت|گیگابایت)", seg)]
+                    if size_marks and kb_nums and near(size_marks, kb_nums):
+                        return True
+                    if not marks: return False
+                    nums = [m.span() for m in BUDGET_NUM.finditer(seg)]
+                    if nums and near(marks, nums): return True
+                    # عدد بی‌واحد با واژه سقف نزدیک نشان: «LCP حداکثر ۹۹۹۹»
+                    cap_nums = [m.span() for m in re.finditer(
+                        r"(?:سقف|حداکثر|≤|برابر)\s*\*?\*?[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?",
+                        strip_ids(seg))]
+                    metric_marks = [m.span() for m in BUDGET_MARK.finditer(seg)]
+                    return bool(cap_nums and metric_marks
+                                and near(metric_marks, cap_nums))
+                budget_hit = any(seg_budget_hit(t)
+                                 for _a, _b, t in clauses(line))
+                if not budget_hit:
+                    # جداکردن با «؛» نشان را از عدد جدا نمی‌کند (دور ۴):
+                    # «فونت قالب؛ 999KB است» همان بازچاپ بودجه است. فقط
+                    # وقتی نشان و عدد واقعاً دو سوی نقطه‌ویرگول‌اند بند
+                    # مجاور به هم چسبانده می‌شود، نه هر دو بند خط.
+                    def has_mark(x):
+                        return bool(BUDGET_MARK.search(x)
+                                    or BUDGET_SIZE_MARK.search(x)
+                                    or re.search(JS_TOKEN + r"|CSS|DB", x))
+                    def has_num(x):
+                        return bool(BUDGET_NUM.search(x)
+                                    or word_budget_numbers(x)
+                                    or re.search(r"[0-9۰-۹]+\s*کوئری", x))
+                    clause_texts = re.split(r"[؛;]", line)
+                    for i in range(len(clause_texts) - 1):
+                        a, b = clause_texts[i], clause_texts[i + 1]
+                        # فقط بندهای کوتاهِ نشان/عدد («فونت قالب؛ 999KB
+                        # است») چسبانده می‌شوند؛ بند بلند موجودی/تاریخی که
+                        # عددش مال موضوع دیگری است برخورد نیست.
+                        if len(a.strip()) > 64 or len(b.strip()) > 64:
+                            continue
+                        if (has_mark(a) and not has_num(a) and has_num(b)) or \
+                           (has_num(a) and has_mark(b) and not has_num(b)):
+                            if seg_budget_hit(a + " " + b):
+                                budget_hit = True; break
+                if not budget_hit:
+                    # نشان و واژه سقف در این خط، عدد با واحد در خط بعدی
+                    if (BUDGET_MARK.search(line) or BUDGET_SIZE_MARK.search(line)) \
+                            and CAP_WORD.search(line) and not BUDGET_NUM.search(line) \
+                            and "README §۷" not in line and ln < len(doc_lines) \
+                            and re.match(r"\s*(?:عدد|سقف|حداکثر|≤|=)?\s*\*?\*?[0-9۰-۹]+(?:[٫.][0-9۰-۹]+)?\s*(?:ms|seconds?|ثانیه|میلی‌ثانیه|"
+                                         + SIZE_UNIT + r")(?![A-Za-z])",
+                                         doc_lines[ln]):
+                        budget_hit = True
+                if budget_hit:
+                    hit(rel, ln, "budget", " (عدد بودجه بیرون README §۷)", line)
+            # سقف per_page فقط ۲۴/۶۰ و limit هدر حداکثر ۱۲: قالب‌های عبارت‌بندی
+            # لنگردار به خود پارامتر (عدد پیش/پس از پارامتر، «حداکثر آن»،
+            # «سقف صفحه‌بندی ۹۹۹ برای per_page»)؛ عدد نامرتبط بند برخورد نیست.
+            if not in_pattern_list:
+                NUM = r"([0-9۰-۹]+)"
+                pp_pats = [
+                    r"per_page`?\s*(?:=|:|≤|<)\s*" + NUM,
+                    r"per_page`?\s+(?:حداکثر|سقف|پیش‌فرض|فقط|برابر)(?:\s+آن)?\s*(?:=|:|≤)?\s*" + NUM,
+                    r"per_page`?\s+" + NUM + r"\b",
+                    r"(?:سقف|حداکثر)\s+(?:صفحه‌بندی\s+)?" + NUM + r"\s+(?:برای\s+)?`?per_page",
+                    r"(?:سقف|حداکثر)\s*`?per_page`?[^؛|0-9۰-۹]{0,15}" + NUM,
+                    NUM + r"\s*(?:برای|مقدار)\s*`?per_page",
+                    r"per_page`?[^\n؛|]{0,20}سقف\s*\*?\*?" + NUM,
+                ]
+                seen_pp = set()
+                for pat in pp_pats:
+                    for nm in re.finditer(pat, line):
+                        v = int(fa2en(nm.group(1)))
+                        if v not in (24, 60) and v not in seen_pp:
+                            seen_pp.add(v)
+                            hit(rel, ln, "per_page-cap", f" (مقدار {nm.group(1)} غیر از ۲۴/۶۰)", line)
+                lim_pats = [
+                    r"(?<![A-Za-z_-])limit`?\s*(?:=|:|≤|<)\s*" + NUM,
+                    r"(?<![A-Za-z_-])limit`?\s+(?:هدر\s*)?(?:حداکثر|سقف|پیش‌فرض|برابر)(?:\s+آن)?\s*(?:=|:|≤)?\s*" + NUM,
+                    r"(?:سقف|حداکثر)\s+(?:هدر\s+)?" + NUM + r"\s+(?:برای\s+)?`?limit(?![A-Za-z_-])",
+                    r"(?:سقف|حداکثر)\s*`?limit`?[^؛|0-9۰-۹]{0,15}" + NUM,
+                    NUM + r"\s*(?:برای|مقدار)\s*`?limit(?![A-Za-z_-])",
+                ]
+                seen_lim = set()
+                for pat in lim_pats:
+                    for nm in re.finditer(pat, line):
+                        v = int(fa2en(nm.group(1)))
+                        if 12 < v and v not in seen_lim:
+                            seen_lim.add(v)
+                            hit(rel, ln, "limit-cap", f" (مقدار {nm.group(1)} بیش از ۱۲)", line)
+            # نرخ غیر از 00/04 §5.4: «۹۹۹/دقیقه»، «۹۹۹ در دقیقه»، «۹۹۹ در هر ساعت»، 999/min
+            if not in_pattern_list:
+                rate_pats = [r"([0-9۰-۹]+)\s*/\s*(دقیقه|ساعت)",
+                             r"([0-9۰-۹]+)\s+(?:در(?:\s+هر)?|بر)\s+(دقیقه|ساعت)",
+                             r"([0-9۰-۹]+)\s+(?:بار|مرتبه)\s+(?:در(?:\s+هر)?|بر)\s+(دقیقه|ساعت)",
+                             r"([0-9۰-۹]+)\s+(?:بار|مرتبه)\s*/\s*(دقیقه|ساعت)"]
+                for pat in rate_pats:
+                    for nm in re.finditer(pat, line):
+                        if int(fa2en(nm.group(1))) not in RATE_OK[nm.group(2)]:
+                            hit(rel, ln, "rate-value", f" ({nm.group(1)}/{nm.group(2)} بیرون 00/04 §5.4)", line)
+                for nm in re.finditer(r"([0-9۰-۹]+)\s*/\s*(min|hour|hr)\b", line):
+                    period = "دقیقه" if nm.group(2) == "min" else "ساعت"
+                    if int(fa2en(nm.group(1))) not in RATE_OK[period]:
+                        hit(rel, ln, "rate-value", f" ({nm.group(1)}/{nm.group(2)} بیرون 00/04 §5.4)", line)
+            for nm in re.finditer(r"جمع‌آورنده(?:‌اش)?\s*(?:تسک جدا\s*|تسک\s*)?`?(JS-P[0-8]-T[0-9]{2})", line):
+                if nm.group(1) != "JS-P8-T45" and not in_pattern_list:
+                    hit(rel, ln, "rum-collector-task", f" ({nm.group(1)})", line)
+            for nm in re.finditer(r"(?:تعداد )?نسخه پشتیبان[^\n]{0,45}?([0-9۰-۹]+)\s*نسخه", line):
+                if int(fa2en(nm.group(1))) != 5 and not in_pattern_list:
+                    hit(rel, ln, "option-backup-version", f" ({nm.group(1)})", line)
+            # عرض بصری بیرون نه عرض README §۲.۱: «عرض ۹۹۹»، «999px»، «width=999»
+            if not in_pattern_list:
+                for _a, _b, seg in clauses(line):
+                    if not re.search(r"اسکرین‌شات|baseline|manifest|سلول بصری|viewport", seg):
+                        continue
+                    for nm in re.finditer(r"عرض\s*(?:اسکرین‌شات|baseline|manifest|viewport)?\s*(?:برابر|:|=)?\s*\*?\*?([0-9۰-۹]{3,4})\b|width\s*[=:]?\s*([0-9۰-۹]{3,4})\b|(?:اسکرین‌شات|baseline|viewport)[^؛|]{0,60}?([0-9۰-۹]{3,4})\s*px|([0-9۰-۹]{3,4})\s*px[^؛|]{0,40}?(?:اسکرین‌شات|baseline)", seg):
+                        v = int(fa2en(next(g for g in nm.groups() if g)))
+                        if v not in VIS_WIDTHS:
+                            hit(rel, ln, "visual-width", f" (عرض {v} بیرون ماتریس README §۲.۱)", line)
+    # توالی canonical بیرون 00/03 §5 و فهرست الگوهای 00/06 §7 بند ۸
+    keys = r"(?:s|brand|attr_storage|attr_ram|attr_color|attr_\{slug\}|min_price|max_price|in_stock|inquiry|orderby|per_page|view)"
+    canon_re = re.compile(keys + r"(?:\s*[,،]\s*" + keys + r"){3,}")
+    for f in grep_files:
+        rel = str(f.relative_to(root))
+        doc_lines = f.read_text(encoding="utf-8").splitlines()
+        exempt = pattern_region(rel, doc_lines) | doc03_sec5(rel, doc_lines)
+        section = ""
+        for ln, line in enumerate(doc_lines, 1):
+            if line.startswith("## "): section = line[3:].strip()
+            if rel == "plan/WATCHDOG-LOG.md": continue
+            if rel == "plan/BUILD-STATE.md" and section == "Heartbeat": continue
+            if ln in exempt: continue
+            if canon_re.search(line) and not allowed(rel, "canonical-sequence", line):
+                fail("۸-canonical", f"{rel}:{ln} توالی کلید canonical بیرون 00/03 §5"); hits += 1
+    # مانیفست JSON هم در دامنه بودجه است: عدد سقف بایتی در JSON بازچاپ README §۷ است
+    json_files = sorted(plan.rglob("*.json")) if plan.exists() else []
+    for jf in json_files:
+        rel_j = str(jf.relative_to(root))
+        for ln, line in enumerate(jf.read_text(encoding="utf-8").splitlines(), 1):
+            if re.search(r'"[^"]*(?:budget|_cap_|^cap_|_max_|^max_|_limit_|^limit_|max_served)[^"]*"\s*:\s*[0-9]', line):
+                fail("۸-بازنده", f"{rel_j}:{ln} «budget-json» (عدد سقف در JSON بیرون README §۷)"); hits += 1
+    info("۸-بازنده", f"{fa_num(len(loser_literals)+3)} الگوی لفظی/regex + {fa_num(len(SEMANTIC8))} الگوی معنایی قطعی "
+         f"+ بودجه/per_page/limit/نرخ/عرض بصری/capability روی {fa_num(len(grep_files))} سند و "
+         f"{fa_num(len(json_files))} فایل JSON "
+         f"({fa_num(len(files))} سند پلن + {fa_num(len(exec_reports))} گزارش اجرای فاز ۰)؛ برخورد نامجاز: {fa_num(hits)}؛ "
+         f"allowlist موردی: {fa_num(len(ALLOW8))} مدخل فایل+الگو+اثرانگشت خط+دلیل")
+
+    # ===== گزارش =====
+    print("# خروجی plan-consistency (00/06 §7 — JS-P0-T73)\n")
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                              capture_output=True, text=True, timeout=10).stdout.strip() or "نامشخص"
+        dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain"],
+                               capture_output=True, text=True, timeout=10).stdout.strip()
+        tree = f"{head} ({'dirty: درخت کاری تغییر کامیت‌نشده دارد' if dirty else 'clean'})"
+    except Exception:
+        tree = "نامشخص (git در دسترس نیست)"
+    # هش محتوای درخت بررسی‌شده: بازتولیدپذیر از خود فایل‌ها، نه از HEAD.
+    # دامنه هش (اصلاح دور ۵، ممیزی معمار/PM) = فایل‌های grep مقابله ۸ +
+    # JSONهای پلن + خود این اسکریپت + فایل‌های ابزار که نتیجه CI را تعیین
+    # می‌کنند (workflow و اسکریپت‌های بسته‌ساز/مشتق/پوشش و .distignore و
+    # تست‌ها و اصل‌های assets-src و lockfileها و کانفیگ ابزار) تا شاهد
+    # بسته‌سازی و CI هم به هش گره بخورد. خروجی تولیدی و زیرپوشه‌های
+    # ممیزی/اصلاح بیرون‌اند تا نوشتن خروجی هش را عوض نکند. لاگ ضربان
+    # (WATCHDOG-LOG و بخش Heartbeat در BUILD-STATE) بیرون هش است: هر
+    # ۱۰ دقیقه عوض می‌شود و حکم حاکم نیست؛ بخش وضعیت BUILD-STATE داخل
+    # هش می‌ماند. grep مقابله ۸ روی هر دو فایل سر جایش است.
+    tooling = []
+    for pat in (".github/workflows/*.yml", "scripts/*.mjs",
+                "tests/**/*.py", "tests/**/*.mjs", "tests/**/*.php",
+                "assets-src/**/*"):
+        tooling += [q for q in root.glob(pat) if q.is_file()
+                    and "__pycache__" not in q.parts]
+    for rel_t in ("wp-content/themes/jaamstore/.distignore", "package.json",
+                  "package-lock.json", "composer.json", "composer.lock",
+                  "phpunit.xml.dist", "playwright.config.mjs",
+                  "vitest.config.mjs", ".npmrc", ".gitignore"):
+        if (root / rel_t).is_file(): tooling.append(root / rel_t)
+    digest = hashlib.sha256()
+    hashed = sorted((set(grep_files) | set(json_files) | set(tooling))
+                    - {root / "plan/WATCHDOG-LOG.md"},
+                    key=lambda q: str(q.relative_to(root)))
+    for q in hashed:
+        digest.update(str(q.relative_to(root)).encode("utf-8")); digest.update(b"\0")
+        data = q.read_bytes()
+        if q == root / "plan/BUILD-STATE.md":
+            data = data.split("## Heartbeat".encode("utf-8"))[0]
+        digest.update(data); digest.update(b"\0")
+    digest.update(b"plan/phase0-execution/plan-consistency.py\0")
+    digest.update(Path(__file__).read_bytes()); digest.update(b"\0")
+    print(f"تاریخ اجرا (UTC): {now}؛ هش محتوای درخت بررسی‌شده (sha256 مسیر نسبی و بایت "
+          f"{fa_num(len(hashed) + 1)} فایل دامنه grep و JSON پلن و ابزار "
+          f"(workflow و اسکریپت‌ها و .distignore و تست‌ها و assets-src و lockfileها) "
+          f"و خود اسکریپت؛ خروجی تولیدی و زیرپوشه‌های ممیزی/اصلاح و لاگ ضربان "
+          f"(WATCHDOG-LOG و بخش Heartbeat در BUILD-STATE) بیرون‌اند): "
+          f"`{digest.hexdigest()}`؛ هش HEAD گیت فقط برای ارجاع: `{tree}`\n")
+    print(f"دامنه: {fa_num(len(files))} سند پلن برای پارس تسک و {fa_num(len(grep_files))} سند برای grep مقابله ۸ "
+          f"(اسناد پلن + گزارش‌های اجرای فاز ۰؛ به‌جز `reviews/` و زیرپوشه‌های ممیزی/اصلاح و خروجی تولیدی)؛ "
+          f"{fa_num(len(tasks))} تسک پارس شد.\n")
+    print("## یافته‌ها (شواهد)\n")
+    for c, m in INFO: print(f"- **{c}**: {m}")
+    print("\n## هشدارها (ناموجود/ناقص، نه پاس)\n")
+    for c, m in WARN: print(f"- **{c}**: {m}")
+    print("\n## شکست‌ها\n")
+    if FAIL:
+        for c, m in FAIL: print(f"- **{c}**: {m}")
+    else:
+        print("- هیچ‌کدام. همه مقابله‌های پیاده‌شده سبزند.")
+    print(f"\n**حکم: {'قرمز' if FAIL else 'سبز'}** ({fa_num(len(FAIL))} شکست، {fa_num(len(WARN))} هشدار)")
+    return 1 if FAIL else 0
+
+if __name__ == "__main__":
+    sys.exit(main())

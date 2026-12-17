@@ -1,0 +1,10 @@
+# Theme release package exclusions (00/02 §3). Applied only by
+# scripts/package-theme.mjs, the sole valid packager; it asserts the
+# finished package entry list (zero assets-src entries, zero
+# served_original=false originals, all 34 WebP derivatives present).
+# Originals live in assets-src/ beside the theme in the repo and must
+# never ship inside the theme package.
+/assets-src/
+# Build/test residue that must never ship if it lands in the theme tree:
+*.map
+.DS_Store

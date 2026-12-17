@@ -1,0 +1,34 @@
+{
+  "description": "JaamStore theme plan + pinned test tooling (G0 tool lock, README §8). Install only from package-lock.json: npm ci.",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.17.0",
+    "@playwright/test": "1.66.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "4.14.1",
+    "lighthouse": "13.9.0",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0",
+    "sharp": "0.35.6",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": "24.22.1",
+    "npm": "10.9.4"
+  },
+  "name": "jaamstore-theme-2027",
+  "private": true,
+  "scripts": {
+    "plan-consistency": "python3 plan/phase0-execution/plan-consistency.py",
+    "test:plan-consistency": "python3 -m unittest discover -s tests/plan-consistency -v",
+    "test:unit:js": "vitest run",
+    "test:coverage:js": "vitest run --coverage && node scripts/check-coverage.mjs --js coverage/js/coverage-summary.json",
+    "test:e2e:smoke": "playwright test tests/e2e/tooling-smoke.spec.mjs",
+    "build:derivatives": "node scripts/build-image-derivatives.mjs",
+    "package:theme": "node scripts/package-theme.mjs",
+    "test:coverage:php": "mkdir -p coverage/php && vendor/bin/phpunit --coverage-clover coverage/php/clover.xml && node scripts/check-coverage.mjs --php coverage/php/clover.xml"
+  },
+  "version": "0.0.0",
+  "packageManager": "npm@10.9.4"
+}

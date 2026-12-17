@@ -1,0 +1,252 @@
+# plan-consistency — required check بررسی مکانیکی خود پلن (00/06 §7، JS-P0-T73)
+# نام job یگانه و حاکم: plan-consistency. قرمزی = merge ممنوع؛ فعال‌سازی
+# required-check در branch protection تنظیم ریپو است و بیرون این فایل انجام می‌شود.
+# همه پین‌ها دقیق‌اند (دور اصلاح ۲): اکشن‌ها با SHA کامل، رانر ubuntu-24.04،
+# Python 3.12.3، Node 24.22.1، npm 10.9.4، PHP 8.4.23، Composer 2.11.4،
+# Xdebug 3.5.3 (provider پوشش PHP)، gitleaks 8.30.1 با sha256. همین job قفل
+# ابزار را تمرین می‌کند: npm ci + composer install فقط از lockfile، تست دودی
+# JS/PHP، نصب Chromium قفل‌شده + smoke واقعی Playwright، ساخت بسته قالب و
+# assert فهرستش، audit و اسکن اسرار. حذف/تغییر هر نسخه از lockfile یا رانش
+# هر ابزار این job را قرمز می‌کند.
+# پوشش (دور اصلاح ۴، حل تناقض required-check): گیت پوشش JS/PHP در job جدا
+# و غیر-required به نام coverage است، نه در job required بالا؛ چون مخرج
+# پوشش PHP تا نشستن کد تولیدی فاز ۱ خالی و به‌طراحی قرمز است و required
+# کردنش امروز همه mergeها را می‌بست. job ‏required امروز سبزپذیر است.
+# ارتقا: با اسکلت فاز ۱ (JS-P0-T49) و پیش از G1، job ‏coverage هم به
+# required-checkهای branch protection اضافه می‌شود (00/06 §7)؛ تا آن وقت
+# قرمزی‌اش دیده می‌شود ولی merge را نمی‌بندد و این استثنا صریح و موقت است.
+name: plan-consistency
+
+on:
+  pull_request:
+  push:
+    branches: [main, muse-edite]
+
+permissions:
+  contents: read
+
+jobs:
+  plan-consistency:
+    name: plan-consistency
+    # Runner image: the ubuntu-24.04 label is pinned (never ubuntu-latest);
+    # GitHub hosted runners do not offer a digest pin for this label, so the
+    # image build floats within the label as an explicit accepted exception
+    # (00/06 §2). Every tool version below is asserted, so image drift that
+    # changes a tool turns this job red; the image version is logged.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks history scan
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12.3"
+      - name: Assert pinned Python
+        run: test "$(python3 -V)" = "Python 3.12.3"
+      - name: Run plan-consistency (00/06 §7, eight checks)
+        run: |
+          set -o pipefail
+          python3 plan/phase0-execution/plan-consistency.py | tee plan-consistency-output.md
+      # Full negative suite, never a subset (fix round 5 standing rule).
+      # Measured local serial runtime is recorded in
+      # plan/phase0-execution/fix-round-5/B.md (545s for 91 tests in the
+      # round-5 QA audit; re-measured for the current count there). The
+      # 20-minute step timeout is the CI budget decision derived from
+      # that measurement (about 2x the measured local serial time,
+      # inside the 30-minute job timeout); owner QA, lightening trigger:
+      # if the step approaches this budget, shard/parallelize under
+      # JS-P0-T49 before G1 instead of raising the budget silently.
+      - name: Negative tests for plan-consistency itself (full suite)
+        timeout-minutes: 20
+        run: python3 -m unittest discover -s tests/plan-consistency -v
+
+      # ---- Tool lock exercise: clean install only from lockfiles ----
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.1"
+      - name: Pin and assert npm 10.9.4 (tarball integrity locked)
+        run: |
+          echo "runner image: ${ImageVersion:-unknown} (${RUNNER_OS:-?}/${RUNNER_ARCH:-?})"
+          curl -sSfL -o /tmp/npm-10.9.4.tgz https://registry.npmjs.org/npm/-/npm-10.9.4.tgz
+          python3 -c "import hashlib,base64,sys; d=open('/tmp/npm-10.9.4.tgz','rb').read(); got='sha512-'+base64.b64encode(hashlib.sha512(d).digest()).decode(); want='sha512-OnUG836FwboQIbqtefDNlyR0gTHzIfwRfE3DuiNewBvnMnWEpB0VEXwBlFVgqpNzIgYo/MHh3d2Hel/pszapAA=='; sys.exit(0 if got==want else 1)"
+          npm install -g /tmp/npm-10.9.4.tgz
+          test "$(node -v)" = "v24.22.1"
+          test "$(npm -v)" = "10.9.4"
+      - name: npm ci (lockfile only, engine-strict)
+        run: npm ci
+      - name: JS tooling smoke (Vitest + pixelmatch + axe + Lighthouse)
+        run: npx vitest run
+      - name: Build derivatives + package theme, assert no original ships (00/02 §3)
+        run: |
+          node scripts/build-image-derivatives.mjs --out-root /tmp/jaam-derivatives
+          test "$(find /tmp/jaam-derivatives -name '*.webp' | wc -l)" = "34"
+          # Positive control: the 11 originals really exist in assets-src/,
+          # so their absence from the package below is evidence, not vacuity
+          # (the old check tested a non-existent assets/images/ folder).
+          for f in fallbacks/category-tech.png fallbacks/hero-phones.png \
+                   fallbacks/pro-studio.jpg fallbacks/product-buds.png \
+                   fallbacks/product-iphone.png fallbacks/product-laptop.png \
+                   fallbacks/product-powerbank.png fallbacks/product-samsung.png \
+                   fallbacks/product-watch.png fallbacks/product-xiaomi.png \
+                   store/studio.webp; do
+            test -f "assets-src/$f"
+          done
+          # The only valid packager: applies theme .distignore (/assets-src/),
+          # injects the 34 derivatives, re-reads the zip and asserts entries.
+          node scripts/package-theme.mjs \
+            --derivatives-root /tmp/jaam-derivatives \
+            --out /tmp/jaamstore-theme.zip
+          node scripts/package-theme.mjs --verify /tmp/jaamstore-theme.zip
+          # Independent second layer: Python zipfile (CRC + entry list).
+          python3 - <<'PYEOF'
+          import hashlib, json, sys, zipfile
+          zf = zipfile.ZipFile('/tmp/jaamstore-theme.zip')
+          names = zf.namelist()
+          originals = {'category-tech.png','hero-phones.png','pro-studio.jpg',
+              'product-buds.png','product-iphone.png','product-laptop.png',
+              'product-powerbank.png','product-samsung.png','product-watch.png',
+              'product-xiaomi.png','studio.webp'}
+          webp = [n for n in names if n.startswith('assets/images/') and n.endswith('.webp')]
+          bad = [n for n in names if 'assets-src' in n.split('/')
+                 or n.rsplit('/', 1)[-1] in originals]
+          # Renamed-original layer (00/01): content sha256 of every entry
+          # against the 11 served_original=false manifest hashes.
+          manifest = json.load(open('plan/00/assets-manifest.json'))
+          orig_hashes = {a['sha256'] for a in manifest['assets']
+                         if a.get('delivery', {}).get('served_original') is False}
+          renamed = [n for n in names
+                     if hashlib.sha256(zf.read(n)).hexdigest() in orig_hashes]
+          print(f'package entries={len(names)} derivatives={len(webp)} '
+                f'leaked={bad} renamed_originals={renamed}')
+          sys.exit(0 if len(webp) == 34 and not bad and not renamed else 1)
+          PYEOF
+      - name: Assert locked JS tool versions
+        run: |
+          test "$(npx playwright --version)" = "Version 1.66.0"
+          test "$(npx lhci --version)" = "0.17.0"
+      # Chromium binary is pinned by the Playwright 1.66.0 lockfile bundle
+      # (Chrome for Testing 160.0.8195.19, revision 1259). The --with-deps
+      # apt system libraries float with the ubuntu-24.04 runner image:
+      # apt package versions cannot be pinned honestly here (the noble
+      # archive drops superseded versions, so a hard apt pin would turn
+      # the job red on archive rotation, not on real drift). This is the
+      # same explicit accepted exception as the runner image build
+      # (00/06 section 2): the installed library versions are logged
+      # below so any drift is visible in the run evidence.
+      - name: Install pinned Chromium (Playwright 1.66.0 bundle)
+        run: |
+          npx playwright install --with-deps chromium
+          echo "runner image: ${ImageVersion:-unknown} (${RUNNER_OS:-?}/${RUNNER_ARCH:-?})"
+          dpkg-query -W -f='${Package} ${Version}\n' \
+            libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 \
+            libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 \
+            libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 \
+            2>/dev/null || dpkg -l | grep -E 'libnss3|libgbm1|libasound' || true
+      - name: Playwright Chromium smoke (real browser launch, DPR=1)
+        run: npx playwright test tests/e2e/tooling-smoke.spec.mjs
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.4.23"
+          tools: composer:2.11.4
+          coverage: xdebug-3.5.3
+      - name: Assert pinned PHP/Composer/Xdebug
+        run: |
+          php -r 'exit(PHP_VERSION === "8.4.23" ? 0 : 1);'
+          composer --version | grep -q "Composer version 2.11.4"
+          php -r 'exit(phpversion("xdebug") === "3.5.3" ? 0 : 1);'
+      - name: composer install (lockfile only)
+        run: composer install --no-interaction --prefer-dist
+      - name: PHP tooling smoke (PHPUnit 13.5.4 on pinned PHP)
+        run: vendor/bin/phpunit
+
+      # ---- Dependency + secret scan (00/06 §7, pinned scanners) ----
+      - name: npm audit (high/critical = red)
+        run: npm audit --audit-level=high
+      - name: composer audit
+        run: composer audit
+      - name: gitleaks 8.30.1 (pinned binary + sha256) secret scan
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          test "$(/tmp/gitleaks version)" = "8.30.1"
+          /tmp/gitleaks detect --source . --redact --exit-code 1
+
+      - name: Upload plan-consistency output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plan-consistency-output
+          path: plan-consistency-output.md
+          if-no-files-found: error
+
+  # Coverage gate (00/06 §7, fix round 4): SEPARATE and NON-REQUIRED until
+  # phase 1. The PHP denominator (production core/theme code) is empty until
+  # the phase-1 skeleton (JS-P0-T49) lands, and check-coverage.mjs rightly
+  # reports that empty set red; putting it in the required job would block
+  # every merge today. Promotion rule: at the phase-1 skeleton, before G1,
+  # add this job to the branch-protection required checks. Inside the job,
+  # JS coverage already blocks (thresholds met by tests, not lowered), and
+  # the PHP step blocks automatically as soon as the first production PHP
+  # file exists; until then it asserts the empty denominator is reported
+  # red (empty-green would fail this step), so nothing is silently green.
+  coverage:
+    name: coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.1"
+      - name: Pin and assert npm 10.9.4 (tarball integrity locked)
+        run: |
+          curl -sSfL -o /tmp/npm-10.9.4.tgz https://registry.npmjs.org/npm/-/npm-10.9.4.tgz
+          python3 -c "import hashlib,base64,sys; d=open('/tmp/npm-10.9.4.tgz','rb').read(); got='sha512-'+base64.b64encode(hashlib.sha512(d).digest()).decode(); want='sha512-OnUG836FwboQIbqtefDNlyR0gTHzIfwRfE3DuiNewBvnMnWEpB0VEXwBlFVgqpNzIgYo/MHh3d2Hel/pszapAA=='; sys.exit(0 if got==want else 1)"
+          npm install -g /tmp/npm-10.9.4.tgz
+          test "$(node -v)" = "v24.22.1"
+          test "$(npm -v)" = "10.9.4"
+      - name: npm ci (lockfile only, engine-strict)
+        run: npm ci
+      - name: JS coverage gate (@vitest/coverage-v8 5.1.2, non-empty denominator)
+        run: |
+          npx vitest run --coverage
+          node scripts/check-coverage.mjs --js coverage/js/coverage-summary.json
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.4.23"
+          tools: composer:2.11.4
+          coverage: xdebug-3.5.3
+      - name: Assert pinned PHP/Composer/Xdebug
+        run: |
+          php -r 'exit(PHP_VERSION === "8.4.23" ? 0 : 1);'
+          composer --version | grep -q "Composer version 2.11.4"
+          php -r 'exit(phpversion("xdebug") === "3.5.3" ? 0 : 1);'
+      - name: composer install (lockfile only)
+        run: composer install --no-interaction --prefer-dist
+      - name: PHP coverage gate (Xdebug 3.5.3; blocks once production PHP exists)
+        run: |
+          mkdir -p coverage/php
+          vendor/bin/phpunit --coverage-clover coverage/php/clover.xml
+          prod_php="$(find wp-content/plugins/jaamstore-core/src \
+                           wp-content/themes/jaamstore/inc -name '*.php' | wc -l)"
+          echo "production PHP files in coverage denominator: $prod_php"
+          if [ "$prod_php" -eq 0 ]; then
+            echo "::warning::PHP coverage denominator is empty until the phase-1 skeleton (JS-P0-T49); this job is non-required until then and must be promoted to a required check before G1 (00/06 §7)."
+            if node scripts/check-coverage.mjs --php coverage/php/clover.xml; then
+              echo "FAIL empty PHP coverage denominator reported green"
+              exit 1
+            fi
+            echo "empty denominator correctly reported red (expected until phase 1)"
+          else
+            node scripts/check-coverage.mjs --php coverage/php/clover.xml
+          fi
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-reports
+          path: coverage/
+          if-no-files-found: warn

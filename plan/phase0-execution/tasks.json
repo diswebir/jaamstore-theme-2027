@@ -1,0 +1,1112 @@
+{
+ "JS-P0-T01": {
+  "file": "plan/00-discovery-and-architecture/01-reference-audit-and-assets.md",
+  "cells": [
+   "JS-P0-T01",
+   "—",
+   "`plan/00/assets-manifest.json`",
+   "Given رفرنس، When ممیزی اجرا شود، Then هر ۳۳ دارایی با مسیر/hash/ابعاد/کاربرد ثبت است",
+   "اسکریپت manifest در CI؛ شمارش ۲۳+۱۰",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "معمار نرم‌افزار"
+  ]
+ },
+ "JS-P0-T02": {
+  "file": "plan/00-discovery-and-architecture/01-reference-audit-and-assets.md",
+  "cells": [
+   "JS-P0-T02",
+   "JS-P0-T01",
+   "`assets/images/store/`، `assets-src/{store,fallbacks}/`، `assets/images/fallbacks/` (فقط مشتق)",
+   "Given manifest، When کپی انجام شود، Then hash مقصد=مبدأ برای هر ۳۳ فایل",
+   "`sha256sum -c` در CI",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "معمار نرم‌افزار"
+  ]
+ },
+ "JS-P0-T03": {
+  "file": "plan/00-discovery-and-architecture/01-reference-audit-and-assets.md",
+  "cells": [
+   "JS-P0-T03",
+   "—",
+   "`plan/00/demo-removal.md`",
+   "Given فهرست §۲، When grep روی قالب، Then صفر نتیجه برای هر ۷ شناسه دمو با الگوی کامل شامل `getPrebuiltArchive` و `download-btn-label` و aliasهای `pages.tsx` (برهنه و فارسی) و کامنت `Project archive download` و تست منفی نمونه آلوده و حفظ قواعد سالم فوتر navigation",
+   "grep gate در CI",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "معمار نرم‌افزار"
+  ]
+ },
+ "JS-P0-T04": {
+  "file": "plan/00-discovery-and-architecture/01-reference-audit-and-assets.md",
+  "cells": [
+   "JS-P0-T04",
+   "—",
+   "`plan/00/page-state-matrix.md`",
+   "Given §۴، When بازبینی شود، Then هر صفحه/حالت مالک و عرض و سلکتور لنگر و راه‌اندازی مشخص دارد و هیچ سلکتور نامشخصی نیست",
+   "چک‌لیست گیت G0",
+   "contract",
+   "فاز ۴",
+   "۱",
+   "G0",
+   "طراح UX/UI"
+  ]
+ },
+ "JS-P0-T05": {
+  "file": "plan/00-discovery-and-architecture/01-reference-audit-and-assets.md",
+  "cells": [
+   "JS-P0-T05",
+   "JS-P0-T04",
+   "`tests/visual/baselines/`",
+   "Given فهرست برشمرده ۷۰ حالت §۴ با یک لنگر برای هر حالت و رندر تأییدشده خود قالب با فیکسچر ۷۵۲ (حکم اسپایک فونت README §۲.۱؛ baseline از رفرنس گرفته نمی‌شود)، When اسکرین‌شات ماتریس گرفته شود، Then baseline هر ۵۶۷ سلول با شناسه `V-*` و لنگر برشمرده همان حالت ذخیره و نام‌گذاری قطعی `page--state--anchor--width.png` است؛ در G0 فقط تعریف ماتریس/manifest قفل می‌شود و تولید baseline پس از اسپایک فونت در G1 و تکمیل ماتریس در G4 است",
+   "اجرای Playwright visual + بازشماری `plan-consistency`",
+   "probe",
+   "فاز ۴",
+   "۱",
+   "G4",
+   "طراح UX/UI"
+  ]
+ },
+ "JS-P0-T06": {
+  "file": "plan/00-discovery-and-architecture/01-reference-audit-and-assets.md",
+  "cells": [
+   "JS-P0-T06",
+   "—",
+   "`plan/00/css-inventory.md`",
+   "Given ۷ فایل CSS، When ممیزی شود، Then توکن‌ها/کلاس‌ها (۲۸۱ واقعی، دمو جدا)/نقاط شکست/رنگ هگز/فونت/z-index/سایه با منبع ثبت‌اند و نقشه ماژول CSS/JS به مسیر هست",
+   "diff توکن `:root` در فاز ۱",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "طراح UX/UI"
+  ]
+ },
+ "JS-P0-T07": {
+  "file": "plan/00-discovery-and-architecture/01-reference-audit-and-assets.md",
+  "cells": [
+   "JS-P0-T07",
+   "—",
+   "`assets/js/timings.js` (قرارداد)",
+   "Given رفرنس، When تایمینگ استخراج شود، Then هر ثابت منبع فایل:خط دارد",
+   "تست واحد ثابت‌ها",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "طراح UX/UI"
+  ]
+ },
+ "JS-P0-T08": {
+  "file": "plan/00-discovery-and-architecture/01-reference-audit-and-assets.md",
+  "cells": [
+   "JS-P0-T08",
+   "JS-P0-T01، JS-P0-T02، JS-P0-T03، JS-P0-T04، JS-P0-T05، JS-P0-T06، JS-P0-T07",
+   "همین سند",
+   "Given همه خروجی‌ها، When گیت G0، Then هیچ صفحه/حالت/دارایی بی‌مالک نیست",
+   "رکورد گیت G0",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "معمار نرم‌افزار"
+  ]
+ },
+ "JS-P0-T09": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T09",
+   "JS-P0-T08",
+   "`plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md`",
+   "Given تصمیم core، When ADR ثبت شود، Then جایگزین و ریسک ردشده مستند است",
+   "بازبینی G0",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T10": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T10",
+   "JS-P0-T09",
+   "اسکلت قالب+core",
+   "Given WP واقعی، When هر دو فعال شوند، Then بدون خطا و با نسخه سازگار بوت می‌شوند",
+   "پروب WP واقعی `06 §4`",
+   "probe",
+   "فاز ۱",
+   "۱",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T11": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T11",
+   "JS-P0-T10",
+   "`inc/Setup/ClassicMode.php`",
+   "Given هر post type و صفحه widgets، When ویرایش باز شود، Then `use_block_editor_for_post_type` و `use_block_editor_for_post` و `use_widgets_block_editor` هر سه `false` و TinyMCE کلاسیک است و بلوک نیست",
+   "تست یکپارچه + E2E ادمین",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T12": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T12",
+   "JS-P0-T10",
+   "`inc/Bootstrap.php`",
+   "Given core غیرفعال، When خانه/فروشگاه باز شود، Then degrade بدون fatal + هشدار ادمین",
+   "پروب degrade در CI",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T13": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T13",
+   "JS-P0-T10",
+   "Bootstrap core",
+   "Given Woo غیرفعال، When سایت باز شود، Then مجله/برگه سالم و فروشگاه پیام واضح دارد",
+   "پروب بدون Woo",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T14": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T14",
+   "JS-P0-T10",
+   "`inc/Setup/Enqueue.php`",
+   "Given فرانت، When assetها لود شوند، Then CSS/JS وو و گوتنبرگ نیست و بودجه پاس است",
+   "تست enqueue + بودجه",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T15": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T15",
+   "JS-P0-T10",
+   "`src/Contracts/`",
+   "Given قالب، When داده بخواهد، Then فقط از interface core می‌گیرد (grep جدول ایندکس در قالب=صفر)",
+   "معماری‌تست/grep",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T16": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T16",
+   "JS-P0-T10",
+   "`src/Support/Cache.php`",
+   "Given تغییر محصول، When ذخیره شود، Then کش مرتبط باطل و بقیه سالم است",
+   "تست یکپارچه کش",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T17": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T17",
+   "JS-P0-T11",
+   "`editor-style.css`",
+   "Given TinyMCE، When مقاله نوشته شود، Then وزیرمتن RTL و خروجی فرانت هم‌خوان است",
+   "اسکرین‌شات ادمین/فرانت",
+   "contract",
+   "فاز ۷",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T18": {
+  "file": "plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md",
+  "cells": [
+   "JS-P0-T18",
+   "JS-P0-T10، JS-P0-T11، JS-P0-T12، JS-P0-T13، JS-P0-T14، JS-P0-T15، JS-P0-T16، JS-P0-T17",
+   "همین سند",
+   "Given ساختار واقعی، When با سند مقایسه شود، Then انحراف صفر یا سند به‌روز است",
+   "چک‌لیست G1",
+   "contract",
+   "فاز ۱",
+   "۱",
+   "G0 (فقط قفل قرارداد؛ بستن واقعی: تعویق تا G1، در G0 بسته نیست)",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T19": {
+  "file": "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md",
+  "cells": [
+   "JS-P0-T19",
+   "JS-P0-T10",
+   "`src/Migration/Permalinks.php`",
+   "Given نصب تازه با ساختار پیش‌فرض permalink وردپرس/ووکامرس، When برگه‌ها ساخته و ابزار permalink §۴ اجرا شود و درخواست عادی بعدی صف flush را مصرف کند، Then مسیرهای تازه محصول/دسته/نوشته 404 نیستند و بررسی سلامت زمان اجرای §۴ (گزارش سلامت تب ۷، کار ۱۵دقیقه‌ای تا تعیین تکلیف صف) وضعیت «در صف» را به «اعمال شد» می‌برد و در حالت تزریق `.htaccess` نانوشتنی/مسیر 404مانده خطای صریح «flush اعمال نشده» می‌نشاند، و اجرای دوباره ابزار روی مقادیر درست هیچ تغییر و صف تازه‌ای نمی‌سازد و هر ۳۵ الگوی مسیر جدول §۱ طبق تعریف شمارش همان جدول (۱۹ مسیر محتوایی + alias و صفحه‌بندی فرود و 404 + ۱۳ endpoint ووکامرس شامل `payment-methods`) با قالب و وضعیت درست است: مسیر محتوایی و endpoint معتبر 200، فرود facet شناخته 200 و ناشناخته 404، aliasها 301 و endpointها `noindex`",
+   "پروب مسیر روی WP واقعی",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T20": {
+  "file": "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md",
+  "cells": [
+   "JS-P0-T20",
+   "JS-P0-T19",
+   "`src/Migration/` + جدول ریدایرکت core",
+   "Given هر alias، When درخواست شود، Then دقیقاً یک 301 به canonical",
+   "تست یکپارچه ریدایرکت",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T21": {
+  "file": "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md",
+  "cells": [
+   "JS-P0-T21",
+   "JS-P0-T19",
+   "`jaam_page_url()`",
+   "Given تغییر نامک برگه مقایسه، When هدر رندر شود، Then همه لینک‌ها نامک جدید و نامک قدیم 301 است",
+   "E2E + یکپارچه",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T22": {
+  "file": "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md",
+  "cells": [
+   "JS-P0-T22",
+   "JS-P0-T19",
+   "ابزار برگه سیستمی",
+   "Given اجرای دوم ابزار، When کلیک شود، Then صفر برگه تکراری و صفر بازنویسی محتوا",
+   "تست idempotency",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T23": {
+  "file": "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md",
+  "cells": [
+   "JS-P0-T23",
+   "JS-P0-T19",
+   "Permalinks",
+   "Given برگه سیستمی حذف‌شده، When فرانت باز شود، Then بدون لینک شکسته + هشدار ادمین",
+   "پروب degrade مسیر",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T24": {
+  "file": "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md",
+  "cells": [
+   "JS-P0-T24",
+   "JS-P0-T20",
+   "تست زنجیره",
+   "Given همه alias/ریدایرکت‌ها، When پیمایش شود، Then هیچ حلقه و هیچ زنجیره >۱ نیست",
+   "اسکریپت CI",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T25": {
+  "file": "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md",
+  "cells": [
+   "JS-P0-T25",
+   "JS-P0-T19",
+   "رزرو نامک",
+   "Given ساخت محصول با slug=`compare`، When ذخیره شود، Then هشدار/جلوگیری از تداخل",
+   "تست ادمین",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T26": {
+  "file": "plan/00-discovery-and-architecture/03-routing-permalinks-and-system-pages.md",
+  "cells": [
+   "JS-P0-T26",
+   "JS-P0-T19، JS-P0-T20، JS-P0-T21، JS-P0-T22، JS-P0-T23، JS-P0-T24، JS-P0-T25",
+   "همین سند",
+   "Given جدول مسیر، When با سایت واقعی سنجیده شود، Then انحراف صفر",
+   "رکورد G1/G8",
+   "contract",
+   "فاز ۱",
+   "۰٫۵",
+   "G0 (فقط قفل قرارداد؛ بستن واقعی: تعویق تا G1 و تأیید نهایی با موجودی واقعی در G8، در G0 بسته نیست)",
+   "متخصص سئو"
+  ]
+ },
+ "JS-P0-T27": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T27",
+   "JS-P0-T09",
+   "`src/Contracts/DTO/{Brand,Price,Badge,Image,ProductSummary,ProductCard,ProductDetail,Category,MegaMenu,ArticleCard,Facet,Chip,SearchResult,CollectionResult,OrderItem,OrderTotals,TimelineEvent,Order,ShippingQuote,CartItem,Cart,State,Toggle}DTO.php`",
+   "Given DTOها، When قالب/JS مصرف کند، Then تایپ و nullable طبق §۴ است",
+   "تست واحد + snapshot قرارداد",
+   "contract",
+   "فاز ۳",
+   "۱",
+   "G0",
+   "معمار نرم‌افزار"
+  ]
+ },
+ "JS-P0-T28": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T28",
+   "JS-P0-T27",
+   "ADR تأیید طرح §۲ یا ADR طرح جایگزین + رکورد سنجش اسپایک (پیاده‌سازی تولیدی `JS-P3-T01` است، نه این تسک)",
+   "Given فیکسچر ۷۵۲ و طرح سه‌جدولی §۲، When اسپایک در سقف زمان‌جعبه‌ای اجرا شود، Then شاهد قبولی/رد جدول spike همین سند سنجیده و تصمیم با ADR ثبت است؛ کد تولیدی در این تسک تحویل نمی‌شود",
+   "سنجش بک‌فیل و p95 روی فیکسچر + بازبینی ADR",
+   "spike",
+   "فاز ۳",
+   "۱",
+   "G3",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T29": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T29",
+   "JS-P0-T28",
+   "`src/Index/IndexBuilder.php`، `src/Index/IndexWriter.php`، `src/Index/IndexHooks.php`",
+   "Given ذخیره/حذف محصول، When هوک اجرا شود، Then هر سه جدول catalog/tokens/facets تراکنشی و با dedupe هش درست می‌شوند",
+   "یکپارچه با فیکسچر لبه‌ای",
+   "contract",
+   "فاز ۳",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T30": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T30",
+   "JS-P0-T29",
+   "قرارداد نام هوک‌های چرخه عمر در §۲ یا ADR آشتی دوره‌ای (پیاده‌سازی `JS-P3-T09` تا `JS-P3-T13` است)",
+   "Given ماتریس ذخیره/حذف/واریانت/قیمت/موجودی روی WP واقعی، When اسپایک اجرا شود، Then صفر ردیف کهنه یا ADR آشتی دوره‌ای با شاهد عددی ثبت است",
+   "ماتریس هوک روی WP واقعی + شمارش ردیف کهنه",
+   "spike",
+   "فاز ۳",
+   "۰٫۵",
+   "G3",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T31": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T31",
+   "JS-P0-T29",
+   "قرارداد self-heal §۲ یا ADR محدودکردن آن (پیاده‌سازی `JS-P3-T14` و `JS-P3-T15` است)",
+   "Given ردیف گمشده/کهنه عمدی، When خواندن و self-heal آزموده شود، Then DTO زنده در سقف کوئری README §۷ یا شاهد رد و ADR محدودکننده ثبت است",
+   "خرابی تزریقی + شمارش کوئری مسیر",
+   "spike",
+   "فاز ۳",
+   "۰٫۵",
+   "G3",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T32": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T32",
+   "JS-P0-T27",
+   "`src/Options/OptionsSchema.php`، `src/Options/MetaDecoder.php`",
+   "Given آپشن/متای خراب هر نوع، When خوانده شود، Then 200 با پیش‌فرض امن + لاگ، صفر fatal",
+   "فازینگ decoder",
+   "contract",
+   "فاز ۲",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T33": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T33",
+   "JS-P0-T32",
+   "Options revision",
+   "Given دو ذخیره هم‌زمان، When دومی با revision کهنه بیاید، Then 409 و بدون بازنویسی خاموش",
+   "تست هم‌زمانی",
+   "contract",
+   "فاز ۲",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T34": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T34",
+   "JS-P0-T27",
+   "`src/Catalog/AttributeMapper.php`",
+   "Given تعارض منابع برند، When نگاشت شود، Then ترتیب §۷ و `brand_source` درست است",
+   "تست واحد ماتریس اولویت",
+   "contract",
+   "فاز ۳",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T35": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T35",
+   "JS-P0-T28,JS-P0-T34",
+   "`src/Api/CatalogEndpoint.php`",
+   "Given فیلتر/جستجوی نامعتبر، When درخواست شود، Then خطای §۵ با fields و بدون اسکن postmeta",
+   "تست قرارداد REST + Query Monitor",
+   "contract",
+   "فاز ۳",
+   "۱",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T36": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T36",
+   "JS-P0-T27",
+   "`src/Session/SessionStore.php`، `src/Session/SessionLifecycle.php`، `src/Session/LegacyCartMigration.php`، `/state`",
+   "Given session جم و سبد ووکامرس، When sync شود، Then علاقه‌مندی/مقایسه از session و سبد فقط از `WC()->cart` است و ادغام ورود درست است",
+   "E2E session/merge",
+   "contract",
+   "فاز ۶",
+   "۱",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T37": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T37",
+   "JS-P0-T36",
+   "`src/Orders/OrderCreator.php`، `src/Orders/CheckoutContract.php`، `src/Orders/StockReservation.php`، `/orders`",
+   "Given POST تکراری همان کلید، When ثبت شود، Then یک سفارش و یک کد JM",
+   "تست idempotency",
+   "contract",
+   "فاز ۶",
+   "۱",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T38": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T38",
+   "JS-P0-T37",
+   "`/orders/trace`",
+   "Given کد/موبایل اشتباه، When پیگیری شود، Then خطای یکدست بدون افشای وجود سفارش",
+   "تست ضد شمارش",
+   "contract",
+   "فاز ۶",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T39": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T39",
+   "JS-P0-T35، JS-P0-T36، JS-P0-T37، JS-P0-T38",
+   "پوشش خطا/کش REST",
+   "Given هر endpoint، When خطا/موفقیت، Then پوشش §۵ و هدر کش درست است",
+   "تست قرارداد همه endpointها",
+   "contract",
+   "فاز ۶",
+   "۰٫۵",
+   "G0",
+   "توسعه‌دهنده ارشد وردپرس"
+  ]
+ },
+ "JS-P0-T40": {
+  "file": "plan/00-discovery-and-architecture/04-contracts-and-data-model.md",
+  "cells": [
+   "JS-P0-T40",
+   "JS-P0-T27، JS-P0-T28، JS-P0-T29، JS-P0-T30، JS-P0-T31، JS-P0-T32، JS-P0-T33، JS-P0-T34، JS-P0-T35، JS-P0-T36، JS-P0-T37، JS-P0-T38، JS-P0-T39",
+   "همین سند",
+   "Given پیاده‌سازی، When با سند سنجیده شود، Then انحراف صفر یا نسخه اسکیما+ADR",
+   "رکورد G3/G6",
+   "contract",
+   "فاز ۶",
+   "۰٫۵",
+   "G0 (فقط قفل قرارداد؛ بستن واقعی: تعویق تا G6 با مقابله میانی G3، در G0 بسته نیست)",
+   "معمار نرم‌افزار"
+  ]
+ },
+ "JS-P0-T41": {
+  "file": "plan/00-discovery-and-architecture/05-security-threat-model.md",
+  "cells": [
+   "JS-P0-T41",
+   "JS-P0-T09",
+   "`src/Roles/ShopManagerRole.php`، `src/Roles/CapabilityMatrix.php`",
+   "Given نصب core، When نقش فروشنده ساخته شود، Then ماتریس یگانه فاز ۲ §7.1 دقیق اعمال است",
+   "تست capability مثبت/منفی",
+   "contract",
+   "فاز ۲",
+   "۰٫۵",
+   "G0",
+   "مهندس امنیت/AppSec"
+  ]
+ },
+ "JS-P0-T42": {
+  "file": "plan/00-discovery-and-architecture/05-security-threat-model.md",
+  "cells": [
+   "JS-P0-T42",
+   "JS-P0-T41",
+   "همه handlerهای ادمین/REST",
+   "Given درخواست بدون/با nonce غلط، When ارسال شود، Then 403 و صفر تغییر",
+   "تست CSRF خودکار",
+   "probe",
+   "فاز ۲",
+   "۰٫۵",
+   "G2",
+   "مهندس امنیت/AppSec"
+  ]
+ },
+ "JS-P0-T43": {
+  "file": "plan/00-discovery-and-architecture/05-security-threat-model.md",
+  "cells": [
+   "JS-P0-T43",
+   "JS-P0-T32",
+   "قالب‌ها + decoder",
+   "Given payload XSS در هر فیلد، When رندر شود، Then خروجی escape و بی‌اجرا است",
+   "تست XSS ذخیره‌شده",
+   "probe",
+   "فاز ۲",
+   "۰٫۵",
+   "G2",
+   "مهندس امنیت/AppSec"
+  ]
+ },
+ "JS-P0-T44": {
+  "file": "plan/00-discovery-and-architecture/05-security-threat-model.md",
+  "cells": [
+   "JS-P0-T44",
+   "JS-P0-T35، JS-P0-T36، JS-P0-T37، JS-P0-T38",
+   "`src/Security/RateLimit.php`",
+   "Given عبور از سقف §۵، When درخواست شود، Then 429+Retry-After و UI سالم",
+   "تست rate-limit",
+   "probe",
+   "فاز ۶",
+   "۰٫۵",
+   "G6",
+   "مهندس امنیت/AppSec"
+  ]
+ },
+ "JS-P0-T45": {
+  "file": "plan/00-discovery-and-architecture/05-security-threat-model.md",
+  "cells": [
+   "JS-P0-T45",
+   "JS-P0-T36",
+   "session/کوکی",
+   "Given کوکی دست‌کاری‌شده/منقضی، When درخواست شود، Then session تازه امن، بدون افشای داده دیگری",
+   "تست session fixation/tamper",
+   "probe",
+   "فاز ۶",
+   "۰٫۵",
+   "G6",
+   "مهندس امنیت/AppSec"
+  ]
+ },
+ "JS-P0-T46": {
+  "file": "plan/00-discovery-and-architecture/05-security-threat-model.md",
+  "cells": [
+   "JS-P0-T46",
+   "JS-P0-T41",
+   "آپلود/preset",
+   "Given فایل/کلید مخرب (`../`, SVG اسکریپت‌دار)، When ذخیره شود، Then رد امن",
+   "تست آپلود",
+   "probe",
+   "فاز ۶",
+   "۰٫۵",
+   "G6",
+   "مهندس امنیت/AppSec"
+  ]
+ },
+ "JS-P0-T47": {
+  "file": "plan/00-discovery-and-architecture/05-security-threat-model.md",
+  "cells": [
+   "JS-P0-T47",
+   "JS-P0-T37",
+   "لاگ/حریم خصوصی",
+   "Given ثبت سفارش، When لاگ خوانده شود، Then موبایل ماسک و token غایب است",
+   "تست لاگ",
+   "probe",
+   "فاز ۶",
+   "۰٫۵",
+   "G6",
+   "مهندس امنیت/AppSec"
+  ]
+ },
+ "JS-P0-T48": {
+  "file": "plan/00-discovery-and-architecture/05-security-threat-model.md",
+  "cells": [
+   "JS-P0-T48",
+   "JS-P0-T41، JS-P0-T42، JS-P0-T43، JS-P0-T44، JS-P0-T45، JS-P0-T46، JS-P0-T47",
+   "همین سند + گزارش ممیزی",
+   "Given ممیزی فاز ۸، When چک‌لیست §۲–§۸ اجرا شود، Then یافته بحرانی/بالا صفر",
+   "اسکن + بازبینی دستی امضاشده",
+   "contract",
+   "فاز ۸",
+   "۱",
+   "G0 (فقط قفل قرارداد؛ بستن واقعی: اجرا باز تا ممیزی G8، در G0 بسته نیست)",
+   "مهندس امنیت/AppSec"
+  ]
+ },
+ "JS-P0-T49": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T49",
+   "JS-P0-T10",
+   "`tests/` اسکلت + CI",
+   "Given PR نمونه، When CI اجرا شود، Then همه مراحل §۷ با artifact گزارش می‌دهند",
+   "اجرای CI",
+   "probe",
+   "فاز ۱",
+   "۱",
+   "G1",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T50": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T50",
+   "JS-P0-T49",
+   "`fixtures/reference-752`",
+   "Given seed دوباره، When شمارش شود، Then دقیقاً ۷۵۲ محصول بدون تکرار",
+   "تست seed idempotent",
+   "probe",
+   "فاز ۳",
+   "۱",
+   "G3",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T51": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T51",
+   "JS-P0-T50",
+   "`fixtures/edge`",
+   "Given هر حالت لبه‌ای، When صفحه/REST خوانده شود، Then بدون 500 و رفتار قرارداد",
+   "یکپارچه + E2E لبه‌ای",
+   "probe",
+   "فاز ۳",
+   "۰٫۵",
+   "G3",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T52": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T52",
+   "JS-P0-T49",
+   "پروب WP واقعی",
+   "Given نصب کامل، When پروب §۴ اجرا شود، Then همه سبز و لاگ تمیز",
+   "پروب در CI",
+   "probe",
+   "فاز ۱",
+   "۱",
+   "G1",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T53": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T53",
+   "JS-P0-T05,JS-P0-T50",
+   "`tests/visual/`",
+   "Given تغییر بصری عمدی کوچک، When مقایسه شود، Then diff و رد/قبول طبق آستانه",
+   "تست آستانه بصری",
+   "probe",
+   "فاز ۵",
+   "۱",
+   "G5",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T54": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T54",
+   "JS-P0-T50",
+   "Lighthouse/Query پروب",
+   "Given فیکسچر ۷۵۲، When سنجش §۶، Then گزارش بودجه با میانه ۳ اجرا",
+   "اجرای شبانه",
+   "probe",
+   "فاز ۳",
+   "۰٫۵",
+   "G3",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T55": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T55",
+   "JS-P0-T35، JS-P0-T36، JS-P0-T37، JS-P0-T38",
+   "تست قرارداد REST",
+   "Given هر endpoint، When سناریو موفق/خطا، Then پوشش و کد §۵ سند 04",
+   "یکپارچه REST",
+   "probe",
+   "فاز ۶",
+   "۰٫۵",
+   "G6",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T56": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T56",
+   "JS-P0-T41، JS-P0-T42، JS-P0-T43، JS-P0-T44، JS-P0-T45، JS-P0-T46، JS-P0-T47",
+   "تست امنیت",
+   "Given ماتریس فاز ۲ §7.1 و CSRF/XSS/rate-limit، When اجرا شود، Then همه منفی‌ها 403/429 و خروجی امن",
+   "مجموعه امنیت CI",
+   "probe",
+   "فاز ۶",
+   "۰٫۵",
+   "G6",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T57": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T57",
+   "JS-P0-T49",
+   "fake درگاه/ایمیل",
+   "Given ثبت سفارش و اعلان، When تست شود، Then بدون شبکه بیرونی و با قرارداد stub",
+   "یکپارچه با fake",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T58": {
+  "file": "plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md",
+  "cells": [
+   "JS-P0-T58",
+   "JS-P0-T49، JS-P0-T52، JS-P0-T57",
+   "همین سند",
+   "Given گزارش CI یک هفته تا G1، When بازبینی شود، Then تست فلکی بی‌مالک صفر و سیاست فلکی در رکورد هر گیت بعدی اعمال می‌شود",
+   "رکورد هر گیت",
+   "probe",
+   "فاز ۱",
+   "۰٫۵",
+   "G1",
+   "مهندس QA و تست"
+  ]
+ },
+ "JS-P0-T59": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T59",
+   "JS-P0-T20",
+   "دفتر شواهد §۲.۱ + تصمیم پوشش یا ADR تعویق کات‌اور (موجودی تولیدی `migration/url-inventory.csv` خروجی `JS-P8-T12` است)",
+   "Given منابع موجودی و چک‌لیست دسترسی §۲.۱، When اسپایک اجرا شود، Then پوشش هر منبع با شمارش خام و hash ثبت یا «دسترسی لازم» با مالک و مهلت صریح است و تصمیم ادامه/تعویق کات‌اور ثبت شده و بستن با ADR تعویق «بسته با ریسک منتقل‌شده به `JS-P8-T12`» است، نه بسته کامل؛ عدد زنده ساخته نمی‌شود",
+   "بازبینی دفتر شواهد و چک‌لیست دسترسی",
+   "spike",
+   "فاز ۸",
+   "۱",
+   "G8",
+   "متخصص سئو"
+  ]
+ },
+ "JS-P0-T60": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T60",
+   "JS-P0-T59",
+   "جدول ریدایرکت core (`src/Migration/`)",
+   "Given موجودی، When ریدایرکت اعمال شود، Then هر old دقیقاً یک 301/keep/410 درست",
+   "تست خودکار روی همه ردیف‌ها",
+   "probe",
+   "فاز ۸",
+   "۰٫۵",
+   "G8",
+   "متخصص سئو"
+  ]
+ },
+ "JS-P0-T61": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T61",
+   "JS-P0-T10",
+   "استیجینگ",
+   "Given کپی تولید، When قالب جدید فعال شود، Then پروب و E2E روی داده واقعی سبز",
+   "پروب استیجینگ",
+   "probe",
+   "فاز ۸",
+   "۱",
+   "G8",
+   "مدیر پروژه"
+  ]
+ },
+ "JS-P0-T62": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T62",
+   "JS-P0-T61",
+   "اسکریپت‌های migration",
+   "Given اجرای دوباره، When migration تکرار شود، Then idempotent و بدون از دست رفتن داده",
+   "تست migration",
+   "probe",
+   "فاز ۸",
+   "۰٫۵",
+   "G8",
+   "مدیر پروژه"
+  ]
+ },
+ "JS-P0-T63": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T63",
+   "JS-P0-T61",
+   "چک‌لیست کات‌اور امضاشده با زمان هر گام یا ADR پنجره/ترتیب تازه (اجرای تولیدی `JS-P8-T34` و `JS-P8-T35` است)",
+   "Given تمرین کامل استیجینگ، When زمان گرفته شود، Then کل کات‌اور از شروع فریز تا بازکردن ایندکس حداکثر ۱۲۰ دقیقه است (بکاپ و استقرار و migration حداکثر ۴۵، بک‌فیل و پروب حداکثر ۴۵، سفارش آزمایشی و بازکردن ایندکس حداکثر ۳۰) و معیار abort روشن است؛ پنجره کوتاه‌تر فروشنده فقط با ADR پیش از شروع این تسک معتبر است",
+   "تمرین استیجینگ زمان‌دار امضاشده",
+   "spike",
+   "فاز ۸",
+   "۱",
+   "G8",
+   "مدیر پروژه"
+  ]
+ },
+ "JS-P0-T64": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T64",
+   "JS-P0-T63",
+   "رکورد تمرین رول‌بک با تطبیق شش‌گانه §۵ یا ADR اصلاح اسکریپت (اجرای تولیدی `JS-P8-T34` است)",
+   "Given رول‌بک تمرینی، When اجرا شود، Then بازگشت کامل حداکثر ۳۰ دقیقه و همه داده پنجره (سفارش، قیمت، محتوا، تنظیمات، تراکنش درگاه، کد پیگیری و نشست کاربر تازه) با انتقال اسکریپتی و تطبیق شش‌گانه §۵ (شمارش و مبلغ سفارش، موجودی، مصرف کوپن، جمع مبلغ درگاه در برابر سفارش و قیمت‌های پنجره) صفر اختلاف و اعلان دوباره صفر است، بدون ثبت دستی و رکورد تمرین امضا شده است",
+   "تمرین رول‌بک زمان‌دار + تطبیق شش‌گانه",
+   "spike",
+   "فاز ۸",
+   "۱",
+   "G8",
+   "مدیر پروژه"
+  ]
+ },
+ "JS-P0-T65": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T65",
+   "JS-P0-T41",
+   "ادمین قیمت گروهی",
+   "Given قرارداد قیمت گروهی فاز ۲، When در عملیات روزانه اجرا شود، Then رفتار دقیقاً همان قرارداد یگانه است و قرارداد دومی در اسناد نیست",
+   "E2E merchant-day",
+   "contract",
+   "فاز ۲",
+   "۱",
+   "G0",
+   "مدافع صاحب فروشگاه"
+  ]
+ },
+ "JS-P0-T66": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T66",
+   "JS-P0-T37",
+   "اعلان سفارش",
+   "Given سفارش جدید و شکست قطعی ارسال اول، When retry شود، Then اعلان می‌رسد؛ و Given کرش حین ارسال، Then وضعیت `unknown` بدون retry خودکار و با هشدار ادمین است و نشان فقط شمارش زنده awaiting است",
+   "یکپارچه با fake",
+   "contract",
+   "فاز ۶",
+   "۰٫۵",
+   "G0",
+   "مدیر پروژه"
+  ]
+ },
+ "JS-P0-T67": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T67",
+   "JS-P0-T41,JS-P0-T65",
+   "آنبوردینگ/نقش",
+   "Given فروشنده تازه، When چک‌لیست را برود، Then بدون توسعه‌دهنده قیمت و سفارش را اداره می‌کند (نه بدون مدیر: مدیر کل و جانشین و مهلت پاسخش در دفتر §۶.۱ نام‌برده‌اند)",
+   "تست پذیرش فروشنده",
+   "contract",
+   "فاز ۸",
+   "۰٫۵",
+   "G0",
+   "مدافع صاحب فروشگاه"
+  ]
+ },
+ "JS-P0-T68": {
+  "file": "plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md",
+  "cells": [
+   "JS-P0-T68",
+   "JS-P0-T59، JS-P0-T60، JS-P0-T61، JS-P0-T62، JS-P0-T63، JS-P0-T64، JS-P0-T65، JS-P0-T66، JS-P0-T67",
+   "رکورد لانچ",
+   "Given لانچ، When هفته اول پایش شود، Then گزارش §۷ و 404 تکمیلی ثبت است",
+   "رکورد G8",
+   "probe",
+   "فاز ۸",
+   "۰٫۵",
+   "G8",
+   "متخصص سئو"
+  ]
+ },
+ "JS-P0-T69": {
+  "file": "plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md",
+  "cells": [
+   "JS-P0-T69",
+   "JS-P0-T08",
+   "همین سند",
+   "Given ADR-001 تا ADR-025، When G0، Then وضعیت و پیامد هر کدام روشن و ADR باز صفر است (ADR-011 با حکم ۲۴ ماه بسته است)",
+   "بازبینی G0",
+   "contract",
+   "فاز ۰ (حاکمیت)",
+   "۰٫۵",
+   "G0",
+   "مدیر پروژه/برنامه‌ریز"
+  ]
+ },
+ "JS-P0-T70": {
+  "file": "plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md",
+  "cells": [
+   "JS-P0-T70",
+   "JS-P0-T59",
+   "ADR-009",
+   "Given موجودی URL، When ریدایرکت اعمال شود، Then مالک آن جدول core است و حجم با کش/ایندکس همان جدول پوشش داده می‌شود",
+   "تست ریدایرکت روی موجودی",
+   "contract",
+   "فاز ۰ (حاکمیت)",
+   "۰٫۵",
+   "G0",
+   "مدیر پروژه/برنامه‌ریز"
+  ]
+ },
+ "JS-P0-T71": {
+  "file": "plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md",
+  "cells": [
+   "JS-P0-T71",
+   "JS-P0-T37",
+   "ADR-010",
+   "Given سفارش JM، When اعلان ارسال شود، Then ایمیل+نشان+retry طبق تصمیم بسته v1 کار می‌کند و پیامکی در هسته نیست",
+   "تست اعلان JS-P0-T66 با fake ایمیل",
+   "contract",
+   "فاز ۰ (حاکمیت)",
+   "۰٫۵",
+   "G0",
+   "مدیر پروژه/برنامه‌ریز"
+  ]
+ },
+ "JS-P0-T72": {
+  "file": "plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md",
+  "cells": [
+   "JS-P0-T72",
+   "—",
+   "ریسک‌رجیستر",
+   "Given هر گیت، When بازبینی شود، Then ریسک ≥۱۲ مالک و اقدام تازه دارد",
+   "رکورد گیت",
+   "contract",
+   "فاز ۰ (حاکمیت)",
+   "۰٫۵",
+   "G0",
+   "مدیر پروژه/برنامه‌ریز"
+  ]
+ },
+ "JS-P0-T73": {
+  "file": "plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md",
+  "cells": [
+   "JS-P0-T73",
+   "JS-P0-T49",
+   "ماتریس ردیابی + اسکریپت `plan-consistency` در CI",
+   "Given نیازمندی/تسک جدید یا تغییر برآورد/سلول، When PR اسنادی باز شود، Then بررسی مکانیکی `00/06 §7` جمع برآورد در برابر README §۱۱، پوشش ۱۰۰٪ ردیابی، شمار سلول هر ردیف تسک، سقف برآورد ≤۱٫۰، بازشماری سلول بصری و grep متن‌های بازنده را مقابله می‌کند و قرمزی‌اش merge را می‌بندد",
+   "اجرای `plan-consistency` در CI و پیوست خروجی سبز به رکورد گیت",
+   "contract",
+   "فاز ۰ (حاکمیت)",
+   "۰٫۵",
+   "G0 (فقط قفل قرارداد؛ بستن واقعی: اجرا باز تا فعال‌سازی required check و اجرای واقعی PR حداکثر پیش از G1، در G0 بسته نیست)",
+   "مدیر پروژه/برنامه‌ریز"
+  ]
+ },
+ "JS-P0-T74": {
+  "file": "plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md",
+  "cells": [
+   "JS-P0-T74",
+   "JS-P0-T69، JS-P0-T70، JS-P0-T71، JS-P0-T72، JS-P0-T73",
+   "رکوردهای G0–G8",
+   "Given پایان هر فاز، When گیت ثبت شود، Then شواهد، ADR باز و ریسک قرمز با مالک آمده است",
+   "ممیزی رکورد گیت",
+   "contract",
+   "فاز ۰ (حاکمیت)",
+   "۰٫۵",
+   "G0",
+   "مدیر پروژه/برنامه‌ریز"
+  ]
+ }
+}

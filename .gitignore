@@ -1,0 +1,12 @@
+node_modules/
+vendor/
+test-results/
+playwright-report/
+lighthouse-reports/
+.coverage
+__pycache__/
+coverage/
+.phpunit.cache/
+.phpunit.result.cache
+dist/
+.tmp-local/

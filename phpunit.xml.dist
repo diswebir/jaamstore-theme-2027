@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PHPUnit config (G0 tool lock). WP integration suites are added by the
+     phase-1 test skeleton (JS-P0-T49) against the pinned WP/Woo in README §8;
+     this config only proves the locked runner executes.
+     Coverage denominator (fix round 3): production code only — core src/
+     and theme inc/ per 00/02 §3, never tests/php itself. Until phase-1
+     production PHP lands the denominator is empty and
+     scripts/check-coverage.mjs reports it red on purpose (00/06 §7:
+     empty-set green is not a gate pass). Fix round 4: that red lives in
+     the separate NON-REQUIRED coverage job, not in the required
+     plan-consistency job, and starts blocking inside the coverage job
+     as soon as the first production PHP file exists; the coverage job
+     is promoted to a required check at the phase-1 skeleton, before G1. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         colors="true"
+         failOnRisky="true"
+         failOnWarning="true"
+         failOnEmptyTestSuite="true">
+    <testsuites>
+        <testsuite name="unit-php">
+            <directory>tests/php</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">wp-content/plugins/jaamstore-core/src</directory>
+            <directory suffix=".php">wp-content/themes/jaamstore/inc</directory>
+        </include>
+    </source>
+</phpunit>
