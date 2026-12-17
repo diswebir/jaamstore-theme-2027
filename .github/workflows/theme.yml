@@ -63,6 +63,8 @@ jobs:
             wp plugin install woocommerce --activate
             ln -s "$GITHUB_WORKSPACE/wp-content/themes/jaamstore" wp-content/themes/jaamstore
             wp theme activate jaamstore
+            wp theme list --status=active
+            wp eval 'echo "template=" . get_template() . " fn=" . (function_exists("jaam_page_url") ? "y" : "n") . " bootstrap=" . (class_exists("JaamStore\\Bootstrap") ? "y" : "n") . " wc=" . (class_exists("WC_Product_Simple") ? "y" : "n") . PHP_EOL;'
             wp eval-file "$GITHUB_WORKSPACE/tests/wordpress.php" --user=qa | tee integration.log
             grep -F 'JaamStore integration assertions completed.' integration.log
             wp eval-file "$GITHUB_WORKSPACE/tests/orders.php" --user=qa | tee orders.log
