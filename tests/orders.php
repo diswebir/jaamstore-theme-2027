@@ -115,6 +115,9 @@ try {
     $first = $makeProduct('JaamStore Probe One', '1000000', 'instock');
     $second = $makeProduct('JaamStore Probe Two', '2000000', 'instock');
     $soldOut = $makeProduct('JaamStore Probe Sold Out', '3000000', 'outofstock');
+    // The real request carries a live product id; $payload above only feeds the
+    // pure validation checks with an injected orderable callback.
+    $orderPayload = array_replace($payload, ['items' => [['id' => $first, 'quantity' => 2]]]);
 
     Session::write(['favorites' => [$first], 'compare' => [$second], 'cart' => [['id' => $first, 'quantity' => 3]]]);
     $read = Session::read();
@@ -125,7 +128,7 @@ try {
     $assert(is_array($row) && str_contains((string) $row['data'], (string) $first), 'row persisted');
 
     // --- One request order, its code, status and admin cells. ---
-    $created = Orders::create($payload);
+    $created = Orders::create($orderPayload);
     $assert(is_array($created) && (bool) preg_match('/^JM\d{7}[0-9A-F]{4,}$/', $created['code']), 'JM tracking code');
     $orderIds[] = $created['id'];
     $order = wc_get_order($created['id']);
@@ -133,7 +136,8 @@ try {
     $assert((string) $order->get_meta(Orders::META_CODE) === $created['code'], 'code stored');
     $assert((string) $order->get_meta(Orders::META_PHONE) === '09121234567', 'phone stored');
     $assert($order->get_billing_phone() === '09121234567', 'billing phone cleaned');
-    $assert(count($order->get_items()) === 1 && (int) $order->get_items()[0]->get_quantity() === 2, 'line item added');
+    $lines = array_values($order->get_items());
+    $assert(count($lines) === 1 && (int) $lines[0]->get_quantity() === 2, 'line item added');
     ob_start();
     OrderAdminColumns::hposColumn('jaam_code', $order);
     $cell = ob_get_clean();
@@ -176,9 +180,11 @@ try {
     $assert($found->get_status() === 200 && $found->get_data()['code'] === $created['code'], 'lookup hit is 200');
     $bad = $post('/jaamstore/v1/orders', 'not json');
     $assert($bad->get_status() === 400, 'malformed body');
-    $rejected = $post('/jaamstore/v1/orders', array_replace($payload, ['name' => 'ک']));
-    $assert($rejected->get_status() === 400 && str_contains((string) $rejected->get_error_message(), 'نام'), 'validation message');
-    $placed = $post('/jaamstore/v1/orders', $payload);
+    $rejected = $post('/jaamstore/v1/orders', array_replace($orderPayload, ['name' => 'ک']));
+    // rest_do_request converts the route's WP_Error into a WP_REST_Response.
+    $message = is_wp_error($rejected) ? $rejected->get_error_message() : (string) ($rejected->get_data()['message'] ?? '');
+    $assert($rejected->get_status() === 400 && str_contains($message, 'نام'), 'validation message');
+    $placed = $post('/jaamstore/v1/orders', $orderPayload);
     $data = $placed->get_data();
     $assert($placed->get_status() === 200 && (bool) preg_match('/^JM\d{7}[0-9A-F]{4,}$/', (string) ($data['code'] ?? '')), 'REST order placed');
     $orderIds[] = (int) $data['id'];

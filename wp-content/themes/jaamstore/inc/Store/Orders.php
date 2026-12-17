@@ -70,6 +70,7 @@ final class Orders
             return $fail('سبد خرید را بازبینی کنید. یکی از کالاها قابل سفارش نیست.', 'items');
         }
         $clean = [];
+        $seen = [];
         foreach ($items as $entry) {
             $id = is_array($entry) ? ($entry['id'] ?? null) : null;
             $quantity = is_array($entry) ? ($entry['quantity'] ?? null) : null;
@@ -79,6 +80,10 @@ final class Orders
             if (!$orderable($id)) {
                 return $fail('سبد خرید را بازبینی کنید. یکی از کالاها قابل سفارش نیست.', 'items');
             }
+            if (isset($seen[$id])) {
+                continue;
+            }
+            $seen[$id] = true;
             $clean[] = ['id' => $id, 'quantity' => $quantity];
         }
         return ['ok' => true, 'clean' => ['name' => $name, 'phone' => $phone, 'address' => $address, 'items' => $clean]];
