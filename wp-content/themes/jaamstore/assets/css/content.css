@@ -727,3 +727,222 @@
     margin-bottom: 13px;
   }
 }
+
+/* Phase 7: magazine pagination, service extras, reading comments */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 34px;
+}
+.pagination .page-numbers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+}
+.pagination .page-numbers.current {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+.pagination .page-numbers:hover:not(.current) {
+  background: #fafbfc;
+  border-color: #c9ccd4;
+}
+.pagination .page-numbers.dots {
+  border-color: transparent;
+  background: none;
+  min-width: 24px;
+}
+/* The mobile card grid re-enables display with !important; hidden must win. */
+.article-grid .article-card[hidden],
+.article-feature[hidden],
+.article-grid[hidden],
+.faq-group[hidden],
+details[hidden] {
+  display: none !important;
+}
+.faq-group > h2 {
+  margin: 26px 0 12px;
+}
+.faq-group:first-child > h2 {
+  margin-top: 4px;
+}
+.license-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 26px;
+  margin-top: 16px;
+  width: 100%;
+}
+.license-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.license-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+}
+.license-badge img,
+.license-item img {
+  max-width: 150px;
+  max-height: 80px;
+  object-fit: contain;
+}
+.contact-map {
+  margin-top: 20px;
+}
+.contact-map iframe {
+  display: block;
+  width: 100%;
+  height: 320px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--light);
+}
+.comments-area {
+  max-width: 1155px;
+  margin: 10px auto 0;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+.comments-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+.comment-list {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  display: grid;
+  gap: 15px;
+}
+.comment-list .comment-body {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 15px 19px;
+  background: #fff;
+}
+.comment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--secondary);
+  margin-bottom: 7px;
+}
+.comment-author {
+  font-size: 14px;
+  color: var(--ink);
+}
+.comment-content {
+  font-size: 14.5px;
+  line-height: 2.1;
+  color: var(--text);
+}
+.comment-content p {
+  margin: 0 0 8px;
+}
+.comment-content p:last-child {
+  margin-bottom: 0;
+}
+.comment-respond {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.comment-reply-title {
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+.comment-notes {
+  font-size: 13px;
+  color: var(--secondary);
+  margin-bottom: 4px;
+}
+.comment-form {
+  display: grid;
+  gap: 13px;
+}
+.comment-form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 5px;
+}
+.comment-form input[type='text'],
+.comment-form input[type='email'],
+.comment-form input[type='url'],
+.comment-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 13px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+.comment-form input:focus,
+.comment-form textarea:focus {
+  outline: none;
+  border-color: #d2aa00;
+  box-shadow: 0 0 0 3px #ffdd2833;
+}
+.comment-form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+.comment-form .submit {
+  justify-self: start;
+}
+.comment-form .comment-form-cookies-consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+@media (max-width: 650px) {
+  .pagination {
+    gap: 6px;
+    margin-top: 26px;
+  }
+  .pagination .page-numbers {
+    min-width: 36px;
+    height: 36px;
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .contact-map iframe {
+    height: 230px;
+  }
+  .comments-area {
+    padding-top: 20px;
+  }
+  .comment-list .comment-body {
+    padding: 13px 14px;
+  }
+}

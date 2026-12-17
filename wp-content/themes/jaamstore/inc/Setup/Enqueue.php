@@ -46,10 +46,13 @@ final class Enqueue
         $commerce = function_exists('is_woocommerce') && is_woocommerce();
         $orders = function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page());
         $template = basename((string) get_page_template_slug(get_queried_object_id()), '.php');
+        // The capsule category strip styles live with the browsing CSS, so the
+        // magazine archives load it too; magazine.js also runs on the FAQ page.
+        $magazine = is_home() || is_archive() || (is_singular() && get_post_type() === 'post');
         $styles = [
             'base.bundle' => true,
             'storefront' => is_front_page() || $commerce || $orders || is_search() || is_page(),
-            'shop' => $commerce || is_search() || in_array($template, ['template-daily-price','template-wishlist','template-categories','template-compare'], true),
+            'shop' => $commerce || is_search() || is_home() || is_archive() || in_array($template, ['template-daily-price','template-wishlist','template-categories','template-compare'], true),
             'compare' => $template === 'template-compare',
             'content' => !$commerce && !$orders,
             'orders' => $orders || in_array($template, ['template-account','template-cart','template-checkout','template-tracing'], true),
@@ -98,6 +101,10 @@ final class Enqueue
         foreach (['compare', 'orders'] as $name) {
             $file = "assets/js/$name.js";
             wp_enqueue_script('jaam-' . $name, get_theme_file_uri($file), ['jaam-ui', 'jaam-store'], self::version($file), true);
+        }
+        if ($magazine || $template === 'template-faq') {
+            $file = 'assets/js/magazine.js';
+            wp_enqueue_script('jaam-magazine', get_theme_file_uri($file), ['jaam-ui'], self::version($file), true);
         }
         if (is_front_page() || $commerce || $template === 'template-daily-price') {
             $file = 'assets/js/sliders.js';
