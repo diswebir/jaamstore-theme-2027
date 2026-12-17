@@ -37,6 +37,21 @@ final class Icons
         }
         return "<svg width=\"$size\" height=\"$size\" viewBox=\"0 0 $view\" fill=\"$fill\" stroke=\"$stroke\" stroke-width=\"1.85\" stroke-linecap=\"round\" stroke-linejoin=\"round\"$extra>$body</svg>";
     }
+    /** Raw SVG bodies for the browser (JaamIcons): the JS side wraps them itself. */
+    static function bodies(array $names): array
+    {
+        $out = [];
+        foreach ($names as $name) {
+            $key = isset(self::paths()[$name])
+                ? $name
+                : strtolower(preg_replace('/(?<=[a-z])(?=[A-Z])|(?<![0-9]x)(?<=[a-z])(?=[0-9])/', '-', (string) $name));
+            if (isset(self::paths()[$key])) {
+                $out[$name] = self::paths()[$key];
+            }
+        }
+        return $out;
+    }
+
     static function all_choices(): array
     {
         $labels = [

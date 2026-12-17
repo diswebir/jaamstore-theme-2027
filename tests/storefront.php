@@ -32,6 +32,7 @@ namespace {
     function esc_html($s){return htmlspecialchars((string)$s,ENT_QUOTES);}
     function esc_url($s){return esc_html($s);}
     function esc_attr($s){return esc_html($s);}
+    function wp_json_encode($value,$flags=0){return json_encode($value,$flags);}
     function get_terms($args){return [];}
     function is_wp_error($v){return false;}
     function jaam_page_url($key){return '/'.$key;}
@@ -48,6 +49,7 @@ namespace {
         public function __construct(private int $id){}
         function get_id(){return $this->id;}
         function get_status(){return $this->id===9?'draft':'publish';}
+        function get_type(){return 'simple';}
         function is_purchasable(){return true;}
         function is_type($type){return $type==='simple';}
         function get_regular_price(){return 13500000;}

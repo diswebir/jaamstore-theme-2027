@@ -14,6 +14,16 @@
             <?php echo JaamStore\UI\Icons::get('brand', 52); ?>
             <strong><?php echo esc_html(JaamStore\Bootstrap::settings('identity')['name'] ?: get_bloginfo('name')); ?></strong>
         </a>
+        <div class="header-actions">
+            <a class="counter-link" href="<?php echo esc_url(jaam_page_url('wishlist')); ?>" aria-label="لیست علاقه‌مندی‌ها">
+                <?php echo JaamStore\UI\Icons::get('heart', 22); ?>
+                <i data-count="favorites" hidden>0</i>
+            </a>
+            <a class="counter-link" href="<?php echo esc_url(jaam_page_url('cart')); ?>" aria-label="سبد خرید">
+                <?php echo JaamStore\UI\Icons::get('shopping-cart', 22); ?>
+                <i data-count="cart" hidden>0</i>
+            </a>
+        </div>
     </div>
 </header>
 <div id="jaam-content" tabindex="-1">

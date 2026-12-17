@@ -1,10 +1,12 @@
 <?php
-use JaamStore\{Catalog\ProductAdapter,UI\Icons};
+use JaamStore\{Catalog\ProductAdapter,Store\Rest,UI\Icons};
 $item = $args['item'];
 if (!$item || $item->get_status()!=='publish' || post_password_required($item->get_id())) return;
 $d = ProductAdapter::read($item);
+$shape = Rest::shape($d, false);
+$shape['type'] = $item->get_type();
 ?>
-<article class="product-card">
+<article class="product-card" data-product="<?php echo esc_attr(wp_json_encode($shape, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)); ?>">
     <div class="card-visual">
         <div class="card-actions"><?php get_template_part('template-parts/catalog/actions',null,['id'=>$d['id']]); ?></div>
         <a class="product-image" href="<?php echo esc_url($d['url']); ?>"><img width="300" height="300" loading="lazy" src="<?php echo esc_url($d['image']); ?>" data-jaam-fallback="<?php echo esc_url($d['fallback']); ?>" alt="<?php echo esc_attr($d['name']); ?>"></a>

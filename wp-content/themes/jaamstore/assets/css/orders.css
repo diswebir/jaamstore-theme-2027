@@ -632,4 +632,93 @@
   .summary-box .money b {
     font-size: 17px;
   }
+  .account-orders .order-row {
+    gap: 6px 12px;
+  }
 }
+
+/* Phase 6: request-order history on the account page. */
+.account-orders {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  background: #fff;
+}
+.account-orders h2 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.account-orders .order-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--secondary);
+}
+.account-orders .order-row:first-of-type {
+  border-top: none;
+}
+.account-orders .order-code {
+  font-size: 14px;
+  color: var(--ink);
+}
+.account-orders .order-status {
+  background: var(--cream);
+  color: #615120;
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.account-orders .text-action {
+  margin-inline-start: auto;
+}
+
+/* Phase 6: gateway choice when the shop runs online payments. */
+.gateway-list {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 8px 17px 13px;
+  margin-top: 20px;
+}
+.gateway-list legend {
+  font-size: 14px;
+  font-weight: 750;
+  padding-inline: 6px;
+}
+.gateway-option {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 11px 4px;
+  cursor: pointer;
+}
+.gateway-option + .gateway-option {
+  border-top: 1px solid #f0f1f4;
+}
+.gateway-option input {
+  margin-top: 5px;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  accent-color: var(--yellow);
+}
+.gateway-option b {
+  display: block;
+  font-size: 14px;
+}
+.gateway-option small {
+  color: var(--secondary);
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+.gateway-option:has(input:checked) {
+  background: #fffbed;
+  border-radius: 10px;
+}
+
