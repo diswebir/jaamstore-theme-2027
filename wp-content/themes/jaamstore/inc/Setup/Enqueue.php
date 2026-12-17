@@ -23,7 +23,7 @@ final class Enqueue {
             $ordering = in_array($template,['template-cart.php','template-checkout.php','template-account.php','template-tracing.php'],true)
                 || (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page()));
             $compare = $template === 'template-compare.php';
-            if ($compare || $ordering || is_front_page() || (function_exists('is_woocommerce') && is_woocommerce())
+            if (is_search() || $compare || $ordering || is_front_page() || (function_exists('is_woocommerce') && is_woocommerce())
                 || in_array($template,['template-categories.php','template-daily-price.php','template-wishlist.php'],true)) {
                 $bundles[] = 'catalog';
             }
@@ -35,7 +35,7 @@ final class Enqueue {
             }
             if ($compare) { $bundles[] = 'compare'; }
             if ($ordering) { $bundles[] = 'orders'; }
-            if (is_singular('product') || is_front_page() || !in_array('catalog',$bundles,true)) { $bundles[] = 'content'; }
+            if (is_search() || is_singular('product') || is_front_page() || !in_array('catalog',$bundles,true)) { $bundles[] = 'content'; }
             foreach ($bundles as $name) {
                 $file = "assets/css/$name.min.css";
                 wp_enqueue_style("jaam-$name",get_theme_file_uri($file),[],filemtime(get_theme_file_path($file)));
