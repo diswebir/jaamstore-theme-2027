@@ -3,13 +3,15 @@ declare(strict_types=1);
 namespace JaamStore\Setup;
 
 final class Permalinks {
-    private const PAGES = [
-        'shop' => 'فروشگاه', 'categories' => 'همه دسته‌بندی‌ها', 'daily-price' => 'لیست قیمت موبایل',
-        'compare' => 'مقایسه پیشرفته محصولات', 'wishlist' => 'علاقه‌مندی‌ها', 'cart' => 'سبد خرید جم استور',
-        'checkout' => 'ثبت سفارش جم استور', 'tracing' => 'پیگیری سفارش', 'my_account' => 'حساب کاربری',
-        'blog' => 'مجله جم', 'faq' => 'سوالات متداول', 'terms' => 'قوانین و مقررات',
-        'licenses' => 'مجوزهای فروشگاه', 'contact' => 'ارتباط با ما',
+    private static function pages(): array {
+        return [
+        'shop' => __( 'فروشگاه', 'jaamstore' ), 'categories' => __( 'همه دسته‌بندی‌ها', 'jaamstore' ), 'daily-price' => __( 'لیست قیمت موبایل', 'jaamstore' ),
+        'compare' => __( 'مقایسه پیشرفته محصولات', 'jaamstore' ), 'wishlist' => __( 'علاقه‌مندی‌ها', 'jaamstore' ), 'cart' => __( 'سبد خرید جم استور', 'jaamstore' ),
+        'checkout' => __( 'ثبت سفارش جم استور', 'jaamstore' ), 'tracing' => __( 'پیگیری سفارش', 'jaamstore' ), 'my_account' => __( 'حساب کاربری', 'jaamstore' ),
+        'blog' => __( 'مجله جم', 'jaamstore' ), 'faq' => __( 'سوالات متداول', 'jaamstore' ), 'terms' => __( 'قوانین و مقررات', 'jaamstore' ),
+        'licenses' => __( 'مجوزهای فروشگاه', 'jaamstore' ), 'contact' => __( 'ارتباط با ما', 'jaamstore' ),
     ];
+    }
     private const ALIASES = [
         'categories' => 'product-category', 'blog' => 'وبلاگ', 'compare' => 'مقایسه',
         'wishlist' => 'لیست-علاقه-مندی', 'faq' => 'سوالات-متداول', 'terms' => 'قوانین-و-مقررات',
@@ -30,7 +32,7 @@ final class Permalinks {
     }
 
     public static function find(string $key): int {
-        if (!isset(self::PAGES[$key])) {
+        if (!isset(self::pages()[$key])) {
             return 0;
         }
         $ids = (array)get_option('jaam_pages', []);
@@ -57,7 +59,7 @@ final class Permalinks {
 
     public static function route(string $path): string {
         $path = trim(rawurldecode($path), '/');
-        return isset(self::PAGES[$path]) ? $path : (array_search($path, self::ALIASES, true) ?: '');
+        return isset(self::pages()[$path]) ? $path : (array_search($path, self::ALIASES, true) ?: '');
     }
 
     public static function redirect(): void {
@@ -88,17 +90,17 @@ final class Permalinks {
         <p><?php esc_html_e('برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند.','jaamstore'); ?></p>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="jaam_pages">
-        <?php wp_nonce_field('jaam_pages'); submit_button('ساخت/تکمیل برگه‌های سیستمی قالب'); ?>
+        <?php wp_nonce_field('jaam_pages'); submit_button(__( 'ساخت/تکمیل برگه‌های سیستمی قالب', 'jaamstore' )); ?>
         </form>
-        <?php foreach (self::PAGES as $key => $title) : ?>
-            <p><?php echo esc_html($title . ' — ' . (jaam_page_url($key) ?: 'منتشر نشده')); ?></p>
+        <?php foreach (self::pages() as $key => $title) : ?>
+            <p><?php echo esc_html($title . ' — ' . (jaam_page_url($key) ?: __( 'منتشر نشده', 'jaamstore' ))); ?></p>
         <?php endforeach; ?></div>
         <?php
     }
 
     public static function create(): void {
         if (!current_user_can('manage_options') || !current_user_can('publish_pages')) {
-            wp_die('دسترسی غیرمجاز');
+            wp_die(__( 'دسترسی غیرمجاز', 'jaamstore' ));
         }
         check_admin_referer('jaam_pages');
         self::ensurePages();
@@ -109,7 +111,7 @@ final class Permalinks {
     public static function ensurePages(): void {
         if (!current_user_can('manage_options') || !current_user_can('publish_pages')) { return; }
         $ids = (array)get_option('jaam_pages', []);
-        foreach (self::PAGES as $key => $title) {
+        foreach (self::pages() as $key => $title) {
             $id = self::find($key) ?: wp_insert_post([
                 'post_type' => 'page', 'post_title' => $title, 'post_name' => $key, 'post_status' => 'publish',
             ], true);

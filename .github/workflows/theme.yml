@@ -34,6 +34,15 @@ jobs:
           bash tools/quality-stubs.sh
           phpstan analyse --no-progress --debug --memory-limit=3G
       - run: php tests/catalog.php
+      - name: Validate translation template
+        run: |
+          file=wp-content/themes/jaamstore/languages/jaamstore.pot
+          test -s "$file"
+          grep -Fq 'Project-Id-Version: JaamStore ' "$file"
+          grep -Fq 'Content-Type: text/plain; charset=UTF-8' "$file"
+          grep -Fq 'X-Domain: jaamstore' "$file"
+          python3 tools/theme-pot.py
+          git diff --exit-code -- "$file"
       - name: Search parity and installable package
         run: |
           node tests/normalizer-parity.cjs

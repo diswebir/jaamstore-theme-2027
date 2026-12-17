@@ -8,7 +8,7 @@ final class ServicePagesMetaBox
     {
         return [
             'faq' => [
-                'سوالات متداول',
+                __( 'سوالات متداول', 'jaamstore' ),
                 [
                     'faq_sections' => [
                         'label' => __('بخش‌های پرسش و پاسخ', 'jaamstore'),
@@ -30,7 +30,7 @@ final class ServicePagesMetaBox
                 ],
             ],
             'terms' => [
-                'قوانین و مقررات',
+                __( 'قوانین و مقررات', 'jaamstore' ),
                 [
                     'terms_notice' => ['label' => __('هشدار بالای صفحه', 'jaamstore'), 'type' => 'area'],
                     'clauses' => [
@@ -45,13 +45,13 @@ final class ServicePagesMetaBox
                 ],
             ],
             'licenses' => [
-                'مجوزهای فروشگاه',
+                __( 'مجوزهای فروشگاه', 'jaamstore' ),
                 [
                     'license_icon' => ['label'=>__('آیکون کارت','jaamstore'),'type'=>'icon','initial'=>'file-badge'],
                     'license_title' => [
                         'label' => __('عنوان کارت', 'jaamstore'),
                         'type' => 'text',
-                        'initial' => 'مجوزهای فروشگاه',
+                        'initial' => __( 'مجوزهای فروشگاه', 'jaamstore' ),
                     ],
                     'license_description' => ['label' => __('توضیحات', 'jaamstore'), 'type' => 'area'],
                     'badges' => [
@@ -70,9 +70,9 @@ final class ServicePagesMetaBox
                 ],
             ],
             'contact' => [
-                'ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور',
+                __( 'ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور', 'jaamstore' ),
                 [
-                    'location_title' => ['label'=>__('عنوان مکان','jaamstore'),'initial'=>'نشانی فروشگاه'],
+                    'location_title' => ['label'=>__('عنوان مکان','jaamstore'),'initial'=>__( 'نشانی فروشگاه', 'jaamstore' )],
                     'contact_art' => [
                         'label' => __('تصویر فروشگاه', 'jaamstore'),
                         'type' => 'image',

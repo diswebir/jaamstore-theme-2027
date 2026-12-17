@@ -21,7 +21,7 @@ if($args['mode']==='auto'){
     if($orbs) usort($items,fn($a,$b)=>$a['order']<=>$b['order']);
 }
 if(!$items && !$orbs)return;
-if(!$orbs) echo '<section class="brand-choices"><h2>خرید بر اساس برند</h2>';
+if(!$orbs) echo '<section class="brand-choices"><h2>' . esc_html__( 'خرید بر اساس برند', 'jaamstore' ) . '</h2>';
 ?>
 <div class="<?php echo $orbs?'quick-categories':'brand-links'; ?>">
 <?php foreach($items as $row):
@@ -32,5 +32,5 @@ if(!$url||is_wp_error($url))continue;
 $title=($row['title']??'') ?: (Meta::text(get_term_meta($id,'_jaam_short_label',true)) ?: ($term->name??''));
 $image=StudioPresets::url($row['image']??'') ?: Storefront::art($id); ?>
 <a href="<?php echo esc_url($url); ?>"><?php if($orbs): ?><span class="category-orb orb-<?php echo esc_attr(sanitize_html_class($row['style']??'orange')); ?>"><?php if($image): ?><img loading="lazy" src="<?php echo esc_url($image); ?>" alt=""><?php endif; if(!empty($row['cord'])): ?><img class="cord" src="<?php echo esc_url(StudioPresets::url('store/cord.webp')); ?>" alt=""><?php endif; ?></span><?php endif; ?><b><?php echo esc_html($title); ?></b></a>
-<?php endforeach; if($orbs): ?><a href="<?php echo esc_url(MegaMenuResolver::route('categories')); ?>"><span class="category-orb all-cats"><?php echo Icons::get('layout-grid'); ?></span><b>همه دسته‌ها</b></a><?php endif; ?></div>
+<?php endforeach; if($orbs): ?><a href="<?php echo esc_url(MegaMenuResolver::route('categories')); ?>"><span class="category-orb all-cats"><?php echo Icons::get('layout-grid'); ?></span><b><?php esc_html_e( 'همه دسته‌ها', 'jaamstore' ); ?></b></a><?php endif; ?></div>
 <?php if(!$orbs)echo '</section>'; ?>

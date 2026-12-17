@@ -38,7 +38,7 @@ final class OptionsPage {
             'nonce'=>wp_create_nonce('jaam_admin'), 'icons'=>($panel || $screen->post_type === 'page') ? Icons::all_choices() : [],
             'images'=>$media ? StudioPresets::all() : [], 'revision'=>$panel ? AjaxHandlers::revision() : '',
             'maxBytes'=>AjaxHandlers::MAX_BYTES,
-            'colors'=>$product ? OptionsSchema::COLORS : [], 'groups'=>array_column($groups,'title'),
+            'colors'=>$product ? OptionsSchema::colors() : [], 'groups'=>array_column($groups,'title'),
         ]);
     }
 
@@ -46,7 +46,7 @@ final class OptionsPage {
         $schema = OptionsSchema::fields();
         ?>
         <div class="wrap jaam-panel" dir="rtl">
-            <h1><?php echo Icons::get('brand',42); ?> داشبورد جم استور</h1>
+            <h1><?php echo Icons::get('brand',42); ?> <?php esc_html_e( 'داشبورد جم استور', 'jaamstore' ); ?></h1>
             <div class="j-layout">
                 <nav aria-label="<?php esc_attr_e('تنظیمات جم استور','jaamstore'); ?>">
                     <?php foreach (OptionsSchema::tabs() as $key=>$label) : ?>

@@ -6,10 +6,10 @@ use JaamStore\Admin\Fields;
 final class Manager {
     private static function boxes(string $type): array {
         return match ($type) {
-            'product'=>['product'=>['تنظیمات نمایشی و مشخصات جم استور',ProductMetaBox::fields()]],
-            'post'=>['article'=>['تنظیمات مقاله جم استور',ArticleMetaBox::fields()]],
+            'product'=>['product'=>[__( 'تنظیمات نمایشی و مشخصات جم استور', 'jaamstore' ),ProductMetaBox::fields()]],
+            'post'=>['article'=>[__( 'تنظیمات مقاله جم استور', 'jaamstore' ),ArticleMetaBox::fields()]],
             'page'=>ServicePagesMetaBox::fields(),
-            'product_cat'=>['category'=>['تنظیمات دسته جم استور',CategoryTermMeta::fields()]],
+            'product_cat'=>['category'=>[__( 'تنظیمات دسته جم استور', 'jaamstore' ),CategoryTermMeta::fields()]],
             default=>[],
         };
     }
@@ -29,12 +29,12 @@ final class Manager {
             self::save('post',$id,$post->post_type);
         },10,2);
         add_action('product_cat_add_form_fields',static function () {
-            echo '<div class="form-field"><h3>تنظیمات دسته جم استور</h3>';
+            echo '<div class="form-field"><h3>' . esc_html__( 'تنظیمات دسته جم استور', 'jaamstore' ) . '</h3>';
             self::render('term',0,'category',CategoryTermMeta::fields());
             echo '</div>';
         });
         add_action('product_cat_edit_form_fields',static function ($term) {
-            echo '<tr><th>تنظیمات دسته جم استور</th><td>';
+            echo '<tr><th>' . esc_html__( 'تنظیمات دسته جم استور', 'jaamstore' ) . '</th><td>';
             self::render('term',$term->term_id,'category',CategoryTermMeta::fields());
             echo '</td></tr>';
         });

@@ -13,7 +13,7 @@ final class CategoryTermMeta
                 'label' => __('استایل گوی', 'jaamstore'),
                 'type' => 'select',
                 'initial' => 'orange',
-                'rules' => OptionsSchema::ORBS,
+                'rules' => OptionsSchema::orbs(),
             ],
             'cord' => ['label' => __('سیم مکمل شارژر', 'jaamstore'), 'type' => 'toggle'],
             'fallback_img' => ['label' => __('تصویر محصولات بدون عکس', 'jaamstore'), 'type' => 'image'],

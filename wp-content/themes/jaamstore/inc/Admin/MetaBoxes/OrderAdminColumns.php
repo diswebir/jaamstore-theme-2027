@@ -10,8 +10,8 @@ final class OrderAdminColumns
             add_filter(
                 "manage_{$screen}_columns",
                 static fn($cols) => $cols + [
-                    'jaam_code' => 'کد پیگیری جم استور',
-                    'jaam_mobile' => 'موبایل مشتری',
+                    'jaam_code' => __( 'کد پیگیری جم استور', 'jaamstore' ),
+                    'jaam_mobile' => __( 'موبایل مشتری', 'jaamstore' ),
                 ],
             );
         }

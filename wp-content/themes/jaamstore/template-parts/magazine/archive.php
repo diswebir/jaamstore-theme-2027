@@ -26,9 +26,9 @@ get_header(); ?>
 <form role="search" data-journal action="<?php echo esc_url($base); ?>">
 <?php parse_str((string)wp_parse_url($base,PHP_URL_QUERY),$params);
 foreach($params as $key=>$value)if(is_scalar($value))printf('<input type="hidden" name="%s" value="%s">',esc_attr($key),esc_attr($value)); ?>
-<input type="search" class="input-search" name="article_q" maxlength="120" aria-label="جستجو در مجله" placeholder="جستجو در مجله" value="<?php echo esc_attr(Journal::search()); ?>">
+<input type="search" class="input-search" name="article_q" maxlength="120" aria-label="<?php esc_attr_e( 'جستجو در مجله', 'jaamstore' ); ?>" placeholder="<?php esc_attr_e( 'جستجو در مجله', 'jaamstore' ); ?>" value="<?php echo esc_attr(Journal::search()); ?>">
 </form></div>
-<nav class="category-strip"><a href="<?php echo esc_url($blog); ?>" <?php if($home)echo 'aria-current="page"'; ?>>همه مقاله‌ها</a>
+<nav class="category-strip"><a href="<?php echo esc_url($blog); ?>" <?php if($home)echo 'aria-current="page"'; ?>><?php esc_html_e( 'همه مقاله‌ها', 'jaamstore' ); ?></a>
 <?php foreach(get_categories(['hide_empty'=>false]) as $topic): ?>
 <a href="<?php echo esc_url(get_category_link($topic)); ?>" <?php if(is_category($topic->term_id))echo 'aria-current="page"'; ?>><?php echo esc_html($topic->name); ?></a>
 <?php endforeach; ?></nav>
@@ -37,7 +37,7 @@ foreach($params as $key=>$value)if(is_scalar($value))printf('<input type="hidden
 <div class="article-grid">
 <?php foreach($listing->posts as $item)get_template_part('template-parts/magazine/card',null,['item'=>$item]); ?>
 </div>
-<?php if(!$feature&&!$listing->posts)get_template_part('template-parts/ui/empty-state',null,['title'=>'مقاله‌ای پیدا نشد']);
+<?php if(!$feature&&!$listing->posts)get_template_part('template-parts/ui/empty-state',null,['title'=>esc_html__( 'مقاله‌ای پیدا نشد', 'jaamstore' )]);
 Storefront::pagination($page,(int)$listing->max_num_pages,$standalone?'journal_page':'paged'); ?>
 </section></main>
 <?php get_footer(); ?>

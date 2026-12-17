@@ -27,11 +27,11 @@ final class Shell
     public static function menu(string $location, array $groups = [], bool $drawer = false): void
     {
         $defaults = [
-            'categories' => 'دسته‌بندی کالاها',
-            'shop' => 'فروشگاه',
-            'daily-price' => 'لیست قیمت',
-            'compare' => 'مقایسه محصولات',
-            'blog' => 'مجله جم',
+            'categories' => __( 'دسته‌بندی کالاها', 'jaamstore' ),
+            'shop' => __( 'فروشگاه', 'jaamstore' ),
+            'daily-price' => __( 'لیست قیمت', 'jaamstore' ),
+            'compare' => __( 'مقایسه محصولات', 'jaamstore' ),
+            'blog' => __( 'مجله جم', 'jaamstore' ),
         ];
         $rows = [];
         $mobile = $location === 'mobile_shortcuts';
@@ -43,11 +43,11 @@ final class Shell
         } elseif (str_starts_with($location, 'footer')) {
             if ($location === 'footer_service') {
                 $defaults = [
-                    'tracing' => 'پیگیری سفارش',
-                    'faq' => 'سوالات متداول',
-                    'terms' => 'قوانین و مقررات',
-                    'licenses' => 'مجوزها',
-                    'contact' => 'ارتباط با ما',
+                    'tracing' => __( 'پیگیری سفارش', 'jaamstore' ),
+                    'faq' => __( 'سوالات متداول', 'jaamstore' ),
+                    'terms' => __( 'قوانین و مقررات', 'jaamstore' ),
+                    'licenses' => __( 'مجوزها', 'jaamstore' ),
+                    'contact' => __( 'ارتباط با ما', 'jaamstore' ),
                 ];
             }
             foreach ($defaults as $key => $title) {

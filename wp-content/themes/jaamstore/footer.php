@@ -13,7 +13,7 @@
                     <?php JaamStore\Navigation\Shell::menu($location); ?>
                 </div>
             <?php endforeach; ?>
-            <div><h3>پشتیبانی و مشاوره</h3><?php get_template_part('template-parts/service/channels',null,['footer'=>true]); ?></div>
+            <div><h3><?php esc_html_e( 'پشتیبانی و مشاوره', 'jaamstore' ); ?></h3><?php get_template_part('template-parts/service/channels',null,['footer'=>true]); ?></div>
         </div>
         <p class="footer-end"><?php echo esc_html($brand['copyright']); ?></p>
     </div>

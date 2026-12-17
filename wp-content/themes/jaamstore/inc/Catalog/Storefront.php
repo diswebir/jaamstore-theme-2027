@@ -85,7 +85,7 @@ final class Storefront
             array_intersect_key($data, array_flip(['id', 'title', 'url', 'image', 'slug'])),
         );
         foreach (
-            ['favorites' => ['heart', 'علاقه‌مندی'], 'compare' => ['arrow-right-left', 'مقایسه']]
+            ['favorites' => ['heart', __( 'علاقه‌مندی', 'jaamstore' )], 'compare' => ['arrow-right-left', __( 'مقایسه', 'jaamstore' )]]
             as $key => [$icon, $title]
         ) {
             if ($compareOnly && $key !== 'compare') {
@@ -98,7 +98,7 @@ final class Storefront
                 $key,
                 esc_attr((string) $item),
                 Icons::get($icon),
-                $compareOnly ? 'مقایسه' : '',
+                $compareOnly ? __( 'مقایسه', 'jaamstore' ) : '',
             );
         }
     }
@@ -106,7 +106,7 @@ final class Storefront
     {
         if ($data['mode'] !== 'buy') {
             echo '<span class="inquiry">',
-                $data['mode'] === 'inquiry' ? 'استعلام قیمت' : 'ناموجود',
+                $data['mode'] === 'inquiry' ? __( 'استعلام قیمت', 'jaamstore' ) : __( 'ناموجود', 'jaamstore' ),
                 '</span>';
             return;
         }

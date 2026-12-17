@@ -24,7 +24,7 @@ elseif($section==='orbs'||$section==='brands'):
 elseif($section==='decisions'): ?>
 <section class="decision-links"><?php foreach(['compare'=>'compare','daily'=>'daily-price'] as $name=>$page): $row=$config[$name]; ?>
 <a class="decision-<?php echo $name==='daily'?'price':'compare'; ?>" href="<?php echo esc_url($row['url'] ?: Nav::route($page)); ?>">
-<div><h2><?php echo esc_html($row['title']); ?></h2><p><?php echo esc_html($row['subtitle']); ?></p><b><?php echo esc_html($row['button'] ?: 'مشاهده'),Icons::get('arrow-left'); ?></b></div>
+<div><h2><?php echo esc_html($row['title']); ?></h2><p><?php echo esc_html($row['subtitle']); ?></p><b><?php echo esc_html($row['button'] ?: esc_html__( 'مشاهده', 'jaamstore' )),Icons::get('arrow-left'); ?></b></div>
 <?php if($name==='compare') echo '<div class="decision-art">';
 foreach([$row['image'],$row['pair']??''] as $image) if($image) printf('<img loading="lazy" src="%s" alt="">',esc_url(Art::url($image)));
 if($name==='compare') echo '</div>'; ?></a>

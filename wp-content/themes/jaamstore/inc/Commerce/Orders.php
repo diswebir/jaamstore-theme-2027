@@ -11,7 +11,7 @@ final class Orders
         add_action('jaam_order_unlock', [self::class, 'unlock'], 10, 2);
         add_action('init', static function () {
             register_post_status('wc-jaam-call', [
-                'label' => 'در انتظار تماس و تأیید',
+                'label' => __( 'در انتظار تماس و تأیید', 'jaamstore' ),
                 'public' => true,
                 'show_in_admin_all_list' => true,
                 'show_in_admin_status_list' => true,
@@ -20,7 +20,7 @@ final class Orders
         });
         add_filter(
             'wc_order_statuses',
-            static fn($statuses) => $statuses + ['wc-jaam-call' => 'در انتظار تماس و تأیید'],
+            static fn($statuses) => $statuses + ['wc-jaam-call' => __( 'در انتظار تماس و تأیید', 'jaamstore' )],
         );
         add_action('rest_api_init', static function () {
             register_rest_route('jaamstore/v1', '/orders', [
@@ -43,7 +43,7 @@ final class Orders
                 $order->is_paid() &&
                 $order->key_is_valid(wc_clean(wp_unslash($_GET['key'] ?? '')))
             ) {
-                echo '<p class="code-box">کد پیگیری: ', esc_html(self::code($order)), '</p>';
+                echo '<p class="code-box">' . esc_html__( 'کد پیگیری:', 'jaamstore' ) . ' ', esc_html(self::code($order)), '</p>';
             }
         });
     }
@@ -115,7 +115,7 @@ final class Orders
         $limit = 'jaam_rate_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . ($post ? 'write' : 'read'));
         $attempts = (int) get_transient($limit);
         if ($attempts >= ($post ? 10 : 30)) {
-            return Sessions::error('کمی بعد دوباره تلاش کنید', 429);
+            return Sessions::error(__( 'کمی بعد دوباره تلاش کنید', 'jaamstore' ), 429);
         }
         set_transient($limit, $attempts + 1, MINUTE_IN_SECONDS);
         $input = $post ? $request->get_json_params() : $request->get_query_params();
@@ -123,7 +123,7 @@ final class Orders
             \JaamStore\Meta::text($input['mobile'] ?? $request->get_header('X-Jaam-Mobile')),
         );
         if (!preg_match('/^09[0-9]{9}$/D', $mobile)) {
-            return Sessions::error('شماره موبایل معتبر نیست');
+            return Sessions::error(__( 'شماره موبایل معتبر نیست', 'jaamstore' ));
         }
         if (!$post) {
             $code = strtoupper(trim(Normalizer::latin(\JaamStore\Meta::text($input['code'] ?? ''))));
@@ -138,14 +138,14 @@ final class Orders
                 ($code !== (string) $id && !hash_equals((string) $order->get_meta(self::META), $code)) ||
                 !hash_equals(self::phone($order->get_billing_phone()), $mobile)
             ) {
-                return Sessions::error('سفارش یافت نشد', 404);
+                return Sessions::error(__( 'سفارش یافت نشد', 'jaamstore' ), 404);
             }
             return new \WP_REST_Response(self::summary($order), 200, [
                 'Cache-Control' => 'private, no-store',
             ]);
         }
         if (jaam_settings('orders')['mode'] !== 'inquiry') {
-            return Sessions::error('از درگاه فروشگاه استفاده کنید', 409);
+            return Sessions::error(__( 'از درگاه فروشگاه استفاده کنید', 'jaamstore' ), 409);
         }
         $name = sanitize_text_field(\JaamStore\Meta::text($input['name'] ?? ''));
         $address = sanitize_textarea_field(\JaamStore\Meta::text($input['address'] ?? ''));
@@ -153,14 +153,14 @@ final class Orders
             !preg_match('/^\p{L}[\p{L}\p{M}\x{200c} -]{2,99}$/u', $name) ||
             !preg_match('/^.{10,500}$/us', $address)
         ) {
-            return Sessions::error('نام و نشانی کامل را وارد کنید');
+            return Sessions::error(__( 'نام و نشانی کامل را وارد کنید', 'jaamstore' ));
         }
         if (!WC()->cart) {
             wc_load_cart();
         }
         $cart = WC()->cart;
         if ($cart->is_empty()) {
-            return Sessions::error('سبد خرید خالی است');
+            return Sessions::error(__( 'سبد خرید خالی است', 'jaamstore' ));
         }
         $items = [];
         $stock = [];
@@ -168,19 +168,19 @@ final class Orders
             $p = Sessions::product((int) ($line['variation_id'] ?: $line['product_id']));
             $qty = (int) $line['quantity'];
             if (!$p || $qty < 1 || $qty > 20 || !ProductAdapter::offer($p)['canOrder']) {
-                return Sessions::error('کالا قابل سفارش نیست');
+                return Sessions::error(__( 'کالا قابل سفارش نیست', 'jaamstore' ));
             }
             $key = $p->get_stock_managed_by_id();
             $stock[$key] = ($stock[$key] ?? 0) + $qty;
             if (!$p->has_enough_stock($stock[$key])) {
-                return Sessions::error('موجودی کافی نیست');
+                return Sessions::error(__( 'موجودی کافی نیست', 'jaamstore' ));
             }
             $items[] = [$p, $qty, $line['variation']];
         }
         $lock = 'jaam_submit_' . md5(Sessions::key() . $cart->get_cart_hash());
         $owner = time() . ':' . wp_generate_uuid4();
         if (!self::claim($lock, $owner)) {
-            return Sessions::error('درخواست تکراری است', 409);
+            return Sessions::error(__( 'درخواست تکراری است', 'jaamstore' ), 409);
         }
         $order = null;
         try {
@@ -219,7 +219,7 @@ final class Orders
                 $order->update_status('failed');
             }
             self::unlock($lock, $owner);
-            return Sessions::error('سفارش ثبت نشد', 500);
+            return Sessions::error(__( 'سفارش ثبت نشد', 'jaamstore' ), 500);
         }
     }
 }

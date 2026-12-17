@@ -121,18 +121,18 @@ final class Journal
         $jm = $days < 186 ? intdiv($days, 31) : 6 + intdiv($days - 186, 30);
         $jd = 1 + ($days < 186 ? $days % 31 : ($days - 186) % 30);
         $names = [
-            'فروردین',
-            'اردیبهشت',
-            'خرداد',
-            'تیر',
-            'مرداد',
-            'شهریور',
-            'مهر',
-            'آبان',
-            'آذر',
-            'دی',
-            'بهمن',
-            'اسفند',
+            __( 'فروردین', 'jaamstore' ),
+            __( 'اردیبهشت', 'jaamstore' ),
+            __( 'خرداد', 'jaamstore' ),
+            __( 'تیر', 'jaamstore' ),
+            __( 'مرداد', 'jaamstore' ),
+            __( 'شهریور', 'jaamstore' ),
+            __( 'مهر', 'jaamstore' ),
+            __( 'آبان', 'jaamstore' ),
+            __( 'آذر', 'jaamstore' ),
+            __( 'دی', 'jaamstore' ),
+            __( 'بهمن', 'jaamstore' ),
+            __( 'اسفند', 'jaamstore' ),
         ];
         return Normalizer::fa("$jd {$names[$jm]} $jy");
     }

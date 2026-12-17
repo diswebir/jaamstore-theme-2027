@@ -116,7 +116,7 @@ final class Fields
         if (!preg_match('~^https://(?:www\.|maps\.)?(?:google\.com|neshan\.org|balad\.ir)/~i', $url)) {
             return '';
         }
-        return '<iframe title="نقشه فروشگاه" loading="lazy" sandbox="allow-scripts allow-popups" src="' .
+        return '<iframe title="' . esc_attr__( 'نقشه فروشگاه', 'jaamstore' ) . '" loading="lazy" sandbox="allow-scripts allow-popups" src="' .
             esc_url($url) .
             '"></iframe>';
     }

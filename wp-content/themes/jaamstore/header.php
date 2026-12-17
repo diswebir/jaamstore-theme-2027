@@ -16,13 +16,13 @@ $groups=Nav::groups($settings);
 ?>
 <header class="site-header">
 <div class="wrap masthead">
-<button class="icon-button mobile-menu-button" data-modal-open="phone-menu" aria-label="منو"><?php echo Icons::get('menu'); ?></button>
+<button class="icon-button mobile-menu-button" data-modal-open="phone-menu" aria-label="<?php esc_attr_e( 'منو', 'jaamstore' ); ?>"><?php echo Icons::get('menu'); ?></button>
 <?php get_template_part('template-parts/ui/brand');
 get_template_part('template-parts/navigation/search-bar',null,$settings); ?>
 <div class="header-actions">
 <a class="account-link" href="<?php echo esc_url(Nav::route('my_account')); ?>"><?php echo Icons::get('user-round'); esc_html_e('حساب کاربری','jaamstore'); ?></a>
 <span class="action-divider"></span>
-<?php foreach (['wishlist'=>['heart','علاقه‌مندی‌ها'],'cart'=>['shopping-cart','سبد خرید']] as $key=>[$icon,$title]): ?>
+<?php foreach (['wishlist'=>['heart',esc_html__( 'علاقه‌مندی‌ها', 'jaamstore' )],'cart'=>['shopping-cart',esc_html__( 'سبد خرید', 'jaamstore' )]] as $key=>[$icon,$title]): ?>
 <a class="icon-button counter-link" aria-label="<?php echo esc_attr($title); ?>" href="<?php echo esc_url(Nav::route($key)); ?>"><?php echo Icons::get($icon,24),Shell::badge($key); ?></a>
 <?php endforeach; ?>
 </div></div>

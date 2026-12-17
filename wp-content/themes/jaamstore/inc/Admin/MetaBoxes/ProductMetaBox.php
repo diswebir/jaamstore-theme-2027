@@ -13,7 +13,7 @@ final class ProductMetaBox
                 'label' => __('روش فروش', 'jaamstore'),
                 'type' => 'select',
                 'initial' => 'auto',
-                'rules' => ['auto' => 'خودکار بر اساس قیمت و موجودی', 'inquiry' => 'فقط استعلام تلفنی'],
+                'rules' => ['auto' => __( 'خودکار بر اساس قیمت و موجودی', 'jaamstore' ), 'inquiry' => __( 'فقط استعلام تلفنی', 'jaamstore' )],
             ],
             'colors' => [
                 'label' => __('رنگ‌ها • در صورت خالی بودن از ویژگی رنگ', 'jaamstore'),

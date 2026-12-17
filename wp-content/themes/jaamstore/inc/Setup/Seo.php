@@ -48,7 +48,7 @@ final class Seo
     public static function crumbs(array $items): void
     {
         $rows = [];
-        array_unshift($items, ['خانه', home_url('/')]);
+        array_unshift($items, [__( 'خانه', 'jaamstore' ), home_url('/')]);
         foreach ($items as $i => $item) {
             $row = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => wp_strip_all_tags($item[0])];
             if ($i < count($items) - 1 && !empty($item[1])) {

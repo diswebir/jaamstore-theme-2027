@@ -151,9 +151,9 @@ final class Sessions
         }
         return $cards;
     }
-    public static function error(string $message = 'اطلاعات نامعتبر است', int $status = 400): WP_Error
+    public static function error(string $message = '', int $status = 400): WP_Error
     {
-        return new WP_Error('jaam_invalid', $message, ['status' => $status]);
+        return new WP_Error('jaam_invalid', $message ?: __( 'اطلاعات نامعتبر است', 'jaamstore' ), ['status' => $status]);
     }
     private static function change(array $rows)
     {
@@ -218,12 +218,12 @@ final class Sessions
             }
             $p = self::product((int) ($line['variation_id'] ?: $line['product_id']));
             if (!$p || !ProductAdapter::offer($p)['canOrder'] || ($p->is_sold_individually() && $qty > 1)) {
-                return self::error('محصول قابل خرید نیست');
+                return self::error(__( 'محصول قابل خرید نیست', 'jaamstore' ));
             }
             $stock = $p->get_stock_managed_by_id();
             $totals[$stock] = ($totals[$stock] ?? 0) + $qty;
             if (!$p->has_enough_stock($totals[$stock])) {
-                return self::error('موجودی کافی نیست');
+                return self::error(__( 'موجودی کافی نیست', 'jaamstore' ));
             }
         }
         foreach ($changes as $key => $qty) {
@@ -307,7 +307,7 @@ final class Sessions
                     'payload' => wp_json_encode($saved),
                 ])
             ) {
-                return self::error('ذخیره انجام نشد', 500);
+                return self::error(__( 'ذخیره انجام نشد', 'jaamstore' ), 500);
             }
         }
         return new \WP_REST_Response($out, 200, ['Cache-Control' => 'private, no-store']);
