@@ -1,0 +1,361 @@
+# Derivatives live at repo-root assets/images/ (build output; packager injects into theme). Paths corrected fix round 1 (were stale theme-internal paths); sizes re-verified against files on disk.
+assets/images/store/studio-640.webp	7188 bytes	q82
+assets/images/store/studio-960.webp	11962 bytes	q82
+assets/images/store/studio-1280.webp	16908 bytes	q82
+assets/images/store/studio-1920.webp	28174 bytes	q82
+assets/images/fallbacks/category-tech-320.webp	4228 bytes	q82
+assets/images/fallbacks/category-tech-640.webp	13062 bytes	q82
+assets/images/fallbacks/category-tech-960.webp	27110 bytes	q82
+assets/images/fallbacks/hero-phones-320.webp	3452 bytes	q82
+assets/images/fallbacks/hero-phones-640.webp	8122 bytes	q82
+assets/images/fallbacks/hero-phones-960.webp	13876 bytes	q82
+assets/images/fallbacks/pro-studio-320.webp	5286 bytes	q82
+assets/images/fallbacks/pro-studio-640.webp	12154 bytes	q82
+assets/images/fallbacks/pro-studio-960.webp	20764 bytes	q82
+assets/images/fallbacks/product-buds-320.webp	2914 bytes	q82
+assets/images/fallbacks/product-buds-640.webp	7028 bytes	q82
+assets/images/fallbacks/product-buds-960.webp	12212 bytes	q82
+assets/images/fallbacks/product-iphone-320.webp	2212 bytes	q82
+assets/images/fallbacks/product-iphone-640.webp	5910 bytes	q82
+assets/images/fallbacks/product-iphone-960.webp	10942 bytes	q82
+assets/images/fallbacks/product-laptop-320.webp	3986 bytes	q82
+assets/images/fallbacks/product-laptop-640.webp	11928 bytes	q82
+assets/images/fallbacks/product-laptop-960.webp	22712 bytes	q82
+assets/images/fallbacks/product-powerbank-320.webp	1802 bytes	q82
+assets/images/fallbacks/product-powerbank-640.webp	4360 bytes	q82
+assets/images/fallbacks/product-powerbank-960.webp	7866 bytes	q82
+assets/images/fallbacks/product-samsung-320.webp	2208 bytes	q82
+assets/images/fallbacks/product-samsung-640.webp	5840 bytes	q82
+assets/images/fallbacks/product-samsung-960.webp	11090 bytes	q82
+assets/images/fallbacks/product-watch-320.webp	6730 bytes	q82
+assets/images/fallbacks/product-watch-640.webp	15210 bytes	q82
+assets/images/fallbacks/product-watch-960.webp	24780 bytes	q82
+assets/images/fallbacks/product-xiaomi-320.webp	2134 bytes	q82
+assets/images/fallbacks/product-xiaomi-640.webp	5718 bytes	q82
+assets/images/fallbacks/product-xiaomi-960.webp	10684 bytes	q82
+{
+ "encoder": {
+  "name": "sharp",
+  "version": "0.35.6",
+  "libvips": "8.18.8",
+  "libwebp": "1.6.0",
+  "format": "webp",
+  "effort": 6,
+  "qualityLadder": [
+   82,
+   76,
+   70,
+   64,
+   58
+  ]
+ },
+ "lcpCapBytes": 204800,
+ "rows": [
+  {
+   "original": "studio.webp",
+   "originalBytes": 77578,
+   "width": 640,
+   "derivative": "assets/images/store/studio-640.webp",
+   "bytes": 7188,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "studio.webp",
+   "originalBytes": 77578,
+   "width": 960,
+   "derivative": "assets/images/store/studio-960.webp",
+   "bytes": 11962,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "studio.webp",
+   "originalBytes": 77578,
+   "width": 1280,
+   "derivative": "assets/images/store/studio-1280.webp",
+   "bytes": 16908,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "studio.webp",
+   "originalBytes": 77578,
+   "width": 1920,
+   "derivative": "assets/images/store/studio-1920.webp",
+   "bytes": 28174,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "category-tech.png",
+   "originalBytes": 970614,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/category-tech-320.webp",
+   "bytes": 4228,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "category-tech.png",
+   "originalBytes": 970614,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/category-tech-640.webp",
+   "bytes": 13062,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "category-tech.png",
+   "originalBytes": 970614,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/category-tech-960.webp",
+   "bytes": 27110,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "hero-phones.png",
+   "originalBytes": 792302,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/hero-phones-320.webp",
+   "bytes": 3452,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "hero-phones.png",
+   "originalBytes": 792302,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/hero-phones-640.webp",
+   "bytes": 8122,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "hero-phones.png",
+   "originalBytes": 792302,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/hero-phones-960.webp",
+   "bytes": 13876,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "pro-studio.jpg",
+   "originalBytes": 70619,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/pro-studio-320.webp",
+   "bytes": 5286,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "pro-studio.jpg",
+   "originalBytes": 70619,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/pro-studio-640.webp",
+   "bytes": 12154,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "pro-studio.jpg",
+   "originalBytes": 70619,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/pro-studio-960.webp",
+   "bytes": 20764,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-buds.png",
+   "originalBytes": 341282,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/product-buds-320.webp",
+   "bytes": 2914,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-buds.png",
+   "originalBytes": 341282,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/product-buds-640.webp",
+   "bytes": 7028,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-buds.png",
+   "originalBytes": 341282,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/product-buds-960.webp",
+   "bytes": 12212,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-iphone.png",
+   "originalBytes": 485654,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/product-iphone-320.webp",
+   "bytes": 2212,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-iphone.png",
+   "originalBytes": 485654,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/product-iphone-640.webp",
+   "bytes": 5910,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-iphone.png",
+   "originalBytes": 485654,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/product-iphone-960.webp",
+   "bytes": 10942,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-laptop.png",
+   "originalBytes": 538923,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/product-laptop-320.webp",
+   "bytes": 3986,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-laptop.png",
+   "originalBytes": 538923,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/product-laptop-640.webp",
+   "bytes": 11928,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-laptop.png",
+   "originalBytes": 538923,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/product-laptop-960.webp",
+   "bytes": 22712,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-powerbank.png",
+   "originalBytes": 392636,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/product-powerbank-320.webp",
+   "bytes": 1802,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-powerbank.png",
+   "originalBytes": 392636,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/product-powerbank-640.webp",
+   "bytes": 4360,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-powerbank.png",
+   "originalBytes": 392636,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/product-powerbank-960.webp",
+   "bytes": 7866,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-samsung.png",
+   "originalBytes": 489584,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/product-samsung-320.webp",
+   "bytes": 2208,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-samsung.png",
+   "originalBytes": 489584,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/product-samsung-640.webp",
+   "bytes": 5840,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-samsung.png",
+   "originalBytes": 489584,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/product-samsung-960.webp",
+   "bytes": 11090,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-watch.png",
+   "originalBytes": 568342,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/product-watch-320.webp",
+   "bytes": 6730,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-watch.png",
+   "originalBytes": 568342,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/product-watch-640.webp",
+   "bytes": 15210,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-watch.png",
+   "originalBytes": 568342,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/product-watch-960.webp",
+   "bytes": 24780,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-xiaomi.png",
+   "originalBytes": 294376,
+   "width": 320,
+   "derivative": "assets/images/fallbacks/product-xiaomi-320.webp",
+   "bytes": 2134,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-xiaomi.png",
+   "originalBytes": 294376,
+   "width": 640,
+   "derivative": "assets/images/fallbacks/product-xiaomi-640.webp",
+   "bytes": 5718,
+   "quality": 82,
+   "overCap": false
+  },
+  {
+   "original": "product-xiaomi.png",
+   "originalBytes": 294376,
+   "width": 960,
+   "derivative": "assets/images/fallbacks/product-xiaomi-960.webp",
+   "bytes": 10684,
+   "quality": 82,
+   "overCap": false
+  }
+ ]
+}

@@ -8,3 +8,4 @@
 # Build/test residue that must never ship if it lands in the theme tree:
 *.map
 .DS_Store
+.gitkeep

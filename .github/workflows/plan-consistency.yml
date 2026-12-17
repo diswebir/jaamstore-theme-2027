@@ -8,13 +8,14 @@
 # JS/PHP، نصب Chromium قفل‌شده + smoke واقعی Playwright، ساخت بسته قالب و
 # assert فهرستش، audit و اسکن اسرار. حذف/تغییر هر نسخه از lockfile یا رانش
 # هر ابزار این job را قرمز می‌کند.
-# پوشش (دور اصلاح ۴، حل تناقض required-check): گیت پوشش JS/PHP در job جدا
-# و غیر-required به نام coverage است، نه در job required بالا؛ چون مخرج
-# پوشش PHP تا نشستن کد تولیدی فاز ۱ خالی و به‌طراحی قرمز است و required
-# کردنش امروز همه mergeها را می‌بست. job ‏required امروز سبزپذیر است.
-# ارتقا: با اسکلت فاز ۱ (JS-P0-T49) و پیش از G1، job ‏coverage هم به
-# required-checkهای branch protection اضافه می‌شود (00/06 §7)؛ تا آن وقت
-# قرمزی‌اش دیده می‌شود ولی merge را نمی‌بندد و این استثنا صریح و موقت است.
+# پوشش: گیت پوشش JS/PHP در job جدا به نام coverage است (00/06 §7).
+# اسکلت فاز ۱ نشسته و مخرج‌ها غیرخالی‌اند (اصلاح دور ۳ فاز ۱، ممیزی
+# QA: کامنت «تا فاز ۱» کهنه بود)؛ job داخل خودش روی هر اجرا می‌بندد.
+# افزودن coverage و plan-consistency به required-checkهای branch
+# protection فعال‌سازی مالک در تنظیمات ریپو است (مورد G0)، نه این فایل؛
+# نام هر دو job همان نام حاکم پلن است تا فعال‌سازی بدون تغییر سیم‌کشی
+# انجام شود. specهای گیت axe/کیبورد/پل مرزی (۵۴ تست) از اصلاح دور ۳/۴
+# در همین job required اجرا می‌شوند، نه فقط smoke ابزار.
 name: plan-consistency
 
 on:
@@ -34,7 +35,7 @@ jobs:
     # (00/06 §2). Every tool version below is asserted, so image drift that
     # changes a tool turns this job red; the image version is logged.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40 # negative suite step budget 20 + e2e gate + tooling (audit r3 QA)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,6 +46,7 @@ jobs:
       - name: Assert pinned Python
         run: test "$(python3 -V)" = "Python 3.12.3"
       - name: Run plan-consistency (00/06 §7, eight checks)
+        timeout-minutes: 5
         run: |
           set -o pipefail
           python3 plan/phase0-execution/plan-consistency.py | tee plan-consistency-output.md
@@ -74,10 +76,27 @@ jobs:
           test "$(node -v)" = "v24.22.1"
           test "$(npm -v)" = "10.9.4"
       - name: npm ci (lockfile only, engine-strict)
+        timeout-minutes: 5
         run: npm ci
+      # Asset-version gate (audit r4 QA/SEO/architect): a JS edit
+      # without `npm run sync:version` must turn the required job red
+      # here, not ship a stale ?ver= to returning visitors. The
+      # packager refuses a stale version too (defense in depth).
+      - name: Asset version matches JS graph content (check:version)
+        timeout-minutes: 2
+        run: npm run check:version
+      # Woo template @version gate (audit r4 WP-woo #2): theme
+      # overrides must match the pinned WooCommerce 11.3.2 template
+      # versions (archive 8.6.0, single 1.6.4); missing/unequal or
+      # unrecorded overrides turn the required job red.
+      - name: Woo template @version matches pinned WooCommerce (check:woo-versions)
+        timeout-minutes: 2
+        run: npm run check:woo-versions
       - name: JS tooling smoke (Vitest + pixelmatch + axe + Lighthouse)
+        timeout-minutes: 10
         run: npx vitest run
       - name: Build derivatives + package theme, assert no original ships (00/02 §3)
+        timeout-minutes: 10
         run: |
           node scripts/build-image-derivatives.mjs --out-root /tmp/jaam-derivatives
           test "$(find /tmp/jaam-derivatives -name '*.webp' | wc -l)" = "34"
@@ -135,6 +154,7 @@ jobs:
       # (00/06 section 2): the installed library versions are logged
       # below so any drift is visible in the run evidence.
       - name: Install pinned Chromium (Playwright 1.66.0 bundle)
+        timeout-minutes: 10
         run: |
           npx playwright install --with-deps chromium
           echo "runner image: ${ImageVersion:-unknown} (${RUNNER_OS:-?}/${RUNNER_ARCH:-?})"
@@ -144,7 +164,40 @@ jobs:
             libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 \
             2>/dev/null || dpkg -l | grep -E 'libnss3|libgbm1|libasound' || true
       - name: Playwright Chromium smoke (real browser launch, DPR=1)
+        timeout-minutes: 5
         run: npx playwright test tests/e2e/tooling-smoke.spec.mjs
+      # G1 browser gate (audit r3 QA key finding): the axe/keyboard/
+      # boundary specs were wired into NO CI job — Chromium was installed
+      # and only the tooling smoke ran, so a green required check never
+      # executed them. They now run here, in the required job, on the
+      # pinned Chromium above: 54 tests (axe fixture+templates+1.4.12+stale,
+      # keyboard, boundary pairs + 44px targets; count proven locally
+      # by `npx playwright test --list`, execution is CI-only because
+      # Chromium is absent on the dev VM). PHP on the runner renders
+      # the fixture/templates through the harness (setup-php below is
+      # for PHPUnit; the runner image php serves the harness first —
+      # assert it exists so a missing binary is a loud red, not a skip).
+      - name: Assert PHP for e2e fixture harness
+        run: php -v
+      - name: E2E gate specs (axe + keyboard + boundary, pinned Chromium)
+        timeout-minutes: 15
+        run: |
+          npx playwright test --list tests/e2e/axe-fixture.spec.mjs \
+            tests/e2e/keyboard-fixture.spec.mjs \
+            tests/e2e/boundary-bridge.spec.mjs
+          npx playwright test tests/e2e/axe-fixture.spec.mjs \
+            tests/e2e/keyboard-fixture.spec.mjs \
+            tests/e2e/boundary-bridge.spec.mjs
+      - name: Upload Playwright traces/screenshots/report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4.23"
@@ -156,16 +209,21 @@ jobs:
           composer --version | grep -q "Composer version 2.11.4"
           php -r 'exit(phpversion("xdebug") === "3.5.3" ? 0 : 1);'
       - name: composer install (lockfile only)
+        timeout-minutes: 5
         run: composer install --no-interaction --prefer-dist
       - name: PHP tooling smoke (PHPUnit 13.5.4 on pinned PHP)
+        timeout-minutes: 10
         run: vendor/bin/phpunit
 
       # ---- Dependency + secret scan (00/06 §7, pinned scanners) ----
       - name: npm audit (high/critical = red)
+        timeout-minutes: 5
         run: npm audit --audit-level=high
       - name: composer audit
+        timeout-minutes: 5
         run: composer audit
       - name: gitleaks 8.30.1 (pinned binary + sha256) secret scan
+        timeout-minutes: 5
         run: |
           curl -sSfL -o /tmp/gitleaks.tar.gz \
             https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
@@ -182,20 +240,19 @@ jobs:
           path: plan-consistency-output.md
           if-no-files-found: error
 
-  # Coverage gate (00/06 §7, fix round 4): SEPARATE and NON-REQUIRED until
-  # phase 1. The PHP denominator (production core/theme code) is empty until
-  # the phase-1 skeleton (JS-P0-T49) lands, and check-coverage.mjs rightly
-  # reports that empty set red; putting it in the required job would block
-  # every merge today. Promotion rule: at the phase-1 skeleton, before G1,
-  # add this job to the branch-protection required checks. Inside the job,
-  # JS coverage already blocks (thresholds met by tests, not lowered), and
-  # the PHP step blocks automatically as soon as the first production PHP
-  # file exists; until then it asserts the empty denominator is reported
-  # red (empty-green would fail this step), so nothing is silently green.
+  # Coverage gate (00/06 §7): separate job named `coverage`. Phase 1 has
+  # landed and both denominators are non-empty (audit r3 QA: the old
+  # "non-required until phase 1 / empty PHP denominator" comment was
+  # stale), so every step here blocks inside the job on every run.
+  # Adding `coverage` (and `plan-consistency`) to the branch-protection
+  # required checks is the owner G0 activation in repo settings; the
+  # job names are already the governing plan names, so activation needs
+  # no rewiring. An empty denominator is reported red by
+  # check-coverage.mjs, never silently green.
   coverage:
     name: coverage
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -209,11 +266,16 @@ jobs:
           test "$(node -v)" = "v24.22.1"
           test "$(npm -v)" = "10.9.4"
       - name: npm ci (lockfile only, engine-strict)
+        timeout-minutes: 5
         run: npm ci
+      # Identical command to the documented local gate
+      # (`npm run test:coverage:js`), so local-green == CI-green by
+      # construction (audit r4 QA finding 1: the duplicated inline
+      # form hid the flaky 5000ms default timeout; the explicit
+      # testTimeout now lives in vitest.config.mjs for both).
       - name: JS coverage gate (@vitest/coverage-v8 5.1.2, non-empty denominator)
-        run: |
-          npx vitest run --coverage
-          node scripts/check-coverage.mjs --js coverage/js/coverage-summary.json
+        timeout-minutes: 10
+        run: npm run test:coverage:js
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: "8.4.23"
@@ -225,24 +287,20 @@ jobs:
           composer --version | grep -q "Composer version 2.11.4"
           php -r 'exit(phpversion("xdebug") === "3.5.3" ? 0 : 1);'
       - name: composer install (lockfile only)
+        timeout-minutes: 5
         run: composer install --no-interaction --prefer-dist
-      - name: PHP coverage gate (Xdebug 3.5.3; blocks once production PHP exists)
+      - name: PHP coverage gate (Xdebug 3.5.3; denominator 20/27 = core/src + theme/inc + template-parts, 7 named shells excluded in phpunit.xml.dist)
+        timeout-minutes: 10
         run: |
           mkdir -p coverage/php
           vendor/bin/phpunit --coverage-clover coverage/php/clover.xml
           prod_php="$(find wp-content/plugins/jaamstore-core/src \
-                           wp-content/themes/jaamstore/inc -name '*.php' | wc -l)"
+                           wp-content/themes/jaamstore/inc \
+                           wp-content/themes/jaamstore/template-parts \
+                           -name '*.php' | wc -l)"
           echo "production PHP files in coverage denominator: $prod_php"
-          if [ "$prod_php" -eq 0 ]; then
-            echo "::warning::PHP coverage denominator is empty until the phase-1 skeleton (JS-P0-T49); this job is non-required until then and must be promoted to a required check before G1 (00/06 §7)."
-            if node scripts/check-coverage.mjs --php coverage/php/clover.xml; then
-              echo "FAIL empty PHP coverage denominator reported green"
-              exit 1
-            fi
-            echo "empty denominator correctly reported red (expected until phase 1)"
-          else
-            node scripts/check-coverage.mjs --php coverage/php/clover.xml
-          fi
+          test "$prod_php" -gt 0
+          node scripts/check-coverage.mjs --php coverage/php/clover.xml
       - name: Upload coverage reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

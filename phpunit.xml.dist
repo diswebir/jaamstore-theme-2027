@@ -2,15 +2,28 @@
 <!-- PHPUnit config (G0 tool lock). WP integration suites are added by the
      phase-1 test skeleton (JS-P0-T49) against the pinned WP/Woo in README §8;
      this config only proves the locked runner executes.
-     Coverage denominator (fix round 3): production code only — core src/
-     and theme inc/ per 00/02 §3, never tests/php itself. Until phase-1
-     production PHP lands the denominator is empty and
-     scripts/check-coverage.mjs reports it red on purpose (00/06 §7:
-     empty-set green is not a gate pass). Fix round 4: that red lives in
-     the separate NON-REQUIRED coverage job, not in the required
-     plan-consistency job, and starts blocking inside the coverage job
-     as soon as the first production PHP file exists; the coverage job
-     is promoted to a required check at the phase-1 skeleton, before G1. -->
+     Coverage denominator (phase-1 fix round 3, audit r3 QA): production
+     logic + rendered template-parts — core src/, theme inc/ and theme
+     template-parts/ (20 of 27 production PHP files; audit r4 QA
+     corrected the stale 19/23 claim, fix-round-4 A added
+     sidebar-shop.php + template-parts/ui/widget-area.php), never tests/php.
+     Explicitly excluded, with rationale: the seven entry/template shells
+     jaamstore-core.php, functions.php, index.php, woo-classic.php,
+     woocommerce/archive-product.php, woocommerce/single-product.php,
+     sidebar-shop.php.
+     They are bootstrap/routing shells executed only under a real WP
+     bootstrap; their behaviour is covered by the live-WP integration
+     evidence, the e2e axe template specs (all four templates rendered
+     in Chromium, fix round 4) and the wiring contract tests, and
+     counting their unexecutable-in-unit lines would only dilute the
+     logic signal.
+     Any new production PHP file under src/inc/template-parts enters
+     the denominator automatically; a new shell file needs the same
+     explicit rationale here — enforced by the denominator discovery
+     test in tests/js/fix-round4-b.test.mjs (every production PHP file
+     is either in the denominator or one of the seven named shells).
+     The coverage CI job blocks inside itself; required-check
+     activation is the owner G0 step (00/06 §7). -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          colors="true"
@@ -26,6 +39,7 @@
         <include>
             <directory suffix=".php">wp-content/plugins/jaamstore-core/src</directory>
             <directory suffix=".php">wp-content/themes/jaamstore/inc</directory>
+            <directory suffix=".php">wp-content/themes/jaamstore/template-parts</directory>
         </include>
     </source>
 </phpunit>

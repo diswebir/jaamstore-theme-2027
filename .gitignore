@@ -10,3 +10,8 @@ coverage/
 .phpunit.result.cache
 dist/
 .tmp-local/
+assets/images/
+# Dev-clone derivative copies (npm run setup:dev): build output synced
+# into the theme so contract markup resolves in dev; never committed.
+wp-content/themes/jaamstore/assets/images/fallbacks/
+wp-content/themes/jaamstore/assets/images/store/studio-*.webp

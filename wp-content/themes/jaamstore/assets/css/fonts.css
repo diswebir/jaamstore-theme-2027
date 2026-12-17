@@ -1,0 +1,10 @@
+/* Single Vazirmatn Variable @font-face (01/02 §3). File pending:
+   assets/fonts/vazirmatn/README (JS-P1-T41 blocker, G1 red). */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/vazirmatn/vazirmatn-variable.woff2') format('woff2-variations');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0600-06FF, U+200C-200F, U+2010-2027, U+2030, U+2039-203A, U+2044, U+2190-2199, U+2212;
+}

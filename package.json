@@ -27,7 +27,15 @@
     "test:e2e:smoke": "playwright test tests/e2e/tooling-smoke.spec.mjs",
     "build:derivatives": "node scripts/build-image-derivatives.mjs",
     "package:theme": "node scripts/package-theme.mjs",
-    "test:coverage:php": "mkdir -p coverage/php && vendor/bin/phpunit --coverage-clover coverage/php/clover.xml && node scripts/check-coverage.mjs --php coverage/php/clover.xml"
+    "test:coverage:php": "mkdir -p coverage/php && vendor/bin/phpunit --coverage-clover coverage/php/clover.xml && node scripts/check-coverage.mjs --php coverage/php/clover.xml",
+    "build:css": "node scripts/build-css-bundles.mjs",
+    "check:css-bundles": "node scripts/build-css-bundles.mjs --check",
+    "test:e2e:gate": "playwright test tests/e2e/axe-fixture.spec.mjs tests/e2e/keyboard-fixture.spec.mjs tests/e2e/boundary-bridge.spec.mjs",
+    "setup:dev": "node scripts/dev-setup.mjs",
+    "sync:version": "node scripts/sync-asset-version.mjs",
+    "check:version": "node scripts/sync-asset-version.mjs --check",
+    "measure:js-minify": "node scripts/js-minify-measure.mjs",
+    "check:woo-versions": "node scripts/check-woo-template-versions.mjs"
   },
   "version": "0.0.0",
   "packageManager": "npm@10.9.4"

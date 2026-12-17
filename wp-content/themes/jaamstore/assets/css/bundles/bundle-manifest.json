@@ -1,0 +1,259 @@
+{
+  "bundles": {
+    "bundle-home.css": {
+      "route": "home",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "storefront"
+      ],
+      "bytes": 64405,
+      "gzip": 15249,
+      "sha256": "210419ea3daf18838aa62fa19a0154a9b7ee888386735a8b743c6ca3d9c42ed4"
+    },
+    "bundle-home-nofont.css": {
+      "route": "home",
+      "font": false,
+      "modules": [
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "storefront"
+      ],
+      "bytes": 64122,
+      "gzip": 15097,
+      "sha256": "24e538b0fe62c41699ca570ab49955879de7f16200abfb2e6efd844e950194cb"
+    },
+    "bundle-shop.css": {
+      "route": "shop",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "shop"
+      ],
+      "bytes": 60651,
+      "gzip": 14236,
+      "sha256": "1e759596889fc26f5c9208bc8b6f192893db112d59da71aaddcd00ea0801dbe5"
+    },
+    "bundle-shop-nofont.css": {
+      "route": "shop",
+      "font": false,
+      "modules": [
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "shop"
+      ],
+      "bytes": 60368,
+      "gzip": 14083,
+      "sha256": "da31c82adca77170808a267c832e1ec807076b1a0cc58fcb8116bb63e1e958ac"
+    },
+    "bundle-search.css": {
+      "route": "search",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "shop"
+      ],
+      "bytes": 60651,
+      "gzip": 14236,
+      "sha256": "1e759596889fc26f5c9208bc8b6f192893db112d59da71aaddcd00ea0801dbe5"
+    },
+    "bundle-search-nofont.css": {
+      "route": "search",
+      "font": false,
+      "modules": [
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "shop"
+      ],
+      "bytes": 60368,
+      "gzip": 14083,
+      "sha256": "da31c82adca77170808a267c832e1ec807076b1a0cc58fcb8116bb63e1e958ac"
+    },
+    "bundle-compare.css": {
+      "route": "compare",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "compare"
+      ],
+      "bytes": 50834,
+      "gzip": 12370,
+      "sha256": "afb2f7e9a30c5e5557729ffd1fef8327f7733b3a9f9c21bc7c88e79ca4b6e4a7"
+    },
+    "bundle-compare-nofont.css": {
+      "route": "compare",
+      "font": false,
+      "modules": [
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "compare"
+      ],
+      "bytes": 50551,
+      "gzip": 12220,
+      "sha256": "4d2b92f02de227afcfee1a5eff9f994839a1ed508e2c97d0c5e4d2c4ff075cb7"
+    },
+    "bundle-content.css": {
+      "route": "content",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "content"
+      ],
+      "bytes": 53476,
+      "gzip": 12796,
+      "sha256": "05e56f3838108677c40d209dfa5ebb9c84d6e97e1edd23863508752f1c9af5b8"
+    },
+    "bundle-content-nofont.css": {
+      "route": "content",
+      "font": false,
+      "modules": [
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "content"
+      ],
+      "bytes": 53193,
+      "gzip": 12645,
+      "sha256": "0e598cc76293644a73eff6d410a3225ed09a11cd76c1acf2d78ce7d35badd7d9"
+    },
+    "bundle-orders.css": {
+      "route": "orders",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "orders"
+      ],
+      "bytes": 51354,
+      "gzip": 12499,
+      "sha256": "91875a33bc82ce86d923cfc464accaf4afd1f07573aa773353f999b7e0b1877f"
+    },
+    "bundle-orders-nofont.css": {
+      "route": "orders",
+      "font": false,
+      "modules": [
+        "tokens",
+        "reset",
+        "globals",
+        "navigation",
+        "orders"
+      ],
+      "bytes": 51071,
+      "gzip": 12348,
+      "sha256": "9c06734549171d48ddb677e2e191c40819cb80ad6ed430dd67937da29f73cf42"
+    },
+    "bundle-base.css": {
+      "route": "base",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "reset",
+        "globals",
+        "navigation"
+      ],
+      "bytes": 42699,
+      "gzip": 10806,
+      "sha256": "5350f8228e244ba5f8b1c6850f3c6219d5b292b69147a44c82eb572dfaf589bc"
+    },
+    "bundle-base-nofont.css": {
+      "route": "base",
+      "font": false,
+      "modules": [
+        "tokens",
+        "reset",
+        "globals",
+        "navigation"
+      ],
+      "bytes": 42416,
+      "gzip": 10655,
+      "sha256": "50c1e6b4bd159a21fe294170b97167c1c76c3ef438cff71cec4cfb53343856f6"
+    },
+    "bundle-admin.css": {
+      "route": "admin",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "admin-panel"
+      ],
+      "bytes": 7883,
+      "gzip": 2821,
+      "sha256": "6d77f2bc3e4a88a0dd62cd0ee23bd6eff2494a155ab7041c8249fc686c22a466"
+    },
+    "bundle-admin-nofont.css": {
+      "route": "admin",
+      "font": false,
+      "modules": [
+        "tokens",
+        "admin-panel"
+      ],
+      "bytes": 7600,
+      "gzip": 2671,
+      "sha256": "0cf0bbf51773b05adc82878452c6828d3581d67299553418e6696844efd955c7"
+    },
+    "bundle-editor.css": {
+      "route": "editor",
+      "font": true,
+      "modules": [
+        "fonts",
+        "tokens",
+        "editor-style"
+      ],
+      "bytes": 6906,
+      "gzip": 2466,
+      "sha256": "ea316f19ff2d6ba0df6ef3e4e01a776c0652c505fbf8ea533a2895cab4e34f21"
+    },
+    "bundle-editor-nofont.css": {
+      "route": "editor",
+      "font": false,
+      "modules": [
+        "tokens",
+        "editor-style"
+      ],
+      "bytes": 6623,
+      "gzip": 2303,
+      "sha256": "145a0fa5588ced7fbbe88eaf12d162ad77742a2227889cfde2b14cde439ce243"
+    }
+  },
+  "allocations": {
+    "fonts": 306,
+    "tokens": 2505,
+    "reset": 908,
+    "card": 1012,
+    "coreTokens": 876,
+    "minifiedTokens": 2130
+  }
+}

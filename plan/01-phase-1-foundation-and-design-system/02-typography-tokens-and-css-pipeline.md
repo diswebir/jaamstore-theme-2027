@@ -118,11 +118,13 @@
 
 | توکن | مقدار عددی | مصرف |
 |---|---|---|
+| `--motion-none` | `0.01ms` | فقط `prefers-reduced-motion` (بند زیر؛ `0ms` ممنوع است چون رویداد پایان گذار ممکن است هرگز شلیک نشود) |
 | `--motion-fast` | `180ms` | رنگ/پس‌زمینه دکمه و لینک، hover |
 | `--motion-base` | `250ms` | pop و گذارهای عمومی |
 | `--motion-accordion` | `200ms` | چرخش آیکون آکاردئون، عین رفرنس و بدون گردکردن به توکن دیگر |
 | `--motion-slow` | `350ms` | دراور، پنل، مگامنو، شیت |
 | `--motion-hero` | `400ms` | گذار اسلاید هیرو (`banner-ease` رفرنس) |
+| `--motion-loader` | `1000ms` | چرخش لودر/پالس اسکلتون با `--ease-linear` |
 | `--ease-standard` | `ease` | پیش‌فرض رفرنس (transition بدون easing صریح) |
 | `--ease-out` | `ease-out` | ورود مودال/Toast/کارت و گذار هیرو (`banner-ease` رفرنس) |
 | `--ease-linear` | `linear` | فقط چرخش لودر (1000ms) و نوار پیشرفت |
@@ -269,12 +271,13 @@
 |---|---|
 | همه صفحات (پایه) | fonts + tokens + reset + globals + navigation |
 | صفحه اصلی | پایه + storefront |
-| فروشگاه/دسته/تک‌محصول/لیست قیمت | پایه + shop؛ **storefront در این مسیرها ممنوع است** (ترکیب پایه+shop+storefront از سقف CSS ردیف تک‌محصول README §۷ رد می‌شود، شاهد در `plan/00/css-inventory.md`) و استایل کارت/ریل مرتبط در بخش کارت `globals.css` می‌نشیند |
+| فروشگاه/دسته/تک‌محصول/لیست قیمت/نتیجه جستجو | پایه + shop (جستجو مسیر `search` با همان ماژول و سقف ردیف فروشگاه README §۷ است، نه content؛ اصلاح دور ۱)؛ **storefront در این مسیرها ممنوع است** (ترکیب پایه+shop+storefront از سقف CSS ردیف تک‌محصول README §۷ رد می‌شود، شاهد در `plan/00/css-inventory.md`) و استایل کارت/ریل مرتبط در بخش کارت `globals.css` می‌نشیند |
 | مقایسه | پایه + compare |
 | مجله/مقاله/خدمات/404 | پایه + content |
 | سبد/تسویه/پیگیری/حساب | پایه + orders |
-| پنل کلاسیک/متاباکس (ادمین) | fonts + admin-panel؛ فقط در صفحات خود قالب، نه کل پیشخوان |
-- مکانیزم: `inc/Setup/Enqueue.php` قالب (ارائه) با تشخیص مسیر (`is_front_page`، `is_shop`، قالب برگه و…) و `wp_enqueue_style/script` با نسخه فایل (hash یا `filemtime`) برای کش‌شکنی؛ JS با `defer` و بدون jQuery قالب (وابستگی jQuery فقط جایی که ووکامرس تحمیل می‌کند).
+| پنل کلاسیک/متاباکس (ادمین) | fonts + tokens + admin-panel (admin-panel از توکن مصرف می‌کند؛ اصلاح دور ۱، کد از اول همین بود)؛ فقط در صفحات خود قالب، نه کل پیشخوان |
+- مکانیزم: `inc/Setup/Enqueue.php` قالب (ارائه) با تشخیص مسیر (`is_front_page`، `is_shop`، `is_search`، قالب برگه و…) و `wp_enqueue_style/script` با نسخه فایل (`filemtime`) برای کش‌شکنی؛ JS با `defer` و بدون jQuery قالب (وابستگی jQuery فقط جایی که ووکامرس تحمیل می‌کند). فرود برند و facet هنوز قالب ندارند (فاز بعد)؛ وقتی قالبشان آمد باید به همین ماتریس به‌عنوان مسیر shop اضافه شوند، تا آن روز برگه عمومی بی‌قالب content می‌گیرد و این ریسک ثبت‌شده است.
+- **تحویل واقعی CSS (اصلاح دور ۱):** هر مسیر دقیقاً **یک** باندل الحاقی/کمینه‌شده تحویل می‌گیرد، نه شش فایل جدا: `scripts/build-css-bundles.mjs` (قطعی، بدون timestamp؛ `npm run build:css`، راستی‌آزمایی `npm run check:css-bundles`) از ماژول‌های همان ردیف ماتریس `assets/css/bundles/bundle-<route>.css` و نسخه `-nofont` (بدون `fonts.css`) می‌سازد و `bundle-manifest.json` با sha256 (نام از `manifest.json` عوض شد تا با manifest بصری قطعی `tests/visual/manifest.json` قاطی نشود؛ یکپارچه‌سازی اصلاح دور ۱) و اندازه raw/gzip کنارشان است. Enqueue بر اساس وجود واقعی فایل فونت نسخه را انتخاب می‌کند: تا فایل وزیرمتن نیامده هیچ `@font-face`ای چاپ نمی‌شود و درخواست فونت 404 صفر است (فرانت، پنل و ادیتور؛ باندل ادیتور `bundle-editor[-nofont].css` همان قاعده را دارد) و با آمدن فایل، بدون بازبیلد نسخه کامل سرو و preload گارددار فعال می‌شود. تحویل فرانت و پنل bundle-only است: اگر فایل باندل نباشد هیچ CSS قالبی تحویل نمی‌شود و fallback ماژولی وجود ندارد (صفحه بی‌استایل ولی کارا، با اکشن مشاهده‌پذیری `jaamstore_missing_css_bundle`)؛ تنها استثنا ادیتور کلاسیک است که اگر باندل ادیتور نباشد fallback سه‌فایلی کامل می‌سازد (`fonts.css` فقط با وجود فایل فونت، بعد `tokens.css` و `editor-style.css` هر کدام با گارد خوانایی). تست بودجه (T23) gzip **همان فایل باندل تحویلی** هر مسیر را با سقف ردیف خودش می‌سنجد، نه الحاق فرضی؛ بودجه JS هم جمع gzip تک‌تک گراف import ورودی هر مسیر را می‌سنجد و importهای `main.js` با `modulepreload` می‌آیند تا آبشار فوتر نباشد.
 - عبور از هر سقف README §۷ = شکست گیت همان فاز، نه هشدار؛ تغییر بودجه فقط با ویرایش README §۷ و ADR، نه در سند فاز.
 - نقشه ماژول JS به مسیر و موجودی حجم رفرنس در `plan/00/js-inventory.md` است: پایه (`timings`+`main`+`store`) + حداکثر یک ماژول صفحه در هر مسیر؛ دو ماژول صفحه هم‌زمان کشیده نمی‌شوند.
 
@@ -298,6 +301,22 @@
 - **اولویت بارگذاری:** فقط تصویر LCP هر مسیر `fetchpriority="high"` و `loading="eager"` دارد (هیرو خانه، تصویر اصلی تک‌محصول، کاور مقاله)؛ بقیه `loading="lazy"` و `decoding="async"` و هیچ تصویر دومی در همان مسیر fetchpriority بالا نمی‌گیرد. preload تصویر فقط برای LCP قطعی همان مسیر است.
 - **ابعاد رزروشده ضد CLS:** هر `img` ویژگی `width`/`height` یا `aspect-ratio` CSS هم‌نسبت برشش را دارد (محصول 1:1، دسته/هیرو 3:2، کاور مقاله نسبت ثبت‌شده‌اش) تا پیش از بارگذاری جا رزرو شود.
 - **کم‌وضوحی استودیویی و رتینا:** گوی‌ها حدود 110 تا 320px و بنر `sky` ‏350px عرض ذاتی دارند؛ عرض نمایشی CSS هیچ تصویری از عرض ذاتی‌اش بزرگ‌تر نمی‌شود و `srcset` بزرگ‌تر از ذاتی ساخته نمی‌شود. در نمایشگر رتینا همین فایل 1x سرو می‌شود و نرمی آن پذیرفته و ثبت‌شده است؛ بزرگ‌نمایی مصنوعی یا upscale در بیلد ممنوع است. بنر بزرگ (`studio` ‏2090px) از این قاعده مستثناست و مشتق عرضی می‌گیرد: اصل آن مثل fallback فقط آرشیو بایت‌به‌بایت است و مستقیم سرو نمی‌شود و نسخه سرو‌شده مشتق WebP با نام جدا `studio-{640|960|1280|1920}.webp` و `srcset`/`sizes` هیرو است (مانیفست دارایی همین را در `delivery` رکورد `studio.webp` می‌گوید؛ `served_original: true` برای آن معتبر نیست) و نردبان کیفیت مشتق همان نردبان ADR مشتق `00/01 §1` است.
+
+- **نمونه مارکاپ قرارداد LCP (اصلاح دور ۱؛ قالب صفحه فاز ۴ عین همین الگو را با URL واقعی رسانه/مشتق پر می‌کند، تست `fix-round1-b` همین نمونه را assert می‌کند):** فقط تصویر LCP مسیر `fetchpriority="high"` + `loading="eager"` دارد، `srcset` عرضی از مشتق‌های واقعی، `sizes` از عرض ستون همان چیدمان و ابعاد ذاتی برای رزرو جا (ضد CLS)؛ هر تصویر دیگر `loading="lazy"` + `decoding="async"` و بدون fetchpriority است:
+
+```html
+<!-- LCP: hero (studio derivatives 640/960/1280/1920, intrinsic 1920x764) -->
+<img src="assets/images/store/studio-1280.webp"
+     srcset="assets/images/store/studio-640.webp 640w, assets/images/store/studio-960.webp 960w, assets/images/store/studio-1280.webp 1280w, assets/images/store/studio-1920.webp 1920w"
+     sizes="(max-width: 959px) 100vw, min(91.3vw, 1352px)"
+     width="1920" height="764" alt="" fetchpriority="high" loading="eager" decoding="async">
+<!-- non-LCP: every other image -->
+<img src="assets/images/fallbacks/hero-phones-640.webp"
+     srcset="assets/images/fallbacks/hero-phones-320.webp 320w, assets/images/fallbacks/hero-phones-640.webp 640w, assets/images/fallbacks/hero-phones-960.webp 960w"
+     sizes="(max-width: 650px) 50vw, 320px"
+     width="960" height="640" alt="" loading="lazy" decoding="async">
+```
+
 - **alt و برش:** طبق `alt_rule` و `crop` مانیفست؛ تصویر تزئینی alt خالی، fallback محصول alt نام محصول با «تصویر نمایشی» و برچسب نمایشی تک‌محصول سر جایش است.
 
 ## ۹. تسک‌های اتمیک

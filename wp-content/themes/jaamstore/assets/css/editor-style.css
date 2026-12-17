@@ -1,0 +1,25 @@
+/* TinyMCE editor style (plan 01/02 §3/§6.1): same single Vazirmatn file
+   and tokens as front/admin — never redefined. Delivered as the editor
+   bundle (fonts inlined only when the font file exists; the -nofont
+   variant carries no @font-face, so no font 404). This source file
+   deliberately does NOT @import fonts.css: a direct load must never
+   request a missing font. It also does NOT @import tokens.css
+   (audit r4 SEO §5): the ClassicMode::editor_style() fallback already
+   enqueues tokens.css as its own versioned stylesheet, so the
+   @import pulled tokens a second time, unversioned, inside the
+   editor iframe; the editor bundle inlines tokens + this file.
+   Loading this file alone without tokens.css is not a supported
+   contract — the fallback is the three-file ClassicMode list. */
+body {
+  font-family: var(--font-stack);
+  font-size: 15px;
+  line-height: 2;
+  color: var(--text);
+  background: var(--white);
+}
+h1 { font-size: clamp(23px, 2vw, 30px); font-weight: 900; color: var(--ink); }
+h2 { font-size: 21px; font-weight: 850; color: var(--ink); }
+h3 { font-size: 17px; font-weight: 800; color: var(--ink); }
+a { color: var(--gold-text); }
+::selection { background: var(--selection-bg); color: var(--selection-ink); }
+img { max-width: 100%; height: auto; }

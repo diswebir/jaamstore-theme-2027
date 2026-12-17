@@ -1,0 +1,24 @@
+Vazirmatn Variable — font asset record (plan 01/02 §3, §3.1; JS-P1-T15/T41)
+
+Expected file: vazirmatn-variable.woff2 (ONE variable file, wght 400-900)
+License: SIL Open Font License 1.1 (OFL-1.1)
+Reference evidence (transferable, measured in phase 0):
+  - @fontsource/vazirmatn ^5.3.1 in refrence/package.json; lockfile resolves
+    5.3.1, license OFL-1.1; refrence/src/app/layout.tsx imports six static
+    weights 400-900.
+  - Transferable font-weight declarations: 94 (93 numeric + inherit),
+    34 intermediate (450:1, 550:4, 650:12, 750:11, 850:6) — plan/00/css-inventory.md.
+    The 111/41 count includes deleted telegram.css demo and is not governing.
+
+BLOCKER — file not present, size NOT measured (no invented number):
+  Searched 2026-12-17: zero font files in refrence/, wp-content/, assets-src/;
+  no refrence/node_modules; root node_modules has no @fontsource package.
+  The variable build (@fontsource-variable/vazirmatn or upstream OFL release)
+  is not in the tree or the reference lockfile, so the real variable file
+  size, fvar wght axis and cmap coverage cannot be measured locally.
+  Provisional cap stays the README §7 font row; G1 is RED until JS-P1-T41
+  runs: obtain the OFL variable file, record version+sha256 here, read fvar
+  with fontTools, subset only the same single file with the locked
+  unicode-range in assets/css/fonts.css, re-read fvar+cmap (mandatory glyph
+  set §3), record byte size before/after subset and font request count.
+  No static weights, no second file, no CDN.

@@ -1,0 +1,1163 @@
+/* JaamStore theme — transferred from refrence/ (plan 01/02). Tokens: tokens.css. */
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--scroll-pad-top);
+  scroll-padding-bottom: var(--scroll-pad-bottom);
+}
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-ink);
+}
+a,
+button,
+input,
+textarea,
+select,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  font: inherit;
+  color: inherit;
+}
+a,
+button,
+select,
+summary {
+  touch-action: manipulation;
+}
+button:not(:disabled),
+summary,
+select,
+a,
+label:has(input[type='checkbox']) {
+  cursor: pointer;
+}
+button:disabled {
+  /* Canon disabled (01/02 §4.2): --secondary on --light = 5.32:1.
+     No opacity: it would drag real contrast far below the canon pair. */
+  color: var(--secondary);
+  background: var(--light);
+  cursor: not-allowed;
+}
+button,
+a {
+  transition: background-color var(--motion-fast),
+  color var(--motion-fast),
+  border-color var(--motion-fast),
+  box-shadow var(--motion-fast),
+  opacity var(--motion-fast);
+}
+a {
+  text-decoration: none;
+}
+button {
+  background: none;
+  border: none;
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary svg {
+  transition: transform var(--motion-accordion);
+}
+details[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+input,
+select,
+textarea {
+  accent-color: var(--c-212226);
+  min-width: 0;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--secondary);
+  opacity: 1;
+}
+input[type='search']::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+svg {
+  flex-shrink: 0;
+  stroke-width: 1.85;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+b,
+strong,
+h1,
+h2,
+h3 {
+  font-weight: 750;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+h1 {
+  font-size: clamp(23px, 2vw, 30px);
+  font-weight: 900;
+}
+h2 {
+  font-size: 21px;
+}
+h3 {
+  font-size: 17px;
+}
+p {
+  line-height: 2;
+  color: var(--secondary);
+}
+small {
+  font-size: 12px;
+}
+main {
+  min-height: 55vh;
+}
+.wrap {
+  width: var(--wrap);
+  margin-inline: auto;
+}
+.inner-page {
+  padding-block: 24px 74px;
+  min-height: 60vh;
+}
+.skip,
+.skip-link {
+  position: fixed;
+  z-index: var(--z-skip);
+  inset-block-start: 8px;
+  inset-inline-start: 10px;
+  transform: translateY(-160%);
+  background: var(--white);
+  padding: 10px 18px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.skip:focus,
+.skip-link:focus {
+  transform: none;
+}
+.button,
+.icon-button,
+.text-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+.button {
+  padding: 10px 21px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  line-height: 1.7;
+  gap: 13px;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.button.dark {
+  background: var(--ink);
+  color: var(--white);
+}
+.button.yellow {
+  background: var(--yellow);
+  color: var(--c-181911);
+}
+.button.dark:disabled,
+.button.yellow:disabled {
+  /* Variant specificity (0,2,0) beat button:disabled (0,1,1), so the
+     canon disabled pair never applied to dark/yellow (audit r2 UX §2). */
+  color: var(--secondary);
+  background: var(--light);
+  box-shadow: none;
+}
+.button.outline {
+  border-color: var(--c-dedfe5);
+  background: var(--white);
+}
+.button.outline:disabled {
+  /* Canon disabled pair like dark/yellow (audit r3 UX §2). */
+  color: var(--secondary);
+  background: var(--light);
+  box-shadow: none;
+}
+/* Hover rules exclude :disabled: the dark hover rule (0,3,0) tied the
+   disabled rule and won by order, dropping disabled text to 2.16:1
+   (yellow 3.88:1) — audit r3 UX §2. Disabled hover = resting pair. */
+.button:not(:disabled):hover {
+  box-shadow: 0 4px 14px var(--c-20221312);
+}
+.button.dark:not(:disabled):hover {
+  background: var(--c-32343c);
+}
+.button.yellow:not(:disabled):hover {
+  background: var(--yellow-hover);
+}
+.button.outline:not(:disabled):hover {
+  border-color: var(--c-bcbfc7);
+  background: var(--c-fafafa);
+}
+.icon-button {
+  width: 39px;
+  height: 39px;
+  border-radius: 10px;
+}
+.icon-button:hover {
+  background: var(--light);
+}
+.text-action,
+.all-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+.text-action:hover,
+.all-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--c-eac000);
+  text-decoration-thickness: 2px;
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  color: var(--c-696d78);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.crumbs > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.crumbs > span:not(:last-child) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.crumbs a,
+.crumbs-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbs > span:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.crumbs > span:last-child {
+  color: var(--text);
+}
+.crumbs > span > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbs svg {
+  color: var(--c-969aa3);
+}
+.crumbs a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.page-head,
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.page-head {
+  margin-bottom: 25px;
+}
+.page-head h1 {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.page-head p {
+  font-size: 14px;
+  margin-top: 4px;
+}
+.count {
+  font-size: 14px;
+  color: var(--secondary);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.section-heading {
+  margin-bottom: 19px;
+  min-height: 36px;
+}
+.section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(20px, 1.7vw, 26px);
+  font-weight: 900;
+  line-height: 1.6;
+}
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-direction: row-reverse;
+}
+.all-link svg {
+  transition: transform var(--motion-accordion);
+}
+.all-link:hover svg {
+  transform: translateX(-4px);
+}
+.input-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  position: relative;
+  border: 1px solid var(--line);
+  padding: 0 14px;
+  min-height: 45px;
+  border-radius: 11px;
+  color: var(--secondary);
+  font-size: 14px;
+  background: var(--white);
+}
+.input-search:focus-within {
+  /* Same defect class as audit r3 UX §4: --c-d2aa00 was 2.21:1 on
+     white; --focus is 5.38:1. */
+  border-color: var(--focus);
+  /* Solid ring (audit r4 UX §4): alpha ring was ~1.09:1; --focus is 5.38:1 on white. */
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.input-search input {
+  width: 100%;
+  flex: 1;
+  outline: none;
+  color: var(--ink);
+  line-height: 1.7;
+}
+.input-search button {
+  display: grid;
+  place-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.input-search button:hover {
+  color: var(--c-111);
+}
+.lookup-item,
+.lookup-state {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 6px;
+  width: 100%;
+  text-align: right;
+}
+.lookup-state {
+  justify-content: center;
+  padding: 36px 10px;
+  color: var(--secondary);
+  font-size: 14px;
+}
+.lookup-state.inner-page {
+  align-items: flex-start;
+  padding-top: 120px;
+}
+.lookup-item {
+  border-top: 1px solid var(--c-efeff2);
+  min-height: 74px;
+}
+.lookup-item img {
+  width: 50px;
+  height: 54px;
+  object-fit: contain;
+  flex-shrink: 0;
+  mix-blend-mode: multiply;
+}
+.lookup-item:not(:disabled):hover {
+  background: var(--c-fffbed);
+}
+.lookup-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lookup-text b {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.lookup-text small,
+.lookup-price {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.lookup-item svg {
+  color: var(--c-5f6370);
+}
+.lookup-price {
+  font-weight: 600;
+}
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--c-fff9df);
+  padding: 15px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--c-615120);
+}
+.notice svg {
+  margin-top: 3px;
+}
+.notice p {
+  color: inherit;
+}
+.catalog-note {
+  font-size: 13px;
+  margin: 16px 0 0;
+}
+.empty-state,
+.success-box,
+.licenses-card {
+  text-align: center;
+  border: 1px solid var(--line);
+  padding: 54px 20px;
+  background: var(--white);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+}
+.empty-symbol {
+  width: 74px;
+  height: 74px;
+  border-radius: 24px;
+  background: var(--cream);
+  display: grid;
+  place-items: center;
+  margin-bottom: 9px;
+  color: var(--c-332f18);
+}
+.empty-symbol svg {
+  width: 33px;
+  height: 33px;
+  stroke-width: 1.7;
+}
+.empty-state h2,
+.success-box h1,
+.licenses-card h2 {
+  font-size: 22px;
+  font-weight: 850;
+}
+.empty-state p,
+.success-box p,
+.licenses-card p {
+  font-size: 14px;
+  max-width: 490px;
+}
+.empty-state .button,
+.licenses-card .button,
+.success-box .button {
+  margin-top: 12px;
+}
+.modal {
+  border: none;
+  border-radius: 20px;
+  margin: auto;
+  box-shadow: 0 24px 80px var(--c-080e1d32);
+  padding: 0;
+  width: min(600px, 93vw);
+  background: var(--white);
+  color: var(--ink);
+  max-height: 90dvh;
+  max-width: none;
+  overscroll-behavior: contain;
+}
+.modal[open] {
+  animation: shade var(--motion-fast) var(--ease-out);
+}
+.modal::backdrop {
+  background: var(--c-10141d60);
+  backdrop-filter: blur(2px);
+}
+.modal-inside {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+}
+.modal-title {
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-title h2 {
+  font-size: 18px;
+  font-weight: 850;
+}
+.modal-title button {
+  margin-inline-end: -6px;
+}
+.toast {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: 50%;
+  bottom: calc(28px + var(--jaam-bottom-nav-h) + var(--jaam-sticky-buy-h) + var(--jaam-tray-h));
+  background: var(--c-202127);
+  color: var(--white);
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 12px;
+  box-shadow: 0 5px 30px var(--c-151e271c);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92vw;
+  pointer-events: none;
+}
+.toast svg {
+  color: var(--yellow);
+}
+.compare-tray ~ .toast {
+  bottom: calc(28px + var(--jaam-bottom-nav-h) + var(--jaam-sticky-buy-h) + var(--jaam-tray-h));
+}
+.spin {
+  animation: rotate var(--motion-loader) var(--ease-linear) infinite;
+}
+@keyframes rotate {
+  to {
+  transform: rotate(360deg);
+  }
+}
+@keyframes pop {
+  from {
+  opacity: 0;
+  transform: translateY(-5px);
+  }
+  to {
+  opacity: 1;
+  transform: translateY(0);
+  }
+}
+@media (max-width: 1160px) {
+  :root {
+    --wrap: 93vw;
+    --gap: 14px;
+    --radius: 16px;
+  }
+}
+@media (max-width: 959px) {
+  :root {
+    --wrap: 94vw;
+    --nav-height: calc(66px + env(safe-area-inset-bottom));
+  }
+  body {
+    padding-bottom: var(--nav-height);
+  }
+  .inner-page {
+    padding-block: 20px 52px;
+  }
+  .page-head h1 {
+    font-size: 23px;
+  }
+  .page-head p {
+    font-size: 14px;
+  }
+  .crumbs {
+    margin-bottom: 20px;
+  }
+  .section-actions {
+    gap: 14px;
+  }
+  .section-heading h2 {
+    font-size: 21px;
+  }
+}
+@media (max-width: 650px) {
+  :root {
+    --wrap: calc(100% - 32px);
+    --gap: 11px;
+    --radius: 15px;
+  }
+  body {
+    font-size: 14px;
+  }
+  .button {
+    min-height: 43px;
+    font-size: 13px;
+    padding: 9px 15px;
+    gap: 10px;
+  }
+  .text-action {
+    font-size: 13px;
+  }
+  .all-link {
+    font-size: 13px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .all-link svg {
+    width: 16px;
+  }
+  .inner-page {
+    padding-block: 17px 42px;
+  }
+  .section-heading {
+    gap: 8px;
+    min-height: 29px;
+    margin-bottom: 14px;
+  }
+  .section-heading h2 {
+    font-size: 18px;
+    gap: 7px;
+  }
+  .section-heading h2 svg {
+    width: 22px;
+    height: 22px;
+  }
+  .section-actions {
+    gap: 8px;
+  }
+  .page-head {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .page-head h1 {
+    font-size: 21px;
+  }
+  .page-head p,
+  .count {
+    font-size: 13px;
+  }
+  .crumbs {
+    font-size: 12px;
+    gap: 3px;
+    margin-bottom: 16px;
+  }
+  .crumbs > span {
+    gap: 3px;
+  }
+  /* Deep trail: keep home, parent (penultimate) and current; hide
+     earlier middles so the current item is never pushed off-screen. */
+  .crumbs > span:not(:last-child):not(:nth-last-child(2)) {
+    display: none;
+  }
+  .crumbs > span:last-child > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .empty-state,
+  .success-box,
+  .licenses-card {
+    padding: 32px 15px;
+    gap: 7px;
+  }
+  .empty-state h2,
+  .success-box h1,
+  .licenses-card h2 {
+    font-size: 18px;
+  }
+  .empty-state p,
+  .success-box p,
+  .licenses-card p {
+    font-size: 13px;
+  }
+  .empty-symbol {
+    width: 62px;
+    height: 62px;
+    border-radius: 20px;
+  }
+  .empty-symbol svg {
+    width: 29px;
+    height: 29px;
+  }
+  .catalog-note {
+    font-size: 12px;
+    line-height: 2;
+  }
+  .input-search {
+    gap: 8px;
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .lookup-item {
+    gap: 8px;
+  }
+  .lookup-item img {
+    width: 42px;
+    height: 46px;
+  }
+  .lookup-text b {
+    font-size: 13px;
+  }
+  .lookup-text small {
+    font-size: 11.5px;
+  }
+  .lookup-price {
+    display: none;
+  }
+  .notice {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .modal-title {
+    padding: 12px 16px;
+  }
+  .modal-title h2 {
+    font-size: 16px;
+  }
+  .toast {
+    bottom: calc(15px + var(--jaam-bottom-nav-h) + var(--jaam-sticky-buy-h) + var(--jaam-tray-h));
+    font-size: 13px;
+    padding: 12px 16px;
+  }
+  .compare-tray ~ .toast {
+    bottom: calc(15px + var(--jaam-bottom-nav-h) + var(--jaam-sticky-buy-h) + var(--jaam-tray-h));
+  }
+}
+@media (max-width: 364px) {
+  :root {
+    --wrap: calc(100% - 24px);
+    --gap: 9px;
+  }
+  .section-heading h2 {
+    font-size: 16px;
+  }
+  .all-link {
+    font-size: 12px;
+  }
+  .button {
+    padding-inline: 13px;
+  }
+  .page-head h1 {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--motion-none) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--motion-none) !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Product card (moved from storefront.css: shop routes load base+shop only,
+   plan 01/02 6.2; card style lives in the base bundle). */
+.product-card {
+  background: var(--white);
+  border: 1px solid var(--c-e4e6eb);
+  min-width: 0;
+  border-radius: 17px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 15px;
+  transition: transform var(--motion-base),
+  box-shadow var(--motion-base),
+  border-color var(--motion-base);
+  overflow: hidden;
+}
+.product-card:hover,
+.product-card:focus-within {
+  border-color: var(--c-d3d4d9);
+  box-shadow: 0 6px 12px var(--c-14141b09);
+}
+.card-visual {
+  position: relative;
+  margin-bottom: 8px;
+}
+.card-actions {
+  position: absolute;
+  right: -9px;
+  top: -6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.card-actions .icon-button {
+  height: 36px;
+  width: 36px;
+  color: var(--c-808690);
+}
+.card-actions button:hover {
+  color: var(--c-1f2024);
+}
+.card-data {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-block: 6px 12px;
+}
+.card-data h3 {
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.85;
+  font-weight: 750;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.card-data p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.product-card .add-button,
+.product-card .added {
+  color: var(--c-28261d);
+  background: var(--yellow);
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+}
+.product-card .add-button:hover {
+  background: var(--c-ffcc00);
+}
+.product-card .added {
+  color: var(--green);
+  background: var(--c-e7f9ef);
+}
+.product-card .go-detail {
+  background: var(--light);
+}
+.money {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.money b {
+  font-size: 18px;
+  font-weight: 850;
+  letter-spacing: -0.4px;
+}
+.money small {
+  font-size: 12px;
+  color: var(--c-464955);
+  font-weight: 600;
+}
+@media (max-width: 1180px) {
+  .card-data h3 {
+    font-size: 15px;
+  }
+  .money b {
+    font-size: 17px;
+  }
+}
+@media (max-width: 650px) {
+  .product-card {
+    border-radius: 14px;
+    padding: 9px 11px 12px;
+  }
+  .card-visual {
+    margin-bottom: 1px;
+  }
+  .card-actions {
+    right: -6px;
+    top: -5px;
+  }
+  .card-actions .icon-button {
+    width: 31px;
+    height: 33px;
+  }
+  .card-actions .icon-button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .card-data {
+    padding: 7px 0 11px;
+    gap: 4px;
+  }
+  .card-data h3 {
+    font-size: 13.5px;
+    line-height: 1.8;
+  }
+  .card-data p {
+    font-size: 11.5px;
+    line-height: 1.8;
+  }
+  .product-card .add-button,
+  .product-card .added,
+  .product-card .go-detail {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .product-card .add-button svg {
+    width: 17px;
+  }
+  .money {
+    gap: 3px;
+  }
+  .money b {
+    font-size: 15px;
+  }
+  .money small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 388px) {
+  .product-card {
+    padding-inline: 8px;
+  }
+  .product-card .money {
+    gap: 2px;
+  }
+  .product-card .money b {
+    font-size: 14px;
+  }
+  .product-card .money small {
+    font-size: 11px;
+  }
+  .card-data p {
+    font-size: 11px;
+  }
+}
+@media (max-width: 354px) {
+  .product-card .money {
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.4;
+  }
+  .product-card .money b {
+    font-size: 14.5px;
+  }
+}
+
+/* Accessibility + admin-bar layer (plan 01/02 4.2.1, 4.5, 6.1).
+   Focus ring: --focus, 3px, offset 3px (contrast >=3:1 on every allowed
+   background, recomputed by tests/css). Touch targets >=44px for the
+   independent controls named in the 4.2.1 table. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.button,
+.icon-button,
+.mobile-bottom a,
+.drawer-shortcuts a,
+.pagination a,
+.pagination button,
+.search-submit,
+.nav-row .category-trigger,
+.tray-products button,
+.tray-inner .icon-button,
+.tray-inner .button,
+.product-card .add-button,
+.product-card .added,
+.product-card .go-detail {
+  min-height: 44px;
+}
+.search-submit,
+.tray-products button,
+.tray-inner .icon-button,
+.pagination a,
+.pagination button,
+.pagination .page-numbers,
+.product-card .add-button,
+.product-card .added,
+.product-card .go-detail {
+  min-width: 44px;
+}
+.pagination a,
+.pagination button,
+.pagination .page-numbers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-button {
+  min-width: 44px;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  width: 20px;
+  height: 20px;
+}
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* WordPress admin bar: fixed normal-layer elements sit below it
+   (32px desktop / 46px mobile); top-layer <dialog> is the named
+   exception in 4.5 and is not shifted. */
+body.admin-bar .mega-shade {
+  inset-block-start: 32px;
+}
+@media (max-width: 782px) {
+  body.admin-bar .mega-shade {
+    inset-block-start: 46px;
+  }
+}
+/* UI primitives integration (phase 1 step 3 contract, plan 01/03):
+   toast/modal/skeleton/brand/money states the reference CSS did not
+   carry. Token-based only: no hex, no raw z-index, no raw duration. */
+.toast[hidden] {
+  display: none;
+}
+.toast {
+  pointer-events: auto;
+}
+.toast--top {
+  bottom: auto;
+  top: calc(28px + var(--jaam-header-h));
+}
+.toast--error {
+  background: var(--alert);
+  color: var(--white);
+}
+.toast--error svg {
+  color: var(--white);
+}
+/* Error toast must not show the success check (audit r3 UX §4): the
+   template renders both registry icons, CSS picks by state. */
+.toast .toast-icon--error {
+  display: none;
+}
+.toast--error .toast-icon--error {
+  display: block;
+  flex: none;
+}
+.toast--error .toast-icon--success {
+  display: none;
+}
+/* Disabled add-button must not take the hover background: --secondary
+   text on --c-ffcc00 is 3.81:1, below the resting canon pair. Same
+   specificity as the card rule, later in the file, so it wins only
+   for :disabled (audit r3 UX §2 class). */
+.product-card .add-button:disabled:hover {
+  background: var(--light);
+}
+.toast-action,
+.toast-close {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+.toast-action[hidden] {
+  display: none;
+}
+.modal-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+.modal.is-closing {
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+@media (max-width: 650px) {
+  .modal {
+    width: calc(100vw - 32px);
+  }
+}
+.jaam-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  /* Reserved box (CLS): exact height for the declared row count
+     (--jaam-skeleton-rows set by skeleton.php), so loaded content
+     replacing the skeleton does not shift layout. */
+  min-height: calc(var(--jaam-skeleton-rows, 3) * 24px
+    + (var(--jaam-skeleton-rows, 3) - 1) * var(--space-4));
+}
+.jaam-skeleton-row {
+  display: block;
+  flex: none;
+  height: 24px;
+  min-height: 24px;
+  border-radius: var(--radius);
+  background: var(--light);
+  animation: jaam-skeleton-pulse var(--motion-loader) var(--ease-standard) infinite alternate;
+}
+@keyframes jaam-skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+.brand-logo {
+  display: block;
+  /* Reserved 52x47 box (CLS): layout space exists before the logo
+     loads; object-fit keeps any aspect ratio undistorted inside it. */
+  width: 52px;
+  height: 47px;
+  aspect-ratio: 52 / 47;
+  object-fit: contain;
+}
+.money--inquiry {
+  color: var(--secondary);
+  font-weight: 600;
+}

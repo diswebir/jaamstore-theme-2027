@@ -1,0 +1,1 @@
+{"comment":"Axe moderate/minor dispositions (canon 01/02 §4.2.1.1). Serious/critical can never be allowlisted. Each entry needs rule, owner, reason, expires (YYYY-MM-DD); optional target narrows it to one node. Expired or stale entries fail the gate spec. Empty is the healthy state.","entries":[]}

@@ -183,7 +183,9 @@ describe('check-coverage', () => {
   });
   it('fails PHP coverage on an empty denominator', () => {
     const clover = '<coverage><project><metrics statements="0" coveredstatements="0" conditionals="0" coveredconditionals="0"/></project></coverage>';
-    expect(evaluatePhpClover(clover)).toHaveLength(1);
+    // Lines + branches denominators both empty (fix round 3: a
+    // conditionals=0 report is red, not silently green).
+    expect(evaluatePhpClover(clover)).toHaveLength(2);
     expect(evaluatePhpClover('<coverage/>')).toHaveLength(1);
   });
   it('passes PHP coverage at thresholds and fails below', () => {

@@ -304,10 +304,13 @@ SEMANTIC8 = [
     ("coupon-save-hook-no-pre", r"گارد[^\n]{0,45}هوک ذخیره کوپن(?!.*pre_)"),
     ("capability-second-matrix", r"ماتریس capability دوم"),
 ]
-# allowlist موردی مقابله ۸: (فایل، نام الگو) -> (دلیل، زیررشته الزامی خط)؛
-# معافیت کلی فایل ممنوع است و هر مدخل اثرانگشت خط دارد (دور اصلاح ۳: شش
-# مدخل بی‌اثرانگشت هم اثرانگشت گرفتند)؛ ذکر آینده همان الگو در همان فایل
-# بدون اثرانگشت معاف نیست و مدخل بی‌اثرانگشت هیچ خطی را معاف نمی‌کند.
+# allowlist موردی مقابله ۸: (فایل، نام الگو) -> (دلیل، زیررشته locator)؛
+# معافیت کلی فایل ممنوع است. اثرانگشت واقعی از اصلاح دور ۳ فاز ۱
+# (ممیزی QA) هش sha256 خط کامل است (ALLOW8_LINE_HASHES پایین، تولید با
+# scripts/refresh-allowlist-hashes.py): زیررشته به‌تنهایی هیچ خطی را
+# معاف نمی‌کند و خط تازه‌ای که الگوی ممنوع و همان زیررشته را با هم
+# داشته باشد قرمز است؛ ویرایش عمدی خط معاف فقط با بازتولید هش و
+# بازبینی diff آن ممکن است.
 ALLOW8 = {
     ("plan/README.md", "capability-matrix-mention"): ("فهرست اسناد README: نام سند 00/05 است، ماتریس دوم نیست", "مدل تهدید، ماتریس capability، nonce/CSRF"),
     ("plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md", "capability-matrix-mention"): ("ردیف ردیابی: ارجاع به ماتریس یگانه فاز ۲ §7.1 و آینه 05 §2", "نقش فروشنده و ماتریس capability و آنبوردینگ زمان‌دار"),
@@ -329,7 +332,50 @@ ALLOW8 = {
     ("plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md", "budget"): ("زمان‌بندی گام کات‌اور، نه بودجه بک‌فیل ایندکس README §۷", "کات‌اور"),
     ("plan/00-discovery-and-architecture/04-contracts-and-data-model.md", "budget"): ("خطای برآورد صدک هیستوگرام RUM، نه سقف مسیر README §۷", "هیستوگرام"),
     ("plan/phase0-execution/wp-woo-contracts.md", "canonical-sequence"): ("گزارش اجرا: نقل توالی حاکم 00/03 §5 به‌عنوان شاهد قرارداد، حکم دوم نیست", ("توالی ثابت", "`attr_{slug}`های ثبت‌شده")),
+    ("plan/phase1-execution/audit-round-1/seo-perf.md", "budget"): ("گزارش ممیزی فاز ۱: اندازه‌گیری واقعی بزرگ‌ترین اصل سرو‌شونده زیر سقف LCP حاکم، بازچاپ عدد بودجه نیست (یکپارچه‌سازی اصلاح دور ۱)", "ultra.webp"),
+    ("plan/phase1-execution/audit-round-2/seo-perf.md", "budget"): ("گزارش ممیزی دور ۲ فاز ۱: ارجاع شاهدی به سقف درخواست و سقف تصویر LCP حاکم README §۷، بازچاپ عدد بودجه نیست (یکپارچه‌سازی اصلاح دور ۲)", ("سقف ۴۰ درخواست", "سقف تصویر LCP")),
+    ("plan/phase1-execution/audit-round-3/seo-perf.md", "budget"): ("گزارش ممیزی دور ۳ فاز ۱: اندازه‌گیری و ارجاع شاهدی به سقف‌های حاکم README §۷، بازچاپ عدد بودجه نیست (اصلاح دور ۳ ایجنت C)", ("سقف", "gzip", "LCP", "بودجه TTFB", "خام گراف")),
+    ("plan/phase1-execution/fix-round-3/B.md", "budget"): ("گزارش اصلاح دور ۳ فاز ۱: اندازه‌گیری زمان gzip گارد سقف حجم است، بازچاپ عدد بودجه نیست (یکپارچه‌سازی اصلاح دور ۳)", "۸ تا ۱۱ms"),
+    ("plan/phase1-execution/audit-round-4/seo-perf.md", "budget"): ("گزارش ممیزی دور ۴ فاز ۱: اندازه‌گیری شاهدی preload و انیمیشن هیرو، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی ریزاصلاح دور ۴)", ("۴۶٫۸٪", "اسکلتون و لوگو بسته‌اند")),
+    ("plan/phase1-execution/fix-round-4/A.md", "budget"): ("گزارش اصلاح دور ۴ فاز ۱: سقف اسکن هویت دیسک SVG است، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی ریزاصلاح دور ۴)", "۱۶MiB"),
+    ("plan/phase1-execution/audit-round-5/seo-perf.md", "budget"): ("گزارش ممیزی دور ۵ فاز ۱: اندازه‌گیری شاهدی preload هدر و سهم آن از CSS محتوا است، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی نهایی دور ۵)", "۴۷٫۵٪ CSS محتوا"),
 }
+# BEGIN allowlist-line-hashes (scripts/refresh-allowlist-hashes.py)
+# اثرانگشت = sha256 خط کامل (strip)؛ زیررشته به‌تنهایی معاف نمی‌کند.
+ALLOW8_LINE_HASHES = {
+    ('plan/README.md', 'capability-matrix-mention'): ("06cae3760145f398701935b37011bbe2cc095c4df0c0088caa4a7c988490a715",),
+    ('plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md', 'capability-matrix-mention'): ("58365886b66c4d90f2506ee6c624905892251a76069c7073ad26273afd861c8f",),
+    ('plan/ORCHESTRATOR-LOG.md', 'capability-matrix-mention'): ("85645bd50e54ab57fb4593c63345ad7560f334bd886dd1d2d6659784dc0aaf48",),
+    ('plan/ORCHESTRATOR-LOG.md', 'budget'): ("fd49e4556fb01699841ede45bcbcb0d184c0a3432fd7a51247ce6aaf9d1b721c", "ab0de053a8df92abf35aa0e8d420ebf18e3eb023d027c01347bde905337560ff", "f0f9e87bba5bcd9b76127bd674013821e2e31eef12272bf00b507ecd75540f77", "163c402d15a4e768df8fced3b33448732cb4eac53165dee4ec442f7cc85f030d", "1f7bdaf0a32a64ed8944b5acba44c2fccc234691e63fb09d392157e7554add07", "31a0c19de6d0882b92f730744b617bca109cb23e786d95c544e5fcd0aecdce07", "f726410755ec25a44b33127e3189dd75199688d8dd8e1c129bd26535ad0a7d9c", "5ac9147592d6b261da68cdc5391c346502b948114d1a85a7ab57a18d36bbc4dd", "8d7894c975cacc1a39d7dab10b9dbeaed0386f6260c3449b01532dee7dc870c6", "97e7d1239168ee4023d3bf46b66e3bf410d43f1b6ccb6566b3343f94ebcc7776"),
+    ('plan/ORCHESTRATOR-LOG.md', 'coupon_cap_exceeded'): ("caa82df6d0e58b9bd0eaf19e8175882fd07fcc20815f63d0d7729f09da78839a", "280e316a992e89984451083c6df571e0d61d0f5911529db6ff1a49912b30cc5d", "563c22f904651e2c2e333ab7810100f1ea39d2e16012cfb67d020625aaf73651"),
+    ('plan/ORCHESTRATOR-LOG.md', 'cell-count-534'): ("ab0de053a8df92abf35aa0e8d420ebf18e3eb023d027c01347bde905337560ff", "f726410755ec25a44b33127e3189dd75199688d8dd8e1c129bd26535ad0a7d9c"),
+    ('plan/07-phase-7-magazine-and-service-templates/01-jaam-magazine-classic-templates.md', 'budget'): (),
+    ('plan/00/page-state-matrix.md', 'cell-subtotal-513'): ("f33d1eb53ac18a952d4034d2ac6fc6d8f6c31d8fef52fd69a4667bf5a7698a59",),
+    ('plan/00/page-state-matrix.md', 'cell-subtotal-24'): ("eab6dfbc3879dcda3b8b94fdf0c8c0b56bed15d63a20bbcb279a1b5d5be186af",),
+    ('plan/00/page-state-matrix.md', 'cell-subtotal-30'): ("5cbbc7da21fb8b5aa425306a89e2dd8f6cf1166f8f450e89cd01f653e6c71ce2",),
+    ('plan/phase0-execution/qa-pm.md', 'نفر-روز'): ("b786c84c3b99046ed7e902ad080d0dae096bd956690eee7e9812e1409551c97c", "ad3e3657ec79185b2d1b952bcc739a3008f8b1dd037b861a84c018209dfbe400"),
+    ('plan/phase0-execution/qa-pm.md', 'coupon_cap_exceeded'): ("ad3e3657ec79185b2d1b952bcc739a3008f8b1dd037b861a84c018209dfbe400", "12e1e0182104ab243b98edfbdeadfaab4143a5fc02d2f127c99f2cbc9a9e5d0a"),
+    ('plan/phase0-execution/FINAL-REPORT.md', 'capability-matrix-mention'): ("c52cb66e95b02e6489a051d4aa5d73954b97466cb342f5174f3888a255271e2c",),
+    ('plan/phase0-execution/threat-model-signoff.md', 'capability-matrix-mention'): ("284245361a25a42821ad96bda653b5c972f853236d7ae62856c83481c99dada8",),
+    ('plan/phase0-execution/threat-model-signoff.md', 'capability-second-matrix'): ("284245361a25a42821ad96bda653b5c972f853236d7ae62856c83481c99dada8",),
+    ('plan/00-discovery-and-architecture/06-test-strategy-and-fixtures.md', 'capability-matrix-mention'): ("9aa4c4a063e6148058b69dcfad5ba3d7f87a9d1ad63d46960d374dc2fe45a5c4",),
+    ('plan/phase0-execution/qa-pm.md', 'capability-second-matrix'): ("12e1e0182104ab243b98edfbdeadfaab4143a5fc02d2f127c99f2cbc9a9e5d0a",),
+    ('plan/00-discovery-and-architecture/07-migration-launch-and-rollback.md', 'budget'): ("fd610e89bd8dac6e844c237854ffa288f9fd42a30da2a3cbf6f40ce9c2b87930", "b5dfab8b837ae30efcae00c97da376951bdd884a8ce406eef4ce52473bdaea5c", "43b57a18939edb9c946366fbcda9bcdb34db0e5ee303df3321e940651d2c4937", "f2556140f2925a00e31cf7419541b546c96b407baa4f6f56aee8b57d6f143bbf", "a25e30fc7727dcac7810129498fbe7e1e0a9f92c902fd757f23311127f14d7ff", "926cb5369c0f873743ecd28bf645ad907bcade1648d146231d46249be1f8fb37", "02f99ebb6bca32d3e56efd340c756e46c91442fd298000eb0454d2ff797f6e62", "785b8274fed94593333a6e01f89e8f0da5f3eb1f5e07a700c2858220bc1ea659", "8f0894118b9d4a4f032357197cafcf082ca9b62799276adb9f7ceaf4626d75cb", "4f0ee2baa6e317c961e6221842c16e3aba6ec0ecb3432509b781e4601628cc24", "d34a9929e5c743a20ea9b8ba052330b59f330882ce1e6335a40d0f9f9052c863", "25245489f9ecbd4f61e141a1df1a9464bd72703b99f894a80537f21aac11fecf", "9d816fbab593be3a7e5c728470a3a9b278eddcbe8e6fd53a9be0c288a2dfcad4", "f12f2b0d86a69cc1f4a062e6507c9b6055839c89a43ef6879491e28646d2ff1d", "622569b50724ba2280c55da8206ab0df772f5c7642444bb24fa8d77c7a8d2813", "6ee2ca82949be1841152cba860c39af056d3f6843b459af2b749a76d64665ec2", "cac9cd7604e68480bdae309d4bdb75f5fdaade10ad57131b4afd2e2a0e706e4b", "991f00794a9d43a9d52ae5eabf708302a56e22ed4763e55bff10740bc61a76b9", "c111e1e27f5f036a0cf04cbe7f140be5416173541f48e4b7c9520cde3a985407", "af87080b0250995ba494884b98f379f3d85ed3e3a527308627f4a5081f502024", "e38d206cfd0a79952284216878547a5e2168a22c50d179427f8c66dc747dbf1f", "dd92bb653ac91fad7defc3ef6743bce7c434de7444ee2a2ac20f35aa53f615cb", "ffa036459d61ee752b5bd2c64984bdea59e49d2de155fb52f5c753a99aa3f7c9", "d7436307edf5a664681ecdd7334af8dabe5b0592d42b72dd22539de6d80f0840", "59ec190507a92d93fce6c12810773f6cc88816847d3ad7a26c6e6f5c139418b9", "19717a3b5d40457eb6406cbce6575af4c5c637f547850433b34d6d5bcf4b55f9"),
+    ('plan/00-discovery-and-architecture/04-contracts-and-data-model.md', 'budget'): ("b74fca69f93394d8d6a0768ec65aa528c6c0cf88f7858e6af02ab9cb7eb8c24b",),
+    ('plan/phase0-execution/wp-woo-contracts.md', 'canonical-sequence'): ("55809f511f5e68fd19bf66c14aef3d259d29739fea77cca9887fdbf58d90e390", "0d5882e1365fb2cf4f248c654ce8471c7bdc7fd56aef29341de122d75f9b1498"),
+    ('plan/phase1-execution/audit-round-1/seo-perf.md', 'budget'): ("8b29f4452ca14decaceeb591f8130223836f0a483b9a15c1e73831c7df07a063",),
+    ('plan/phase1-execution/audit-round-2/seo-perf.md', 'budget'): ("cb0d7618901b7a1a073751d8213b9372a6c7beab1d28ab127fc984cb22b657d1", "ac9164892e5c4f21bc349e60fe3734184112df22df579fe0bc7ffd2ba38bf53c"),
+    ('plan/phase1-execution/audit-round-3/seo-perf.md', 'budget'): ("97bd9d1a17dd881f7c39658f6f012b94bf778ba93aa45865dbad46ee7e3acdd4", "aa4200ec0dfadefaa23845e031c1e342c43ad580f1ff965d8cc23a474b054cae", "218df8bf80b52cc99f01a740b30ae3b78fc20275fb9f24a7b8ac5f73fda1f3a2", "a59757e131300846eb7cd968944eed441f1068a61a1f4424d544e0ae900a2630", "03532194bfc2c458b19091957c94fa763f5048d7da0d660ded6ba0eae096add4", "247efbda66c5a147ca211a0b38a9974d41fffc7e924a4e1c44aa6f5f456921bb", "252a3ff4d12a41739c09d793c6eaa1a658fd5aa05605e471d3093638ea960083", "ab32c87f1a1d94b3d35eecf887bda5850cf611b519c4e8d663db6188e7ac2148", "801bd2d305dce779d02e5465423117a3851b730eb704a933aa68796a82703840", "550fa15036f00ea7bc803cf203cadd021fecd3a1eec1bed524dcb0dc9e84f834", "770bbc4af6b6d0432c5070a4d3e6df67dbc9d8f3d3ae19336a6fe0f9c52de3eb", "687e64b9b3e3fc37fbf7a4800a3ebb5ec96251753953f1f45c4800d8aa102fb0", "588e2d218fe6da75c890f8a135e5b4632b3033e379b4f8fa73583e879709ea3b", "4341344d6619e1bc67bcfd94c8e07b8f776479bbe67ce141f2d90959847b7cb0", "8746728366c8ac73ad7cfbcea64a04b0abf90372ab820c1e1e801207adf40e6f", "836524fb437e8ffa6747ee02fb150386c3705ff0c6a08a6d9a6d6a94382484ec", "dbe63fc7b9e16acdb9692c0cab7279705a51335abf5e2e6057f4bddbf1244369", "42c3d5d2709a2331b76c60be0aef7c52b11db65150c672df6cb68726118e1db4", "2a7bd45d533f8c69a91a2421ecc6e2dde38982fcb7485cf51bca8efa70c62b93", "1b7bad7631939108806c8686bd0dd166712205ab3e5c383ac6c468a4e45510fb", "c8a3b03fc272bbd89fd65d168f45df141ccb8bd0decf3c3cca660f36059ca41d", "b427c58946bd0447155b4571ef0ffe52b673551c0e8658222ad3e2f63308e2a6", "23b325a2edf9c8e9b0a9f8e2f670888928663c1fa7c21d4fa1ac15f34ee1ea1d", "7e7adeb867c6ef6b10c19d745c7a077796738586f25c2187dc45fad80040b984", "b5b49e91ae4fb3ac1601a751529e272466a55e643efef556890d678adbf11c56", "f20f8a7541cfd533636aea3d527ac999ea8916006504deacdcfcc297a9e12b38", "fa127a2e1699782d31bf08394ffa1598dcf9560ecde0fe254c44fccbda908e89", "c48409a7d6a0c4cfaa3bec4ed88875807b94f50888e4cbe3d19c5982d0f32754", "8884d3589ef5ede042a2dc5a36b124262c8d0a491e6179b77b1fb1583440b32e", "53833c88d9350e5607d6741459dfb080137a921aebfd8519b9d7455f0364a505", "8f57fce5fa6e2c17caa81627d205b9c1e0798246ed2a1e97417bdcdc3ea6c12d", "883d3ca9ed965bdf400009de3ca911c47cb00cd55e79c872352a3cdfc730d82a", "29a31965582a6ec4a3bd79c4ea1915038fcb0c3a8f3f423f787b4b5e53e2957d", "1c347886c533ca6d740660fdbbd2932e273136803fa23f0f8fc15f420d718797", "40b38e84fd46f8bdd5fda52b14e76e86e8a20cd9b55a4194dec4776864a38aa4", "9bac3bad6206b3f2a70ee3055d790106efdfbc4857b63dbe43708c1d578d99df", "cad08e920adc7e1f5d8cb062a1f85d4670ab886fad42f2fa8decc97c0aad0225", "939059ee057524e7ba61ea4ae904ba70f3c5bc24ec1b0f783f113a0b8f8582d9", "ab2ee1e0109b5dbe50cab7ee227877508bacb7682eca10c40b2d8e6923ee83a5", "cf6f294c589ede259b1d398e3da832bcc13522946099a67c3792286805a68bbb", "fe82f7e75d1a7bae364851eb923e1925532b82c0f4330b2537ce67fe8a83cbe9", "70400b52df9cf0363491081696e07016735cbb749d7b305f4487e75ac5868ed6", "2cfcfe5ad3f1b88cb4f1e8f1aa203e1487a28811be4f632711340d73dde117a0", "5be3345616c77b88f8ff86da6cc99ac1bfd120bae835a2be3602a8b3b832f3f2", "fb9a926024603891fe500c6a18ab7633793c37f81bffebe655e3d56b4187f5e6", "60b52e25e828307beb10390f836bfa42d131b97bec12deef5cbe456016c00a4c", "e487d9784248ffe3125b577054c22efd040d153eeb2a1f17401a64f9785efff7"),
+    ('plan/phase1-execution/fix-round-3/B.md', 'budget'): ("7a57592c46c78a238ae17634f36f07ec985d67f90fe0fb5ea3ca94ef30d23ef9",),
+    ('plan/phase1-execution/audit-round-4/seo-perf.md', 'budget'): ("86eb985c5ee92cd72df3f91676bfe8a5832e89269ad41969a42e53ee2f9f4070", "38085cdccf5fd0b449c5481bca0f339ea520dc8c3a4114dc4e79a226abe508f4"),
+    ('plan/phase1-execution/fix-round-4/A.md', 'budget'): ("274d9895a67dc82b70d6a2be8abdfb4e5afd2c0e8e1fdcbf4088787a50502ce4",),
+    ('plan/phase1-execution/audit-round-5/seo-perf.md', 'budget'): ("5b179838f4152f0740cd96e3bc8e13481b05bc6a5fa2a9df4351fb6b36733a54",),
+}
+ALLOW_NEGATION_LINE_HASHES = {
+    'plan/00-discovery-and-architecture/04-contracts-and-data-model.md': ("9a35e6c3f71240966b74e56adaefd931708d83c66e9436188e5e92930e08d894", "ebdb238021201a9d18e951ae2a533b3544bfd1c9df1c1c43ba8bd04417d8bbd7", "e7a8aa5170def558b58f50d6965a04a0db5c6586621fbdeff8654f6add13c6ec", "b4e0a0d8fb67024508703dfaebb1a28e67ccbdf75f5a96962955bd86f4ce1aca", "15c2dba653935ad90b00199c676b1f08fbf639db623e02b5ea7c3e3e2844f334", "01a72b3b21b01e2eae6f1a6719d9a16fa3a3773250571f0a3791dee3d6fa7414", "478527940ab5d00615277a176be3d7c49e5747849450335e5323d8a6b62e979f", "c468ae2f82298d157e8b91affc8d0fce8bd560b3fbe1de86ec84ed15bf33a5a6", "80bbcd60b1f5895bb51b4c01bb0222199c5a71f47bea662472b87db2d5bbf67c", "80ac4e069fa161a3af1d76f076fae53c13037408c52ded2f5eac3da930b63505"),
+    'plan/00-discovery-and-architecture/02-wordpress-dynamic-architecture.md': ("9df915bfa5912812d19bc179f4486ef5eda275dcb16e8e7b9ebf6c67277b7670", "5deb8d58cdb1ef3e7bcdf3010acfac02991014a2f409166c4e5362f07ee334b0", "6ec2555316e8f7532fdbc6b68707a9fd12355840dfe854739da1846d1121d073", "f5e47f96d365d3c13342c152301b75f09764c044638dcfb0670b5af4b6541e40", "8c53c5bd09b926ac4abe10fb328558b562453fc74c81f82977a2fd81859a474b"),
+}
+# END allowlist-line-hashes
 # نگاشت حاکم اسلاگ صفحه/حالت manifest بصری (دور اصلاح ۳): کلیدها ستون
 # «صفحه» و «حالت» ماتریس plan/00/page-state-matrix.md هستند (نرمال‌شده:
 # بی‌نیم‌فاصله/فاصله/بک‌تیک و با ارقام لاتین) و مقدار اسلاگ قطعی همان
@@ -1075,7 +1121,8 @@ def main():
         a = next((i for i, l in enumerate(lines, 1) if l.startswith("## ۵.")), None)
         b = next((i for i, l in enumerate(lines, 1) if l.startswith("## تسک‌های اتمی")), len(lines) + 1)
         return set(range(a, b)) if a else set()
-    # allowlist موردی نفی صریح سند حاکم: (فایل، الگو) -> (دلیل، زیررشته الزامی خط)
+    # allowlist موردی نفی صریح سند حاکم: (فایل، الگو) -> (دلیل، locator)؛
+    # اثرانگشت هش خط کامل در ALLOW_NEGATION_LINE_HASHES است.
     allow = {}
     for pat in ("/catalog/search", "/catalog/query", "/catalog/compare", "/orders/track", "/archive/fragment",
                 "permission_denied", "session_expired", "order_not_found", "internal_error"):
@@ -1088,9 +1135,15 @@ def main():
         if not ent: return False
         _reason, fingerprint = ent
         if not fingerprint: return False
-        if isinstance(fingerprint, tuple):
-            return any(fp in line for fp in fingerprint)
-        return fingerprint in line
+        fps = fingerprint if isinstance(fingerprint, tuple) else (fingerprint,)
+        if not any(fp in line for fp in fps): return False
+        # Full-line hash fingerprint (audit r3 QA): the substring above is
+        # only a locator; exemption requires this exact line's sha256.
+        digest = hashlib.sha256(line.strip().encode("utf-8")).hexdigest()
+        hashes = ALLOW8_LINE_HASHES.get((rel, name))
+        if hashes is None:
+            hashes = ALLOW_NEGATION_LINE_HASHES.get(rel, ())
+        return digest in hashes
     exec_reports = sorted(q for q in (plan / "phase0-execution").glob("*.md")
                           if q.name != "plan-consistency-output.md")
     grep_files = files + exec_reports
@@ -1652,7 +1705,7 @@ def main():
          f"+ بودجه/per_page/limit/نرخ/عرض بصری/capability روی {fa_num(len(grep_files))} سند و "
          f"{fa_num(len(json_files))} فایل JSON "
          f"({fa_num(len(files))} سند پلن + {fa_num(len(exec_reports))} گزارش اجرای فاز ۰)؛ برخورد نامجاز: {fa_num(hits)}؛ "
-         f"allowlist موردی: {fa_num(len(ALLOW8))} مدخل فایل+الگو+اثرانگشت خط+دلیل")
+         f"allowlist موردی: {fa_num(len(ALLOW8))} مدخل فایل+الگو+هش خط کامل+دلیل")
 
     # ===== گزارش =====
     print("# خروجی plan-consistency (00/06 §7 — JS-P0-T73)\n")

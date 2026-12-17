@@ -484,6 +484,38 @@ class PlanConsistencyNegativeTests(unittest.TestCase):
         self.append("plan/00/page-state-matrix.md", "\nزیرجمع تازه 513 سلول است.\n")
         self.assert_red("۸-سلول")
 
+    def test_allowlist_new_line_with_fingerprint_substring_is_red(self):
+        # Audit r3 QA: substring fingerprint let a NEW line carrying both
+        # the forbidden pattern and the fingerprint substring pass. The
+        # full-line hash must reject it (README capability entry).
+        self.append("plan/README.md",
+                    "\nمدل تهدید، ماتریس capability، nonce/CSRF و یک ماتریس "
+                    "capability تازه همین‌جا تعریف می‌شود.\n")
+        self.assert_red("capability-matrix-mention")
+
+    def test_allowlist_mutated_allowlisted_line_is_red(self):
+        # Editing an allowlisted line (even appending a word) changes its
+        # full-line hash; exemption lapses until hashes are regenerated
+        # and reviewed (scripts/refresh-allowlist-hashes.py).
+        rel = "plan/phase1-execution/audit-round-2/seo-perf.md"
+        p = self.tmp / rel
+        lines = p.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines):
+            if "سقف ۴۰ درخواست" in line:
+                lines[i] = line + " و سقف تازه LCP برابر 9999ms است."
+                break
+        else:
+            self.fail("allowlisted seo-perf line not found")
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.assert_red("budget")
+
+    def test_allowlist_new_budget_line_in_audit_report_is_red(self):
+        # Same weakness on the newest (round-3) allowlist entry: a fresh
+        # budget line reusing a locator substring is not exempt.
+        self.append("plan/phase1-execution/audit-round-3/seo-perf.md",
+                    "\nسقف تازه: LCP حداکثر 9999ms و gzip حداکثر 999KB است.\n")
+        self.assert_red("budget")
+
     def test_manifest_wrong_page_state_is_red(self):
         cells = self.valid_manifest_cells()
         cells[0]["page"] = "any-slug"

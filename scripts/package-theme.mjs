@@ -26,8 +26,36 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertJsParses, minifyJsChecked } from './js-minify-measure.mjs';
+import { checkAssetVersion } from './sync-asset-version.mjs';
 
 export const REQUIRED_DISTIGNORE_LINE = '/assets-src/';
+
+// Phase-1 fix-round-1 integration: runtime files the theme cannot work
+// without must be in the release package, asserted by name — a missing
+// classic cart/checkout template, TinyMCE table plugin, languages dir
+// or any route CSS bundle (both font variants + bundle manifest) is a
+// hard package failure, not a silent omission.
+export const REQUIRED_PACKAGE_ENTRIES = [
+  // Entry/template shells (audit r4 architect #6): deleting one must
+  // turn the package red, not ship a theme WordPress cannot load.
+  'style.css',
+  'functions.php',
+  'index.php',
+  'woo-classic.php',
+  'sidebar-shop.php',
+  'woocommerce/archive-product.php',
+  'woocommerce/single-product.php',
+  'assets/js/main.js',
+  'assets/js/tinymce-table.js',
+  'languages/README.md',
+  ...['home', 'shop', 'search', 'compare', 'content', 'orders', 'base',
+    'admin', 'editor'].flatMap((route) => [
+    `assets/css/bundles/bundle-${route}.css`,
+    `assets/css/bundles/bundle-${route}-nofont.css`,
+  ]),
+  'assets/css/bundles/bundle-manifest.json',
+];
 
 // ---- .distignore -------------------------------------------------------
 // Supported forms (one per line, # comments and blank lines ignored):
@@ -143,10 +171,14 @@ export function assertPackageEntries(entries, manifest) {
   for (const derivative of derivatives) {
     if (!seen.has(derivative)) failures.push(`derivative missing from package: ${derivative}`);
   }
+  for (const required of REQUIRED_PACKAGE_ENTRIES) {
+    if (!seen.has(required)) failures.push(`required runtime entry missing from package: ${required}`);
+  }
   if (failures.length) {
     throw new Error(`package assertion failed:\n${failures.join('\n')}`);
   }
-  return { entries: entries.length, derivatives: derivatives.length };
+  return { entries: entries.length, derivatives: derivatives.length,
+    required: REQUIRED_PACKAGE_ENTRIES.length };
 }
 
 // ---- deterministic stored ZIP (no external dependency) ------------------
@@ -280,15 +312,27 @@ export async function collectPackageFiles({ themeRoot, derivativesRoot, manifest
   }
   const themeFiles = await walk(themeRoot, rules);
   const { derivatives } = expectedPackageAssets(manifest);
+  const derivativeSet = new Set(derivatives);
   const files = [];
-  for (const { name, abs } of themeFiles) files.push({ name, data: await readFile(abs) });
-  // Derivatives are build output, injected at assets/images/…; a theme
-  // tree that already carries one of them must not shadow the build.
-  const themeNames = new Set(files.map((f) => f.name));
-  for (const derivative of derivatives) {
-    if (themeNames.has(derivative)) {
-      throw new Error(`derivative ${derivative} already in theme tree; build output must be the only source`);
+  for (const { name, abs } of themeFiles) {
+    // Dev-clone copies of derivatives (npm run setup:dev, gitignored)
+    // are build output sitting in the theme tree so contract markup
+    // resolves in dev; they are never a second source — the freshly
+    // built derivative injected below is the only packaged copy, so a
+    // dev clone packages identically to a clean clone (no duplicates).
+    if (derivativeSet.has(name)) continue;
+    let data = await readFile(abs);
+    // Shipped JS is minified (audit r3 SEO §3; conservative transform,
+    // see scripts/js-minify-measure.mjs). Source stays readable in dev.
+    // Parse gate (audit r4 architect #2): every minified file must
+    // parse under node --check before it enters the package — corrupt
+    // JS fails the build loudly, never ships silently.
+    if (name.startsWith('assets/js/') && name.endsWith('.js')) {
+      data = Buffer.from(minifyJsChecked(data.toString('utf8'), name));
     }
+    files.push({ name, data });
+  }
+  for (const derivative of derivatives) {
     const rel = derivative.replace(/^assets\/images\//, '');
     const abs = join(derivativesRoot, rel);
     let data;
@@ -303,6 +347,49 @@ export async function collectPackageFiles({ themeRoot, derivativesRoot, manifest
   return files;
 }
 
+/**
+ * Packaged-version consistency: style.css Version, Enqueue
+ * ASSET_VERSION and every main.js ?ver= inside the ZIP must agree.
+ * (Freshness against source content is checked pre-pack by
+ * checkAssetVersion; packaged JS is minified, so its content hash
+ * intentionally differs from the source graph hash.)
+ */
+export function assertPackageVersionConsistent(files) {
+  const byName = new Map(files.map((f) => [f.name, f.data.toString('utf8')]));
+  const style = byName.get('style.css');
+  const enqueue = byName.get('inc/Setup/Enqueue.php');
+  const mainJs = byName.get('assets/js/main.js');
+  if (!style || !enqueue || !mainJs) {
+    throw new Error('package version check: style.css, inc/Setup/Enqueue.php '
+      + 'and assets/js/main.js must all be present');
+  }
+  const version = style.match(/^Version:\s*(\S+)/m)?.[1];
+  if (!version) throw new Error('package version check: style.css Version header missing');
+  const enqueueVersion = enqueue.match(/ASSET_VERSION = '([^']+)'/)?.[1];
+  if (enqueueVersion !== version) {
+    throw new Error(`package version mismatch: style.css ${version} `
+      + `!= Enqueue.php ${enqueueVersion || '(missing)'}`);
+  }
+  for (const m of mainJs.matchAll(/\?ver=([^'")\s]+)/g)) {
+    if (m[1] !== version) {
+      throw new Error(`package version mismatch: main.js ?ver=${m[1]} != ${version}`);
+    }
+  }
+  return { version };
+}
+
+/** Every shipped JS file in a package must parse (verify gate). */
+export function assertPackageJsParses(files) {
+  let checked = 0;
+  for (const { name, data } of files) {
+    if (name.startsWith('assets/js/') && name.endsWith('.js')) {
+      assertJsParses(data.toString('utf8'), name);
+      checked++;
+    }
+  }
+  return { checked };
+}
+
 export async function packageTheme({
   themeRoot = 'wp-content/themes/jaamstore',
   derivativesRoot = 'assets/images',
@@ -310,6 +397,14 @@ export async function packageTheme({
   outPath = 'dist/jaamstore-theme.zip',
   log = () => {},
 } = {}) {
+  // Stale-version refusal (audit r4 QA/SEO): packaging a tree whose
+  // ?ver= does not match its JS graph content (+ minifier) would ship
+  // stale cached modules to returning visitors. Fail before zipping.
+  const { current, version } = await checkAssetVersion(themeRoot);
+  if (current !== version) {
+    throw new Error(`stale asset version ${current} != content version ${version} `
+      + '(run npm run sync:version before packaging)');
+  }
   const files = await collectPackageFiles({ themeRoot, derivativesRoot, manifest });
   assertPackageEntries(files.map((f) => f.name), manifest);
   assertPackageContents(files, manifest);
@@ -322,7 +417,9 @@ export async function packageTheme({
     const entries = zipFiles.map((f) => f.name);
     const summary = assertPackageEntries(entries, manifest);
     assertPackageContents(zipFiles, manifest);
-    log(`package ${outPath}: ${summary.entries} entries, ${summary.derivatives} derivatives, `
+    assertPackageVersionConsistent(zipFiles);
+    assertPackageJsParses(zipFiles);
+    log(`package ${outPath}: ${summary.entries} entries, ${summary.derivatives} derivatives, ${summary.required} required runtime entries, `
       + '0 assets-src entries, 0 served_original=false originals (name + content sha256)');
     return { outPath, entries, bytes: zip.length };
   } catch (e) {
@@ -337,6 +434,8 @@ export async function verifyPackage({ zipPath, manifest, log = () => {} }) {
   const entries = zipFiles.map((f) => f.name);
   const summary = assertPackageEntries(entries, manifest);
   assertPackageContents(zipFiles, manifest);
+  assertPackageVersionConsistent(zipFiles);
+  assertPackageJsParses(zipFiles);
   log(`verify ${zipPath} (${info.size} bytes): ${summary.entries} entries, `
     + `${summary.derivatives} derivatives, 0 assets-src, 0 originals`);
   return { entries };

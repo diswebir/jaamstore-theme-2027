@@ -13,6 +13,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure', // uploaded with traces on CI failure
     deviceScaleFactor: 1, // README §2.1: DPR=1
   },
   projects: [

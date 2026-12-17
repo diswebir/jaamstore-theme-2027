@@ -4,10 +4,13 @@
 // instead of letting "All files 0%" pass green. Governing thresholds:
 // lines >= 80 and branches >= 70 (sensitive modules >= 90 lines, enforced
 // per-glob in vitest.config.mjs / by the phase-1 PHP suite config).
-// Fix round 4: this gate runs in the separate non-required `coverage`
-// CI job until phase 1 (the PHP denominator is empty until production
-// PHP lands, so it cannot sit in the required plan-consistency job);
-// JS coverage already passes its thresholds there.
+// Phase 1 has landed (production JS/PHP denominators are non-empty), so
+// the stale "until phase 1" exception is closed: the `coverage` CI job
+// blocks inside itself on every run, and adding it to the branch-
+// protection required checks is the owner G0 activation step (wiring in
+// .github/workflows/plan-consistency.yml, activation outside the repo).
+// Audit r3 QA: a PHP report with conditionals=0 is a broken/empty branch
+// denominator and FAILS here — it used to pass silently.
 // Usage:
 //   node scripts/check-coverage.mjs --js coverage/js/coverage-summary.json
 //   node scripts/check-coverage.mjs --php coverage/php/clover.xml
@@ -51,7 +54,9 @@ export function evaluatePhpClover(cloverXml) {
   }
   const conditionals = attr('conditionals');
   const coveredConditionals = attr('coveredconditionals');
-  if (conditionals && (coveredConditionals / conditionals) * 100 < THRESHOLDS.branches) {
+  if (!conditionals) {
+    failures.push('PHP coverage branches: denominator is empty (0 measured conditionals)');
+  } else if ((coveredConditionals / conditionals) * 100 < THRESHOLDS.branches) {
     failures.push(`PHP coverage branches: ${((coveredConditionals / conditionals) * 100).toFixed(1)}% < ${THRESHOLDS.branches}%`);
   }
   return failures;

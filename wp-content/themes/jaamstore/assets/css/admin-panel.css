@@ -1,0 +1,72 @@
+/* Classic admin panel base (plan 01/02 §6.2 matrix: fonts + tokens +
+   admin-panel, delivered as the single admin bundle — the -nofont
+   variant drops fonts.css while the Vazirmatn file is absent — only on
+   the theme's own admin screens). Phase 2 builds the 7 tabs on these
+   tokens; allocation 7168B gzip total (plan/00/css-inventory.md).
+   No hardcoded color/motion/z-index: tokens are inlined before this. */
+.jaam-panel {
+  font-family: var(--font-stack);
+  color: var(--text);
+  max-width: 1200px;
+}
+.jaam-panel h1, .jaam-panel h2, .jaam-panel h3 {
+  color: var(--ink);
+  font-weight: 850;
+}
+.jaam-panel .jaam-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-5);
+}
+.jaam-panel .jaam-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+.jaam-panel .jaam-tabs a[aria-current='page'] {
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 750;
+}
+.jaam-panel :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.jaam-panel input::placeholder, .jaam-panel textarea::placeholder {
+  color: var(--secondary);
+  opacity: 1;
+}
+.jaam-panel .jaam-field {
+  margin-block-end: var(--space-5);
+}
+.jaam-panel .jaam-field > label {
+  display: block;
+  font-weight: 700;
+  margin-block-end: var(--space-2);
+  min-height: 44px;
+}
+.jaam-panel .jaam-hint {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.jaam-panel .jaam-error {
+  color: var(--alert);
+}
+.jaam-panel .jaam-success {
+  color: var(--green);
+}
+@media (prefers-reduced-motion: reduce) {
+  .jaam-panel *, .jaam-panel *::before, .jaam-panel *::after {
+    transition-duration: var(--motion-none) !important;
+    animation-duration: var(--motion-none) !important;
+    animation-iteration-count: 1 !important;
+  }
+}

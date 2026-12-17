@@ -3,6 +3,7 @@
 // and the written ZIP is re-read and asserted — the "outside the
 // package" claim is proven on a real package, not on a missing folder.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -17,9 +18,11 @@ import {
   main,
   packageTheme,
   parseDistignore,
+  REQUIRED_PACKAGE_ENTRIES,
   readZipEntries,
   verifyPackage,
 } from '../../scripts/package-theme.mjs';
+import { contentVersion, MINIFIER_REL } from '../../scripts/sync-asset-version.mjs';
 
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -48,9 +51,27 @@ async function seedTree({ distignore = '/assets-src/\n*.map\n', withDerivatives 
   await mkdir(join(themeRoot, 'assets/js'), { recursive: true });
   await mkdir(join(themeRoot, 'assets-src/fallbacks'), { recursive: true });
   await writeFile(join(themeRoot, '.distignore'), distignore);
-  await writeFile(join(themeRoot, 'style.css'), '/* theme */');
-  await writeFile(join(themeRoot, 'assets/js/main.js'), 'export {};');
   await writeFile(join(themeRoot, 'assets/js/main.js.map'), '{}');
+  for (const required of REQUIRED_PACKAGE_ENTRIES) {
+    await mkdir(join(themeRoot, required, '..'), { recursive: true });
+    await writeFile(join(themeRoot, required), `required:${required}`);
+  }
+  // Valid content-tied version (fix round 4: the packager refuses a
+  // stale version, so the seed tree must be synced like the real one:
+  // graph = main.js only, plus the minifier source in the hash).
+  const mainJs = 'export {};\n';
+  const minifier = readFileSync(
+    new URL('../../scripts/js-minify-measure.mjs', import.meta.url), 'utf8');
+  const version = contentVersion('1.0.0', [
+    ['assets/js/main.js', mainJs], [MINIFIER_REL, minifier],
+  ]);
+  await writeFile(join(themeRoot, 'style.css'),
+    `/*\nTheme Name: Seed\nVersion: ${version}\n*/\n`);
+  await writeFile(join(themeRoot, 'assets/js/main.js'), mainJs);
+  await mkdir(join(themeRoot, 'inc/Setup'), { recursive: true });
+  await writeFile(join(themeRoot, 'inc/Setup/Enqueue.php'),
+    `<?php class Enqueue { public const ASSET_VERSION = '${version}'; `
+    + 'public const MODULE_PRELOAD = []; }');
   // An original that leaked into the theme tree under assets-src/:
   await writeFile(join(themeRoot, 'assets-src/fallbacks/f0.png'), 'original');
   const manifest = manifestFixture();
@@ -98,14 +119,16 @@ describe('expectedPackageAssets / assertPackageEntries', () => {
   it('fails on assets-src entries, originals, duplicates and missing derivatives', () => {
     const manifest = manifestFixture();
     const { derivatives } = expectedPackageAssets(manifest);
-    expect(assertPackageEntries(['style.css', ...derivatives], manifest).derivatives).toBe(34);
-    expect(() => assertPackageEntries([...derivatives, 'assets-src/fallbacks/f0.png'], manifest))
+    expect(assertPackageEntries([...derivatives, ...REQUIRED_PACKAGE_ENTRIES], manifest).derivatives).toBe(34);
+    expect(() => assertPackageEntries(['style.css', ...derivatives], manifest))
+      .toThrow(/required runtime entry missing/);
+    expect(() => assertPackageEntries([...derivatives, ...REQUIRED_PACKAGE_ENTRIES, 'assets-src/fallbacks/f0.png'], manifest))
       .toThrow(/assets-src entry/);
-    expect(() => assertPackageEntries([...derivatives, 'assets/images/store/studio.webp'], manifest))
+    expect(() => assertPackageEntries([...derivatives, ...REQUIRED_PACKAGE_ENTRIES, 'assets/images/store/studio.webp'], manifest))
       .toThrow(/original in package/);
-    expect(() => assertPackageEntries([...derivatives, derivatives[0]], manifest))
+    expect(() => assertPackageEntries([...derivatives, ...REQUIRED_PACKAGE_ENTRIES, derivatives[0]], manifest))
       .toThrow(/duplicate/);
-    expect(() => assertPackageEntries(derivatives.slice(1), manifest))
+    expect(() => assertPackageEntries([...derivatives.slice(1), ...REQUIRED_PACKAGE_ENTRIES], manifest))
       .toThrow(/derivative missing/);
   });
 });
@@ -180,12 +203,16 @@ describe('packageTheme', () => {
       .rejects.toThrow(/renamed served_original=false original/);
   });
 
-  it('fails when a derivative already sits in the theme tree', async () => {
+  it('dev-copy derivative in theme tree is skipped; built derivative wins', async () => {
+    // Fix round 3 (audit r3 SEO §5): `npm run setup:dev` syncs gitignored
+    // derivative copies into the theme so contract markup resolves in
+    // dev. Packaging must not duplicate or ship the stale dev copy.
     const { themeRoot, derivativesRoot, manifest, outPath } = await seedTree();
     await mkdir(join(themeRoot, 'assets/images/fallbacks'), { recursive: true });
-    await writeFile(join(themeRoot, 'assets/images/fallbacks/f0-320.webp'), 'stale');
-    await expect(packageTheme({ themeRoot, derivativesRoot, manifest, outPath }))
-      .rejects.toThrow(/already in theme tree/);
+    await writeFile(join(themeRoot, 'assets/images/fallbacks/f0-320.webp'), 'stale-dev-copy');
+    const result = await packageTheme({ themeRoot, derivativesRoot, manifest, outPath });
+    expect(result.entries.filter((e) => e === 'assets/images/fallbacks/f0-320.webp'))
+      .toHaveLength(1);
   });
 });
 
