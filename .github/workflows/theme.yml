@@ -62,6 +62,10 @@ jobs:
             wp rewrite structure "/%postname%/"
             wp plugin install woocommerce --activate
             ln -s "$GITHUB_WORKSPACE/wp-content/themes/jaamstore" wp-content/themes/jaamstore
+            ls -la wp-content/themes/
+            php -v | head -1
+            wp theme list
+            wp eval 'echo "exists=" . (wp_get_theme("jaamstore")->exists() ? "y" : "n") . " name=" . wp_get_theme("jaamstore")->get("Name") . " errors=" . wp_get_theme("jaamstore")->errors() . PHP_EOL;'
             wp theme activate jaamstore
             wp theme list --status=active
             wp eval 'echo "template=" . get_template() . " fn=" . (function_exists("jaam_page_url") ? "y" : "n") . " bootstrap=" . (class_exists("JaamStore\\Bootstrap") ? "y" : "n") . " wc=" . (class_exists("WC_Product_Simple") ? "y" : "n") . PHP_EOL;'
@@ -76,7 +80,7 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/disposable.log" ]; then
-            tail -c 6000 "$RUNNER_TEMP/disposable.log" | tr '\n' '|' | sed 's/%/%25/g' > "$RUNNER_TEMP/disposable.tail"
+            tail -c 9000 "$RUNNER_TEMP/disposable.log" | tr '\n' '|' | sed 's/%/%25/g' > "$RUNNER_TEMP/disposable.tail"
             echo "::error title=Disposable tail::$(cat "$RUNNER_TEMP/disposable.tail")"
           else
             echo "::error title=Disposable::log file missing; the step failed before tee started"
