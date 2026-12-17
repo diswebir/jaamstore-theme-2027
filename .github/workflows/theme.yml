@@ -50,22 +50,34 @@ jobs:
           JAAM_DISPOSABLE_SITE: 'yes'
           JAAM_CI_UPGRADE: 'yes'
         run: |
-          mkdir "$RUNNER_TEMP/site"
-          cd "$RUNNER_TEMP/site"
-          wp core download
-          wp config create --dbname=jaam_ci --dbhost=127.0.0.1 --dbuser=jaam --dbpass=local_ci_only
-          wp config set DISABLE_WP_CRON true --raw
-          wp core install --url=https://example.test --title=QA --admin_user=qa --admin_email=qa@example.test --skip-email
-          wp rewrite structure "/%postname%/"
-          wp plugin install woocommerce --activate
-          ln -s "$GITHUB_WORKSPACE/wp-content/themes/jaamstore" wp-content/themes/jaamstore
-          wp theme activate jaamstore
-          wp eval-file "$GITHUB_WORKSPACE/tests/wordpress.php" --user=qa | tee integration.log
-          grep -F 'JaamStore integration assertions completed.' integration.log
-          wp eval-file "$GITHUB_WORKSPACE/tests/orders.php" --user=qa | tee orders.log
-          grep -F 'JaamStore order and session assertions completed.' orders.log
-          wp eval-file "$GITHUB_WORKSPACE/tests/upgrade.php" --user=qa | tee upgrade.log
-          grep -F 'JaamStore migration, searches, brands and routing completed.' upgrade.log
+          set -x
+          (
+            mkdir "$RUNNER_TEMP/site"
+            cd "$RUNNER_TEMP/site"
+            wp core download
+            wp config create --dbname=jaam_ci --dbhost=127.0.0.1 --dbuser=jaam --dbpass=local_ci_only
+            wp config set DISABLE_WP_CRON true --raw
+            wp core install --url=https://example.test --title=QA --admin_user=qa --admin_email=qa@example.test --skip-email
+            wp rewrite structure "/%postname%/"
+            wp plugin install woocommerce --activate
+            ln -s "$GITHUB_WORKSPACE/wp-content/themes/jaamstore" wp-content/themes/jaamstore
+            wp theme activate jaamstore
+            wp eval-file "$GITHUB_WORKSPACE/tests/wordpress.php" --user=qa | tee integration.log
+            grep -F 'JaamStore integration assertions completed.' integration.log
+            wp eval-file "$GITHUB_WORKSPACE/tests/orders.php" --user=qa | tee orders.log
+            grep -F 'JaamStore order and session assertions completed.' orders.log
+            wp eval-file "$GITHUB_WORKSPACE/tests/upgrade.php" --user=qa | tee upgrade.log
+            grep -F 'JaamStore migration, searches, brands and routing completed.' upgrade.log
+          ) 2>&1 | tee "$RUNNER_TEMP/disposable.log"
+      - name: Annotate disposable failure
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/disposable.log" ]; then
+            tail -c 6000 "$RUNNER_TEMP/disposable.log" | tr '\n' '|' | sed 's/%/%25/g' > "$RUNNER_TEMP/disposable.tail"
+            echo "::error title=Disposable tail::$(cat "$RUNNER_TEMP/disposable.tail")"
+          else
+            echo "::error title=Disposable::log file missing; the step failed before tee started"
+          fi
       - name: Static checks
         run: |
           ln -s "$RUNNER_TEMP/site" .qa-site
