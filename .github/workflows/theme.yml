@@ -84,7 +84,7 @@ jobs:
           wp eval-file "$root/tests/wordpress-navigation.php" --user=fixture
           wp eval-file "$root/tests/wordpress-storefront.php" --user=fixture
           cp -R "$root/wp-content/plugins/jaamstore-orders" wp-content/plugins/
-          wp plugin activate jaamstore-orders --user=fixture
+          wp eval 'require_once ABSPATH."wp-admin/includes/plugin.php"; $r = activate_plugin("jaamstore-orders/jaamstore-orders.php"); if (is_wp_error($r)) WP_CLI::error($r->get_error_message());' --user=fixture
           export JAAM_TEST_ORDER_LOOKUP=1
           wp eval-file "$root/tests/wordpress-commerce.php" --user=fixture
           wp eval-file "$root/tests/wordpress-journal.php" --user=fixture
