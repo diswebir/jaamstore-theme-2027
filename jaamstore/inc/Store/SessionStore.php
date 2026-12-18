@@ -12,29 +12,54 @@
 
 namespace JaamStore\Store;
 
+/**
+ * Session store.
+ */
 final class SessionStore {
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- این کلاس لایهٔ دسترسی به جدول اختصاصی نشست‌هاست؛ داده تراکنشی نشست با خواندن/نوشتن اتمیک روی جدول اختصاصی نگه داشته می‌شود و کش شیء/ترنزینت جایگزین مطمئن آن نیست (انقضا، race و از دست رفتن نشست مهمان).
 
 	public const COOKIE_NAME = 'jaam_session';
 
 	private const TABLE_VERSION = 1;
-	private const COOKIE_TTL = 7776000; // ۹۰ روز مثل رفرنس.
+	private const COOKIE_TTL    = 7776000; // ۹۰ روز مثل رفرنس.
 
+	/**
+	 * آیا جدول نشست‌ها در همین درخواست بررسی/ساخته شده است؟
+	 *
+	 * @var bool
+	 */
 	private static bool $table_checked = false;
 
 	/** ثبت هوک نصب جدول هنگام فعال‌سازی قالب + کرون روزانه هرس نشست‌های منقضی. */
+	/**
+	 * Register.
+	 *
+	 * @return void
+	 */
 	public static function register(): void {
-		add_action( 'after_switch_theme', [ self::class, 'install' ] );
-		add_action( 'init', [ self::class, 'schedule_prune' ] );
-		add_action( 'jaam_sessions_prune', [ self::class, 'prune_expired' ] );
+		add_action( 'after_switch_theme', array( self::class, 'install' ) );
+		add_action( 'init', array( self::class, 'schedule_prune' ) );
+		add_action( 'jaam_sessions_prune', array( self::class, 'prune_expired' ) );
 	}
 
 	/** ساخت (یا به‌روزرسانی) جدول نشست‌ها و هرس فوری نشست‌های منقضی. */
+	/**
+	 * Install.
+	 *
+	 * @return void
+	 */
 	public static function install(): void {
 		self::ensure_table( true );
 		self::prune_expired();
 	}
 
 	/** زمان‌بندی رویداد روزانه هرس (اگر کرون وردپرس در دسترس باشد). */
+	/**
+	 * Schedule prune.
+	 *
+	 * @return void
+	 */
 	public static function schedule_prune(): void {
 		if ( ! function_exists( 'wp_next_scheduled' ) || ! function_exists( 'wp_schedule_event' ) ) {
 			return;
@@ -48,17 +73,24 @@ final class SessionStore {
 	 * حذف نشست‌هایی که از آخرین به‌روزرسانی بیش از TTL کوکی (۹۰ روز) گذشته‌اند.
 	 * هر بار حداکثر ۵ دسته ۵۰۰ ردیفی تا قفل طولانی جدول رخ ندهد. @return تعداد حذف‌شده.
 	 */
+	/**
+	 * Prune expired.
+	 *
+	 * @return int
+	 */
 	public static function prune_expired(): int {
 		global $wpdb;
 		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) || ! method_exists( $wpdb, 'query' ) || ! method_exists( $wpdb, 'prepare' ) ) {
 			return 0;
 		}
 		self::ensure_table();
-		$cutoff  = date( 'Y-m-d H:i:s', time() - self::COOKIE_TTL );
-		$table   = self::table_name();
-		$removed = 0;
+		$now_mysql = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
+		$base_ts   = strtotime( $now_mysql );
+		$cutoff    = gmdate( 'Y-m-d H:i:s', false !== $base_ts ? $base_ts - self::COOKIE_TTL : time() - self::COOKIE_TTL );
+		$table     = self::table_name();
+		$removed   = 0;
 		for ( $i = 0; $i < 5; $i++ ) {
-			$n = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE updated_at < %s LIMIT 500", $cutoff ) );
+			$n        = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE updated_at < %s LIMIT 500', $table, $cutoff ) );
 			$removed += max( 0, $n );
 			if ( $n < 500 ) {
 				break;
@@ -67,6 +99,11 @@ final class SessionStore {
 		return $removed;
 	}
 
+	/**
+	 * Table name.
+	 *
+	 * @return string
+	 */
 	public static function table_name(): string {
 		global $wpdb;
 		$prefix = isset( $wpdb ) && is_object( $wpdb ) && isset( $wpdb->prefix ) ? (string) $wpdb->prefix : 'wp_';
@@ -74,6 +111,12 @@ final class SessionStore {
 	}
 
 	/** اطمینان از وجود جدول (تنبل در اولین استفاده؛ جدول روی سایت‌های فعال هم ساخته می‌شود). */
+	/**
+	 * Ensure table.
+	 *
+	 * @param bool $force Force.
+	 * @return void
+	 */
 	public static function ensure_table( bool $force = false ): void {
 		if ( self::$table_checked && ! $force ) {
 			return;
@@ -91,9 +134,9 @@ final class SessionStore {
 		if ( ! function_exists( 'dbDelta' ) ) {
 			return;
 		}
-		$table = self::table_name();
+		$table   = self::table_name();
 		$charset = isset( $wpdb->charset ) && '' !== (string) $wpdb->charset ? (string) $wpdb->charset : 'utf8mb4';
-		$sql = "CREATE TABLE {$table} (
+		$sql     = "CREATE TABLE {$table} (
 			id varchar(36) NOT NULL,
 			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			data longtext NOT NULL,
@@ -109,31 +152,53 @@ final class SessionStore {
 	}
 
 	/** اعتبارسنجی شناسه نشست (UUID خط‌تیره‌دار ۳۶ نویسه‌ای مثل رفرنس). */
+	/**
+	 * Is valid id.
+	 *
+	 * @param string $id Value.
+	 * @return bool
+	 */
 	public static function is_valid_id( string $id ): bool {
 		return 1 === preg_match( '/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/', $id );
 	}
 
 	/** ساخت UUID تازه (از وردپرس اگر بود، وگرنه تصادفی استاندارد). */
+	/**
+	 * New id.
+	 *
+	 * @return string
+	 */
 	public static function new_id(): string {
 		if ( function_exists( 'wp_generate_uuid4' ) ) {
 			return (string) wp_generate_uuid4();
 		}
-		$data = random_bytes( 16 );
+		$data    = random_bytes( 16 );
 		$data[6] = chr( ( ord( $data[6] ) & 0x0f ) | 0x40 );
 		$data[8] = chr( ( ord( $data[8] ) & 0x3f ) | 0x80 );
 		return vsprintf( '%s%s-%s-%s-%s-%s%s%s', str_split( bin2hex( $data ), 4 ) );
 	}
 
 	/** شناسه نشست درخواست جاری: کوکی معتبر یا UUID تازه. */
+	/**
+	 * Current id.
+	 *
+	 * @return string
+	 */
 	public static function current_id(): string {
 		$id = '';
 		if ( isset( $_COOKIE[ self::COOKIE_NAME ] ) && is_scalar( $_COOKIE[ self::COOKIE_NAME ] ) ) {
-			$id = trim( (string) $_COOKIE[ self::COOKIE_NAME ] );
+			$id = trim( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE_NAME ] ) ) );
 		}
 		return self::is_valid_id( $id ) ? $id : self::new_id();
 	}
 
 	/** ارسال کوکی نشست (HttpOnly، SameSite=Lax، نود روز). */
+	/**
+	 * Send cookie.
+	 *
+	 * @param string $id Value.
+	 * @return void
+	 */
 	public static function send_cookie( string $id ): void {
 		if ( headers_sent() ) {
 			return;
@@ -141,19 +206,19 @@ final class SessionStore {
 		$secure = false;
 		if ( function_exists( 'is_ssl' ) ) {
 			$secure = (bool) is_ssl();
-		} elseif ( isset( $_SERVER['HTTPS'] ) && 'off' !== (string) $_SERVER['HTTPS'] ) {
+		} elseif ( isset( $_SERVER['HTTPS'] ) && 'off' !== sanitize_text_field( wp_unslash( $_SERVER['HTTPS'] ) ) ) {
 			$secure = true;
 		}
 		setcookie(
 			self::COOKIE_NAME,
 			$id,
-			[
+			array(
 				'expires'  => time() + self::COOKIE_TTL,
 				'path'     => '/',
 				'secure'   => $secure,
 				'httponly' => true,
 				'samesite' => 'Lax',
-			]
+			)
 		);
 	}
 
@@ -162,9 +227,14 @@ final class SessionStore {
 	 *
 	 * @return array{id:string,user_id:int,data:array|null} data=null یعنی ردیفی نیست.
 	 */
+	/**
+	 * Load for request.
+	 *
+	 * @return array
+	 */
 	public static function load_for_request(): array {
 		self::ensure_table();
-		$id = self::current_id();
+		$id      = self::current_id();
 		$user_id = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
 
 		$row = self::fetch( $id );
@@ -173,22 +243,34 @@ final class SessionStore {
 			$by_user = self::fetch_by_user( $user_id );
 			if ( null !== $by_user ) {
 				$row = $by_user;
-				$id = (string) $row['id'];
+				$id  = (string) $row['id'];
 			}
 		}
 
 		if ( null === $row ) {
-			return [ 'id' => $id, 'user_id' => $user_id, 'data' => null ];
+			return array(
+				'id'      => $id,
+				'user_id' => $user_id,
+				'data'    => null,
+			);
 		}
 		$data = json_decode( (string) $row['data'], true );
-		return [
+		return array(
 			'id'      => (string) $row['id'],
 			'user_id' => (int) $row['user_id'],
 			'data'    => is_array( $data ) ? $data : null,
-		];
+		);
 	}
 
 	/** ذخیره (replace) داده نشست؛ user_id جاری هم مهر می‌شود. */
+	/**
+	 * Save.
+	 *
+	 * @param string $id Value.
+	 * @param array  $data Data.
+	 * @param int    $user_id User id.
+	 * @return bool
+	 */
 	public static function save( string $id, array $data, int $user_id = 0 ): bool {
 		self::ensure_table();
 		global $wpdb;
@@ -198,17 +280,17 @@ final class SessionStore {
 		if ( 0 === $user_id && function_exists( 'get_current_user_id' ) ) {
 			$user_id = (int) get_current_user_id();
 		}
-		$now = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
-		$json = function_exists( 'wp_json_encode' ) ? wp_json_encode( $data ) : json_encode( $data );
+		$now    = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
+		$json   = wp_json_encode( $data );
 		$result = $wpdb->replace(
 			self::table_name(),
-			[
+			array(
 				'id'         => $id,
 				'user_id'    => $user_id,
 				'data'       => false === $json ? '[]' : $json,
 				'updated_at' => $now,
-			],
-			[ '%s', '%d', '%s', '%s' ]
+			),
+			array( '%s', '%d', '%s', '%s' )
 		);
 		return false !== $result;
 	}
@@ -223,12 +305,20 @@ final class SessionStore {
 	 * @param callable(int):bool $can_order محصول قابل سفارش است؟
 	 * @return array{favorites:int[],compare:int[],cart:array<int,array{id:int,quantity:int}>}
 	 */
+	/**
+	 * Normalize refs.
+	 *
+	 * @param array    $data Data.
+	 * @param callable $exists Exists.
+	 * @param callable $can_order Can order.
+	 * @return array
+	 */
 	public static function normalize_refs( array $data, callable $exists, callable $can_order ): array {
-		$ids = static function ( $list, int $limit ) use ( $exists ): array {
-			$out = [];
-			$seen = [];
-			$list = is_array( $list ) ? array_slice( $list, 0, $limit ) : [];
-			foreach ( $list as $ref ) {
+		$ids = static function ( $refs, int $limit ) use ( $exists ): array {
+			$out  = array();
+			$seen = array();
+			$refs = is_array( $refs ) ? array_slice( $refs, 0, $limit ) : array();
+			foreach ( $refs as $ref ) {
 				$id = self::ref_id( $ref );
 				if ( $id <= 0 || isset( $seen[ $id ] ) ) {
 					continue;
@@ -241,9 +331,9 @@ final class SessionStore {
 			return $out;
 		};
 
-		$cart = [];
-		$seen_cart = [];
-		$cart_list = isset( $data['cart'] ) && is_array( $data['cart'] ) ? array_slice( $data['cart'], 0, 50 ) : [];
+		$cart      = array();
+		$seen_cart = array();
+		$cart_list = isset( $data['cart'] ) && is_array( $data['cart'] ) ? array_slice( $data['cart'], 0, 50 ) : array();
 		foreach ( $cart_list as $item ) {
 			$id = self::ref_id( $item );
 			if ( $id <= 0 || isset( $seen_cart[ $id ] ) ) {
@@ -253,21 +343,27 @@ final class SessionStore {
 			if ( ! $exists( $id ) || ! $can_order( $id ) ) {
 				continue;
 			}
-			$qty = is_array( $item ) && isset( $item['quantity'] ) ? (int) $item['quantity'] : 1;
-			$cart[] = [
+			$qty    = is_array( $item ) && isset( $item['quantity'] ) ? (int) $item['quantity'] : 1;
+			$cart[] = array(
 				'id'       => $id,
 				'quantity' => max( 1, min( 20, $qty ) ),
-			];
+			);
 		}
 
-		return [
-			'favorites' => $ids( $data['favorites'] ?? [], 100 ),
-			'compare'   => $ids( $data['compare'] ?? [], 4 ),
+		return array(
+			'favorites' => $ids( $data['favorites'] ?? array(), 100 ),
+			'compare'   => $ids( $data['compare'] ?? array(), 4 ),
 			'cart'      => $cart,
-		];
+		);
 	}
 
 	/** استخراج شناسه محصول از هر شکل مرجع پذیرفته‌شده (عدد، رشته عددی، آرایه). */
+	/**
+	 * Ref id.
+	 *
+	 * @param mixed $ref Ref.
+	 * @return int
+	 */
 	public static function ref_id( $ref ): int {
 		if ( is_numeric( $ref ) ) {
 			return (int) $ref;
@@ -286,23 +382,37 @@ final class SessionStore {
 		return 0;
 	}
 
+	/**
+	 * Fetch.
+	 *
+	 * @param string $id Value.
+	 * @return array|null
+	 */
 	private static function fetch( string $id ): ?array {
 		global $wpdb;
 		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
 			return null;
 		}
 		$table = self::table_name();
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT id, user_id, data FROM {$table} WHERE id = %s", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE id = %s', $table, $id ), ARRAY_A );
 		return is_array( $row ) ? $row : null;
 	}
 
+	/**
+	 * Fetch by user.
+	 *
+	 * @param int $user_id User id.
+	 * @return array|null
+	 */
 	private static function fetch_by_user( int $user_id ): ?array {
 		global $wpdb;
 		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
 			return null;
 		}
 		$table = self::table_name();
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT id, user_id, data FROM {$table} WHERE user_id = %d ORDER BY updated_at DESC LIMIT 1", $user_id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE user_id = %d ORDER BY updated_at DESC LIMIT 1', $table, $user_id ), ARRAY_A );
 		return is_array( $row ) ? $row : null;
 	}
+
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 }

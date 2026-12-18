@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * راه‌انداز قالب جم استور.
  *
@@ -9,6 +8,8 @@ declare( strict_types=1 );
  * @package JaamStore
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore;
 
 use JaamStore\Setup\ClassicMode;
@@ -16,11 +17,24 @@ use JaamStore\Setup\Enqueue;
 use JaamStore\Setup\Permalinks;
 use JaamStore\Setup\ThemeSetup;
 
+/**
+ * Bootstrap.
+ */
 class Bootstrap {
 
+	/**
+	 * آیا راه‌اندازی قالب در همین درخواست انجام شده است؟
+	 *
+	 * @var bool
+	 */
 	private static $initialized = false;
 
 	/** نسخه قالب (از هدر style.css در صورت فعال بودن وردپرس). */
+	/**
+	 * Version.
+	 *
+	 * @return string
+	 */
 	public static function version(): string {
 		if ( defined( 'JAAMSTORE_VERSION' ) ) {
 			return (string) JAAMSTORE_VERSION;
@@ -37,6 +51,11 @@ class Bootstrap {
 		return '1.0.0';
 	}
 
+	/**
+	 * Init.
+	 *
+	 * @return void
+	 */
 	public static function init(): void {
 		if ( self::$initialized ) {
 			return;
@@ -92,6 +111,11 @@ class Bootstrap {
 	 * HPOS روی سایت هشدار ناسازگاری می‌دهد. Hook روی before_woocommerce_init
 	 * است تا فقط وقتی کلاس FeaturesUtil حاضر است اجرا شود.
 	 */
+	/**
+	 * Declare woocommerce compatibility.
+	 *
+	 * @return void
+	 */
 	private static function declare_woocommerce_compatibility(): void {
 		add_action(
 			'before_woocommerce_init',
@@ -106,15 +130,20 @@ class Bootstrap {
 		);
 	}
 
+	/**
+	 * Register autoloader.
+	 *
+	 * @return void
+	 */
 	private static function register_autoloader(): void {
 		spl_autoload_register(
-			static function ( string $class ): void {
+			static function ( string $class_name ): void {
 				$prefix = 'JaamStore\\';
-				if ( 0 !== strpos( $class, $prefix ) ) {
+				if ( 0 !== strpos( $class_name, $prefix ) ) {
 					return;
 				}
-				$relative = str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) );
-				$file = __DIR__ . '/' . $relative . '.php';
+				$relative = str_replace( '\\', '/', substr( $class_name, strlen( $prefix ) ) );
+				$file     = __DIR__ . '/' . $relative . '.php';
 				if ( is_file( $file ) ) {
 					require_once $file;
 				}
@@ -122,6 +151,11 @@ class Bootstrap {
 		);
 	}
 
+	/**
+	 * Register admin services.
+	 *
+	 * @return void
+	 */
 	private static function register_admin_services(): void {
 		\JaamStore\Admin\ThemeOptions\OptionsPage::register();
 		\JaamStore\Admin\ThemeOptions\AjaxHandlers::register();
@@ -136,6 +170,11 @@ class Bootstrap {
 	}
 
 	/** هشدار نبود ووکامرس (فال‌بک خالی قالب کار می‌کند ولی فروشگاه خالی است). */
+	/**
+	 * Woocommerce notice.
+	 *
+	 * @return void
+	 */
 	private static function woocommerce_notice(): void {
 		add_action(
 			'admin_notices',

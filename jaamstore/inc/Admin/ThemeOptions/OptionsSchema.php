@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * اسکیمای تنظیمات قالب — پیش‌فرض‌ها، Sanitization و ذخیره‌سازی jaamstore_options.
  *
@@ -12,80 +11,171 @@ declare( strict_types=1 );
  * @subpackage Admin\ThemeOptions
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Admin\ThemeOptions;
 
+/**
+ * Options schema.
+ */
 class OptionsSchema {
 
 	const OPTION_KEY = 'jaamstore_options';
 
 	/** ترتیب تب‌ها: کلید => عنوان فارسی. */
+	/**
+	 * Sections.
+	 *
+	 * @return array
+	 */
 	public static function sections(): array {
-		return [
-			'general' => 'هویت برند و عمومی',
-			'contact' => 'تماس و شبکه‌های اجتماعی',
-			'header' => 'هدر، جستجو و مگامنو ساز',
+		return array(
+			'general'  => 'هویت برند و عمومی',
+			'contact'  => 'تماس و شبکه‌های اجتماعی',
+			'header'   => 'هدر، جستجو و مگامنو ساز',
 			'homepage' => 'صفحه اصلی ساز',
-			'shop' => 'فروشگاه و نگاشت ویژگی‌ها',
-			'orders' => 'سبد خرید و سفارش‌ها',
-			'tools' => 'ابزارها و پشتیبان‌گیری',
-		];
+			'shop'     => 'فروشگاه و نگاشت ویژگی‌ها',
+			'orders'   => 'سبد خرید و سفارش‌ها',
+			'tools'    => 'ابزارها و پشتیبان‌گیری',
+		);
 	}
 
 	/** پیش‌فرض‌های همه تب‌ها (OptionsDefaults). */
+	/**
+	 * Defaults.
+	 *
+	 * @return array
+	 */
 	public static function defaults(): array {
 		return OptionsDefaults::defaults();
 	}
 
 	/** خواندن تنظیمات ادغام‌شده با پیش‌فرض‌ها (OptionsStorage). */
+	/**
+	 * Get options.
+	 *
+	 * @return array
+	 */
 	public static function get_options(): array {
 		return OptionsStorage::get_options();
 	}
 
+	/**
+	 * Get section.
+	 *
+	 * @param string $section Section.
+	 * @return array
+	 */
 	public static function get_section( string $section ): array {
 		return OptionsStorage::get_section( $section );
 	}
 
+	/**
+	 * Merge defaults.
+	 *
+	 * @param array $defaults Defaults.
+	 * @param array $saved Saved.
+	 * @return array
+	 */
 	public static function merge_defaults( array $defaults, array $saved ): array {
 		return OptionsStorage::merge_defaults( $defaults, $saved );
 	}
 
+	/**
+	 * Update section.
+	 *
+	 * @param string $section Section.
+	 * @param array  $sanitized Sanitized.
+	 * @return bool
+	 */
 	public static function update_section( string $section, array $sanitized ): bool {
 		return OptionsStorage::update_section( $section, $sanitized );
 	}
 
-	/** revision فعلی تنظیمات برای کنترل هم‌زمانی ذخیره (OptionsStorage). */
+	/** Revision فعلی تنظیمات برای کنترل هم‌زمانی ذخیره (OptionsStorage). */
+	/**
+	 * Revision.
+	 *
+	 * @return int
+	 */
 	public static function revision(): int {
 		return OptionsStorage::revision();
 	}
 
+	/**
+	 * Bump revision.
+	 *
+	 * @return int
+	 */
 	public static function bump_revision(): int {
 		return OptionsStorage::bump_revision();
 	}
 
+	/**
+	 * Reset section.
+	 *
+	 * @param string $section Section.
+	 * @return bool
+	 */
 	public static function reset_section( string $section ): bool {
 		return OptionsStorage::reset_section( $section );
 	}
 
+	/**
+	 * Sanitize image value.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
 	public static function sanitize_image_value( $value ): string {
 		return OptionsSanitizer::sanitize_image_value( $value );
 	}
 
+	/**
+	 * Sanitize icon.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
 	public static function sanitize_icon( $value ): string {
 		return OptionsSanitizer::sanitize_icon( $value );
 	}
 
+	/**
+	 * Sanitize section.
+	 *
+	 * @param string $section Section.
+	 * @param array  $input Input.
+	 * @param bool   $from_form From form.
+	 * @return array
+	 */
 	public static function sanitize_section( string $section, array $input, bool $from_form = true ): array {
 		return OptionsSanitizer::sanitize_section( $section, $input, $from_form );
 	}
 
+	/**
+	 * Sanitize all.
+	 *
+	 * @param mixed $input Input.
+	 */
 	public static function sanitize_all( $input ) {
 		return OptionsSanitizer::sanitize_all( $input );
 	}
 
+	/**
+	 * Export json.
+	 *
+	 * @return string
+	 */
 	public static function export_json(): string {
 		return OptionsSanitizer::export_json();
 	}
 
+	/**
+	 * Sanitize import.
+	 *
+	 * @param string $json Json.
+	 */
 	public static function sanitize_import( string $json ) {
 		return OptionsSanitizer::sanitize_import( $json );
 	}

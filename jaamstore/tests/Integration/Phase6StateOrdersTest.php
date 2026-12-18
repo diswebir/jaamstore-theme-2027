@@ -23,7 +23,7 @@ if ( ! defined( 'ARRAY_A' ) ) {
 }
 
 /** wpdb درون‌حافظه‌ای حداقلی برای SessionStore (prepare/replace/get_row). */
-class JaamFakeWpdb {
+class JaamFakeSessionWpdb {
 	public string $prefix = 'wp_';
 	public string $charset = 'utf8mb4';
 	/** @var array<string,array<string,mixed>> */
@@ -33,8 +33,23 @@ class JaamFakeWpdb {
 	private array $last_args = [];
 
 	public function prepare( string $query, ...$args ): string {
+		$value_args = array();
+		$i          = 0;
+		$query      = (string) preg_replace_callback(
+			'/%[sdfi]/',
+			static function ( $m ) use ( &$i, $args, &$value_args ) {
+				$v = $args[ $i ] ?? '';
+				$i++;
+				if ( '%i' === $m[0] ) {
+					return '`' . str_replace( '`', '``', (string) $v ) . '`';
+				}
+				$value_args[] = $v;
+				return $m[0];
+			},
+			$query
+		);
 		$this->last_query = $query;
-		$this->last_args = $args;
+		$this->last_args  = $value_args;
 		return $query;
 	}
 
@@ -105,7 +120,7 @@ final class Phase6StateOrdersTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		jaam_fake_reset_state();
-		$GLOBALS['wpdb'] = new JaamFakeWpdb();
+		$GLOBALS['wpdb'] = new JaamFakeSessionWpdb();
 		unset( $_COOKIE[ SessionStore::COOKIE_NAME ] );
 		$this->reset_dto_cache();
 		$this->seed_products();
@@ -177,7 +192,7 @@ final class Phase6StateOrdersTest extends TestCase {
 	}
 
 	public function test_prune_expired_removes_only_old_sessions(): void {
-		/** @var JaamFakeWpdb $wpdb */
+		/** @var JaamFakeSessionWpdb $wpdb */
 		$wpdb = $GLOBALS['wpdb'];
 		$old_id = SessionStore::new_id();
 		$new_id = SessionStore::new_id();

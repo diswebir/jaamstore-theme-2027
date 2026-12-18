@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * نگاشت هوشمند ویژگی‌های ووکامرس به برند، حافظه، رم، رنگ و گروه‌های مشخصات فنی.
  *
@@ -17,54 +16,70 @@ declare( strict_types=1 );
  * @subpackage Catalog
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Catalog;
 
+/**
+ * Attribute mapper.
+ */
 class AttributeMapper {
 
 	/** ترجمه نام ویژگی‌های خام فروشگاه اصلی به برچسب نمایشی رفرنس (source-catalog.ts). */
-	private const LABEL_TRANSLATIONS = [
-		'RAM' => 'حافظه رم',
-		'Chipset' => 'تراشه',
-		'CPU' => 'پردازنده',
-		'USB' => 'درگاه اتصال',
-		'gps' => 'مکان‌یاب',
-		'NFC' => 'ان‌اف‌سی',
-		'نوع صفحه نمایش' => 'نوع نمایشگر',
-		'دوربین پشت' => 'دوربین اصلی',
-		'دوربین جلو' => 'دوربین سلفی',
-		'بلوثوت' => 'بلوتوث',
+	private const LABEL_TRANSLATIONS = array(
+		'RAM'                      => 'حافظه رم',
+		'Chipset'                  => 'تراشه',
+		'CPU'                      => 'پردازنده',
+		'USB'                      => 'درگاه اتصال',
+		'gps'                      => 'مکان‌یاب',
+		'NFC'                      => 'ان‌اف‌سی',
+		'نوع صفحه نمایش'           => 'نوع نمایشگر',
+		'دوربین پشت'               => 'دوربین اصلی',
+		'دوربین جلو'               => 'دوربین سلفی',
+		'بلوثوت'                   => 'بلوتوث',
 		'جک 3.5 میلی متری هندزفری' => 'جک ۳٫۵ میلی‌متری هندزفری',
-		'ریجستری' => 'رجیستری',
-	];
+		'ریجستری'                  => 'رجیستری',
+	);
 
+	/**
+	 * Translate label.
+	 *
+	 * @param string $name Name.
+	 * @return string
+	 */
 	public static function translate_label( string $name ): string {
 		return isset( self::LABEL_TRANSLATIONS[ $name ] ) ? self::LABEL_TRANSLATIONS[ $name ] : $name;
 	}
 
 	/** گروه‌های پیش‌فرض مشخصات فنی (specGroups در رفرنس). */
+	/**
+	 * Default spec groups.
+	 *
+	 * @return array
+	 */
 	public static function default_spec_groups(): array {
-		return [
-			[
+		return array(
+			array(
 				'name' => 'صفحه‌نمایش و طراحی',
-				'keys' => [ 'اندازه نمایشگر', 'نوع نمایشگر', 'وضوح تصویر', 'ابعاد', 'ابعاد قاب', 'وزن', 'جنس بدنه', 'فرم صفحه نمایش', 'فرم صفحه', 'گوریلا گلس', 'بند', 'جنس بند', 'نوع قفل بند' ],
-			],
-			[
+				'keys' => array( 'اندازه نمایشگر', 'نوع نمایشگر', 'وضوح تصویر', 'ابعاد', 'ابعاد قاب', 'وزن', 'جنس بدنه', 'فرم صفحه نمایش', 'فرم صفحه', 'گوریلا گلس', 'بند', 'جنس بند', 'نوع قفل بند' ),
+			),
+			array(
 				'name' => 'سخت‌افزار و حافظه',
-				'keys' => [ 'تراشه', 'پردازنده', 'گرافیک', 'حافظه داخلی', 'حافظه رم', 'سیستم عامل', 'سیستم عامل های سازگار' ],
-			],
-			[
+				'keys' => array( 'تراشه', 'پردازنده', 'گرافیک', 'حافظه داخلی', 'حافظه رم', 'سیستم عامل', 'سیستم عامل های سازگار' ),
+			),
+			array(
 				'name' => 'دوربین',
-				'keys' => [ 'دوربین اصلی', 'دوربین سلفی' ],
-			],
-			[
+				'keys' => array( 'دوربین اصلی', 'دوربین سلفی' ),
+			),
+			array(
 				'name' => 'باتری و شارژ',
-				'keys' => [ 'باتری', 'قابلیت شارژ', 'شارژر', 'ظرفیت', 'ولتاژ ورودی', 'شدت جریان ورودی', 'شدت جریان خروجی', 'توان خروجی' ],
-			],
-			[
+				'keys' => array( 'باتری', 'قابلیت شارژ', 'شارژر', 'ظرفیت', 'ولتاژ ورودی', 'شدت جریان ورودی', 'شدت جریان خروجی', 'توان خروجی' ),
+			),
+			array(
 				'name' => 'ارتباطات و امکانات',
-				'keys' => [ 'شبکه ارتباطی', 'تعداد سیم کارت', 'درگاه اتصال', 'بلوتوث', 'حسگرها', 'مکان‌یاب', 'ان‌اف‌سی', 'جک ۳٫۵ میلی‌متری هندزفری', 'میکروفن', 'اسپیکر', 'قابلیت مکالمه' ],
-			],
-		];
+				'keys' => array( 'شبکه ارتباطی', 'تعداد سیم کارت', 'درگاه اتصال', 'بلوتوث', 'حسگرها', 'مکان‌یاب', 'ان‌اف‌سی', 'جک ۳٫۵ میلی‌متری هندزفری', 'میکروفن', 'اسپیکر', 'قابلیت مکالمه' ),
+			),
+		);
 	}
 
 	/**
@@ -75,70 +90,94 @@ class AttributeMapper {
 	 * @param array|null           $groups پیکربندی گروه‌ها از پنل (null = پیش‌فرض)
 	 * @return array<int, array{name:string, keys:string[]}>
 	 */
+	/**
+	 * Group specs.
+	 *
+	 * @param array $specs Specs.
+	 * @param mixed $groups Groups.
+	 * @return array
+	 */
 	public static function group_specs( array $specs, $groups = null ): array {
 		if ( ! is_array( $groups ) || ! $groups ) {
 			$groups = self::default_spec_groups();
 		}
 		$present = array_keys( $specs );
-		$used = [];
-		$out = [];
+		$used    = array();
+		$out     = array();
 
 		foreach ( $groups as $group ) {
-			$name = isset( $group['name'] ) ? (string) $group['name'] : '';
-			$keys = isset( $group['keys'] ) && is_array( $group['keys'] ) ? $group['keys'] : [];
-			$matched = [];
+			$name    = isset( $group['name'] ) ? (string) $group['name'] : '';
+			$keys    = isset( $group['keys'] ) && is_array( $group['keys'] ) ? $group['keys'] : array();
+			$matched = array();
 			foreach ( $keys as $key ) {
 				// کلید در اولین گروهی که آمده می‌ماند؛ تکرار بین گروه‌ها حذف می‌شود.
 				if ( in_array( $key, $present, true ) && ! in_array( $key, $used, true ) ) {
 					$matched[] = $key;
-					$used[] = $key;
+					$used[]    = $key;
 				}
 			}
 			if ( $matched ) {
-				$out[] = [ 'name' => $name, 'keys' => $matched ];
+				$out[] = array(
+					'name' => $name,
+					'keys' => $matched,
+				);
 			}
 		}
 
-		$extra = [];
+		$extra = array();
 		foreach ( $present as $key ) {
 			if ( ! in_array( $key, $used, true ) ) {
 				$extra[] = $key;
 			}
 		}
 		if ( $extra ) {
-			$out[] = [ 'name' => 'سایر مشخصات', 'keys' => $extra ];
+			$out[] = array(
+				'name' => 'سایر مشخصات',
+				'keys' => $extra,
+			);
 		}
 
 		return $out;
 	}
 
 	/** پالت ۲۰ رنگه رفرنس: [واژه کلیدی فارسی/لاتین => کد هگز] (colors در catalog.ts). */
+	/**
+	 * Color palette.
+	 *
+	 * @return array
+	 */
 	public static function color_palette(): array {
-		return [
-			[ 'مشکی', '#242630' ],
-			[ 'سرمه', '#253c60' ],
-			[ 'تیره', '#455269' ],
-			[ 'آبی', '#89bde5' ],
-			[ 'نقره', '#c5c8cd' ],
-			[ 'طوسی', '#9e9e9d' ],
-			[ 'خاکستری', '#777e84' ],
-			[ 'گرافیت', '#494a4d' ],
-			[ 'مدادی', '#4a4a4d' ],
-			[ 'بنفش', '#b6a4e1' ],
-			[ 'یاسی', '#d3bbee' ],
-			[ 'صورتی', '#f9adbf' ],
-			[ 'زیتونی', '#909979' ],
-			[ 'سبز', '#80c4a7' ],
-			[ 'طلایی', '#ddbf83' ],
-			[ 'نارنجی', '#ee782d' ],
-			[ 'قرمز', '#c13645' ],
-			[ 'زرد', '#fbdd62' ],
-			[ 'سفید', '#f6f6f6' ],
-			[ 'تیتانیوم', '#b6aa9c' ],
-		];
+		return array(
+			array( 'مشکی', '#242630' ),
+			array( 'سرمه', '#253c60' ),
+			array( 'تیره', '#455269' ),
+			array( 'آبی', '#89bde5' ),
+			array( 'نقره', '#c5c8cd' ),
+			array( 'طوسی', '#9e9e9d' ),
+			array( 'خاکستری', '#777e84' ),
+			array( 'گرافیت', '#494a4d' ),
+			array( 'مدادی', '#4a4a4d' ),
+			array( 'بنفش', '#b6a4e1' ),
+			array( 'یاسی', '#d3bbee' ),
+			array( 'صورتی', '#f9adbf' ),
+			array( 'زیتونی', '#909979' ),
+			array( 'سبز', '#80c4a7' ),
+			array( 'طلایی', '#ddbf83' ),
+			array( 'نارنجی', '#ee782d' ),
+			array( 'قرمز', '#c13645' ),
+			array( 'زرد', '#fbdd62' ),
+			array( 'سفید', '#f6f6f6' ),
+			array( 'تیتانیوم', '#b6aa9c' ),
+		);
 	}
 
 	/** تبدیل نام رنگ فارسی (مثل «تیتانیوم»، «سرمه‌ای»، «یاسی») به کد پالت؛ خالی اگر یافت نشد. */
+	/**
+	 * Color to hex.
+	 *
+	 * @param string $name Name.
+	 * @return string
+	 */
 	public static function color_to_hex( string $name ): string {
 		$normalized = Normalizer::normalize_label( $name );
 		foreach ( self::color_palette() as $pair ) {
@@ -157,11 +196,18 @@ class AttributeMapper {
 	 * @param array    $meta_colors           خروجی متاباکس: [['name'=>، 'hex'=>]...]
 	 * @return array<int, array{0:string,1:string}>
 	 */
+	/**
+	 * Merge colors.
+	 *
+	 * @param array $attribute_color_names Attribute color names.
+	 * @param array $meta_colors Meta colors.
+	 * @return array
+	 */
 	public static function merge_colors( array $attribute_color_names, array $meta_colors ): array {
-		$result = [];
+		$result = array();
 
 		foreach ( $meta_colors as $color ) {
-			$hex = isset( $color['hex'] ) ? trim( (string) $color['hex'] ) : '';
+			$hex  = isset( $color['hex'] ) ? trim( (string) $color['hex'] ) : '';
 			$name = isset( $color['name'] ) ? trim( (string) $color['name'] ) : $hex;
 			if ( '' === $hex ) {
 				$hex = self::color_to_hex( $name );
@@ -169,7 +215,7 @@ class AttributeMapper {
 			if ( '' === $hex ) {
 				continue;
 			}
-			$result[ $hex ] = [ $hex, '' !== $name ? $name : $hex ];
+			$result[ $hex ] = array( $hex, '' !== $name ? $name : $hex );
 		}
 
 		foreach ( $attribute_color_names as $raw ) {
@@ -181,8 +227,8 @@ class AttributeMapper {
 			if ( '' === $hex || isset( $result[ $hex ] ) ) {
 				continue;
 			}
-			$clean = trim( (string) preg_replace( '/[a-zA-Z()\-]/', '', $raw ) );
-			$result[ $hex ] = [ $hex, '' !== $clean ? $clean : $raw ];
+			$clean          = trim( (string) preg_replace( '/[a-zA-Z()\-]/', '', $raw ) );
+			$result[ $hex ] = array( $hex, '' !== $clean ? $clean : $raw );
 		}
 
 		return array_values( $result );
@@ -192,18 +238,30 @@ class AttributeMapper {
 	 * نرمال‌سازی مقدار حافظه داخلی به گیگابایت استاندارد فیلتر.
 	 * «۲۵۶ گیگابایت»←256، «1TB/۱ ترابایت»←1024، «512GB»←512؛ ناموفق ← ''.
 	 */
+	/**
+	 * Normalize storage value.
+	 *
+	 * @param string $raw Raw.
+	 * @return string
+	 */
 	public static function normalize_storage_value( string $raw ): string {
 		$value = Normalizer::latin_digits( trim( $raw ) );
 		if ( '' === $value || ! preg_match( '/(\d+(?:\.\d+)?)/', $value, $m ) ) {
 			return '';
 		}
 		$number = (float) $m[1];
-		$is_tb = ( false !== stripos( $value, 'tb' ) || false !== strpos( $value, 'ترابایت' ) );
-		$gb = $is_tb ? $number * 1024 : $number;
+		$is_tb  = ( false !== stripos( $value, 'tb' ) || false !== strpos( $value, 'ترابایت' ) );
+		$gb     = $is_tb ? $number * 1024 : $number;
 		return (string) (int) round( $gb );
 	}
 
 	/** نرمال‌سازی رم به عدد گیگابایت ('رم 8 گیگابایت'←'8'). */
+	/**
+	 * Normalize ram value.
+	 *
+	 * @param string $raw Raw.
+	 * @return string
+	 */
 	public static function normalize_ram_value( string $raw ): string {
 		$value = Normalizer::latin_digits( trim( $raw ) );
 		if ( preg_match( '/(\d+)/', $value, $m ) ) {
@@ -216,6 +274,14 @@ class AttributeMapper {
 	 * استخراج حافظه استاندارد (گیگابایت) از مشخصات و عنوان؛ به ترتیب:
 	 * ویژگی نگاشت‌شده ← مشخصات «حافظه داخلی» ← عنوان (capacity رفرنس).
 	 * برای TB عنوانی («۱ ترابایت») هم درست تبدیل می‌شود.
+	 */
+	/**
+	 * Extract storage.
+	 *
+	 * @param array  $specs Specs.
+	 * @param string $name Name.
+	 * @param string $mapped_value Mapped value.
+	 * @return string
 	 */
 	public static function extract_storage( array $specs, string $name, string $mapped_value = '' ): string {
 		if ( '' !== trim( $mapped_value ) ) {
@@ -255,6 +321,14 @@ class AttributeMapper {
 	}
 
 	/** استخراج رم استاندارد؛ به ترتیب ویژگی نگاشت‌شده ← «حافظه رم» ← عنوان. */
+	/**
+	 * Extract ram.
+	 *
+	 * @param array  $specs Specs.
+	 * @param string $name Name.
+	 * @param string $mapped_value Mapped value.
+	 * @return string
+	 */
 	public static function extract_ram( array $specs, string $name, string $mapped_value = '' ): string {
 		if ( '' !== trim( $mapped_value ) ) {
 			$ram = self::normalize_ram_value( $mapped_value );
@@ -279,12 +353,19 @@ class AttributeMapper {
 	 * @param string[]                       $aliases    نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند)
 	 * @return array|null خود ویژگی یا null
 	 */
+	/**
+	 * Find attribute.
+	 *
+	 * @param array  $attributes Attributes.
+	 * @param string $configured Configured.
+	 * @param array  $aliases Aliases.
+	 */
 	public static function find_attribute( array $attributes, string $configured, array $aliases ) {
 		$configured = trim( $configured );
 		if ( '' !== $configured ) {
 			foreach ( $attributes as $attr ) {
 				$taxonomy = isset( $attr['taxonomy'] ) ? (string) $attr['taxonomy'] : '';
-				$name = isset( $attr['name'] ) ? (string) $attr['name'] : '';
+				$name     = isset( $attr['name'] ) ? (string) $attr['name'] : '';
 				if ( $taxonomy === $configured || $name === $configured
 					|| Normalizer::normalize_label( $name ) === Normalizer::normalize_label( $configured )
 					|| Normalizer::normalize_label( $taxonomy ) === Normalizer::normalize_label( $configured )
@@ -295,18 +376,18 @@ class AttributeMapper {
 			// نگاشت دستی ناموفق بود: به تشخیص خودکار برمی‌گردیم (هرگز گم نمی‌شود).
 		}
 
-		$normalized_aliases = [];
+		$normalized_aliases = array();
 		foreach ( $aliases as $alias ) {
 			$normalized_aliases[] = Normalizer::normalize_label( $alias );
 		}
 		foreach ( $attributes as $attr ) {
-			$name = isset( $attr['name'] ) ? (string) $attr['name'] : '';
-			$taxonomy = isset( $attr['taxonomy'] ) ? (string) $attr['taxonomy'] : '';
-			$candidates = [
+			$name       = isset( $attr['name'] ) ? (string) $attr['name'] : '';
+			$taxonomy   = isset( $attr['taxonomy'] ) ? (string) $attr['taxonomy'] : '';
+			$candidates = array(
 				Normalizer::normalize_label( $name ),
 				Normalizer::normalize_label( str_replace( 'pa_', '', $taxonomy ) ),
 				Normalizer::normalize_label( $taxonomy ),
-			];
+			);
 			foreach ( $candidates as $candidate ) {
 				if ( '' !== $candidate && in_array( $candidate, $normalized_aliases, true ) ) {
 					return $attr;
@@ -317,12 +398,18 @@ class AttributeMapper {
 	}
 
 	/** مقدار نمایشی یک ویژگی نرمال‌شده (ترم‌هایش با «،» چسبیده‌اند). */
+	/**
+	 * Attribute value.
+	 *
+	 * @param mixed $attribute Attribute.
+	 * @return string
+	 */
 	public static function attribute_value( $attribute ): string {
 		if ( ! is_array( $attribute ) ) {
 			return '';
 		}
 		if ( isset( $attribute['terms'] ) && is_array( $attribute['terms'] ) ) {
-			$terms = [];
+			$terms = array();
 			foreach ( $attribute['terms'] as $term ) {
 				$term = trim( (string) $term );
 				if ( '' !== $term ) {
@@ -335,28 +422,34 @@ class AttributeMapper {
 	}
 
 	/** تشخیص برند از عنوان/دسته (brandOf در source-catalog.ts + برندهای تکمیلی پلن). */
+	/**
+	 * Detect brand from title.
+	 *
+	 * @param string $name Name.
+	 * @return string
+	 */
 	public static function detect_brand_from_title( string $name ): string {
-		$brands = [
-			[ '/انکر/u', 'انکر' ],
-			[ '/ویکو/u', 'ویکو' ],
-			[ '/ویوو/u', 'ویوو' ],
-			[ '/سامسونگ|samsung|گلکسی|galaxy/iu', 'سامسونگ' ],
-			[ '/اپل|آیفون|iphone|apple|air\s*pod/iu', 'اپل' ],
-			[ '/شیائومی|xiaomi|redmi|poco/iu', 'شیائومی' ],
-			[ '/آنر|هانر|(^|\s)انر(\s|$)|honor/iu', 'آنر' ],
-			[ '/موبو|mobo/iu', 'موبو' ],
-			[ '/هواوی|huawei/iu', 'هواوی' ],
-			[ '/موتورولا|motorola/iu', 'موتورولا' ],
-			[ '/نوکیا|nokia/iu', 'نوکیا' ],
-			[ '/ال‌جی|ال جی|\blg\b/iu', 'ال‌جی' ],
-			[ '/اوپو|oppo/iu', 'اوپو' ],
-			[ '/وان\s*پلاس|oneplus/iu', 'وان پلاس' ],
-			[ '/ریلمی|realme/iu', 'ریلمی' ],
-			[ '/داریا|daria/iu', 'داریا' ],
-			[ '/ناتینگ|nothing/iu', 'ناتینگ' ],
-			[ '/بلک‌ویو|blackview/iu', 'بلک‌ویو' ],
-			[ '/تسکو|tsco/iu', 'تسکو' ],
-		];
+		$brands = array(
+			array( '/انکر/u', 'انکر' ),
+			array( '/ویکو/u', 'ویکو' ),
+			array( '/ویوو/u', 'ویوو' ),
+			array( '/سامسونگ|samsung|گلکسی|galaxy/iu', 'سامسونگ' ),
+			array( '/اپل|آیفون|iphone|apple|air\s*pod/iu', 'اپل' ),
+			array( '/شیائومی|xiaomi|redmi|poco/iu', 'شیائومی' ),
+			array( '/آنر|هانر|(^|\s)انر(\s|$)|honor/iu', 'آنر' ),
+			array( '/موبو|mobo/iu', 'موبو' ),
+			array( '/هواوی|huawei/iu', 'هواوی' ),
+			array( '/موتورولا|motorola/iu', 'موتورولا' ),
+			array( '/نوکیا|nokia/iu', 'نوکیا' ),
+			array( '/ال‌جی|ال جی|\blg\b/iu', 'ال‌جی' ),
+			array( '/اوپو|oppo/iu', 'اوپو' ),
+			array( '/وان\s*پلاس|oneplus/iu', 'وان پلاس' ),
+			array( '/ریلمی|realme/iu', 'ریلمی' ),
+			array( '/داریا|daria/iu', 'داریا' ),
+			array( '/ناتینگ|nothing/iu', 'ناتینگ' ),
+			array( '/بلک‌ویو|blackview/iu', 'بلک‌ویو' ),
+			array( '/تسکو|tsco/iu', 'تسکو' ),
+		);
 		foreach ( $brands as $pair ) {
 			if ( preg_match( $pair[0], $name ) ) {
 				return $pair[1];
@@ -369,19 +462,28 @@ class AttributeMapper {
 	 * برند محصول: نگاشت دستی پنل ← ویژگی برند/شرکت سازنده ← تاکسونومی product_brand
 	 * ← تشخیص از عنوان ← نام دسته (حذف پیشوند «گوشی ») ← «سایر برندها».
 	 *
-	 * @param array              $attributes   ویژگی‌های نرمال‌شده
-	 * @param array              $category_names نام دسته‌های محصول (به ترتیب)
-	 * @param string             $title        عنوان محصول
-	 * @param array              $map          نگاشت تب ۵: ['brand'=>...]
+	 * @param array  $attributes   ویژگی‌های نرمال‌شده
+	 * @param array  $category_names نام دسته‌های محصول (به ترتیب)
+	 * @param string $title        عنوان محصول
+	 * @param array  $map          نگاشت تب ۵: ['brand'=>...]
+	 */
+	/**
+	 * Resolve brand.
+	 *
+	 * @param array  $attributes Attributes.
+	 * @param array  $category_names Category names.
+	 * @param string $title Title.
+	 * @param array  $map Map.
+	 * @return string
 	 */
 	public static function resolve_brand( array $attributes, array $category_names, string $title, array $map ): string {
 		$configured = isset( $map['brand'] ) ? (string) $map['brand'] : '';
-		$attr = self::find_attribute( $attributes, $configured, [ 'برند', 'شرکت سازنده', 'brand', 'product_brand' ] );
+		$attr       = self::find_attribute( $attributes, $configured, array( 'برند', 'شرکت سازنده', 'brand', 'product_brand' ) );
 		if ( null !== $attr ) {
 			$value = self::attribute_value( $attr );
 			// تاکسونومی product_brand در ووکامرس نامک دارد؛ اگر مقدار خالی بود ادامه می‌دهیم.
 			if ( '' !== trim( $value ) ) {
-				$parts = preg_split( '/[|(]/u', $value );
+				$parts     = preg_split( '/[|(]/u', $value );
 				$raw_brand = trim( $parts[0] );
 				// یکسان‌سازی مترادهای شناخته‌شده («آیفون، Apple» یا «Apple» ← «اپل»،
 				// «Samsung» ← «سامسونگ») تا فیلتر برند یکدست بماند؛ برند ناشناخته دست‌نخورده می‌ماند.
@@ -402,7 +504,7 @@ class AttributeMapper {
 			return $from_title;
 		}
 
-		$generic_category_norms = [ 'موبایل', 'گوشی', 'گوشی موبایل', 'کالای دیجیتال', 'دیجیتال', 'لوازم جانبی', 'جانبی' ];
+		$generic_category_norms = array( 'موبایل', 'گوشی', 'گوشی موبایل', 'کالای دیجیتال', 'دیجیتال', 'لوازم جانبی', 'جانبی' );
 		foreach ( $category_names as $category_name ) {
 			$category_name = trim( (string) $category_name );
 			if ( '' === $category_name ) {
@@ -414,7 +516,7 @@ class AttributeMapper {
 			}
 			$clean = trim( (string) preg_replace( '/^گوشی\s+/u', '', $category_name ) );
 			if ( '' !== $clean && ! in_array( Normalizer::normalize_label( $clean ), $generic_category_norms, true ) ) {
-				$parts = preg_split( '/[|(]/u', $clean );
+				$parts     = preg_split( '/[|(]/u', $clean );
 				$raw_brand = trim( $parts[0] );
 				$canonical = self::detect_brand_from_title( $raw_brand );
 				return '' !== $canonical ? $canonical : $raw_brand;

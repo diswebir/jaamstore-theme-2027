@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * مسیرها، نامک‌های فارسی/مستعار و برگه‌های سیستمی قالب.
  *
@@ -12,8 +11,13 @@ declare( strict_types=1 );
  * @subpackage Setup
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Setup;
 
+/**
+ * Permalinks.
+ */
 class Permalinks {
 
 	/**
@@ -25,48 +29,58 @@ class Permalinks {
 	 * برگه‌های سیستمی ساخته شده‌اند (فازهای ۵ تا ۷)؛ اگر فایلی حذف شود،
 	 * برگه با page.php پیش‌فرض رندر می‌شود و خطایی رخ نمی‌دهد.
 	 */
-	private const SYSTEM_PAGES = [
-		'shop' => [ 'shop', 'فروشگاه', null ],
-		'categories' => [ 'categories', 'همه دسته‌بندی‌ها', 'page-templates/template-categories.php' ],
-		'daily-price' => [ 'daily-price', 'لیست قیمت روز', 'page-templates/template-daily-price.php' ],
-		'compare' => [ 'compare', 'مقایسه محصولات', 'page-templates/template-compare.php' ],
-		'wishlist' => [ 'wishlist', 'علاقه‌مندی‌ها', 'page-templates/template-wishlist.php' ],
-		'cart' => [ 'cart', 'سبد خرید جم استور', 'page-templates/template-cart.php' ],
-		'checkout' => [ 'checkout', 'ثبت سفارش جم استور', 'page-templates/template-checkout.php' ],
-		'tracing' => [ 'tracing', 'پیگیری سفارش', 'page-templates/template-tracing.php' ],
-		'account' => [ 'my_account', 'حساب کاربری', 'page-templates/template-account.php' ],
-		'blog' => [ 'blog', 'مجله جم', null ],
-		'faq' => [ 'faq', 'سوالات متداول', 'page-templates/template-faq.php' ],
-		'terms' => [ 'terms', 'قوانین و مقررات', 'page-templates/template-terms.php' ],
-		'licenses' => [ 'licenses', 'مجوزهای فروشگاه', 'page-templates/template-licenses.php' ],
-		'contact' => [ 'contact', 'ارتباط با ما', 'page-templates/template-contact.php' ],
-	];
+	private const SYSTEM_PAGES = array(
+		'shop'        => array( 'shop', 'فروشگاه', null ),
+		'categories'  => array( 'categories', 'همه دسته‌بندی‌ها', 'page-templates/template-categories.php' ),
+		'daily-price' => array( 'daily-price', 'لیست قیمت روز', 'page-templates/template-daily-price.php' ),
+		'compare'     => array( 'compare', 'مقایسه محصولات', 'page-templates/template-compare.php' ),
+		'wishlist'    => array( 'wishlist', 'علاقه‌مندی‌ها', 'page-templates/template-wishlist.php' ),
+		'cart'        => array( 'cart', 'سبد خرید جم استور', 'page-templates/template-cart.php' ),
+		'checkout'    => array( 'checkout', 'ثبت سفارش جم استور', 'page-templates/template-checkout.php' ),
+		'tracing'     => array( 'tracing', 'پیگیری سفارش', 'page-templates/template-tracing.php' ),
+		'account'     => array( 'my_account', 'حساب کاربری', 'page-templates/template-account.php' ),
+		'blog'        => array( 'blog', 'مجله جم', null ),
+		'faq'         => array( 'faq', 'سوالات متداول', 'page-templates/template-faq.php' ),
+		'terms'       => array( 'terms', 'قوانین و مقررات', 'page-templates/template-terms.php' ),
+		'licenses'    => array( 'licenses', 'مجوزهای فروشگاه', 'page-templates/template-licenses.php' ),
+		'contact'     => array( 'contact', 'ارتباط با ما', 'page-templates/template-contact.php' ),
+	);
 
 	/** نامک مستعار => نامک اصلی برگه (فارسی و my-account). */
-	private const ALIASES = [
-		'وبلاگ' => 'blog',
-		'مقایسه' => 'compare',
+	private const ALIASES = array(
+		'وبلاگ'           => 'blog',
+		'مقایسه'          => 'compare',
 		'لیست-علاقه-مندی' => 'wishlist',
-		'سوالات-متداول' => 'faq',
+		'سوالات-متداول'   => 'faq',
 		'قوانین-و-مقررات' => 'terms',
-		'مجوز-ها' => 'licenses',
-		'ارتباط-با-ما' => 'contact',
-		'my-account' => 'my_account',
-	];
+		'مجوز-ها'         => 'licenses',
+		'ارتباط-با-ما'    => 'contact',
+		'my-account'      => 'my_account',
+	);
 
+	/**
+	 * Register.
+	 *
+	 * @return void
+	 */
 	public static function register(): void {
-		add_action( 'init', [ __CLASS__, 'register_rewrites' ] );
+		add_action( 'init', array( __CLASS__, 'register_rewrites' ) );
 		// ساخت خودکار برگه‌های سیستمی هنگام فعال‌سازی قالب و یک بار هم روی
 		// اولین admin_init پس از فعال‌سازی (برای مسیرهایی که ساخت برگه در
 		// after_switch_theme ممکن نیست) — بدون نیاز به اقدام دستی ادمین.
-		add_action( 'after_switch_theme', [ __CLASS__, 'on_theme_activation' ] );
-		add_action( 'admin_init', [ __CLASS__, 'ensure_pages_after_activation' ] );
+		add_action( 'after_switch_theme', array( __CLASS__, 'on_theme_activation' ) );
+		add_action( 'admin_init', array( __CLASS__, 'ensure_pages_after_activation' ) );
 	}
 
 	/** نشانگر نصب برگه‌های سیستمی (فقط برای اجرای یک‌باره پس از فعال‌سازی). */
 	private const PAGES_INSTALLED_OPTION = 'jaamstore_system_pages_ready';
 
 	/** فعال‌سازی قالب: ساخت برگه‌ها + flush قوانین بازنویسی (aliasهای فارسی). */
+	/**
+	 * On theme activation.
+	 *
+	 * @return void
+	 */
 	public static function on_theme_activation(): void {
 		self::create_system_pages();
 		self::mark_pages_ready();
@@ -82,6 +96,11 @@ class Permalinks {
 	 * پس از ثبت نشانگر دیگر هرگز خودکار اجرا نمی‌شود (حذف عمدی برگه توسط
 	 * ادمین محترم است؛ دکمه پنل همچنان قابل استفاده است).
 	 */
+	/**
+	 * Ensure pages after activation.
+	 *
+	 * @return void
+	 */
 	public static function ensure_pages_after_activation(): void {
 		if ( ! function_exists( 'get_option' ) || ! function_exists( 'update_option' ) ) {
 			return;
@@ -92,20 +111,40 @@ class Permalinks {
 		self::on_theme_activation();
 	}
 
+	/**
+	 * Mark pages ready.
+	 *
+	 * @return void
+	 */
 	private static function mark_pages_ready(): void {
 		if ( function_exists( 'update_option' ) ) {
 			update_option( self::PAGES_INSTALLED_OPTION, '1', false );
 		}
 	}
 
+	/**
+	 * System pages.
+	 *
+	 * @return array
+	 */
 	public static function system_pages(): array {
 		return self::SYSTEM_PAGES;
 	}
 
+	/**
+	 * Aliases.
+	 *
+	 * @return array
+	 */
 	public static function aliases(): array {
 		return self::ALIASES;
 	}
 
+	/**
+	 * Register rewrites.
+	 *
+	 * @return void
+	 */
 	public static function register_rewrites(): void {
 		foreach ( self::ALIASES as $alias => $target ) {
 			add_rewrite_rule( '^' . preg_quote( $alias, '/' ) . '/?$', 'index.php?pagename=' . $target, 'top' );
@@ -118,14 +157,21 @@ class Permalinks {
 	 * اولویت: برگه واقعی با همان نامک در پیشخوان ← برگه ووکامرس (shop/cart/...)
 	 * ← مسیر پیش‌فرض رفرنس. $fallback_path مسیر مطلق پیش‌فرض است (مثل '/compare').
 	 */
+	/**
+	 * Page url.
+	 *
+	 * @param string $key Key.
+	 * @param string $fallback_path Fallback path.
+	 * @return string
+	 */
 	public static function page_url( string $key, string $fallback_path = '' ): string {
 		// صفحات استاندارد ووکامرس (shop، cart، checkout، myaccount).
-		$woo_keys = [
-			'shop' => 'shop',
-			'cart' => 'cart',
+		$woo_keys = array(
+			'shop'     => 'shop',
+			'cart'     => 'cart',
 			'checkout' => 'checkout',
-			'account' => 'myaccount',
-		];
+			'account'  => 'myaccount',
+		);
 		if ( isset( $woo_keys[ $key ] ) && function_exists( 'wc_get_page_permalink' ) ) {
 			$url = wc_get_page_permalink( $woo_keys[ $key ] );
 			if ( $url ) {
@@ -151,6 +197,11 @@ class Permalinks {
 	}
 
 	/** پیدا کردن برگه منتشرشده با نامک مشخص (پشتیبانی هم‌زمان از نامک فارسی). */
+	/**
+	 * Find page by slug.
+	 *
+	 * @param string $slug Slug.
+	 */
 	public static function find_page_by_slug( string $slug ) {
 		if ( function_exists( 'get_page_by_path' ) ) {
 			$page = get_page_by_path( $slug );
@@ -180,9 +231,14 @@ class Permalinks {
 	 *
 	 * @return array{created:string[], skipped:string[]}
 	 */
+	/**
+	 * Create system pages.
+	 *
+	 * @return array
+	 */
 	public static function create_system_pages(): array {
-		$created = [];
-		$skipped = [];
+		$created = array();
+		$skipped = array();
 
 		foreach ( self::SYSTEM_PAGES as $key => $definition ) {
 			list( $slug, $title, $template ) = $definition;
@@ -195,13 +251,13 @@ class Permalinks {
 			// برگه فروشگاه/حساب ووکامرس را ووکامرس خودش مدیریت می‌کند؛ اگر
 			// هنوز نبود، برگه خالی می‌سازیم و در صورت امکان به ووکامرس وصلش می‌کنیم.
 			$page_id = wp_insert_post(
-				[
-					'post_type' => 'page',
-					'post_status' => 'publish',
-					'post_title' => $title,
-					'post_name' => $slug,
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_title'   => $title,
+					'post_name'    => $slug,
 					'post_content' => '',
-				],
+				),
 				true
 			);
 
@@ -234,6 +290,9 @@ class Permalinks {
 			flush_rewrite_rules();
 		}
 
-		return [ 'created' => $created, 'skipped' => $skipped ];
+		return array(
+			'created' => $created,
+			'skipped' => $skipped,
+		);
 	}
 }

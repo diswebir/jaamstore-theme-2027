@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * حل‌کننده داده مگامنو و ناوبری (فاز ۴ گام‌های ۲ و ۳).
  *
@@ -21,12 +20,17 @@ declare( strict_types=1 );
  * @subpackage Navigation
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Navigation;
 
 use JaamStore\Admin\ThemeOptions\OptionsSchema;
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 use JaamStore\UI\Icons;
 
+/**
+ * Mega menu resolver.
+ */
 class MegaMenuResolver {
 
 	/** سقف لینک در هر ستون خودکار. */
@@ -38,23 +42,32 @@ class MegaMenuResolver {
 	 * @param array|null $header_settings تنظیمات تب «هدر»؛ null یعنی خواندن از تنظیمات ذخیره‌شده.
 	 * @return array{groups: array<int,array<string,mixed>>, bar: array<int,array<string,mixed>>}
 	 */
+	/**
+	 * Resolve.
+	 *
+	 * @param array|null $header_settings Header settings.
+	 * @return array
+	 */
 	public static function resolve( ?array $header_settings = null ): array {
 		if ( null === $header_settings ) {
 			// کش گذرا (فاز ۸): فقط وقتی تنظیمات از ذخیره خوانده می‌شود؛ باطل‌سازی در FrontCache.
-			return \JaamStore\Setup\FrontCache::remember( 'megamenu', static function (): array {
-				$options = OptionsSchema::get_options();
-				$header = isset( $options['header'] ) && is_array( $options['header'] ) ? $options['header'] : [];
-				return self::resolve( $header );
-			} );
+			return \JaamStore\Setup\FrontCache::remember(
+				'megamenu',
+				static function (): array {
+					$options = OptionsSchema::get_options();
+					$header  = isset( $options['header'] ) && is_array( $options['header'] ) ? $options['header'] : array();
+					return self::resolve( $header );
+				}
+			);
 		}
 
-		$raw_groups = isset( $header_settings['megamenu'] ) && is_array( $header_settings['megamenu'] ) ? $header_settings['megamenu'] : [];
-		$bar_items  = isset( $header_settings['desktop_bar_items'] ) && is_array( $header_settings['desktop_bar_items'] ) ? $header_settings['desktop_bar_items'] : [];
+		$raw_groups = isset( $header_settings['megamenu'] ) && is_array( $header_settings['megamenu'] ) ? $header_settings['megamenu'] : array();
+		$bar_items  = isset( $header_settings['desktop_bar_items'] ) && is_array( $header_settings['desktop_bar_items'] ) ? $header_settings['desktop_bar_items'] : array();
 
-		$terms        = self::product_categories();
-		$slug_counts  = self::slug_count_map( $terms );
-		$groups       = [];
-		$index        = 0;
+		$terms       = self::product_categories();
+		$slug_counts = self::slug_count_map( $terms );
+		$groups      = array();
+		$index       = 0;
 		foreach ( $raw_groups as $raw ) {
 			++$index;
 			if ( ! is_array( $raw ) || empty( $raw['enabled'] ) ) {
@@ -63,20 +76,29 @@ class MegaMenuResolver {
 			$groups[] = self::build_group( $raw, $index, $terms, $slug_counts );
 		}
 
-		return [
+		return array(
 			'groups' => $groups,
 			'bar'    => self::desktop_bar( $bar_items, $groups ),
-		];
+		);
 	}
 
 	/**
 	 * ساخت یک گروه نرمال‌شده از ردیف تنظیمات.
 	 *
-	 * @param array<int|string,mixed>              $raw         ردیف گروه در تنظیمات.
-	 * @param int                                  $index       شماره گروه (برای id پایدار).
-	 * @param array<int,object>                    $terms       همه دسته‌های محصول.
-	 * @param array<string,int>                    $slug_counts نگاشت اسلاگ به شمارنده محصول.
+	 * @param array<int|string,mixed> $raw         ردیف گروه در تنظیمات.
+	 * @param int                     $index       شماره گروه (برای id پایدار).
+	 * @param array<int,object>       $terms       همه دسته‌های محصول.
+	 * @param array<string,int>       $slug_counts نگاشت اسلاگ به شمارنده محصول.
 	 * @return array<string,mixed>
+	 */
+	/**
+	 * Build group.
+	 *
+	 * @param array $raw Raw.
+	 * @param int   $index Index.
+	 * @param array $terms Terms.
+	 * @param array $slug_counts Slug counts.
+	 * @return array
 	 */
 	private static function build_group( array $raw, int $index, array $terms, array $slug_counts ): array {
 		$title = trim( self::str( $raw['title'] ?? '' ) );
@@ -84,10 +106,10 @@ class MegaMenuResolver {
 		if ( '' === $icon || ! Icons::has( $icon ) ) {
 			$icon = 'layout-grid';
 		}
-		$mode      = 'manual' === self::str( $raw['mode'] ?? 'auto' ) ? 'manual' : 'auto';
-		$auto_id   = isset( $raw['auto_category_id'] ) ? (int) $raw['auto_category_id'] : 0;
-		$parent    = null;
-		$children  = [];
+		$mode     = 'manual' === self::str( $raw['mode'] ?? 'auto' ) ? 'manual' : 'auto';
+		$auto_id  = isset( $raw['auto_category_id'] ) ? (int) $raw['auto_category_id'] : 0;
+		$parent   = null;
+		$children = array();
 		if ( $auto_id > 0 ) {
 			foreach ( $terms as $term ) {
 				if ( (int) $term->term_id === $auto_id ) {
@@ -109,33 +131,33 @@ class MegaMenuResolver {
 			$href = self::term_url( $parent );
 		}
 
-		$columns   = [];
-		$link_rows = [];
+		$columns   = array();
+		$link_rows = array();
 		foreach ( $children as $child ) {
-			$link_rows[] = [
+			$link_rows[] = array(
 				'label' => (string) $child->name,
 				'url'   => self::term_url( $child ),
 				'count' => (int) ( $child->count ?? 0 ),
-			];
+			);
 		}
 		if ( $link_rows ) {
 			$columns[] = self::column_from_links( $link_rows, (string) $parent->name );
 		}
 
-		$manual_columns = isset( $raw['columns'] ) && is_array( $raw['columns'] ) ? $raw['columns'] : [];
+		$manual_columns = isset( $raw['columns'] ) && is_array( $raw['columns'] ) ? $raw['columns'] : array();
 		$manual_columns = self::normalize_columns( $manual_columns );
 		$manual_columns = self::mark_empty_links( $manual_columns, $slug_counts );
 		$columns        = array_merge( $columns, $manual_columns );
 
 		if ( ! $columns ) {
-			$top_links = [];
+			$top_links = array();
 			foreach ( $terms as $term ) {
 				if ( 0 === (int) $term->parent ) {
-					$top_links[] = [
+					$top_links[] = array(
 						'label' => (string) $term->name,
 						'url'   => self::term_url( $term ),
 						'count' => (int) ( $term->count ?? 0 ),
-					];
+					);
 				}
 			}
 			if ( $top_links ) {
@@ -143,21 +165,21 @@ class MegaMenuResolver {
 			}
 		}
 
-		$promo = self::build_promo( isset( $raw['promo'] ) && is_array( $raw['promo'] ) ? $raw['promo'] : [], $href );
+		$promo = self::build_promo( isset( $raw['promo'] ) && is_array( $raw['promo'] ) ? $raw['promo'] : array(), $href );
 
-		return [
-			'id'            => 'group-' . $index,
-			'title'         => $title,
-			'icon'          => $icon,
-			'href'          => $href,
-			'href_display'  => '' !== $href ? $href : self::shop_url(),
-			'mode'          => $mode,
-			'columns'       => $columns,
-			'promo'         => $promo,
-			'heading'       => self::heading_text( $title, $promo ),
-			'drawer_first'  => self::drawer_first_text( $promo ),
-			'is_journal'    => null !== $promo && 'promo-journal' === $promo['style'],
-		];
+		return array(
+			'id'           => 'group-' . $index,
+			'title'        => $title,
+			'icon'         => $icon,
+			'href'         => $href,
+			'href_display' => '' !== $href ? $href : self::shop_url(),
+			'mode'         => $mode,
+			'columns'      => $columns,
+			'promo'        => $promo,
+			'heading'      => self::heading_text( $title, $promo ),
+			'drawer_first' => self::drawer_first_text( $promo ),
+			'is_journal'   => null !== $promo && 'promo-journal' === $promo['style'],
+		);
 	}
 
 	/**
@@ -166,6 +188,13 @@ class MegaMenuResolver {
 	 * @param array<string,mixed> $raw_promo ردیف پرومو در تنظیمات.
 	 * @param string              $fallback_href لینک جایگزین وقتی پرومو href ندارد.
 	 * @return array<string,string>|null
+	 */
+	/**
+	 * Build promo.
+	 *
+	 * @param array  $raw_promo Raw promo.
+	 * @param string $fallback_href Fallback href.
+	 * @return array|null
 	 */
 	private static function build_promo( array $raw_promo, string $fallback_href ): ?array {
 		if ( ! $raw_promo ) {
@@ -182,7 +211,7 @@ class MegaMenuResolver {
 		}
 		$href = trim( self::str( $raw_promo['href'] ?? '' ) );
 
-		return [
+		return array(
 			'label' => trim( self::str( $raw_promo['label'] ?? '' ) ),
 			'title' => $title,
 			'image' => $image,
@@ -191,15 +220,27 @@ class MegaMenuResolver {
 			'cta'   => 'promo-journal' === $style
 				? __( 'مشاهده مقاله', 'jaamstore' )
 				: __( 'مشاهده مدل‌ها', 'jaamstore' ),
-		];
+		);
 	}
 
 	/** تبدیل مقدار تصویر پرومو به URL (پیشوند `store:` یعنی پرست استودیویی). */
 	/** رشته امن از مقدار احتمالاً خراب تنظیمات (آرایه هرگز cast نمی‌شود). */
+	/**
+	 * Str.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
 	private static function str( $value ): string {
 		return is_scalar( $value ) ? (string) $value : '';
 	}
 
+	/**
+	 * Resolve image.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
 	private static function resolve_image( string $value ): string {
 		if ( '' === $value ) {
 			return '';
@@ -211,6 +252,13 @@ class MegaMenuResolver {
 	}
 
 	/** متن لینک هدر پنل گروه. */
+	/**
+	 * Heading text.
+	 *
+	 * @param string     $title Title.
+	 * @param array|null $promo Promo.
+	 * @return string
+	 */
 	private static function heading_text( string $title, ?array $promo ): string {
 		if ( null !== $promo && 'promo-journal' === $promo['style'] ) {
 			return __( 'همه مقاله‌ها', 'jaamstore' );
@@ -218,10 +266,17 @@ class MegaMenuResolver {
 		if ( '' === $title ) {
 			return __( 'همه محصولات', 'jaamstore' );
 		}
+		/* translators: %s: نام دسته یا گروه */
 		return sprintf( __( 'همهٔ %s', 'jaamstore' ), $title );
 	}
 
 	/** متن لینک اول آکاردئون دراور برای گروه. */
+	/**
+	 * Drawer first text.
+	 *
+	 * @param array|null $promo Promo.
+	 * @return string
+	 */
 	private static function drawer_first_text( ?array $promo ): string {
 		if ( null !== $promo && 'promo-journal' === $promo['style'] ) {
 			return __( 'تمام مقالات', 'jaamstore' );
@@ -236,12 +291,19 @@ class MegaMenuResolver {
 	 * - `['type' => 'link', 'label' => ..., 'url' => ..., 'class' => ...]`
 	 * - `['type' => 'group', 'group_id' => ..., 'label' => ...]`
 	 *
-	 * @param array<int,mixed>           $bar_items ردیف‌های desktop_bar_items.
+	 * @param array<int,mixed>               $bar_items ردیف‌های desktop_bar_items.
 	 * @param array<int,array<string,mixed>> $groups گروه‌های نرمال‌شده فعال.
 	 * @return array<int,array<string,string>>
 	 */
+	/**
+	 * Desktop bar.
+	 *
+	 * @param array $bar_items Bar items.
+	 * @param array $groups Groups.
+	 * @return array
+	 */
 	public static function desktop_bar( array $bar_items, array $groups ): array {
-		$group_by_href = [];
+		$group_by_href = array();
 		foreach ( $groups as $group ) {
 			$href = isset( $group['href'] ) ? (string) $group['href'] : '';
 			if ( '' !== $href ) {
@@ -249,8 +311,8 @@ class MegaMenuResolver {
 			}
 		}
 
-		$entries   = [];
-		$consumed  = [];
+		$entries  = array();
+		$consumed = array();
 		foreach ( $bar_items as $item ) {
 			if ( ! is_array( $item ) || empty( $item['enabled'] ) ) {
 				continue;
@@ -262,31 +324,31 @@ class MegaMenuResolver {
 			}
 			$key = self::url_path_key( $url );
 			if ( isset( $group_by_href[ $key ] ) && ! isset( $consumed[ $group_by_href[ $key ]['id'] ] ) ) {
-				$group                = $group_by_href[ $key ];
+				$group                    = $group_by_href[ $key ];
 				$consumed[ $group['id'] ] = true;
-				$entries[] = [
+				$entries[]                = array(
 					'type'     => 'group',
 					'group_id' => (string) $group['id'],
 					'label'    => (string) $group['title'],
-				];
+				);
 				continue;
 			}
-			$entries[] = [
+			$entries[] = array(
 				'type'  => 'link',
 				'label' => '' !== $label ? $label : $url,
 				'url'   => $url,
 				'class' => self::bar_link_class( $url ),
-			];
+			);
 		}
 
-		$leftover = [];
+		$leftover = array();
 		foreach ( $groups as $group ) {
 			if ( ! isset( $consumed[ $group['id'] ] ) ) {
-				$leftover[] = [
+				$leftover[] = array(
 					'type'     => 'group',
 					'group_id' => (string) $group['id'],
 					'label'    => (string) $group['title'],
-				];
+				);
 			}
 		}
 
@@ -294,10 +356,16 @@ class MegaMenuResolver {
 			return $leftover;
 		}
 		$first = array_shift( $entries );
-		return array_merge( [ $first ], $leftover, $entries );
+		return array_merge( array( $first ), $leftover, $entries );
 	}
 
 	/** کلاس اختصاصی آیتم نوار بر اساس مسیر URL (مثل رفرنس). */
+	/**
+	 * Bar link class.
+	 *
+	 * @param string $url Url.
+	 * @return string
+	 */
 	private static function bar_link_class( string $url ): string {
 		$key = self::url_path_key( $url );
 		if ( false !== strpos( $key, 'compare' ) ) {
@@ -313,8 +381,14 @@ class MegaMenuResolver {
 	}
 
 	/** کلید مقایسه مسیر URL: مسیر بدون اسلش ابتدا/انتها (برای تطبیق href گروه با آیتم نوار). */
+	/**
+	 * Url path key.
+	 *
+	 * @param string $url Url.
+	 * @return string
+	 */
 	private static function url_path_key( string $url ): string {
-		$path = parse_url( $url, PHP_URL_PATH );
+		$path = parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- تابع خالص بدون وابستگی به وردپرس؛ ورودی مسیر داخلی است.
 		if ( ! is_string( $path ) ) {
 			$path = $url;
 		}
@@ -326,24 +400,31 @@ class MegaMenuResolver {
 	 *
 	 * @param array<int,array{label?:string,url?:string,count?:int|string}> $links
 	 */
+	/**
+	 * Column from links.
+	 *
+	 * @param array  $links Links.
+	 * @param string $title Title.
+	 * @return array
+	 */
 	public static function column_from_links( array $links, string $title ): array {
-		$out = [];
+		$out = array();
 		foreach ( array_slice( $links, 0, self::MAX_AUTO_LINKS ) as $link ) {
 			$label = trim( self::str( $link['label'] ?? '' ) );
 			$url   = trim( self::str( $link['url'] ?? '' ) );
 			if ( '' === $label && '' === $url ) {
 				continue;
 			}
-			$out[] = [
+			$out[] = array(
 				'label' => $label,
 				'url'   => $url,
 				'empty' => isset( $link['count'] ) && 0 === (int) $link['count'],
-			];
+			);
 		}
-		return [
+		return array(
 			'title' => $title,
 			'links' => $out,
-		];
+		);
 	}
 
 	/**
@@ -352,14 +433,20 @@ class MegaMenuResolver {
 	 * @param array<int,mixed> $columns
 	 * @return array<int,array{title:string,links:array<int,array{label:string,url:string,empty:bool}>}>
 	 */
+	/**
+	 * Normalize columns.
+	 *
+	 * @param array $columns Columns.
+	 * @return array
+	 */
 	private static function normalize_columns( array $columns ): array {
-		$out = [];
+		$out = array();
 		foreach ( $columns as $column ) {
 			if ( ! is_array( $column ) ) {
 				continue;
 			}
-			$links = [];
-			$raw_links = isset( $column['links'] ) && is_array( $column['links'] ) ? $column['links'] : [];
+			$links     = array();
+			$raw_links = isset( $column['links'] ) && is_array( $column['links'] ) ? $column['links'] : array();
 			foreach ( $raw_links as $link ) {
 				if ( ! is_array( $link ) ) {
 					continue;
@@ -369,16 +456,16 @@ class MegaMenuResolver {
 				if ( '' === $label && '' === $url ) {
 					continue;
 				}
-				$links[] = [
+				$links[] = array(
 					'label' => $label,
 					'url'   => $url,
 					'empty' => false,
-				];
+				);
 			}
-			$out[] = [
+			$out[] = array(
 				'title' => trim( self::str( $column['title'] ?? '' ) ),
 				'links' => $links,
-			];
+			);
 		}
 		return $out;
 	}
@@ -387,7 +474,14 @@ class MegaMenuResolver {
 	 * پرچم «بدون محصول» لینک‌های دستی بر اساس اسلاگ دسته در URL (خالص).
 	 *
 	 * @param array<int,array{title:string,links:array<int,array{label:string,url:string,empty:bool}>}> $columns
-	 * @param array<string,int> $slug_counts نگاشت اسلاگ دسته به شمارنده محصول.
+	 * @param array<string,int>                                                                         $slug_counts نگاشت اسلاگ دسته به شمارنده محصول.
+	 */
+	/**
+	 * Mark empty links.
+	 *
+	 * @param array $columns Columns.
+	 * @param array $slug_counts Slug counts.
+	 * @return array
 	 */
 	public static function mark_empty_links( array $columns, array $slug_counts ): array {
 		foreach ( $columns as $i => $column ) {
@@ -402,8 +496,14 @@ class MegaMenuResolver {
 	}
 
 	/** استخراج اسلاگ دسته محصول از URL لینک (بخش بعد از product-category). */
+	/**
+	 * Category slug from url.
+	 *
+	 * @param string $url Url.
+	 * @return string|null
+	 */
 	private static function category_slug_from_url( string $url ): ?string {
-		$path = parse_url( $url, PHP_URL_PATH );
+		$path = parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- تابع خالص بدون وابستگی به وردپرس؛ ورودی مسیر داخلی است.
 		if ( ! is_string( $path ) ) {
 			return null;
 		}
@@ -423,23 +523,28 @@ class MegaMenuResolver {
 	 *
 	 * @return array<int,object>
 	 */
+	/**
+	 * Product categories.
+	 *
+	 * @return array
+	 */
 	private static function product_categories(): array {
 		if ( ! function_exists( 'get_terms' ) ) {
-			return [];
+			return array();
 		}
 		$terms = get_terms(
-			[
+			array(
 				'taxonomy'   => 'product_cat',
 				'hide_empty' => false,
-			]
+			)
 		);
 		if ( ! is_array( $terms ) ) {
-			return [];
+			return array();
 		}
 		if ( function_exists( 'is_wp_error' ) && is_wp_error( $terms ) ) {
-			return [];
+			return array();
 		}
-		$out = [];
+		$out = array();
 		foreach ( $terms as $term ) {
 			if ( ! is_object( $term ) || ! isset( $term->term_id ) ) {
 				continue;
@@ -458,8 +563,14 @@ class MegaMenuResolver {
 	 * @param array<int,object> $terms
 	 * @return array<string,int>
 	 */
+	/**
+	 * Slug count map.
+	 *
+	 * @param array $terms Terms.
+	 * @return array
+	 */
 	private static function slug_count_map( array $terms ): array {
-		$map = [];
+		$map = array();
 		foreach ( $terms as $term ) {
 			if ( isset( $term->slug ) && '' !== (string) $term->slug ) {
 				$map[ (string) $term->slug ] = (int) ( $term->count ?? 0 );
@@ -469,6 +580,12 @@ class MegaMenuResolver {
 	}
 
 	/** URL یک دسته محصول؛ با get_term_link و فال‌بک مسیر استاندارد ووکامرس. */
+	/**
+	 * Term url.
+	 *
+	 * @param mixed $term Term.
+	 * @return string
+	 */
 	public static function term_url( $term ): string {
 		if ( function_exists( 'get_term_link' ) ) {
 			$url = get_term_link( $term );
@@ -487,6 +604,11 @@ class MegaMenuResolver {
 	}
 
 	/** URL صفحه فروشگاه (فال‌بک لینک‌های خالی گروه). */
+	/**
+	 * Shop url.
+	 *
+	 * @return string
+	 */
 	private static function shop_url(): string {
 		return function_exists( 'home_url' ) ? home_url( '/shop' ) : '/shop';
 	}
@@ -495,6 +617,12 @@ class MegaMenuResolver {
 	 * قالب نمایشی شماره تماس با ارقام فارسی: موبایل (شروع با ۰۹) = «۰۹۱۳ ۸۰۰ ۸۷۶۳»
 	 * (گروه‌های ۴-۳-۴) و ثابت (پیش‌شماره سه‌رقمی) = «۰۳۱ ۳۲۲۴ ۵۵۰۰» (۳-۴-۴).
 	 * ورودی غیراستاندارد عیناً (trim‌شده) برمی‌گردد.
+	 */
+	/**
+	 * Phone label.
+	 *
+	 * @param string $raw Raw.
+	 * @return string
 	 */
 	public static function phone_label( string $raw ): string {
 		$raw    = trim( $raw );
@@ -507,16 +635,28 @@ class MegaMenuResolver {
 		return $raw;
 	}
 
-	/** href لینک tel: فقط رقم و + می‌ماند. */
+	/** لینک tel: فقط رقم و + در href می‌ماند. */
+	/**
+	 * Tel href.
+	 *
+	 * @param string $raw Raw.
+	 * @return string
+	 */
 	public static function tel_href( string $raw ): string {
 		return (string) preg_replace( '/[^0-9+]/', '', trim( $raw ) );
 	}
 
 	/** تبدیل ارقام لاتین به فارسی. */
+	/**
+	 * Fa digits.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
 	private static function fa_digits( string $text ): string {
 		return strtr(
 			$text,
-			[
+			array(
 				'0' => '۰',
 				'1' => '۱',
 				'2' => '۲',
@@ -527,7 +667,7 @@ class MegaMenuResolver {
 				'7' => '۷',
 				'8' => '۸',
 				'9' => '۹',
-			]
+			)
 		);
 	}
 }

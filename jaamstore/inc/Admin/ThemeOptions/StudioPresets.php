@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * کاتالوگ دارایی‌های گرافیکی آماده قالب برای انتخابگر بصری پنل کلاسیک.
  *
@@ -14,54 +13,174 @@ declare( strict_types=1 );
  * @subpackage Admin\ThemeOptions
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Admin\ThemeOptions;
 
+/**
+ * Studio presets.
+ */
 class StudioPresets {
 
 
+	/**
+	 * Store presets.
+	 *
+	 * @return array
+	 */
 	public static function store_presets(): array {
-		return [
-			[ 'slug' => 'studio', 'label' => 'آیفون ۱۷ پرو (بنر هیرو)' ],
-			[ 'slug' => 'air', 'label' => 'مک‌بوک ایر' ],
-			[ 'slug' => 'galaxy', 'label' => 'سامسونگ گلکسی اولترا' ],
-			[ 'slug' => 'phones', 'label' => 'مقایسه گوشی‌ها' ],
-			[ 'slug' => 'max', 'label' => 'هدفون ایرپاد مکس' ],
-			[ 'slug' => 'ultra', 'label' => 'ساعت هوشمند اولترا' ],
-			[ 'slug' => 'orange', 'label' => 'گوی نارنجی موبایل' ],
-			[ 'slug' => 'graphite', 'label' => 'گوی تیره ساعت' ],
-			[ 'slug' => 'buds', 'label' => 'هندزفری و ایرپاد' ],
-			[ 'slug' => 'speaker', 'label' => 'اسپیکر' ],
-			[ 'slug' => 'battery', 'label' => 'پاوربانک' ],
-			[ 'slug' => 'plug', 'label' => 'کابل و شارژر' ],
-			[ 'slug' => 'cord', 'label' => 'کابل مکمل شارژر' ],
-			[ 'slug' => 'blue', 'label' => 'گوی آبی کارکرده' ],
-			[ 'slug' => 'lilac', 'label' => 'گوی یاسی گارد و گلس' ],
-			[ 'slug' => 'sage', 'label' => 'گوی سبز مریم‌گلی' ],
-			[ 'slug' => 'sky', 'label' => 'مک‌بوک آسمانی' ],
-			[ 'slug' => 'tower', 'label' => 'برج اسپیکر' ],
-			[ 'slug' => 'midnight', 'label' => 'گوی نیمه‌شب اپل' ],
-			[ 'slug' => 'redmi', 'label' => 'ردمی شیائومی' ],
-			[ 'slug' => 'note', 'label' => 'ردمی نوت' ],
-			[ 'slug' => 'a57', 'label' => 'گلکسی A57' ],
-			[ 'slug' => 'gear', 'label' => 'کارت فروشگاه (تماس با ما)' ],
-		];
+		return array(
+			array(
+				'slug'  => 'studio',
+				'label' => 'آیفون ۱۷ پرو (بنر هیرو)',
+			),
+			array(
+				'slug'  => 'air',
+				'label' => 'مک‌بوک ایر',
+			),
+			array(
+				'slug'  => 'galaxy',
+				'label' => 'سامسونگ گلکسی اولترا',
+			),
+			array(
+				'slug'  => 'phones',
+				'label' => 'مقایسه گوشی‌ها',
+			),
+			array(
+				'slug'  => 'max',
+				'label' => 'هدفون ایرپاد مکس',
+			),
+			array(
+				'slug'  => 'ultra',
+				'label' => 'ساعت هوشمند اولترا',
+			),
+			array(
+				'slug'  => 'orange',
+				'label' => 'گوی نارنجی موبایل',
+			),
+			array(
+				'slug'  => 'graphite',
+				'label' => 'گوی تیره ساعت',
+			),
+			array(
+				'slug'  => 'buds',
+				'label' => 'هندزفری و ایرپاد',
+			),
+			array(
+				'slug'  => 'speaker',
+				'label' => 'اسپیکر',
+			),
+			array(
+				'slug'  => 'battery',
+				'label' => 'پاوربانک',
+			),
+			array(
+				'slug'  => 'plug',
+				'label' => 'کابل و شارژر',
+			),
+			array(
+				'slug'  => 'cord',
+				'label' => 'کابل مکمل شارژر',
+			),
+			array(
+				'slug'  => 'blue',
+				'label' => 'گوی آبی کارکرده',
+			),
+			array(
+				'slug'  => 'lilac',
+				'label' => 'گوی یاسی گارد و گلس',
+			),
+			array(
+				'slug'  => 'sage',
+				'label' => 'گوی سبز مریم‌گلی',
+			),
+			array(
+				'slug'  => 'sky',
+				'label' => 'مک‌بوک آسمانی',
+			),
+			array(
+				'slug'  => 'tower',
+				'label' => 'برج اسپیکر',
+			),
+			array(
+				'slug'  => 'midnight',
+				'label' => 'گوی نیمه‌شب اپل',
+			),
+			array(
+				'slug'  => 'redmi',
+				'label' => 'ردمی شیائومی',
+			),
+			array(
+				'slug'  => 'note',
+				'label' => 'ردمی نوت',
+			),
+			array(
+				'slug'  => 'a57',
+				'label' => 'گلکسی A57',
+			),
+			array(
+				'slug'  => 'gear',
+				'label' => 'کارت فروشگاه (تماس با ما)',
+			),
+		);
 	}
 
+	/**
+	 * Fallback presets.
+	 *
+	 * @return array
+	 */
 	public static function fallback_presets(): array {
-		return [
-			[ 'file' => 'product-iphone.png', 'label' => 'آیفون (جایگزین)' ],
-			[ 'file' => 'product-samsung.png', 'label' => 'سامسونگ (جایگزین)' ],
-			[ 'file' => 'product-xiaomi.png', 'label' => 'شیائومی (جایگزین)' ],
-			[ 'file' => 'product-watch.png', 'label' => 'ساعت هوشمند (جایگزین)' ],
-			[ 'file' => 'product-buds.png', 'label' => 'هندزفری (جایگزین)' ],
-			[ 'file' => 'product-laptop.png', 'label' => 'لپ‌تاپ (جایگزین)' ],
-			[ 'file' => 'product-powerbank.png', 'label' => 'پاوربانک (جایگزین)' ],
-			[ 'file' => 'category-tech.png', 'label' => 'دسته‌بندی عمومی' ],
-			[ 'file' => 'hero-phones.png', 'label' => 'هیرو گوشی‌ها' ],
-			[ 'file' => 'pro-studio.jpg', 'label' => 'استودیو پرو' ],
-		];
+		return array(
+			array(
+				'file'  => 'product-iphone.png',
+				'label' => 'آیفون (جایگزین)',
+			),
+			array(
+				'file'  => 'product-samsung.png',
+				'label' => 'سامسونگ (جایگزین)',
+			),
+			array(
+				'file'  => 'product-xiaomi.png',
+				'label' => 'شیائومی (جایگزین)',
+			),
+			array(
+				'file'  => 'product-watch.png',
+				'label' => 'ساعت هوشمند (جایگزین)',
+			),
+			array(
+				'file'  => 'product-buds.png',
+				'label' => 'هندزفری (جایگزین)',
+			),
+			array(
+				'file'  => 'product-laptop.png',
+				'label' => 'لپ‌تاپ (جایگزین)',
+			),
+			array(
+				'file'  => 'product-powerbank.png',
+				'label' => 'پاوربانک (جایگزین)',
+			),
+			array(
+				'file'  => 'category-tech.png',
+				'label' => 'دسته‌بندی عمومی',
+			),
+			array(
+				'file'  => 'hero-phones.png',
+				'label' => 'هیرو گوشی‌ها',
+			),
+			array(
+				'file'  => 'pro-studio.jpg',
+				'label' => 'استودیو پرو',
+			),
+		);
 	}
 
+	/**
+	 * Store url.
+	 *
+	 * @param string $slug Slug.
+	 * @return string
+	 */
 	public static function store_url( string $slug ): string {
 		$slug = ltrim( trim( $slug ), '/' );
 		$slug = preg_replace( '/\.webp$/i', '', $slug );
@@ -84,6 +203,12 @@ class StudioPresets {
 		return $base . '/assets/images/store/' . $slug . '.webp';
 	}
 
+	/**
+	 * Fallback url.
+	 *
+	 * @param string $file File.
+	 * @return string
+	 */
 	public static function fallback_url( string $file ): string {
 		$file = ltrim( trim( $file ), '/' );
 		if ( '' === $file || false !== strpos( $file, '..' ) || false !== strpos( $file, '/' ) ) {
@@ -108,6 +233,12 @@ class StudioPresets {
 	/**
 	 * تبدیل مقدار ذخیره‌شده تصویر به URL نهایی.
 	 * ورودی: 'store:slug' | 'fallback:file' | شناسه عددی رسانه | URL | ''.
+	 */
+	/**
+	 * Resolve image value.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
 	 */
 	public static function resolve_image_value( $value ): string {
 		// مقدار خراب (آرایه) هرگز cast نمی‌شود؛ تصویر خالی برمی‌گردد.
@@ -145,21 +276,26 @@ class StudioPresets {
 	}
 
 	/** همه presetها برای رندر شبکه انتخابگر: [['value','url','label']...] */
+	/**
+	 * Picker items.
+	 *
+	 * @return array
+	 */
 	public static function picker_items(): array {
-		$items = [];
+		$items = array();
 		foreach ( self::store_presets() as $preset ) {
-			$items[] = [
+			$items[] = array(
 				'value' => 'store:' . $preset['slug'],
-				'url' => self::store_url( $preset['slug'] ),
+				'url'   => self::store_url( $preset['slug'] ),
 				'label' => $preset['label'],
-			];
+			);
 		}
 		foreach ( self::fallback_presets() as $preset ) {
-			$items[] = [
+			$items[] = array(
 				'value' => 'fallback:' . $preset['file'],
-				'url' => self::fallback_url( $preset['file'] ),
+				'url'   => self::fallback_url( $preset['file'] ),
 				'label' => $preset['label'],
-			];
+			);
 		}
 		return $items;
 	}

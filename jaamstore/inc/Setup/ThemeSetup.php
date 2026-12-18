@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * پشتیبانی‌های هسته قالب جم استور.
  *
@@ -10,33 +9,48 @@ declare( strict_types=1 );
  * @subpackage Setup
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Setup;
 
+/**
+ * Theme setup.
+ */
 class ThemeSetup {
 
+	/**
+	 * Register.
+	 *
+	 * @return void
+	 */
 	public static function register(): void {
-		add_action( 'after_setup_theme', [ __CLASS__, 'setup' ] );
-		add_action( 'widgets_init', [ __CLASS__, 'register_sidebars' ] );
-		add_filter( 'document_title_separator', [ __CLASS__, 'title_separator' ] );
-		add_filter( 'document_title_parts', [ __CLASS__, 'title_parts' ] );
-		add_action( 'init', [ __CLASS__, 'clean_head' ] );
+		add_action( 'after_setup_theme', array( __CLASS__, 'setup' ) );
+		add_action( 'widgets_init', array( __CLASS__, 'register_sidebars' ) );
+		add_filter( 'document_title_separator', array( __CLASS__, 'title_separator' ) );
+		add_filter( 'document_title_parts', array( __CLASS__, 'title_parts' ) );
+		add_action( 'init', array( __CLASS__, 'clean_head' ) );
 	}
 
+	/**
+	 * Setup.
+	 *
+	 * @return void
+	 */
 	public static function setup(): void {
 		load_theme_textdomain( 'jaamstore', get_template_directory() . '/languages' );
 
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
-		add_theme_support( 'html5', [ 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ] );
+		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 		add_theme_support( 'responsive-embeds' );
 		add_theme_support(
 			'custom-logo',
-			[
-				'height' => 96,
-				'width' => 320,
+			array(
+				'height'      => 96,
+				'width'       => 320,
 				'flex-height' => true,
-				'flex-width' => true,
-			]
+				'flex-width'  => true,
+			)
 		);
 
 		// ووکامرس و گالری محصول (زوم/لایت‌باکس/اسلایدر) — قالب تک‌محصول در فاز ۵.
@@ -46,12 +60,12 @@ class ThemeSetup {
 		add_theme_support( 'wc-product-gallery-slider' );
 
 		register_nav_menus(
-			[
-				'desktop_bar' => __( 'نوار منوی اصلی هدر', 'jaamstore' ),
-				'footer_quick' => __( 'فوتر: دسترسی سریع', 'jaamstore' ),
-				'footer_service' => __( 'فوتر: خدمات مشتریان', 'jaamstore' ),
+			array(
+				'desktop_bar'      => __( 'نوار منوی اصلی هدر', 'jaamstore' ),
+				'footer_quick'     => __( 'فوتر: دسترسی سریع', 'jaamstore' ),
+				'footer_service'   => __( 'فوتر: خدمات مشتریان', 'jaamstore' ),
 				'mobile_shortcuts' => __( 'میانبرهای بالای دراور موبایل', 'jaamstore' ),
-			]
+			)
 		);
 
 		// سایزهای برش تصویر استاندارد قالب (پلن فاز ۱ گام ۱).
@@ -68,25 +82,41 @@ class ThemeSetup {
 	 * و ابزارک‌های بلوکی حذف‌اند؛ با این حال دو ناحیه کلاسیک برای نیازهای
 	 * جانبی مدیر (مثلاً فرم نماد اعتماد) ثبت می‌شود.
 	 */
+	/**
+	 * Register sidebars.
+	 *
+	 * @return void
+	 */
 	public static function register_sidebars(): void {
 		register_sidebar(
-			[
-				'name' => __( 'سایدبار برگه‌های خدماتی', 'jaamstore' ),
-				'id' => 'jaam-service-sidebar',
-				'description' => __( 'ابزارک‌های سایدبار برگه‌های خدمات مشتریان (کلاسیک).', 'jaamstore' ),
+			array(
+				'name'          => __( 'سایدبار برگه‌های خدماتی', 'jaamstore' ),
+				'id'            => 'jaam-service-sidebar',
+				'description'   => __( 'ابزارک‌های سایدبار برگه‌های خدمات مشتریان (کلاسیک).', 'jaamstore' ),
 				'before_widget' => '<div class="jaam-widget %s">',
-				'after_widget' => '</div>',
-				'before_title' => '<h3 class="jaam-widget-title">',
-				'after_title' => '</h3>',
-			]
+				'after_widget'  => '</div>',
+				'before_title'  => '<h3 class="jaam-widget-title">',
+				'after_title'   => '</h3>',
+			)
 		);
 	}
 
-	public static function title_separator( $separator ): string {
+	/**
+	 * Title separator.
+	 *
+	 * @return string
+	 */
+	public static function title_separator(): string {
 		return '|';
 	}
 
 	/** الگوی «عنوان صفحه | جم استور» — نام سایت از تنظیم نام برند قالب خوانده می‌شود. */
+	/**
+	 * Title parts.
+	 *
+	 * @param array $parts Parts.
+	 * @return array
+	 */
 	public static function title_parts( array $parts ): array {
 		$brand = '';
 		if ( function_exists( 'jaam_option' ) ) {
@@ -105,7 +135,7 @@ class ThemeSetup {
 		if ( function_exists( 'is_product' ) && is_product() && function_exists( 'wc_get_product' ) && function_exists( 'get_the_ID' ) ) {
 			$product = wc_get_product( get_the_ID() );
 			if ( $product ) {
-				$dto = \JaamStore\Catalog\ProductAdapter::to_dto( $product );
+				$dto   = \JaamStore\Catalog\ProductAdapter::to_dto( $product );
 				$short = trim( (string) ( $dto['short_name'] ?? '' ) );
 				if ( '' !== $short ) {
 					$parts['title'] = $short;
@@ -121,7 +151,7 @@ class ThemeSetup {
 		// صفحه اصلی: وقتی عنوان هسته با نام برند یکی است («جم استور | جم استور»
 		// تکراری می‌شود)، عنوان پیش‌فرض رفرنس ساخته می‌شود:
 		// «جم استور | فروشگاه موبایل و لوازم جانبی» (BUG-10).
-		$is_home_ctx = ( function_exists( 'is_front_page' ) && is_front_page() )
+		$is_home_ctx   = ( function_exists( 'is_front_page' ) && is_front_page() )
 			|| ( function_exists( 'is_home' ) && is_home() );
 		$current_title = trim( (string) ( $parts['title'] ?? '' ) );
 		if ( $is_home_ctx && '' !== $brand && ( '' === $current_title || $current_title === $brand ) ) {
@@ -141,6 +171,11 @@ class ThemeSetup {
 	}
 
 	/** پاک‌سازی هد: حذف ایموجی و generator برای کاهش حجم و عدم تداخل با استایل قالب. */
+	/**
+	 * Clean head.
+	 *
+	 * @return void
+	 */
 	public static function clean_head(): void {
 		remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 		remove_action( 'wp_print_styles', 'print_emoji_styles' );

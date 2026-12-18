@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * استخراج فهرست مطالب (TOC) و زمان مطالعه از محتوای ویرایشگر کلاسیک.
  *
@@ -11,13 +10,25 @@ declare( strict_types=1 );
  * @subpackage Magazine
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Magazine;
 
 use JaamStore\Admin\MetaBoxes\ArticleMetaBox;
 
+/**
+ * Content parser.
+ */
 class ContentParser {
 
 	/** زمان مطالعه: متای دستی ← محاسبه از متن. */
+	/**
+	 * Reading time.
+	 *
+	 * @param int    $post_id Post id.
+	 * @param string $content Content.
+	 * @return int
+	 */
 	public static function reading_time( int $post_id, string $content = '' ): int {
 		$manual = trim( ArticleMetaBox::reading_time_value( $post_id ) );
 		if ( '' !== $manual && (int) $manual > 0 ) {
@@ -26,6 +37,12 @@ class ContentParser {
 		return self::reading_time_from_content( $content );
 	}
 
+	/**
+	 * Reading time from content.
+	 *
+	 * @param string $content Content.
+	 * @return int
+	 */
 	public static function reading_time_from_content( string $content ): int {
 		$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $content ) ) );
 		if ( '' === $text ) {
@@ -40,15 +57,21 @@ class ContentParser {
 	 *
 	 * @return array<int, array{level:int, text:string, id:string}>
 	 */
+	/**
+	 * Toc from content.
+	 *
+	 * @param string $content Content.
+	 * @return array
+	 */
 	public static function toc_from_content( string $content ): array {
-		$toc = [];
+		$toc = array();
 		if ( ! preg_match_all( '/<(h[23])([^>]*)>(.*?)<\/h[23]>/is', $content, $matches, PREG_SET_ORDER ) ) {
 			return $toc;
 		}
-		$used_ids = [];
+		$used_ids = array();
 		foreach ( $matches as $match ) {
 			$level = 'h3' === strtolower( $match[1] ) ? 3 : 2;
-			$text = trim( (string) preg_replace( '/\s+/u', ' ', str_replace( "\u{00A0}", ' ', html_entity_decode( wp_strip_all_tags( $match[3] ), ENT_QUOTES, 'UTF-8' ) ) ) );
+			$text  = trim( (string) preg_replace( '/\s+/u', ' ', str_replace( "\u{00A0}", ' ', html_entity_decode( wp_strip_all_tags( $match[3] ), ENT_QUOTES, 'UTF-8' ) ) ) );
 			if ( '' === $text ) {
 				continue;
 			}
@@ -64,19 +87,29 @@ class ContentParser {
 			if ( '' === $id ) {
 				$id = 'heading-' . ( count( $toc ) + 1 );
 			}
-			$base = $id;
+			$base   = $id;
 			$suffix = 2;
 			while ( isset( $used_ids[ $id ] ) ) {
 				$id = $base . '-' . $suffix;
-				$suffix++;
+				++$suffix;
 			}
 			$used_ids[ $id ] = true;
-			$toc[] = [ 'level' => $level, 'text' => $text, 'id' => $id ];
+			$toc[]           = array(
+				'level' => $level,
+				'text'  => $text,
+				'id'    => $id,
+			);
 		}
 		return $toc;
 	}
 
 	/** اسلاگ یکتای لاتین از متن تیتر (فارسی: transliteration نمی‌شود؛ fallback شمارنده در فراخواننده). */
+	/**
+	 * Slugify heading.
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
 	private static function slugify_heading( string $text ): string {
 		$text = function_exists( 'mb_strtolower' ) ? mb_strtolower( $text, 'UTF-8' ) : strtolower( $text );
 		$text = (string) preg_replace( '/[^a-z0-9]+/', '-', $text );
@@ -92,35 +125,52 @@ class ContentParser {
 	 *
 	 * @return array<int, array{title:string, body:string}>
 	 */
+	/**
+	 * Accordion groups from content.
+	 *
+	 * @param string $content Content.
+	 * @return array
+	 */
 	public static function accordion_groups_from_content( string $content ): array {
 		if ( '' === trim( $content ) ) {
-			return [];
+			return array();
 		}
 		if ( ! preg_match_all( '/<h[23][^>]*>(.*?)<\/h[23]>/is', $content, $matches, PREG_OFFSET_CAPTURE ) ) {
-			return [ [ 'title' => '', 'body' => $content ] ];
+			return array(
+				array(
+					'title' => '',
+					'body'  => $content,
+				),
+			);
 		}
 
-		$groups = [];
-		$pos = 0;
+		$groups  = array();
+		$pos     = 0;
 		$current = null;
 		foreach ( $matches[0] as $idx => $full ) {
 			$offset = (int) $full[1];
 			$before = substr( $content, $pos, $offset - $pos );
 			if ( null === $current ) {
 				if ( '' !== trim( $before ) ) {
-					$groups[] = [ 'title' => '', 'body' => $before ];
+					$groups[] = array(
+						'title' => '',
+						'body'  => $before,
+					);
 				}
 			} else {
 				$current['body'] = $before;
-				$groups[] = $current;
+				$groups[]        = $current;
 			}
-			$title = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $matches[1][ $idx ][0] ) ) );
-			$current = [ 'title' => $title, 'body' => '' ];
-			$pos = $offset + strlen( (string) $full[0] );
+			$title   = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $matches[1][ $idx ][0] ) ) );
+			$current = array(
+				'title' => $title,
+				'body'  => '',
+			);
+			$pos     = $offset + strlen( (string) $full[0] );
 		}
 		if ( null !== $current ) {
 			$current['body'] = substr( $content, $pos );
-			$groups[] = $current;
+			$groups[]        = $current;
 		}
 
 		return array_values(
@@ -134,6 +184,13 @@ class ContentParser {
 	}
 
 	/** افزودن id به تیترهای H2/H3 محتوا بر اساس TOC (برای anchorهای TOC). */
+	/**
+	 * Add heading ids.
+	 *
+	 * @param string $content Content.
+	 * @param array  $toc Toc.
+	 * @return string
+	 */
 	public static function add_heading_ids( string $content, array $toc ): string {
 		if ( ! $toc ) {
 			return $content;
@@ -141,21 +198,21 @@ class ContentParser {
 		$index = 0;
 		return (string) preg_replace_callback(
 			'/<(h[23])(\s[^>]*)?>(.*?)<\/h[23]>/is',
-			static function ( array $match ) use ( $toc, &$index ): string {
-				$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $match[3] ) ) );
+			static function ( array $matches ) use ( $toc, &$index ): string {
+				$text = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $matches[3] ) ) );
 				if ( '' === $text ) {
-					return $match[0];
+					return $matches[0];
 				}
 				if ( ! isset( $toc[ $index ] ) ) {
-					return $match[0];
+					return $matches[0];
 				}
 				$id = $toc[ $index ]['id'];
 				$index++;
-				$attrs = isset( $match[2] ) ? (string) $match[2] : '';
+				$attrs = isset( $matches[2] ) ? (string) $matches[2] : '';
 				if ( false !== strpos( $attrs, 'id=' ) ) {
-					return $match[0];
+					return $matches[0];
 				}
-				return '<' . $match[1] . ' id="' . $id . '"' . $attrs . '>' . $match[3] . '</' . $match[1] . '>';
+				return '<' . $matches[1] . ' id="' . $id . '"' . $attrs . '>' . $matches[3] . '</' . $matches[1] . '>';
 			},
 			$content
 		);

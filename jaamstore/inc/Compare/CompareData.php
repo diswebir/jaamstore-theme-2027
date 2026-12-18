@@ -15,28 +15,38 @@ namespace JaamStore\Compare;
 
 use JaamStore\Catalog\Normalizer;
 
+/**
+ * Compare data.
+ */
 final class CompareData {
 
 	/** نام گروه ابتدایی جدول. */
 	public const GENERAL_GROUP = 'اطلاعات کلی';
 
 	/** کلیدهای گروه ابتدایی به ترتیب رفرنس. */
-	private const GENERAL_KEYS = [ 'برند', 'قیمت ثبت‌شده', 'مدل و ظرفیت' ];
+	private const GENERAL_KEYS = array( 'برند', 'قیمت ثبت‌شده', 'مدل و ظرفیت' );
 
 	/**
 	 * ساخت برد مقایسه از DTO محصولات.
 	 *
-	 * @param array<int,array<string,mixed>> $dtos
+	 * @param array<int,array<string,mixed>>                $dtos
 	 * @param array<int,array{name?:string,keys?:string[]}> $spec_groups تنظیمات گروه‌های تب ۵.
 	 * @return array{products:array<int,array<string,mixed>>,groups:array<int,array{name:string,rows:array<int,array{key:string,values:string[],differs:bool}>}>,min_price_id:int}
 	 */
+	/**
+	 * Build.
+	 *
+	 * @param array $dtos Dtos.
+	 * @param array $spec_groups Spec groups.
+	 * @return array
+	 */
 	public static function build( array $dtos, array $spec_groups ): array {
-		$products = [];
+		$products = array();
 		foreach ( $dtos as $dto ) {
 			if ( ! is_array( $dto ) ) {
 				continue;
 			}
-			$products[] = [
+			$products[] = array(
 				'id'             => (int) ( $dto['id'] ?? 0 ),
 				'name'           => (string) ( $dto['name'] ?? '' ),
 				'short_name'     => (string) ( $dto['short_name'] ?? ( $dto['name'] ?? '' ) ),
@@ -49,19 +59,19 @@ final class CompareData {
 				'url'            => (string) ( $dto['url'] ?? '' ),
 				'can_order'      => ! empty( $dto['can_order'] ),
 				'in_stock'       => ! empty( $dto['in_stock'] ),
-			];
+			);
 		}
 
 		// ارزان‌ترین کالای قابل سفارش (نشان «کمترین قیمت» فقط اگر کالای گران‌تری هم باشد).
-		$min_price_id = 0;
-		$orderable_prices = [];
+		$min_price_id     = 0;
+		$orderable_prices = array();
 		foreach ( $products as $product ) {
 			if ( $product['can_order'] ) {
 				$orderable_prices[] = $product['price'];
 			}
 		}
 		if ( $orderable_prices ) {
-			$min = min( $orderable_prices );
+			$min        = min( $orderable_prices );
 			$has_higher = false;
 			foreach ( $orderable_prices as $price ) {
 				if ( $price > $min ) {
@@ -79,25 +89,25 @@ final class CompareData {
 			}
 		}
 
-		$groups = [];
+		$groups = array();
 		if ( $products ) {
-			$groups[] = [
+			$groups[] = array(
 				'name' => self::GENERAL_GROUP,
 				'rows' => self::rows_for_keys( self::GENERAL_KEYS, $products, $dtos ),
-			];
+			);
 			foreach ( self::spec_groups_union( $dtos, $spec_groups ) as $group ) {
-				$groups[] = [
+				$groups[] = array(
 					'name' => $group['name'],
 					'rows' => self::rows_for_keys( $group['keys'], $products, $dtos ),
-				];
+				);
 			}
 		}
 
-		return [
+		return array(
 			'products'     => $products,
 			'groups'       => $groups,
 			'min_price_id' => $min_price_id,
-		];
+		);
 	}
 
 	/**
@@ -105,21 +115,28 @@ final class CompareData {
 	 * کلیدهای هر گروه به آن‌هایی محدود می‌شود که در اجتماع باشند؛ بقیه در
 	 * «سایر مشخصات»؛ گروه خالی حذف می‌شود.
 	 *
-	 * @param array<int,array<string,mixed>> $dtos
+	 * @param array<int,array<string,mixed>>                $dtos
 	 * @param array<int,array{name?:string,keys?:string[]}> $spec_groups
 	 * @return array<int,array{name:string,keys:string[]}>
 	 */
+	/**
+	 * Spec groups union.
+	 *
+	 * @param array $dtos Dtos.
+	 * @param array $spec_groups Spec groups.
+	 * @return array
+	 */
 	public static function spec_groups_union( array $dtos, array $spec_groups ): array {
-		$union = [];
+		$union = array();
 		foreach ( $dtos as $dto ) {
-			$specs = isset( $dto['specs'] ) && is_array( $dto['specs'] ) ? $dto['specs'] : [];
+			$specs = isset( $dto['specs'] ) && is_array( $dto['specs'] ) ? $dto['specs'] : array();
 			foreach ( array_keys( $specs ) as $key ) {
 				$union[ (string) $key ] = true;
 			}
 		}
 		$union_keys = array_keys( $union );
 
-		$known = [];
+		$known = array();
 		foreach ( $spec_groups as $group ) {
 			if ( is_array( $group ) && isset( $group['keys'] ) && is_array( $group['keys'] ) ) {
 				foreach ( $group['keys'] as $key ) {
@@ -128,32 +145,32 @@ final class CompareData {
 			}
 		}
 
-		$out = [];
+		$out = array();
 		foreach ( $spec_groups as $group ) {
 			if ( ! is_array( $group ) ) {
 				continue;
 			}
 			$name = isset( $group['name'] ) ? (string) $group['name'] : '';
-			$keys = isset( $group['keys'] ) && is_array( $group['keys'] ) ? array_values( array_intersect( array_map( 'strval', $group['keys'] ), $union_keys ) ) : [];
+			$keys = isset( $group['keys'] ) && is_array( $group['keys'] ) ? array_values( array_intersect( array_map( 'strval', $group['keys'] ), $union_keys ) ) : array();
 			if ( '' !== $name && $keys ) {
-				$out[] = [
+				$out[] = array(
 					'name' => $name,
 					'keys' => $keys,
-				];
+				);
 			}
 		}
 
-		$extra = [];
+		$extra = array();
 		foreach ( $union_keys as $key ) {
 			if ( ! isset( $known[ $key ] ) ) {
 				$extra[] = $key;
 			}
 		}
 		if ( $extra ) {
-			$out[] = [
+			$out[] = array(
 				'name' => 'سایر مشخصات',
 				'keys' => $extra,
-			];
+			);
 		}
 
 		return $out;
@@ -162,32 +179,48 @@ final class CompareData {
 	/**
 	 * سطرهای یک گروه: مقدار هر محصول + فلگ تفاوت.
 	 *
-	 * @param string[] $keys
+	 * @param string[]                       $keys
 	 * @param array<int,array<string,mixed>> $products خلاصه‌های آماده‌شده.
 	 * @param array<int,array<string,mixed>> $dtos DTOهای کامل (برای specs).
 	 * @return array<int,array{key:string,values:string[],differs:bool}>
 	 */
+	/**
+	 * Rows for keys.
+	 *
+	 * @param array $keys Keys.
+	 * @param array $products Products.
+	 * @param array $dtos Dtos.
+	 * @return array
+	 */
 	private static function rows_for_keys( array $keys, array $products, array $dtos ): array {
-		$rows = [];
+		$rows = array();
 		foreach ( $keys as $key ) {
-			$values = [];
+			$values = array();
 			foreach ( $products as $index => $product ) {
-				$values[] = self::value_for( $key, $product, $dtos[ $index ] ?? [] );
+				$values[] = self::value_for( $key, $product, $dtos[ $index ] ?? array() );
 			}
-			$normalized = [];
+			$normalized = array();
 			foreach ( $values as $value ) {
 				$normalized[ Normalizer::normalize_search( $value ) ] = true;
 			}
-			$rows[] = [
+			$rows[] = array(
 				'key'     => $key,
 				'values'  => $values,
 				'differs' => count( $normalized ) > 1,
-			];
+			);
 		}
 		return $rows;
 	}
 
 	/** مقدار خانه جدول برای یک محصول/کلید (عین `value` رفرنس + فال‌بک «—»). */
+	/**
+	 * Value for.
+	 *
+	 * @param string $key Key.
+	 * @param array  $product Product.
+	 * @param array  $dto Dto.
+	 * @return string
+	 */
 	private static function value_for( string $key, array $product, array $dto ): string {
 		switch ( $key ) {
 			case 'برند':
@@ -198,12 +231,18 @@ final class CompareData {
 			case 'مدل و ظرفیت':
 				return '' !== $product['caption'] ? Normalizer::fa( $product['caption'] ) : '—';
 			default:
-				$specs = isset( $dto['specs'] ) && is_array( $dto['specs'] ) ? $dto['specs'] : [];
+				$specs = isset( $dto['specs'] ) && is_array( $dto['specs'] ) ? $dto['specs'] : array();
 				$value = isset( $specs[ $key ] ) ? trim( (string) $specs[ $key ] ) : '';
 				return '' !== $value ? Normalizer::fa( $value ) : '—';
 		}
 	}
 
+	/**
+	 * Fallback price label.
+	 *
+	 * @param array $product Product.
+	 * @return string
+	 */
 	private static function fallback_price_label( array $product ): string {
 		if ( $product['can_order'] ) {
 			return Normalizer::format_price( $product['price'] ) . ' تومان';

@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/FakeWordPress.php';
 
-if ( ! class_exists( 'JaamFakeWpdb', false ) ) {
+if ( ! class_exists( __NAMESPACE__ . '\\JaamFakeWpdb', false ) ) {
 	/** wpdb جعلی با ردیف‌های درون‌حافظه و ارزیابی SQL تایپ‌دار. */
 	class JaamFakeWpdb {
 		public string $prefix  = 'wp_';
@@ -41,10 +41,13 @@ if ( ! class_exists( 'JaamFakeWpdb', false ) ) {
 			}
 			$i = 0;
 			return preg_replace_callback(
-				'/%[sdf]/',
+				'/%[sdfi]/',
 				static function ( $m ) use ( &$i, $args ) {
 					$v = $args[ $i ] ?? '';
 					$i++;
+					if ( '%i' === $m[0] ) {
+						return '`' . str_replace( '`', '``', (string) $v ) . '`';
+					}
 					if ( '%d' === $m[0] ) {
 						return (string) (int) $v;
 					}

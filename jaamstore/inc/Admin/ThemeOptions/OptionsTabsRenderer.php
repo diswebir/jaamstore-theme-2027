@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * رندر تب‌های پنل تنظیمات قالب جم‌استور (trait مصرف‌شده در OptionsPage).
  *
@@ -10,10 +9,23 @@ declare( strict_types=1 );
  * @subpackage Admin\ThemeOptions
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Admin\ThemeOptions;
 
+/**
+ * Options tabs renderer.
+ */
 trait OptionsTabsRenderer {
 
+	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- همه echoهای این trait خروجی متدهای FieldRenderer هستند که escape کامل را داخل خودشان انجام می‌دهند (esc_html/esc_attr/esc_url/esc_textarea/cast عددی) و بدنه‌های عبوری (repeater/subsection) فقط از همین متدها ساخته می‌شوند؛ بدنه هر ۸ متد فیلد ممیزی شده است.
+
+	/**
+	 * Render general tab.
+	 *
+	 * @param array $o Array value.
+	 * @return void
+	 */
 	private static function render_general_tab( array $o ): void {
 		self::open_form( 'general', __( 'هویت برند و تنظیمات عمومی', 'jaamstore' ), __( 'لوگو، فاوآیکون، متن فوتر و یادداشت زیر کاتالوگ. اگر لوگویی آپلود نکنید، نشان چندضلعی زردرنگ پیش‌فرض جم استور نمایش داده می‌شود.', 'jaamstore' ) );
 		$p = 'jaam_options[general]';
@@ -30,29 +42,65 @@ trait OptionsTabsRenderer {
 
 	/* ---------------- تب ۲: تماس ---------------- */
 
+	/**
+	 * Render contact tab.
+	 *
+	 * @param array $o Array value.
+	 * @return void
+	 */
 	private static function render_contact_tab( array $o ): void {
 		self::open_form( 'contact', __( 'اطلاعات تماس، مشاوره و شبکه‌های اجتماعی', 'jaamstore' ), __( 'این اطلاعات در نوار منو، باکس خرید محصول، سبد خرید، دراور موبایل، فوتر و صفحه «ارتباط با ما» نمایش داده می‌شود.', 'jaamstore' ) );
 		$p = 'jaam_options[contact]';
 		$i = self::instance();
-		echo $i->field_text( $p . '[mobile]', __( 'شماره موبایل مشاوره خرید', 'jaamstore' ), self::safe_str( $o['mobile'] ?? '' ), [ 'type' => 'tel', 'dir' => 'ltr' ] );
-		echo $i->field_text( $p . '[phone]', __( 'شماره تلفن ثابت دفتر فروش', 'jaamstore' ), self::safe_str( $o['phone'] ?? '' ), [ 'type' => 'tel', 'dir' => 'ltr' ] );
-		echo $i->field_text( $p . '[email]', __( 'آدرس ایمیل فروشگاه', 'jaamstore' ), self::safe_str( $o['email'] ?? '' ), [ 'type' => 'email', 'dir' => 'ltr' ] );
+		echo $i->field_text(
+			$p . '[mobile]',
+			__( 'شماره موبایل مشاوره خرید', 'jaamstore' ),
+			self::safe_str( $o['mobile'] ?? '' ),
+			array(
+				'type' => 'tel',
+				'dir'  => 'ltr',
+			)
+		);
+		echo $i->field_text(
+			$p . '[phone]',
+			__( 'شماره تلفن ثابت دفتر فروش', 'jaamstore' ),
+			self::safe_str( $o['phone'] ?? '' ),
+			array(
+				'type' => 'tel',
+				'dir'  => 'ltr',
+			)
+		);
+		echo $i->field_text(
+			$p . '[email]',
+			__( 'آدرس ایمیل فروشگاه', 'jaamstore' ),
+			self::safe_str( $o['email'] ?? '' ),
+			array(
+				'type' => 'email',
+				'dir'  => 'ltr',
+			)
+		);
 		echo $i->field_textarea( $p . '[address]', __( 'نشانی فیزیکی فروشگاه', 'jaamstore' ), self::safe_str( $o['address'] ?? '' ) );
-		echo $i->field_text( $p . '[postal_code]', __( 'کد پستی', 'jaamstore' ), self::safe_str( $o['postal_code'] ?? '' ), [ 'dir' => 'ltr' ] );
-		echo $i->field_text( $p . '[maps_url]', __( 'لینک مسیریابی (Google Maps)', 'jaamstore' ), self::safe_str( $o['maps_url'] ?? '' ), [ 'type' => 'url' ] );
+		echo $i->field_text( $p . '[postal_code]', __( 'کد پستی', 'jaamstore' ), self::safe_str( $o['postal_code'] ?? '' ), array( 'dir' => 'ltr' ) );
+		echo $i->field_text( $p . '[maps_url]', __( 'لینک مسیریابی (Google Maps)', 'jaamstore' ), self::safe_str( $o['maps_url'] ?? '' ), array( 'type' => 'url' ) );
 		echo $i->subsection(
 			__( 'شبکه‌های اجتماعی', 'jaamstore' ),
-			$i->field_text( $p . '[social_instagram]', __( 'اینستاگرام', 'jaamstore' ), self::safe_str( $o['social_instagram'] ?? '' ), [ 'type' => 'url' ] )
-			. $i->field_text( $p . '[social_telegram]', __( 'تلگرام', 'jaamstore' ), self::safe_str( $o['social_telegram'] ?? '' ), [ 'type' => 'url' ] )
-			. $i->field_text( $p . '[social_whatsapp]', __( 'واتساپ', 'jaamstore' ), self::safe_str( $o['social_whatsapp'] ?? '' ), [ 'type' => 'url' ] )
-			. $i->field_text( $p . '[social_eita]', __( 'ایتا', 'jaamstore' ), self::safe_str( $o['social_eita'] ?? '' ), [ 'type' => 'url' ] )
-			. $i->field_text( $p . '[social_rubika]', __( 'روبیکا', 'jaamstore' ), self::safe_str( $o['social_rubika'] ?? '' ), [ 'type' => 'url' ] )
+			$i->field_text( $p . '[social_instagram]', __( 'اینستاگرام', 'jaamstore' ), self::safe_str( $o['social_instagram'] ?? '' ), array( 'type' => 'url' ) )
+			. $i->field_text( $p . '[social_telegram]', __( 'تلگرام', 'jaamstore' ), self::safe_str( $o['social_telegram'] ?? '' ), array( 'type' => 'url' ) )
+			. $i->field_text( $p . '[social_whatsapp]', __( 'واتساپ', 'jaamstore' ), self::safe_str( $o['social_whatsapp'] ?? '' ), array( 'type' => 'url' ) )
+			. $i->field_text( $p . '[social_eita]', __( 'ایتا', 'jaamstore' ), self::safe_str( $o['social_eita'] ?? '' ), array( 'type' => 'url' ) )
+			. $i->field_text( $p . '[social_rubika]', __( 'روبیکا', 'jaamstore' ), self::safe_str( $o['social_rubika'] ?? '' ), array( 'type' => 'url' ) )
 		);
 		self::close_form();
 	}
 
 	/* ---------------- تب ۳: هدر و مگامنو ---------------- */
 
+	/**
+	 * Render header tab.
+	 *
+	 * @param array $o Array value.
+	 * @return void
+	 */
 	private static function render_header_tab( array $o ): void {
 		self::open_form( 'header', __( 'هدر، جستجوی زنده و مگامنو ساز کلاسیک', 'jaamstore' ), __( 'گروه‌ها را به دسته‌بندی‌های واقعی خودتان وصل کنید: در حالت خودکار، زیردسته‌های دسته مادر انتخاب‌شده در ستون‌ها چیده می‌شوند؛ در حالت دستی ستون‌ها و لینک‌ها را خودتان می‌چینید.', 'jaamstore' ) );
 		$p = 'jaam_options[header]';
@@ -63,7 +111,7 @@ trait OptionsTabsRenderer {
 		echo $i->repeater(
 			'jaam-search-suggestions',
 			__( 'جستجوهای پیشنهادی (کپسول‌های زیر باکس جستجو)', 'jaamstore' ),
-			(array) ( $o['search_suggestions'] ?? [] ),
+			(array) ( $o['search_suggestions'] ?? array() ),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
 				$base = $p . '[search_suggestions][' . $idx . ']';
 				return $i->repeater_text( $base . '[label]', __( 'عنوان کپسول', 'jaamstore' ), self::safe_str( $row['label'] ?? '' ), true )
@@ -76,7 +124,7 @@ trait OptionsTabsRenderer {
 		echo $i->repeater(
 			'jaam-desktop-bar',
 			__( 'آیتم‌های نوار منوی دسکتاپ', 'jaamstore' ),
-			(array) ( $o['desktop_bar_items'] ?? [] ),
+			(array) ( $o['desktop_bar_items'] ?? array() ),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
 				$base = $p . '[desktop_bar_items][' . $idx . ']';
 				return $i->repeater_text( $base . '[label]', __( 'عنوان', 'jaamstore' ), self::safe_str( $row['label'] ?? '' ), true )
@@ -84,20 +132,20 @@ trait OptionsTabsRenderer {
 					. $i->field_toggle( $base . '[enabled]', __( 'فعال', 'jaamstore' ), ! empty( $row['enabled'] ) );
 			},
 			__( 'افزودن آیتم منو', 'jaamstore' ),
-			[ 'enabled' => 1 ]
+			array( 'enabled' => 1 )
 		);
 
 		echo $i->subsection( __( 'مگامنو ساز کلاسیک', 'jaamstore' ), '' );
 		echo $i->repeater(
 			'jaam-megamenu-groups',
 			__( 'گروه‌های مگامنو', 'jaamstore' ),
-			(array) ( $o['megamenu'] ?? [] ),
+			(array) ( $o['megamenu'] ?? array() ),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
-				$base = $p . '[megamenu][' . $idx . ']';
-				$promo = isset( $row['promo'] ) && is_array( $row['promo'] ) ? $row['promo'] : [];
+				$base    = $p . '[megamenu][' . $idx . ']';
+				$promo   = isset( $row['promo'] ) && is_array( $row['promo'] ) ? $row['promo'] : array();
 				$auto_id = isset( $row['auto_category_id'] ) ? (int) $row['auto_category_id'] : 0;
 
-				$html = $i->field_toggle( $base . '[enabled]', __( 'نمایش این گروه در مگامنو و دراور موبایل', 'jaamstore' ), ! empty( $row['enabled'] ) );
+				$html  = $i->field_toggle( $base . '[enabled]', __( 'نمایش این گروه در مگامنو و دراور موبایل', 'jaamstore' ), ! empty( $row['enabled'] ) );
 				$html .= $i->repeater_text( $base . '[title]', __( 'عنوان گروه', 'jaamstore' ), self::safe_str( $row['title'] ?? '' ), true );
 				$html .= $i->field_icon_picker( $base . '[icon]', __( 'آیکون گروه', 'jaamstore' ), self::safe_str( $row['icon'] ?? '' ) );
 				$html .= $i->field_text( $base . '[href]', __( 'لینک «مشاهده همه» بالای پنل (خالی = خودکار از دسته)', 'jaamstore' ), self::safe_str( $row['href'] ?? '' ) );
@@ -105,37 +153,37 @@ trait OptionsTabsRenderer {
 					$base . '[mode]',
 					__( 'حالت تولید ستون‌ها', 'jaamstore' ),
 					self::safe_str( $row['mode'] ?? 'auto' ),
-					[
-						'auto' => 'خودکار هوشمند (زیردسته‌های دسته مادر)',
+					array(
+						'auto'   => 'خودکار هوشمند (زیردسته‌های دسته مادر)',
 						'manual' => 'چیدمان دستی کلاسیک',
-					]
+					)
 				);
 				$html .= $i->field_ajax_select( $base . '[auto_category_id]', __( 'دسته مادر (حالت خودکار)', 'jaamstore' ), 'categories', $auto_id, self::term_title( $auto_id ) );
 
 				$html .= $i->repeater(
 					'jaam-megamenu-cols-' . $idx,
 					__( 'ستون‌های دستی مگامنو', 'jaamstore' ),
-					isset( $row['columns'] ) && is_array( $row['columns'] ) ? $row['columns'] : [],
+					isset( $row['columns'] ) && is_array( $row['columns'] ) ? $row['columns'] : array(),
 					static function ( string $cidx, array $column ) use ( $i, $base ): string {
 						$cbase = $base . '[columns][' . $cidx . ']';
-						$col = $i->repeater_text( $cbase . '[title]', __( 'عنوان ستون', 'jaamstore' ), self::safe_str( $column['title'] ?? '' ), true );
-						$col .= $i->repeater(
+						$col   = $i->repeater_text( $cbase . '[title]', __( 'عنوان ستون', 'jaamstore' ), self::safe_str( $column['title'] ?? '' ), true );
+						$col  .= $i->repeater(
 							'jaam-megamenu-links-' . $cidx,
 							__( 'لینک‌های ستون', 'jaamstore' ),
-							isset( $column['links'] ) && is_array( $column['links'] ) ? $column['links'] : [],
+							isset( $column['links'] ) && is_array( $column['links'] ) ? $column['links'] : array(),
 							static function ( string $lidx, array $link_row ) use ( $i, $cbase ): string {
 								$lbase = $cbase . '[links][' . $lidx . ']';
 								return $i->repeater_text( $lbase . '[label]', __( 'عنوان لینک', 'jaamstore' ), self::safe_str( $link_row['label'] ?? '' ), true )
 									. $i->field_text( $lbase . '[url]', __( 'مقصد (دسته، برگه یا فیلتردار مثل ?min=50000000)', 'jaamstore' ), self::safe_str( $link_row['url'] ?? '' ) );
 							},
 							__( 'افزودن لینک', 'jaamstore' ),
-							[],
+							array(),
 							true
 						);
 						return $col;
 					},
 					__( 'افزودن ستون', 'jaamstore' ),
-					[],
+					array(),
 					true
 				);
 
@@ -147,13 +195,13 @@ trait OptionsTabsRenderer {
 					$base . '[promo][style]',
 					__( 'استایل رنگ پس‌زمینه کارت', 'jaamstore' ),
 					self::safe_str( $promo['style'] ?? 'promo-phones' ),
-					[
-						'promo-phones' => 'promo-phones (گوشی)',
-						'promo-gear' => 'promo-gear (لوازم جانبی)',
-						'promo-mac' => 'promo-mac (مک‌بوک)',
-						'promo-used' => 'promo-used (کارکرده)',
+					array(
+						'promo-phones'  => 'promo-phones (گوشی)',
+						'promo-gear'    => 'promo-gear (لوازم جانبی)',
+						'promo-mac'     => 'promo-mac (مک‌بوک)',
+						'promo-used'    => 'promo-used (کارکرده)',
 						'promo-journal' => 'promo-journal (مجله)',
-					]
+					)
 				);
 				$html .= $i->field_text( $base . '[promo][href]', __( 'لینک مقصد کارت', 'jaamstore' ), self::safe_str( $promo['href'] ?? '' ) );
 				$html .= '</div>';
@@ -161,7 +209,7 @@ trait OptionsTabsRenderer {
 				return $html;
 			},
 			__( 'افزودن گروه مگامنو', 'jaamstore' ),
-			[ 'enabled' => 1 ]
+			array( 'enabled' => 1 )
 		);
 
 		self::close_form();
@@ -169,31 +217,49 @@ trait OptionsTabsRenderer {
 
 	/* ---------------- تب ۴: صفحه اصلی ---------------- */
 
+	/**
+	 * Rail fields.
+	 *
+	 * @param mixed  $i Value.
+	 * @param string $base Base.
+	 * @param array  $rail Rail.
+	 * @param string $repeater_id Repeater id.
+	 * @return string
+	 */
 	private static function rail_fields( $i, string $base, array $rail, string $repeater_id ): string {
-		$html = $i->field_toggle( $base . '[enabled]', __( 'فعال', 'jaamstore' ), ! empty( $rail['enabled'] ) );
-		$html .= $i->repeater_text( $base . '[title]', __( 'عنوان ریل', 'jaamstore' ), self::safe_str( $rail['title'] ?? '' ), true );
-		$html .= $i->field_icon_picker( $base . '[icon]', __( 'آیکون کنار عنوان', 'jaamstore' ), self::safe_str( $rail['icon'] ?? '' ) );
-		$html .= $i->field_text( $base . '[url]', __( 'لینک «مشاهده همه»', 'jaamstore' ), self::safe_str( $rail['url'] ?? '' ) );
-		$html .= '<div class="jaam-field-row">';
-		$html .= $i->field_text( $base . '[count]', __( 'تعداد محصول', 'jaamstore' ), self::safe_str( $rail['count'] ?? 12 ), [ 'type' => 'number', 'min' => 1, 'max' => 50 ] );
-		$html .= $i->field_select(
+		$html   = $i->field_toggle( $base . '[enabled]', __( 'فعال', 'jaamstore' ), ! empty( $rail['enabled'] ) );
+		$html  .= $i->repeater_text( $base . '[title]', __( 'عنوان ریل', 'jaamstore' ), self::safe_str( $rail['title'] ?? '' ), true );
+		$html  .= $i->field_icon_picker( $base . '[icon]', __( 'آیکون کنار عنوان', 'jaamstore' ), self::safe_str( $rail['icon'] ?? '' ) );
+		$html  .= $i->field_text( $base . '[url]', __( 'لینک «مشاهده همه»', 'jaamstore' ), self::safe_str( $rail['url'] ?? '' ) );
+		$html  .= '<div class="jaam-field-row">';
+		$html  .= $i->field_text(
+			$base . '[count]',
+			__( 'تعداد محصول', 'jaamstore' ),
+			self::safe_str( $rail['count'] ?? 12 ),
+			array(
+				'type' => 'number',
+				'min'  => 1,
+				'max'  => 50,
+			)
+		);
+		$html  .= $i->field_select(
 			$base . '[source]',
 			__( 'منبع محصولات', 'jaamstore' ),
 			self::safe_str( $rail['source'] ?? 'featured' ),
-			[
-				'manual' => 'انتخاب دستی محصول‌ها',
-				'featured' => 'محصولات ویژه ووکامرس (ستاره‌دار)',
-				'sale' => 'محصولات دارای تخفیف',
+			array(
+				'manual'          => 'انتخاب دستی محصول‌ها',
+				'featured'        => 'محصولات ویژه ووکامرس (ستاره‌دار)',
+				'sale'            => 'محصولات دارای تخفیف',
 				'latest_category' => 'جدیدترین محصولات یک دسته‌بندی',
-			]
+			)
 		);
-		$html .= '</div>';
+		$html  .= '</div>';
 		$cat_id = isset( $rail['category_id'] ) && is_scalar( $rail['category_id'] ) ? (int) $rail['category_id'] : 0;
-		$html .= $i->field_ajax_select( $base . '[category_id]', __( 'دسته‌بندی (برای حالت جدیدترین‌های دسته)', 'jaamstore' ), 'categories', $cat_id, self::term_title( $cat_id ) );
+		$html  .= $i->field_ajax_select( $base . '[category_id]', __( 'دسته‌بندی (برای حالت جدیدترین‌های دسته)', 'jaamstore' ), 'categories', $cat_id, self::term_title( $cat_id ) );
 
-		$manual_rows = [];
-		foreach ( (array) ( $rail['manual_ids'] ?? [] ) as $pid ) {
-			$manual_rows[] = [ 'product_id' => is_scalar( $pid ) ? (int) $pid : 0 ];
+		$manual_rows = array();
+		foreach ( (array) ( $rail['manual_ids'] ?? array() ) as $pid ) {
+			$manual_rows[] = array( 'product_id' => is_scalar( $pid ) ? (int) $pid : 0 );
 		}
 		$html .= $i->repeater(
 			$repeater_id,
@@ -208,6 +274,12 @@ trait OptionsTabsRenderer {
 		return $html;
 	}
 
+	/**
+	 * Render homepage tab.
+	 *
+	 * @param array $o Array value.
+	 * @return void
+	 */
 	private static function render_homepage_tab( array $o ): void {
 		self::open_form( 'homepage', __( 'صفحه اصلی ساز کلاسیک', 'jaamstore' ), __( 'هر ۸ بخش صفحه اصلی از همین‌جا مدیریت می‌شود؛ ترتیب بخش‌ها را با درگ‌کردن عنوان‌ها عوض کنید.', 'jaamstore' ) );
 		$p = 'jaam_options[homepage]';
@@ -216,21 +288,21 @@ trait OptionsTabsRenderer {
 		echo $i->repeater(
 			'jaam-home-sections-order',
 			__( 'ترتیب و فعال‌سازی بخش‌های صفحه اصلی', 'jaamstore' ),
-			(array) ( $o['sections_order'] ?? [] ),
+			(array) ( $o['sections_order'] ?? array() ),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
 				$base = $p . '[sections_order][' . $idx . ']';
-				return $i->field_text( $base . '[key]', __( 'کلید بخش', 'jaamstore' ), self::safe_str( $row['key'] ?? '' ), [ 'readonly' => 'readonly' ] )
+				return $i->field_text( $base . '[key]', __( 'کلید بخش', 'jaamstore' ), self::safe_str( $row['key'] ?? '' ), array( 'readonly' => 'readonly' ) )
 					. $i->repeater_text( $base . '[label]', __( 'عنوان بخش', 'jaamstore' ), self::safe_str( $row['label'] ?? '' ), true )
 					. $i->field_toggle( $base . '[enabled]', __( 'فعال', 'jaamstore' ), ! empty( $row['enabled'] ) );
 			},
 			__( 'افزودن بخش', 'jaamstore' ),
-			[ 'enabled' => 1 ]
+			array( 'enabled' => 1 )
 		);
 
 		echo $i->repeater(
 			'jaam-home-slides',
 			__( 'اسلایدر اصلی هیرو', 'jaamstore' ),
-			(array) ( $o['slides'] ?? [] ),
+			(array) ( $o['slides'] ?? array() ),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
 				$base = $p . '[slides][' . $idx . ']';
 				return $i->repeater_text( $base . '[title]', __( 'عنوان اسلاید', 'jaamstore' ), self::safe_str( $row['title'] ?? '' ), true )
@@ -245,9 +317,9 @@ trait OptionsTabsRenderer {
 			__( 'افزودن اسلاید', 'jaamstore' )
 		);
 
-		$side = isset( $o['side_banners'] ) && is_array( $o['side_banners'] ) ? $o['side_banners'] : [];
+		$side          = isset( $o['side_banners'] ) && is_array( $o['side_banners'] ) ? $o['side_banners'] : array();
 		$banner_fields = static function ( string $which, string $heading ) use ( $i, $p, $side ): string {
-			$row = isset( $side[ $which ] ) && is_array( $side[ $which ] ) ? $side[ $which ] : [];
+			$row  = isset( $side[ $which ] ) && is_array( $side[ $which ] ) ? $side[ $which ] : array();
 			$base = $p . '[side_banners][' . $which . ']';
 			return '<div class="jaam-subsection"><h3>' . esc_html( $heading ) . '</h3>'
 				. $i->field_text( $base . '[title]', __( 'عنوان دسکتاپ', 'jaamstore' ), self::safe_str( $row['title'] ?? '' ) )
@@ -260,23 +332,23 @@ trait OptionsTabsRenderer {
 		echo $banner_fields( 'top', __( 'بنر تبلیغاتی بالایی کنار اسلایدر', 'jaamstore' ) );
 		echo $banner_fields( 'bottom', __( 'بنر تبلیغاتی پایینی کنار اسلایدر', 'jaamstore' ) );
 
-		$cat_row = isset( $o['category_row'] ) && is_array( $o['category_row'] ) ? $o['category_row'] : [];
+		$cat_row = isset( $o['category_row'] ) && is_array( $o['category_row'] ) ? $o['category_row'] : array();
 		echo $i->subsection( __( 'ردیف گوی‌های دسته‌بندی سریع', 'jaamstore' ), '' );
 		echo $i->field_toggle( $p . '[category_row][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $cat_row['enabled'] ) );
 		echo $i->field_select(
 			$p . '[category_row][mode]',
 			__( 'حالت گوی‌ها', 'jaamstore' ),
 			self::safe_str( $cat_row['mode'] ?? 'auto' ),
-			[
-				'auto' => 'خودکار (دسته‌های تیک‌خورده در متاباکس دسته)',
+			array(
+				'auto'   => 'خودکار (دسته‌های تیک‌خورده در متاباکس دسته)',
 				'manual' => 'چیدمان دستی گوی‌ها',
-			],
+			),
 			__( 'در حالت خودکار، دسته‌هایی نمایش داده می‌شوند که در صفحه ویرایش دسته، تیک «نمایش در گوی‌های صفحه اصلی» خورده باشد.', 'jaamstore' )
 		);
 		echo $i->repeater(
 			'jaam-home-catrow',
 			__( 'گوی‌های دستی', 'jaamstore' ),
-			isset( $cat_row['items'] ) && is_array( $cat_row['items'] ) ? $cat_row['items'] : [],
+			isset( $cat_row['items'] ) && is_array( $cat_row['items'] ) ? $cat_row['items'] : array(),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
 				$base = $p . '[category_row][items][' . $idx . ']';
 				return $i->repeater_text( $base . '[label]', __( 'عنوان گوی', 'jaamstore' ), self::safe_str( $row['label'] ?? '' ), true )
@@ -286,27 +358,27 @@ trait OptionsTabsRenderer {
 						$base . '[style]',
 						__( 'استایل رنگ گوی', 'jaamstore' ),
 						self::safe_str( $row['style'] ?? 'orange' ),
-						[
-							'orange' => 'نارنجی موبایل (orange)',
-							'air' => 'آبی مک‌بوک (air)',
+						array(
+							'orange'   => 'نارنجی موبایل (orange)',
+							'air'      => 'آبی مک‌بوک (air)',
 							'graphite' => 'تیره ساعت (graphite)',
-							'buds' => 'کرم هندزفری (buds)',
-							'speaker' => 'اسپیکر (speaker)',
-							'battery' => 'پاوربانک (battery)',
-							'plug' => 'کابل و شارژر (plug)',
-							'blue' => 'آبی کارکرده (blue)',
-						]
+							'buds'     => 'کرم هندزفری (buds)',
+							'speaker'  => 'اسپیکر (speaker)',
+							'battery'  => 'پاوربانک (battery)',
+							'plug'     => 'کابل و شارژر (plug)',
+							'blue'     => 'آبی کارکرده (blue)',
+						)
 					)
 					. $i->field_toggle( $base . '[cord]', __( 'نمایش سیم مکمل شارژر', 'jaamstore' ), ! empty( $row['cord'] ) );
 			},
 			__( 'افزودن گوی', 'jaamstore' )
 		);
 
-		echo $i->subsection( __( 'ریل اول محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail1]', (array) ( $o['rail1'] ?? [] ), 'jaam-home-rail1-manual' ) );
+		echo $i->subsection( __( 'ریل اول محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail1]', (array) ( $o['rail1'] ?? array() ), 'jaam-home-rail1-manual' ) );
 
-		$dec = isset( $o['decision'] ) && is_array( $o['decision'] ) ? $o['decision'] : [];
-		$compare = isset( $dec['compare'] ) && is_array( $dec['compare'] ) ? $dec['compare'] : [];
-		$price = isset( $dec['price'] ) && is_array( $dec['price'] ) ? $dec['price'] : [];
+		$dec     = isset( $o['decision'] ) && is_array( $o['decision'] ) ? $o['decision'] : array();
+		$compare = isset( $dec['compare'] ) && is_array( $dec['compare'] ) ? $dec['compare'] : array();
+		$price   = isset( $dec['price'] ) && is_array( $dec['price'] ) ? $dec['price'] : array();
 		echo $i->subsection(
 			__( 'بنرهای دوگانه تصمیم‌گیری', 'jaamstore' ),
 			$i->field_toggle( $p . '[decision][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $dec['enabled'] ) )
@@ -323,7 +395,7 @@ trait OptionsTabsRenderer {
 			. $i->field_text( $p . '[decision][price][url]', __( 'مقصد کارت لیست قیمت', 'jaamstore' ), self::safe_str( $price['url'] ?? '' ) )
 		);
 
-		$brands = isset( $o['brands'] ) && is_array( $o['brands'] ) ? $o['brands'] : [];
+		$brands    = isset( $o['brands'] ) && is_array( $o['brands'] ) ? $o['brands'] : array();
 		$parent_id = isset( $brands['parent_category_id'] ) ? (int) $brands['parent_category_id'] : 0;
 		echo $i->subsection(
 			__( 'خرید بر اساس برند', 'jaamstore' ),
@@ -334,19 +406,19 @@ trait OptionsTabsRenderer {
 				$p . '[brands][mode]',
 				__( 'حالت انتخاب برندها', 'jaamstore' ),
 				self::safe_str( $brands['mode'] ?? 'auto' ),
-				[
-					'auto' => 'خودکار (زیردسته‌های دسته مادر)',
+				array(
+					'auto'   => 'خودکار (زیردسته‌های دسته مادر)',
 					'manual' => 'انتخاب دستی برندها',
-				]
+				)
 			)
 			. $i->field_ajax_select( $p . '[brands][parent_category_id]', __( 'دسته مادر (حالت خودکار)', 'jaamstore' ), 'categories', $parent_id, self::term_title( $parent_id ) )
 		);
 		echo $i->repeater(
 			'jaam-home-brands',
 			__( 'برندهای دستی', 'jaamstore' ),
-			isset( $brands['items'] ) && is_array( $brands['items'] ) ? $brands['items'] : [],
+			isset( $brands['items'] ) && is_array( $brands['items'] ) ? $brands['items'] : array(),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
-				$base = $p . '[brands][items][' . $idx . ']';
+				$base         = $p . '[brands][items][' . $idx . ']';
 				$brand_cat_id = isset( $row['category_id'] ) ? (int) $row['category_id'] : 0;
 				return $i->repeater_text( $base . '[label]', __( 'عنوان برند', 'jaamstore' ), self::safe_str( $row['label'] ?? '' ), true )
 					. $i->field_ajax_select( $base . '[category_id]', __( 'دسته ووکامرس (اختیاری؛ از نام دسته پر می‌شود)', 'jaamstore' ), 'categories', $brand_cat_id, self::term_title( $brand_cat_id ) )
@@ -355,15 +427,24 @@ trait OptionsTabsRenderer {
 			__( 'افزودن برند', 'jaamstore' )
 		);
 
-		echo $i->subsection( __( 'ریل دوم محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail2]', (array) ( $o['rail2'] ?? [] ), 'jaam-home-rail2-manual' ) );
+		echo $i->subsection( __( 'ریل دوم محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail2]', (array) ( $o['rail2'] ?? array() ), 'jaam-home-rail2-manual' ) );
 
-		$mag = isset( $o['magazine'] ) && is_array( $o['magazine'] ) ? $o['magazine'] : [];
+		$mag = isset( $o['magazine'] ) && is_array( $o['magazine'] ) ? $o['magazine'] : array();
 		echo $i->subsection(
 			__( 'تازه‌های مجله جم', 'jaamstore' ),
 			$i->field_toggle( $p . '[magazine][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $mag['enabled'] ) )
 			. $i->field_text( $p . '[magazine][title]', __( 'عنوان بخش', 'jaamstore' ), self::safe_str( $mag['title'] ?? '' ) )
 			. '<div class="jaam-field-row">'
-			. $i->field_text( $p . '[magazine][count]', __( 'تعداد مقاله نمایشی', 'jaamstore' ), self::safe_str( $mag['count'] ?? 3 ), [ 'type' => 'number', 'min' => 1, 'max' => 12 ] )
+			. $i->field_text(
+				$p . '[magazine][count]',
+				__( 'تعداد مقاله نمایشی', 'jaamstore' ),
+				self::safe_str( $mag['count'] ?? 3 ),
+				array(
+					'type' => 'number',
+					'min'  => 1,
+					'max'  => 12,
+				)
+			)
 			. $i->field_ajax_select( $p . '[magazine][category_id]', __( 'دسته نوشته (خالی = همه دسته‌ها)', 'jaamstore' ), 'post_categories', isset( $mag['category_id'] ) ? (int) $mag['category_id'] : 0, self::term_title( isset( $mag['category_id'] ) ? (int) $mag['category_id'] : 0, 'category' ) )
 			. '</div>'
 			. $i->field_text( $p . '[magazine][url]', __( 'لینک «همه مقاله‌ها»', 'jaamstore' ), self::safe_str( $mag['url'] ?? '' ) )
@@ -372,7 +453,7 @@ trait OptionsTabsRenderer {
 		echo $i->repeater(
 			'jaam-home-benefits',
 			__( 'نوار ۴ مزیت پایانی صفحه', 'jaamstore' ),
-			(array) ( $o['benefits'] ?? [] ),
+			(array) ( $o['benefits'] ?? array() ),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
 				$base = $p . '[benefits][' . $idx . ']';
 				return $i->field_icon_picker( $base . '[icon]', __( 'آیکون مزیت', 'jaamstore' ), self::safe_str( $row['icon'] ?? '' ) )
@@ -388,24 +469,30 @@ trait OptionsTabsRenderer {
 
 	/* ---------------- تب ۵: فروشگاه ---------------- */
 
+	/**
+	 * Render shop tab.
+	 *
+	 * @param array $o Array value.
+	 * @return void
+	 */
 	private static function render_shop_tab( array $o ): void {
 		self::open_form( 'shop', __( 'تنظیمات فروشگاه، نگاشت ویژگی‌ها و لیست قیمت', 'jaamstore' ), __( 'اگر ویژگی‌هایتان نام استاندارد فارسی داشته باشند (برند، حافظه داخلی، رم، رنگ) خودکار شناخته می‌شوند؛ این نگاشت فقط برای نام‌های سفارشی لازم است.', 'jaamstore' ) );
 		$p = 'jaam_options[shop]';
 		$i = self::instance();
 
-		$map_options = [ '' => 'خودکار (تشخیص هوشمند فارسی)' ];
+		$map_options = array( '' => 'خودکار (تشخیص هوشمند فارسی)' );
 		if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
 			foreach ( (array) wc_get_attribute_taxonomies() as $attr ) {
-				$tax = isset( $attr->attribute_name ) ? 'pa_' . $attr->attribute_name : '';
+				$tax   = isset( $attr->attribute_name ) ? 'pa_' . $attr->attribute_name : '';
 				$label = isset( $attr->attribute_label ) ? (string) $attr->attribute_label : $tax;
 				if ( '' !== $tax ) {
 					$map_options[ $tax ] = $label . ' (' . $tax . ')';
 				}
 			}
 		}
-		$map = isset( $o['attribute_map'] ) && is_array( $o['attribute_map'] ) ? $o['attribute_map'] : [];
+		$map = isset( $o['attribute_map'] ) && is_array( $o['attribute_map'] ) ? $o['attribute_map'] : array();
 		// مقدار ذخیره‌شده نام نمایشی (نه تاکسونومی) هم باید در select دیده شود.
-		foreach ( [ 'brand', 'storage', 'ram', 'color' ] as $field_name ) {
+		foreach ( array( 'brand', 'storage', 'ram', 'color' ) as $field_name ) {
 			$val = isset( $map[ $field_name ] ) ? self::safe_str( $map[ $field_name ] ?? '' ) : '';
 			if ( '' !== $val && ! isset( $map_options[ $val ] ) ) {
 				$map_options[ $val ] = $val;
@@ -421,9 +508,9 @@ trait OptionsTabsRenderer {
 		echo $i->repeater(
 			'jaam-spec-groups',
 			__( 'گروه‌های مشخصات فنی صفحه محصول و جدول مقایسه', 'jaamstore' ),
-			(array) ( $o['spec_groups'] ?? [] ),
+			(array) ( $o['spec_groups'] ?? array() ),
 			static function ( string $idx, array $row ) use ( $i, $p ): string {
-				$base = $p . '[spec_groups][' . $idx . ']';
+				$base      = $p . '[spec_groups][' . $idx . ']';
 				$keys_text = '';
 				if ( isset( $row['keys_text'] ) ) {
 					$keys_text = self::safe_str( $row['keys_text'] ?? '' );
@@ -437,12 +524,21 @@ trait OptionsTabsRenderer {
 		);
 		echo '<p class="description">' . esc_html__( 'هر ویژگی جدیدی که بسازید و در هیچ گروهی نباشد، خودکار در گروه «سایر مشخصات» نمایش داده می‌شود و هرگز گم نمی‌شود.', 'jaamstore' ) . '</p>';
 
-		$daily = isset( $o['daily_price'] ) && is_array( $o['daily_price'] ) ? $o['daily_price'] : [];
+		$daily     = isset( $o['daily_price'] ) && is_array( $o['daily_price'] ) ? $o['daily_price'] : array();
 		$daily_cat = isset( $daily['category_id'] ) && is_scalar( $daily['category_id'] ) ? (int) $daily['category_id'] : 0;
 		echo $i->subsection(
 			__( 'لیست قیمت روز (/daily-price)', 'jaamstore' ),
 			$i->field_ajax_select( $p . '[daily_price][category_id]', __( 'دسته‌بندی پیش‌فرض لیست قیمت', 'jaamstore' ), 'categories', $daily_cat, self::term_title( $daily_cat ) )
-			. $i->field_text( $p . '[daily_price][per_page]', __( 'تعداد ردیف در هر صفحه', 'jaamstore' ), self::safe_str( $daily['per_page'] ?? 100 ), [ 'type' => 'number', 'min' => 1, 'max' => 500 ] )
+			. $i->field_text(
+				$p . '[daily_price][per_page]',
+				__( 'تعداد ردیف در هر صفحه', 'jaamstore' ),
+				self::safe_str( $daily['per_page'] ?? 100 ),
+				array(
+					'type' => 'number',
+					'min'  => 1,
+					'max'  => 500,
+				)
+			)
 			. $i->field_text( $p . '[daily_price][banner_text]', __( 'متن بنر بالای جدول', 'jaamstore' ), self::safe_str( $daily['banner_text'] ?? '' ) )
 		);
 
@@ -451,6 +547,12 @@ trait OptionsTabsRenderer {
 
 	/* ---------------- تب ۶: سفارش‌ها ---------------- */
 
+	/**
+	 * Render orders tab.
+	 *
+	 * @param array $o Array value.
+	 * @return void
+	 */
 	private static function render_orders_tab( array $o ): void {
 		self::open_form( 'orders', __( 'تنظیمات سبد خرید، ثبت سفارش و پیگیری', 'jaamstore' ), __( 'حالت پیش‌فرض دقیقاً مثل رفرنس است: ثبت درخواست بدون پرداخت آنلاین با کد پیگیری JM… و ثبت سفارش واقعی در ووکامرس با وضعیت «در انتظار تماس و تأیید».', 'jaamstore' ) );
 		$p = 'jaam_options[orders]';
@@ -459,21 +561,34 @@ trait OptionsTabsRenderer {
 			$p . '[mode]',
 			__( 'حالت عملکرد سفارش در سایت', 'jaamstore' ),
 			self::safe_str( $o['mode'] ?? '' ),
-			[
+			array(
 				'request' => 'ثبت درخواست سفارش استعلامی (بدون درگاه، کد پیگیری JM…)',
-				'online' => 'پرداخت آنلاین با درگاه‌های ووکامرس',
-			]
+				'online'  => 'پرداخت آنلاین با درگاه‌های ووکامرس',
+			)
 		);
 		echo $i->field_text( $p . '[buy_box_note]', __( 'متن راهنمای باکس خرید محصول', 'jaamstore' ), self::safe_str( $o['buy_box_note'] ?? '' ) );
 		echo $i->field_text( $p . '[shipping_note]', __( 'متن هزینه / شیوه ارسال', 'jaamstore' ), self::safe_str( $o['shipping_note'] ?? '' ) );
 		echo $i->field_textarea( $p . '[checkout_notice_text]', __( 'متن هشدار بالای فرم ثبت سفارش', 'jaamstore' ), self::safe_str( $o['checkout_notice_text'] ?? '' ) );
 		echo $i->field_textarea( $p . '[success_message]', __( 'پیام موفقیت ثبت سفارش', 'jaamstore' ), self::safe_str( $o['success_message'] ?? '' ) );
-		echo $i->field_text( $p . '[main_store_url]', __( 'نشانی ورود / حساب فروشگاه اصلی', 'jaamstore' ), self::safe_str( $o['main_store_url'] ?? '' ), [ 'type' => 'url', 'dir' => 'ltr' ] );
+		echo $i->field_text(
+			$p . '[main_store_url]',
+			__( 'نشانی ورود / حساب فروشگاه اصلی', 'jaamstore' ),
+			self::safe_str( $o['main_store_url'] ?? '' ),
+			array(
+				'type' => 'url',
+				'dir'  => 'ltr',
+			)
+		);
 		self::close_form();
 	}
 
 	/* ---------------- تب ۷: ابزارها ---------------- */
 
+	/**
+	 * Render tools tab.
+	 *
+	 * @return void
+	 */
 	private static function render_tools_tab(): void {
 		$i = self::instance();
 		?>
@@ -512,4 +627,6 @@ trait OptionsTabsRenderer {
 		</div>
 		<?php
 	}
+
+	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 }

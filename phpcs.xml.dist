@@ -3,10 +3,45 @@
     <description>قوانین کدنویسی قالب جم‌استور بر پایه WordPress Coding Standards</description>
     <file>jaamstore/inc</file>
     <exclude-pattern>*/tests/*</exclude-pattern>
-    <rule ref="WordPress"/>
+    <rule ref="WordPress">
+        <!-- ساختار PSR-4 قالب (JaamStore\ -> inc/) عمدی است و نام فایل‌ها دقیقاً
+             نام کلاس است؛ کنوانسیون class-*.php وردپرس با autoloader قالب ناسازگار
+             است، پس این دو sniff در سطح ruleset کنار گذاشته شده‌اند. -->
+        <exclude name="WordPress.Files.FileName"/>
+    </rule>
     <rule ref="WordPress.Security.ValidatedSanitizedInput">
         <properties>
-            <property name="customSanitizingFunctions" type="array"/>
+            <!-- متدهای داخلی که خروجی پاک‌سازی‌شده برمی‌گردانند (هرکدام ممیزی شده‌اند):
+                 sanitize_text_field/wp_kses/allowlist در بدنه‌شان اجرا می‌شود. -->
+            <property name="customSanitizingFunctions" type="array">
+                <element value="sanitize_image_value"/>
+                <element value="sanitize_section"/>
+                <element value="sanitize_colors"/>
+                <element value="sanitize_custom_specs"/>
+                <element value="sanitize_price_mode"/>
+                <element value="sanitize_orb_style"/>
+                <element value="sanitize_reading_time"/>
+                <element value="sanitize_faq_sections"/>
+                <element value="sanitize_terms_items"/>
+                <element value="sanitize_badges"/>
+                <element value="sanitize_channels"/>
+                <element value="sanitize_trusted_html"/>
+                <element value="clean_text"/>
+                <element value="clean_textarea"/>
+            </property>
+        </properties>
+    </rule>
+    <!-- خروجی‌های OptionsTabsRenderer (متدهای FieldRenderer با escape داخلی کامل)
+         با phpcs:disable موضعی در همان فایل پوشش داده شده‌اند؛ sniff زنجیرهٔ
+         self::instance()->method() را نمی‌شناسد و customEscapingFunctions روی
+         نام نمایشی اول (self) کلید می‌خورد، پس ثبت در ruleset اثری ندارد. -->
+    <rule ref="WordPress.WP.Capabilities">
+        <properties>
+            <!-- قابلیت‌های ووکامرس (خارج از هسته وردپرس) که در این قالب استفاده می‌شوند. -->
+            <property name="custom_capabilities" type="array">
+                <element value="manage_woocommerce"/>
+                <element value="manage_product_terms"/>
+            </property>
         </properties>
     </rule>
 </ruleset>

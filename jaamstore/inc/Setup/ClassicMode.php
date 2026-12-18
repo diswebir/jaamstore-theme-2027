@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * حالت کلاسیک ۱۰۰٪ — حذف کامل گوتنبرگ (Zero Gutenberg).
  *
@@ -13,10 +12,20 @@ declare( strict_types=1 );
  * @subpackage Setup
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Setup;
 
+/**
+ * Classic mode.
+ */
 class ClassicMode {
 
+	/**
+	 * Register.
+	 *
+	 * @return void
+	 */
 	public static function register(): void {
 		// الف) غیرفعال‌سازی کامل Block Editor در تمام بخش‌ها.
 		add_filter( 'use_block_editor_for_post', '__return_false', 100 );
@@ -34,22 +43,33 @@ class ClassicMode {
 		add_filter( 'woocommerce_product_editor_enabled', '__return_false', 100 );
 
 		// ب) پاک‌سازی CSS گوتنبرگ از فرانت‌اند.
-		add_action( 'wp_enqueue_scripts', [ __CLASS__, 'dequeue_block_styles' ], 100 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'dequeue_block_styles' ), 100 );
 
 		// ج) حرفه‌ای‌سازی ویرایشگر کلاسیک TinyMCE.
-		add_filter( 'mce_buttons', [ __CLASS__, 'classic_toolbar' ] );
-		add_filter( 'mce_buttons_2', [ __CLASS__, 'classic_toolbar_second_row' ] );
-		add_filter( 'tiny_mce_before_init', [ __CLASS__, 'tinymce_rtl_init' ] );
+		add_filter( 'mce_buttons', array( __CLASS__, 'classic_toolbar' ) );
+		add_filter( 'mce_buttons_2', array( __CLASS__, 'classic_toolbar_second_row' ) );
+		add_filter( 'tiny_mce_before_init', array( __CLASS__, 'tinymce_rtl_init' ) );
 	}
 
 	/** حذف wp-block-library، wp-block-library-theme، wc-blocks-style و global-styles. */
+	/**
+	 * Dequeue block styles.
+	 *
+	 * @return void
+	 */
 	public static function dequeue_block_styles(): void {
-		foreach ( [ 'wp-block-library', 'wp-block-library-theme', 'wc-blocks-style', 'global-styles', 'wp-block-template' ] as $handle ) {
+		foreach ( array( 'wp-block-library', 'wp-block-library-theme', 'wc-blocks-style', 'global-styles', 'wp-block-template' ) as $handle ) {
 			wp_dequeue_style( $handle );
 		}
 	}
 
 	/** ردیف اول نوار ابزار TinyMCE دست نخورده می‌ماند (Bold، Italic و...). */
+	/**
+	 * Classic toolbar.
+	 *
+	 * @param array $buttons Buttons.
+	 * @return array
+	 */
 	public static function classic_toolbar( array $buttons ): array {
 		return $buttons;
 	}
@@ -59,8 +79,13 @@ class ClassicMode {
 	 * H2/H3 برای فهرست مطالب خودکار مقاله)، رنگ متن، چسباندن به صورت متن ساده،
 	 * جدول/لیست و ترازها.
 	 */
-	public static function classic_toolbar_second_row( array $buttons ): array {
-		return [
+	/**
+	 * Classic toolbar second row.
+	 *
+	 * @return array
+	 */
+	public static function classic_toolbar_second_row(): array {
+		return array(
 			'styleselect',
 			'underline',
 			'strikethrough',
@@ -78,13 +103,19 @@ class ClassicMode {
 			'unlink',
 			'charmap',
 			'fullscreen',
-		];
+		);
 	}
 
+	/**
+	 * Tinymce rtl init.
+	 *
+	 * @param array $init Init.
+	 * @return array
+	 */
 	public static function tinymce_rtl_init( array $init ): array {
 		$init['directionality'] = 'rtl';
-		$init['language'] = 'fa';
-		$init['body_class'] = 'jaam-classic-editor';
+		$init['language']       = 'fa';
+		$init['body_class']     = 'jaam-classic-editor';
 		// سرفصل‌های آماده برای مقالات مجله و توضیحات محصول (H2/H3 مبنای TOC فاز ۷ است).
 		$init['block_formats'] = 'بند=p; تیتر اصلی=h2; تیتر فرعی=h3; نقل قول=blockquote';
 		return $init;

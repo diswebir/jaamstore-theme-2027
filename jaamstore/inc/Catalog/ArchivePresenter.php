@@ -11,6 +11,9 @@
 
 namespace JaamStore\Catalog;
 
+/**
+ * Archive presenter.
+ */
 final class ArchivePresenter {
 
 	/**
@@ -18,16 +21,27 @@ final class ArchivePresenter {
 	 *
 	 * @return array<string,string>
 	 */
+	/**
+	 * Sort options.
+	 *
+	 * @return array
+	 */
 	public static function sort_options(): array {
-		return [
+		return array(
 			'default'   => __( 'پیش‌فرض', 'jaamstore' ),
 			'new'       => __( 'جدیدترین', 'jaamstore' ),
 			'cheap'     => __( 'ارزان‌ترین', 'jaamstore' ),
 			'expensive' => __( 'گران‌ترین', 'jaamstore' ),
-		];
+		);
 	}
 
 	/** برچسب ظرفیت حافظه: مقدار 1024 (و معادل رفرنس «1») یعنی یک ترابایت. */
+	/**
+	 * Storage label.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
 	public static function storage_label( string $value ): string {
 		$value = trim( $value );
 		if ( '1024' === $value || '1' === $value ) {
@@ -40,6 +54,12 @@ final class ArchivePresenter {
 	}
 
 	/** برچسب رم (گیگابایت با ارقام فارسی). */
+	/**
+	 * Ram label.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
 	public static function ram_label( string $value ): string {
 		$value = trim( $value );
 		if ( '' === $value ) {
@@ -49,11 +69,23 @@ final class ArchivePresenter {
 	}
 
 	/** آیا با این وضعیت دست‌کم یک فیلتر فعال است؟ (مبنای حالت خالی دوحالته رفرنس). */
+	/**
+	 * Has active filters.
+	 *
+	 * @param array $state State.
+	 * @return bool
+	 */
 	public static function has_active_filters( array $state ): bool {
-		return [] !== self::chips( $state, '' );
+		return array() !== self::chips( $state, '' );
 	}
 
 	/** شمار فیلترهای فعال برای دکمه فیلتر موبایل (هر گروه یک فیلتر). */
+	/**
+	 * Active filter count.
+	 *
+	 * @param array $state State.
+	 * @return int
+	 */
 	public static function active_filter_count( array $state ): int {
 		return count( self::chips( $state, '' ) );
 	}
@@ -66,19 +98,27 @@ final class ArchivePresenter {
 	 * @param array  $extra پارامترهای نمایشی حفظ‌شدنی (مثل view) که در URL حذف نمی‌شوند.
 	 * @return array
 	 */
-	public static function chips( array $state, string $base = '', array $extra = [] ): array {
-		$chips = [];
+	/**
+	 * Chips.
+	 *
+	 * @param array  $state State.
+	 * @param string $base Base.
+	 * @param array  $extra Extra.
+	 * @return array
+	 */
+	public static function chips( array $state, string $base = '', array $extra = array() ): array {
+		$chips = array();
 
 		$make_url = static function ( array $remove ) use ( $state, $base, $extra ): string {
 			if ( '' === $base ) {
 				return '';
 			}
-			$params = [];
-			$q = isset( $state['q'] ) ? (string) $state['q'] : '';
+			$params = array();
+			$q      = isset( $state['q'] ) ? (string) $state['q'] : '';
 			if ( '' !== $q && ! in_array( 'q', $remove, true ) ) {
 				$params['q'] = $q;
 			}
-			foreach ( [ 'category', 'brand', 'storage', 'ram' ] as $key ) {
+			foreach ( array( 'category', 'brand', 'storage', 'ram' ) as $key ) {
 				if ( ! empty( $state[ $key ] ) && ! in_array( $key, $remove, true ) ) {
 					$params[ $key ] = (string) $state[ $key ];
 				}
@@ -106,75 +146,75 @@ final class ArchivePresenter {
 
 		// ترتیب و برچسب‌ها عین چیپ‌های رفرنس: جستجو، برند، موجود، رم، حافظه، از/تا قیمت.
 		if ( ! empty( $state['q'] ) ) {
-			$chips[] = [
+			$chips[] = array(
 				'key'   => 'q',
 				'label' => sprintf(
 					/* translators: %s عبارت جستجو */
 					__( 'جستجو: %s', 'jaamstore' ),
 					(string) $state['q']
 				),
-				'url'   => $make_url( [ 'q' ] ),
-			];
+				'url'   => $make_url( array( 'q' ) ),
+			);
 		}
 		if ( ! empty( $state['brand'] ) ) {
-			$chips[] = [
+			$chips[] = array(
 				'key'   => 'brand',
 				'label' => (string) $state['brand'],
-				'url'   => $make_url( [ 'brand' ] ),
-			];
+				'url'   => $make_url( array( 'brand' ) ),
+			);
 		}
 		if ( ! empty( $state['available'] ) ) {
-			$chips[] = [
+			$chips[] = array(
 				'key'   => 'available',
 				'label' => __( 'موجود', 'jaamstore' ),
-				'url'   => $make_url( [ 'available' ] ),
-			];
+				'url'   => $make_url( array( 'available' ) ),
+			);
 		}
 		if ( ! empty( $state['ram'] ) ) {
-			$chips[] = [
+			$chips[] = array(
 				'key'   => 'ram',
 				'label' => sprintf(
 					/* translators: %s ظرفیت رم */
 					__( 'رم %s', 'jaamstore' ),
 					self::ram_label( (string) $state['ram'] )
 				),
-				'url'   => $make_url( [ 'ram' ] ),
-			];
+				'url'   => $make_url( array( 'ram' ) ),
+			);
 		}
 		if ( ! empty( $state['storage'] ) ) {
-			$chips[] = [
+			$chips[] = array(
 				'key'   => 'storage',
 				'label' => sprintf(
 					/* translators: %s ظرفیت حافظه */
 					__( 'حافظه %s', 'jaamstore' ),
 					self::storage_label( (string) $state['storage'] )
 				),
-				'url'   => $make_url( [ 'storage' ] ),
-			];
+				'url'   => $make_url( array( 'storage' ) ),
+			);
 		}
 		$min = isset( $state['min'] ) ? (float) $state['min'] : 0.0;
 		$max = isset( $state['max'] ) ? (float) $state['max'] : 0.0;
 		if ( $min > 0 ) {
-			$chips[] = [
+			$chips[] = array(
 				'key'   => 'min',
 				'label' => sprintf(
 					/* translators: %s حداقل قیمت */
 					__( 'از %s تومان', 'jaamstore' ),
 					Normalizer::format_price( $min )
 				),
-				'url'   => $make_url( [ 'min' ] ),
-			];
+				'url'   => $make_url( array( 'min' ) ),
+			);
 		}
 		if ( $max > 0 ) {
-			$chips[] = [
+			$chips[] = array(
 				'key'   => 'max',
 				'label' => sprintf(
 					/* translators: %s حداکثر قیمت */
 					__( 'تا %s تومان', 'jaamstore' ),
 					Normalizer::format_price( $max )
 				),
-				'url'   => $make_url( [ 'max' ] ),
-			];
+				'url'   => $make_url( array( 'max' ) ),
+			);
 		}
 
 		return $chips;
@@ -186,14 +226,21 @@ final class ArchivePresenter {
 	 *
 	 * @return array<int,int|string>
 	 */
+	/**
+	 * Pager items.
+	 *
+	 * @param int $page Page.
+	 * @param int $pages Pages.
+	 * @return array
+	 */
 	public static function pager_items( int $page, int $pages ): array {
 		$pages = max( 1, $pages );
-		$page = max( 1, min( $pages, $page ) );
+		$page  = max( 1, min( $pages, $page ) );
 		if ( $pages <= 7 ) {
 			return range( 1, $pages );
 		}
-		$want = [ 1, 2, $page - 1, $page, $page + 1, $pages - 1, $pages ];
-		$nums = [];
+		$want = array( 1, 2, $page - 1, $page, $page + 1, $pages - 1, $pages );
+		$nums = array();
 		foreach ( $want as $n ) {
 			if ( $n >= 1 && $n <= $pages ) {
 				$nums[ $n ] = true;
@@ -202,19 +249,25 @@ final class ArchivePresenter {
 		$nums = array_keys( $nums );
 		sort( $nums, SORT_NUMERIC );
 
-		$out = [];
+		$out  = array();
 		$prev = 0;
 		foreach ( $nums as $n ) {
 			if ( $prev && $n - $prev > 1 ) {
 				$out[] = '…';
 			}
 			$out[] = $n;
-			$prev = $n;
+			$prev  = $n;
 		}
 		return $out;
 	}
 
 	/** پارامتر پول برای URL: عدد صحیح بدون اعشار اضافی. */
+	/**
+	 * Money param.
+	 *
+	 * @param float $value Value.
+	 * @return string
+	 */
 	private static function money_param( float $value ): string {
 		return (string) (int) round( $value );
 	}

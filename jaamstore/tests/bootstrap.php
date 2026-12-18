@@ -39,6 +39,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 			return trim( strip_tags( (string) $text ) );
 		}
 	}
+	if ( ! function_exists( 'wp_json_encode' ) ) {
+		function wp_json_encode( $data, $options = 0, $depth = 512 ) { // phpcs:ignore
+			return json_encode( $data, $options, $depth );
+		}
+	}
 	// ترجمه حداقلی (فاز ۵: کلاس‌های جدید نام‌فضادار __() صدا می‌زنند).
 	if ( ! function_exists( '__' ) ) {
 		function __( $text, $domain = 'default' ) { // phpcs:ignore
@@ -57,6 +62,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	}
 	if ( ! function_exists( 'sanitize_text_field' ) ) {
 		function sanitize_text_field( $str ) { // phpcs:ignore
+			// عین هسته وردپرس: آرایه/آبجکت ورودی رشتهٔ خالی می‌دهد (بدون هشدار).
+			if ( is_array( $str ) || is_object( $str ) ) {
+				return '';
+			}
 			$str = strip_tags( (string) $str );
 			$str = (string) preg_replace( '/[\r\n\t ]+/', ' ', $str );
 			return trim( $str );

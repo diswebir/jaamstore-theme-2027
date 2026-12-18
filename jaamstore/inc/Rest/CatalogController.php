@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * اندپوینت جستجوی کاتالوگ برای باکس جستجوی زنده هدر (فاز ۴ گام ۱).
  *
@@ -15,12 +14,17 @@ declare( strict_types=1 );
  * @subpackage Rest
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Rest;
 
 use JaamStore\Catalog\CollectionQuery;
 use JaamStore\Catalog\Normalizer;
 use JaamStore\Navigation\MegaMenuResolver;
 
+/**
+ * Catalog controller.
+ */
 class CatalogController {
 
 	/**
@@ -37,11 +41,21 @@ class CatalogController {
 	private const MAX_CATEGORIES = 3;
 
 	/** ثبت هوک rest_api_init. */
+	/**
+	 * Register.
+	 *
+	 * @return void
+	 */
 	public static function register(): void {
-		add_action( 'rest_api_init', [ __CLASS__, 'register_routes' ] );
+		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 	}
 
 	/** ثبت روت کاتالوگ. */
+	/**
+	 * Register routes.
+	 *
+	 * @return void
+	 */
 	public static function register_routes(): void {
 		if ( ! function_exists( 'register_rest_route' ) ) {
 			return;
@@ -49,32 +63,32 @@ class CatalogController {
 		register_rest_route(
 			'jaamstore/v1',
 			'/catalog',
-			[
+			array(
 				'methods'             => 'GET',
-				'callback'            => [ __CLASS__, 'handle_catalog' ],
+				'callback'            => array( __CLASS__, 'handle_catalog' ),
 				'permission_callback' => static function (): bool {
 					return true;
 				},
-				'args'                => [
-					'q'        => [
+				'args'                => array(
+					'q'        => array(
 						'type'    => 'string',
 						'default' => '',
-					],
-					'limit'    => [
+					),
+					'limit'    => array(
 						'type'    => 'integer',
 						'default' => self::DEFAULT_LIMIT,
-					],
+					),
 					// پیکر مقایسه (فاز ۶): فیلتر دسته (slug/id) و صفحه‌بندی.
-					'category' => [
+					'category' => array(
 						'type'    => 'string',
 						'default' => '',
-					],
-					'page'     => [
+					),
+					'page'     => array(
 						'type'    => 'integer',
 						'default' => 1,
-					],
-				],
-			]
+					),
+				),
+			)
 		);
 	}
 
@@ -83,6 +97,12 @@ class CatalogController {
 	 *
 	 * @param \WP_REST_Request $request درخواست REST.
 	 * @return array{q:string,total:int,products:array<int,array<string,mixed>>,categories:array<int,array<string,mixed>>}
+	 */
+	/**
+	 * Handle catalog.
+	 *
+	 * @param mixed $request Request.
+	 * @return array
 	 */
 	public static function handle_catalog( $request ): array {
 		$q        = trim( (string) $request->get_param( 'q' ) );
@@ -93,38 +113,44 @@ class CatalogController {
 		// کوئری کاملاً خالی پاسخ کوتاه می‌دهد و دیتابیس را درگیر نمی‌کند؛
 		// ولی پیکر مقایسه با دسته خالی هم مرور می‌کند (فاز ۶).
 		if ( '' === $q && '' === $category ) {
-			return [
+			return array(
 				'q'          => '',
 				'total'      => 0,
-				'products'   => [],
-				'categories' => [],
-			];
+				'products'   => array(),
+				'categories' => array(),
+			);
 		}
 
 		$result   = CollectionQuery::query(
-			[
+			array(
 				'q'        => $q,
 				'limit'    => $limit,
 				'page'     => $page,
 				'category' => $category,
-			]
+			)
 		);
-		$products = [];
-		foreach ( (array) ( $result['products'] ?? [] ) as $dto ) {
+		$products = array();
+		foreach ( (array) ( $result['products'] ?? array() ) as $dto ) {
 			if ( is_array( $dto ) ) {
 				$products[] = self::shape_product( $dto );
 			}
 		}
 
-		return [
+		return array(
 			'q'          => $q,
 			'total'      => (int) ( $result['total'] ?? 0 ),
 			'products'   => $products,
 			'categories' => self::match_categories( $q, self::MAX_CATEGORIES ),
-		];
+		);
 	}
 
-	/** clamp مقدار limit بین ۱ و سقف مجاز؛ نامعتبر یعنی پیش‌فرض. */
+	/** Clamp مقدار limit بین ۱ و سقف مجاز؛ نامعتبر یعنی پیش‌فرض. */
+	/**
+	 * Clamp limit.
+	 *
+	 * @param mixed $raw Raw.
+	 * @return int
+	 */
 	private static function clamp_limit( $raw ): int {
 		$limit = (int) $raw;
 		if ( $limit < 1 ) {
@@ -139,8 +165,14 @@ class CatalogController {
 	 * @param array<string,mixed> $dto
 	 * @return array<string,mixed>
 	 */
+	/**
+	 * Shape product.
+	 *
+	 * @param array $dto Dto.
+	 * @return array
+	 */
 	public static function shape_product( array $dto ): array {
-		return [
+		return array(
 			'id'          => (int) ( $dto['id'] ?? 0 ),
 			'short_name'  => (string) ( $dto['short_name'] ?? ( $dto['name'] ?? '' ) ),
 			'caption'     => (string) ( $dto['caption'] ?? '' ),
@@ -149,7 +181,7 @@ class CatalogController {
 			'url'         => (string) ( $dto['url'] ?? '' ),
 			'can_order'   => ! empty( $dto['can_order'] ),
 			'in_stock'    => ! empty( $dto['in_stock'] ),
-		];
+		);
 	}
 
 	/**
@@ -158,13 +190,19 @@ class CatalogController {
 	 * @param array<string,mixed> $term شامل name/slug/count/url.
 	 * @return array<string,mixed>
 	 */
+	/**
+	 * Shape category.
+	 *
+	 * @param array $term Term.
+	 * @return array
+	 */
 	public static function shape_category( array $term ): array {
-		return [
+		return array(
 			'name'  => (string) ( $term['name'] ?? '' ),
 			'slug'  => (string) ( $term['slug'] ?? '' ),
 			'url'   => (string) ( $term['url'] ?? '' ),
 			'count' => (int) ( $term['count'] ?? 0 ),
-		];
+		);
 	}
 
 	/**
@@ -172,25 +210,32 @@ class CatalogController {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
+	/**
+	 * Match categories.
+	 *
+	 * @param string $q Value.
+	 * @param int    $limit Limit.
+	 * @return array
+	 */
 	public static function match_categories( string $q, int $limit = self::MAX_CATEGORIES ): array {
 		$needle = Normalizer::normalize_search( trim( $q ) );
 		if ( '' === $needle || ! function_exists( 'get_terms' ) ) {
-			return [];
+			return array();
 		}
 		$terms = get_terms(
-			[
+			array(
 				'taxonomy'   => 'product_cat',
 				'hide_empty' => false,
-			]
+			)
 		);
 		if ( ! is_array( $terms ) ) {
-			return [];
+			return array();
 		}
 		if ( function_exists( 'is_wp_error' ) && is_wp_error( $terms ) ) {
-			return [];
+			return array();
 		}
 
-		$out = [];
+		$out = array();
 		foreach ( $terms as $term ) {
 			if ( ! is_object( $term ) || ! isset( $term->name ) || '' === (string) $term->name ) {
 				continue;
@@ -203,12 +248,12 @@ class CatalogController {
 				continue;
 			}
 			$out[] = self::shape_category(
-				[
+				array(
 					'name'  => (string) $term->name,
 					'slug'  => (string) ( $term->slug ?? '' ),
 					'count' => (int) ( $term->count ?? 0 ),
 					'url'   => MegaMenuResolver::term_url( $term ),
-				]
+				)
 			);
 			if ( count( $out ) >= $limit ) {
 				break;
@@ -217,7 +262,14 @@ class CatalogController {
 		return $out;
 	}
 
-	/** strpos آگاه از UTF-8. */
+	/** جستجوی زیررشته با strpos آگاه از UTF-8. */
+	/**
+	 * Contains.
+	 *
+	 * @param string $haystack Haystack.
+	 * @param string $needle Needle.
+	 * @return bool
+	 */
 	private static function contains( string $haystack, string $needle ): bool {
 		if ( function_exists( 'mb_strpos' ) ) {
 			return false !== mb_strpos( $haystack, $needle, 0, 'UTF-8' );

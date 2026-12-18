@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * اندپوینت داده جدول مقایسه (فاز ۶ گام ۲).
  *
@@ -11,23 +10,38 @@ declare( strict_types=1 );
  * @subpackage Rest
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Rest;
 
 use JaamStore\Admin\ThemeOptions\OptionsStorage;
 use JaamStore\Catalog\AttributeMapper;
 use JaamStore\Compare\CompareData;
 
+/**
+ * Compare controller.
+ */
 class CompareController {
 
 	/** سقف محصولات جدول مقایسه. */
 	private const MAX_PRODUCTS = 4;
 
 	/** ثبت هوک rest_api_init. */
+	/**
+	 * Register.
+	 *
+	 * @return void
+	 */
 	public static function register(): void {
-		add_action( 'rest_api_init', [ __CLASS__, 'register_routes' ] );
+		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 	}
 
 	/** ثبت روت مقایسه. */
+	/**
+	 * Register routes.
+	 *
+	 * @return void
+	 */
 	public static function register_routes(): void {
 		if ( ! function_exists( 'register_rest_route' ) ) {
 			return;
@@ -35,19 +49,19 @@ class CompareController {
 		register_rest_route(
 			'jaamstore/v1',
 			'/compare',
-			[
+			array(
 				'methods'             => 'GET',
-				'callback'            => [ __CLASS__, 'handle_compare' ],
+				'callback'            => array( __CLASS__, 'handle_compare' ),
 				'permission_callback' => static function (): bool {
 					return true;
 				},
-				'args'                => [
-					'ids' => [
+				'args'                => array(
+					'ids' => array(
 						'type'    => 'string',
 						'default' => '',
-					],
-				],
-			]
+					),
+				),
+			)
 		);
 	}
 
@@ -57,9 +71,15 @@ class CompareController {
 	 * @param \WP_REST_Request $request
 	 * @return array{products:array,groups:array,min_price_id:int}
 	 */
+	/**
+	 * Handle compare.
+	 *
+	 * @param mixed $request Request.
+	 * @return array
+	 */
 	public static function handle_compare( $request ): array {
 		$raw = is_object( $request ) ? (string) $request->get_param( 'ids' ) : '';
-		$ids = [];
+		$ids = array();
 		foreach ( explode( ',', $raw ) as $part ) {
 			$id = (int) trim( $part );
 			if ( $id > 0 && ! in_array( $id, $ids, true ) ) {
@@ -70,7 +90,7 @@ class CompareController {
 			}
 		}
 
-		$dtos = [];
+		$dtos = array();
 		foreach ( $ids as $id ) {
 			$dto = StateController::dto_for_id( $id );
 			if ( null !== $dto ) {
@@ -78,7 +98,7 @@ class CompareController {
 			}
 		}
 
-		$shop = OptionsStorage::get_section( 'shop' );
+		$shop        = OptionsStorage::get_section( 'shop' );
 		$spec_groups = isset( $shop['spec_groups'] ) && is_array( $shop['spec_groups'] ) && $shop['spec_groups']
 			? $shop['spec_groups']
 			: AttributeMapper::default_spec_groups();

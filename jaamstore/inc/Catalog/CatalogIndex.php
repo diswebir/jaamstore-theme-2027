@@ -27,33 +27,68 @@ declare( strict_types=1 );
 
 namespace JaamStore\Catalog;
 
+/**
+ * Catalog index.
+ */
 final class CatalogIndex {
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- این کلاس لایهٔ دسترسی به جدول ایندکس اختصاصی کاتالوگ است؛ API هسته جایگزین کوئری تایپ‌دار روی جدول اختصاصی نیست و کش شیء برای داده‌ای که با هر ذخیره/حذف محصول باطل می‌شود سودی ندارد.
 
 	public const TABLE_VERSION = 1;
 
 	private const OPTION_VERSION = 'jaamstore_catalog_table_version';
-	private const MAX_BACKFILL = 5000;
-	private const MAX_QUERY_IDS = 5000;
+	private const MAX_BACKFILL   = 5000;
+	private const MAX_QUERY_IDS  = 5000;
 
+	/**
+	 * آیا آمادگی جدول ایندکس در همین درخواست بررسی شده است؟
+	 *
+	 * @var bool
+	 */
 	private static bool $ready_checked = false;
+
+	/**
+	 * آیا جدول ایندکس کاتالوگ آماده (ساخته و به‌روز) است؟
+	 *
+	 * @var bool
+	 */
 	private static bool $ready = false;
+
+	/**
+	 * آیا backfill ایندکس در همین درخواست در حال اجراست؟ (جلوگیری از تکرار)
+	 *
+	 * @var bool
+	 */
 	private static bool $backfill_running = false;
 
 	/** ثبت هوک‌ها: نصب هنگام فعال‌سازی + بررسی نسخه در هر init. */
+	/**
+	 * Register hooks.
+	 *
+	 * @return void
+	 */
 	public static function register_hooks(): void {
 		if ( ! function_exists( 'add_action' ) ) {
 			return;
 		}
-		add_action( 'after_switch_theme', [ self::class, 'on_activation' ] );
-		add_action( 'init', [ self::class, 'maybe_install' ] );
+		add_action( 'after_switch_theme', array( self::class, 'on_activation' ) );
+		add_action( 'init', array( self::class, 'maybe_install' ) );
 	}
 
+	/**
+	 * Table name.
+	 *
+	 * @return string
+	 */
 	public static function table_name(): string {
 		global $wpdb;
 		$prefix = isset( $wpdb ) && is_object( $wpdb ) && isset( $wpdb->prefix ) ? (string) $wpdb->prefix : 'wp_';
 		return $prefix . 'jaam_catalog_index';
 	}
 
+	/**
+	 * Wpdb.
+	 */
 	private static function wpdb() {
 		global $wpdb;
 		return isset( $wpdb ) && is_object( $wpdb ) ? $wpdb : null;
@@ -62,6 +97,11 @@ final class CatalogIndex {
 	/**
 	 * ساخت/به‌روزرسانی جدول با dbDelta (همان الگوی SessionStore).
 	 * اگر dbDelta در دسترس نباشد (مثلاً محیط تست بدون WP) بی‌صدا رد می‌شود.
+	 */
+	/**
+	 * Install.
+	 *
+	 * @return bool
 	 */
 	public static function install(): bool {
 		$wpdb = self::wpdb();
@@ -107,6 +147,11 @@ final class CatalogIndex {
 	}
 
 	/** فعال‌سازی قالب: نصب جدول + بک‌فیل کامل (بدون اقدام دستی ادمین). */
+	/**
+	 * On activation.
+	 *
+	 * @return void
+	 */
 	public static function on_activation(): void {
 		if ( self::install() ) {
 			self::backfill_all();
@@ -114,6 +159,11 @@ final class CatalogIndex {
 	}
 
 	/** بررسی نسخه در init: پس از ارتقای نسخه قالب، جدول تازه و بک‌فیل می‌شود. */
+	/**
+	 * Maybe install.
+	 *
+	 * @return void
+	 */
 	public static function maybe_install(): void {
 		if ( self::$backfill_running || ! self::wpdb() || ! function_exists( 'get_option' ) ) {
 			return;
@@ -124,6 +174,11 @@ final class CatalogIndex {
 		self::on_activation();
 	}
 
+	/**
+	 * Table exists.
+	 *
+	 * @return bool
+	 */
 	private static function table_exists(): bool {
 		$wpdb = self::wpdb();
 		if ( ! $wpdb || ! method_exists( $wpdb, 'get_var' ) ) {
@@ -134,14 +189,24 @@ final class CatalogIndex {
 		return null !== $found;
 	}
 
+	/**
+	 * Row count.
+	 *
+	 * @return int
+	 */
 	private static function row_count(): int {
 		$wpdb = self::wpdb();
 		if ( ! $wpdb || ! method_exists( $wpdb, 'get_var' ) ) {
 			return 0;
 		}
-		return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . self::table_name() );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::table_name() ) );
 	}
 
+	/**
+	 * Catalog has products.
+	 *
+	 * @return bool
+	 */
 	private static function catalog_has_products(): bool {
 		if ( function_exists( 'wp_count_posts' ) ) {
 			$counts = wp_count_posts( 'product' );
@@ -161,6 +226,11 @@ final class CatalogIndex {
 	 * اطمینان از آماده‌بودن جدول برای کوئری — خودترمیم در هر درخواست:
 	 * جدول حذف/خالی/قدیمی باشد، همان درخواست آن را می‌سازد و پر می‌کند.
 	 * نتیجه در سطح درخواست کش می‌شود (یک بار بررسی).
+	 */
+	/**
+	 * Ensure ready.
+	 *
+	 * @return bool
 	 */
 	public static function ensure_ready(): bool {
 		if ( self::$ready_checked ) {
@@ -191,6 +261,12 @@ final class CatalogIndex {
 	 * بک‌فیل کامل جدول از روی DTO محصولات (همان مسیر rebuild_all_index
 	 * که متاها را هم می‌نویسد و از آن طریق upsert می‌شود).
 	 */
+	/**
+	 * Backfill all.
+	 *
+	 * @param int $max Max.
+	 * @return int
+	 */
 	public static function backfill_all( int $max = self::MAX_BACKFILL ): int {
 		if ( self::$backfill_running ) {
 			return 0;
@@ -211,6 +287,12 @@ final class CatalogIndex {
 	}
 
 	/** کلید نرمال‌شده برند برای مقایسه تایپ‌دار (اپل ← apple، موبو ← موبو). */
+	/**
+	 * Brand key.
+	 *
+	 * @param string $brand Brand.
+	 * @return string
+	 */
 	public static function brand_key( string $brand ): string {
 		return Normalizer::normalize_search( $brand );
 	}
@@ -220,13 +302,20 @@ final class CatalogIndex {
 	 * dedupe رویدادهای ووکامرس در ProductAdapter انجام می‌شود؛ اینجا هر فراخوانی
 	 * یک replace است.
 	 */
+	/**
+	 * Upsert product.
+	 *
+	 * @param int   $id Value.
+	 * @param array $dto Dto.
+	 * @return bool
+	 */
 	public static function upsert_product( int $id, array $dto ): bool {
 		$wpdb = self::wpdb();
 		if ( ! $wpdb || $id <= 0 || ! method_exists( $wpdb, 'replace' ) ) {
 			return false;
 		}
-		$now = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
-		$row = [
+		$now    = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
+		$row    = array(
 			'product_id'  => $id,
 			'brand'       => (string) ( $dto['brand'] ?? '' ),
 			'brand_key'   => self::brand_key( (string) ( $dto['brand'] ?? '' ) ),
@@ -239,23 +328,29 @@ final class CatalogIndex {
 			'on_sale'     => ! empty( $dto['on_sale'] ) ? 1 : 0,
 			'search_text' => (string) ( $dto['search_index'] ?? '' ),
 			'updated_at'  => $now,
-		];
+		);
 		$result = $wpdb->replace(
 			self::table_name(),
 			$row,
-			[ '%d', '%s', '%s', '%s', '%s', '%f', '%d', '%d', '%d', '%d', '%s', '%s' ]
+			array( '%d', '%s', '%s', '%s', '%s', '%f', '%d', '%d', '%d', '%d', '%s', '%s' )
 		);
 		return false !== $result;
 	}
 
 	/** حذف ردیف محصول (زباله/حذف) — هوک در ProductAdapter ثبت می‌شود. */
+	/**
+	 * Delete product by id.
+	 *
+	 * @param mixed $id Value.
+	 * @return void
+	 */
 	public static function delete_product_by_id( $id ): void {
 		$wpdb = self::wpdb();
 		$id   = (int) $id;
 		if ( ! $wpdb || $id <= 0 || ! method_exists( $wpdb, 'delete' ) ) {
 			return;
 		}
-		$wpdb->delete( self::table_name(), [ 'product_id' => $id ], [ '%d' ] );
+		$wpdb->delete( self::table_name(), array( 'product_id' => $id ), array( '%d' ) );
 	}
 
 	/**
@@ -264,12 +359,18 @@ final class CatalogIndex {
 	 * @param array{terms?:string[],brand?:string,storage?:string,ram?:string,min?:float,max?:float,available?:bool,require_orderable?:bool,source?:string,force_brand_apple?:bool} $filters
 	 * @return array{0:string,1:array} [meta-sql با placeholder، آرگومان‌ها]
 	 */
+	/**
+	 * Build query.
+	 *
+	 * @param array $filters Filters.
+	 * @return array
+	 */
 	public static function build_query( array $filters ): array {
-		$where = [ '1=1' ];
-		$args  = [];
+		$where = array( '1=1' );
+		$args  = array();
 
-		$terms = [];
-		foreach ( (array) ( $filters['terms'] ?? [] ) as $term ) {
+		$terms = array();
+		foreach ( (array) ( $filters['terms'] ?? array() ) as $term ) {
 			$term = trim( (string) $term );
 			if ( '' !== $term ) {
 				$terms[] = $term;
@@ -278,9 +379,9 @@ final class CatalogIndex {
 		if ( $terms ) {
 			// FULLTEXT برای مقیاس: همه ترم‌ها + اجباری؛ ترم‌های کوتاه (<۴ نویسه
 			// که ft_min_word_len حذفشان می‌کند) با LIKE روی ستون تایپ‌دار پوشش داده می‌شوند.
-			$bool_terms = [];
+			$bool_terms = array();
 			foreach ( $terms as $term ) {
-				$bool_terms[] = '+' . str_replace( [ '+', '-', '*', '"', '(', ')', '~' ], '', $term );
+				$bool_terms[] = '+' . str_replace( array( '+', '-', '*', '"', '(', ')', '~' ), '', $term );
 			}
 			$where[] = 'MATCH (search_text) AGAINST (%s IN BOOLEAN MODE)';
 			$args[]  = implode( ' ', $bool_terms );
@@ -333,13 +434,17 @@ final class CatalogIndex {
 			$where[] = 'on_sale = 1';
 		}
 
-		$sql = 'SELECT product_id FROM ' . self::table_name()
-			. ' WHERE ' . implode( ' AND ', $where )
-			. ' LIMIT ' . self::MAX_QUERY_IDS;
+		$sql = 'SELECT product_id FROM %i WHERE ' . implode( ' AND ', $where ) . ' LIMIT ' . self::MAX_QUERY_IDS;
 
-		return [ $sql, $args ];
+		return array( $sql, array_merge( array( self::table_name() ), $args ) );
 	}
 
+	/**
+	 * Esc like.
+	 *
+	 * @param string $term Term.
+	 * @return string
+	 */
 	private static function esc_like( string $term ): string {
 		$wpdb = self::wpdb();
 		if ( $wpdb && method_exists( $wpdb, 'esc_like' ) ) {
@@ -353,14 +458,19 @@ final class CatalogIndex {
 	 *
 	 * @return int[]|null null یعنی جدول در دسترس نیست (فراخواننده به مسیر قدیمی برمی‌گردد)
 	 */
+	/**
+	 * Query ids.
+	 *
+	 * @param array $filters Filters.
+	 * @return array|null
+	 */
 	public static function query_ids( array $filters ): ?array {
 		$wpdb = self::wpdb();
 		if ( ! $wpdb || ! method_exists( $wpdb, 'get_col' ) || ! method_exists( $wpdb, 'prepare' ) ) {
 			return null;
 		}
 		list( $sql, $args ) = self::build_query( $filters );
-		$prepared = $args ? $wpdb->prepare( $sql, $args ) : $sql;
-		$ids      = $wpdb->get_col( $prepared );
+		$ids                = $wpdb->get_col( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ sniff منشأ $sql را نمی‌شناسد.
 		if ( ! is_array( $ids ) ) {
 			return null;
 		}
@@ -368,17 +478,29 @@ final class CatalogIndex {
 	}
 
 	/** حذف کامل جدول (uninstall opt-in، بند G). */
+	/**
+	 * Drop table.
+	 *
+	 * @return void
+	 */
 	public static function drop_table(): void {
 		$wpdb = self::wpdb();
 		if ( $wpdb && method_exists( $wpdb, 'query' ) ) {
-			$wpdb->query( 'DROP TABLE IF EXISTS ' . self::table_name() );
+			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::table_name() ) );
 		}
 	}
 
 	/** فقط برای تست: بازنشانی پرچم‌های سطح درخواست. */
+	/**
+	 * Reset request cache for tests.
+	 *
+	 * @return void
+	 */
 	public static function reset_request_cache_for_tests(): void {
 		self::$ready_checked    = false;
 		self::$ready            = false;
 		self::$backfill_running = false;
 	}
+
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 }

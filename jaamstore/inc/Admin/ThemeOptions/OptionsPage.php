@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * صفحه تنظیمات کلاسیک «داشبورد جم استور» — منوی سطح اول پیشخوان با ۷ تب.
  *
@@ -11,12 +10,17 @@ declare( strict_types=1 );
  * @subpackage Admin\ThemeOptions
  */
 
+declare( strict_types=1 );
+
 namespace JaamStore\Admin\ThemeOptions;
 
 use JaamStore\Admin\MetaBoxes\FieldRenderer;
 use JaamStore\Catalog\AttributeMapper;
 use JaamStore\UI\Icons;
 
+/**
+ * Options page.
+ */
 class OptionsPage {
 
 	use OptionsTabsRenderer;
@@ -25,23 +29,40 @@ class OptionsPage {
 
 	const PAGE_SLUG = 'jaamstore-options';
 
+	/**
+	 * Register.
+	 *
+	 * @return void
+	 */
 	public static function register(): void {
-		add_action( 'admin_menu', [ __CLASS__, 'register_menu' ] );
+		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
 	}
 
+	/**
+	 * Register menu.
+	 *
+	 * @return void
+	 */
 	public static function register_menu(): void {
-		$icon = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 48"><path fill="#FFD510" d="M13.5 3h29l9.5 14L27 45 2 17z"/><path fill="#FFB800" d="M2 17h16l9 28zM52 17H36L27 45z"/></svg>' );
+		$icon = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 48"><path fill="#FFD510" d="M13.5 3h29l9.5 14L27 45 2 17z"/><path fill="#FFB800" d="M2 17h16l9 28zM52 17H36L27 45z"/></svg>' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- روی رشته ثابت SVG آیکون منوی پیشخوان است، نه داده کاربر.
 		add_menu_page(
 			__( 'تنظیمات جم استور', 'jaamstore' ),
 			__( 'جم استور', 'jaamstore' ),
 			'manage_options',
 			self::PAGE_SLUG,
-			[ __CLASS__, 'render' ],
+			array( __CLASS__, 'render' ),
 			$icon,
 			58
 		);
 	}
 
+	/**
+	 * Term title.
+	 *
+	 * @param int    $id Value.
+	 * @param string $taxonomy Taxonomy.
+	 * @return string
+	 */
 	private static function term_title( int $id, string $taxonomy = 'product_cat' ): string {
 		if ( $id <= 0 || ! function_exists( 'get_term' ) ) {
 			return '';
@@ -53,6 +74,12 @@ class OptionsPage {
 		return '';
 	}
 
+	/**
+	 * Product title.
+	 *
+	 * @param int $id Value.
+	 * @return string
+	 */
 	private static function product_title( int $id ): string {
 		if ( $id <= 0 ) {
 			return '';
@@ -60,6 +87,11 @@ class OptionsPage {
 		return function_exists( 'get_the_title' ) ? (string) get_the_title( $id ) : '';
 	}
 
+	/**
+	 * Render.
+	 *
+	 * @return void
+	 */
 	public static function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'دسترسی کافی ندارید.', 'jaamstore' ) );
@@ -69,21 +101,21 @@ class OptionsPage {
 		// ذخیره‌شده یک تب خراب (غیرآرایه) باشد، بقیه تب‌ها و کل پنل سالم
 		// رندر می‌شوند و آن تب با پیش‌فرض‌ها نمایش داده می‌شود (نه صفحه سفید).
 		$defaults = OptionsDefaults::defaults();
-		$options  = [];
-		foreach ( [ 'general', 'contact', 'header', 'homepage', 'shop', 'orders' ] as $section_key ) {
-			$saved         = OptionsSchema::get_section( $section_key );
-			$options[ $section_key ] = array_merge( is_array( $defaults[ $section_key ] ?? null ) ? $defaults[ $section_key ] : [], $saved );
+		$options  = array();
+		foreach ( array( 'general', 'contact', 'header', 'homepage', 'shop', 'orders' ) as $section_key ) {
+			$saved                   = OptionsSchema::get_section( $section_key );
+			$options[ $section_key ] = array_merge( is_array( $defaults[ $section_key ] ?? null ) ? $defaults[ $section_key ] : array(), $saved );
 		}
-		$sections = OptionsSchema::sections();
-		$tab_icons = [
-			'general' => 'settings',
-			'contact' => 'headset',
-			'header' => 'layout-grid',
+		$sections  = OptionsSchema::sections();
+		$tab_icons = array(
+			'general'  => 'settings',
+			'contact'  => 'headset',
+			'header'   => 'layout-grid',
 			'homepage' => 'home',
-			'shop' => 'shopping-cart',
-			'orders' => 'wallet-cards',
-			'tools' => 'sliders-horizontal',
-		];
+			'shop'     => 'shopping-cart',
+			'orders'   => 'wallet-cards',
+			'tools'    => 'sliders-horizontal',
+		);
 		?>
 		<noscript><style>.jaam-tab-panel{display:block!important;margin-bottom:24px}</style></noscript>
 		<div class="wrap jaam-admin" dir="rtl">
@@ -121,6 +153,14 @@ class OptionsPage {
 		<?php
 	}
 
+	/**
+	 * Open form.
+	 *
+	 * @param string $section Section.
+	 * @param string $title Title.
+	 * @param string $description Description.
+	 * @return void
+	 */
 	private static function open_form( string $section, string $title, string $description ): void {
 		?>
 		<form class="jaam-tab-panel jaam-options-form<?php echo 'general' === $section ? ' is-active' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی. ?>" id="jaam-tab-<?php echo esc_attr( $section ); ?>" data-section="<?php echo esc_attr( $section ); ?>" role="tabpanel" method="post">
@@ -130,6 +170,11 @@ class OptionsPage {
 		<?php
 	}
 
+	/**
+	 * Close form.
+	 *
+	 * @return void
+	 */
 	private static function close_form(): void {
 		?>
 			<div class="jaam-form-actions">
@@ -143,6 +188,11 @@ class OptionsPage {
 
 	/* ---------------- تب ۱: عمومی ---------------- */
 
+	/**
+	 * Instance.
+	 *
+	 * @return OptionsPage
+	 */
 	private static function instance(): OptionsPage {
 		static $instance = null;
 		if ( null === $instance ) {

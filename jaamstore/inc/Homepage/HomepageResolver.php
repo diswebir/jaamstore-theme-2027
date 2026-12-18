@@ -18,6 +18,9 @@ use JaamStore\Admin\ThemeOptions\OptionsStorage;
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 use JaamStore\UI\Icons;
 
+/**
+ * Homepage resolver.
+ */
 final class HomepageResolver {
 
 	/** سقف گوی‌های ردیف دسته در حالت خودکار (هم‌اندازه رفرنس: ۸ آیتم دستی). */
@@ -32,10 +35,16 @@ final class HomepageResolver {
 	 * @param array|null $homepage بخش homepage از OptionsStorage::get_section وقتی null.
 	 * @return array{sections:array,slides:array,side_banners:array,categories:array,rails:array,decision:array,brands:array,magazine:array,benefits:array}
 	 */
+	/**
+	 * Resolve.
+	 *
+	 * @param array|null $homepage Homepage.
+	 * @return array
+	 */
 	public static function resolve( ?array $homepage = null ): array {
 		$h = null !== $homepage ? $homepage : OptionsStorage::get_section( 'homepage' );
 
-		$own_enabled = [
+		$own_enabled = array(
 			'hero'         => true,
 			'category_row' => ! empty( $h['category_row']['enabled'] ),
 			'rail1'        => ! empty( $h['rail1']['enabled'] ),
@@ -44,11 +53,11 @@ final class HomepageResolver {
 			'rail2'        => ! empty( $h['rail2']['enabled'] ),
 			'magazine'     => ! empty( $h['magazine']['enabled'] ),
 			'benefits'     => true,
-		];
+		);
 
 		// ترتیب و فعال بودن از sections_order؛ فلگ enabled خود بخش هم باید برقرار باشد.
-		$sections = [];
-		$order_rows = isset( $h['sections_order'] ) && is_array( $h['sections_order'] ) ? $h['sections_order'] : [];
+		$sections   = array();
+		$order_rows = isset( $h['sections_order'] ) && is_array( $h['sections_order'] ) ? $h['sections_order'] : array();
 		foreach ( $order_rows as $row ) {
 			if ( ! is_array( $row ) ) {
 				continue;
@@ -57,32 +66,38 @@ final class HomepageResolver {
 			if ( '' === $key || ! array_key_exists( $key, $own_enabled ) ) {
 				continue;
 			}
-			$sections[] = [
+			$sections[] = array(
 				'key'     => $key,
 				'label'   => self::str( $row['label'] ?? '' ),
 				'enabled' => ! empty( $row['enabled'] ) && $own_enabled[ $key ],
-			];
+			);
 		}
 
-		return [
+		return array(
 			'sections'     => $sections,
-			'slides'       => self::resolve_slides( isset( $h['slides'] ) && is_array( $h['slides'] ) ? $h['slides'] : [] ),
-			'side_banners' => self::resolve_side_banners( isset( $h['side_banners'] ) && is_array( $h['side_banners'] ) ? $h['side_banners'] : [] ),
-			'categories'   => self::resolve_category_row( isset( $h['category_row'] ) && is_array( $h['category_row'] ) ? $h['category_row'] : [] ),
-			'rails'        => [
-				'rail1' => self::resolve_rail( isset( $h['rail1'] ) && is_array( $h['rail1'] ) ? $h['rail1'] : [] ),
-				'rail2' => self::resolve_rail( isset( $h['rail2'] ) && is_array( $h['rail2'] ) ? $h['rail2'] : [] ),
-			],
-			'decision'     => self::resolve_decision( isset( $h['decision'] ) && is_array( $h['decision'] ) ? $h['decision'] : [] ),
-			'brands'       => self::resolve_brands( isset( $h['brands'] ) && is_array( $h['brands'] ) ? $h['brands'] : [] ),
-			'magazine'     => self::resolve_magazine( isset( $h['magazine'] ) && is_array( $h['magazine'] ) ? $h['magazine'] : [] ),
-			'benefits'     => self::resolve_benefits( isset( $h['benefits'] ) && is_array( $h['benefits'] ) ? $h['benefits'] : [] ),
-		];
+			'slides'       => self::resolve_slides( isset( $h['slides'] ) && is_array( $h['slides'] ) ? $h['slides'] : array() ),
+			'side_banners' => self::resolve_side_banners( isset( $h['side_banners'] ) && is_array( $h['side_banners'] ) ? $h['side_banners'] : array() ),
+			'categories'   => self::resolve_category_row( isset( $h['category_row'] ) && is_array( $h['category_row'] ) ? $h['category_row'] : array() ),
+			'rails'        => array(
+				'rail1' => self::resolve_rail( isset( $h['rail1'] ) && is_array( $h['rail1'] ) ? $h['rail1'] : array() ),
+				'rail2' => self::resolve_rail( isset( $h['rail2'] ) && is_array( $h['rail2'] ) ? $h['rail2'] : array() ),
+			),
+			'decision'     => self::resolve_decision( isset( $h['decision'] ) && is_array( $h['decision'] ) ? $h['decision'] : array() ),
+			'brands'       => self::resolve_brands( isset( $h['brands'] ) && is_array( $h['brands'] ) ? $h['brands'] : array() ),
+			'magazine'     => self::resolve_magazine( isset( $h['magazine'] ) && is_array( $h['magazine'] ) ? $h['magazine'] : array() ),
+			'benefits'     => self::resolve_benefits( isset( $h['benefits'] ) && is_array( $h['benefits'] ) ? $h['benefits'] : array() ),
+		);
 	}
 
 	/** اسلایدهای هیرو: تصویر استودیویی به URL و کلاس `slide-{art}` تبدیل می‌شود. */
+	/**
+	 * Resolve slides.
+	 *
+	 * @param array $rows Rows.
+	 * @return array
+	 */
 	private static function resolve_slides( array $rows ): array {
-		$slides = [];
+		$slides = array();
 		foreach ( $rows as $row ) {
 			if ( ! is_array( $row ) ) {
 				continue;
@@ -92,8 +107,8 @@ final class HomepageResolver {
 			if ( '' === $title && '' === $image ) {
 				continue;
 			}
-			$icon = self::str( $row['icon'] ?? '' );
-			$slides[] = [
+			$icon     = self::str( $row['icon'] ?? '' );
+			$slides[] = array(
 				'title'       => $title,
 				'subtitle'    => self::str( $row['subtitle'] ?? '' ),
 				'button_text' => self::str( $row['button_text'] ?? '' ),
@@ -103,7 +118,7 @@ final class HomepageResolver {
 				'art'         => self::art_from_image( $image ),
 				'background'  => self::str( $row['background'] ?? '' ),
 				'alt'         => self::str( $row['alt'] ?? '' ),
-			];
+			);
 		}
 		return $slides;
 	}
@@ -112,18 +127,27 @@ final class HomepageResolver {
 	 * بنرهای کناری هیرو. نگاشت ثابت با رفرنس: top ← ad-audio (هدفون)،
 	 * bottom ← ad-watch (ساعت)؛ اسکیمای تب ۴ فقط دو جایگاه top/bottom دارد.
 	 */
+	/**
+	 * Resolve side banners.
+	 *
+	 * @param array $side Side.
+	 * @return array
+	 */
 	private static function resolve_side_banners( array $side ): array {
-		$out = [];
-		foreach ( [ 'top' => 'ad-audio', 'bottom' => 'ad-watch' ] as $pos => $class ) {
-			$row = isset( $side[ $pos ] ) && is_array( $side[ $pos ] ) ? $side[ $pos ] : [];
-			$out[ $pos ] = [
+		$out = array();
+		foreach ( array(
+			'top'    => 'ad-audio',
+			'bottom' => 'ad-watch',
+		) as $pos => $class ) {
+			$row         = isset( $side[ $pos ] ) && is_array( $side[ $pos ] ) ? $side[ $pos ] : array();
+			$out[ $pos ] = array(
 				'title'        => self::str( $row['title'] ?? '' ),
 				'mobile_label' => self::str( $row['mobile_label'] ?? '' ),
 				'image_url'    => StudioPresets::resolve_image_value( self::str( $row['image'] ?? '' ) ),
 				'url'          => self::url( self::str( $row['url'] ?? '' ) ),
 				'background'   => self::str( $row['background'] ?? '' ),
 				'class'        => $class,
-			];
+			);
 		}
 		return $out;
 	}
@@ -133,10 +157,16 @@ final class HomepageResolver {
 	 * manual: آیتم‌های پنل عیناً. auto: دسته‌هایی که متای نمایش گوی دارند،
 	 * مرتب با orb_order (تصویر/استایل/سیم از متاهای ترم).
 	 */
+	/**
+	 * Resolve category row.
+	 *
+	 * @param array $cat Cat.
+	 * @return array
+	 */
 	private static function resolve_category_row( array $cat ): array {
 		if ( ! isset( $cat['mode'] ) || 'manual' === $cat['mode'] ) {
-			$items = [];
-			foreach ( ( isset( $cat['items'] ) && is_array( $cat['items'] ) ) ? $cat['items'] : [] as $row ) {
+			$items = array();
+			foreach ( ( isset( $cat['items'] ) && is_array( $cat['items'] ) ) ? $cat['items'] : array() as $row ) {
 				if ( ! is_array( $row ) ) {
 					continue;
 				}
@@ -144,18 +174,18 @@ final class HomepageResolver {
 				if ( '' === $label ) {
 					continue;
 				}
-				$items[] = [
+				$items[] = array(
 					'label'     => $label,
 					'url'       => self::url( self::str( $row['url'] ?? '' ) ),
 					'image_url' => StudioPresets::resolve_image_value( self::str( $row['image'] ?? '' ) ),
 					'art'       => isset( $row['style'] ) ? self::str( $row['style'] ) : self::art_from_image( self::str( $row['image'] ?? '' ) ),
 					'cord'      => ! empty( $row['cord'] ),
-				];
+				);
 			}
 			return $items;
 		}
 
-		$terms = [];
+		$terms = array();
 		foreach ( self::product_terms() as $term ) {
 			if ( CategoryTermMeta::show_home_orb( (int) $term->term_id ) ) {
 				$terms[] = $term;
@@ -173,22 +203,28 @@ final class HomepageResolver {
 			}
 		);
 
-		$items = [];
+		$items = array();
 		foreach ( array_slice( $terms, 0, self::MAX_ORBS ) as $term ) {
-			$items[] = [
+			$items[] = array(
 				'label'     => CategoryTermMeta::short_label( (int) $term->term_id, (string) $term->name ),
 				'url'       => self::term_url( $term ),
 				'image_url' => CategoryTermMeta::art_url( (int) $term->term_id ),
 				'art'       => CategoryTermMeta::orb_style( (int) $term->term_id ),
 				'cord'      => CategoryTermMeta::orb_cord( (int) $term->term_id ),
-			];
+			);
 		}
 		return $items;
 	}
 
 	/** یک ریل + نگاشت منبع آن به پارامترهای CollectionQuery. */
+	/**
+	 * Resolve rail.
+	 *
+	 * @param array $rail Rail.
+	 * @return array
+	 */
 	private static function resolve_rail( array $rail ): array {
-		return [
+		return array(
 			'enabled'     => ! empty( $rail['enabled'] ),
 			'title'       => self::str( $rail['title'] ?? '' ),
 			'icon'        => isset( $rail['icon'] ) && Icons::has( self::str( $rail['icon'] ) ) ? self::str( $rail['icon'] ) : '',
@@ -196,9 +232,9 @@ final class HomepageResolver {
 			'count'       => max( 1, min( 50, isset( $rail['count'] ) ? (int) $rail['count'] : 12 ) ),
 			'source'      => isset( $rail['source'] ) ? self::str( $rail['source'] ) : 'featured',
 			'category_id' => isset( $rail['category_id'] ) ? (int) $rail['category_id'] : 0,
-			'manual_ids'  => isset( $rail['manual_ids'] ) && is_array( $rail['manual_ids'] ) ? array_map( 'intval', $rail['manual_ids'] ) : [],
+			'manual_ids'  => isset( $rail['manual_ids'] ) && is_array( $rail['manual_ids'] ) ? array_map( 'intval', $rail['manual_ids'] ) : array(),
 			'query'       => self::rail_query( $rail ),
-		];
+		);
 	}
 
 	/**
@@ -206,24 +242,39 @@ final class HomepageResolver {
 	 * دستی ← include با ترتیب پنل؛ ویژه ← source=featured؛ تخفیف ← source=sale؛
 	 * دسته ← category + مرتب‌سازی جدیدترین.
 	 */
+	/**
+	 * Rail query.
+	 *
+	 * @param array $rail Rail.
+	 * @return array
+	 */
 	public static function rail_query( array $rail ): array {
-		$count = max( 1, min( 50, isset( $rail['count'] ) ? (int) $rail['count'] : 12 ) );
+		$count  = max( 1, min( 50, isset( $rail['count'] ) ? (int) $rail['count'] : 12 ) );
 		$source = isset( $rail['source'] ) ? self::str( $rail['source'] ) : 'featured';
 
 		switch ( $source ) {
 			case 'manual':
-				$ids = [];
-				foreach ( ( isset( $rail['manual_ids'] ) && is_array( $rail['manual_ids'] ) ) ? $rail['manual_ids'] : [] as $row ) {
+				$ids = array();
+				foreach ( ( isset( $rail['manual_ids'] ) && is_array( $rail['manual_ids'] ) ) ? $rail['manual_ids'] : array() as $row ) {
 					$id = is_array( $row ) && isset( $row['product_id'] ) ? (int) $row['product_id'] : ( is_numeric( $row ) ? (int) $row : 0 );
 					if ( $id > 0 ) {
 						$ids[] = $id;
 					}
 				}
-				return [ 'include' => $ids, 'limit' => $count ];
+				return array(
+					'include' => $ids,
+					'limit'   => $count,
+				);
 			case 'sale':
-				return [ 'source' => 'sale', 'limit' => $count ];
+				return array(
+					'source' => 'sale',
+					'limit'  => $count,
+				);
 			case 'latest_category':
-				$query = [ 'sort' => 'new', 'limit' => $count ];
+				$query  = array(
+					'sort'  => 'new',
+					'limit' => $count,
+				);
 				$cat_id = isset( $rail['category_id'] ) ? (int) $rail['category_id'] : 0;
 				if ( $cat_id > 0 ) {
 					$query['category'] = (string) $cat_id;
@@ -231,31 +282,40 @@ final class HomepageResolver {
 				return $query;
 			case 'featured':
 			default:
-				return [ 'source' => 'featured', 'limit' => $count ];
+				return array(
+					'source' => 'featured',
+					'limit'  => $count,
+				);
 		}
 	}
 
 	/** بنرهای تصمیم (مقایسه + لیست قیمت روز). */
+	/**
+	 * Resolve decision.
+	 *
+	 * @param array $decision Decision.
+	 * @return array
+	 */
 	private static function resolve_decision( array $decision ): array {
-		$compare = isset( $decision['compare'] ) && is_array( $decision['compare'] ) ? $decision['compare'] : [];
-		$price = isset( $decision['price'] ) && is_array( $decision['price'] ) ? $decision['price'] : [];
-		return [
-			'compare' => [
+		$compare = isset( $decision['compare'] ) && is_array( $decision['compare'] ) ? $decision['compare'] : array();
+		$price   = isset( $decision['price'] ) && is_array( $decision['price'] ) ? $decision['price'] : array();
+		return array(
+			'compare' => array(
 				'title'      => self::str( $compare['title'] ?? '' ),
 				'text'       => self::str( $compare['text'] ?? '' ),
 				'link_text'  => self::str( $compare['link_text'] ?? '' ),
 				'image1_url' => StudioPresets::resolve_image_value( self::str( $compare['image1'] ?? '' ) ),
 				'image2_url' => StudioPresets::resolve_image_value( self::str( $compare['image2'] ?? '' ) ),
 				'url'        => self::url( self::str( $compare['url'] ?? '' ) ),
-			],
-			'price' => [
-				'title'      => self::str( $price['title'] ?? '' ),
-				'text'       => self::str( $price['text'] ?? '' ),
-				'link_text'  => self::str( $price['link_text'] ?? '' ),
-				'image_url'  => StudioPresets::resolve_image_value( self::str( $price['image'] ?? '' ) ),
-				'url'        => self::url( self::str( $price['url'] ?? '' ) ),
-			],
-		];
+			),
+			'price'   => array(
+				'title'     => self::str( $price['title'] ?? '' ),
+				'text'      => self::str( $price['text'] ?? '' ),
+				'link_text' => self::str( $price['link_text'] ?? '' ),
+				'image_url' => StudioPresets::resolve_image_value( self::str( $price['image'] ?? '' ) ),
+				'url'       => self::url( self::str( $price['url'] ?? '' ) ),
+			),
+		);
 	}
 
 	/**
@@ -263,13 +323,19 @@ final class HomepageResolver {
 	 * manual: آیتم‌های پنل. auto: زیردسته‌های دسته مادر (parent_category_id)؛
 	 * اگر صفر باشد عین رفرنس زیردسته‌های «گوشی موبایل» (mobile-phone) — سقف ۶.
 	 */
+	/**
+	 * Resolve brands.
+	 *
+	 * @param array $brands Brands.
+	 * @return array
+	 */
 	private static function resolve_brands( array $brands ): array {
 		$title = self::str( $brands['title'] ?? '' );
-		$url = self::url( self::str( $brands['url'] ?? '' ) );
-		$items = [];
+		$url   = self::url( self::str( $brands['url'] ?? '' ) );
+		$items = array();
 
 		if ( isset( $brands['mode'] ) && 'manual' === $brands['mode'] ) {
-			foreach ( ( isset( $brands['items'] ) && is_array( $brands['items'] ) ) ? $brands['items'] : [] as $row ) {
+			foreach ( ( isset( $brands['items'] ) && is_array( $brands['items'] ) ) ? $brands['items'] : array() as $row ) {
 				if ( ! is_array( $row ) ) {
 					continue;
 				}
@@ -277,9 +343,16 @@ final class HomepageResolver {
 				if ( '' === $label ) {
 					continue;
 				}
-				$items[] = [ 'label' => $label, 'url' => self::url( self::str( $row['url'] ?? '' ) ) ];
+				$items[] = array(
+					'label' => $label,
+					'url'   => self::url( self::str( $row['url'] ?? '' ) ),
+				);
 			}
-			return [ 'title' => $title, 'url' => $url, 'items' => $items ];
+			return array(
+				'title' => $title,
+				'url'   => $url,
+				'items' => $items,
+			);
 		}
 
 		$parent_id = isset( $brands['parent_category_id'] ) ? (int) $brands['parent_category_id'] : 0;
@@ -287,31 +360,47 @@ final class HomepageResolver {
 			$parent_id = self::term_id_by_slug( 'mobile-phone' );
 		}
 		foreach ( self::child_terms( $parent_id ) as $term ) {
-			$items[] = [
+			$items[] = array(
 				'label' => CategoryTermMeta::short_label( (int) $term->term_id, (string) $term->name ),
 				'url'   => self::term_url( $term ),
-			];
+			);
 			if ( count( $items ) >= self::MAX_BRANDS ) {
 				break;
 			}
 		}
-		return [ 'title' => $title, 'url' => $url, 'items' => $items ];
+		return array(
+			'title' => $title,
+			'url'   => $url,
+			'items' => $items,
+		);
 	}
 
 	/** پارامتر بخش مجله (تعداد + دسته اختیاری). */
+	/**
+	 * Resolve magazine.
+	 *
+	 * @param array $magazine Magazine.
+	 * @return array
+	 */
 	private static function resolve_magazine( array $magazine ): array {
-		return [
+		return array(
 			'enabled'     => ! empty( $magazine['enabled'] ),
 			'title'       => self::str( $magazine['title'] ?? '' ),
 			'url'         => self::url( self::str( $magazine['url'] ?? '' ) ),
 			'count'       => max( 1, min( 12, isset( $magazine['count'] ) ? (int) $magazine['count'] : 3 ) ),
 			'category_id' => isset( $magazine['category_id'] ) ? (int) $magazine['category_id'] : 0,
-		];
+		);
 	}
 
 	/** نوار مزایا. */
+	/**
+	 * Resolve benefits.
+	 *
+	 * @param array $rows Rows.
+	 * @return array
+	 */
 	private static function resolve_benefits( array $rows ): array {
-		$out = [];
+		$out = array();
 		foreach ( $rows as $row ) {
 			if ( ! is_array( $row ) ) {
 				continue;
@@ -320,13 +409,13 @@ final class HomepageResolver {
 			if ( '' === $title ) {
 				continue;
 			}
-			$icon = self::str( $row['icon'] ?? '' );
-			$out[] = [
+			$icon  = self::str( $row['icon'] ?? '' );
+			$out[] = array(
 				'icon'  => Icons::has( $icon ) ? $icon : '',
 				'title' => $title,
 				'text'  => self::str( $row['text'] ?? '' ),
 				'url'   => self::url( self::str( $row['url'] ?? '' ) ),
-			];
+			);
 		}
 		return $out;
 	}
@@ -335,10 +424,22 @@ final class HomepageResolver {
 
 	/** استخراج اسلاگ استودیویی از مقدار تصویر (`store:air` ← `air`) برای کلاس slide-*. */
 	/** رشته امن از مقدار احتمالاً خراب تنظیمات (آرایه هرگز cast نمی‌شود). */
+	/**
+	 * Str.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
 	private static function str( $value ): string {
 		return is_scalar( $value ) ? (string) $value : '';
 	}
 
+	/**
+	 * Art from image.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
 	private static function art_from_image( string $value ): string {
 		if ( preg_match( '#^store:([a-z0-9_-]+)$#i', trim( $value ), $m ) ) {
 			return strtolower( $m[1] );
@@ -347,6 +448,12 @@ final class HomepageResolver {
 	}
 
 	/** مسیر نسبی ذخیره‌شده در تنظیمات ← URL کامل خانه؛ URL خارجی دست‌نخورده می‌ماند. */
+	/**
+	 * Url.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
 	private static function url( string $value ): string {
 		$value = trim( $value );
 		if ( '' === $value ) {
@@ -359,20 +466,25 @@ final class HomepageResolver {
 	}
 
 	/** همه دسته‌های محصول (فیک تست آرگومان‌ها را نادیده می‌گیرد؛ فیلتر در PHP هم انجام می‌شود). */
+	/**
+	 * Product terms.
+	 *
+	 * @return array
+	 */
 	private static function product_terms(): array {
 		if ( ! function_exists( 'get_terms' ) ) {
-			return [];
+			return array();
 		}
 		$terms = get_terms(
-			[
+			array(
 				'taxonomy'   => 'product_cat',
 				'hide_empty' => false,
-			]
+			)
 		);
 		if ( ! is_array( $terms ) ) {
-			return [];
+			return array();
 		}
-		$out = [];
+		$out = array();
 		foreach ( $terms as $term ) {
 			if ( is_object( $term ) && isset( $term->taxonomy ) && 'product_cat' === $term->taxonomy ) {
 				$out[] = $term;
@@ -382,8 +494,14 @@ final class HomepageResolver {
 	}
 
 	/** زیردسته‌های مستقیم یک والد (parent=0 یعنی سطح اول). */
+	/**
+	 * Child terms.
+	 *
+	 * @param int $parent_id Parent id.
+	 * @return array
+	 */
 	private static function child_terms( int $parent_id ): array {
-		$out = [];
+		$out = array();
 		foreach ( self::product_terms() as $term ) {
 			if ( (int) $term->parent === $parent_id ) {
 				$out[] = $term;
@@ -392,6 +510,12 @@ final class HomepageResolver {
 		return $out;
 	}
 
+	/**
+	 * Term id by slug.
+	 *
+	 * @param string $slug Slug.
+	 * @return int
+	 */
 	private static function term_id_by_slug( string $slug ): int {
 		foreach ( self::product_terms() as $term ) {
 			if ( (string) $term->slug === $slug ) {
@@ -401,6 +525,12 @@ final class HomepageResolver {
 		return 0;
 	}
 
+	/**
+	 * Term url.
+	 *
+	 * @param mixed $term Term.
+	 * @return string
+	 */
 	private static function term_url( $term ): string {
 		if ( function_exists( 'get_term_link' ) ) {
 			$link = get_term_link( $term );

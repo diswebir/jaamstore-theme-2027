@@ -393,7 +393,8 @@ if ( ! function_exists( 'selected' ) ) {
 	}
 }
 if ( ! function_exists( 'is_admin' ) ) {
-	function is_admin() { return false; }
+	// پیش‌فرض false (رفتار قبلی هارنس)؛ تست‌ها با $GLOBALS['jaam_fake_is_admin'] کنترلش می‌کنند.
+	function is_admin() { return ! empty( $GLOBALS['jaam_fake_is_admin'] ); } // phpcs:ignore
 }
 if ( ! function_exists( 'current_user_can' ) ) {
 	function current_user_can( $capability ) { // phpcs:ignore -- پرچم تست برای مسیر رد دسترسی.
@@ -728,6 +729,148 @@ if ( ! function_exists( 'wc_get_order' ) ) {
 		return $GLOBALS['jaam_fake_orders'][ (int) $order_id ] ?? false;
 	}
 }
+
+/* -------------------------------------------------------------------------
+ * استاب‌های وضعیت سفارش (محور ۱ آماده‌سازی تولید) و دیسپچ دستی هوک‌ها.
+ * apply_filters هارنس همچنان هویت است (رفتار قبلی تست‌ها حفظ می‌شود)؛
+ * تست‌های تازه با jaam_fake_do_action / jaam_fake_apply_filters صریحاً
+ * کال‌بک‌های ثبت‌شده را اجرا می‌کنند.
+ * ---------------------------------------------------------------------- */
+
+/** اجرای دستی کال‌بک‌های action ثبت‌شده در هارنس (به ترتیب ثبت). */
+function jaam_fake_do_action( string $hook, ...$args ): void {
+	foreach ( $GLOBALS['jaam_fake_hooks']['actions'][ $hook ] ?? [] as $callback ) {
+		$callback( ...$args );
+	}
+}
+
+/** اجرای دستی کال‌بک‌های filter ثبت‌شده در هارنس (به ترتیب ثبت). */
+function jaam_fake_apply_filters( string $hook, $value, ...$args ) {
+	foreach ( $GLOBALS['jaam_fake_hooks']['filters'][ $hook ] ?? [] as $callback ) {
+		$value = $callback( $value, ...$args );
+	}
+	return $value;
+}
+
+if ( ! function_exists( '_n_noop' ) ) {
+	/** عین شکل خروجی هسته: آرایهٔ بدون ترجمه با کلیدهای singular/plural/context/domain. */
+	function _n_noop( $singular, $plural, $domain = 'default' ) { // phpcs:ignore
+		return [ 'singular' => $singular, 'plural' => $plural, 'context' => '', 'domain' => $domain ];
+	}
+}
+
+if ( ! function_exists( 'register_post_status' ) ) {
+	/**
+	 * ثبت وضعیت پست در فروشگاه هارنس؛ خروجی آبجکت‌مانند WP_Post_Status.
+	 *
+	 * @param string $status
+	 * @param array  $args
+	 * @return object
+	 */
+	function register_post_status( $status, $args = [] ) { // phpcs:ignore
+		$merged = array_merge(
+			[
+				'label'                     => $status,
+				'label_count'               => '',
+				'public'                    => false,
+				'exclude_from_search'       => null,
+				'show_in_admin_all_list'    => null,
+				'show_in_admin_status_list' => null,
+			],
+			is_array( $args ) ? $args : []
+		);
+		$GLOBALS['jaam_fake_post_statuses'][ $status ] = $merged;
+		$obj = new stdClass();
+		foreach ( $merged as $key => $value ) {
+			$obj->$key = $value;
+		}
+		$obj->name = $status;
+		return $obj;
+	}
+}
+
+if ( ! function_exists( 'get_post_stati' ) ) {
+	/**
+	 * وضعیت‌های ثبت‌شدهٔ هارنس با فیلتر روی آرگومان‌ها (public و ...).
+	 *
+	 * @param array  $args
+	 * @param string $output names|objects
+	 * @return array
+	 */
+	function get_post_stati( $args = [], $output = 'names' ) { // phpcs:ignore
+		$matched = [];
+		foreach ( $GLOBALS['jaam_fake_post_statuses'] ?? [] as $name => $props ) {
+			$ok = true;
+			foreach ( (array) $args as $key => $value ) {
+				if ( ( $props[ $key ] ?? null ) !== $value ) {
+					$ok = false;
+					break;
+				}
+			}
+			if ( ! $ok ) {
+				continue;
+			}
+			if ( 'objects' === $output ) {
+				$obj = new stdClass();
+				foreach ( $props as $k => $v ) {
+					$obj->$k = $v;
+				}
+				$obj->name = $name;
+				$matched[ $name ] = $obj;
+			} else {
+				$matched[] = $name;
+			}
+		}
+		return $matched;
+	}
+}
+
+if ( ! function_exists( 'wc_get_order_statuses' ) ) {
+	/**
+	 * وضعیت‌های پیش‌فرض ووکامرس + فیلتر wc_order_statuses (دیسپچ دستی هارنس).
+	 *
+	 * @return array<string,string>
+	 */
+	function wc_get_order_statuses() { // phpcs:ignore
+		$statuses = [
+			'wc-pending'    => 'Pending payment',
+			'wc-processing' => 'Processing',
+			'wc-on-hold'    => 'On hold',
+			'wc-completed'  => 'Completed',
+			'wc-cancelled'  => 'Cancelled',
+			'wc-refunded'   => 'Refunded',
+			'wc-failed'     => 'Failed',
+		];
+		return jaam_fake_apply_filters( 'wc_order_statuses', $statuses );
+	}
+}
+
+if ( ! function_exists( 'wp_dequeue_script' ) ) {
+	/** ثبت هندل‌های dequeue شده برای assertion تست‌های هرس فرانت. */
+	function wp_dequeue_script( $handle ) { // phpcs:ignore
+		$GLOBALS['jaam_fake_dequeued_scripts'][] = $handle;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'is_shop' ) ) {
+	function is_shop() { return ! empty( $GLOBALS['jaam_fake_is_shop'] ); } // phpcs:ignore
+}
+if ( ! function_exists( 'is_product_category' ) ) {
+	function is_product_category() { return ! empty( $GLOBALS['jaam_fake_is_product_category'] ); } // phpcs:ignore
+}
+if ( ! function_exists( 'is_product_tag' ) ) {
+	function is_product_tag() { return ! empty( $GLOBALS['jaam_fake_is_product_tag'] ); } // phpcs:ignore
+}
+if ( ! function_exists( 'is_cart' ) ) {
+	function is_cart() { return ! empty( $GLOBALS['jaam_fake_is_cart'] ); } // phpcs:ignore
+}
+if ( ! function_exists( 'is_checkout' ) ) {
+	function is_checkout() { return ! empty( $GLOBALS['jaam_fake_is_checkout'] ); } // phpcs:ignore
+}
+if ( ! function_exists( 'is_account' ) ) {
+	function is_account() { return ! empty( $GLOBALS['jaam_fake_is_account'] ); } // phpcs:ignore
+}
 if ( ! function_exists( 'get_post' ) ) {
 	/** پست جعلی از فروشگاه پست‌های هارنس. */
 	function get_post( $post ) { // phpcs:ignore
@@ -777,6 +920,15 @@ function jaam_fake_reset_state(): void {
 	$GLOBALS['jaam_fake_is_404'] = false;
 	$GLOBALS['jaam_fake_is_front_page'] = false;
 	$GLOBALS['jaam_fake_is_home'] = false;
+	$GLOBALS['jaam_fake_post_statuses'] = [];
+	$GLOBALS['jaam_fake_dequeued_scripts'] = [];
+	$GLOBALS['jaam_fake_is_admin'] = false;
+	$GLOBALS['jaam_fake_is_shop'] = false;
+	$GLOBALS['jaam_fake_is_product_category'] = false;
+	$GLOBALS['jaam_fake_is_product_tag'] = false;
+	$GLOBALS['jaam_fake_is_cart'] = false;
+	$GLOBALS['jaam_fake_is_checkout'] = false;
+	$GLOBALS['jaam_fake_is_account'] = false;
 	// memo درون‌پردازه‌ای کش فرانت (فاز ۸) هم باید بین تست‌ها پاک شود.
 	if ( class_exists( '\\JaamStore\\Setup\\FrontCache' ) ) {
 		\JaamStore\Setup\FrontCache::flush_all();
