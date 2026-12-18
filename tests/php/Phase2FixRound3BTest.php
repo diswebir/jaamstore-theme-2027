@@ -375,9 +375,9 @@ final class Phase2FixRound3BTest extends TestCase
         // eager render carries the shared template once.
         self::assertSame(0, substr_count($lazy, 'jaam-studio-item'),
             'templates deferred to lazy tab payload');
-        self::assertSame(33, substr_count($eager, 'jaam-studio-item'),
+        self::assertSame(34, substr_count($eager, 'jaam-studio-item'),
             'shared template only, no per-field gallery DOM');
-        self::assertSame(33, substr_count($eager, 'data-jaam-preset>'));
+        self::assertSame(34, substr_count($eager, 'data-jaam-preset>'));
     }
 
     public function testVariationConfirmPerVariationReasons(): void

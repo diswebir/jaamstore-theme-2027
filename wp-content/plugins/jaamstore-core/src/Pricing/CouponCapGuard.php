@@ -6,16 +6,125 @@ namespace JaamStoreCore\Pricing;
 use JaamStoreCore\Roles\WooRequestParse;
 
 /**
- * Seller coupon caps + single-price anomaly guard (JS-P2-T56, pure
- * decision layer; hook wiring on the named Woo hooks is in
- * PricingHooks). Error shapes are canon: save-time rejection is
+ * Seller coupon caps + single-price anomaly guard (JS-P2-T56;
+ * hook wiring on the named Woo hooks is in PricingHooks). Error
+ * shapes are canon: save-time rejection is
  * coupon_cap_exceeded/seller_cap; aggregate cart rejection is
  * coupon_invalid/aggregate_cap.
+ *
+ * Cap source (owner decision, closure round): there is NO fixed
+ * percent in code. The seller percent cap is derived from
+ * percent coupons created by an administrator (manage_options
+ * author, not seller-stamped, published, unexpired) — reading it
+ * from the seller's own coupons would be circular. The derived
+ * cap is the SMALLEST such admin percent, so an admin campaign
+ * coupon never raises the seller ceiling. When no admin percent
+ * coupon exists the cap is null and every seller coupon save /
+ * seller-coupon aggregate is rejected fail-closed; the UI says
+ * so plainly and asks the admin to create a percent coupon.
  */
 final class CouponCapGuard
 {
-    public const MAX_PERCENT = 30.0;
     public const MAX_EXPIRY_DAYS = 30;
+
+    /**
+     * Derive the seller percent cap from coupon rows. Row keys:
+     * discount_type, amount, author_is_admin (bool),
+     * seller_stamped (bool), status (?string, publish required
+     * when present), expired (bool). Returns the smallest valid
+     * admin percent, or null when none exists (fail-closed).
+     *
+     * @param array<int,array<string,mixed>> $coupons
+     */
+    public static function deriveCapPercent(array $coupons): ?float
+    {
+        $cap = null;
+        foreach ($coupons as $coupon) {
+            if (!is_array($coupon)
+                || 'percent' !== (string) ($coupon['discount_type'] ?? '')
+                || empty($coupon['author_is_admin'])
+                || !empty($coupon['seller_stamped'])
+                || !empty($coupon['expired'])
+                || (isset($coupon['status'])
+                    && 'publish' !== (string) $coupon['status'])) {
+                continue;
+            }
+            $amount = WooRequestParse::decimal($coupon['amount'] ?? 0);
+            if (null === $amount || !is_finite($amount)
+                || $amount <= 0 || $amount > 100) {
+                continue;
+            }
+            $cap = null === $cap ? $amount : min($cap, $amount);
+        }
+        return $cap;
+    }
+
+    /** @var array{cap:?float}|null per-request resolved cap */
+    private static ?array $resolvedCap = null;
+
+    /**
+     * Resolve the cap from live Woo coupons (published percent
+     * coupons whose author holds manage_options and which carry
+     * no seller stamp). $load injects rows for unit tests; the
+     * production loader is one bounded ids query + meta reads.
+     * Result is cached per request only.
+     *
+     * @param null|callable():array<int,array<string,mixed>> $load
+     */
+    public static function adminCouponCapPercent(?callable $load = null): ?float
+    {
+        if (null !== $load) {
+            return self::deriveCapPercent((array) $load());
+        }
+        if (null !== self::$resolvedCap) {
+            return self::$resolvedCap['cap'];
+        }
+        $cap = null;
+        if (function_exists('get_posts') && function_exists('get_post_meta')) {
+            $ids = (array) get_posts([
+                'post_type' => 'shop_coupon', 'post_status' => 'publish',
+                'posts_per_page' => 500, 'no_found_rows' => true,
+                'fields' => 'ids', 'update_post_term_cache' => false,
+                'meta_query' => [[
+                    'key' => 'discount_type', 'value' => 'percent',
+                ]],
+            ]);
+            $rows = [];
+            foreach ($ids as $id) {
+                $id = (int) $id;
+                $author = function_exists('get_post_field')
+                    ? (int) get_post_field('post_author', $id) : 0;
+                $expires = (int) get_post_meta($id, 'date_expires', true);
+                $rows[] = [
+                    'discount_type' => (string) get_post_meta($id, 'discount_type', true),
+                    'amount' => get_post_meta($id, 'coupon_amount', true),
+                    'author_is_admin' => $author > 0
+                        && function_exists('user_can')
+                        && (bool) user_can($author, 'manage_options'),
+                    'seller_stamped' => 'yes' === (string) get_post_meta(
+                        $id, '_jaam_seller_coupon', true),
+                    'status' => 'publish',
+                    'expired' => $expires > 0 && $expires < time(),
+                ];
+            }
+            $cap = self::deriveCapPercent($rows);
+        }
+        self::$resolvedCap = ['cap' => $cap];
+        return $cap;
+    }
+
+    /** Forget the per-request cap (tests / long-running CLI). */
+    public static function resetCapCache(): void
+    {
+        self::$resolvedCap = null;
+    }
+
+    /** A usable cap is finite and inside (0, 100]. */
+    private static function usableCap(?float $capPercent): bool
+    {
+        return null !== $capPercent && is_finite($capPercent)
+            && $capPercent > 0 && $capPercent <= 100;
+    }
 
     /**
      * Validate a seller coupon save. $coupon keys: discount_type,
@@ -26,7 +135,7 @@ final class CouponCapGuard
      *
      * @return array{ok:bool,error:?string,reason:?string,stamp:array<string,mixed>}
      */
-    public static function validateSellerCoupon(array $coupon): array
+    public static function validateSellerCoupon(array $coupon, ?float $capPercent = null): array
     {
         $reject = static fn (): array => [
             'ok' => false, 'error' => 'coupon_cap_exceeded', 'reason' => 'seller_cap',
@@ -47,13 +156,17 @@ final class CouponCapGuard
         if (!empty($coupon['free_shipping'])) {
             return $reject(); // no reliable equivalent cap (canon)
         }
+        // No admin percent coupon = no seller cap = fail-closed.
+        if (!self::usableCap($capPercent)) {
+            return $reject();
+        }
         if ('percent' === $type) {
-            if ($amount <= 0 || $amount > self::MAX_PERCENT) {
+            if ($amount <= 0 || $amount > $capPercent) {
                 return $reject();
             }
         } elseif ('fixed_cart' === $type) {
             $min = $minimum;
-            if ($min <= 0 || $amount <= 0 || $amount > $min * self::MAX_PERCENT / 100.0) {
+            if ($min <= 0 || $amount <= 0 || $amount > $min * $capPercent / 100.0) {
                 return $reject();
             }
         } else {
@@ -85,18 +198,23 @@ final class CouponCapGuard
 
     /**
      * Aggregate cap: if any seller-stamped coupon is on the order,
-     * total coupon discount <= 30% of items subtotal (pre shipping/tax).
+     * total coupon discount <= cap% of items subtotal (pre
+     * shipping/tax); no admin-derived cap rejects any discount.
      *
      * @return array{ok:bool,error:?string,reason:?string}
      */
-    public static function validateAggregate(float $itemsSubtotal, float $totalDiscount, bool $hasSellerCoupon): array
+    public static function validateAggregate(float $itemsSubtotal, float $totalDiscount, bool $hasSellerCoupon, ?float $capPercent = null): array
     {
         if ($hasSellerCoupon
             && (!is_finite($itemsSubtotal) || !is_finite($totalDiscount))) {
             return ['ok' => false, 'error' => 'coupon_invalid', 'reason' => 'aggregate_cap'];
         }
+        if ($hasSellerCoupon && $totalDiscount > 0
+            && !self::usableCap($capPercent)) {
+            return ['ok' => false, 'error' => 'coupon_invalid', 'reason' => 'aggregate_cap'];
+        }
         if ($hasSellerCoupon && $itemsSubtotal > 0
-            && $totalDiscount > $itemsSubtotal * self::MAX_PERCENT / 100.0) {
+            && $totalDiscount > $itemsSubtotal * $capPercent / 100.0) {
             return ['ok' => false, 'error' => 'coupon_invalid', 'reason' => 'aggregate_cap'];
         }
         return ['ok' => true, 'error' => null, 'reason' => null];
@@ -113,12 +231,14 @@ final class CouponCapGuard
         float $itemsSubtotal,
         float $existingDiscount,
         float $thisCouponDiscount,
-        bool $hasSellerCoupon
+        bool $hasSellerCoupon,
+        ?float $capPercent = null
     ): array {
         return self::validateAggregate(
             $itemsSubtotal,
             $existingDiscount + max(0.0, $thisCouponDiscount),
-            $hasSellerCoupon
+            $hasSellerCoupon,
+            $capPercent
         );
     }
 

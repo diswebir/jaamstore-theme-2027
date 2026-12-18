@@ -88,6 +88,9 @@ if (!function_exists('get_posts')) {
             // absint->intval in VariationBulkGuard goes red.
             return (int) $args['post_parent'] > 0 ? [11] : [];
         }
+        if ('product_variation' === ($args['post_type'] ?? '')) {
+            return [71 => 9, 72 => 11]; // variation SKU id=>parent (T12)
+        }
         if (isset($args['meta_query'])) {
             return [7, 9];
         }

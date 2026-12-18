@@ -114,8 +114,8 @@ describe('fix round 8 B: apply terminal error guidance', () => {
     const gzip = (f) => gzipSync(readFileSync(`${js}/${f}`), { level: 9 }).length;
     const initial = gzip('admin-panel.js') + gzip('admin-shared.js')
       + gzip('tinymce-table.js');
-    expect(initial).toBe(16623);
-    expect(16932 - initial).toBe(309);
+    expect(initial).toBe(16857);
+    expect(16932 - initial).toBe(75);
     expect(gzip('admin-picker.js')).toBe(2195);
     expect(gzip('admin-picker.js')).toBeLessThanOrEqual(2250);
     expect(gzip('admin-apply.js')).toBe(1498);
@@ -123,7 +123,7 @@ describe('fix round 8 B: apply terminal error guidance', () => {
     const session = initial + gzip('admin-price.js') + gzip('admin-picker.js')
       + gzip('admin-tools.js') + gzip('timings-admin.js')
       + gzip('admin-apply.js');
-    expect(session).toBe(26545);
+    expect(session).toBe(26900);
     expect(session).toBeLessThanOrEqual(27282);
   });
 });

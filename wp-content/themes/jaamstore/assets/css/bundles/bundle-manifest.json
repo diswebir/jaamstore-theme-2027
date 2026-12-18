@@ -209,9 +209,9 @@
         "tokens",
         "admin-panel"
       ],
-      "bytes": 30800,
-      "gzip": 6386,
-      "sha256": "a4690cae1cc51362cfc347c18b7ed0493faf6401fd5f45c4d91cecc960d1deb9"
+      "bytes": 30970,
+      "gzip": 6416,
+      "sha256": "caef5c8076330e11356a1cb9117187f0fa880dfb1176610ee74a61253a311d53"
     },
     "bundle-admin-nofont.css": {
       "route": "admin",
@@ -220,9 +220,9 @@
         "tokens",
         "admin-panel"
       ],
-      "bytes": 30517,
-      "gzip": 6235,
-      "sha256": "085f6f82ee13fc2e561add877a44da0249c3220856482b2462900ec1197c1ba3"
+      "bytes": 30687,
+      "gzip": 6265,
+      "sha256": "ed9e1eea685e450e9126e635260ac8b943cad9dd014a81f061946c7656dff4a7"
     },
     "bundle-editor.css": {
       "route": "editor",

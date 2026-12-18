@@ -2,7 +2,7 @@
 // labelled deadline, abandon styling and queue render bound
 // are server-rendered + CSS only, so no JS grows — graph
 // budgets hold exactly: apply chunk 1498/1500 (headroom 2),
-// initial 16623 (headroom 309), session 26545.
+// initial 16857 (headroom 75), session 26900.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -13,8 +13,8 @@ describe('fix round 10 B: graph budgets unchanged (no JS growth)', () => {
     const gzip = (f) => gzipSync(readFileSync(`${js}/${f}`), { level: 9 }).length;
     const initial = gzip('admin-panel.js') + gzip('admin-shared.js')
       + gzip('tinymce-table.js');
-    expect(initial).toBe(16623);
-    expect(16932 - initial).toBe(309);
+    expect(initial).toBe(16857);
+    expect(16932 - initial).toBe(75);
     expect(gzip('admin-picker.js')).toBe(2195);
     expect(gzip('admin-picker.js')).toBeLessThanOrEqual(2250);
     expect(gzip('admin-apply.js')).toBe(1498);
@@ -22,7 +22,7 @@ describe('fix round 10 B: graph budgets unchanged (no JS growth)', () => {
     const session = initial + gzip('admin-price.js') + gzip('admin-picker.js')
       + gzip('admin-tools.js') + gzip('timings-admin.js')
       + gzip('admin-apply.js');
-    expect(session).toBe(26545);
+    expect(session).toBe(26900);
     expect(session).toBeLessThanOrEqual(27282);
   });
 

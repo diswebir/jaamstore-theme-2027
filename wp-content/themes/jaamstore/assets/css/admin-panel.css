@@ -91,7 +91,7 @@
    single-column + horizontal tab scroll on mobile. Tokens only. */
 .jaam-panel { direction: rtl; }
 .jaam-panel .jaam-touch { min-height: 44px; min-width: 44px; }
-.jaam-panel .jaam-tabs { flex-wrap: nowrap; overflow-x: auto; padding-block-end: var(--space-2); }
+.jaam-panel .jaam-tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; box-sizing: border-box; padding-block-end: var(--space-2); }
 .jaam-panel .jaam-tabs a { white-space: nowrap; gap: var(--space-2); }
 .jaam-panel .jaam-dirty-badge {
   background: var(--alert); color: var(--white); border-radius: var(--radius);
@@ -111,7 +111,7 @@
 .jaam-panel .jaam-price-editor select, .jaam-panel .jaam-price-editor input[type='file'],
 .jaam-panel .jaam-notifications-tab input, .jaam-panel .jaam-import input[type='file'],
 .jaam-panel .jaam-preview-controls select {
-  min-height: 44px; box-sizing: border-box;
+  min-height: 44px; box-sizing: border-box; max-width: 100%;
   border: 1px solid var(--gray); border-radius: var(--radius);
   padding-inline: var(--space-3); color: var(--text); background: var(--white);
 }
@@ -580,6 +580,10 @@
 .jaam-panel .jaam-blocked-batch {
   border-block-start: 1px solid var(--line);
   padding-block: var(--space-3);
+}
+.jaam-panel .jaam-price-editor .button {
+  max-width: 100%; white-space: normal; height: auto;
+  min-height: 44px; text-align: start;
 }
 .jaam-panel .jaam-conflict-list {
   margin: 0 0 var(--space-3); padding-inline-start: var(--space-5);

@@ -260,7 +260,7 @@ final class Metaboxes
             $values[$key] = $decoded['value'];
             $warnings = array_merge($warnings, $decoded['warnings']);
         }
-        $result = self::takeResult((int) $term->term_id);
+        $result = self::takeResult((int) $term->term_id, 'term');
         echo '<tr class="form-field"><th scope="row">'
             . esc_html__('تنظیمات گوی جم استور', 'jaamstore') . '</th><td>'
             . Category::render($values, $result['errors'],
@@ -288,10 +288,10 @@ final class Metaboxes
             ? \JaamStoreCore\Meta\MetaRegistry::keysFor($context) : [];
     }
 
-    private static function takeResult(int $objectId): array
+    private static function takeResult(int $objectId, string $type = 'post'): array
     {
         return class_exists('\\JaamStoreCore\\Meta\\MetaService')
-            ? \JaamStoreCore\Meta\MetaService::takeResult($objectId)
+            ? \JaamStoreCore\Meta\MetaService::takeResult($objectId, $type)
             : ['errors' => [], 'warnings' => []];
     }
 

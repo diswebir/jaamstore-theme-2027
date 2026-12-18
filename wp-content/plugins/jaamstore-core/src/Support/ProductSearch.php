@@ -141,6 +141,52 @@ final class ProductSearch
     }
 
     /**
+     * Variation SKU search args (JS-P2-T12 closure): a variable
+     * product's SKU lives on its product_variation posts, so the
+     * product-only SKU query above never finds it. fields=
+     * id=>parent returns variation id => parent product id with
+     * no post objects; the picker shows the parent (the title
+     * fetch then drops unpublished parents). Published
+     * variations only, same cache-priming contract as above.
+     *
+     * @return array<string,mixed>
+     */
+    public static function variationSkuQueryArgs(string $variant): array
+    {
+        return [
+            'post_type' => 'product_variation',
+            'post_status' => 'publish',
+            'posts_per_page' => self::LIMIT,
+            'no_found_rows' => true,
+            'fields' => 'id=>parent',
+            'update_post_meta_cache' => false,
+            'update_post_term_cache' => false,
+            'meta_query' => [[
+                'key' => '_sku', 'value' => $variant, 'compare' => 'LIKE',
+            ]],
+        ];
+    }
+
+    /**
+     * Parent product ids from an id=>parent variation result:
+     * positive, unique, first-seen order (mergeIds caps later).
+     *
+     * @param array<int|string,int|string> $idToParent
+     * @return list<int>
+     */
+    public static function parentIds(array $idToParent): array
+    {
+        $parents = [];
+        foreach ($idToParent as $parentId) {
+            $parentId = (int) $parentId;
+            if ($parentId > 0 && !in_array($parentId, $parents, true)) {
+                $parents[] = $parentId;
+            }
+        }
+        return $parents;
+    }
+
+    /**
      * Category search args: id=>name map straight from the term
      * query, no term objects.
      *

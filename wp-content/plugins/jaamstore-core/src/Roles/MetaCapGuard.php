@@ -311,8 +311,9 @@ final class MetaCapGuard
             $ctx['comment_post_type'] = $postId > 0 && function_exists('get_post_type')
                 ? (string) get_post_type($postId) : '';
         } elseif ('edit_term' === $cap || 'delete_term' === $cap) {
-            $ctx['taxonomy'] = is_array($args) && isset($args[1])
-                ? (string) $args[1] : 'product_cat';
+            // Taxonomy from the term itself (T37), never defaulted.
+            $term = $objectId > 0 && function_exists('get_term') ? get_term($objectId) : null;
+            $ctx['taxonomy'] = is_object($term) ? (string) ($term->taxonomy ?? '') : '';
         } elseif ($objectId > 0) {
             $ctx['post_type'] = function_exists('get_post_type')
                 ? (string) get_post_type($objectId) : '';

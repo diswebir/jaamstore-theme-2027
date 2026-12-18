@@ -828,21 +828,25 @@ final class PricingHooks
      */
     private static function couponCapMessage(bool $long = false): string
     {
-        $fa = static fn (string $n): string => strtr($n, [
-            '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴',
-            '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹',
-            '.' => '٫',
-        ]);
-        $cap = $fa(rtrim(rtrim(number_format(
-            CouponCapGuard::MAX_PERCENT, 1, '.', ''), '0'), '.'));
+        $fa = static fn (string $n): string => strtr($n, ['0' => '۰', '1' => '۱',
+            '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶',
+            '7' => '۷', '8' => '۸', '9' => '۹', '.' => '٫']);
         $days = $fa((string) CouponCapGuard::MAX_EXPIRY_DAYS);
-        $base = 'این کوپن با حساب شما ذخیره نمی‌شود، چون از سقف مجاز گذشته '
-            . 'یا شرطش کامل نیست؛ سقف تخفیف حساب شما ' . $cap . '٪ است '
-            . '(مبلغ ثابت هم حداکثر ' . $cap . '٪ حداقل خرید) و تاریخ انقضا '
-            . 'حداکثر ' . $days . ' روز و سقف مصرف لازم است.';
-        return $long
-            ? $base . ' همین‌ها را اصلاح کنید یا با مدیر فروشگاه هماهنگ کنید.'
-            : $base;
+        $capPercent = CouponCapGuard::adminCouponCapPercent();
+        if (null === $capPercent) {
+            // Honest fail-closed (T56): no admin percent coupon
+            // exists yet, so no seller cap can be derived.
+            return 'این کوپن با حساب شما ذخیره نمی‌شود، چون مدیر فروشگاه هنوز '
+                . 'هیچ کوپن درصدی نساخته است و سقف تخفیف حساب شما مشخص نیست؛ '
+                . 'از مدیر فروشگاه بخواهید یک کوپن درصدی بسازد تا سقف شما از '
+                . 'همان خوانده شود.';
+        }
+        $cap = $fa(rtrim(rtrim(number_format($capPercent, 1, '.', ''), '0'), '.'));
+        $base = 'این کوپن با حساب شما ذخیره نمی‌شود، چون از سقف مجاز گذشته یا '
+            . 'شرطش کامل نیست؛ سقف تخفیف حساب شما ' . $cap . '٪ است (بر اساس '
+            . 'کوپن درصدی مدیر فروشگاه؛ مبلغ ثابت هم حداکثر ' . $cap . '٪ حداقل '
+            . 'خرید) و تاریخ انقضا حداکثر ' . $days . ' روز و سقف مصرف لازم است.';
+        return $long ? $base . ' همین‌ها را اصلاح کنید یا با مدیر فروشگاه هماهنگ کنید.' : $base;
     }
 
     /** @param array<string,mixed> $coupon */
@@ -882,7 +886,7 @@ final class PricingHooks
             'usage_limit_per_user' => '' === (string) ($_POST['usage_limit_per_user'] ?? '')
                 ? null : (int) $_POST['usage_limit_per_user'],
         ];
-        if (!CouponCapGuard::validateSellerCoupon($coupon)['ok']) {
+        if (!CouponCapGuard::validateSellerCoupon($coupon, CouponCapGuard::adminCouponCapPercent())['ok']) {
             self::rejectCouponSave($couponId, $coupon);
         }
     }
@@ -909,7 +913,7 @@ final class PricingHooks
             return;
         }
         self::$couponReviewed[$fingerprint] = true;
-        $decision = CouponCapGuard::validateSellerCoupon($coupon);
+        $decision = CouponCapGuard::validateSellerCoupon($coupon, CouponCapGuard::adminCouponCapPercent());
         self::stampSellerCoupon($couponId);
         if (!$decision['ok']) {
             if (function_exists('update_post_meta')) {
@@ -1051,7 +1055,7 @@ final class PricingHooks
                 : ((int) $existing('get_usage_limit_per_user', 0) > 0
                     ? (int) $existing('get_usage_limit_per_user', 0) : null),
         ];
-        if (!CouponCapGuard::validateSellerCoupon($data)['ok']) {
+        if (!CouponCapGuard::validateSellerCoupon($data, CouponCapGuard::adminCouponCapPercent())['ok']) {
             AuditLog::recordRejection('coupon_cap_rejected', self::actorId(), [
                 'coupon_id' => $couponId, 'surface' => 'rest',
                 'error' => 'coupon_cap_exceeded', 'reason' => 'seller_cap',
@@ -1136,8 +1140,7 @@ final class PricingHooks
             $subtotal
         );
         $decision = CouponCapGuard::validateAggregateProspective(
-            $subtotal, $existing, $thisDiscount, true
-        );
+            $subtotal, $existing, $thisDiscount, true, CouponCapGuard::adminCouponCapPercent());
         if (!$decision['ok']) {
             AuditLog::recordRejection('coupon_aggregate_rejected', self::actorId(), [
                 'code' => $code, 'error' => 'coupon_invalid', 'reason' => 'aggregate_cap',
@@ -1177,8 +1180,8 @@ final class PricingHooks
             return;
         }
         $decision = CouponCapGuard::validateAggregate(
-            (float) $cart->get_subtotal(), (float) $cart->get_discount_total(), true
-        );
+            (float) $cart->get_subtotal(), (float) $cart->get_discount_total(), true,
+            CouponCapGuard::adminCouponCapPercent());
         if (!$decision['ok'] && is_object($errors) && method_exists($errors, 'add')) {
             AuditLog::recordRejection('coupon_aggregate_rejected', self::actorId(),
                 ['surface' => 'checkout', 'reason' => 'aggregate_cap'], 'shop_coupon');
@@ -1206,8 +1209,8 @@ final class PricingHooks
             return;
         }
         $decision = CouponCapGuard::validateAggregate(
-            (float) $cart->get_subtotal(), (float) $cart->get_discount_total(), true
-        );
+            (float) $cart->get_subtotal(), (float) $cart->get_discount_total(), true,
+            CouponCapGuard::adminCouponCapPercent());
         if (!$decision['ok']) {
             AuditLog::recordRejection('coupon_aggregate_rejected', self::actorId(),
                 ['surface' => 'store_api', 'reason' => 'aggregate_cap'], 'shop_coupon');
