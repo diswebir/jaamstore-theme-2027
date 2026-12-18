@@ -284,7 +284,8 @@ jobs:
           }
           rest_get state "/wp-json/jaamstore/v1/state" /tmp/state.json || exit 1
           rest_get products "/wp-json/jaamstore/v1/products" /tmp/products.json || exit 1
-          rest_get catalog "/wp-json/jaamstore/v1/catalog" /tmp/catalog.json || exit 1
+          # بدون q/category پاسخ کاتالوگ عمداً خالی است (مسیر کوتاه)؛ با q جستجو می‌کنیم.
+          rest_get catalog "/wp-json/jaamstore/v1/catalog?q=JM" /tmp/catalog.json || exit 1
           grep -q 'JM CI Product' /tmp/catalog.json || { echo "FAIL catalog missing seeded product"; echo "::error title=rest-catalog-needle::body=$(head -c 1200 /tmp/catalog.json | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
           rest_get compare "/wp-json/jaamstore/v1/compare?ids=$PRODUCT_ID" /tmp/compare.json || exit 1
           echo "OK REST listings"
