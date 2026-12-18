@@ -1,0 +1,8 @@
+[PASS] store _fields=prices single inquiry neutralised
+[PASS] store _fields=prices single grouped neutralised
+[PASS] store _fields=prices list neutralised
+[PASS] store _fields=prices.price,price_html neutralised
+[PASS] catalog _fields price_toman neutralised
+[PASS] store cart _fields id-less zero price
+[PASS] store _fields=prices normal price stands
+7/7 PASS

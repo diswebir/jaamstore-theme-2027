@@ -234,6 +234,17 @@ final class StoreApiPriceGuard
                 PHP_INT_MAX, 3, 'guardShortcodeProductsQuery'],
             ['woocommerce_products_widget_query_args', 'filter',
                 PHP_INT_MAX, 1, 'guardProductsWidgetQuery'],
+            // Fix round 10 (audit10): core fields filter
+            // (`rest_filter_response_fields`, priority 10)
+            // strips `id` under `_fields=prices`, leaving an
+            // id-less price node the PHP_INT_MAX pass cannot
+            // attribute. Scrub once before it on the full
+            // id-bearing node; `_fields` only removes keys,
+            // so the subset stays safe, scrub is idempotent,
+            // and the PHP_INT_MAX pass still catches anything
+            // a later filter re-adds.
+            ['rest_post_dispatch', 'filter', 9, 3,
+                'guardRestPostDispatch'],
             ['rest_post_dispatch', 'filter', PHP_INT_MAX, 3,
                 'guardRestPostDispatch'],
             ['woocommerce_add_to_cart_validation', 'filter',
