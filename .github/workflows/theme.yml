@@ -56,7 +56,7 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/unit.log" ]; then
-            tail -c 9000 "$RUNNER_TEMP/unit.log" | tr '\n' '|' | sed 's/%/%25/g' > "$RUNNER_TEMP/unit.tail"
+            tail -c 3800 "$RUNNER_TEMP/unit.log" | tr '\n' '|' | sed 's/%/%25/g' > "$RUNNER_TEMP/unit.tail"
             echo "::error title=Unit tail::$(cat "$RUNNER_TEMP/unit.tail")"
           else
             echo "::error title=Unit::log file missing; the step failed before tee started"
@@ -101,7 +101,7 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/disposable.log" ]; then
-            tail -c 9000 "$RUNNER_TEMP/disposable.log" | tr '\n' '|' | sed 's/%/%25/g' > "$RUNNER_TEMP/disposable.tail"
+            tail -c 3800 "$RUNNER_TEMP/disposable.log" | tr '\n' '|' | sed 's/%/%25/g' > "$RUNNER_TEMP/disposable.tail"
             echo "::error title=Disposable tail::$(cat "$RUNNER_TEMP/disposable.tail")"
           else
             echo "::error title=Disposable::log file missing; the step failed before tee started"
