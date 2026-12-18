@@ -3,7 +3,13 @@
 - `php tests/catalog.php` runs without WordPress. Enable SQLite3 for the SQL assertions.
 - `wp eval-file /path/to/tests/wordpress-smoke.php` checks an installed site after creating its structural pages. It does not create products.
 - **Disposable, empty database only**: `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-integration.php --user=fixture`, then `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-admin.php --user=fixture`. This creates pages and test products, changes options and drops/rebuilds the three derived tables. Never run on a store. See `.github/workflows/theme.yml` for the complete sequence.
-- `node tools/build-css.mjs` rebuilds the shipped minified bundles. `bash tools/quality-stubs.sh` fetches pinned symbol stubs for `phpstan analyse --debug --memory-limit=3G`. `phpcs --standard=phpcs.xml` checks the theme.
+- `node tools/build-css.mjs` rebuilds the shipped minified bundles. `bash tools/quality-stubs.sh` fetches pinned symbol stubs for `phpstan analyse --debug --memory-limit=3G`. `bash tools/wpcs.sh` checks the theme.
+
+## Runtime boundaries
+
+The theme's jQuery usage is restricted to `wp-admin` (`admin-panel.js`, WordPress media and jQuery UI sortable). Storefront modules use DOM events. A successful theme AJAX add dispatches `jaam:cart` on `document` with `{action: 'add', button, fragments}`. WooCommerce's native `wc-blocks_added_to_cart` and `wc-blocks_removed_from_cart` notifications also refresh the session. Gateways and WooCommerce may load their own dependencies on native checkout and endpoints; the theme does not enqueue a storefront bridge.
+
+The minimum test lane pairs WordPress 6.6 with PHP 8.2 and period-compatible plugin releases on a disposable database only. The 7.2 / 8.4 lane tests current plugin releases. Use supported, patched releases in production; plugin requirements can exceed the theme minimum.
 
 ## Search and upgrades
 

@@ -103,6 +103,14 @@ foreach (['POST' => 10, 'GET' => 30] as $method => $max) {
     $check(Orders::handle($request)->get_error_data()['status'] === 429, 'rate ' . $method);
     delete_transient($key);
 }
+$autoloads = [];
+$probe = static function ($class) use (&$autoloads) { $autoloads[] = $class; };
+spl_autoload_register($probe, true, true);
+try {
+    $check(Seo::enabled() && !$autoloads, 'provider detection must not autoload');
+} finally {
+    spl_autoload_unregister($probe);
+}
 define('WPSEO_VERSION', 'fixture');
 ob_start();
 Seo::head();

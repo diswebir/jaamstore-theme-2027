@@ -12,8 +12,9 @@ final class Seo {
 	public static function enabled(): bool {
 		return ! defined( 'WPSEO_VERSION' ) &&
 			! defined( 'RANK_MATH_VERSION' ) &&
-			! class_exists( 'WPSEO_Options' ) &&
-			! class_exists( 'RankMath' );
+			! class_exists( 'WPSEO_Options', false ) &&
+			! class_exists( 'WPSEO_Frontend', false ) &&
+			! class_exists( 'RankMath', false );
 	}
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {

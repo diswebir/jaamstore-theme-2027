@@ -15,12 +15,7 @@ const media = {
   },
 };
 w.matchMedia = () => media;
-let added;
-w.jQuery = () => ({
-  on: (event, fn) => {
-    added = fn;
-  },
-});
+assert.equal(w.jQuery, undefined);
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/store.js', 'utf8'));
 const hero = $('.main-banner'),
   active = () => all('[data-slide]').findIndex((el) => !el.hidden);
@@ -52,10 +47,6 @@ compare[0].click();
 assert.equal(read().compare.length, 3);
 $('.favorite-action').click();
 assert.equal(read().favorites.length, 1);
-const buy = $('.ajax_add_to_cart');
-added({}, {}, '', [buy]);
-assert.ok(buy.classList.contains('added'));
-assert.equal(buy.textContent, '✓');
 $('.segmented-tabs button:last-child').click();
 assert.equal($('.about-product').hidden, false);
 all('[data-photo]')[1].click();
@@ -76,7 +67,20 @@ assert.ok($('.filter-sheet .filter-form'));
 media.matches = false;
 media.change();
 assert.ok($('.filter-side .filter-form'));
-console.log(
-  'Storefront DOM: slides, swipe, RTL loop, favorites, compare cap, cart event, tabs, gallery, Persian prices and responsive filters OK',
-);
-w.close();
+// Exercise the actual native AJAX path without a jQuery shim.
+const buy = $('.ajax_add_to_cart');
+const fragments = { 'i[data-count="cart"]': '<i data-count="cart">۱</i>' };
+const changes = [];
+d.addEventListener('jaam:cart', event => changes.push(event.detail));
+w.jaam = { toast: assert.fail };
+w.fetch = async () => ({ ok: true, json: async () => ({ fragments }) });
+buy.click();
+setImmediate(() => {
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].button, buy);
+  assert.equal(changes[0].fragments, fragments);
+  assert.ok(buy.classList.contains('added'));
+  assert.equal(buy.textContent, '✓');
+  console.log('Storefront DOM: slides, swipe, RTL loop, favorites, compare cap, native cart, tabs, gallery, Persian prices and responsive filters OK');
+  w.close();
+});

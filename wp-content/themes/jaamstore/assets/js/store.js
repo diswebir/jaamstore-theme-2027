@@ -40,11 +40,13 @@ for (const btn of all('[data-item]'))
   };
 refresh();
 for (const event of ['storage', 'jaam:store', 'pageshow']) window.addEventListener(event, refresh);
-window.jQuery?.(document.body).on('added_to_cart', (_, fragments, hash, button) => {
-  const el = button?.[0];
-  if (!el?.closest('.product-card')) return;
+document.addEventListener('jaam:cart', ({ detail }) => {
+  const el = detail?.button;
+  if (detail?.action !== 'add' || !el?.closest('.product-card')) return;
+  const cart = document.querySelector('.header-actions [data-count=cart]')?.closest('a');
+  if (!cart) return;
   el.className = 'added';
-  el.href = document.querySelector('.header-actions [data-count=cart]').closest('a').href;
+  el.href = cart.href;
   el.textContent = '✓';
   el.ariaLabel = 'مشاهده سبد خرید';
 });
@@ -158,12 +160,9 @@ document.addEventListener('click', async event => {
     const response = await fetch(a.dataset.cartApi,{method:'POST',body:new URLSearchParams({product_id:a.dataset.product_id,quantity:'1'})});
     const result = await response.json();
     if (!response.ok || result.error || !result.fragments) throw Error();
-    await window.jaam.sync();
-    a.className='added';
-    a.href=document.querySelector('.header-actions [data-count=cart]').closest('a').href;
-    a.textContent='✓';
-    a.ariaLabel='مشاهده سبد خرید';
-    window.jaam.toast('به سبد خرید اضافه شد');
+    document.dispatchEvent(new CustomEvent('jaam:cart', {
+      detail: { action: 'add', fragments: result.fragments, button: a },
+    }));
   } catch { window.jaam.toast('سبد خرید را بررسی کنید'); }
   finally { a.ariaBusy='false'; }
 });

@@ -273,7 +273,8 @@ function counters() {
 counters();
 window.addEventListener('storage', counters);
 window.addEventListener('jaam:store', counters);
-window.jQuery?.(document.body).on('added_to_cart removed_from_cart', (_, fragments) => {
+document.addEventListener('jaam:cart', ({ detail }) => {
+  const fragments = detail?.fragments;
   const selector = 'i[data-count="cart"]';
   if (!fragments?.[selector]) return;
   const badge = new DOMParser().parseFromString(fragments[selector], 'text/html').querySelector(selector);

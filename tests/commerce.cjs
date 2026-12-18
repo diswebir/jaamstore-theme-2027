@@ -70,10 +70,16 @@ async function run(checkout) {
     }
     return { ok: true, json: async () => response };
   };
+  let renders = 0;
+  w.addEventListener('jaam:render', () => renders++);
   w.eval(source('session'));
   w.eval(source('compare'));
   w.eval(source('orders'));
   await tick();
+  const initial = renders;
+  d.body.dispatchEvent(new w.CustomEvent('wc-blocks_removed_from_cart', { bubbles: true }));
+  await tick();
+  assert.equal(renders, initial + 1, 'one refresh per native Woo cart change');
   assert.equal(all('[data-wishlist] article').length, 1);
   assert.equal(all('.compare-product').length, 2);
   assert.equal(all('.compare-product small').length, 1);

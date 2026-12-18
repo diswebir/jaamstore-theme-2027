@@ -5,6 +5,12 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.2', wp: '6.6', woo: '9.4.3', yoast: '23.7', rankmath: '1.0.231' }
+          - { php: '8.4', wp: '7.2', woo: 'latest', yoast: 'latest-stable', rankmath: 'latest-stable' }
     services:
       mysql:
         image: mysql:8.4
@@ -18,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           extensions: mysqli, sqlite3, mbstring, xml
           tools: wp-cli, phpstan:2.1.32
       - uses: actions/setup-node@v4
@@ -26,7 +32,7 @@ jobs:
           node-version: 22
       - name: Lint and rebuild CSS
         run: |
-          find wp-content tests -name '*.php' -exec php -l {} +
+          find wp-content tests -name '*.php' -print0 | xargs -0 -n1 php -l
           find wp-content tools tests -type f \( -name '*.js' -o -name '*.cjs' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
           node tools/build-css.mjs
           git diff --exit-code -- '*.min.css'
@@ -67,14 +73,20 @@ jobs:
           root="$PWD"
           mkdir "$RUNNER_TEMP/wordpress"
           cd "$RUNNER_TEMP/wordpress"
-          wp core download --version=7.2
+          wp core download --version='${{ matrix.wp }}'
           wp config create --dbname=jaam_tests --dbhost=127.0.0.1 --dbuser=root --dbpass=''
           wp config set WP_DEBUG true --raw
           wp config set WP_DISABLE_FATAL_ERROR_HANDLER true --raw
           wp core install --url=http://example.test --title=Test --admin_user=fixture --admin_email=fixture@example.test --skip-email
           mkdir -p wp-content/themes/jaamstore
           cp -R "$root/wp-content/themes/jaamstore/." wp-content/themes/jaamstore/
-          wp plugin install woocommerce --activate
+          woo='${{ matrix.woo }}'
+          if [[ $woo == latest ]]; then
+            wp plugin install woocommerce --activate
+          else
+            wp plugin install woocommerce --version="$woo" --activate
+          fi
+          wp plugin is-active woocommerce
           wp eval 'switch_theme("jaamstore");' --user=fixture
           wp eval 'if (get_stylesheet() !== "jaamstore" || !class_exists("JaamStore\\Setup\\Permalinks")) WP_CLI::error("Theme not loaded: ".get_stylesheet()." / ".get_template_directory()." / ".PHP_VERSION);' --user=fixture
           wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
@@ -93,7 +105,9 @@ jobs:
             export JAAM_TEST_PROVIDER="$plugin"
             # Use the official release ZIP, not a soft-success WP-CLI slug lookup.
             slug="${plugin%%/*}"
-            curl --fail --silent --show-error --location --retry 3 "https://downloads.wordpress.org/plugin/${slug}.latest-stable.zip" -o "$RUNNER_TEMP/$slug.zip"
+            version='${{ matrix.yoast }}'
+            if [[ $slug == seo-by-rank-math ]]; then version='${{ matrix.rankmath }}'; fi
+            curl --fail --silent --show-error --location --retry 3 "https://downloads.wordpress.org/plugin/${slug}.${version}.zip" -o "$RUNNER_TEMP/$slug.zip"
             unzip -qo "$RUNNER_TEMP/$slug.zip" -d wp-content/plugins
             test -f "wp-content/plugins/$plugin" || { echo "::error::Missing plugin entry point $plugin"; exit 1; }
             wp eval 'require_once ABSPATH."wp-admin/includes/plugin.php"; $r = activate_plugin(getenv("JAAM_TEST_PROVIDER")); if (is_wp_error($r)) WP_CLI::error($r->get_error_message());' --user=fixture

@@ -49,6 +49,10 @@ w.eval(
     .replaceAll('export function', 'function'),
 );
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/navigation.js', 'utf8'));
+const selector = 'i[data-count="cart"]';
+const fragments = { [selector]: '<i data-count="cart">۳</i>' };
+w.document.dispatchEvent(new w.CustomEvent('jaam:cart', { detail: { action: 'add', fragments } }));
+assert.equal(w.document.querySelector(selector).textContent, '۳');
 (async () => {
   key('/');
   assert.equal(d.activeElement, input);

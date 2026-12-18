@@ -187,10 +187,17 @@ if (config) {
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) sync();
   });
-  window.jQuery?.(document.body).on('added_to_cart removed_from_cart', (e) => {
-    toast(e.type === 'added_to_cart' ? 'به سبد خرید اضافه شد' : 'از سبد خرید حذف شد');
+  document.addEventListener('jaam:cart', ({ detail }) => {
+    toast(detail.action === 'add' ? 'به سبد خرید اضافه شد' : 'از سبد خرید حذف شد');
     sync();
   });
+  // WooCommerce can publish native events for changes it handles itself.
+  for (const action of ['add', 'remove']) {
+    const type = action === 'add' ? 'wc-blocks_added_to_cart' : 'wc-blocks_removed_from_cart';
+    document.addEventListener(type, () => {
+      document.dispatchEvent(new CustomEvent('jaam:cart', { detail: { action } }));
+    });
+  }
   let migrate;
   try {
     const previous = localStorage.getItem(owner),

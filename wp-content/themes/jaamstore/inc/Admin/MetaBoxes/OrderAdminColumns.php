@@ -49,7 +49,15 @@ final class OrderAdminColumns {
 			as $hook
 		) {
 			if ( ! has_filter( $hook, 'JaamStore\\OrderLookup\\search_fields' ) ) {
-				add_filter( $hook, static fn( $keys ) => array_merge( $keys, array( Orders::META ) ) );
+				add_filter(
+					$hook,
+					static function ( $keys ) {
+						if ( ! in_array( Orders::META, $keys, true ) ) {
+							$keys[] = Orders::META;
+						}
+						return $keys;
+					}
+				);
 			}
 		}
 	}

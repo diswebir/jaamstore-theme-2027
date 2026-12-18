@@ -626,7 +626,7 @@ msgstr ""
 msgid "حساب کاربری"
 msgstr ""
 
-#: inc/Setup/Seo.php:66 inc/UI/paths.php:30 template-parts/navigation/mobile-drawer.php:18 template-parts/ui/crumbs.php:39
+#: inc/Setup/Seo.php:67 inc/UI/paths.php:30 template-parts/navigation/mobile-drawer.php:18 template-parts/ui/crumbs.php:39
 msgid "خانه"
 msgstr ""
 

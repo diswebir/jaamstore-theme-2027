@@ -2,7 +2,7 @@ parameters:
     level: 6
     bootstrapFiles:
         - tools/phpstan-bootstrap.php
-    phpVersion: 80400
+    phpVersion: 80200
     dynamicConstantNames:
         - ABSPATH
     paths:

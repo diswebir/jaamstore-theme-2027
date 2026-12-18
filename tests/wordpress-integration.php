@@ -13,6 +13,11 @@ $expect = static function ($condition,$description) use (&$checks) {
     if (!$condition) { throw new RuntimeException($description); }
     $checks++;
 };
+foreach (['woocommerce_shop_order_search_fields','woocommerce_order_table_search_query_meta_keys'] as $filter) {
+    $tracking = JaamStore\Commerce\Orders::META;
+    $keys = apply_filters($filter, [$tracking]);
+    $expect(count(array_keys($keys, $tracking, true)) === 1, 'theme preserves existing tracking key: '.$filter);
+}
 Permalinks::ensure_pages();
 $pages = get_option('jaam_pages');
 Permalinks::ensure_pages();
