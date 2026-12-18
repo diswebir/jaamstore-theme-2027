@@ -101,7 +101,7 @@ let orders = [];
   // ---- header badges and the compare tray ----
   await goto('home');
   await p.waitForFunction(()=>document.querySelector('[data-count="favorites"]')?.textContent==='۱');
-  assert.equal(await p.locator('[data-count="cart"]').textContent(),'۲');
+  assert.equal(await p.locator('.header-actions [data-count="cart"]').textContent(),'۲');
   assert.equal(await p.locator('[data-count="favorites"]').evaluate(e=>e.hidden),false);
   const tray=p.locator('[data-tray]');
   await tray.waitFor();

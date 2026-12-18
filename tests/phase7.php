@@ -48,6 +48,18 @@ namespace {
     function esc_url_raw($value) { return (string) $value; }
     function home_url($path = '') { return '/' . ltrim((string) $path, '/'); }
     function jaam_page_url($key) { return '/' . $key; }
+    if (!defined('OBJECT')) define('OBJECT', 'OBJECT');
+    if (!defined('WEEK_IN_SECONDS')) define('WEEK_IN_SECONDS', 604800);
+    $GLOBALS['transients'] = [];
+    function get_transient($key) { return $GLOBALS['transients'][$key] ?? false; }
+    function set_transient($key, $value, $expiration = 0) { $GLOBALS['transients'][$key] = $value; return true; }
+    function delete_transient($key) { unset($GLOBALS['transients'][$key]); return true; }
+    function get_page_by_path($path, $output = OBJECT, $post_type = 'page') { return null; }
+    function wp_parse_url($url, $component = -1) { return parse_url((string) $url, $component); }
+    function get_term($id, $taxonomy = '') { return null; }
+    function get_term_link($term) { return '/product-category/x'; }
+    function is_shop() { return false; }
+    function is_product_taxonomy() { return false; }
     function is_wp_error($value) { return false; }
     function wp_strip_all_tags($value, $remove_breaks = false)
     {
@@ -236,8 +248,27 @@ namespace {
     function get_theme_file_uri($path) { return '/' . ltrim((string) $path, '/'); }
 
     // ---------- fixtures ----------
+    if (!class_exists('WP_Post')) {
+        class WP_Post
+        {
+            public $ID;
+            public $post_title;
+            public $post_name;
+            public $post_content;
+            public $post_excerpt;
+            public $post_date;
+            public $post_date_gmt;
+            public $post_author;
+            public $post_status;
+            public $post_type;
+            public function __construct(array $data)
+            {
+                foreach ($data as $key => $value) $this->{$key} = $value;
+            }
+        }
+    }
     $mkPost = static function (int $id, string $title, string $content = '', string $date = '2026-12-10 10:00:00') {
-        return (object) [
+        return new WP_Post([
             'ID' => $id,
             'post_title' => $title,
             'post_name' => 'post-' . $id,
@@ -248,7 +279,7 @@ namespace {
             'post_author' => 1,
             'post_status' => 'publish',
             'post_type' => $id === 50 || $id >= 70 ? 'page' : 'post',
-        ];
+        ]);
     };
     $GLOBALS['config'] = [
         'page_for_posts' => 50,

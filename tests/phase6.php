@@ -116,6 +116,27 @@ namespace {
     function esc_url($value) { return esc_html($value); }
     function home_url($path = '') { return '/' . ltrim((string) $path, '/'); }
     function jaam_page_url($key) { return '/' . $key; }
+    if (!defined('OBJECT')) define('OBJECT', 'OBJECT');
+    if (!defined('WEEK_IN_SECONDS')) define('WEEK_IN_SECONDS', 604800);
+    function sanitize_key($value) { return preg_replace('/[^a-z0-9_\-]/', '', strtolower((string) $value)); }
+    function wp_parse_url($url, $component = -1) { return parse_url((string) $url, $component); }
+    function get_queried_object_id() { return (int) ($GLOBALS['queried_id'] ?? 0); }
+    function is_front_page() { return (bool) ($GLOBALS['is_front'] ?? false); }
+    function is_page() { return (bool) ($GLOBALS['is_page'] ?? false); }
+    function is_shop() { return false; }
+    function is_product_taxonomy() { return false; }
+    function get_post($id) { return $GLOBALS['posts'][(int) $id] ?? null; }
+    function get_term($id, $taxonomy = '') { return null; }
+    function get_term_link($term) { return '/product-category/x'; }
+    function get_categories($args = []) { return []; }
+    function get_category_link($term) { return '/category/x'; }
+    function get_permalink($id = null) { return '/?p=' . (int) ($id ?? 0); }
+    function wp_strip_all_tags($value, $remove_breaks = false) { return strip_tags((string) $value); }
+    $GLOBALS['transients'] = [];
+    function get_transient($key) { return $GLOBALS['transients'][$key] ?? false; }
+    function set_transient($key, $value, $expiration = 0) { $GLOBALS['transients'][$key] = $value; return true; }
+    function delete_transient($key) { unset($GLOBALS['transients'][$key]); return true; }
+    function get_page_by_path($path, $output = OBJECT, $post_type = 'page') { return null; }
     function get_query_var($key, $default = '') { return $default; }
     function _n_noop($single, $plural, $domain = null) { return [$single, $plural]; }
     function language_attributes() { echo 'dir="rtl" lang="fa"'; }
