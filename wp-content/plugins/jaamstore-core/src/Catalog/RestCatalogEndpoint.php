@@ -18,16 +18,41 @@ namespace JaamStoreCore\Catalog;
  * rest_api_init from RestBootstrap; permission_callback is the
  * named canReadCatalog (public, rate-limit inside the handler).
  * No nonce mapping is created here (§3.6; phase 6 owns it).
+ *
+ * Consumer contract (T32, fix round 1 — phases 4/5 MUST handle):
+ * - 429 rate_limited: body error.retry_after (seconds, int) AND
+ *   Retry-After header; message_fa carries the seconds. Show
+ *   «X ثانیه صبر کنید», never a bare failure.
+ * - search degrade (200): data.meta.degraded=true,
+ *   data.meta.retry_after=1, data.meta.message_fa set, items
+ *   empty. This is «موقتاً در دسترس نیست», NEVER «نتیجه‌ای نیست»
+ *   (also for screen readers: announce message_fa).
+ * - catalog degrade (503 temporarily_unavailable):
+ *   error.retry_after=1 AND Retry-After: 1.
+ * - search ETag: strong validator from normalized tokens+limit+
+ *   scoped generations (short-q branch included); If-None-Match
+ *   weak/list/* forms are honoured and answered 304 BEFORE the
+ *   query/DTO work when a cache is wired.
  */
 final class RestCatalogEndpoint
 {
+    /** @var null|callable(): array<string, mixed> registry health */
+    private $healthProvider;
+
+    /**
+     * @param null|callable(): array<string, mixed> $healthProvider
+     *        Migration Registry::health() (fix round 1): status
+     *        !== 'ok' answers the degrade contract below.
+     */
     public function __construct(
         private QueryParams $params,
         private QueryCollection $query,
         private RestDtoProvider $dtos,
         private RateLimit $rateLimit,
         private int $schemaVersion = 1,
+        ?callable $healthProvider = null,
     ) {
+        $this->healthProvider = $healthProvider;
     }
 
     /** Named public permission callback (00/04 §5 table). */
@@ -42,11 +67,9 @@ final class RestCatalogEndpoint
      */
     public function register(): void
     {
-        register_rest_route('jaamstore/v1', '/catalog', [
-            'methods' => 'GET',
-            'callback' => [$this, 'handleWp'],
-            'permission_callback' => [self::class, 'canReadCatalog'],
-        ]);
+        // Route registration lives only in Api/RestBootstrap
+        // (00/02 §4, ADR-031; architecture grep enforces it).
+        \JaamStoreCore\Api\RestBootstrap::registerCatalog($this);
     }
 
     /** WP adapter: request in, WP_REST_Response out. */
@@ -92,7 +115,7 @@ final class RestCatalogEndpoint
         if (!$rate['allowed']) {
             return $this->error(429, 'rate_limited', null, $requestId, [
                 'Retry-After' => (string) $rate['retry_after'],
-            ]);
+            ], (int) $rate['retry_after']);
         }
         $parsed = $this->params->parseRest($params);
         if (!$parsed['ok']) {
@@ -100,6 +123,18 @@ final class RestCatalogEndpoint
                 $parsed['fields'], $requestId);
         }
         $query = $parsed['query'];
+        if ($this->registryDegraded()) {
+            // Migration registry failed/mismatched (fix round 1):
+            // same degrade contract as cache degrade — search
+            // 200 + meta.degraded, catalog 503 — never stale
+            // index data presented as healthy. Health detail
+            // (step/message) stays in the admin notice.
+            error_log('jaamstore catalog registry degraded: ' . $context);
+            return 'search' === $context
+                ? $this->searchDegraded($query, $requestId)
+                : $this->error(503, 'temporarily_unavailable', null,
+                    $requestId, ['Retry-After' => '1'], 1);
+        }
         try {
             return 'search' === $context
                 ? $this->search($query, $requestId, $ifNoneMatch)
@@ -108,31 +143,76 @@ final class RestCatalogEndpoint
             // §3.4 second-level degrade, logged and counted upstream.
             error_log('jaamstore catalog cache degraded: ' . $context);
             if ('search' === $context) {
-                return $this->ok([
-                    'items' => [],
-                    'suggestions' => ['categories' => [], 'brands' => []],
-                    'meta' => ['total' => 0, 'limit' => $query['limit'],
-                               'context' => 'search', 'degraded' => true],
-                ], $requestId, ['Cache-Control' => 'private, no-store']);
+                return $this->searchDegraded($query, $requestId);
             }
             return $this->error(503, 'temporarily_unavailable', null,
-                $requestId, ['Retry-After' => '1']);
+                $requestId, ['Retry-After' => '1'], 1);
         }
+    }
+
+    /** Registry health wired by the integrator (fix round 1). */
+    private function registryDegraded(): bool
+    {
+        if (null === $this->healthProvider) {
+            return false;
+        }
+        $health = ($this->healthProvider)();
+        return is_array($health)
+            && 'ok' !== (string) ($health['status'] ?? 'ok');
+    }
+
+    /**
+     * Search degrade body (T32 contract): 200, degraded=true,
+     * retry_after=1, message_fa — never «نتیجه‌ای نیست».
+     *
+     * @param array<string, mixed> $query
+     * @return array{status: int, headers: array<string, string>,
+     *               body: array<string, mixed>}
+     */
+    private function searchDegraded(array $query, string $requestId): array
+    {
+        return $this->ok([
+            'items' => [],
+            'suggestions' => ['categories' => [], 'brands' => []],
+            'meta' => ['total' => 0, 'limit' => $query['limit'],
+                       'context' => 'search', 'degraded' => true,
+                       'retry_after' => 1,
+                       'message_fa' => 'جستجو موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.'],
+        ], $requestId, ['Cache-Control' => 'private, no-store']);
     }
 
     /** @param array<string, mixed> $query */
     private function search(array $query, string $requestId, ?string $ifNoneMatch): array
     {
-        // q present but under 2 normalized chars: 200 empty (§5.0).
+        // q present but under 2 normalized chars: 200 empty (§5.0),
+        // WITH ETag + public cache like every search answer.
         if ([] === $query['tokens']) {
+            $etag = '"' . hash('sha256',
+                'search-empty|' . (int) $query['limit']) . '"';
+            $headers = [
+                'Cache-Control' => 'public, s-maxage=60',
+                'ETag' => $etag,
+            ];
+            if (self::etagMatches($ifNoneMatch, $etag)) {
+                return ['status' => 304, 'headers' => $headers, 'body' => []];
+            }
             $data = [
                 'items' => [],
                 'suggestions' => ['categories' => [], 'brands' => []],
                 'meta' => ['total' => 0, 'limit' => $query['limit'],
                            'context' => 'search'],
             ];
-            return $this->ok($data, $requestId,
-                ['Cache-Control' => 'public, s-maxage=60']);
+            return $this->ok($data, $requestId, $headers);
+        }
+        // Early revalidation: validator from normalized tokens +
+        // limit + scoped generations, checked BEFORE the query
+        // and DTO work (fix round 1).
+        $validator = $this->query->searchValidator($query);
+        if (null !== $validator && self::etagMatches($ifNoneMatch, $validator)) {
+            return ['status' => 304, 'headers' => [
+                'Cache-Control' => 'public, s-maxage=60',
+                'ETag' => $validator,
+            ], 'body' => []];
         }
         $result = $this->query->search($query);
         $summaries = $this->dtos->summaries($result['ids']);
@@ -155,15 +235,40 @@ final class RestCatalogEndpoint
             'meta' => ['total' => $result['total'],
                        'limit' => $query['limit'], 'context' => 'search'],
         ];
-        $etag = '"' . hash('sha256', (string) json_encode($data)) . '"';
+        $etag = $validator
+            ?? '"' . hash('sha256', (string) json_encode($data)) . '"';
         $headers = [
             'Cache-Control' => 'public, s-maxage=60',
             'ETag' => $etag,
         ];
-        if (null !== $ifNoneMatch && trim($ifNoneMatch) === $etag) {
+        if (self::etagMatches($ifNoneMatch, $etag)) {
             return ['status' => 304, 'headers' => $headers, 'body' => []];
         }
         return $this->ok($data, $requestId, $headers);
+    }
+
+    /**
+     * If-None-Match matching: exact, weak (W/"..."), comma list
+     * and `*` forms (RFC 9110 weak comparison for GET).
+     */
+    public static function etagMatches(?string $ifNoneMatch, string $etag): bool
+    {
+        if (null === $ifNoneMatch || '' === trim($ifNoneMatch)) {
+            return false;
+        }
+        foreach (explode(',', $ifNoneMatch) as $candidate) {
+            $candidate = trim($candidate);
+            if ('*' === $candidate) {
+                return true;
+            }
+            if (str_starts_with($candidate, 'W/')) {
+                $candidate = trim(substr($candidate, 2));
+            }
+            if ($candidate === $etag) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** @param array<string, mixed> $query */
@@ -254,18 +359,30 @@ final class RestCatalogEndpoint
         string $code,
         ?array $fields,
         string $requestId,
-        array $headers = []
+        array $headers = [],
+        ?int $retryAfter = null
     ): array {
         $messages = [
             'validation_failed' => 'بعضی اطلاعات درست وارد نشده است؛ موارد مشخص‌شده را بررسی و دوباره تلاش کنید.',
             'rate_limited' => 'درخواست‌ها بیش از حد شده است؛ کمی صبر کنید و دوباره تلاش کنید.',
             'temporarily_unavailable' => 'فروشگاه موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.',
         ];
+        $message = $messages[$code] ?? $messages['validation_failed'];
+        if (null !== $retryAfter && 'rate_limited' === $code) {
+            $message = 'درخواست‌ها بیش از حد شده است؛ '
+                . Normalizer::fa($retryAfter)
+                . ' ثانیه صبر کنید و دوباره تلاش کنید.';
+        }
         $error = [
             'code' => $code,
-            'message_fa' => $messages[$code] ?? $messages['validation_failed'],
+            'message_fa' => $message,
             'request_id' => $requestId,
         ];
+        if (null !== $retryAfter) {
+            // Body carries retry_after too: a consumer reading
+            // only the body can still say how long to wait.
+            $error['retry_after'] = $retryAfter;
+        }
         if (null !== $fields) {
             $error['fields'] = $fields;
         }

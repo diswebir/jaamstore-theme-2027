@@ -14,8 +14,16 @@ final class IndexHooks
 {
     private const META_KEYS = ['_price', '_regular_price', '_sale_price',
         '_stock', '_stock_status', 'total_sales', '_wc_average_rating',
+        '_sku', '_product_attributes', '_thumbnail_id',
         '_jaam_price_mode', '_jaam_brand_term_id', '_jaam_brand_key',
         '_jaam_colors', '_jaam_custom_specs', '_jaam_short_name'];
+
+    /** Tab-5 mapping keys whose change requires a full backfill. */
+    private const MAPPING_KEYS = ['attr_brand', 'attr_storage', 'attr_ram',
+        'attr_color', 'filter_attributes', 'spec_groups'];
+
+    /** Term rename inline-enqueue cap; above it, full backfill. */
+    private const TERM_INLINE_LIMIT = 500;
 
     public function __construct(
         private IndexQueue $queue,
@@ -74,15 +82,24 @@ final class IndexHooks
             $this->onObjectTerms((int) $objectId, (string) $taxonomy), 20, 3);
         add_action('deleted_term_relationships', fn ($objectId, $ttIds, $taxonomy) =>
             $this->onObjectTerms((int) $objectId, (string) $taxonomy), 20, 3);
-        foreach (['created_term', 'edited_term', 'delete_term'] as $hook) {
-            add_action($hook, fn ($termId, $ttId, $taxonomy) =>
-                $this->onTermChanged((string) $taxonomy, (int) $termId), 20, 3);
-        }
+        // Created term has no products yet (no backfill storm);
+        // rename/delete affect the term's products (§3.8).
+        add_action('created_term', fn ($termId, $ttId, $taxonomy) =>
+            $this->onTermChanged((string) $taxonomy, (int) $termId, 'created'), 20, 3);
+        add_action('edited_term', fn ($termId, $ttId, $taxonomy) =>
+            $this->onTermChanged((string) $taxonomy, (int) $termId, 'edited'), 20, 3);
+        add_action('delete_term', fn ($termId, $ttId, $taxonomy) =>
+            $this->onTermChanged((string) $taxonomy, (int) $termId, 'deleted'), 20, 3);
         foreach (['woocommerce_attribute_added', 'woocommerce_attribute_updated',
             'woocommerce_attribute_deleted'] as $hook) {
             add_action($hook, fn () => $this->queue->enqueueBackfill(), 20, 0);
         }
-        add_action('update_option', fn ($option) => $this->onOption((string) $option), 20, 1);
+        add_action('update_option',
+            fn ($option, $old = null, $new = null) =>
+                $this->onOption((string) $option, $old, $new), 20, 3);
+        add_action('add_option',
+            fn ($option, $value = null) =>
+                $this->onOption((string) $option, null, $value), 20, 2);
         foreach (['transition_comment_status', 'wp_set_comment_status', 'delete_comment'] as $hook) {
             add_action($hook, fn (...$args) => $this->onComment($args), 20, 3);
         }
@@ -123,10 +140,18 @@ final class IndexHooks
         if ($id <= 0 || !$this->isProductPost($id)) {
             return;
         }
+        $parent = $this->source->parentId($id);
+        if ($parent !== $id) {
+            // Variation status change (audit wp-woo 4): re-index
+            // the parent; never remove its published row. If the
+            // parent itself is unpublished the writer deletes.
+            $this->queue->enqueue($parent);
+            return;
+        }
         if ('publish' === $newStatus) {
-            $this->queue->enqueue($this->source->parentId($id));
+            $this->queue->enqueue($id);
         } else {
-            $this->queue->enqueueRemoval($this->source->parentId($id));
+            $this->queue->enqueueRemoval($id);
         }
     }
 
@@ -144,14 +169,30 @@ final class IndexHooks
         }
     }
 
-    public function onTermChanged(string $taxonomy, int $termId): void
-    {
+    /**
+     * Term rename/delete (audit wp-woo 5): probe one past the
+     * inline cap; a term with more products goes to a full
+     * backfill instead of silently truncating at 500. Created
+     * terms have no products and change nothing yet.
+     */
+    public function onTermChanged(
+        string $taxonomy,
+        int $termId,
+        string $action = 'edited',
+    ): void {
         if (!$this->isCatalogTaxonomy($taxonomy)) {
             return;
         }
-        $ids = $this->source->productIdsForTerm($taxonomy, $termId);
-        if ([] === $ids) {
-            // Unknown affected set -> queued backfill (00/04 §2).
+        $ids = $this->source->productIdsForTerm(
+            $taxonomy, $termId, self::TERM_INLINE_LIMIT + 1);
+        if ('created' === $action && [] === $ids) {
+            // A fresh term normally has no products: nothing
+            // changed, and no backfill storm per term creation.
+            return;
+        }
+        if ([] === $ids || count($ids) > self::TERM_INLINE_LIMIT) {
+            // Unknown or oversized affected set -> full backfill
+            // with cursor reset (00/04 §2, §3.8).
             $this->queue->enqueueBackfill();
             return;
         }
@@ -160,12 +201,30 @@ final class IndexHooks
         }
     }
 
-    public function onOption(string $option): void
-    {
-        // Tab-5 mapping / brand alias change -> full backfill (§3.8).
-        if ('jaamstore_options' === $option) {
-            $this->queue->enqueueBackfill();
+    /**
+     * Tab-5 mapping change -> full backfill with cursor reset
+     * (§3.8, audit wp-woo 2). Only mapping keys trigger it, so
+     * unrelated panel saves do not rebuild the index; without
+     * old/new values (legacy call) it stays conservative.
+     */
+    public function onOption(
+        string $option,
+        mixed $oldValue = null,
+        mixed $newValue = null,
+    ): void {
+        if ('jaamstore_options' !== $option) {
+            return;
         }
+        if (is_array($oldValue) && is_array($newValue)) {
+            foreach (self::MAPPING_KEYS as $key) {
+                if (($oldValue[$key] ?? null) !== ($newValue[$key] ?? null)) {
+                    $this->queue->enqueueBackfill();
+                    return;
+                }
+            }
+            return;
+        }
+        $this->queue->enqueueBackfill();
     }
 
     /** @param list<mixed> $args hook args, comment id/object somewhere inside */

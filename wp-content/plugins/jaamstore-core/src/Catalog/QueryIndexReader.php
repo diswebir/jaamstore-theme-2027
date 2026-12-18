@@ -65,6 +65,15 @@ interface QueryIndexReader
     public function facetLabel(string $facetKey, string $facetValue): ?string;
 
     /**
+     * Batch facet labels in ONE query (fix round 1, no per-option
+     * query in the facet loop).
+     *
+     * @param list<array{0: string, 1: string}> $pairs [facet_key, facet_value]
+     * @return array<string, string> "facet_key|facet_value" => label
+     */
+    public function facetLabels(array $pairs): array;
+
+    /**
      * Rows for explicit ids (compare picker), context-filtered.
      * Missing/hidden/wrong-context ids are simply absent.
      *
@@ -75,10 +84,15 @@ interface QueryIndexReader
 
     /**
      * Header-search suggestions (§5.0 SearchResultDTO): brands and
-     * categories of the matched set, with matched counts.
+     * categories OF the matched set (selection/order by matched
+     * count), but `count` is the governing GLOBAL count
+     * (visible+catalog, BrandDTO/CategoryDTO semantics) and brand
+     * `source` is the real indexed brand_source (dominant source
+     * for that brand; null when unknown — never invented).
      *
      * @param list<string> $tokens
-     * @return array{brands: list<array{key: string, label: string, count: int}>,
+     * @return array{brands: list<array{key: string, label: string,
+     *               count: int, source: ?string}>,
      *               categories: list<array{id: int, label: string, count: int}>}
      */
     public function suggestions(array $tokens, bool $orMode): array;

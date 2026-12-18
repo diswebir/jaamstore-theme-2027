@@ -266,7 +266,9 @@ final class MetaCapGuard
             case 'edit_post':
             case 'edit_page':
                 if ('page' === $postType) {
-                    $template = (string) ($ctx['template'] ?? '');
+                    // page-templates/ prefix is not part of the
+                    // canonical template name (00/02 §3).
+                    $template = basename((string) ($ctx['template'] ?? ''));
                     return in_array($template, [self::FAQ_TEMPLATE, self::LICENSES_TEMPLATE], true)
                         ? ['edit_pages'] : $deny;
                 }

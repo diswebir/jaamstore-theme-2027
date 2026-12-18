@@ -19,6 +19,18 @@ final class IndexSchema
     /** Index data version (schema + normalizer); bump => backfill. */
     public const INDEX_VERSION = 1;
     public const STEP_ID = '20261218_001_catalog_index';
+    /**
+     * Frozen step checksum (phase-3 fix round 1, builder A;
+     * audit architect A3): the checksum is the step's declared
+     * identity, pinned in code — not derived from the current
+     * table bodies at runtime, so a body edit can never silently
+     * change an applied step's checksum and wedge migration.
+     * Schema evolution happens only through a new registry
+     * step; a unit test pins this value to hash(tables()) so
+     * editing the bodies without a new step breaks the suite.
+     */
+    public const CHECKSUM =
+        '51b18952359424e585fdd5a9bef0d795d715f64ec3d86132d987e52af6e7288d';
 
     /** @return list<string> table suffixes, canonical order */
     public static function suffixes(): array
@@ -40,7 +52,7 @@ final class IndexSchema
     public static function step(): array
     {
         return ['id' => self::STEP_ID,
-            'checksum' => hash('sha256', (string) json_encode(self::tables())),
+            'checksum' => self::CHECKSUM,
             'up' => static fn (?object $wpdb = null): bool => self::createTables($wpdb)];
     }
 

@@ -1,0 +1,90 @@
+// Architecture grep gate (00/02 §2/§4, ADR-031, phase-3 fix
+// round 1 integration). The governing tree promised this CI
+// grep; it did not exist, so the phase-3 module deviation and
+// the out-of-place REST registration stayed silent. Rules:
+//  1. register_rest_route only in src/Api/RestBootstrap.php.
+//  2. Theme (inc/, template-parts/, page-templates/) never
+//     touches catalog index tables or Catalog classes; the
+//     documented option/filter health contract is the seam.
+//  3. Core src/ top-level modules are the ADR-031 canon set;
+//     a new module needs an ADR + tree update in the same PR.
+//  4. The four service page templates exist in
+//     page-templates/ with Template Name headers (T47: the
+//     classic #page_template dropdown renders only then).
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function walk(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const abs = join(dir, e.name);
+    if (e.isDirectory()) walk(abs, out);
+    else if (e.name.endsWith('.php')) out.push(abs);
+  }
+  return out;
+}
+
+export function checkArchitecture(baseDir = root) {
+  const failures = [];
+  const rel = (abs) => abs.slice(baseDir.length + 1);
+  const coreSrc = join(baseDir, 'wp-content/plugins/jaamstore-core/src');
+  const theme = join(baseDir, 'wp-content/themes/jaamstore');
+
+  for (const file of walk(join(baseDir, 'wp-content'))) {
+    const text = readFileSync(file, 'utf8');
+    if (text.includes('register_rest_route(')
+      && !file.endsWith('src/Api/RestBootstrap.php')) {
+      failures.push(`${rel(file)}: register_rest_route outside `
+        + 'src/Api/RestBootstrap.php (00/02 §4)');
+    }
+  }
+
+  for (const dir of ['inc', 'template-parts', 'page-templates']) {
+    for (const file of walk(join(theme, dir))) {
+      const text = readFileSync(file, 'utf8');
+      for (const banned of ['jaam_catalog_index', 'jaam_catalog_tokens',
+        'jaam_catalog_facets', 'CatalogWiring', 'QueryCollection',
+        'CacheCatalog', 'IndexService']) {
+        if (text.includes(banned)) {
+          failures.push(`${rel(file)}: theme references ${banned}; `
+            + 'catalog domain stays in core (00/02 §2)');
+        }
+      }
+    }
+  }
+
+  const modules = readdirSync(coreSrc, { withFileTypes: true })
+    .filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const canon = ['Api', 'Catalog', 'Media', 'Meta', 'Migration',
+    'Notifications', 'Options', 'Pricing', 'Roles', 'Security',
+    'Support'];
+  if (JSON.stringify(modules) !== JSON.stringify(canon)) {
+    failures.push(`core src modules ${modules.join(',')} != ADR-031 `
+      + `canon ${canon.join(',')}; new module needs ADR + 00/02 §3 update`);
+  }
+
+  for (const name of ['template-faq.php', 'template-terms.php',
+    'template-licenses.php', 'template-contact.php']) {
+    const file = join(theme, 'page-templates', name);
+    if (!existsSync(file)
+      || !readFileSync(file, 'utf8').includes('Template Name:')) {
+      failures.push(`page-templates/${name} missing or without `
+        + 'Template Name header (T47)');
+    }
+  }
+  return failures;
+}
+
+export function main() {
+  const failures = checkArchitecture();
+  for (const f of failures) console.error(`FAIL ${f}`);
+  if (!failures.length) console.log('architecture grep: clean');
+  return failures.length ? 1 : 0;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  process.exit(main());
+}

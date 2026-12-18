@@ -382,6 +382,12 @@ ALLOW8 = {
     ("plan/phase2-execution/fix-round-6/E-integration.md", "budget"): ("گزارش یکپارچه‌سازی اصلاح دور ۶ فاز ۲ (E): حاشیه اندازه‌گیری‌شده چانک‌های JS پنل در برابر بودجه‌های حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (E)", "Picker/tools/apply JS headroom is thin (16–47 bytes)"),
     ("plan/phase2-execution/fix-round-9/A.md", "limit-cap"): ("گزارش اصلاح ریز دور ۹ فاز ۲ (A): سقف نمایش صف دسته‌های مسدود در قرارداد core است، حکم limit مسیر README §۷ نیست (یکپارچه‌سازی E)", "blockedQueueView(actorId,isAdmin,limit=50)"),
     ("plan/phase2-execution/fix-round-9/B.md", "limit-cap"): ("گزارش اصلاح ریز دور ۹ فاز ۲ (B): سقف نمایش صف دسته‌های مسدود در قرارداد core است، حکم limit مسیر README §۷ نیست (یکپارچه‌سازی E)", "blockedQueueView(int $actorId, bool $isAdmin, int $limit = 50)"),
+    ("plan/phase3-execution/audit-round-1/merchant-advocate.md", "budget"): ("گزارش ممیزی دور ۱ فاز ۳ (حامی فروشنده): ارجاع شاهدی به سنجش p95 روی فیکسچر ۷۵۲ در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۱)", "EXPLAIN/p95 روی فیکسچر"),
+    ("plan/phase3-execution/audit-round-1/qa-test.md", "budget"): ("گزارش ممیزی دور ۱ فاز ۳ (QA): نبود تست هم‌زمانی سقف انتظار و p95 شاهد نقص است، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی اصلاح دور ۱)", "نه سقف انتظار 100/150ms"),
+    ("plan/phase3-execution/audit-round-1/seo-performance.md", "budget"): ("گزارش ممیزی دور ۱ فاز ۳ (SEO/کارایی): نقل سقف‌های حاکم README §۷ به‌عنوان معیار سنجش T30، حکم بودجه دوم نیست (یکپارچه‌سازی اصلاح دور ۱)", ("p95 ≤ 250ms", "کوئری و سهم core")),
+    ("plan/phase3-execution/audit-round-1/wp-woo-senior.md", "budget"): ("گزارش ممیزی دور ۱ فاز ۳ (WP/Woo): ارجاع به سقف چانک بک‌فیل در شاهد نقص، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی اصلاح دور ۱)", "کاتالوگ >۱۰۰ محصول"),
+    ("plan/phase3-execution/fix-round-1/E.md", "budget"): ("گزارش اصلاح دور ۱ فاز ۳ (E): اندازه‌گیری شاهدی p95 harness فیکسچر ۷۵۲، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی اصلاح دور ۱)", "p95 تا 83ms پرید"),
+    ("plan/phase3-execution/fix-round-1/D.md", "canonical-sequence"): ("گزارش اصلاح دور ۱ فاز ۳ (D): نقل توالی حاکم 00/03 §5 به‌عنوان شاهد پیاده‌سازی T29، حکم دوم نیست (یکپارچه‌سازی اصلاح دور ۱)", ("ترتیب ثابت حاکم", "attr_{slug}", "s, brand, attr_storage", "min_price, max_price, in_stock")),
 }
 # BEGIN allowlist-line-hashes (scripts/refresh-allowlist-hashes.py)
 # اثرانگشت = sha256 خط کامل (strip)؛ زیررشته به‌تنهایی معاف نمی‌کند.
@@ -452,6 +458,12 @@ ALLOW8_LINE_HASHES = {
     ('plan/phase2-execution/fix-round-6/E-integration.md', 'budget'): ("e90ecc69a1fb86844cd39793f7fc6dae66504b5eadbd45c3ff45cfdbbdb31eb8",),
     ('plan/phase2-execution/fix-round-9/A.md', 'limit-cap'): ("917d42aa3552113c532aec61edcf4b66e1904371bf880e32f09857e956c1c4f9",),
     ('plan/phase2-execution/fix-round-9/B.md', 'limit-cap'): ("9df2912d7af592c369d438ee8ae954048e79a55b02d73229e9ecd5f21921527f",),
+    ('plan/phase3-execution/audit-round-1/merchant-advocate.md', 'budget'): ("5ccbf8ad02c76e98a863bc074c50eb7df2ac4de35811625531d0905c142dd4bb",),
+    ('plan/phase3-execution/audit-round-1/qa-test.md', 'budget'): ("9bb9dd0dfa15235241df6d56721fa3a76b5804b9ee4cd34a1c6a10010fabbd01",),
+    ('plan/phase3-execution/audit-round-1/seo-performance.md', 'budget'): ("e6321dfbf8798e521d2fab52848afeb17626173903fcbbbe0d398f020dfb6c1f", "e464d4c3b26dc82f01d17f39c99374751876d6afcc8e23a9cac08a24ef145671"),
+    ('plan/phase3-execution/audit-round-1/wp-woo-senior.md', 'budget'): ("1c3e9a8e5318ea78da4394f0c4fa8a83cdda7758033d97862c6b60ef95d389ba",),
+    ('plan/phase3-execution/fix-round-1/E.md', 'budget'): ("bc255e6d3a328034a525f0e6edbca000d88fa11ebca62c603c924424ff52813b",),
+    ('plan/phase3-execution/fix-round-1/D.md', 'canonical-sequence'): ("749ca2142cba7dd3bf828123a6d128773215baa52c0b0ea0d0cd80c918bb7e66", "bde3aa642f0e912121e091f713d0f2ec922f3514c719d6fb90610768cbace1e9", "ef3fa02f67ab6eae09a68c955fe9472c2d1c97614902f35ebe8199513d657746"),
 }
 ALLOW_NEGATION_LINE_HASHES = {
     'plan/00-discovery-and-architecture/04-contracts-and-data-model.md': ("9a35e6c3f71240966b74e56adaefd931708d83c66e9436188e5e92930e08d894", "ebdb238021201a9d18e951ae2a533b3544bfd1c9df1c1c43ba8bd04417d8bbd7", "e7a8aa5170def558b58f50d6965a04a0db5c6586621fbdeff8654f6add13c6ec", "b4e0a0d8fb67024508703dfaebb1a28e67ccbdf75f5a96962955bd86f4ce1aca", "15c2dba653935ad90b00199c676b1f08fbf639db623e02b5ea7c3e3e2844f334", "01a72b3b21b01e2eae6f1a6719d9a16fa3a3773250571f0a3791dee3d6fa7414", "478527940ab5d00615277a176be3d7c49e5747849450335e5323d8a6b62e979f", "c468ae2f82298d157e8b91affc8d0fce8bd560b3fbe1de86ec84ed15bf33a5a6", "80bbcd60b1f5895bb51b4c01bb0222199c5a71f47bea662472b87db2d5bbf67c", "80ac4e069fa161a3af1d76f076fae53c13037408c52ded2f5eac3da930b63505"),

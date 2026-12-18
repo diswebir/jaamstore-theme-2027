@@ -110,6 +110,23 @@ export function createTools({ doc, strings, confirmPost, confirmDestructive, pos
       'قواعد نشانی‌های سایت دوباره ساخته می‌شود؛ داده‌ای از بین نمی‌رود.',
       'jaam_panel_flush_rewrite', {},
       'پیوندهای یکتا بازسازی شد.', 'بازسازی انجام نشد.'));
+  // Catalog health (T16): poll backfill progress in place
+  // while running; stop on finish/error/detach.
+  const health = scope.querySelector('[data-jaam-catalog-health]');
+  if (health?.dataset.jaamHealthRunning === '1') {
+    const tick = async () => {
+      if (!health.isConnected) return;
+      const r = await post('jaam_panel_catalog_health', {});
+      if (!r.ok) return;
+      const el = health.querySelector('[data-jaam-health-progress]');
+      if (el && r.data?.progress_text) el.textContent = r.data.progress_text;
+      const bar = health.querySelector('[data-jaam-health-bar]');
+      if (bar && Number.isFinite(r.data?.percent)) bar.value = r.data.percent;
+      if (r.data?.running) setTimeout(tick, 5000);
+      else health.dataset.jaamHealthRunning = '0';
+    };
+    setTimeout(tick, 5000);
+  }
   scope.querySelectorAll('[data-jaam-tool]').forEach((button) => {
     button.addEventListener('click', () => confirmPost(
       button.getAttribute('data-jaam-tool-title') ?? 'ابزار سیستم',

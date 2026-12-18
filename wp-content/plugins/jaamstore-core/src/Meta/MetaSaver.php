@@ -73,8 +73,9 @@ final class MetaSaver
             $can = $this->dep('current_user_can', static fn (string $cap, int $id = 0): bool =>
                 function_exists('current_user_can') && current_user_can($cap, $id));
             if (!$can('manage_options', 0)
-                && !in_array((string) $request['page_template'],
-                    ['faq', 'licenses', 'page-faq.php', 'page-licenses.php'], true)) {
+                && !in_array(basename((string) $request['page_template']),
+                    ['faq', 'licenses', 'page-faq.php', 'page-licenses.php',
+                     'template-faq.php', 'template-licenses.php'], true)) {
                 return $this->result([], ['_capability' => [
                     \JaamStoreCore\Support\ErrorMessages::message('meta_page_forbidden'),
                 ]], [], false);

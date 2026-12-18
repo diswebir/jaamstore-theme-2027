@@ -21,13 +21,17 @@ final class IndexQueue
     private $indexOne;
     /** @var callable(int):void */
     private $removeOne;
-    /** @var null|callable():void */
+    /** @var null|callable():bool */
     private $scheduleBackfill;
 
     /**
      * @param callable(int):void $indexOne
      * @param callable(int):void $removeOne
-     * @param null|callable():void $scheduleBackfill
+     * @param null|callable():bool $scheduleBackfill FULL backfill
+     *        restart with cursor reset (IndexService::
+     *        restartBackfill), not merely scheduling one chunk —
+     *        mapping/attribute/oversized-term changes must
+     *        re-index from cursor 0 (§3.8, audit wp-woo 2).
      */
     public function __construct(callable $indexOne, callable $removeOne, ?callable $scheduleBackfill = null)
     {

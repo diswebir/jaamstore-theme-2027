@@ -36,6 +36,108 @@ final class SelfHealService
     }
 
     /**
+     * Batch heal check in ONE rowMetaMany query (fix round 1:
+     * no per-card rowMeta in the DTO loop).
+     *
+     * @param list<int> $productIds
+     * @return list<int> ids needing a single-product index
+     */
+    public function needsHealMany(array $productIds): array
+    {
+        if ([] === $productIds) {
+            return [];
+        }
+        $meta = $this->db->rowMetaMany($productIds);
+        $out = [];
+        foreach ($productIds as $id) {
+            $row = $meta[(int) $id] ?? null;
+            if (null === $row
+                || $row['index_version'] !== IndexSchema::INDEX_VERSION) {
+                $out[] = (int) $id;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Batch live cards (fix round 1): one rowMetaMany for the
+     * whole page, products from the injected batch loader when
+     * given (prime caches in bulk; light card source), else the
+     * single-product source as fallback. Missing/stale rows are
+     * scheduled exactly like liveCard().
+     *
+     * @param list<int> $productIds
+     * @param array<string, mixed> $config
+     * @param null|callable(list<int>): array<int, array<string, mixed>> $batchProducts
+     * @return array<int, DtoProductCard>
+     */
+    public function liveCards(
+        array $productIds,
+        array $config = [],
+        ?callable $batchProducts = null
+    ): array {
+        $out = [];
+        foreach ($this->liveProducts($productIds, $batchProducts) as $id => $product) {
+            $out[$id] = $this->adapter->card($product, $config);
+        }
+        return $out;
+    }
+
+    /**
+     * Batch live summaries; same batching as liveCards().
+     *
+     * @param list<int> $productIds
+     * @param array<string, mixed> $config
+     * @param null|callable(list<int>): array<int, array<string, mixed>> $batchProducts
+     * @return array<int, DtoProductSummary>
+     */
+    public function liveSummaries(
+        array $productIds,
+        array $config = [],
+        ?callable $batchProducts = null
+    ): array {
+        $out = [];
+        foreach ($this->liveProducts($productIds, $batchProducts) as $id => $product) {
+            $out[$id] = $this->adapter->summary($product, $config);
+        }
+        return $out;
+    }
+
+    /**
+     * Indexable live products for a page, heal-scheduled in batch.
+     *
+     * @param list<int> $productIds
+     * @param null|callable(list<int>): array<int, array<string, mixed>> $batchProducts
+     * @return array<int, array<string, mixed>>
+     */
+    private function liveProducts(array $productIds, ?callable $batchProducts): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $productIds)));
+        if ([] === $ids) {
+            return [];
+        }
+        $products = null !== $batchProducts
+            ? (array) $batchProducts($ids) : [];
+        $out = [];
+        $indexable = [];
+        foreach ($ids as $id) {
+            $product = $products[$id] ?? null;
+            if (null === $product && null === $batchProducts) {
+                $product = $this->source->product($id);
+            }
+            if (!is_array($product) || !IndexBuilder::isIndexable($product)) {
+                continue;
+            }
+            $out[$id] = $product;
+            $indexable[] = $id;
+        }
+        foreach ($this->needsHealMany($indexable) as $id) {
+            ($this->scheduleSingle)($id);
+        }
+        return $out;
+    }
+
+    /**
      * Live card DTO for a possibly-unindexed product; schedules
      * the single index when the row is missing/stale. Returns
      * null for missing/non-indexable products (hidden, draft,

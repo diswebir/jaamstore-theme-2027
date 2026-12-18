@@ -40,7 +40,11 @@ final class Service
         array $warnings = [],
         string $pageContent = ''
     ): string {
-        $kind = self::TEMPLATES[$template] ?? null;
+        // Template files live in page-templates/ (00/02 §3), so
+        // get_page_template_slug() returns
+        // 'page-templates/template-faq.php'; the basename is the
+        // canonical key (legacy root values keep working).
+        $kind = self::TEMPLATES[basename($template)] ?? null;
         // Only keys this template/role actually renders may be
         // error-summary links (T47 dead-anchor fix).
         $linkable = match ($kind) {

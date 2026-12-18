@@ -255,13 +255,13 @@ test.describe('phase2 partials — metaboxes (live test WP)', () => {
       await page.locator('#title').fill('برگه خدماتی آزمایشی e2e');
       await page.evaluate(() => {
         const select = document.querySelector('#page_template');
-        if (select && !select.querySelector('option[value="template-faq.php"]')) {
+        if (select && !select.querySelector('option[value="page-templates/template-faq.php"]')) {
           const opt = document.createElement('option');
-          opt.value = 'template-faq.php';
+          opt.value = 'page-templates/template-faq.php';
           opt.textContent = 'سوالات متداول';
           select.appendChild(opt);
         }
-        if (select) select.value = 'template-faq.php';
+        if (select) select.value = 'page-templates/template-faq.php';
       });
       await page.click('#save-post');
       await page.waitForLoadState('networkidle');

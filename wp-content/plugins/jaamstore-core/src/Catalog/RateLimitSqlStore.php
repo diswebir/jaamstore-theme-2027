@@ -41,6 +41,16 @@ final class RateLimitSqlStore implements RateLimitStore
             return null;
         }
         $count = $this->db->get_var('SELECT LAST_INSERT_ID()');
-        return null === $count ? null : max(1, (int) $count);
+        // LAST_INSERT_ID()=0 means no row was written: fail
+        // closed (null), never mask it as count 1.
+        return null === $count || (int) $count < 1 ? null : (int) $count;
+    }
+
+    /** Delete expired buckets (daily cleanup); returns rows removed. */
+    public function cleanupExpired(): int
+    {
+        $deleted = $this->db->query(
+            "DELETE FROM {$this->table} WHERE expires_at <= UTC_TIMESTAMP()");
+        return false === $deleted ? 0 : (int) $deleted;
     }
 }

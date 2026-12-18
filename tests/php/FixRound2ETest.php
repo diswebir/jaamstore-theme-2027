@@ -259,7 +259,7 @@ final class FixRound2ETest extends TestCase
 
         $rebuild = SystemTools::runRebuildIndex();
         self::assertIsString($rebuild);
-        self::assertStringContainsString('6 محصول منتشرشده و 4 دسته', $rebuild);
+        self::assertStringContainsString('۶ محصول منتشرشده و ۴ دسته', $rebuild);
         self::assertStringContainsString('شروع نشد', $rebuild,
             'no wired catalog service in this process: stated, never fake-rebuilt');
         self::assertGreaterThan(0, (int) get_option('jaam_search_index_rebuilt_at'));

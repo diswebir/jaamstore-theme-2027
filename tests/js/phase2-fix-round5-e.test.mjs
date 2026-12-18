@@ -25,17 +25,17 @@ import {
 const root = process.cwd();
 
 describe('fix round 5 E: GW9 growth-cap gate', () => {
-  it('baseline is the GW8+GW21 phase-3-entry recount + entry-audit fix (Panel 1550, PanelOnboarding 207, PanelSearch 168, PriceEditor 1900 capped; RestDispatchGuard 505 after dead-facade removal + five seam classes at split size; PricingHooks/MetaCapGuard unchanged) and tree is inside cap', () => {
+  it('baseline is the phase-3 fix round 1 integration ratchet (Panel 1573, PanelOnboarding 207, PanelSearch 168, PriceEditor 1900 capped; RestDispatchGuard 505 after dead-facade removal + five seam classes at split size; PricingHooks/MetaCapGuard unchanged) and tree is inside cap', () => {
     const baseline = JSON.parse(readFileSync(
       join(root, 'scripts/growth-cap-baseline.json'), 'utf8'));
     expect(baseline.maxNetGrowthLines).toBe(50);
     expect(baseline.files).toMatchObject({
-      'wp-content/themes/jaamstore/inc/Admin/Panel.php': 1550,
-      'wp-content/plugins/jaamstore-core/src/Pricing/PricingHooks.php': 2252,
-      'wp-content/plugins/jaamstore-core/src/Roles/MetaCapGuard.php': 2967,
+      'wp-content/themes/jaamstore/inc/Admin/Panel.php': 1573,
+      'wp-content/plugins/jaamstore-core/src/Pricing/PricingHooks.php': 2302,
+      'wp-content/plugins/jaamstore-core/src/Roles/MetaCapGuard.php': 3019,
       'wp-content/plugins/jaamstore-core/src/Pricing/RestDispatchGuard.php': 505,
       'wp-content/themes/jaamstore/inc/Admin/PanelOnboarding.php': 207,
-      'wp-content/themes/jaamstore/inc/Admin/PanelSearch.php': 168,
+      'wp-content/themes/jaamstore/inc/Admin/PanelSearch.php': 179,
       'wp-content/themes/jaamstore/inc/Admin/PriceEditor.php': 1900,
       'wp-content/plugins/jaamstore-core/src/Pricing/TypeClearSync.php': 450,
       'wp-content/plugins/jaamstore-core/src/Pricing/PostSavePriceReview.php': 375,
@@ -43,18 +43,20 @@ describe('fix round 5 E: GW9 growth-cap gate', () => {
       'wp-content/plugins/jaamstore-core/src/Pricing/ParentPriceSync.php': 338,
       'wp-content/plugins/jaamstore-core/src/Pricing/ProductTypeSlug.php': 84,
     });
-    // Phase-3 integration E: 58 new Catalog/Security/Migration
-    // files capped at integration size (guard 1449 included).
-    expect(Object.keys(baseline.files)).toHaveLength(70);
+    // Phase-3 fix round 1 integration: 87 capped files
+    // (68 Catalog/Security/Migration, guard ratcheted to 1941
+    // after builder C audit fixes; deltas in the integration
+    // report, seam split priced in the phase-3 ledger).
+    expect(Object.keys(baseline.files)).toHaveLength(87);
     expect(baseline.files[
       'wp-content/plugins/jaamstore-core/src/Security/StoreApiPriceGuard.php'
-    ]).toBe(1449);
+    ]).toBe(1941);
     expect(Object.keys(baseline.files).filter((f) => f.includes(
       '/src/Catalog/') || f.includes('/src/Security/')
-      || f.includes('/src/Migration/'))).toHaveLength(58);
+      || f.includes('/src/Migration/'))).toHaveLength(68);
     const { rows, failures } = checkGrowthCap(root);
     expect(failures).toEqual([]);
-    expect(rows).toHaveLength(70);
+    expect(rows).toHaveLength(87);
     for (const row of rows) expect(row.delta).toBeLessThanOrEqual(50);
   });
 

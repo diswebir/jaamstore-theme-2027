@@ -25,6 +25,10 @@ final class QueryParams
     public const PER_PAGE = [24, 60];
     public const MAX_BRANDS = 10;
     public const MAX_IDS = 4;
+    /** Page cap (fix round 1): beyond = 400 REST / dropped on page URL. */
+    public const MAX_PAGE = 1000;
+    /** Per-filter value-list cap (fix round 1): bounds IN (...) size. */
+    public const MAX_FILTER_VALUES = 20;
 
     private const CATALOG_PARAMS = [
         'context', 'q', 'category', 'brand', 'attr_storage', 'attr_ram',
@@ -194,11 +198,21 @@ final class QueryParams
                 if (null === $values && $strict) {
                     $bad('attr_' . $key, 'مقدار ظرفیت باید عدد صحیح مگابایت باشد.');
                 }
-                $filters[$key] = $values ?? [];
+                if (null !== $values
+                    && count($values) > self::MAX_FILTER_VALUES && $strict) {
+                    $bad('attr_' . $key, 'تعداد مقدارهای انتخابی بیش از حد است.');
+                }
+                $filters[$key] = array_slice(
+                    $values ?? [], 0, self::MAX_FILTER_VALUES);
             }
         }
         if (isset($params['attr_color'])) {
-            $filters['color'] = $this->slugList($params['attr_color']);
+            $colors = $this->slugList($params['attr_color']);
+            if (count($colors) > self::MAX_FILTER_VALUES && $strict) {
+                $bad('attr_color', 'تعداد مقدارهای انتخابی بیش از حد است.');
+            }
+            $filters['color'] = array_slice(
+                $colors, 0, self::MAX_FILTER_VALUES);
         }
         foreach ($this->extraAttrs as $slug => $terms) {
             $key = 'attr_' . $slug;
@@ -206,6 +220,10 @@ final class QueryParams
                 continue;
             }
             $values = $this->slugList($params[$key]);
+            if (count($values) > self::MAX_FILTER_VALUES && $strict) {
+                $bad($key, 'تعداد مقدارهای انتخابی بیش از حد است.');
+            }
+            $values = array_slice($values, 0, self::MAX_FILTER_VALUES);
             $unknown = array_diff($values, $terms);
             if ([] !== $unknown && $strict) {
                 $bad($key, 'مقدار انتخابی برای این ویژگی معتبر نیست.');
@@ -259,7 +277,7 @@ final class QueryParams
         }
         if (isset($params['page'])) {
             $page = $this->intValue($params['page']);
-            if (null === $page || $page < 1) {
+            if (null === $page || $page < 1 || $page > self::MAX_PAGE) {
                 if ($strict) {
                     $bad('page', 'شماره صفحه معتبر نیست.');
                 }
@@ -284,7 +302,8 @@ final class QueryParams
                 $ids = [];
                 foreach (explode(',', (string) $params['ids']) as $piece) {
                     $piece = trim($piece);
-                    if (!preg_match('/^\d+$/', $piece)) {
+                    if (!preg_match('/^\d+$/', $piece)
+                        || strlen(ltrim($piece, '0')) > 18) {
                         $ids = null;
                         break;
                     }
@@ -347,7 +366,8 @@ final class QueryParams
         $out = [];
         foreach (explode(',', (string) $value) as $piece) {
             $piece = mb_strtolower(trim(urldecode($piece)));
-            if ('' !== $piece && preg_match('/^[\p{L}\p{N}][\p{L}\p{N}\-_]*$/u', $piece)) {
+            if ('' !== $piece && mb_strlen($piece) <= 64
+                && preg_match('/^[\p{L}\p{N}][\p{L}\p{N}\-_]*$/u', $piece)) {
                 $out[$piece] = true;
             }
         }
@@ -365,7 +385,8 @@ final class QueryParams
         $out = [];
         foreach (explode(',', (string) $value) as $piece) {
             $piece = trim($piece);
-            if (!preg_match('/^\d+$/', $piece)) {
+            if (!preg_match('/^\d+$/', $piece)
+                || strlen(ltrim($piece, '0')) > 18) {
                 return null;
             }
             $out[(int) $piece] = true;
@@ -380,8 +401,13 @@ final class QueryParams
         if (is_int($value)) {
             return $value;
         }
-        return is_string($value) && preg_match('/^-?\d+$/', trim($value))
-            ? (int) trim($value) : null;
+        if (!is_string($value) || !preg_match('/^-?\d+$/', trim($value))) {
+            return null;
+        }
+        $digits = ltrim(ltrim(trim($value), '-'), '0');
+        // Overflow guard (fix round 1): a 23-digit page/price must
+        // be a clean 400, never a float offset / TypeError 500.
+        return strlen($digits) > 18 ? null : (int) trim($value);
     }
 
     /** @param array<string, mixed> $query */

@@ -96,6 +96,9 @@ final class Phase3BTest extends TestCase
         return [
             self::product(1, 'گوشی موبایل آیفون ۱۷ پرو', 'apple', 'اپل', [
                 'sku' => 'IP17P-256', 'price_min' => 90000000,
+                // Capacity is an attribute token (plan oracle §3.2):
+                // «ایفون ۱۷ پرو ۲۵۶» must AND-match, not OR-fallback.
+                'tokens' => ['attribute' => ['256']],
                 'facets' => [$storage(262144), $category(10, 'گوشی موبایل')],
             ]),
             self::product(2, 'گوشی موبایل گلکسی S26 سامسونگ', 'samsung', 'سامسونگ', [
@@ -234,15 +237,21 @@ final class Phase3BTest extends TestCase
 
     public function testMultiTokenAndAndOrFallback(): void
     {
+        // Plan oracle §3.2: «ایفون ۱۷ پرو ۲۵۶» is a true AND (256 is
+        // an attribute token) — exactly the 256 Pro, no OR fallback.
+        // Strict widening on token drop is proven on the misleading
+        // catalog + reference-752 in Phase3FixETest.
         $exact = $this->catalogIds(['q' => 'ایفون ۱۷ پرو ۲۵۶']);
-        // ۲۵۶ is not a title token here: AND empty -> OR fallback
-        // still surfaces the iPhone first, never a blank page.
-        self::assertSame(1, $exact['ids'][0]);
+        self::assertSame([1], $exact['ids']);
+        self::assertSame(1, $exact['total']);
         $and = $this->catalogIds(['q' => 'ایفون ۱۷ پرو']);
         self::assertSame([1], $and['ids']);
         $wider = $this->catalogIds(['q' => 'ایفون']);
-        self::assertGreaterThanOrEqual(count($and['ids']), 1);
-        self::assertContains(1, $wider['ids']);
+        self::assertSame([1], $wider['ids']);
+        // OR fallback only when AND is truly empty: unknown token
+        // still surfaces the iPhone first, never a blank page.
+        $fallback = $this->catalogIds(['q' => 'ایفون ۹۹۹']);
+        self::assertSame(1, $fallback['ids'][0]);
     }
 
     public function testSkuExactAndPrefixRankFirst(): void

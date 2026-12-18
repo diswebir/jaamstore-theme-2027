@@ -5,30 +5,45 @@ namespace JaamStoreCore\Catalog;
 
 /**
  * Catalog result/facet cache with scoped-generation invalidation
- * (phase 3 step 2 §3.4, JS-P3-T27).
+ * (phase 3 step 2 §3.4, JS-P3-T27; fix round 1).
  *
- * Key = sha256(normalized params + context + effective-domain
- * generations). Effective domains are exact (§3.4): each selected
- * brand contributes brand:{key}, a category filter contributes
+ * Key = sha256(canonical params + effective-domain generations).
+ * Canonical params never carry the raw `q` (only normalized
+ * tokens, so «ایفون ۱۷» = `iphone17` = `IPHONE 17`), never `view`,
+ * and a facet key never carries page/per_page/orderby or its own
+ * group's selection (exclude-own counts depend on none of them).
+ * Effective domains are exact (§3.4): each selected brand
+ * contributes brand:{key}, a category filter contributes
  * category:{term_id}, both together contribute both, and a filter
- * with neither contributes only `all`. A facet group's key builds
- * its domains from the OTHER groups' filters (exclude-own).
- * Result keys carry count+price generations (+search when q is
- * active); facet keys carry count, plus price when a price range
- * is active and search when q is active — so a price-only change
- * never burns a count facet without a price range, and a title
- * change refreshes q-facets. Payload is page ids + facets + chips
- * DTO data only, never card DTOs, never user state. TTL cap 600s;
- * generation bump is the real invalidation.
+ * with neither contributes only `all`. Result keys carry
+ * count+price generations (+search when q is active); facet keys
+ * carry count, plus price when a price range is active and search
+ * when q is active — so a price-only change never burns a count
+ * facet without a price range, and a title change refreshes
+ * q-facets. Payload is page ids + facets + chips data only, never
+ * card DTOs, never user state. TTL cap 600s; generation bump is
+ * the real invalidation.
+ *
+ * Invalidation contract (fix round 1, consumer side): builder A's
+ * writer must call onIndexChange($oldRow, $newRow, $changedFields)
+ * after a REAL write/delete — $oldRow is the index row BEFORE the
+ * write (null on create), $newRow after it (null on delete /
+ * hidden / unpublish), $changedFields the row/logical field names
+ * that actually changed ([] = dedupe, bumps nothing). Only the
+ * changed families of the union of old+new scopes (all, old/new
+ * brand, old/new categories incl. ancestors) are bumped.
+ * clearAll() bumps every scope (clear_cache / registry change).
  *
  * Cold-key stampede (§3.4): one holder computes (atomic add lock,
  * 5s, random token, compare-then-delete release); waiters poll
- * 10ms up to 100ms (search) / 150ms (catalog), take a
- * same-generation stale copy when present, else degrade through a
- * bounded semaphore (max 4 concurrent, max 20/minute per key) or
- * throw CacheDegraded. Transient volume caps and the scheduled
- * cleanup belong to the ledger/cron wiring (integrator, §3.4);
- * this class enforces per-entry size refusal.
+ * 10ms up to 100ms (search) / 150ms (catalog) with a FRESH read
+ * (CacheFreshStore) so another process's write is seen on both
+ * object-cache and transient paths, take a same-generation stale
+ * copy when present, else degrade through a bounded semaphore
+ * (max 4 concurrent, max 20/minute per key; the rate budget is
+ * consumed only after a slot is held) or throw CacheDegraded.
+ * Nested remember() calls (result -> facet groups) share ONE wait
+ * deadline per top-level request tree: the budget never multiplies.
  */
 final class CacheCatalog
 {
@@ -38,13 +53,63 @@ final class CacheCatalog
     private const DEGRADE_CONCURRENT = 4;
     private const DEGRADE_PER_MINUTE = 20;
 
+    /**
+     * Changed-field -> generation families (§3.4). Brand/category/
+     * attribute changes also move search tokens; stock/inquiry/
+     * visibility are membership (count); sales/rating/date/image
+     * are ordering (price family). Unknown fields bump all three
+     * (safe default, never stale).
+     *
+     * @var array<string, list<string>>
+     */
+    private const FIELD_FAMILIES = [
+        'price' => ['price'], 'price_min' => ['price'],
+        'price_max' => ['price'], 'regular_price' => ['price'],
+        'total_sales' => ['price'], 'sales' => ['price'],
+        'average_rating' => ['price'], 'rating' => ['price'],
+        'rating_avg' => ['price'], 'rating_count' => ['price'],
+        'date_created_gmt' => ['price'], 'has_image' => ['price'],
+        'image' => ['price'], 'product_type' => ['count', 'price', 'search'],
+        'type' => ['count', 'price', 'search'],
+        'title' => ['search'], 'title_norm' => ['search'],
+        'sku' => ['search'], 'sku_norm' => ['search'],
+        'tokens' => ['search'], 'short_name' => ['search'],
+        'visibility' => ['count', 'price', 'search'],
+        'status' => ['count', 'price', 'search'],
+        'brand' => ['count', 'search'], 'brand_key' => ['count', 'search'],
+        'brand_source' => ['count'], 'brand_label' => ['count', 'search'],
+        'category' => ['count', 'search'], 'categories' => ['count', 'search'],
+        'category_ids' => ['count', 'search'],
+        'category_label' => ['count', 'search'],
+        'attribute' => ['count', 'search'], 'attributes' => ['count', 'search'],
+        'attr_label' => ['count', 'search'], 'facets' => ['count', 'search'],
+        'storage' => ['count', 'search'], 'storage_mb_min' => ['count', 'search'],
+        'storage_mb_max' => ['count', 'search'], 'ram' => ['count', 'search'],
+        'ram_mb_min' => ['count', 'search'], 'ram_mb_max' => ['count', 'search'],
+        'color' => ['count', 'search'], 'colors' => ['count', 'search'],
+        'stock' => ['count'], 'stock_status' => ['count'],
+        'can_order' => ['count'], 'inquiry' => ['count'],
+        'purchasable' => ['count'],
+    ];
+
     /** @var array<string, true> in-request bump coalescing set */
     private array $bumped = [];
+    /** Shared wait deadline (float seconds) for nested remember(). */
+    private ?float $waitDeadline = null;
+    private int $depth = 0;
+    /** @var null|callable(): float injectable clock (tests) */
+    private mixed $clock;
+    /** @var null|callable(int): void injectable sleeper, microseconds */
+    private mixed $sleeper;
 
     public function __construct(
         private CacheStore $store,
         private CacheGenerations $generations,
+        ?callable $clock = null,
+        ?callable $sleeper = null,
     ) {
+        $this->clock = $clock;
+        $this->sleeper = $sleeper;
     }
 
     /**
@@ -80,7 +145,8 @@ final class CacheCatalog
     }
 
     /**
-     * Cache key for one facet group (exclude-own domains/families).
+     * Cache key for one facet group (exclude-own domains/families,
+     * independent of page/per_page/orderby/raw q/own selection).
      *
      * @param array<string, mixed> $query
      */
@@ -95,7 +161,9 @@ final class CacheCatalog
         if ([] !== $query['tokens']) {
             $families[] = 'search';
         }
-        return $this->key('facet:' . $facetKey, $query, $filters, $families);
+        $facetQuery = $query;
+        $facetQuery['filters'] = $filters;
+        return $this->key('facet:' . $facetKey, $facetQuery, $filters, $families, true);
     }
 
     /**
@@ -108,44 +176,183 @@ final class CacheCatalog
      */
     public function remember(string $key, string $context, callable $compute): mixed
     {
-        $fresh = $this->read($key, false);
-        if (null !== $fresh) {
-            return $fresh;
-        }
-        $token = bin2hex(random_bytes(16));
-        $lockKey = 'jaam_lock_' . hash('sha256', $key);
-        if ($this->store->add($lockKey, $token, self::LOCK_TTL)) {
-            try {
-                $value = $compute();
-                $this->write($key, $value);
-                return $value;
-            } finally {
-                $this->release($lockKey, $token);
-            }
-        }
-        // Waiter: bounded poll, stale same-generation copy wins.
-        $budgetMs = 'search' === $context ? 100 : 150;
-        $deadline = microtime(true) + $budgetMs / 1000;
-        while (microtime(true) < $deadline) {
-            usleep(10000);
-            $fresh = $this->read($key, false);
+        $this->depth++;
+        try {
+            $fresh = $this->read($key, false, false);
             if (null !== $fresh) {
                 return $fresh;
             }
+            $token = bin2hex(random_bytes(16));
+            $lockKey = 'jaam_lock_' . hash('sha256', $key);
+            if ($this->store->add($lockKey, $token, self::LOCK_TTL)) {
+                try {
+                    // Double-check under the lock (fresh): another
+                    // holder may have just filled this key.
+                    $fresh = $this->read($key, false, true);
+                    if (null !== $fresh) {
+                        return $fresh;
+                    }
+                    $value = $compute();
+                    $this->write($key, $value);
+                    return $value;
+                } finally {
+                    $this->release($lockKey, $token);
+                }
+            }
+            // Waiter: bounded poll with fresh reads, stale
+            // same-generation copy wins. The deadline is shared
+            // across nested remember() calls in this request tree.
+            $budgetMs = 'search' === $context ? 100 : 150;
+            $now = $this->now();
+            if (null === $this->waitDeadline) {
+                $this->waitDeadline = $now + $budgetMs / 1000;
+            }
+            $deadline = min($this->waitDeadline, $now + $budgetMs / 1000);
+            while ($this->now() < $deadline) {
+                $this->sleep(10000);
+                $fresh = $this->read($key, false, true);
+                if (null !== $fresh) {
+                    return $fresh;
+                }
+            }
+            $stale = $this->read($key, true, true);
+            if (null !== $stale) {
+                return $stale;
+            }
+            return $this->degrade($key, $compute);
+        } finally {
+            $this->depth--;
+            if (0 === $this->depth) {
+                $this->waitDeadline = null;
+            }
         }
-        $stale = $this->read($key, true);
-        if (null !== $stale) {
-            return $stale;
-        }
-        return $this->degrade($key, $compute);
     }
 
     /**
-     * Bump generations for one product write, coalesced per
-     * request (§3.4): domains are the product's brand, its
-     * categories + ancestors, and `all`; only families that
-     * actually changed. Builder A calls this on real writes
-     * (dedupe no-change writes bump nothing).
+     * Exact invalidation for one index write (fix round 1).
+     * Row shape (old and new): brand_key:?string and category ids
+     * under 'category_ids' (list<int>, ancestors included) or
+     * 'categories' (list<int|array{id:int}>); other columns are
+     * read only via $changedFields names.
+     *
+     * @param null|array<string, mixed> $oldRow row before (null=create)
+     * @param null|array<string, mixed> $newRow row after (null=delete/hidden)
+     * @param list<string> $changedFields actually-changed fields
+     */
+    public function onIndexChange(?array $oldRow, ?array $newRow, array $changedFields): void
+    {
+        if (null === $oldRow && null === $newRow) {
+            return;
+        }
+        if (null !== $oldRow && null !== $newRow && [] === $changedFields) {
+            return; // dedupe write bumps nothing (§3.4)
+        }
+        $families = (null === $oldRow || null === $newRow)
+            ? CacheGenerations::FAMILIES
+            : self::familiesForChangedFields($changedFields);
+        if ([] === $families) {
+            return;
+        }
+        $this->bumpCoalesced(self::scopesForRows($oldRow, $newRow), $families);
+    }
+
+    /**
+     * One-liner for builder A's IndexChange signal object
+     * (public readonly oldRow/newRow/changedFields): integrator
+     * wires IndexWriter's onChange to this. Families are derived
+     * HERE from changedFields per §3.4 (price-only = [price],
+     * sales/rating = [price] ordering), not taken from the
+     * signal's own families list.
+     */
+    public function onChangeSignal(object $change): void
+    {
+        $this->onIndexChange(
+            $change->oldRow ?? null,
+            $change->newRow ?? null,
+            (array) ($change->changedFields ?? [])
+        );
+    }
+
+    /**
+     * Families for a changed-field list (unknown field = all).
+     *
+     * @param list<string> $changedFields
+     * @return list<string>
+     */
+    public static function familiesForChangedFields(array $changedFields): array
+    {
+        $families = [];
+        foreach ($changedFields as $field) {
+            $mapped = self::FIELD_FAMILIES[(string) $field] ?? null;
+            if (null === $mapped) {
+                return CacheGenerations::FAMILIES;
+            }
+            foreach ($mapped as $family) {
+                $families[$family] = true;
+            }
+        }
+        return array_values(array_intersect(
+            CacheGenerations::FAMILIES,
+            array_keys($families)
+        ));
+    }
+
+    /**
+     * Scopes for old+new rows: all + old/new brand + old/new
+     * categories (ancestors included by the writer's row).
+     *
+     * @param null|array<string, mixed> $oldRow
+     * @param null|array<string, mixed> $newRow
+     * @return list<string>
+     */
+    public static function scopesForRows(?array $oldRow, ?array $newRow): array
+    {
+        $scopes = ['all' => true];
+        foreach ([$oldRow, $newRow] as $row) {
+            if (null === $row) {
+                continue;
+            }
+            $brand = $row['brand_key'] ?? null;
+            if (is_string($brand) && '' !== $brand) {
+                $scopes['brand:' . $brand] = true;
+            }
+            $categories = $row['category_ids'] ?? $row['categories'] ?? [];
+            foreach ((array) $categories as $category) {
+                $id = is_array($category)
+                    ? (int) ($category['id'] ?? 0) : (int) $category;
+                if ($id > 0) {
+                    $scopes['category:' . $id] = true;
+                }
+            }
+        }
+        return array_keys($scopes);
+    }
+
+    /** clear_cache: bump EVERY scope x every family (fix round 1). */
+    public function clearAll(): void
+    {
+        foreach ($this->generations->scopes() as $scope) {
+            foreach (CacheGenerations::FAMILIES as $family) {
+                $this->generations->bump($scope, $family);
+                $this->bumped[$scope . '|' . $family] = true;
+            }
+        }
+    }
+
+    /**
+     * Bump one family on every scope (e.g. tab-5 registry change
+     * bumps count everywhere, not only `all:count`).
+     */
+    public function bumpFamilyAllScopes(string $family): void
+    {
+        foreach ($this->generations->scopes() as $scope) {
+            $this->generations->bump($scope, $family);
+            $this->bumped[$scope . '|' . $family] = true;
+        }
+    }
+
+    /**
+     * Bump generations, coalesced per request (§3.4).
      *
      * @param list<string> $scopes
      * @param list<string> $families subset of count|price|search
@@ -168,14 +375,8 @@ final class CacheCatalog
     private function degrade(string $key, callable $compute): mixed
     {
         $hash = hash('sha256', $key);
-        $minute = intdiv(time(), 60);
-        $rate = $this->store->incr(
-            'jaam_deg_rate_' . $hash . '_' . $minute,
-            60 - (time() % 60)
-        );
-        if (null === $rate || $rate > self::DEGRADE_PER_MINUTE) {
-            throw new CacheDegraded('degrade rate exceeded');
-        }
+        // Slot first, rate second: a request that gets no slot
+        // must not burn the 20/minute degrade budget.
         $slotKey = null;
         $token = bin2hex(random_bytes(16));
         for ($i = 0; $i < self::DEGRADE_CONCURRENT; $i++) {
@@ -189,6 +390,14 @@ final class CacheCatalog
             throw new CacheDegraded('degrade concurrency exceeded');
         }
         try {
+            $minute = intdiv(time(), 60);
+            $rate = $this->store->incr(
+                'jaam_deg_rate_' . $hash . '_' . $minute,
+                60 - (time() % 60)
+            );
+            if (null === $rate || $rate > self::DEGRADE_PER_MINUTE) {
+                throw new CacheDegraded('degrade rate exceeded');
+            }
             return $compute(); // direct, uncached (§3.4)
         } finally {
             $this->release($slotKey, $token);
@@ -204,9 +413,11 @@ final class CacheCatalog
         }
     }
 
-    private function read(string $key, bool $allowStale): mixed
+    private function read(string $key, bool $allowStale, bool $fresh): mixed
     {
-        $entry = $this->store->get($key);
+        $entry = $fresh && $this->store instanceof CacheFreshStore
+            ? $this->store->getFresh($key)
+            : $this->store->get($key);
         if (!is_array($entry) || !isset($entry['expires'])) {
             return null;
         }
@@ -220,11 +431,32 @@ final class CacheCatalog
     private function write(string $key, mixed $value): void
     {
         $entry = ['data' => $value, 'expires' => time() + self::TTL];
-        if (strlen(serialize($entry)) > self::MAX_ENTRY_BYTES) {
-            return; // oversize entry is not cached (§3.4 cap)
+        $bytes = strlen(serialize($entry));
+        if ($bytes > self::MAX_ENTRY_BYTES) {
+            // Oversize entry is not cached (§3.4 cap) — logged so
+            // a permanently-uncacheable payload is visible, never
+            // silent. No payload/user data in the log line.
+            error_log('jaamstore catalog cache entry oversize: '
+                . $bytes . ' bytes, not cached');
+            return;
         }
         // Physical TTL keeps a stale copy for waiters past logical TTL.
         $this->store->set($key, $entry, self::TTL * 2);
+    }
+
+    private function now(): float
+    {
+        return null !== $this->clock
+            ? (float) ($this->clock)() : microtime(true);
+    }
+
+    private function sleep(int $microseconds): void
+    {
+        if (null !== $this->sleeper) {
+            ($this->sleeper)($microseconds);
+            return;
+        }
+        usleep($microseconds);
     }
 
     /**
@@ -236,16 +468,56 @@ final class CacheCatalog
         string $kind,
         array $query,
         array $domainFilters,
-        array $families
+        array $families,
+        bool $isFacet = false
     ): string {
         $domains = self::domains($domainFilters);
         $generations = $this->generations->current($domains, $families);
         ksort($generations);
-        $params = $query;
-        unset($params['view']); // view never changes result/facets (§3.3)
-        ksort($params);
+        $params = self::canonicalParams($query, $isFacet);
         return 'jaam_cat_' . hash('sha256', (string) json_encode([
             $kind, $params, $generations,
         ], JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * Canonical key params (fix round 1): raw q/view never enter
+     * (tokens are the normalized form); facet keys also drop
+     * page/per_page/orderby/ids. Filter lists are sorted and
+     * associative arrays key-sorted recursively.
+     *
+     * @param array<string, mixed> $query
+     * @return array<string, mixed>
+     */
+    private static function canonicalParams(array $query, bool $isFacet): array
+    {
+        $params = $query;
+        unset($params['view'], $params['q']);
+        if ($isFacet) {
+            unset($params['page'], $params['per_page'],
+                $params['orderby'], $params['ids'], $params['limit']);
+        }
+        return self::canonicalize($params);
+    }
+
+    private static function canonicalize(mixed $value): mixed
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+        $isList = array_is_list($value);
+        foreach ($value as $k => $v) {
+            $value[$k] = self::canonicalize($v);
+        }
+        if ($isList) {
+            // Scalar filter lists sort; token order is meaningful
+            // for phrase scoring, so lists of tokens keep order —
+            // they arrive under the 'tokens' key only, handled by
+            // the caller shape: filter lists are the only other
+            // scalar lists and QueryParams already sorts them.
+            return $value;
+        }
+        ksort($value);
+        return $value;
     }
 }

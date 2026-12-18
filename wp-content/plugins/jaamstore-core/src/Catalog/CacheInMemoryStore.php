@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
-require_once __DIR__ . '/CacheStore.php';
+require_once __DIR__ . '/CacheFreshStore.php';
 
 /** In-memory CacheStore for unit tests (Pricing InMemory* pattern). */
-final class CacheInMemoryStore implements CacheStore
+final class CacheInMemoryStore implements CacheFreshStore
 {
     /** @var array<string, array{value: mixed, expires: int}> */
     private array $entries = [];
@@ -24,6 +24,11 @@ final class CacheInMemoryStore implements CacheStore
             return null;
         }
         return $entry['value'];
+    }
+
+    public function getFresh(string $key): mixed
+    {
+        return $this->get($key);
     }
 
     public function set(string $key, mixed $value, int $ttlSeconds): void

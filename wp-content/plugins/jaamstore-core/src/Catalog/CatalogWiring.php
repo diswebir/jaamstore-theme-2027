@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
+use JaamStoreCore\Api\RestBootstrap;
 use JaamStoreCore\Migration\Registry;
 use JaamStoreCore\Options\OptionsStore;
 use JaamStoreCore\Security\StoreApiPriceGuard;
@@ -33,6 +34,15 @@ final class CatalogWiring
     public static function service(): ?IndexService
     {
         return self::$service;
+    }
+
+    /** The wired catalog cache (clear_cache tool), if any. */
+    public static function cache(): ?CacheCatalog
+    {
+        if (null === self::$cache && is_object($GLOBALS['wpdb'] ?? null)) {
+            self::makeService();
+        }
+        return self::$cache;
     }
 
     /** Tab-5 panel config provider (100% dynamic, no hardcode). */
@@ -71,19 +81,16 @@ final class CatalogWiring
                 new CacheSqlGenerations($wpdb))
             : null;
         self::$cache = $cache;
+        // Fix round 1 integration: typed IndexChange signal.
+        // Families are derived in CacheCatalog from changedFields
+        // (builder B §3.4 mapping governs, NOT $change->families:
+        // price-only bumps [price] only, sales/rating bump the
+        // price/ordering family); scopes are old ∪ new brand /
+        // category, so a move/delete/hidden invalidates the OLD
+        // scope too. Dedupe writes send no signal at all.
         $onChange = null === $cache ? null
-            : static function (int $productId) use ($cache): void {
-                // Scopes: all + the product's brand + its category
-                // facets (ancestors are facet rows too, builder A).
-                // After a delete the rows are gone and only `all`
-                // remains — still correct, just less narrow.
-                // Families: IndexWriter does not say what changed,
-                // so a real write bumps all three; the price-only
-                // narrowing of §3.4 needs a changed-fields signal
-                // from the writer (recorded in the E report).
-                $cache->bumpCoalesced(
-                    self::scopesFor($productId),
-                    ['count', 'price', 'search']);
+            : static function (IndexChange $change) use ($cache): void {
+                $cache->onChangeSignal($change);
             };
         self::$service = IndexService::make(
             self::configProvider(),
@@ -100,11 +107,45 @@ final class CatalogWiring
         $service = self::makeService();
         $service->register();
         StoreApiPriceGuard::register();
+        // Daily cache cleanup (fix round 1, builder B): expired
+        // transient-ledger/lock/degrade/rate rows. register() +
+        // scheduleDaily() are idempotent; unschedule() runs on
+        // deactivation (plugin bootstrap).
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        if (is_object($wpdb)) {
+            (new CacheCleanup($wpdb))->register();
+            CacheCleanup::scheduleDaily();
+        }
         if (!function_exists('add_action')) {
             return;
         }
+        // Tab-5 mapping change: count family bumps on EVERY
+        // scope (facet counts change everywhere), beside the
+        // full backfill IndexHooks restarts (fix round 1).
+        $bumpCount = static function (mixed $option, mixed $old, mixed $new): void {
+            if ('jaamstore_options' !== $option || null === self::$cache) {
+                return;
+            }
+            if (is_array($old) && is_array($new)) {
+                foreach (['attr_brand', 'attr_storage', 'attr_ram',
+                          'attr_color', 'filter_attributes',
+                          'spec_groups'] as $key) {
+                    if (($old[$key] ?? null) !== ($new[$key] ?? null)) {
+                        self::$cache->bumpFamilyAllScopes('count');
+                        return;
+                    }
+                }
+                return;
+            }
+            self::$cache->bumpFamilyAllScopes('count');
+        };
+        add_action('update_option', $bumpCount, 20, 3);
+        add_action('add_option',
+            static function (mixed $option, mixed $value) use ($bumpCount): void {
+                $bumpCount($option, null, $value);
+            }, 20, 2);
         add_action('rest_api_init', static function () use ($service): void {
-            self::endpoint($service)->register();
+            RestBootstrap::registerCatalog(self::endpoint($service));
         });
         // Schema drift + empty-index backfill trigger, cheap in
         // steady state: one option read each; DDL/backfill only
@@ -137,10 +178,18 @@ final class CatalogWiring
                 new CacheSqlGenerations($wpdb)) : null);
         $query = new QueryCollection(
             new QuerySqlIndex($wpdb), $cache, $labels);
+        $source = new IndexWooSource();
         $dtos = new DtoCatalogProvider(
-            new IndexWooSource(), $service->adapter(), $config,
+            $source, $service->adapter(), $config,
             self::brandCounter(), self::categoryResolver(),
-            $service->selfHeal());
+            $service->selfHeal(),
+            // Fix round 1 batch DTO supply (no N+1 in production):
+            // one primed light-card batch load, one aggregate
+            // brand-count query, one aggregate category-count
+            // query per page (builder B contract).
+            static fn (array $ids): array => $source->productsBatch($ids),
+            self::brandCountsBatch(),
+            self::categoryCountsBatch());
         $trusted = defined('JAAMSTORE_TRUSTED_PROXIES')
             && is_array(JAAMSTORE_TRUSTED_PROXIES)
             ? array_values(array_filter(
@@ -152,7 +201,13 @@ final class CatalogWiring
             new QueryParams($extraAttrs, self::categorySlugs()),
             $query, $dtos,
             new RateLimit(new RateLimitSqlStore($wpdb), $trusted),
-            max(1, $schema));
+            max(1, $schema),
+            // Registry degrade/health wired to the endpoint
+            // (fix round 1): a failed/mismatched migration
+            // answers the degrade contract, never stale data
+            // presented as healthy. Health detail stays
+            // server-side (admin notice), not in the response.
+            static fn (): array => Registry::health());
     }
 
     /**
@@ -240,6 +295,78 @@ final class CatalogWiring
             }
         }
         return $out;
+    }
+
+    /**
+     * Aggregate brand counts for a page: ONE GROUP BY query for
+     * every distinct brand (fix round 1; replaces per-card COUNT).
+     *
+     * @return callable(list<string>): array<string, int>
+     */
+    private static function brandCountsBatch(): callable
+    {
+        return static function (array $brandKeys): array {
+            $wpdb = $GLOBALS['wpdb'] ?? null;
+            if ([] === $brandKeys || !is_object($wpdb)
+                || !method_exists($wpdb, 'get_results')
+                || !method_exists($wpdb, 'prepare')) {
+                return [];
+            }
+            $prefix = (string) ($wpdb->prefix ?? 'wp_');
+            $ph = implode(',', array_fill(0, count($brandKeys), '%s'));
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT brand_key, COUNT(*) AS cnt"
+                . " FROM `{$prefix}jaam_catalog_index`"
+                . " WHERE brand_key IN ({$ph})"
+                . " AND visibility IN ('visible','catalog')"
+                . ' GROUP BY brand_key',
+                ...array_values($brandKeys)
+            ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
+            $out = [];
+            foreach ($rows as $row) {
+                $out[(string) $row['brand_key']] = (int) $row['cnt'];
+            }
+            return $out;
+        };
+    }
+
+    /**
+     * Aggregate category counts for suggestions: ONE facet
+     * aggregate for every matched category (fix round 1).
+     *
+     * @return callable(list<int>): array<int, int>
+     */
+    private static function categoryCountsBatch(): callable
+    {
+        return static function (array $termIds): array {
+            $wpdb = $GLOBALS['wpdb'] ?? null;
+            $termIds = array_values(array_filter(
+                array_map('intval', $termIds),
+                static fn (int $id): bool => $id > 0));
+            if ([] === $termIds || !is_object($wpdb)
+                || !method_exists($wpdb, 'get_results')
+                || !method_exists($wpdb, 'prepare')) {
+                return [];
+            }
+            $prefix = (string) ($wpdb->prefix ?? 'wp_');
+            $ph = implode(',', array_fill(0, count($termIds), '%s'));
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT f.facet_value, COUNT(DISTINCT f.product_id) AS cnt"
+                . " FROM `{$prefix}jaam_catalog_facets` f"
+                . " JOIN `{$prefix}jaam_catalog_index` c"
+                . ' ON c.product_id = f.product_id'
+                . " WHERE f.facet_key = 'category'"
+                . " AND f.facet_value IN ({$ph})"
+                . " AND c.visibility IN ('visible','catalog')"
+                . ' GROUP BY f.facet_value',
+                ...array_map('strval', $termIds)
+            ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
+            $out = [];
+            foreach ($rows as $row) {
+                $out[(int) $row['facet_value']] = (int) $row['cnt'];
+            }
+            return $out;
+        };
     }
 
     /** BrandDTO.count: visible+catalog rows in the index. */

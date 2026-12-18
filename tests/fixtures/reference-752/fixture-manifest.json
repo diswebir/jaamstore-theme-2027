@@ -1,0 +1,27 @@
+{
+  "count": 752,
+  "fields_copied": [
+    "id",
+    "title",
+    "slug",
+    "price",
+    "in_stock",
+    "has_image (bool only, no URL)",
+    "categories",
+    "attributes[شرکت سازنده|حافظه داخلی|RAM|رنگ بندی]"
+  ],
+  "fields_not_in_source": [
+    "sku",
+    "date_created_gmt",
+    "total_sales",
+    "average_rating",
+    "visibility",
+    "price_mode/inquiry"
+  ],
+  "fixture": "reference-752",
+  "products_sha256": "aa6d0cacdffc5e825cebb473d21a0b17820aab0a270e21f767b8e788db821b12",
+  "regenerate": "python3 tests/fixtures/reference-752/generate.py",
+  "source": "refrence/src/data/source-products.json (read-only)",
+  "source_sha256": "5fa0844dae7f827d6f5c7c3e324fd301dddff075e7ad5a646bfe1d614220372b",
+  "synthetic_derivation": "PHP loader (tests/php/Phase3FixETest.php + tests/tools/phase3-perf-harness.php) derives sku/date/sales deterministically from id and labels them synthetic; visibility=visible for all 752 (source has no visibility)."
+}

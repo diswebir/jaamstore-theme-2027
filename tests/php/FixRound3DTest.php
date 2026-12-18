@@ -75,8 +75,8 @@ final class FixRound3DTest extends TestCase
             . ' \\JaamStoreCore\\Support\\SystemTools::runRebuildIndex();'
         );
         self::assertSame(0, $exit, $out);
-        self::assertStringContainsString('کش پاک شد: 0', $out);
-        self::assertStringContainsString('0 محصول منتشرشده و 0 دسته', $out);
+        self::assertStringContainsString('کش پاک شد: ۰', $out);
+        self::assertStringContainsString('۰ محصول منتشرشده و ۰ دسته', $out);
         self::assertStringContainsString('شروع نشد', $out);
     }
 }

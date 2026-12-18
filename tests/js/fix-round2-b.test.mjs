@@ -35,7 +35,7 @@ describe('fix round 2 B: entries and budget', () => {
     expect(panelInitial).toBeLessThanOrEqual(cap - 1500);
     const lazyBudgets = {
       'admin-price.js': 3600, 'admin-picker.js': 2250,
-      'admin-tools.js': 2600, 'timings-admin.js': 400,
+      'admin-tools.js': 2900, 'timings-admin.js': 400, // phase-3 fix D polling
       'admin-apply.js': 1500, // fix round 5 chunked apply
     };
     let sessionTotal = panelInitial;

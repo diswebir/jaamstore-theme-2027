@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
-require_once __DIR__ . '/CacheStore.php';
+require_once __DIR__ . '/CacheFreshStore.php';
 
 /**
  * WordPress CacheStore (§3.4): persistent object cache when
@@ -14,7 +14,7 @@ require_once __DIR__ . '/CacheStore.php';
  * processes would both win (§3.4). Expired-lock takeover and
  * release use binary-compare CAS SQL, never collation equality.
  */
-final class CacheWpStore implements CacheStore
+final class CacheWpStore implements CacheFreshStore
 {
     private const GROUP = 'jaamstore-catalog';
     private const LOCK_CAP = 500;
@@ -49,6 +49,24 @@ final class CacheWpStore implements CacheStore
         return substr($row, 0, $pos);
     }
 
+    /**
+     * Fresh read for stampede waiters (fix round 1): on the
+     * transient path the in-request option cache would replay
+     * the first miss (`notoptions`) on every poll and never see
+     * the holder's write from another process, so invalidate the
+     * transient option rows before reading. Lock/slot rows are
+     * already read by direct SQL in get().
+     */
+    public function getFresh(string $key): mixed
+    {
+        if ($this->extCache()) {
+            return $this->get($key);
+        }
+        $this->invalidateOptionCache('_transient_' . $key);
+        $this->invalidateOptionCache('_transient_timeout_' . $key);
+        return $this->get($key);
+    }
+
     public function set(string $key, mixed $value, int $ttlSeconds): void
     {
         if ($this->extCache()) {
@@ -70,8 +88,29 @@ final class CacheWpStore implements CacheStore
     private const LEDGER_MAX_ENTRIES = 1000;
     private const LEDGER_MAX_BYTES = 67108864; // 64MB (§3.4)
 
-    /** Register/reserve one catalog transient in the ledger. */
+    /**
+     * Register/reserve one catalog transient in the ledger,
+     * atomically (fix round 1): the count/bytes check and the
+     * insert run under a MySQL named lock, so two concurrent
+     * writers cannot both pass the 1,000-entry / 64MB caps.
+     * Lock failure = refuse to cache (never unregistered).
+     */
     private function ledgerReserve(string $key, mixed $value, int $ttl): bool
+    {
+        $lock = $this->db->get_var($this->db->prepare(
+            'SELECT GET_LOCK(%s, %d)', 'jaam_ledger_catalog', 2));
+        if (1 !== (int) $lock) {
+            return false;
+        }
+        try {
+            return $this->ledgerReserveLocked($key, $value, $ttl);
+        } finally {
+            $this->db->get_var($this->db->prepare(
+                'SELECT RELEASE_LOCK(%s)', 'jaam_ledger_catalog'));
+        }
+    }
+
+    private function ledgerReserveLocked(string $key, mixed $value, int $ttl): bool
     {
         $table = (string) $this->db->prefix . 'jaam_transient_ledger';
         $bytes = strlen(serialize($value));
@@ -121,9 +160,11 @@ final class CacheWpStore implements CacheStore
             return;
         }
         delete_transient($key);
-        $this->db->query($this->db->prepare(
-            'DELETE FROM ' . (string) $this->db->prefix
-            . 'jaam_transient_ledger WHERE transient_key = %s', $key));
+        if (str_starts_with($key, 'jaam_cat_')) {
+            $this->db->query($this->db->prepare(
+                'DELETE FROM ' . (string) $this->db->prefix
+                . 'jaam_transient_ledger WHERE transient_key = %s', $key));
+        }
         // Conditional release: only the exact row we read (§3.4
         // binary compare; never blind-delete another holder).
         $row = $this->optionRow($key);
@@ -163,7 +204,7 @@ final class CacheWpStore implements CacheStore
         }
         $value = $this->db->get_var('SELECT LAST_INSERT_ID()');
         $this->invalidateOptionCache($key);
-        return null === $value ? null : max(1, (int) $value);
+        return null === $value || (int) $value < 1 ? null : (int) $value;
     }
 
     /**
@@ -194,22 +235,61 @@ final class CacheWpStore implements CacheStore
             $this->invalidateOptionCache($key);
             return 1 === (int) $won;
         }
-        $lockRows = (int) $this->db->get_var(
-            "SELECT COUNT(*) FROM {$this->db->options}"
-            . " WHERE option_name LIKE 'jaam\\_%' AND autoload = 'off'"
-        );
+        $lockRows = $this->lockRowCount();
+        if ($lockRows >= self::LOCK_CAP) {
+            // Expired lock/slot rows must not block new locks
+            // forever (fix round 1): purge them, then recount.
+            $this->purgeExpiredLockRows();
+            $lockRows = $this->lockRowCount();
+        }
         if ($lockRows >= self::LOCK_CAP) {
             // Bounded growth (§3.4): no new lock row; caller degrades.
             return false;
         }
+        // Conditional insert re-checks the cap in the same
+        // statement, so concurrent cold keys cannot both pass a
+        // stale count and grow options without bound.
         $inserted = $this->db->query($this->db->prepare(
             "INSERT IGNORE INTO {$this->db->options}"
-            . " (option_name, option_value, autoload) VALUES (%s, %s, 'off')",
+            . " (option_name, option_value, autoload)"
+            . " SELECT %s, %s, 'off' FROM DUAL WHERE"
+            . " (SELECT COUNT(*) FROM {$this->db->options}"
+            . " WHERE option_name LIKE 'jaam\\_%' AND autoload = 'off')"
+            . ' < %d',
             $key,
-            $stored
+            $stored,
+            self::LOCK_CAP
         ));
         $this->invalidateOptionCache($key);
         return 1 === (int) $inserted;
+    }
+
+    private function lockRowCount(): int
+    {
+        return (int) $this->db->get_var(
+            "SELECT COUNT(*) FROM {$this->db->options}"
+            . " WHERE option_name LIKE 'jaam\\_%' AND autoload = 'off'"
+        );
+    }
+
+    /**
+     * Delete expired lock/slot option rows (value `token:expiry`
+     * with expiry in the past). Degrade-rate rows carry a plain
+     * integer value and are cleaned by CacheCleanup instead.
+     * Returns affected rows.
+     */
+    public function purgeExpiredLockRows(): int
+    {
+        $deleted = $this->db->query(
+            "DELETE FROM {$this->db->options}"
+            . " WHERE autoload = 'off'"
+            . " AND (option_name LIKE 'jaam\\_lock\\_%'"
+            . " OR option_name LIKE 'jaam\\_deg\\_%')"
+            . " AND option_value REGEXP ':[0-9]+$'"
+            . " AND CAST(SUBSTRING_INDEX(option_value, ':', -1)"
+            . ' AS UNSIGNED) <= UNIX_TIMESTAMP()'
+        );
+        return false === $deleted ? 0 : (int) $deleted;
     }
 
     private function optionRow(string $key): ?string

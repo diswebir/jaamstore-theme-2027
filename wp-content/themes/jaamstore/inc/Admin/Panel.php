@@ -8,6 +8,7 @@ namespace JaamStore\Admin;
 // classes production autoloading resolves.
 require_once __DIR__ . '/PanelOnboarding.php';
 require_once __DIR__ . '/PanelSearch.php';
+require_once __DIR__ . '/CatalogHealth.php';
 
 /**
  * Classic 7-tab «جم استور» dashboard (phase 2 step 1, §5–§7).
@@ -76,6 +77,7 @@ final class Panel
         add_action('wp_ajax_jaam_panel_import_apply', [self::class, 'ajaxImportApply']);
         add_action('wp_ajax_jaam_panel_search_items', [self::class, 'ajaxSearchItems']);
         add_action('wp_ajax_jaam_panel_tool', [self::class, 'ajaxTool']);
+        add_action('wp_ajax_jaam_panel_catalog_health', [self::class, 'ajaxCatalogHealth']);
         add_action('wp_ajax_jaam_panel_tab5_extra', [self::class, 'ajaxTab5Extra']);
         add_action('wp_ajax_jaam_panel_tab', [self::class, 'ajaxTabPanel']);
         add_action('wp_ajax_jaam_panel_dismiss_migration', [self::class, 'ajaxDismissMigration']);
@@ -956,6 +958,7 @@ final class Panel
         // system-page creation / cache / index rebuild are core
         // domain and arrive through the slot — until then the slot
         // says so plainly instead of pretending.
+        $html .= CatalogHealth::html();
         $html .= '<section class="jaam-tools" aria-label="ابزارهای سیستم"><h3>ابزارهای سیستم</h3>'
             . self::systemPagesHtml()
             . '<p><button type="button" class="button jaam-touch" data-jaam-tools-control data-jaam-flush-rewrite>'
@@ -971,7 +974,7 @@ final class Panel
             'clear_cache' => ['پاک‌سازی کش شمارنده‌ها',
                 'کش شمارنده‌ها پاک می‌شود و در بازدید بعدی دوباره ساخته می‌شود.'],
             'rebuild_index' => ['بازسازی ایندکس جستجو',
-                'کش جستجو پاک و کاتالوگ شمرده می‌شود؛ جدول ایندکس جستجو در فاز ۳ ساخته می‌شود و هنوز وجود ندارد.'],
+                'ایندکس جستجوی کاتالوگ در پس‌زمینه بازسازی می‌شود؛ پیشرفت آن در بخش «سلامت کاتالوگ» همین تب دیده می‌شود و فروشگاه در این مدت کار می‌کند.'],
         ] as $tool => [$label, $message]) {
             $html .= '<p><button type="button" class="button jaam-touch" data-jaam-tools-control data-jaam-tool="'
                 . esc_attr($tool) . '" data-jaam-tool-title="' . esc_attr($label)
@@ -1482,6 +1485,26 @@ final class Panel
         update_user_meta($userId, '_jaam_migration_banner_dismissed', $key);
         return function_exists('get_user_meta')
             && get_user_meta($userId, '_jaam_migration_banner_dismissed', true) === $key;
+    }
+
+    /**
+     * Catalog-health polling (tab 7): nonce + system-tools cap,
+     * returns the persistent health snapshot with Persian progress
+     * text so the seller never re-clicks rebuild to learn status.
+     */
+    public static function ajaxCatalogHealth(): void
+    {
+        self::guardAjax(null, 'system_pages_and_cache');
+        $snapshot = CatalogHealth::snapshot();
+        if (!function_exists('wp_send_json_success')) {
+            throw new \RuntimeException('health done');
+        }
+        wp_send_json_success([
+            'running' => $snapshot['backfill']['running'],
+            'finished' => $snapshot['backfill']['finished'],
+            'percent' => $snapshot['backfill']['percent'],
+            'progress_text' => CatalogHealth::progressText($snapshot['backfill']),
+        ], 200);
     }
 
     /**

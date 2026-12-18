@@ -6,17 +6,16 @@ namespace JaamStoreCore\Catalog;
 require_once __DIR__ . '/RestDtoProvider.php';
 
 /**
- * Batch DTO supply for the catalog REST endpoint (builder B's
- * RestDtoProvider seam, same method shapes; the integrator adds
- * `implements RestDtoProvider` at wiring time so this file stays
- * load-order safe in glob test loaders). Cards/summaries are
- * built per id from the live source through DtoProductAdapter;
- * when a SelfHealService is injected, a missing/stale row is
- * served live and its single index scheduled (00/04 §2).
- * BrandDTO.count comes from the injected counter (index read,
- * visible+catalog); without one it stays 0 and the query layer
- * overwrites it. Implements RestDtoProvider (phase-3 integration
- * E wiring; builder A left the clause for the integrator).
+ * Batch DTO supply for the catalog REST endpoint (fix round 1:
+ * NO N+1). One page = one batch product load (injected
+ * $productsBatch: prime post/meta/term/thumbnail caches in bulk,
+ * light card fields only — no gallery/variation full read), one
+ * rowMetaMany heal check, one aggregate brand-count query for
+ * all distinct brands on the page. The single-product source /
+ * single brand counter remain only as fallbacks, memoized per
+ * distinct brand. BrandDTO.count is the global visible+catalog
+ * count; suggestion source is the real indexed source, never
+ * invented (unknown source = suggestion dropped).
  */
 final class DtoCatalogProvider implements RestDtoProvider
 {
@@ -26,11 +25,22 @@ final class DtoCatalogProvider implements RestDtoProvider
     private $brandCounter;
     /** @var null|callable(int):?array{slug:string,url:string,name:string,image_key:?string} */
     private $categoryResolver;
+    /** @var null|callable(list<int>):array<int,array<string,mixed>> */
+    private $productsBatch;
+    /** @var null|callable(list<string>):array<string,int> */
+    private $brandCountsBatch;
+    /** @var null|callable(list<int>):array<int,int> */
+    private $categoryCountsBatch;
 
     /**
      * @param callable():array<string,mixed> $configProvider
-     * @param null|callable(string):int $brandCounter
+     * @param null|callable(string):int $brandCounter single fallback
      * @param null|callable(int):?array $categoryResolver
+     * @param null|callable(list<int>):array<int,array<string,mixed>> $productsBatch
+     * @param null|callable(list<string>):array<string,int> $brandCountsBatch
+     *        aggregate global brand counts, ONE query per page
+     * @param null|callable(list<int>):array<int,int> $categoryCountsBatch
+     *        aggregate global category counts for suggestions
      */
     public function __construct(
         private IndexSource $source,
@@ -39,47 +49,110 @@ final class DtoCatalogProvider implements RestDtoProvider
         ?callable $brandCounter = null,
         ?callable $categoryResolver = null,
         private ?SelfHealService $selfHeal = null,
+        ?callable $productsBatch = null,
+        ?callable $brandCountsBatch = null,
+        ?callable $categoryCountsBatch = null,
     ) {
         $this->configProvider = $configProvider;
         $this->brandCounter = $brandCounter;
         $this->categoryResolver = $categoryResolver;
+        $this->productsBatch = $productsBatch;
+        $this->brandCountsBatch = $brandCountsBatch;
+        $this->categoryCountsBatch = $categoryCountsBatch;
     }
 
     /** @param list<int> $ids @return array<int,array<string,mixed>> */
     public function summaries(array $ids): array
     {
-        $out = [];
-        foreach ($this->cards($ids) as $id => $card) {
-            $out[$id] = [
-                'id' => $card['id'], 'slug' => $card['slug'], 'url' => $card['url'],
-                'title' => $card['title'], 'short_name' => $card['short_name'],
-                'brand' => $card['brand'], 'price' => $card['price'],
-                'in_stock' => $card['in_stock'], 'image' => $card['image'],
-            ];
+        $config = ($this->configProvider)();
+        $summaries = null !== $this->selfHeal
+            ? $this->selfHeal->liveSummaries($ids, $config, $this->productsBatch)
+            : $this->batchDtos($ids, $config, false);
+        $rows = [];
+        foreach ($summaries as $id => $summary) {
+            $rows[$id] = $summary->toArray();
         }
-        return $out;
+        return $this->withBrandCounts($rows);
     }
 
     /** @param list<int> $ids @return array<int,array<string,mixed>> */
     public function cards(array $ids): array
     {
         $config = ($this->configProvider)();
+        $cards = null !== $this->selfHeal
+            ? $this->selfHeal->liveCards($ids, $config, $this->productsBatch)
+            : $this->batchDtos($ids, $config, true);
+        $rows = [];
+        foreach ($cards as $id => $card) {
+            $rows[$id] = $card->toArray();
+        }
+        return $this->withBrandCounts($rows);
+    }
+
+    /**
+     * Batch DTOs without self-heal: one batch product load.
+     *
+     * @param list<int> $ids
+     * @param array<string, mixed> $config
+     * @return array<int, DtoProductCard|DtoProductSummary>
+     */
+    private function batchDtos(array $ids, array $config, bool $card): array
+    {
+        $unique = array_values(array_unique(array_map('intval', $ids)));
+        $products = null !== $this->productsBatch
+            ? (array) ($this->productsBatch)($unique) : [];
         $out = [];
-        foreach ($ids as $id) {
-            $id = (int) $id;
-            $card = null !== $this->selfHeal
-                ? $this->selfHeal->liveCard($id, $config)
-                : $this->liveCard($id, $config);
-            if (null === $card) {
+        foreach ($unique as $id) {
+            $product = $products[$id] ?? null;
+            if (null === $product && null === $this->productsBatch) {
+                $product = $this->source->product($id);
+            }
+            if (!is_array($product) || !IndexBuilder::isIndexable($product)) {
                 continue;
             }
-            $row = $card->toArray();
-            if (null !== $row['brand'] && null !== $this->brandCounter) {
-                $row['brand']['count'] = max(0, (int) ($this->brandCounter)($row['brand']['key']));
-            }
-            $out[$id] = $row;
+            $out[$id] = $card
+                ? $this->adapter->card($product, $config)
+                : $this->adapter->summary($product, $config);
         }
         return $out;
+    }
+
+    /**
+     * BrandDTO.count for a whole page: ONE aggregate batch call
+     * for the distinct brands; single counter only as fallback,
+     * memoized per distinct brand (never per card).
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function withBrandCounts(array $rows): array
+    {
+        $keys = [];
+        foreach ($rows as $row) {
+            if (null !== ($row['brand'] ?? null)) {
+                $keys[(string) $row['brand']['key']] = true;
+            }
+        }
+        if ([] === $keys) {
+            return $rows;
+        }
+        $counts = [];
+        if (null !== $this->brandCountsBatch) {
+            $counts = (array) ($this->brandCountsBatch)(array_keys($keys));
+        } elseif (null !== $this->brandCounter) {
+            foreach (array_keys($keys) as $key) {
+                $counts[$key] = ($this->brandCounter)($key);
+            }
+        } else {
+            return $rows;
+        }
+        foreach ($rows as $id => $row) {
+            if (null !== ($row['brand'] ?? null)) {
+                $rows[$id]['brand']['count'] = max(
+                    0, (int) ($counts[(string) $row['brand']['key']] ?? 0));
+            }
+        }
+        return $rows;
     }
 
     /**
@@ -91,6 +164,10 @@ final class DtoCatalogProvider implements RestDtoProvider
         if (null === $this->categoryResolver) {
             return []; // no slug/url source: never invent one
         }
+        $globalCounts = null !== $this->categoryCountsBatch && [] !== $matched
+            ? (array) ($this->categoryCountsBatch)(
+                array_map(static fn (array $r): int => (int) $r['id'], $matched))
+            : null;
         $out = [];
         foreach ($matched as $row) {
             $resolved = ($this->categoryResolver)((int) $row['id']);
@@ -101,7 +178,9 @@ final class DtoCatalogProvider implements RestDtoProvider
                 'slug' => (string) ($resolved['slug'] ?? ''),
                 'url' => (string) ($resolved['url'] ?? ''),
                 'name' => (string) ($resolved['name'] ?? $row['label']),
-                'count' => max(0, (int) $row['count']),
+                // Governing global count, never matched-set count.
+                'count' => max(0, (int) ($globalCounts[(int) $row['id']]
+                    ?? $row['count'])),
                 'image_key' => $resolved['image_key'] ?? null,
                 'children' => []];
         }
@@ -118,25 +197,29 @@ final class DtoCatalogProvider implements RestDtoProvider
         foreach (BrandAliases::table() as [$key, $label]) {
             $labels[$key] ??= $label;
         }
+        $globalCounts = null !== $this->brandCountsBatch && [] !== $matched
+            ? (array) ($this->brandCountsBatch)(
+                array_map(static fn (array $r): string => (string) $r['key'], $matched))
+            : null;
         $out = [];
         foreach ($matched as $row) {
             $key = (string) $row['key'];
+            $source = $row['source'] ?? null;
+            // Real source only; an unknown source is never faked
+            // as 'taxonomy' — the suggestion is dropped instead.
+            if (!in_array($source,
+                ['manual', 'taxonomy', 'attribute', 'title'], true)) {
+                continue;
+            }
+            $label = trim((string) $row['label']);
             $out[] = ['key' => $key,
-                'label' => '' !== trim((string) $row['label'])
-                    ? (string) $row['label'] : ($labels[$key] ?? $key),
-                'source' => 'taxonomy',
-                'count' => max(0, (int) $row['count'])];
+                'label' => '' !== $label && $label !== $key
+                    ? $label : ($labels[$key] ?? 'برند انتخاب‌شده'),
+                'source' => $source,
+                // Governing global count, never matched-set count.
+                'count' => max(0, (int) ($globalCounts[$key] ?? $row['count']))];
         }
         return $out;
     }
 
-    /** @param array<string,mixed> $config */
-    private function liveCard(int $id, array $config): ?DtoProductCard
-    {
-        $product = $this->source->product($id);
-        if (null === $product || !IndexBuilder::isIndexable($product)) {
-            return null;
-        }
-        return $this->adapter->card($product, $config);
-    }
 }

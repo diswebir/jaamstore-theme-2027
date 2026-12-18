@@ -4,13 +4,24 @@ declare(strict_types=1);
 namespace JaamStoreCore\Catalog;
 
 /**
- * Background scheduling (§3.2.1): Action Scheduler group
- * `jaamstore-catalog`, fixed hook, FIXED EMPTY ARGS [] so the
- * unique/dedupe check always sees the same action; cursor and
- * version live only in core state. Without Action Scheduler,
- * WP-Cron + the same lock runs the same contract (00/02 §4).
- * Deactivation cancels both groups (integrator calls
- * unscheduleAll() from the deactivation hook).
+ * Background scheduling (§3.2.1, phase-3 fix round 1 builder A):
+ * Action Scheduler group `jaamstore-catalog`, fixed hooks.
+ *
+ * Audit wp-woo 1: the old fixed-empty-args + as_has_scheduled_
+ * action dedupe saw the RUNNING chunk itself (AS checks
+ * pending+in-progress), so a backfill over one chunk never
+ * scheduled its continuation and stalled forever; the same
+ * mechanism swallowed single-product retries. Continuation
+ * actions therefore carry distinct args — backfill [cursor_id],
+ * single [product_id], drain [0] — while cursor/pending truth
+ * stays in core state, and dedupe counts only a PENDING action
+ * with identical hook+args+group as "already queued". A
+ * schedule that neither queued nor was already pending returns
+ * false so callers record it and revival can reschedule.
+ *
+ * Without Action Scheduler, WP-Cron runs the same contract
+ * (distinct args also avoid WP-Cron's duplicate window).
+ * Deactivation/uninstall cancel both groups.
  */
 final class BackfillScheduler
 {
@@ -20,74 +31,240 @@ final class BackfillScheduler
     public const HOOK_RECONCILE = 'jaam_catalog_reconcile';
     public const HOOK_SINGLE = 'jaam_catalog_index_single';
 
-    /** Schedule one backfill chunk; a second one never queues. */
-    public static function scheduleBackfill(): bool
-    {
-        return self::schedule(self::HOOK_BACKFILL);
-    }
+    /**
+     * Injected scheduler backend (unit tests simulate pinned AS
+     * semantics); null = build from WP/AS functions.
+     *
+     * @var null|array<string,callable>
+     */
+    private static ?array $backend = null;
 
-    public static function scheduleReconcile(): bool
+    /** @param null|array<string,callable> $backend */
+    public static function setBackend(?array $backend): void
     {
-        return self::schedule(self::HOOK_RECONCILE);
+        self::$backend = $backend;
     }
 
     /**
-     * Single-product self-heal index. Args stay fixed [] per
-     * §3.2.1; the product id is recorded in core state by the
-     * caller (SelfHealService pending list) before scheduling.
+     * Schedule one backfill chunk. $args is [] for a fresh start
+     * and [cursor_id] for a continuation, so the running chunk
+     * never dedupes its own successor. True when queued now or
+     * an identical chunk is already pending.
+     *
+     * @param list<int> $args
      */
-    public static function scheduleSingle(): bool
+    public static function scheduleBackfill(array $args = [], ?int $when = null): bool
     {
-        return self::schedule(self::HOOK_SINGLE);
+        return self::schedule(self::HOOK_BACKFILL, $args, $when);
     }
 
-    private static function schedule(string $hook): bool
+    public static function scheduleReconcile(?int $when = null): bool
     {
-        if (function_exists('as_schedule_single_action')) {
-            if (function_exists('as_has_scheduled_action')
-                && as_has_scheduled_action($hook, [], self::GROUP)) {
-                return true; // dedupe: already queued
-            }
-            return 0 !== (int) as_schedule_single_action(time(), $hook, [], self::GROUP, true);
+        return self::schedule(self::HOOK_RECONCILE, [], $when);
+    }
+
+    /**
+     * Single-product index. Args [product_id] dedupe per product
+     * while pending and never collide with the running handler
+     * of another product; [0] is the drain continuation that
+     * re-checks the pending queue (retry/backoff/overflow).
+     */
+    public static function scheduleSingle(int $productId = 0, ?int $when = null): bool
+    {
+        return self::schedule(self::HOOK_SINGLE, [$productId], $when);
+    }
+
+    /** Any pending backfill chunk (any args)? Revival check. */
+    public static function hasPendingBackfill(): bool
+    {
+        $backend = self::backend();
+        return null !== $backend
+            && (bool) ($backend['has_pending'])(self::HOOK_BACKFILL, null, self::GROUP);
+    }
+
+    /** Any pending single/drain action (any args)? Revival check. */
+    public static function hasPendingSingle(): bool
+    {
+        $backend = self::backend();
+        return null !== $backend
+            && (bool) ($backend['has_pending'])(self::HOOK_SINGLE, null, self::GROUP);
+    }
+
+    /** @param list<int> $args */
+    private static function schedule(string $hook, array $args, ?int $when): bool
+    {
+        $backend = self::backend();
+        if (null === $backend) {
+            return false;
         }
-        if (function_exists('wp_schedule_single_event')) {
-            if (function_exists('wp_next_scheduled') && wp_next_scheduled($hook)) {
-                return true;
-            }
-            return true === wp_schedule_single_event(time(), $hook, []);
+        $id = (int) ($backend['schedule_single'])(
+            $when ?? time(), $hook, $args, self::GROUP);
+        if ($id > 0) {
+            return true;
         }
-        return false;
+        // Unique scheduling refused: already queued counts as
+        // success only when an identical action is PENDING.
+        // A merely RUNNING twin is exactly the stall being fixed.
+        return (bool) ($backend['has_pending'])($hook, $args, self::GROUP);
     }
 
     /** Daily reconcile (drift check); idempotent registration. */
     public static function scheduleDailyReconcile(): bool
     {
-        if (function_exists('as_schedule_recurring_action')) {
-            if (function_exists('as_has_scheduled_action')
-                && as_has_scheduled_action(self::HOOK_RECONCILE, [], self::GROUP)) {
-                return true;
-            }
-            return 0 !== (int) as_schedule_recurring_action(
-                time() + DAY_IN_SECONDS, DAY_IN_SECONDS, self::HOOK_RECONCILE, [], self::GROUP, true);
+        $backend = self::backend();
+        if (null === $backend) {
+            return false;
         }
-        if (function_exists('wp_schedule_event') && function_exists('wp_next_scheduled')
-            && !wp_next_scheduled(self::HOOK_RECONCILE)) {
-            return true === wp_schedule_event(time() + DAY_IN_SECONDS, 'daily', self::HOOK_RECONCILE, []);
+        $interval = defined('DAY_IN_SECONDS') ? DAY_IN_SECONDS : 86400;
+        $id = (int) ($backend['schedule_recurring'])(
+            time() + $interval, $interval,
+            self::HOOK_RECONCILE, [], self::GROUP);
+        if ($id > 0) {
+            return true;
         }
-        return false;
+        // Recurring chain already alive (pending or running the
+        // current occurrence, which reschedules itself in AS).
+        return (bool) ($backend['has_pending'])(
+                self::HOOK_RECONCILE, [], self::GROUP)
+            || (bool) ($backend['has_running'])(
+                self::HOOK_RECONCILE, [], self::GROUP);
     }
 
-    /** Deactivation: cancel both groups, data/tables stay (§3.2.1). */
+    /** Deactivation/uninstall: cancel both groups, data stays on deactivation. */
     public static function unscheduleAll(): void
     {
+        $backend = self::backend();
+        if (null !== $backend) {
+            ($backend['unschedule_group'])(self::GROUP);
+            ($backend['unschedule_group'])(self::ORDERS_GROUP);
+            foreach ([self::HOOK_BACKFILL, self::HOOK_RECONCILE,
+                self::HOOK_SINGLE] as $hook) {
+                ($backend['clear_hook'])($hook);
+            }
+            return;
+        }
         if (function_exists('as_unschedule_all_actions')) {
             as_unschedule_all_actions('', [], self::GROUP);
             as_unschedule_all_actions('', [], self::ORDERS_GROUP);
         }
-        if (function_exists('wp_clear_scheduled_hook')) {
-            foreach ([self::HOOK_BACKFILL, self::HOOK_RECONCILE, self::HOOK_SINGLE] as $hook) {
+        foreach ([self::HOOK_BACKFILL, self::HOOK_RECONCILE,
+            self::HOOK_SINGLE] as $hook) {
+            if (function_exists('wp_unschedule_hook')) {
+                wp_unschedule_hook($hook);
+            } elseif (function_exists('wp_clear_scheduled_hook')) {
                 wp_clear_scheduled_hook($hook);
             }
         }
+    }
+
+    /**
+     * Scheduler backend: injected, else Action Scheduler, else
+     * WP-Cron, else null (scheduling honestly reports false).
+     *
+     * @return null|array<string,callable>
+     */
+    private static function backend(): ?array
+    {
+        if (null !== self::$backend) {
+            return self::$backend;
+        }
+        if (function_exists('as_schedule_single_action')) {
+            return [
+                'schedule_single' => static fn (int $when, string $hook,
+                    array $args, string $group): int =>
+                    (int) as_schedule_single_action(
+                        $when, $hook, $args, $group, true),
+                'schedule_recurring' => static fn (int $when, int $interval,
+                    string $hook, array $args, string $group): int =>
+                    function_exists('as_schedule_recurring_action')
+                        ? (int) as_schedule_recurring_action(
+                            $when, $interval, $hook, $args, $group, true)
+                        : 0,
+                'has_pending' => static fn (string $hook, ?array $args,
+                    string $group): bool =>
+                    self::asHasStatus($hook, $args, $group, 'pending'),
+                'has_running' => static fn (string $hook, ?array $args,
+                    string $group): bool =>
+                    self::asHasStatus($hook, $args, $group, 'in-progress'),
+                'unschedule_group' => static function (string $group): void {
+                    if (function_exists('as_unschedule_all_actions')) {
+                        as_unschedule_all_actions('', [], $group);
+                    }
+                },
+                'clear_hook' => static function (string $hook): void {
+                    if (function_exists('wp_unschedule_hook')) {
+                        wp_unschedule_hook($hook);
+                    } elseif (function_exists('wp_clear_scheduled_hook')) {
+                        wp_clear_scheduled_hook($hook);
+                    }
+                },
+            ];
+        }
+        if (function_exists('wp_schedule_single_event')) {
+            return [
+                'schedule_single' => static fn (int $when, string $hook,
+                    array $args, string $group): int =>
+                    true === wp_schedule_single_event($when, $hook, $args)
+                        ? 1 : 0,
+                'schedule_recurring' => static fn (int $when, int $interval,
+                    string $hook, array $args, string $group): int =>
+                    function_exists('wp_schedule_event')
+                        && true === wp_schedule_event(
+                            $when, 'daily', $hook, $args) ? 1 : 0,
+                // WP-Cron has no running state visible here and
+                // wp_next_scheduled matches exact args ([] when
+                // $args is null); revival may queue one harmless
+                // duplicate chunk, the backfill lock serializes it.
+                'has_pending' => static fn (string $hook, ?array $args,
+                    string $group): bool =>
+                    function_exists('wp_next_scheduled')
+                        && false !== wp_next_scheduled($hook, $args ?? []),
+                'has_running' => static fn (string $hook, ?array $args,
+                    string $group): bool => false,
+                'unschedule_group' => static function (string $group): void {
+                    if (self::GROUP !== $group) {
+                        return;
+                    }
+                    foreach ([self::HOOK_BACKFILL, self::HOOK_RECONCILE,
+                        self::HOOK_SINGLE] as $hook) {
+                        if (function_exists('wp_unschedule_hook')) {
+                            wp_unschedule_hook($hook);
+                        } elseif (function_exists('wp_clear_scheduled_hook')) {
+                            wp_clear_scheduled_hook($hook);
+                        }
+                    }
+                },
+                'clear_hook' => static function (string $hook): void {
+                    if (function_exists('wp_unschedule_hook')) {
+                        wp_unschedule_hook($hook);
+                    } elseif (function_exists('wp_clear_scheduled_hook')) {
+                        wp_clear_scheduled_hook($hook);
+                    }
+                },
+            ];
+        }
+        return null;
+    }
+
+    /**
+     * AS status query: pending only / in-progress only, unlike
+     * as_has_scheduled_action which conflates the two (the
+     * audit-round-1 stall). Args null = any args.
+     */
+    private static function asHasStatus(
+        string $hook,
+        ?array $args,
+        string $group,
+        string $status,
+    ): bool {
+        if (!function_exists('as_get_scheduled_actions')) {
+            return false;
+        }
+        $query = ['hook' => $hook, 'group' => $group,
+            'status' => $status, 'per_page' => 1];
+        if (null !== $args) {
+            $query['args'] = $args;
+        }
+        return [] !== as_get_scheduled_actions($query, 'ids');
     }
 }

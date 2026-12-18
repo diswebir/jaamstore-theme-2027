@@ -9,7 +9,7 @@ namespace JaamStoreCore\Catalog;
  * rolls back and throws so IndexWriter can log + queue a retry
  * without failing the merchant's product save.
  */
-final class IndexWpdb implements IndexDb
+final class IndexWpdb implements IndexDbSnapshot
 {
     /** Catalog columns in write order (IndexSchema is the DDL truth). */
     private const COLUMNS = ['product_id', 'product_type', 'sku_norm', 'title_norm',
@@ -136,6 +136,35 @@ final class IndexWpdb implements IndexDb
                 'index_version' => (int) $row['index_version']];
         }
         return $out;
+    }
+
+    /**
+     * Old-row snapshot for the IndexChange signal: catalog row
+     * plus facet rows (brand/category scopes, facet signature).
+     */
+    public function rowSnapshot(int $productId): ?array
+    {
+        $row = $this->wpdb->get_row($this->wpdb->prepare(
+            'SELECT ' . implode(', ', self::COLUMNS)
+            . " FROM `{$this->tables['jaam_catalog_index']}`"
+            . ' WHERE product_id = %d', $productId), 'ARRAY_A');
+        if (!is_array($row)) {
+            return null;
+        }
+        foreach (['product_id', 'storage_mb_min', 'storage_mb_max',
+            'ram_mb_min', 'ram_mb_max', 'price_min', 'price_max',
+            'can_order', 'has_image', 'total_sales', 'index_version']
+            as $intColumn) {
+            $row[$intColumn] = null === ($row[$intColumn] ?? null)
+                ? null : (int) $row[$intColumn];
+        }
+        $row['average_rating'] = (float) ($row['average_rating'] ?? 0);
+        $facets = $this->wpdb->get_results($this->wpdb->prepare(
+            'SELECT facet_key, facet_value, facet_label'
+            . " FROM `{$this->tables['jaam_catalog_facets']}`"
+            . ' WHERE product_id = %d', $productId), 'ARRAY_A');
+        return IndexChange::snapshot($row,
+            is_array($facets) ? $facets : []);
     }
 
     private function deleteChildren(int $id): void

@@ -247,7 +247,7 @@ describe('CSS rebase blind spots (audit r4 SEO §2)', () => {
   });
 });
 
-describe('PHP coverage denominator 90/97 (GW21 phase-3-entry recount: A RestDispatchGuard split added TypeClearSync/PostSavePriceReview/GroupedChildSync/ParentPriceSync/ProductTypeSlug.php; was 85/92 at GW8: B Panel split added PanelOnboarding.php + PanelSearch.php; was 83/90 at phase-2 fix round 10 integration E: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
+describe('PHP coverage denominator 161/172 (phase-3 fix round 1 integration recount: +13 denominator files from builders A/B/D + Api/RestBootstrap, +4 service page-template shells; was 148/155 at phase-3 integration E; GW21 phase-3-entry recount: A RestDispatchGuard split added TypeClearSync/PostSavePriceReview/GroupedChildSync/ParentPriceSync/ProductTypeSlug.php; was 85/92 at GW8: B Panel split added PanelOnboarding.php + PanelSearch.php; was 83/90 at phase-2 fix round 10 integration E: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
   it('every production PHP file is in denominator or a named shell', () => {
     const walk = (dir, base = dir, out = []) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -270,15 +270,25 @@ describe('PHP coverage denominator 90/97 (GW21 phase-3-entry recount: A RestDisp
       'themes/jaamstore/woocommerce/archive-product.php',
       'themes/jaamstore/woocommerce/single-product.php',
       'themes/jaamstore/sidebar-shop.php',
+      // Service page templates (T47, phase-3 fix round 1):
+      // routing shells like index.php, live/e2e covered.
+      'themes/jaamstore/page-templates/template-faq.php',
+      'themes/jaamstore/page-templates/template-terms.php',
+      'themes/jaamstore/page-templates/template-licenses.php',
+      'themes/jaamstore/page-templates/template-contact.php',
     ];
-    expect(all).toHaveLength(155); // phase-3 E recount
-    expect(denominator).toHaveLength(148);
+    expect(all).toHaveLength(172); // phase-3 fix round 1 recount
+    expect(denominator).toHaveLength(161);
     expect([...denominator, ...shells].sort()).toEqual(all);
     const config = read('phpunit.xml.dist');
-    expect(config).toContain('148 of 155');
+    expect(config).toContain('161 of 172');
     for (const name of ['jaamstore-core.php', 'functions.php', 'index.php',
       'woo-classic.php', 'woocommerce/archive-product.php',
-      'woocommerce/single-product.php', 'sidebar-shop.php']) {
+      'woocommerce/single-product.php', 'sidebar-shop.php',
+      'page-templates/template-faq.php',
+      'page-templates/template-terms.php',
+      'page-templates/template-licenses.php',
+      'page-templates/template-contact.php']) {
       expect(config, name).toContain(name);
     }
   });

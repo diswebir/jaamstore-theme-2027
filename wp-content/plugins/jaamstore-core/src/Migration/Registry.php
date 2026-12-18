@@ -6,21 +6,62 @@ namespace JaamStoreCore\Migration;
 use JaamStoreCore\Catalog\IndexSchema;
 
 /**
- * Single governing migration registry (00/04 §8, phase-3
- * integration E): ordered idempotent steps {id, checksum, up()},
- * applied steps recorded in jaam_migrations, current schema
- * version only in option jaam_schema_version. A checksum
- * mismatch on an applied step stops migration (no guessing);
- * a failed step leaves the previous healthy schema stamped.
- * Phase-2 tables stay owned by Options\SchemaSetup (its own
- * version option predates this registry); every phase-3+ table
- * is created only here. Multisite refusal happens in the plugin
- * main file before any step runs. DDL never runs per request:
- * ensureIfNeeded() is one autoloaded option read in steady state.
+ * Single governing migration registry (00/04 §8): ordered
+ * idempotent steps {id, checksum, up()}, applied steps recorded
+ * in jaam_migrations, current schema version only in option
+ * jaam_schema_version. Phase-2 tables stay owned by
+ * Options\SchemaSetup (its own version option predates this
+ * registry); every phase-3+ table is created only here.
+ * Multisite refusal happens in the plugin main file before any
+ * step runs.
+ *
+ * Phase-3 fix round 1 (builder A; audit architect A3 /
+ * wp-woo 7):
+ * - Upgrade lock: run() executes under an atomic option-row
+ *   lock (jaam_upgrade_lock, INSERT IGNORE + binary CAS
+ *   takeover of an expired lock); a concurrent second run
+ *   performs no DDL and reports locked=true.
+ * - Checksums are pinned constants per step, never derived
+ *   from current table bodies; a stored-checksum mismatch
+ *   stops migration, is never overwritten, records health
+ *   state, registers an admin notice and degrades via
+ *   isDegraded()/health() for consumers (builder B/D).
+ * - Self-heal: a dropped registry table with a healthy stamp
+ *   is detected on ensureIfNeeded() (one SHOW TABLES query)
+ *   and recreated; applied steps with present tables run no
+ *   DDL.
+ * - Failure backoff: a failed DDL records attempts/next_retry
+ *   in jaam_migration_health and ensureIfNeeded() does not
+ *   repeat DDL on every request; mismatch likewise waits
+ *   until the stored checksum is repaired.
+ * - Explicit SCHEMA_VERSION instead of step count; a newer
+ *   stored version (downgrade) stops and degrades.
  */
 final class Registry
 {
     public const VERSION_OPTION = 'jaam_schema_version';
+    public const HEALTH_OPTION = 'jaam_migration_health';
+    public const LOCK_OPTION = 'jaam_upgrade_lock';
+    /** Explicit schema version; bump with every new step. */
+    public const SCHEMA_VERSION = 4;
+    private const LOCK_TTL = 300;
+
+    /**
+     * Pinned step checksums (declared step identity). Editing a
+     * step body without a new step breaks the pinning test.
+     *
+     * @var array<string,string>
+     */
+    private const CHECKSUMS = [
+        '20261218_002_rate_limits' =>
+            '85bceb66d89cf96f53492bec7f83467e2e4744ab7c4d56622da54e0a1a2258bf',
+        '20261218_003_cache_generations' =>
+            '1b5a9d1ce3b6ed64d4df8684b7b3e7612664a032c92960bc3f5e846141296f26',
+        '20261218_004_transient_ledger' =>
+            'd53806ed5fd1465c13ec2ba007642ba60598a47378e0b1d7b1ff97aed2cfbd0d',
+    ];
+
+    private static bool $noticeRegistered = false;
 
     /** @return list<string> every table suffix this registry owns */
     public static function suffixes(): array
@@ -33,22 +74,21 @@ final class Registry
     }
 
     /**
-     * Ordered steps. IndexSchema::step() is builder A's catalog
-     * index; rate/cache/ledger bodies are the governing 00/04 §8
-     * shapes verbatim (hash column binary collate derived from
-     * $wpdb->charset at create time, never hardcoded).
+     * Ordered steps with pinned checksums.
      *
-     * @return list<array{id:string,checksum:string,up:callable}>
+     * @return list<array{id:string,checksum:string,up:callable,tables:list<string>}>
      */
     public static function steps(): array
     {
-        $steps = [IndexSchema::step()];
+        $steps = [IndexSchema::step()
+            + ['tables' => IndexSchema::suffixes()]];
         foreach (self::extraTables() as $id => $tables) {
             $steps[] = [
                 'id' => $id,
-                'checksum' => hash('sha256', (string) json_encode($tables)),
+                'checksum' => self::CHECKSUMS[$id],
                 'up' => static fn (?object $wpdb = null): bool =>
                     self::createTables($tables, $wpdb),
+                'tables' => array_keys($tables),
             ];
         }
         return $steps;
@@ -90,84 +130,212 @@ final class Registry
         ];
     }
 
-    /** Schema version = number of governing steps (stamped on success). */
+    /** Explicit schema version (stamped on success). */
     public static function version(): int
     {
-        return count(self::steps());
+        return self::SCHEMA_VERSION;
     }
 
-    /** True when DDL is needed (activation / version drift). */
+    /**
+     * Migration health for panel/degrade consumers:
+     * {status:ok|failed|mismatch|downgrade, step, attempts,
+     *  last_attempt, next_retry, message}.
+     *
+     * @return array<string,mixed>
+     */
+    public static function health(): array
+    {
+        $health = function_exists('get_option')
+            ? get_option(self::HEALTH_OPTION, []) : [];
+        $health = is_array($health) ? $health : [];
+        return array_merge([
+            'status' => 'ok', 'step' => '', 'attempts' => 0,
+            'last_attempt' => 0, 'next_retry' => 0, 'message' => '',
+        ], $health);
+    }
+
+    /** True when migration is failed/mismatched/downgraded. */
+    public static function isDegraded(): bool
+    {
+        return 'ok' !== (self::health()['status'] ?? 'ok');
+    }
+
+    /** Admin warning for a degraded registry (registered once). */
+    public static function registerAdminNotice(): void
+    {
+        if (self::$noticeRegistered || !function_exists('add_action')) {
+            return;
+        }
+        self::$noticeRegistered = true;
+        add_action('admin_notices', static function (): void {
+            if (!self::isDegraded()) {
+                return;
+            }
+            if (function_exists('current_user_can')
+                && !current_user_can('manage_options')) {
+                return;
+            }
+            $health = self::health();
+            $message = 'جم‌استور: مهاجرت پایگاه داده کاتالوگ کامل نشده است'
+                . ' (' . (string) $health['status']
+                . ('' !== (string) $health['step']
+                    ? '، گام ' . (string) $health['step'] : '')
+                . '). جستجو و کش کاتالوگ در حالت تنزل‌یافته کار می‌کنند؛'
+                . ' لطفاً با پشتیبانی فنی تماس بگیرید.';
+            $escaped = function_exists('esc_html')
+                ? esc_html($message) : htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+            echo '<div class="notice notice-error"><p>'
+                . $escaped . '</p></div>';
+        });
+    }
+
+    /** True when the stored version is behind the code version. */
     public static function needsSetup(): bool
     {
         if (!function_exists('get_option')) {
             return false;
         }
-        return (int) get_option(self::VERSION_OPTION, 0) !== self::version();
+        return (int) get_option(self::VERSION_OPTION, 0) < self::version();
     }
 
-    /** Run pending steps iff the stored version differs. */
+    /**
+     * Run migration iff needed: version drift, a dropped table
+     * under a healthy stamp (self-heal), or a repaired
+     * mismatch. Failed/mismatched states back off instead of
+     * running DDL on every request. True when setup ran OK.
+     */
     public static function ensureIfNeeded(?object $wpdb = null): bool
     {
-        if (!self::needsSetup()) {
+        if (!function_exists('get_option')) {
             return false;
+        }
+        $stamp = (int) get_option(self::VERSION_OPTION, 0);
+        $health = self::health();
+        if ($stamp > self::version()) {
+            if ('downgrade' !== $health['status']) {
+                self::recordHealth('downgrade', '',
+                    'stored schema version is newer than code');
+            }
+            self::registerAdminNotice();
+            return false;
+        }
+        if ('mismatch' === $health['status']) {
+            self::registerAdminNotice();
+            if (!self::mismatchRepaired($wpdb, (string) $health['step'])) {
+                return false; // no DDL repeat until repaired
+            }
+        }
+        if ('failed' === $health['status']
+            && (int) $health['next_retry'] > time()) {
+            self::registerAdminNotice();
+            return false; // backoff: no DDL per request
+        }
+        if ($stamp === self::version()
+            && 'ok' === $health['status']
+            && [] === self::missingTables($wpdb)) {
+            return false; // steady state
         }
         return self::run($wpdb)['ok'];
     }
 
     /**
-     * Apply unapplied steps in order, recording each in
-     * jaam_migrations. Idempotent: a re-run applies zero steps.
+     * Apply unapplied steps in order under the upgrade lock,
+     * recording each in jaam_migrations; recreate dropped
+     * tables of applied steps. Idempotent.
      *
-     * @return array{ok:bool,applied:list<string>,mismatch:?string}
+     * @return array{ok:bool,applied:list<string>,mismatch:?string,locked:bool}
      */
     public static function run(?object $wpdb = null): array
     {
         $wpdb = $wpdb ?? ($GLOBALS['wpdb'] ?? null);
         if (!is_object($wpdb) || !method_exists($wpdb, 'query')) {
-            return ['ok' => false, 'applied' => [], 'mismatch' => null];
+            return ['ok' => false, 'applied' => [],
+                'mismatch' => null, 'locked' => false];
         }
         $prefix = (string) ($wpdb->prefix ?? 'wp_');
         if (1 !== preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
-            return ['ok' => false, 'applied' => [], 'mismatch' => null];
+            return ['ok' => false, 'applied' => [],
+                'mismatch' => null, 'locked' => false];
         }
+        $lock = self::acquireLock($wpdb);
+        if (false === $lock) {
+            return ['ok' => false, 'applied' => [],
+                'mismatch' => null, 'locked' => true];
+        }
+        try {
+            return self::runLocked($wpdb, $prefix);
+        } finally {
+            if (is_string($lock)) {
+                self::releaseLock($wpdb, $lock);
+            }
+        }
+    }
+
+    /**
+     * @return array{ok:bool,applied:list<string>,mismatch:?string,locked:bool}
+     */
+    private static function runLocked(object $wpdb, string $prefix): array
+    {
         $charset = method_exists($wpdb, 'get_charset_collate')
             ? (string) $wpdb->get_charset_collate() : '';
+        $bin = self::binaryCollate($wpdb);
         if (false === $wpdb->query(
             "CREATE TABLE IF NOT EXISTS `{$prefix}jaam_migrations` ("
             . 'migration_id VARCHAR(96) NOT NULL,'
-            . ' checksum CHAR(64) NOT NULL,'
+            . " checksum CHAR(64) NOT NULL {$bin},"
             . ' applied_at DATETIME NOT NULL,'
             . " PRIMARY KEY (migration_id)) ENGINE=InnoDB {$charset}")) {
-            return ['ok' => false, 'applied' => [], 'mismatch' => null];
+            self::recordFailure('', 'migrations table DDL failed');
+            return ['ok' => false, 'applied' => [],
+                'mismatch' => null, 'locked' => false];
         }
+        $missing = self::missingTables($wpdb);
         $applied = [];
         foreach (self::steps() as $step) {
-            $stored = method_exists($wpdb, 'get_var') && method_exists($wpdb, 'prepare')
+            $stored = method_exists($wpdb, 'get_var')
+                && method_exists($wpdb, 'prepare')
                 ? $wpdb->get_var($wpdb->prepare(
                     "SELECT checksum FROM `{$prefix}jaam_migrations`"
                     . ' WHERE migration_id = %s', $step['id']))
                 : null;
             if (null !== $stored && '' !== (string) $stored) {
                 if (!hash_equals($step['checksum'], (string) $stored)) {
-                    // Checksum drift on an applied step: stop,
-                    // never guess (00/04 §8).
+                    // Checksum drift: stop, warn, degrade; the
+                    // stored checksum is never overwritten.
+                    self::recordHealth('mismatch', $step['id'],
+                        'stored checksum differs from pinned step checksum');
+                    self::registerAdminNotice();
                     return ['ok' => false, 'applied' => $applied,
-                            'mismatch' => $step['id']];
+                        'mismatch' => $step['id'], 'locked' => false];
+                }
+                if ([] === array_intersect($step['tables'], $missing)) {
+                    continue; // applied and present: no DDL
+                }
+                // Applied but a table was dropped: self-heal.
+                if (true !== ($step['up'])($wpdb)) {
+                    self::recordFailure($step['id'],
+                        'self-heal DDL failed');
+                    return ['ok' => false, 'applied' => $applied,
+                        'mismatch' => null, 'locked' => false];
                 }
                 continue;
             }
             if (true !== ($step['up'])($wpdb)) {
-                return ['ok' => false, 'applied' => $applied, 'mismatch' => null];
+                self::recordFailure($step['id'], 'step DDL failed');
+                return ['ok' => false, 'applied' => $applied,
+                    'mismatch' => null, 'locked' => false];
             }
             $recorded = $wpdb->query($wpdb->prepare(
                 "INSERT INTO `{$prefix}jaam_migrations`"
                 . ' (migration_id, checksum, applied_at)'
                 . ' VALUES (%s, %s, UTC_TIMESTAMP())'
-                . ' ON DUPLICATE KEY UPDATE checksum = VALUES(checksum),'
-                . ' applied_at = VALUES(applied_at)',
+                . ' ON DUPLICATE KEY UPDATE applied_at = applied_at',
                 $step['id'], $step['checksum']));
             if (false === $recorded) {
-                return ['ok' => false, 'applied' => $applied, 'mismatch' => null];
+                self::recordFailure($step['id'],
+                    'migration record insert failed');
+                return ['ok' => false, 'applied' => $applied,
+                    'mismatch' => null, 'locked' => false];
             }
             $applied[] = $step['id'];
         }
@@ -175,10 +343,50 @@ final class Registry
             update_option(self::VERSION_OPTION, self::version(), true);
             if (function_exists('get_option')
                 && (int) get_option(self::VERSION_OPTION, 0) !== self::version()) {
-                return ['ok' => false, 'applied' => $applied, 'mismatch' => null];
+                self::recordFailure('', 'schema version stamp failed');
+                return ['ok' => false, 'applied' => $applied,
+                    'mismatch' => null, 'locked' => false];
             }
         }
-        return ['ok' => true, 'applied' => $applied, 'mismatch' => null];
+        self::recordHealth('ok', '', '');
+        return ['ok' => true, 'applied' => $applied,
+            'mismatch' => null, 'locked' => false];
+    }
+
+    /**
+     * Registry table suffixes missing from the database (one
+     * SHOW TABLES query; empty when it cannot be checked).
+     *
+     * @return list<string>
+     */
+    public static function missingTables(?object $wpdb = null): array
+    {
+        $wpdb = $wpdb ?? ($GLOBALS['wpdb'] ?? null);
+        if (!is_object($wpdb) || !method_exists($wpdb, 'get_col')
+            || !method_exists($wpdb, 'prepare')) {
+            return [];
+        }
+        $prefix = (string) ($wpdb->prefix ?? 'wp_');
+        if (1 !== preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
+            return [];
+        }
+        $pattern = method_exists($wpdb, 'esc_like')
+            ? $wpdb->esc_like($prefix . 'jaam_') . '%'
+            : $prefix . 'jaam_%';
+        $existing = $wpdb->get_col($wpdb->prepare(
+            'SHOW TABLES LIKE %s', $pattern));
+        if (!is_array($existing)) {
+            return [];
+        }
+        $present = [];
+        foreach ($existing as $table) {
+            $table = (string) $table;
+            if (str_starts_with($table, $prefix)) {
+                $present[substr($table, strlen($prefix))] = true;
+            }
+        }
+        return array_values(array_filter(self::suffixes(),
+            static fn (string $suffix): bool => !isset($present[$suffix])));
     }
 
     /**
@@ -200,9 +408,7 @@ final class Registry
         }
         $charset = method_exists($wpdb, 'get_charset_collate')
             ? (string) $wpdb->get_charset_collate() : '';
-        $bin = isset($wpdb->charset)
-            && 1 === preg_match('/^[A-Za-z0-9_]+$/', (string) $wpdb->charset)
-            ? 'COLLATE ' . $wpdb->charset . '_bin' : '';
+        $bin = self::binaryCollate($wpdb);
         foreach ($tables as $suffix => $body) {
             $body = str_replace('{BIN}', $bin, $body);
             if (false === $wpdb->query(
@@ -227,5 +433,118 @@ final class Registry
         foreach (self::suffixes() as $suffix) {
             $wpdb->query("DROP TABLE IF EXISTS `{$prefix}{$suffix}`");
         }
+    }
+
+    /**
+     * Atomic upgrade lock on the options row: INSERT IGNORE
+     * wins; an expired lock is taken over only by binary CAS
+     * on its exact previous value. Returns the lock token,
+     * true when no options table is available to lock on
+     * (unit fakes), or false when another upgrade holds it.
+     */
+    private static function acquireLock(object $wpdb): string|bool
+    {
+        if (empty($wpdb->options) || !method_exists($wpdb, 'prepare')
+            || !method_exists($wpdb, 'get_var')) {
+            return true;
+        }
+        $token = bin2hex(random_bytes(16));
+        $value = $token . ':' . (time() + self::LOCK_TTL);
+        $existing = $wpdb->get_var($wpdb->prepare(
+            "SELECT option_value FROM {$wpdb->options}"
+            . ' WHERE BINARY option_name = %s', self::LOCK_OPTION));
+        if (null !== $existing) {
+            $expiry = (int) substr((string) strrchr((string) $existing, ':'), 1);
+            if ($expiry > time()) {
+                return false;
+            }
+            $won = $wpdb->query($wpdb->prepare(
+                "UPDATE {$wpdb->options} SET option_value = %s"
+                . ' WHERE BINARY option_name = %s'
+                . ' AND BINARY option_value = %s',
+                $value, self::LOCK_OPTION, (string) $existing));
+            return 1 === (int) $won ? $value : false;
+        }
+        $inserted = $wpdb->query($wpdb->prepare(
+            "INSERT IGNORE INTO {$wpdb->options}"
+            . " (option_name, option_value, autoload)"
+            . " VALUES (%s, %s, 'off')",
+            self::LOCK_OPTION, $value));
+        if (false === $inserted) {
+            return false;
+        }
+        return 1 === (int) $inserted ? $value : false;
+    }
+
+    private static function releaseLock(object $wpdb, string $value): void
+    {
+        if (empty($wpdb->options) || !method_exists($wpdb, 'prepare')) {
+            return;
+        }
+        $wpdb->query($wpdb->prepare(
+            "DELETE FROM {$wpdb->options}"
+            . ' WHERE BINARY option_name = %s'
+            . ' AND BINARY option_value = %s',
+            self::LOCK_OPTION, $value));
+        if (function_exists('wp_cache_delete')) {
+            wp_cache_delete(self::LOCK_OPTION, 'options');
+        }
+    }
+
+    /** Has an admin repaired the stored checksum since mismatch? */
+    private static function mismatchRepaired(?object $wpdb, string $stepId): bool
+    {
+        $wpdb = $wpdb ?? ($GLOBALS['wpdb'] ?? null);
+        if (!is_object($wpdb) || !method_exists($wpdb, 'get_var')
+            || !method_exists($wpdb, 'prepare')) {
+            return false;
+        }
+        $prefix = (string) ($wpdb->prefix ?? 'wp_');
+        foreach (self::steps() as $step) {
+            if ($step['id'] !== $stepId) {
+                continue;
+            }
+            $stored = $wpdb->get_var($wpdb->prepare(
+                "SELECT checksum FROM `{$prefix}jaam_migrations`"
+                . ' WHERE migration_id = %s', $stepId));
+            return null !== $stored
+                && hash_equals($step['checksum'], (string) $stored);
+        }
+        return false;
+    }
+
+    private static function recordFailure(string $step, string $message): void
+    {
+        $health = self::health();
+        $attempts = 'failed' === $health['status']
+            ? (int) $health['attempts'] + 1 : 1;
+        $backoff = min(3600, 60 * (2 ** min(6, $attempts - 1)));
+        self::recordHealth('failed', $step, $message,
+            $attempts, time() + $backoff);
+        self::registerAdminNotice();
+    }
+
+    private static function recordHealth(
+        string $status,
+        string $step,
+        string $message,
+        int $attempts = 0,
+        int $nextRetry = 0,
+    ): void {
+        if (!function_exists('update_option')) {
+            return;
+        }
+        update_option(self::HEALTH_OPTION, [
+            'status' => $status, 'step' => $step,
+            'attempts' => $attempts, 'last_attempt' => time(),
+            'next_retry' => $nextRetry, 'message' => $message,
+        ], false);
+    }
+
+    private static function binaryCollate(object $wpdb): string
+    {
+        return isset($wpdb->charset)
+            && 1 === preg_match('/^[A-Za-z0-9_]+$/', (string) $wpdb->charset)
+            ? 'COLLATE ' . $wpdb->charset . '_bin' : '';
     }
 }

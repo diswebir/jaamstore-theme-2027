@@ -1,5 +1,11 @@
 # فاز ۳ — سازنده A: هسته ایندکس تایپ‌دار کاتالوگ
 
+> **بنر وضعیت (اصلاح دور ۱، 2026-12-18):** این گزارش وضعیت زمان
+> نوشتن خودش است؛ گزاره‌های «بدون کامیت/پوش» و «سیم‌کشی لازم» و
+> «اثبات زنده انجام نشده» در آن تاریخی‌اند. وضعیت جاری در
+> `task-ledger.md` و گزارش یکپارچه‌سازی اصلاح دور ۱
+> (`fix-round-1/E-integration.md`) است.
+
 کلون `~/workspace/jaamstore-muse-edite`، برنچ `muse-edite`. شروع کد طبق تصمیم
 رضا 2026-12-18 10:21 تهران (`plan/reza-decisions-2026-12-18.md`)؛ این گزارش
 ادعای پاس G2 یا تکمیل رسمی فاز نیست. بدون کامیت، بدون پوش، `refrence/` دست‌نخورده.
@@ -69,7 +75,7 @@ bootstrap افزونه و فایل‌های B/C دست نخورده‌اند):
    $jaamCatalog = \JaamStoreCore\Catalog\IndexService::make(
        static fn (): array => /* تب ۵ از OptionsStore: attr_brand/attr_storage/
            attr_ram/attr_color/filter_attributes/spec_groups */,
-       \JaamStoreCore\Catalog\Normalizer::indexTokens(...), // نرمال‌ساز حاکم B
+       \JaamStoreCore\Catalog\Normalizer::tokens(...) // اصلاح دور ۱: شکل درست tokens است، نه indexTokens, // نرمال‌ساز حاکم B
        $logger,        // callable(int $productId, string $event)
        $onChange       // callable(int $productId): ابطال نسل‌های کش B
    );

@@ -38,9 +38,13 @@ interface RestDtoProvider
     public function categorySuggestions(array $matched): array;
 
     /**
-     * BrandDTO suggestions from matched brand keys+counts.
+     * BrandDTO suggestions from matched brands. `count` is the
+     * governing GLOBAL visible+catalog count and `source` the
+     * real indexed source (null = unknown, suggestion dropped;
+     * never invented).
      *
-     * @param list<array{key: string, label: string, count: int}> $matched
+     * @param list<array{key: string, label: string, count: int,
+     *                   source: ?string}> $matched
      * @return list<array<string, mixed>>
      */
     public function brandSuggestions(array $matched): array;

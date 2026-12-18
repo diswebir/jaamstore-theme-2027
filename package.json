@@ -30,14 +30,15 @@
     "test:coverage:php": "mkdir -p coverage/php && vendor/bin/phpunit --coverage-clover coverage/php/clover.xml && node scripts/check-coverage.mjs --php coverage/php/clover.xml",
     "build:css": "node scripts/build-css-bundles.mjs",
     "check:css-bundles": "node scripts/build-css-bundles.mjs --check",
-    "test:e2e:gate": "playwright test tests/e2e/axe-fixture.spec.mjs tests/e2e/keyboard-fixture.spec.mjs tests/e2e/boundary-bridge.spec.mjs tests/e2e/phase2-admin.spec.mjs",
+    "test:e2e:gate": "playwright test tests/e2e/axe-fixture.spec.mjs tests/e2e/keyboard-fixture.spec.mjs tests/e2e/boundary-bridge.spec.mjs tests/e2e/phase2-admin.spec.mjs tests/e2e/phase2-partials-panel.spec.mjs tests/e2e/phase2-partials-metabox.spec.mjs tests/e2e/phase2-partials-svg.spec.mjs",
     "setup:dev": "node scripts/dev-setup.mjs",
     "sync:version": "node scripts/sync-asset-version.mjs",
     "check:version": "node scripts/sync-asset-version.mjs --check",
     "measure:js-minify": "node scripts/js-minify-measure.mjs",
     "check:woo-versions": "node scripts/check-woo-template-versions.mjs",
     "check:font": "python3 scripts/build-font.py --check",
-    "check:growth-cap": "node scripts/check-growth-cap.mjs"
+    "check:growth-cap": "node scripts/check-growth-cap.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs"
   },
   "version": "0.0.0",
   "packageManager": "npm@10.9.4"

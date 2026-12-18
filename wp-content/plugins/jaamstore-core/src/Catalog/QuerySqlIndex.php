@@ -44,11 +44,12 @@ final class QuerySqlIndex implements QueryIndexReader
         int $limit,
         int $offset
     ): array {
-        [$where, $args] = $this->where($context, $filters, $tokens, $orMode);
+        [$where, $args] = $this->where($context, $filters);
+        [$join, $joinArgs] = $this->tokenAgg($tokens, $orMode);
         [$scoreSql, $scoreArgs] = $this->scoreExpression($tokens, $orMode);
         $total = (int) $this->db->get_var($this->db->prepare(
-            "SELECT COUNT(*) FROM {$this->catalog} c WHERE {$where}",
-            ...$args
+            "SELECT COUNT(*) FROM {$this->catalog} c {$join} WHERE {$where}",
+            ...array_merge($joinArgs, $args)
         ));
         $order = $this->orderBy($sort);
         $rows = $this->db->get_results($this->db->prepare(
@@ -56,9 +57,9 @@ final class QuerySqlIndex implements QueryIndexReader
             . " c.has_image, c.total_sales, c.date_created_gmt,"
             . " c.visibility, c.sku_norm, c.title_norm,"
             . " ({$scoreSql}) AS score"
-            . " FROM {$this->catalog} c WHERE {$where}"
+            . " FROM {$this->catalog} c {$join} WHERE {$where}"
             . " ORDER BY {$order} LIMIT %d OFFSET %d",
-            ...array_merge($scoreArgs, $args, [$limit, $offset])
+            ...array_merge($scoreArgs, $joinArgs, $args, [$limit, $offset])
         ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
         return ['rows' => array_map(self::castRow(...), $rows), 'total' => $total];
     }
@@ -72,19 +73,19 @@ final class QuerySqlIndex implements QueryIndexReader
     ): array {
         [$where, $args] = $this->where(
             $context,
-            QueryInMemoryIndex::withoutGroup($filters, $facetKey),
-            $tokens,
-            $orMode
+            QueryInMemoryIndex::withoutGroup($filters, $facetKey)
         );
+        [$join, $joinArgs] = $this->tokenAgg($tokens, $orMode);
         $rows = $this->db->get_results($this->db->prepare(
             "SELECT f.facet_value, MAX(f.facet_label) AS facet_label,"
             . " MAX(f.numeric_value) AS numeric_value,"
             . " COUNT(DISTINCT f.product_id) AS cnt"
             . " FROM {$this->facets} f"
             . " JOIN {$this->catalog} c ON c.product_id = f.product_id"
+            . " {$join}"
             . " WHERE f.facet_key = %s AND {$where}"
             . " GROUP BY f.facet_value",
-            ...array_merge([$facetKey], $args)
+            ...array_merge($joinArgs, [$facetKey], $args)
         ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
         return array_map(static fn (array $r): array => [
             'facet_value' => (string) $r['facet_value'],
@@ -104,6 +105,32 @@ final class QuerySqlIndex implements QueryIndexReader
             $facetValue
         ));
         return null === $label ? null : (string) $label;
+    }
+
+    public function facetLabels(array $pairs): array
+    {
+        if ([] === $pairs) {
+            return [];
+        }
+        $tuples = implode(',', array_fill(0, count($pairs), '(%s,%s)'));
+        $args = [];
+        foreach ($pairs as [$key, $value]) {
+            $args[] = $key;
+            $args[] = $value;
+        }
+        $rows = $this->db->get_results($this->db->prepare(
+            "SELECT facet_key, facet_value, MAX(facet_label) AS facet_label"
+            . " FROM {$this->facets}"
+            . " WHERE (facet_key, facet_value) IN ({$tuples})"
+            . ' GROUP BY facet_key, facet_value',
+            ...$args
+        ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
+        $out = [];
+        foreach ($rows as $row) {
+            $out[$row['facet_key'] . '|' . $row['facet_value']] =
+                (string) $row['facet_label'];
+        }
+        return $out;
     }
 
     public function byIds(string $context, array $ids): array
@@ -127,38 +154,88 @@ final class QuerySqlIndex implements QueryIndexReader
     public function suggestions(array $tokens, bool $orMode): array
     {
         $filters = QueryParams::emptyFilters();
-        $brands = $this->facetCounts('search', $filters, $tokens, $orMode, 'brand');
-        $categories = $this->facetCounts('search', $filters, $tokens, $orMode, 'category');
+        $matchedBrands = $this->facetCounts(
+            'search', $filters, $tokens, $orMode, 'brand');
+        $matchedCategories = $this->facetCounts(
+            'search', $filters, $tokens, $orMode, 'category');
         $top = static function (array $rows): array {
             usort($rows, static fn (array $a, array $b): int =>
                 $b['count'] <=> $a['count']);
             return array_slice($rows, 0, 5);
         };
+        $matchedBrands = $top($matchedBrands);
+        $matchedCategories = $top($matchedCategories);
+
+        // Displayed counts are the governing GLOBAL visible+catalog
+        // counts (one aggregate query each), brand source is the
+        // real indexed brand_source (dominant per brand).
+        $brandGlobal = [];
+        $brandSource = [];
+        if ([] !== $matchedBrands) {
+            $keys = array_column($matchedBrands, 'facet_value');
+            $ph = implode(',', array_fill(0, count($keys), '%s'));
+            $rows = $this->db->get_results($this->db->prepare(
+                "SELECT brand_key, brand_source, COUNT(*) AS cnt"
+                . " FROM {$this->catalog}"
+                . " WHERE brand_key IN ({$ph})"
+                . " AND visibility IN ('visible', 'catalog')"
+                . ' GROUP BY brand_key, brand_source',
+                ...$keys
+            ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
+            $best = [];
+            foreach ($rows as $row) {
+                $key = (string) $row['brand_key'];
+                $brandGlobal[$key] = ($brandGlobal[$key] ?? 0)
+                    + (int) $row['cnt'];
+                $source = $row['brand_source'] ?? null;
+                if (is_string($source) && '' !== $source
+                    && (int) $row['cnt'] > ($best[$key] ?? -1)) {
+                    $best[$key] = (int) $row['cnt'];
+                    $brandSource[$key] = $source;
+                }
+            }
+        }
+        $categoryGlobal = [];
+        if ([] !== $matchedCategories) {
+            $ids = array_column($matchedCategories, 'facet_value');
+            $ph = implode(',', array_fill(0, count($ids), '%s'));
+            $rows = $this->db->get_results($this->db->prepare(
+                "SELECT f.facet_value, COUNT(DISTINCT f.product_id) AS cnt"
+                . " FROM {$this->facets} f"
+                . " JOIN {$this->catalog} c ON c.product_id = f.product_id"
+                . " WHERE f.facet_key = 'category'"
+                . " AND f.facet_value IN ({$ph})"
+                . " AND c.visibility IN ('visible', 'catalog')"
+                . ' GROUP BY f.facet_value',
+                ...$ids
+            ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
+            foreach ($rows as $row) {
+                $categoryGlobal[(string) $row['facet_value']] =
+                    (int) $row['cnt'];
+            }
+        }
         return [
             'brands' => array_map(static fn (array $r): array => [
                 'key' => $r['facet_value'], 'label' => $r['facet_label'],
-                'count' => $r['count'],
-            ], $top($brands)),
+                'count' => $brandGlobal[$r['facet_value']] ?? 0,
+                'source' => $brandSource[$r['facet_value']] ?? null,
+            ], $matchedBrands),
             'categories' => array_map(static fn (array $r): array => [
                 'id' => (int) $r['facet_value'], 'label' => $r['facet_label'],
-                'count' => $r['count'],
-            ], $top($categories)),
+                'count' => $categoryGlobal[$r['facet_value']] ?? 0,
+            ], $matchedCategories),
         ];
     }
 
     /**
-     * WHERE clause + args for context, filters and search tokens.
+     * WHERE clause + args for context and filters. Search
+     * tokens ride the tokenAgg() JOIN instead (fix round 1:
+     * index-driven candidates, no correlated EXISTS per row).
      *
      * @param array<string, mixed> $filters
-     * @param list<string> $tokens
      * @return array{0: string, 1: list<mixed>}
      */
-    private function where(
-        string $context,
-        array $filters,
-        array $tokens,
-        bool $orMode
-    ): array {
+    private function where(string $context, array $filters): array {
         $clauses = ['c.visibility IN (%s, %s)'];
         $args = self::visibilities($context);
         $facetExists = function (string $key, array $values) use (&$clauses, &$args): void {
@@ -200,37 +277,100 @@ final class QuerySqlIndex implements QueryIndexReader
         if ($filters['in_stock']) {
             $clauses[] = 'c.can_order = 1';
         }
-        if ([] !== $tokens) {
-            $tokenClauses = [];
-            foreach ($tokens as $token) {
-                $tokenClauses[] = $this->tokenMatchClause();
-                array_push($args, ...$this->tokenMatchArgs($token));
-            }
-            $clauses[] = '(' . implode($orMode ? ' OR ' : ' AND ', $tokenClauses) . ')';
-        }
         return [implode(' AND ', $clauses), $args];
     }
 
-    /** One query token matches exact, title-prefix, or SKU-prefix. */
-    private function tokenMatchClause(): string
+    /**
+     * Index-driven token candidate aggregate (fix round 1).
+     *
+     * The old shape scanned the whole catalog table with a
+     * correlated EXISTS + score subquery per token per row; the
+     * lookup(token, weight, product_id) index never drove
+     * candidate selection (EXPLAIN: SCAN c). Now each query
+     * token is one grouped lookup-index range (exact token OR
+     * title-prefix), UNION ALLed and aggregated per product:
+     * token_score = sum of per-token best, matched = distinct
+     * query tokens hit. AND keeps matched = N, OR keeps
+     * matched >= 1; a whole-query SKU hit (SearchScoring::
+     * skuHit, sku index range) satisfies either mode.
+     *
+     * @param list<string> $tokens
+     * @return array{0: string, 1: list<mixed>} JOIN sql + args
+     */
+    private function tokenAgg(array $tokens, bool $orMode): array
     {
-        return "(EXISTS (SELECT 1 FROM {$this->tokens} t"
-            . " WHERE t.product_id = c.product_id"
-            . " AND (t.token = %s"
-            . " OR (t.token_type = 'title' AND t.token LIKE %s)))"
-            . " OR c.sku_norm LIKE %s)";
-    }
-
-    /** @return list<string> */
-    private function tokenMatchArgs(string $token): array
-    {
-        $prefix = mb_strlen($token) >= SearchScoring::PREFIX_MIN_CHARS
-            ? self::likePrefix($token) : $token;
-        return [$token, $prefix, self::likePrefix($token)];
+        if ([] === $tokens) {
+            return ['', []];
+        }
+        $case = 'CASE token_type';
+        foreach (SearchScoring::TYPE_SCORES as $type => $points) {
+            $case .= " WHEN '{$type}' THEN {$points}";
+        }
+        $case .= ' ELSE 0 END';
+        $titleHalf = intdiv(SearchScoring::TYPE_SCORES['title'], 2);
+        $parts = [];
+        $args = [];
+        foreach ($tokens as $i => $token) {
+            // Exact branch: lookup-index equality range.
+            $parts[] = "SELECT product_id, {$i} AS qi,"
+                . " MAX({$case}) AS best, 0 AS sku_hit"
+                . " FROM {$this->tokens} WHERE token = %s"
+                . ' GROUP BY product_id';
+            $args[] = $token;
+            // Title-prefix branch (separate UNION arm so each
+            // arm is its own index range, never an OR scan):
+            // title tokens starting with the query token score
+            // half; exact title rows already counted above and
+            // MAX in the aggregate keeps the better score.
+            if (mb_strlen($token) >= SearchScoring::PREFIX_MIN_CHARS) {
+                // Prefix as an index range (token >= x AND
+                // token < upper(x)): LIKE 'x%' cannot use the
+                // lookup index under case-insensitive collation
+                // in every engine (SQLite EXPLAIN: SCAN).
+                $parts[] = "SELECT product_id, {$i} AS qi,"
+                    . " {$titleHalf} AS best, 0 AS sku_hit"
+                    . " FROM {$this->tokens}"
+                    . " WHERE token >= %s AND token < %s"
+                    . " AND token_type = 'title'"
+                    . ' GROUP BY product_id';
+                array_push($args, $token, self::prefixUpper($token));
+            }
+        }
+        $compact = implode('', $tokens);
+        if (mb_strlen($compact) >= 4
+            && 1 === preg_match('/\p{N}/u', $compact)) {
+            $parts[] = 'SELECT product_id, -1 AS qi, 0 AS best,'
+                . " 1 AS sku_hit FROM {$this->catalog}"
+                . ' WHERE sku_norm >= %s AND sku_norm < %s';
+            array_push($args, $compact, self::prefixUpper($compact));
+        }
+        $having = $orMode
+            ? 'COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) >= 1'
+                . ' OR MAX(sku_hit) = 1'
+            : 'COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = %d'
+                . ' OR MAX(sku_hit) = 1';
+        if (!$orMode) {
+            $args[] = count($tokens);
+        }
+        // Inner aggregate collapses exact+prefix arms of one
+        // query token to their MAX before summing per product.
+        $join = 'JOIN (SELECT product_id, SUM(best) AS token_score,'
+            . ' COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched,'
+            . ' MAX(sku_hit) AS sku_hit FROM ('
+            . 'SELECT product_id, qi, MAX(best) AS best,'
+            . ' MAX(sku_hit) AS sku_hit FROM ('
+            . implode(' UNION ALL ', $parts)
+            . ') arms GROUP BY product_id, qi'
+            . ") u GROUP BY product_id HAVING {$having}) m"
+            . ' ON m.product_id = c.product_id';
+        return [$join, $args];
     }
 
     /**
-     * Score expression mirroring SearchScoring::score().
+     * Score expression mirroring SearchScoring::score(): the
+     * aggregate's token_score + whole-query SKU bonus + phrase,
+     * minus the OR penalty for unmatched tokens (a SKU hit
+     * matches every token, so it never pays the penalty).
      *
      * @param list<string> $tokens
      * @return array{0: string, 1: list<mixed>}
@@ -240,54 +380,20 @@ final class QuerySqlIndex implements QueryIndexReader
         if ([] === $tokens) {
             return ['0', []];
         }
-        $case = 'CASE t.token_type';
-        foreach (SearchScoring::TYPE_SCORES as $type => $points) {
-            $case .= " WHEN '{$type}' THEN {$points}";
-        }
-        $case .= ' ELSE 0 END';
-        $titleHalf = intdiv(SearchScoring::TYPE_SCORES['title'], 2);
-        $parts = [];
-        $args = [];
-        foreach ($tokens as $token) {
-            $parts[] = "GREATEST(COALESCE((SELECT MAX(CASE"
-                . " WHEN t.token = %s THEN {$case}"
-                . " WHEN t.token_type = 'title' THEN {$titleHalf}"
-                . " ELSE 0 END)"
-                . " FROM {$this->tokens} t"
-                . " WHERE t.product_id = c.product_id"
-                . " AND (t.token = %s"
-                . " OR (t.token_type = 'title' AND t.token LIKE %s))), 0),"
-                . " CASE WHEN c.sku_norm LIKE %s"
-                . " THEN " . SearchScoring::SKU_PREFIX . ' ELSE 0 END)';
-            $prefix = mb_strlen($token) >= SearchScoring::PREFIX_MIN_CHARS
-                ? self::likePrefix($token) : $token;
-            array_push($args, $token, $token, $prefix, self::likePrefix($token));
-        }
         $compact = implode('', $tokens);
         $phrase = implode(' ', $tokens);
-        $sql = '(' . implode(' + ', $parts) . ')'
-            . ' + CASE WHEN c.sku_norm = %s THEN ' . SearchScoring::SKU_EXACT
-            . ' WHEN c.sku_norm LIKE %s THEN ' . SearchScoring::SKU_PREFIX
+        $sql = 'COALESCE(m.token_score, 0)'
+            . ' + CASE WHEN m.sku_hit = 1 AND c.sku_norm = %s THEN '
+            . SearchScoring::SKU_EXACT
+            . ' WHEN m.sku_hit = 1 THEN ' . SearchScoring::SKU_PREFIX
             . ' ELSE 0 END'
-            . ' + CASE WHEN c.title_norm LIKE %s THEN ' . SearchScoring::PHRASE
-            . ' ELSE 0 END';
-        array_push(
-            $args,
-            $compact,
-            self::likePrefix($compact),
-            '%' . self::likeEscape($phrase) . '%'
-        );
+            . ' + CASE WHEN c.title_norm LIKE %s THEN '
+            . SearchScoring::PHRASE . ' ELSE 0 END';
+        $args = [$compact, '%' . self::likeEscape($phrase) . '%'];
         if ($orMode) {
-            $matched = [];
-            foreach ($parts as $part) {
-                $matched[] = "({$part} > 0)";
-            }
-            // Rebind: matched reuses the same placeholders, so the
-            // per-token args are repeated in the same order.
-            $tokenArgs = array_slice($args, 0, count($tokens) * 4);
             $sql .= ' - ' . SearchScoring::OR_PENALTY_PER_MISSING
-                . ' * (' . count($tokens) . ' - (' . implode(' + ', $matched) . '))';
-            $args = array_merge($args, $tokenArgs);
+                . ' * (CASE WHEN m.sku_hit = 1 THEN 0 ELSE '
+                . count($tokens) . ' - m.matched END)';
         }
         return [$sql, $args];
     }
@@ -316,15 +422,24 @@ final class QuerySqlIndex implements QueryIndexReader
             ? ['visible', 'search'] : ['visible', 'catalog'];
     }
 
+    /**
+     * Exclusive upper bound for a prefix range: last codepoint
+     * incremented. Every string with the prefix lies in
+     * [prefix, upper); no other string does (UTF-8 byte order
+     * is codepoint order; normalized tokens are letters/digits).
+     */
+    private static function prefixUpper(string $prefix): string
+    {
+        $last = mb_substr($prefix, -1, 1, 'UTF-8');
+        $head = mb_substr($prefix, 0, -1, 'UTF-8');
+        return $head . mb_chr(mb_ord($last, 'UTF-8') + 1, 'UTF-8');
+    }
+
     private static function likeEscape(string $value): string
     {
         return addcslashes($value, '\\%_');
     }
 
-    private static function likePrefix(string $value): string
-    {
-        return self::likeEscape($value) . '%';
-    }
 
     /** @param array<string, mixed> $row @return array<string, mixed> */
     private static function castRow(array $row): array

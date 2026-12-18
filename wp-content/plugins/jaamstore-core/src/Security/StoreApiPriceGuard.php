@@ -26,20 +26,33 @@ namespace JaamStoreCore\Security;
  * Other named mechanisms: `products/collection-data`
  * `price_range` is always null; wc/v3 prepare filters scrub
  * inquiry prices for every role (incl. `price_html` and the
- * closed 11-key `meta_data` list, fail-closed for any other
- * `^_.*price.*$` meta key except `_jaam_price_mode`); wc/v3
- * list queries are forced to public status for users without
- * `edit_products`; oEmbed (`oembed_response_data`) and RSS
- * (feed query + `the_content_feed`/`the_excerpt_rss`) strip
+ * closed 11-key `meta_data` list and every price-like meta
+ * key — case-insensitive, no leading underscore required,
+ * cost/msrp/discount family included — except
+ * `_jaam_price_mode`); wc/v3 list queries are forced to
+ * public, non-hidden products for users without
+ * `edit_products`, and a non-public price is scrubbed for
+ * them in prepare too; oEmbed and RSS (feed query +
+ * content/excerpt/title/comment-text) strip
  * every textual price sign. Hidden/private/draft/pending/
  * trash products never appear in a Store API list; a
  * non-public root product becomes a standard REST 404.
+ * The same egress pass re-asserts the inquiry invariant on
+ * our own catalog REST (`^/jaamstore/v\d+/catalog`): an
+ * inquiry DTO with an extra price-like field never leaves
+ * with it. Registration happens in the core bootstrap
+ * BEFORE the multisite/theme guards (like the SVG deny
+ * gate), so degraded core cannot leak a stored price.
  *
- * Node identification is by key signature only (plan §3.11):
- * product/variation, cart item, cart, collection-data; term
- * nodes (category/brand/tag/attribute) are never products.
+ * Node identification is by key signature only (plan §3.11),
+ * hardened fail-closed (fix round 1 S3): numeric-string id
+ * counts, any id-bearing node with prices/price_html is a
+ * product node, cart needs items + totals/furniture (not
+ * total_price), collection is any id-less price_range node
+ * without price siblings. Term nodes carry no price keys.
  * State reads are batched: one resolver call per response,
- * cache priming in chunks of at most 100, per-request memo.
+ * priming chunks of <=100, per-request memo invalidated on
+ * status/price-mode/visibility changes.
  */
 final class StoreApiPriceGuard
 {
@@ -75,6 +88,15 @@ final class StoreApiPriceGuard
         'total', 'totals', 'taxes',
         // Named safe: a sales counter, not a price.
         'total_sales',
+        // Named safe: coupon kind descriptor, not an amount.
+        'discount_type',
+        // Structural cart list, amounts live in its totals.
+        'fees',
+    ];
+
+    /** Price-adjacent keys carrying no amount. */
+    private const SAFE_PRICE_KEYS = [
+        'total_sales', 'discount_type',
     ];
 
     private const CART_TOTAL_KEYS = [
@@ -95,8 +117,8 @@ final class StoreApiPriceGuard
 
     /**
      * Named hook manifest (T34 probe + integrator wiring).
-     * Late priority 9999 on response rewrites so extension
-     * data added by ordinary filters is scrubbed too.
+     * Response rewrites at PHP_INT_MAX (S3): no ordinary
+     * extension priority can re-add a scrubbed price.
      *
      * @return array<int,array{hook:string,type:string,
      *     priority:int,args:int,callback:string}>
@@ -104,31 +126,47 @@ final class StoreApiPriceGuard
     public static function hookManifest(): array
     {
         $rows = [
-            ['rest_post_dispatch', 'filter', 9999, 3,
+            ['rest_post_dispatch', 'filter', PHP_INT_MAX, 3,
                 'guardRestPostDispatch'],
             ['woocommerce_add_to_cart_validation', 'filter',
-                10, 6, 'guardAddToCart'],
+                PHP_INT_MAX, 6, 'guardAddToCart'],
             ['woocommerce_store_api_validate_add_to_cart',
-                'action', 10, 2, 'guardStoreValidateAddToCart'],
+                'action', PHP_INT_MAX, 2,
+                'guardStoreValidateAddToCart'],
             ['woocommerce_cart_loaded_from_session', 'action',
-                10, 1, 'guardCartLoaded'],
+                PHP_INT_MAX, 1, 'guardCartLoaded'],
             ['woocommerce_store_api_cart_errors', 'action',
-                10, 2, 'guardCartErrors'],
+                PHP_INT_MAX, 2, 'guardCartErrors'],
             ['woocommerce_rest_prepare_product_object',
-                'filter', 9999, 3, 'guardWcPrepare'],
+                'filter', PHP_INT_MAX, 3, 'guardWcPrepare'],
             ['woocommerce_rest_prepare_product_variation_object',
-                'filter', 9999, 3, 'guardWcPrepare'],
+                'filter', PHP_INT_MAX, 3, 'guardWcPrepare'],
             ['woocommerce_rest_product_object_query', 'filter',
-                9999, 2, 'guardWcQuery'],
+                PHP_INT_MAX, 2, 'guardWcQuery'],
             ['woocommerce_rest_product_variation_object_query',
-                'filter', 9999, 2, 'guardWcQuery'],
-            ['oembed_response_data', 'filter', 9999, 4,
+                'filter', PHP_INT_MAX, 2, 'guardWcQuery'],
+            ['oembed_response_data', 'filter', PHP_INT_MAX, 4,
                 'guardOembed'],
-            ['pre_get_posts', 'action', 10, 1, 'guardFeedQuery'],
-            ['the_content_feed', 'filter', 9999, 2,
+            ['pre_get_posts', 'action', PHP_INT_MAX, 1,
+                'guardFeedQuery'],
+            ['the_content_feed', 'filter', PHP_INT_MAX, 2,
                 'guardFeedContent'],
-            ['the_excerpt_rss', 'filter', 9999, 1,
+            ['the_excerpt_rss', 'filter', PHP_INT_MAX, 1,
                 'guardFeedContent'],
+            ['the_title_rss', 'filter', PHP_INT_MAX, 1,
+                'guardFeedContent'],
+            ['comment_text_rss', 'filter', PHP_INT_MAX, 2,
+                'guardCommentFeedContent'],
+            ['transition_post_status', 'action', 10, 3,
+                'invalidateStateCache'],
+            ['added_post_meta', 'action', 10, 4,
+                'invalidateStateCacheOnMeta'],
+            ['updated_post_meta', 'action', 10, 4,
+                'invalidateStateCacheOnMeta'],
+            ['deleted_post_meta', 'action', 10, 4,
+                'invalidateStateCacheOnMeta'],
+            ['set_object_terms', 'action', 10, 6,
+                'invalidateStateCacheOnTerms'],
         ];
         return array_map(static fn (array $r): array => [
             'hook' => $r[0], 'type' => $r[1],
@@ -137,11 +175,15 @@ final class StoreApiPriceGuard
         ], $rows);
     }
 
+    private static bool $registered = false;
+
     public static function register(): void
     {
-        if (!function_exists('add_filter')) {
+        if (self::$registered
+            || !function_exists('add_filter')) {
             return;
         }
+        self::$registered = true;
         foreach (self::hookManifest() as $row) {
             $fn = 'action' === $row['type']
                 ? 'add_action' : 'add_filter';
@@ -155,6 +197,34 @@ final class StoreApiPriceGuard
     {
         self::$stateCache = [];
         self::$removedTitles = [];
+    }
+
+    /** Status change (incl. batch sub-request): drop memo. */
+    public static function invalidateStateCache(
+        mixed $newStatus = null, mixed $oldStatus = null,
+        mixed $post = null
+    ): void {
+        self::$stateCache = [];
+    }
+
+    public static function invalidateStateCacheOnMeta(
+        mixed $metaId = null, mixed $objectId = null,
+        mixed $metaKey = null, mixed $metaValue = null
+    ): void {
+        if (in_array((string) $metaKey,
+            ['_jaam_price_mode', '_visibility'], true)) {
+            self::$stateCache = [];
+        }
+    }
+
+    public static function invalidateStateCacheOnTerms(
+        mixed $objectId = null, mixed $terms = null,
+        mixed $ttIds = null, mixed $taxonomy = null,
+        mixed $append = null, mixed $oldTtIds = null
+    ): void {
+        if ('product_visibility' === (string) $taxonomy) {
+            self::$stateCache = [];
+        }
     }
 
     /* ---------------- state resolution (batched) ------------ */
@@ -250,7 +320,10 @@ final class StoreApiPriceGuard
         int $id, array $posts
     ): array {
         $post = $posts[$id] ?? null;
-        if (!is_object($post)) {
+        if (!is_object($post)
+            || !in_array((string) ($post->post_type ?? ''),
+                ['product', 'product_variation'], true)) {
+            // Unknown id AND non-product post fail closed.
             return ['public' => false, 'inquiry' => true];
         }
         $parentId = (int) ($post->post_parent ?? 0);
@@ -344,9 +417,10 @@ final class StoreApiPriceGuard
     /* ---------------- Store API response scrub -------------- */
 
     /**
-     * `rest_post_dispatch` handler, scoped to wc/store only;
-     * every other namespace passes through untouched. The
-     * Store API route itself is never closed.
+     * `rest_post_dispatch` handler, scoped to wc/store plus
+     * our catalog route (inquiry-DTO egress, S2); every
+     * other namespace passes through untouched. The Store
+     * API route itself is never closed.
      */
     public static function guardRestPostDispatch(
         mixed $response, mixed $server = null,
@@ -355,10 +429,34 @@ final class StoreApiPriceGuard
         $route = is_object($request)
             && method_exists($request, 'get_route')
             ? (string) $request->get_route() : '';
-        if (!preg_match('#^/wc/store/v\d+/#', $route)
+        $isStore = (bool) preg_match(
+            '#^/wc/store/v\d+/#', $route);
+        $isCatalog = (bool) preg_match(
+            '#^/jaamstore/v\d+/catalog$#', $route);
+        if ((!$isStore && !$isCatalog)
             || !is_object($response)
             || !method_exists($response, 'get_data')
             || !method_exists($response, 'set_data')) {
+            return $response;
+        }
+        if ($isCatalog) {
+            [$data, $changed] = self::scrubCatalogData(
+                $response->get_data());
+            if ($changed) {
+                $response->set_data($data);
+                // ETag was computed over the pre-scrub body.
+                if (method_exists($response, 'get_headers')
+                    && method_exists($response, 'set_headers')) {
+                    $headers = (array) $response->get_headers();
+                    foreach (array_keys($headers) as $name) {
+                        if ('etag' === strtolower(
+                            (string) $name)) {
+                            unset($headers[$name]);
+                        }
+                    }
+                    $response->set_headers($headers);
+                }
+            }
             return $response;
         }
         $result = self::scrubStoreData($response->get_data());
@@ -399,6 +497,132 @@ final class StoreApiPriceGuard
                 . implode(',', $result['unknown_price_keys']));
         }
         return $response;
+    }
+
+
+    /**
+     * Own catalog REST egress (S2): inquiry DTO must not
+     * carry any extra price-like field (discount_percent,
+     * price_range, min_price_toman, cost, msrp, value,
+     * charge, ...), however a future DTO names it. Public
+     * items pass byte-identical. Defence behind
+     * RestCatalogEndpoint::guardPrice().
+     *
+     * @return array{0:mixed,1:bool} [data, changed]
+     */
+    public static function scrubCatalogData(mixed $data): array
+    {
+        $changed = false;
+        $seen = [];
+        $out = self::scrubCatalogNode(
+            $data, 0, $seen, $changed);
+        return [$out, $changed];
+    }
+
+    /** @param array<int,bool> $seen */
+    private static function scrubCatalogNode(
+        mixed $node, int $depth, array &$seen, bool &$changed
+    ): mixed {
+        if ($depth > self::MAX_DEPTH
+            || (!is_array($node) && !is_object($node))) {
+            return $node;
+        }
+        if (is_object($node)) {
+            $oid = spl_object_id($node);
+            if (isset($seen[$oid])) {
+                return $node;
+            }
+            $seen[$oid] = true;
+        }
+        if (self::isInquiryDto($node)) {
+            return self::neutraliseDto($node, $changed);
+        }
+        foreach (self::entries($node) as $key => $value) {
+            $node = self::set($node, $key,
+                self::scrubCatalogNode(
+                    $value, $depth + 1, $seen, $changed));
+        }
+        return $node;
+    }
+
+    private static function isInquiryDto(mixed $node): bool
+    {
+        if (!empty(self::get($node, 'is_inquiry'))) {
+            return true;
+        }
+        $price = self::get($node, 'price');
+        if (!is_array($price) && !is_object($price)) {
+            return false;
+        }
+        if (!self::has($price, 'is_inquiry')
+            && !self::has($price, 'price_toman')) {
+            return false;
+        }
+        return !empty(self::get($price, 'is_inquiry'))
+            || null === self::get($price, 'price_toman');
+    }
+
+    private static function neutraliseDto(
+        mixed $node, bool &$changed
+    ): mixed {
+        $id = self::nodeId($node);
+        $values = array_merge(
+            $id > 0 ? self::collectPriceValues($id) : [],
+            self::collectKeyedValues($node));
+        $before = $node;
+        $node = self::nullDtoPriceKeys($node, 0);
+        $price = self::get($node, 'price');
+        if (is_array($price) || is_object($price)) {
+            foreach (['price_toman' => null,
+                      'regular_price_toman' => null,
+                      'on_sale' => false,
+                      'is_inquiry' => true] as $k => $v) {
+                if (self::has($price, $k)) {
+                    $price = self::set($price, $k, $v);
+                }
+            }
+            $node = self::set($node, 'price', $price);
+        }
+        if ([] !== $values) {
+            $node = self::stripNodeStrings($node, $values);
+        }
+        if ($node !== $before) {
+            $changed = true;
+        }
+        return $node;
+    }
+
+    private static function nullDtoPriceKeys(
+        mixed $node, int $depth
+    ): mixed {
+        if ($depth > self::MAX_DEPTH
+            || (!is_array($node) && !is_object($node))) {
+            return $node;
+        }
+        foreach (self::entries($node) as $key => $value) {
+            $name = (string) $key;
+            if (in_array($name, ['is_inquiry', 'price_toman',
+                    'regular_price_toman', 'on_sale'], true)) {
+                continue;
+            }
+            if ('price' === $name
+                && (is_array($value) || is_object($value))) {
+                $node = self::set($node, $key,
+                    self::nullDtoPriceKeys($value, $depth + 1));
+                continue;
+            }
+            if (self::isPriceKey($name)
+                && !in_array($name,
+                    self::SAFE_PRICE_KEYS, true)) {
+                $node = self::set($node, $key, null);
+                continue;
+            }
+            if (is_array($value) || is_object($value)) {
+                $node = self::set($node, $key,
+                    self::nullDtoPriceKeys($value, $depth + 1));
+            }
+        }
+        return $node;
     }
 
     /**
@@ -451,9 +675,22 @@ final class StoreApiPriceGuard
         }
         $kind = self::nodeKind($node);
         if ('product' === $kind || 'cart_item' === $kind) {
-            $id = (int) self::get($node, 'id');
+            $id = self::nodeId($node);
             if ($id > 0) {
                 $ids[$id] = $id;
+            }
+        }
+        if ('cart' === $kind) {
+            // Items may lack the cart_item signature; their
+            // ids still need states for the drop pass.
+            $items = self::get($node, 'items');
+            if (is_array($items)) {
+                foreach ($items as $item) {
+                    $itemId = self::nodeId($item);
+                    if ($itemId > 0) {
+                        $ids[$itemId] = $itemId;
+                    }
+                }
             }
         }
         foreach (self::entries($node) as $value) {
@@ -561,7 +798,10 @@ final class StoreApiPriceGuard
         if (is_array($items)) {
             $kept = [];
             foreach ($items as $item) {
-                if ('cart_item' === self::nodeKind($item)
+                // Cart items list semantics are known: any
+                // id-bearing bad entry drops, signature or
+                // not (S3).
+                if (self::nodeId($item) > 0
                     && self::isBad(
                         self::nodeState($item, $states))) {
                     $qty = self::get($item, 'quantity');
@@ -715,6 +955,16 @@ final class StoreApiPriceGuard
                 $node = self::set($node, $flag, false);
             }
         }
+        if (self::has($node, 'price_range')) {
+            $node = self::set($node, 'price_range', null);
+        }
+        // Values before nulling (stored + keyed synonyms,
+        // extensions included) so textual copies in
+        // description/name/innocent strings strip too (S2).
+        $id = self::nodeId($node);
+        $values = array_merge(
+            $id > 0 ? self::collectPriceValues($id) : [],
+            self::collectKeyedValues($node));
         if (self::has($node, 'extensions')) {
             $node = self::set($node, 'extensions',
                 self::nullPriceKeys(
@@ -725,6 +975,84 @@ final class StoreApiPriceGuard
             if (self::isUnknownPriceKey((string) $key)) {
                 $ctx['unknown'][] = (string) $key;
                 $node = self::set($node, $key, null);
+            }
+        }
+        if ([] !== $values) {
+            $node = self::stripNodeStrings($node, $values);
+        }
+        return $node;
+    }
+
+    /**
+     * Numeric scalars under price-like keys anywhere in a
+     * node, collected before nulling for text stripping.
+     *
+     * @return string[]
+     */
+    private static function collectKeyedValues(
+        mixed $node, int $depth = 0
+    ): array {
+        if ($depth > self::MAX_DEPTH
+            || (!is_array($node) && !is_object($node))) {
+            return [];
+        }
+        $values = [];
+        foreach (self::entries($node) as $key => $value) {
+            if (self::isPriceKey((string) $key)
+                && is_numeric($value)
+                && (float) $value > 0) {
+                $values[] = (string) $value;
+            }
+            if (is_array($value) || is_object($value)) {
+                $values = array_merge($values,
+                    self::collectKeyedValues(
+                        $value, $depth + 1));
+            }
+        }
+        return array_values(array_unique($values));
+    }
+
+    /**
+     * Strip price shapes from every string except identity
+     * fields (slug/permalink/sku/guid).
+     *
+     * @param string[] $values
+     */
+    private static function stripNodeStrings(
+        mixed $node, array $values, int $depth = 0
+    ): mixed {
+        if ($depth > self::MAX_DEPTH
+            || (!is_array($node) && !is_object($node))) {
+            return $node;
+        }
+        $numeric = [];
+        foreach ($values as $value) {
+            if (is_numeric($value)) {
+                foreach ([1, 10, 100, 1000] as $mult) {
+                    $numeric[] = (string) (int) round(
+                        (float) $value * $mult);
+                }
+            }
+        }
+        foreach (self::entries($node) as $key => $value) {
+            if (in_array((string) $key,
+                ['slug', 'permalink', 'sku', 'guid',
+                 'id', 'parent', 'total_sales'], true)) {
+                continue;
+            }
+            if ((is_int($value) || is_float($value))
+                && in_array((string) (int) $value,
+                    $numeric, true)
+                && (float) $value === (float) (int) $value) {
+                // Innocent key, price itself as a number.
+                $node = self::set($node, $key, null);
+            } elseif (is_string($value)) {
+                $node = self::set($node, $key,
+                    self::stripPriceText($value, $values));
+            } elseif (is_array($value) || is_object($value)) {
+                $node = self::set($node, $key,
+                    self::stripNodeStrings(
+                        $value, $values, $depth + 1));
             }
         }
         return $node;
@@ -754,7 +1082,8 @@ final class StoreApiPriceGuard
                 continue;
             }
             if (self::isPriceKey($name)
-                && 'total_sales' !== $name) {
+                && !in_array($name,
+                    self::SAFE_PRICE_KEYS, true)) {
                 if (self::isUnknownPriceKey($name)) {
                     $ctx['unknown'][] = $name;
                 }
@@ -772,53 +1101,71 @@ final class StoreApiPriceGuard
 
     /* ---------------- node signature helpers ---------------- */
 
+    /** Numeric id, int or numeric string (S3 bypass). */
+    private static function nodeId(mixed $node): int
+    {
+        $id = self::get($node, 'id');
+        if (is_int($id)) {
+            return $id > 0 ? $id : 0;
+        }
+        if (is_string($id)
+            && preg_match('/^[0-9]+$/', trim($id))) {
+            return (int) trim($id);
+        }
+        if (is_float($id) && $id > 0
+            && floor($id) === $id) {
+            return (int) $id;
+        }
+        return 0;
+    }
+
     private static function nodeKind(mixed $node): string
     {
         if (!is_array($node) && !is_object($node)) {
             return 'other';
         }
-        $id = self::get($node, 'id');
-        $hasId = is_int($id) && $id > 0;
-        if (self::has($node, 'price_range') && !$hasId
-            && (self::has($node, 'attribute_counts')
-                || self::has($node, 'rating_counts')
-                || self::has($node, 'stock_status_counts')
-                || self::has($node, 'taxonomy_counts')
-                || self::rangeHasMinPrice(
-                    self::get($node, 'price_range')))) {
+        $hasId = self::nodeId($node) > 0;
+        // Collection-data: id-less price_range without the
+        // price siblings a product `prices` node carries.
+        // Counts/min_price not required (S3 min_amount).
+        if (!$hasId && self::has($node, 'price_range')
+            && !self::has($node, 'price')
+            && !self::has($node, 'regular_price')
+            && !self::has($node, 'sale_price')) {
             return 'collection';
         }
         $totals = self::get($node, 'totals');
+        $hasTotals = is_array($totals) || is_object($totals);
+        // Cart: items + totals of any shape, or items +
+        // cart furniture; total_price not required (S3).
         if (is_array(self::get($node, 'items'))
-            && (is_array($totals) || is_object($totals))
-            && self::has($totals, 'total_price')) {
+            && ($hasTotals
+                || self::has($node, 'coupons')
+                || self::has($node, 'fees')
+                || self::has($node, 'shipping_rates')
+                || self::has($node, 'items_count')
+                || self::has($node, 'needs_payment'))) {
             return 'cart';
         }
         $key = self::get($node, 'key');
         if (is_string($key) && '' !== $key && $hasId
             && self::has($node, 'quantity')
-            && self::has($node, 'prices')
-            && (is_array($totals) || is_object($totals))
-            && (self::has($totals, 'line_total')
-                || self::has($totals, 'line_subtotal'))) {
+            && (self::has($node, 'prices') || $hasTotals
+                || self::has($node, 'name')
+                || self::has($node, 'sku'))) {
             return 'cart_item';
         }
+        // Product/variation: id-bearing node with a price
+        // surface. Term nodes never carry prices/price_html,
+        // so no sku/permalink signature is needed (S3).
         if ($hasId
             && (self::has($node, 'prices')
-                || self::has($node, 'price_html'))
-            && (self::has($node, 'sku')
-                || self::has($node, 'catalog_visibility')
-                || self::has($node, 'permalink'))) {
+                || self::has($node, 'price_html')
+                || self::has($node, 'regular_price')
+                || self::has($node, 'sale_price'))) {
             return 'product';
         }
         return 'other';
-    }
-
-    private static function rangeHasMinPrice(
-        mixed $range
-    ): bool {
-        return (is_array($range) || is_object($range))
-            && self::has($range, 'min_price');
     }
 
     /**
@@ -828,7 +1175,7 @@ final class StoreApiPriceGuard
     private static function nodeState(
         mixed $node, array $states
     ): array {
-        $id = (int) self::get($node, 'id');
+        $id = self::nodeId($node);
         $state = $states[$id]
             ?? ['public' => false, 'inquiry' => true];
         if ('hidden' === (string) self::get(
@@ -874,10 +1221,40 @@ final class StoreApiPriceGuard
         return is_object($node) ? get_object_vars($node) : [];
     }
 
+    /**
+     * Price-like key, case-insensitive, synonym family
+     * (S1/S2): price/amount/total/cost/msrp/rrp/mrp/
+     * charge/discount/value/fee/tariff/subtotal. Distinctive
+     * stems match as substrings (supplierprice,
+     * _SUPPLIER_PRICE); generic stems as whole tokens so
+     * `costume`/`values` do not false-positive.
+     */
     private static function isPriceKey(string $key): bool
     {
-        return (bool) preg_match(
-            '/price|amount|total/i', $key);
+        if (preg_match(
+            '/price|amount|total|msrp|rrp|discount|subtotal/i',
+            $key)) {
+            return true;
+        }
+        $spaced = (string) preg_replace(
+            '/(?<=[a-z0-9])(?=[A-Z])/', '_', $key);
+        $tokens = preg_split(
+            '/[^A-Za-z0-9]+/', strtolower($spaced)) ?: [];
+        foreach ($tokens as $token) {
+            if (in_array($token, ['cost', 'value', 'charge',
+                    'charges', 'fee', 'fees', 'tariff',
+                    'mrp'], true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Meta variant: `_jaam_price_mode` is the one keeper. */
+    private static function isPriceMetaKey(string $key): bool
+    {
+        return '_jaam_price_mode' !== strtolower($key)
+            && self::isPriceKey($key);
     }
 
     private static function isUnknownPriceKey(
@@ -1040,8 +1417,10 @@ final class StoreApiPriceGuard
     /**
      * wc/v3 product/variation prepare filters: inquiry price
      * is scrubbed for every role, including editors; price
-     * editing stays in the classic admin. Non-public nodes
-     * keep native wc/v3 permission behaviour.
+     * editing stays in the classic admin. A non-public
+     * (hidden/draft/private) product's price is also
+     * scrubbed for users without `edit_products` (S5), so
+     * a guest single-read cannot price a hidden product.
      */
     public static function guardWcPrepare(
         mixed $response, mixed $object = null,
@@ -1054,14 +1433,22 @@ final class StoreApiPriceGuard
         if (!is_array($data)) {
             return $response;
         }
+        $id = self::nodeId($data);
         $state = is_object($object)
             ? self::stateFromObject($object)
-            : (self::resolveStates([(int) ($data['id'] ?? 0)])
-                [(int) ($data['id'] ?? 0)]
+            : (self::resolveStates([$id])[$id]
                 ?? ['public' => false, 'inquiry' => true]);
-        if (!$state['inquiry']) {
+        $canEdit = function_exists('current_user_can')
+            && current_user_can('edit_products');
+        if (!$state['inquiry']
+            && ($state['public'] || $canEdit)) {
             return $response;
         }
+        // Text-strip values: stored price + keyed synonyms
+        // + removed meta values (collected below).
+        $values = array_merge(
+            $id > 0 ? self::collectPriceValues($id) : [],
+            self::collectKeyedValues($data));
         foreach (['price', 'regular_price', 'sale_price',
                   'price_html'] as $key) {
             if (array_key_exists($key, $data)) {
@@ -1078,19 +1465,30 @@ final class StoreApiPriceGuard
             $unknown = [];
             $data['meta_data'] = array_values(array_filter(
                 $data['meta_data'],
-                static function ($row) use (&$unknown): bool {
+                static function ($row)
+                    use (&$unknown, &$values): bool {
                     $key = self::metaRowKey($row);
                     if (null === $key) {
                         return true;
                     }
-                    if (in_array(
-                        $key, self::META_PRICE_KEYS, true)) {
-                        return false;
-                    }
-                    if ('_jaam_price_mode' !== $key
-                        && preg_match('/^_.*price.*$/', $key)) {
+                    if (in_array(strtolower($key),
+                        self::META_PRICE_KEYS, true)
+                        || self::isPriceMetaKey($key)) {
+                        // S1: supplier_price, _SUPPLIER_PRICE,
+                        // _supplier_cost, cost, ... all go.
                         // Fail closed + probe-red (T34).
-                        $unknown[] = $key;
+                        if (!in_array(strtolower($key),
+                            self::META_PRICE_KEYS, true)) {
+                            $unknown[] = $key;
+                        }
+                        $rowValue = is_array($row)
+                            ? ($row['value'] ?? null)
+                            : (is_object($row)
+                                ? ($row->value ?? null) : null);
+                        if (is_numeric($rowValue)
+                            && (float) $rowValue > 0) {
+                            $values[] = (string) $rowValue;
+                        }
                         return false;
                     }
                     return true;
@@ -1112,6 +1510,20 @@ final class StoreApiPriceGuard
             error_log('[jaamstore] price guard neutralised '
                 . 'unknown wc/v3 price key(s): '
                 . implode(',', array_unique($ctx['unknown'])));
+        }
+        if (isset($data['extensions'])) {
+            $data['extensions'] = self::nullPriceKeys(
+                $data['extensions'], $ctx);
+        }
+        if (array_key_exists('price_range', $data)) {
+            $data['price_range'] = null;
+        }
+        // S2: description/short_description/name (and any
+        // other string, meta values included) lose every
+        // textual shape of the price.
+        $values = array_values(array_unique($values));
+        if ([] !== $values) {
+            $data = self::stripNodeStrings($data, $values);
         }
         if ($isResponse) {
             $response->set_data($data);
@@ -1140,8 +1552,12 @@ final class StoreApiPriceGuard
 
     /**
      * wc/v3 list query: without `edit_products` the list is
-     * explicitly limited to public status (guest/customer
-     * never see private/draft/pending/trash).
+     * limited to published, non-hidden products (S5:
+     * guest/customer never see private/draft/pending/trash
+     * NOR hidden published products with prices, matching
+     * the Store API). Hidden = exclude-from-catalog +
+     * exclude-from-search terms, or legacy `_visibility`
+     * meta = hidden; both are excluded fail-closed.
      */
     public static function guardWcQuery(
         mixed $args, mixed $request = null
@@ -1151,9 +1567,32 @@ final class StoreApiPriceGuard
         }
         $canEdit = function_exists('current_user_can')
             && current_user_can('edit_products');
-        if (!$canEdit) {
-            $args['post_status'] = ['publish'];
+        if ($canEdit) {
+            return $args;
         }
+        $args['post_status'] = ['publish'];
+        $taxClause = [
+            'taxonomy' => 'product_visibility',
+            'field' => 'slug',
+            'terms' => ['exclude-from-catalog',
+                'exclude-from-search'],
+            'operator' => 'NOT IN',
+        ];
+        $tax = $args['tax_query'] ?? null;
+        $args['tax_query'] = is_array($tax) && [] !== $tax
+            ? ['relation' => 'AND', $tax, $taxClause]
+            : [$taxClause];
+        $metaClause = [
+            'relation' => 'OR',
+            ['key' => '_visibility',
+                'compare' => 'NOT EXISTS'],
+            ['key' => '_visibility', 'value' => 'hidden',
+                'compare' => '!='],
+        ];
+        $meta = $args['meta_query'] ?? null;
+        $args['meta_query'] = is_array($meta) && [] !== $meta
+            ? ['relation' => 'AND', $meta, $metaClause]
+            : [$metaClause];
         return $args;
     }
 
@@ -1211,7 +1650,8 @@ final class StoreApiPriceGuard
         $types = $query->get('post_type');
         $types = is_array($types) ? $types
             : ('' === (string) $types ? [] : [(string) $types]);
-        if (!in_array('product', $types, true)) {
+        if (!in_array('product', $types, true)
+            && !in_array('any', $types, true)) {
             return;
         }
         $query->set('post_status', ['publish']);
@@ -1271,6 +1711,53 @@ final class StoreApiPriceGuard
     }
 
     /**
+     * `comment_text_rss` (S4): an approved comment quoting
+     * the inquiry price must not carry it into the comments
+     * feed; a comment on a non-public product feeds no text.
+     * The commented post comes from the comment object when
+     * WordPress passes it, else the global comment/post.
+     */
+    public static function guardCommentFeedContent(
+        mixed $content, mixed $comment = null
+    ): mixed {
+        if (!is_string($content)) {
+            return $content;
+        }
+        $commentObj = is_object($comment) ? $comment
+            : ($GLOBALS['comment'] ?? null);
+        $postId = is_object($commentObj)
+            ? (int) ($commentObj->comment_post_ID ?? 0) : 0;
+        $post = $GLOBALS['post'] ?? null;
+        if ($postId <= 0 && is_object($post)) {
+            $postId = (int) ($post->ID ?? 0);
+        }
+        if ($postId <= 0) {
+            return $content;
+        }
+        $target = function_exists('get_post')
+            ? get_post($postId) : null;
+        $type = is_object($target)
+            ? (string) ($target->post_type ?? '')
+            : (is_object($post)
+                && $postId === (int) ($post->ID ?? 0)
+                ? (string) ($post->post_type ?? '') : '');
+        if ('' !== $type && !in_array($type,
+            ['product', 'product_variation'], true)) {
+            return $content;
+        }
+        $state = self::resolveStates([$postId])[$postId]
+            ?? ['public' => false, 'inquiry' => true];
+        if (!$state['public']) {
+            return '';
+        }
+        if (!$state['inquiry']) {
+            return $content;
+        }
+        return self::stripPriceText(
+            $content, self::collectPriceValues($postId));
+    }
+
+    /**
      * Stored price values for a product (all `_price` rows
      * of a variable parent included), for textual stripping.
      *
@@ -1284,7 +1771,11 @@ final class StoreApiPriceGuard
         }
         foreach (['_price', '_regular_price', '_sale_price',
                   '_min_variation_price',
-                  '_max_variation_price'] as $key) {
+                  '_max_variation_price',
+                  '_min_variation_regular_price',
+                  '_max_variation_regular_price',
+                  '_min_variation_sale_price',
+                  '_max_variation_sale_price'] as $key) {
             $rows = get_post_meta($id, $key, false);
             foreach (is_array($rows) ? $rows : [$rows]
                      as $row) {
@@ -1378,8 +1869,9 @@ final class StoreApiPriceGuard
     /* ---------------- T34 probe ----------------------------- */
 
     /**
-     * Probe: price-pattern keys in a sampled response that
-     * are not on the §3.11 allowlist. Non-empty = red gate.
+     * Probe: price-like keys (synonym family included, S2)
+     * in a sampled response that are not on the §3.11
+     * allowlist. Non-empty = red gate.
      *
      * @return string[]
      */
@@ -1416,9 +1908,10 @@ final class StoreApiPriceGuard
     }
 
     /**
-     * Probe: meta keys matching `^_.*price.*$` outside the
-     * closed 11-key list (sole exception `_jaam_price_mode`).
-     * Non-empty = red gate until listed in plan §3.11.
+     * Probe: price-like meta keys (case-insensitive, no
+     * leading underscore required, synonym family, S1)
+     * outside the closed 11-key list (sole exception
+     * `_jaam_price_mode`). Non-empty = red gate.
      *
      * @param string[] $metaKeys
      * @return string[]
@@ -1429,10 +1922,9 @@ final class StoreApiPriceGuard
         $found = [];
         foreach ($metaKeys as $key) {
             $key = (string) $key;
-            if ('_jaam_price_mode' !== $key
-                && preg_match('/^_.*price.*$/', $key)
-                && !in_array(
-                    $key, self::META_PRICE_KEYS, true)) {
+            if (self::isPriceMetaKey($key)
+                && !in_array(strtolower($key),
+                    self::META_PRICE_KEYS, true)) {
                 $found[] = $key;
             }
         }

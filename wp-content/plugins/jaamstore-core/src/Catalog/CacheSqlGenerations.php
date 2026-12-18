@@ -57,4 +57,28 @@ final class CacheSqlGenerations implements CacheGenerations
             $family
         ));
     }
+
+    public function scopes(): array
+    {
+        // `all` + every bumped scope + every brand/category scope
+        // present in the index (a cached scoped key may exist for
+        // a domain that was never bumped). One UNION query.
+        $prefix = (string) $this->db->prefix;
+        $rows = $this->db->get_col(
+            "SELECT scope FROM {$this->table}"
+            . " UNION SELECT CONCAT('brand:', brand_key)"
+            . " FROM {$prefix}jaam_catalog_index"
+            . " WHERE brand_key IS NOT NULL AND brand_key <> ''"
+            . " UNION SELECT CONCAT('category:', facet_value)"
+            . " FROM {$prefix}jaam_catalog_facets"
+            . " WHERE facet_key = 'category'"
+        ) ?: [];
+        $scopes = ['all' => true];
+        foreach ((array) $rows as $scope) {
+            if (is_string($scope) && '' !== $scope) {
+                $scopes[$scope] = true;
+            }
+        }
+        return array_keys($scopes);
+    }
 }

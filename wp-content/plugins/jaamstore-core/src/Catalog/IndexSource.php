@@ -45,6 +45,8 @@ interface IndexSource
     /**
      * Product ids carrying a term (term-change hooks); empty when
      * unknown, which makes the caller schedule a backfill.
+     * $limit > 0 caps at exactly $limit ids (probe limit+1 to
+     * detect overflow); $limit <= 0 returns all ids.
      *
      * @return list<int>
      */

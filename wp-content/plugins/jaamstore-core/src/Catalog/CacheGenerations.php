@@ -33,4 +33,15 @@ interface CacheGenerations
      * in-request set; CacheCatalog::bumpCoalesced() provides it.
      */
     public function bump(string $scope, string $family): void;
+
+    /**
+     * Every scope a clear-all must bump (fix round 1): `all`, every
+     * scope already in the generations table, and every brand /
+     * category scope present in the index — a scoped key may be
+     * cached for a domain that was never bumped, so enumerating
+     * only existing generation rows would leave it stale.
+     *
+     * @return list<string>
+     */
+    public function scopes(): array;
 }

@@ -218,6 +218,24 @@ final class Metaboxes
     public static function renderProduct(object $post): void
     {
         [$values, $warnings] = self::postValues((int) $post->ID, 'product');
+        // Governing manual brand (JS-P3-T06): live product_brand
+        // terms for the select; legacy _jaam_brand_key read-only
+        // for the warning (never rendered as an input again).
+        $values['_brand_term_options'] = [];
+        if (function_exists('get_terms')) {
+            $terms = get_terms(['taxonomy' => 'product_brand',
+                'hide_empty' => false]);
+            if (is_array($terms)) {
+                foreach ($terms as $term) {
+                    if (is_object($term) && isset($term->term_id)) {
+                        $values['_brand_term_options'][(int) $term->term_id] =
+                            (string) ($term->name ?? $term->slug ?? '');
+                    }
+                }
+            }
+        }
+        $values['_jaam_brand_key'] = function_exists('get_post_meta')
+            ? (string) get_post_meta((int) $post->ID, '_jaam_brand_key', true) : '';
         $result = self::takeResult((int) $post->ID);
         echo Product::render($values, $result['errors'], array_merge($warnings, $result['warnings'])); // phpcs:ignore -- escaped in renderer
     }

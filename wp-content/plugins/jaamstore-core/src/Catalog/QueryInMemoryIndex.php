@@ -95,6 +95,24 @@ final class QueryInMemoryIndex implements QueryIndexReader
         return null;
     }
 
+    public function facetLabels(array $pairs): array
+    {
+        $wanted = [];
+        foreach ($pairs as [$key, $value]) {
+            $wanted[$key . '|' . $value] = true;
+        }
+        $out = [];
+        foreach ($this->products as $product) {
+            foreach ($product['facets'] ?? [] as $facet) {
+                $id = $facet['key'] . '|' . (string) $facet['value'];
+                if (isset($wanted[$id]) && !isset($out[$id])) {
+                    $out[$id] = (string) $facet['label'];
+                }
+            }
+        }
+        return $out;
+    }
+
     public function byIds(string $context, array $ids): array
     {
         $out = [];
@@ -114,8 +132,11 @@ final class QueryInMemoryIndex implements QueryIndexReader
             static fn (array $r): int => (int) $r['product_id'],
             $rows
         );
-        $brands = [];
-        $categories = [];
+        // Selection/order by MATCHED count; displayed count is the
+        // governing global visible+catalog count and brand source
+        // is the real indexed brand_source (dominant per brand).
+        $matchedBrands = [];
+        $matchedCategories = [];
         foreach ($this->products as $product) {
             if (!in_array((int) $product['product_id'], $ids, true)) {
                 continue;
@@ -123,27 +144,69 @@ final class QueryInMemoryIndex implements QueryIndexReader
             foreach ($product['facets'] ?? [] as $facet) {
                 if ('brand' === $facet['key']) {
                     $key = (string) $facet['value'];
-                    $brands[$key] ??= ['key' => $key,
-                        'label' => (string) $facet['label'], 'count' => 0];
-                    $brands[$key]['count']++;
+                    $matchedBrands[$key] ??= ['key' => $key,
+                        'label' => (string) $facet['label'], 'matched' => 0];
+                    $matchedBrands[$key]['matched']++;
                 } elseif ('category' === $facet['key']) {
                     $id = (int) $facet['value'];
-                    $categories[$id] ??= ['id' => $id,
-                        'label' => (string) $facet['label'], 'count' => 0];
-                    $categories[$id]['count']++;
+                    $matchedCategories[$id] ??= ['id' => $id,
+                        'label' => (string) $facet['label'], 'matched' => 0];
+                    $matchedCategories[$id]['matched']++;
                 }
             }
         }
-        $byCount = static fn (array $a, array $b): int =>
-            $b['count'] <=> $a['count'];
-        $brands = array_values($brands);
-        $categories = array_values($categories);
-        usort($brands, $byCount);
-        usort($categories, $byCount);
-        return [
-            'brands' => array_slice($brands, 0, 5),
-            'categories' => array_slice($categories, 0, 5),
-        ];
+        $globalBrands = [];
+        $brandSources = [];
+        $globalCategories = [];
+        foreach ($this->products as $product) {
+            if (!in_array((string) $product['visibility'],
+                ['visible', 'catalog'], true)) {
+                continue;
+            }
+            $brandKey = $product['brand_key'] ?? null;
+            if (is_string($brandKey) && '' !== $brandKey) {
+                $globalBrands[$brandKey] = ($globalBrands[$brandKey] ?? 0) + 1;
+                $source = $product['brand_source'] ?? null;
+                if (is_string($source) && '' !== $source) {
+                    $brandSources[$brandKey][$source] =
+                        ($brandSources[$brandKey][$source] ?? 0) + 1;
+                }
+            }
+            foreach ($product['facets'] ?? [] as $facet) {
+                if ('category' === $facet['key']) {
+                    $id = (int) $facet['value'];
+                    $globalCategories[$id] =
+                        ($globalCategories[$id] ?? 0) + 1;
+                }
+            }
+        }
+        $brands = [];
+        foreach ($matchedBrands as $row) {
+            $sources = $brandSources[$row['key']] ?? [];
+            arsort($sources);
+            $brands[] = ['key' => $row['key'], 'label' => $row['label'],
+                'count' => $globalBrands[$row['key']] ?? 0,
+                'source' => [] === $sources ? null : array_key_first($sources),
+                '_matched' => $row['matched']];
+        }
+        $categories = [];
+        foreach ($matchedCategories as $row) {
+            $categories[] = ['id' => $row['id'], 'label' => $row['label'],
+                'count' => $globalCategories[$row['id']] ?? 0,
+                '_matched' => $row['matched']];
+        }
+        $byMatched = static fn (array $a, array $b): int =>
+            $b['_matched'] <=> $a['_matched'];
+        usort($brands, $byMatched);
+        usort($categories, $byMatched);
+        $strip = static function (array $rows): array {
+            return array_map(static function (array $row): array {
+                unset($row['_matched']);
+                return $row;
+            }, array_slice($rows, 0, 5));
+        };
+        return ['brands' => $strip($brands),
+                'categories' => $strip($categories)];
     }
 
     /**

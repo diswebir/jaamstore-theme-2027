@@ -21,13 +21,16 @@
  * - HPOS / Cart-Checkout Blocks compatibility is declared ONLY here,
  *   in the plugin main file, on before_woocommerce_init. The theme
  *   never declares compatibility.
- * - Guard order (fix round 1; SVG deny gate fix round 2 S2-9): at
- *   file load NOTHING is registered except the inert extra-header
- *   filter, the activation guard and the plugins_loaded guard
- *   callback. Inside that callback the SVG deny gate registers
- *   FIRST — deny hooks only, no domain service — so even a degraded
- *   core (multisite/version/no-Woo/theme mismatch) still refuses SVG
- *   uploads if another plugin enabled them. The multisite, version,
+ * - Guard order (fix round 1; SVG deny gate fix round 2 S2-9;
+ *   price guard phase-3 fix round 1): at file load NOTHING is
+ *   registered except the inert extra-header filter, the
+ *   activation guard and the plugins_loaded guard callback.
+ *   Inside that callback the SVG deny gate and the inquiry-price
+ *   leak guard register FIRST — deny/scrub hooks only, no domain
+ *   service — so even a degraded core (multisite/version/no-Woo/
+ *   theme mismatch) still refuses SVG uploads if another plugin
+ *   enabled them and still cannot leak a stored inquiry price
+ *   through Store API/wc/v3/oEmbed/RSS while WooCommerce is live. The multisite, version,
  *   WooCommerce and theme guards then run BEFORE the autoloader, the
  *   HPOS declaration hook and the JAAMSTORE_CORE_VERSION "active"
  *   constant exist, in the same order as before. On any guard
@@ -41,8 +44,9 @@
  *   "registers no service". The deny gate above is the single,
  *   deliberate exception to that sentence: it registers ONLY refusal
  *   hooks (upload_mimes strip, upload/sideload prefilters, filetype
- *   rejection, image meta/option guards) and no domain service, no
- *   constant, no HPOS declaration. Its one UI-shaped hook,
+ *   rejection, image meta/option guards) plus the price guard's
+ *   scrub/refusal hooks, and no domain service, no constant, no
+ *   HPOS declaration. Its one UI-shaped hook,
  *   customize_register custom_logo removal, is scoped to when the
  *   jaamstore theme itself is active, so a foreign theme on a
  *   degraded/multisite install sees no side effect. The governing
@@ -139,6 +143,33 @@ if ( ! function_exists( 'jaamstore_core_register_svg_deny_gate' ) ) {
 }
 
 /**
+ * Load and register ONLY the inquiry-price leak guard (phase-3
+ * fix round 1, wp-woo #3 / security S-degrade). Called at
+ * plugins_loaded before every guard, next to the SVG deny gate:
+ * a theme swap, theme-version mismatch or multisite conversion
+ * must never leave WooCommerce live with the stored inquiry
+ * price readable/purchasable. Scrub/refusal hooks only; no
+ * version constant, no HPOS declaration, no domain service.
+ * The guard class uses PHP 8.1+ syntax, so on older PHP it is
+ * not loaded (the version guard then degrades core as before);
+ * on PHP >= 8.1 it registers even when the 8.4/WP 7.2 version
+ * guard below will degrade the rest of core. Registration is
+ * idempotent, so CatalogWiring re-registering on the healthy
+ * path is a no-op.
+ */
+if ( ! function_exists( 'jaamstore_core_register_price_guard' ) ) {
+	function jaamstore_core_register_price_guard() {
+		if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
+			return;
+		}
+		if ( ! class_exists( 'JaamStoreCore\\Security\\StoreApiPriceGuard', false ) ) {
+			require_once __DIR__ . '/src/Security/StoreApiPriceGuard.php';
+		}
+		\JaamStoreCore\Security\StoreApiPriceGuard::register();
+	}
+}
+
+/**
  * Multisite activation guard (00/02 section 2.1). The network activation
  * hook fires once on the main site with $network_wide = true and the
  * plugin is already in the network-active list, so remove it from the
@@ -184,6 +215,11 @@ register_activation_hook(
 			}
 			if ( class_exists( 'JaamStoreCore\\Catalog\\BackfillScheduler' ) ) {
 				\JaamStoreCore\Catalog\BackfillScheduler::scheduleDailyReconcile();
+			}
+			// Phase 3 fix D (T29): alias rewrite flush on
+			// activation only, hash-guarded (never per request).
+			if ( class_exists( 'JaamStoreCore\\Migration\\AliasRedirects' ) ) {
+				( new \JaamStoreCore\Migration\AliasRedirects() )->maybeFlush();
 			}
 			if ( class_exists( 'WooCommerce' )
 				&& class_exists( 'JaamStoreCore\\Catalog\\CatalogWiring' ) ) {
@@ -233,6 +269,11 @@ register_deactivation_hook(
 		jaamstore_core_register_autoloader();
 		if ( class_exists( 'JaamStoreCore\\Catalog\\BackfillScheduler' ) ) {
 			\JaamStoreCore\Catalog\BackfillScheduler::unscheduleAll();
+		}
+		// Phase 3 fix round 1: daily cache cleanup schedule
+		// stops on deactivation too (data stays).
+		if ( class_exists( 'JaamStoreCore\\Catalog\\CacheCleanup' ) ) {
+			\JaamStoreCore\Catalog\CacheCleanup::unschedule();
 		}
 	}
 );
@@ -290,7 +331,15 @@ function jaamstore_core_uninstall() {
 		// Phase 3 (integration E): migration registry version +
 		// catalog backfill/pending/reconcile state.
 		'jaam_schema_version', 'jaam_catalog_backfill_state',
+		// Phase 3 fix D: alias map/collisions + brand warnings.
+		'jaam_alias_map_hash', 'jaam_alias_collisions',
+		'jaam_alias_disabled', 'jaam_catalog_brand_warnings',
 		'jaam_catalog_pending_single', 'jaam_catalog_reconcile_report',
+		// Phase 3 fix A: brand-warning overflow, index log,
+		// migration health + upgrade lock.
+		'jaam_catalog_brand_warnings_overflow',
+		'jaam_catalog_index_log', 'jaam_migration_health',
+		'jaam_upgrade_lock',
 	);
 	foreach ( $jaam_options as $option ) {
 		delete_option( $option );
@@ -312,6 +361,18 @@ function jaamstore_core_uninstall() {
 		wp_clear_scheduled_hook( 'jaam_catalog_backfill' );
 		wp_clear_scheduled_hook( 'jaam_catalog_reconcile' );
 		wp_clear_scheduled_hook( 'jaam_catalog_index_single' );
+		wp_clear_scheduled_hook( 'jaam_catalog_cache_cleanup' );
+	}
+	// Phase 3 fix A (wp-woo 9): catalog residue the enumerated
+	// lists cannot name — Action Scheduler groups (orphaned if
+	// deactivation ran while WooCommerce was off), WP-Cron
+	// continuation arg variants, jaam_cat_* transients and
+	// jaam_lock_*/jaam_deg_* option rows.
+	jaamstore_core_register_autoloader();
+	if ( class_exists( 'JaamStoreCore\\Catalog\\IndexService' ) ) {
+		\JaamStoreCore\Catalog\IndexService::uninstallCleanup(
+			isset( $wpdb ) && is_object( $wpdb ) ? $wpdb : null
+		);
 	}
 	if ( class_exists( 'JaamStoreCore\\Options\\SchemaSetup' ) ) {
 		\JaamStoreCore\Options\SchemaSetup::dropTables();
@@ -450,6 +511,10 @@ add_action(
 		// cannot use our degrade as an opening. Guard order for the
 		// autoloader/HPOS/version constant/services is unchanged.
 		jaamstore_core_register_svg_deny_gate();
+		// Price-leak guard next (phase-3 fix round 1): scrub/refusal
+		// hooks only, registered even when a guard below degrades
+		// core, so degrade never means "inquiry price readable".
+		jaamstore_core_register_price_guard();
 
 		// Guard 1 — converted to multisite after activation: register
 		// no service on any request (front stays up without core
@@ -479,7 +544,7 @@ add_action(
 				}
 			);
 			jaamstore_core_admin_notice(
-				__( 'سایت به چندسایته (Multisite) تبدیل شده است؛ افزونه جم استور کور از چندسایته پشتیبانی نمی‌کند و به‌جز گارد رد آپلود SVG هیچ سرویسی ثبت نکرده است.', 'jaamstore-core' ),
+				__( 'سایت به چندسایته (Multisite) تبدیل شده است؛ افزونه جم استور کور از چندسایته پشتیبانی نمی‌کند و به‌جز گارد رد آپلود SVG و نگهبان نشت قیمت هیچ سرویسی ثبت نکرده است.', 'jaamstore-core' ),
 				'notice-error'
 			);
 			return;
@@ -490,7 +555,7 @@ add_action(
 		$wp_version = isset( $GLOBALS['wp_version'] ) ? (string) $GLOBALS['wp_version'] : '0';
 		if ( version_compare( PHP_VERSION, '8.4', '<' ) || version_compare( $wp_version, '7.2', '<' ) ) {
 			jaamstore_core_admin_notice(
-				__( 'افزونه جم استور کور برای اجرا به PHP نسخه 8.4 یا بالاتر و وردپرس نسخه 7.2 یا بالاتر نیاز دارد. به‌جز گارد رد آپلود SVG سرویس‌های افزونه ثبت نشده‌اند؛ لطفاً محیط را به‌روز کنید.', 'jaamstore-core' ),
+				__( 'افزونه جم استور کور برای اجرا به PHP نسخه 8.4 یا بالاتر و وردپرس نسخه 7.2 یا بالاتر نیاز دارد. به‌جز گارد رد آپلود SVG و نگهبان نشت قیمت سرویس‌های افزونه ثبت نشده‌اند؛ لطفاً محیط را به‌روز کنید.', 'jaamstore-core' ),
 				'notice-error'
 			);
 			return;
@@ -586,6 +651,11 @@ add_action(
 		// rest_api_init, Store API price-leak guard, migration
 		// registry drift + empty-index backfill trigger on init.
 		\JaamStoreCore\Catalog\CatalogWiring::register();
+		// Phase 3 fix D (T29/T16): alias 301 + canonical catalog
+		// URL in core Migration, WP-CLI catalog health commands.
+		\JaamStoreCore\Migration\AliasRedirects::register();
+		\JaamStoreCore\Migration\CatalogCanonicalUrl::register();
+		\JaamStoreCore\Support\CatalogCliCommand::register();
 		// Fix round 2 (architect B6): cheap version check on
 		// every init (front-end REST/cron included), plus a
 		// self-heal pass on admin_init that recreates a table

@@ -4,8 +4,11 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (148 of 155 production PHP files, recount
-     at phase-3 integration E 2026-12-18: builders A/B/C added
+     template-parts/ (161 of 172 production PHP files, recount
+     at phase-3 fix round 1 integration 2026-12-18: builders
+     A/B/D added 12 denominator files + Api/RestBootstrap and
+     four service page-template shells; was 148 of 155 at
+     phase-3 integration E: builders A/B/C added
      56 Catalog/Security files + E CatalogWiring + Migration/Registry
      = +58 in the denominator; was 90 of 97 on the GW8+GW21
      phase-3-entry tree: GW21 builder A split
@@ -25,10 +28,13 @@
      1 agents added 14 more incl. core Support/ProductSearch.php;
      was 61 of 68 at phase-2 integration and 20 of 27 at phase-1
      close; integration recounts the final tree), never tests/php.
-     Explicitly excluded, with rationale: the seven entry/template shells
+     Explicitly excluded, with rationale: the eleven entry/template shells
      jaamstore-core.php, functions.php, index.php, woo-classic.php,
      woocommerce/archive-product.php, woocommerce/single-product.php,
-     sidebar-shop.php.
+     sidebar-shop.php, page-templates/template-faq.php,
+     page-templates/template-terms.php,
+     page-templates/template-licenses.php,
+     page-templates/template-contact.php.
      They are bootstrap/routing shells executed only under a real WP
      bootstrap; their behaviour is covered by the live-WP integration
      evidence, the e2e axe template specs (all four templates rendered
@@ -39,7 +45,7 @@
      the denominator automatically; a new shell file needs the same
      explicit rationale here — enforced by the denominator discovery
      test in tests/js/fix-round4-b.test.mjs (every production PHP file
-     is either in the denominator or one of the seven named shells).
+     is either in the denominator or one of the eleven named shells).
      The coverage CI job blocks inside itself; required-check
      activation is the owner G0 step (00/06 §7). -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

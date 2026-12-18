@@ -467,7 +467,7 @@ describe('JS budget: complete graph, route entries, panel JS', () => {
     const lazyBudgets = {
       'admin-price.js': 3600,
       'admin-picker.js': 2250,
-      'admin-tools.js': 2600,
+      'admin-tools.js': 2900, // phase-3 fix D: catalog-health polling
       'timings-admin.js': 400,
       // Fix round 5 (C): chunked-apply continuation chunk,
       // loaded only on apply confirm; measured 1391 gzip.

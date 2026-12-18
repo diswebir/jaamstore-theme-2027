@@ -103,6 +103,50 @@ final class QueryCollection
         );
     }
 
+    /**
+     * Cheap search validator (fix round 1): hash of the cache
+     * result key (normalized tokens + limit + scoped generations),
+     * computable BEFORE the query/DTO work so If-None-Match can
+     * answer 304 without paying for it. Null without a cache —
+     * the endpoint then falls back to a body-hash ETag.
+     *
+     * @param array<string, mixed> $query
+     */
+    public function searchValidator(array $query): ?string
+    {
+        if (null === $this->cache) {
+            return null;
+        }
+        return '"' . hash('sha256', $this->cache->resultKey($query)) . '"';
+    }
+
+    /**
+     * Chip removal contract (fix round 1, T32): removing a chip =
+     * removing these request/URL parameters (for list params,
+     * removing chip `value` from the comma list; an emptied list
+     * drops the parameter). Chip `value` is always the parameter
+     * value (category = slug, never term id; price = "min-max").
+     *
+     * @param array{facet_key: string, value: string, label: string} $chip
+     * @return list<string>
+     */
+    public static function chipRemovalParams(array $chip): array
+    {
+        return match ($chip['facet_key']) {
+            'brand' => ['brand'],
+            'category' => ['category'],
+            'storage' => ['attr_storage'],
+            'ram' => ['attr_ram'],
+            'color' => ['attr_color'],
+            'price' => ['min_price', 'max_price'],
+            'in_stock' => ['in_stock'],
+            'inquiry' => ['inquiry'],
+            'q' => ['q', 's'],
+            default => str_starts_with($chip['facet_key'], 'attr:')
+                ? ['attr_' . substr($chip['facet_key'], 5)] : [],
+        };
+    }
+
     /** @param array<string, mixed> $query */
     private function computeCatalog(array $query): array
     {
@@ -174,7 +218,11 @@ final class QueryCollection
             $groups[] = 'attr:' . $slug;
         }
         $groups[] = 'inquiry';
-        $out = [];
+        // Pass 1: counts per group (cached). Pass 2: options, with
+        // zero-count selected labels fetched in ONE batch query —
+        // never a facetLabel query per option (fix round 1).
+        $countsByGroup = [];
+        $missingPairs = [];
         foreach ($groups as $group) {
             $compute = fn (): array => $this->reader->facetCounts(
                 'catalog', $query['filters'], $query['tokens'], $orMode, $group
@@ -185,6 +233,19 @@ final class QueryCollection
                     'catalog',
                     $compute
                 );
+            $countsByGroup[$group] = $counts;
+            $present = array_column($counts, 'facet_value');
+            foreach ($this->selectedValues($query['filters'], $group) as $value) {
+                if (!in_array($value, $present, true)) {
+                    $missingPairs[] = [$group, $value];
+                }
+            }
+        }
+        $batchLabels = [] === $missingPairs
+            ? [] : $this->reader->facetLabels($missingPairs);
+        $out = [];
+        foreach ($groups as $group) {
+            $counts = $countsByGroup[$group];
             $selected = $this->selectedValues($query['filters'], $group);
             $options = [];
             foreach ($counts as $row) {
@@ -202,7 +263,7 @@ final class QueryCollection
                 if (!in_array($value, array_column($options, 'value'), true)) {
                     $options[] = [
                         'value' => $value,
-                        'label' => $this->reader->facetLabel($group, $value)
+                        'label' => $batchLabels[$group . '|' . $value]
                             ?? $this->fallbackLabel($group, $value),
                         'count' => 0,
                         'selected' => true,
@@ -244,24 +305,36 @@ final class QueryCollection
         $add = static function (string $key, string $value, string $label) use (&$chips): void {
             $chips[] = ['facet_key' => $key, 'value' => $value, 'label' => $label];
         };
+        // Search chip: removable like every other chip.
+        if (null !== ($query['q'] ?? null) && '' !== trim((string) $query['q'])) {
+            $add('q', (string) $query['q'],
+                'جستجو: «' . trim((string) $query['q']) . '»');
+        }
         foreach ($filters['brand'] as $brand) {
-            $add('brand', $brand, $labels['brand|' . $brand] ?? $brand);
+            $add('brand', $brand,
+                $this->chipLabel('brand', $brand, $labels['brand|' . $brand] ?? null));
         }
         if (null !== $filters['category_id']) {
-            $value = (string) $filters['category_id'];
-            $add('category', $value, $labels['category|' . $value] ?? $value);
+            // Value is the category SLUG (the removable parameter
+            // value), never the term id.
+            $slug = (string) ($filters['category_slug'] ?? '');
+            $idValue = (string) $filters['category_id'];
+            $add('category', '' !== $slug ? $slug : $idValue,
+                $this->chipLabel('category', $idValue,
+                    $labels['category|' . $idValue] ?? null));
         }
         foreach (['storage', 'ram', 'color'] as $group) {
             foreach ($filters[$group] as $value) {
                 $value = (string) $value;
-                $add($group, $value, $labels[$group . '|' . $value]
-                    ?? $this->fallbackLabel($group, $value));
+                $add($group, $value, $this->chipLabel($group, $value,
+                    $labels[$group . '|' . $value] ?? null));
             }
         }
         foreach ($filters['attrs'] as $slug => $values) {
             foreach ($values as $value) {
-                $add('attr:' . $slug, $value,
-                    $labels['attr:' . $slug . '|' . $value] ?? $value);
+                $add('attr:' . $slug, $value, $this->chipLabel(
+                    'attr:' . $slug, $value,
+                    $labels['attr:' . $slug . '|' . $value] ?? null));
             }
         }
         if (null !== $filters['min_price'] || null !== $filters['max_price']) {
@@ -272,6 +345,7 @@ final class QueryCollection
             $label = '' !== $min && '' !== $max
                 ? "قیمت: {$min} تا {$max} تومان"
                 : ('' !== $min ? "قیمت: از {$min} تومان" : "قیمت: تا {$max} تومان");
+            // Removal drops BOTH bounds (chipRemovalParams).
             $add('price', ($filters['min_price'] ?? '') . '-'
                 . ($filters['max_price'] ?? ''), $label);
         }
@@ -282,6 +356,32 @@ final class QueryCollection
             $add('inquiry', '1', 'فقط استعلامی');
         }
         return $chips;
+    }
+
+    /**
+     * Chip label: the facet label when it is a real (Persian)
+     * label; a raw Latin slug/id is NEVER shown — brand aliases
+     * resolve to their Persian label, anything else falls back
+     * to a Persian group label.
+     */
+    private function chipLabel(string $group, string $value, ?string $label): string
+    {
+        if (null !== $label && '' !== trim($label) && $label !== $value
+            && preg_match('/\p{Arabic}/u', $label)) {
+            return $label;
+        }
+        if ('brand' === $group) {
+            foreach (BrandAliases::table() as [$key, $aliasLabel]) {
+                if ($key === $value) {
+                    return $aliasLabel;
+                }
+            }
+        }
+        if (null !== $label && '' !== trim($label) && $label !== $value
+            && ('storage' === $group || 'ram' === $group)) {
+            return $label;
+        }
+        return $this->fallbackLabel($group, $value);
     }
 
     /** ids mode (§5.0): request order kept, absent ids in missing. */
@@ -332,8 +432,8 @@ final class QueryCollection
     private function groupLabel(string $group): string
     {
         if (str_starts_with($group, 'attr:')) {
-            return $this->extraAttrLabels[substr($group, 5)]
-                ?? substr($group, 5);
+            $label = $this->extraAttrLabels[substr($group, 5)] ?? '';
+            return '' !== trim($label) ? $label : 'ویژگی';
         }
         return self::GROUP_LABELS[$group] ?? $group;
     }
@@ -356,7 +456,18 @@ final class QueryCollection
         if (('storage' === $group || 'ram' === $group) && ctype_digit($value)) {
             return self::capacityLabel((int) $value);
         }
-        return 'inquiry' === $group ? 'استعلام قیمت' : $value;
+        if ('inquiry' === $group) {
+            return 'استعلام قیمت';
+        }
+        if ('brand' === $group) {
+            foreach (BrandAliases::table() as [$key, $aliasLabel]) {
+                if ($key === $value) {
+                    return $aliasLabel;
+                }
+            }
+        }
+        // Never a raw Latin slug/id as a user-facing label.
+        return $this->groupLabel($group) . ' انتخاب‌شده';
     }
 
     /** Canonical MB → Persian capacity label (§3.5 step 1). */

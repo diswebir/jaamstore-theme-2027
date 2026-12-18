@@ -9,7 +9,7 @@ namespace JaamStoreCore\Catalog;
  * are staged then swapped, so an injected mid-write failure
  * leaves the previous healthy row untouched (rollback proof).
  */
-final class IndexInMemoryDb implements IndexDb
+final class IndexInMemoryDb implements IndexDbSnapshot
 {
     /** @var array<int,array<string,mixed>> */
     public array $rows = [];
@@ -72,5 +72,14 @@ final class IndexInMemoryDb implements IndexDb
             }
         }
         return $out;
+    }
+
+    public function rowSnapshot(int $productId): ?array
+    {
+        if (!isset($this->rows[$productId])) {
+            return null;
+        }
+        return IndexChange::snapshot($this->rows[$productId],
+            $this->facets[$productId] ?? []);
     }
 }

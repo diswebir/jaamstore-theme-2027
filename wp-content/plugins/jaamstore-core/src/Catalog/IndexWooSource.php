@@ -13,6 +13,65 @@ final class IndexWooSource implements IndexSource
 {
     public function product(int $productId): ?array
     {
+        return $this->productRow($productId, false);
+    }
+
+    /**
+     * Batch light-card load (fix round 1, builder B contract):
+     * prime post/meta/term/thumbnail caches for the whole page
+     * in bulk, then build light rows — gallery and variations
+     * are NOT read for a card/summary. One page never becomes
+     * per-card queries against unprimed caches.
+     *
+     * @param list<int> $productIds
+     * @return array<int, array<string, mixed>> id => product row
+     */
+    public function productsBatch(array $productIds): array
+    {
+        $ids = array_values(array_unique(array_filter(
+            array_map('intval', $productIds),
+            static fn (int $id): bool => $id > 0)));
+        if ([] === $ids) {
+            return [];
+        }
+        if (function_exists('_prime_post_caches')) {
+            _prime_post_caches($ids, true, true);
+        }
+        if (function_exists('update_postmeta_cache')) {
+            update_postmeta_cache($ids);
+        }
+        if (function_exists('update_object_term_cache')) {
+            update_object_term_cache($ids, 'product');
+        }
+        // Thumbnail posts primed in bulk too (image ids come
+        // from the just-primed postmeta cache).
+        if (function_exists('get_post_meta')
+            && function_exists('_prime_post_caches')) {
+            $imageIds = [];
+            foreach ($ids as $id) {
+                $imageId = (int) get_post_meta($id, '_thumbnail_id', true);
+                if ($imageId > 0) {
+                    $imageIds[] = $imageId;
+                }
+            }
+            if ([] !== $imageIds) {
+                _prime_post_caches(array_values(array_unique($imageIds)),
+                    true, true);
+            }
+        }
+        $out = [];
+        foreach ($ids as $id) {
+            $row = $this->productRow($id, true);
+            if (null !== $row) {
+                $out[$id] = $row;
+            }
+        }
+        return $out;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function productRow(int $productId, bool $light): ?array
+    {
         if (!function_exists('wc_get_product') || !function_exists('get_post_status')) {
             return null;
         }
@@ -50,7 +109,7 @@ final class IndexWooSource implements IndexSource
             'purchasable' => method_exists($product, 'is_purchasable')
                 ? (bool) $product->is_purchasable() : false,
             'image' => $this->image($imageId),
-            'gallery' => $this->gallery($product),
+            'gallery' => $light ? [] : $this->gallery($product),
             'rating_avg' => method_exists($product, 'get_average_rating')
                 ? (float) $product->get_average_rating() : null,
             'rating_count' => method_exists($product, 'get_rating_count')
@@ -67,7 +126,8 @@ final class IndexWooSource implements IndexSource
             'specs_meta' => $this->rawMeta($productId, '_jaam_custom_specs'),
             'warranty' => $this->meta($productId, '_jaam_warranty'),
             'included_items' => $this->includedItems($productId),
-            'variations' => 'variable' === $type ? $this->variations($product) : [],
+            'variations' => !$light && 'variable' === $type
+                ? $this->variations($product) : [],
         ];
     }
 
@@ -105,6 +165,14 @@ final class IndexWooSource implements IndexSource
         return $productId;
     }
 
+    /**
+     * Product ids carrying a term. $limit > 0 caps the result
+     * at exactly $limit (callers probe limit+1 to detect
+     * overflow); $limit <= 0 returns every id. Never silently
+     * truncates below the requested limit (audit wp-woo 5).
+     *
+     * @return list<int>
+     */
     public function productIdsForTerm(string $taxonomy, int $termId, int $limit = 500): array
     {
         if (!function_exists('get_objects_in_term')) {
@@ -114,9 +182,9 @@ final class IndexWooSource implements IndexSource
         if (!is_array($ids)) {
             return [];
         }
-        $ids = array_map('intval', $ids);
+        $ids = array_values(array_unique(array_map('intval', $ids)));
         sort($ids);
-        return array_slice($ids, 0, max(1, $limit));
+        return $limit > 0 ? array_slice($ids, 0, $limit) : $ids;
     }
 
     /** @return list<array<string,mixed>> */

@@ -24,3 +24,4 @@ interface CacheStore
     /** Atomic increment; new value, or null on store failure. */
     public function incr(string $key, int $ttlSeconds): ?int;
 }
+

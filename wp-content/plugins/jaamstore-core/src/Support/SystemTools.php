@@ -44,6 +44,11 @@ final class SystemTools
             add_filter('jaam_panel_tool_' . $tool,
                 [self::class, 'run' . str_replace(' ', '', ucwords(str_replace('_', ' ', $tool)))]);
         }
+        // Catalog-health display contract (phase 3 fix D): the
+        // theme tools tab reads unknown-brand rows through this
+        // filter; index-table access stays in core.
+        add_filter('jaam_catalog_unknown_brand',
+            [self::class, 'unknownBrandRows'], 10, 2);
     }
 
     /**
@@ -188,30 +193,27 @@ final class SystemTools
         if (function_exists('delete_transient')) {
             delete_transient('jaam_sku_health_cache');
         }
-        // Phase 3: catalog result/facet cache invalidates by
-        // generation bump (all scopes, all families) and expired
-        // transient-ledger rows are purged; live entries stay
-        // registered, never prefix-scanned.
+        // Phase 3 fix round 1: catalog result/facet cache
+        // invalidates by generation bump on EVERY scope x
+        // every family via CacheCatalog::clearAll() (the old
+        // all-scope-only bump left brand/category-scoped
+        // entries stale); expired transient-ledger rows are
+        // purged; live entries stay registered.
+        $cache = class_exists('JaamStoreCore\\Catalog\\CatalogWiring')
+            ? \JaamStoreCore\Catalog\CatalogWiring::cache() : null;
+        if (null !== $cache) {
+            $cache->clearAll();
+        }
         $wpdb = $GLOBALS['wpdb'] ?? null;
-        if (is_object($wpdb) && method_exists($wpdb, 'query')
-            && method_exists($wpdb, 'prepare')) {
+        if (is_object($wpdb) && method_exists($wpdb, 'query')) {
             $prefix = (string) ($wpdb->prefix ?? 'wp_');
-            foreach (['count', 'price', 'search'] as $family) {
-                $wpdb->query($wpdb->prepare(
-                    "INSERT INTO `{$prefix}jaam_cache_generations`"
-                    . ' (scope, family, generation, updated_at)'
-                    . " VALUES ('all', %s, 1, UTC_TIMESTAMP())"
-                    . ' ON DUPLICATE KEY UPDATE'
-                    . ' generation = generation + 1,'
-                    . ' updated_at = UTC_TIMESTAMP()', $family));
-            }
             $wpdb->query("DELETE FROM `{$prefix}jaam_transient_ledger`"
                 . ' WHERE expires_at <= UTC_TIMESTAMP()');
         }
         if (function_exists('wp_cache_flush')) {
             wp_cache_flush();
         }
-        return 'کش پاک شد: ' . $removed . ' کش جستجوی انتخابگر و کش سلامت SKU حذف شد'
+        return 'کش پاک شد: ' . self::fa($removed) . ' کش جستجوی انتخابگر و کش سلامت SKU حذف شد'
             . ' و در بازدید بعدی دوباره ساخته می‌شود.';
     }
 
@@ -248,19 +250,55 @@ final class SystemTools
         $service = class_exists('JaamStoreCore\\Catalog\\CatalogWiring')
             ? \JaamStoreCore\Catalog\CatalogWiring::service() : null;
         if (null === $service) {
-            return 'کش جستجو پاک شد (' . $removed . ' مورد) و کاتالوگ شمرده شد: '
-                . $products . ' محصول منتشرشده و ' . $categories . ' دسته. '
+            return 'کش جستجو پاک شد (' . self::fa($removed) . ' مورد) و کاتالوگ شمرده شد: '
+                . self::fa($products) . ' محصول منتشرشده و ' . self::fa($categories) . ' دسته. '
                 . 'سرویس ایندکس کاتالوگ در این درخواست ثبت نشده است و '
                 . 'بازسازی ایندکس شروع نشد.';
         }
         $result = $service->backfill()->start();
         $status = $service->backfill()->status();
         $started = !empty($result['started']);
-        return 'کش جستجو پاک شد (' . $removed . ' مورد). '
-            . 'ایندکس کاتالوگ: ' . $status['done'] . ' از ' . $status['total']
+        return 'کش جستجو پاک شد (' . self::fa($removed) . ' مورد). '
+            . 'ایندکس کاتالوگ: ' . self::fa((int) $status['done']) . ' از ' . self::fa((int) $status['total'])
             . ' محصول؛ ' . ($started
                 ? 'بازسازی ایندکس شروع شد و در پس‌زمینه ادامه پیدا می‌کند.'
                 : 'بازسازی ایندکس از قبل در حال اجراست.');
+    }
+
+    /**
+     * Unknown-brand products from the index (brand_key IS NULL),
+     * for the tools-tab health list. Fail-soft before the index
+     * table exists.
+     *
+     * @return array{rows:list<array{product_id:int,title:string}>,total:int}
+     */
+    public static function unknownBrandRows(mixed $ignored = null, mixed $limit = 50): array
+    {
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        if (!is_object($wpdb) || !method_exists($wpdb, 'get_results')
+            || !method_exists($wpdb, 'get_var') || !method_exists($wpdb, 'prepare')) {
+            return ['rows' => [], 'total' => 0];
+        }
+        $table = (string) ($wpdb->prefix ?? 'wp_') . 'jaam_catalog_index';
+        if (!$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table))) {
+            return ['rows' => [], 'total' => 0];
+        }
+        $total = (int) $wpdb->get_var(
+            "SELECT COUNT(*) FROM `{$table}` WHERE brand_key IS NULL");
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT product_id FROM `{$table}` WHERE brand_key IS NULL"
+            . ' ORDER BY product_id ASC LIMIT %d',
+            max(1, min(200, (int) $limit))));
+        $out = [];
+        foreach ((array) $rows as $row) {
+            if (is_object($row)) {
+                $id = (int) $row->product_id;
+                $out[] = ['product_id' => $id,
+                    'title' => function_exists('get_the_title')
+                        ? (string) get_the_title($id) : ''];
+            }
+        }
+        return ['rows' => $out, 'total' => $total];
     }
 
     /** Delete jaam_search_* transients; returns how many rows went. */
@@ -342,6 +380,19 @@ final class SystemTools
             return ['ok' => false, 'message' => 'ابزار اجرا شد ولی ثبت گزارش حسابرسی آن انجام نشد؛ نتیجه را بررسی و سلامت دیتابیس را چک کنید.'];
         }
         return $result;
+    }
+
+    /** Persian digits for seller-facing counts (tools tab). */
+    private static function fa(int $value): string
+    {
+                $digits = (string) $value;
+        if (is_int($value) && $value >= 1000) {
+            $digits = number_format($value, 0, '.', '٬');
+        }
+        return strtr($digits, [
+            '0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴',
+            '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹',
+        ]);
     }
 
     private static function actorId(): int

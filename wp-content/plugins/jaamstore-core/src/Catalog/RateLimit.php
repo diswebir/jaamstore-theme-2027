@@ -14,6 +14,15 @@ namespace JaamStoreCore\Catalog;
  * X-Forwarded-For from a direct client has no effect. Bucket keys
  * are sha256 hashes; raw IP and raw session id are never stored
  * or logged. Counter failure is fail-closed 429.
+ *
+ * Session rotation (fix round 1): besides the IP bucket and the
+ * session bucket, a COMBINED ip+session bucket at the session
+ * limit binds a session to its IP, and the IP bucket key uses
+ * the IPv6 /64 network so rotating addresses inside one /64 (or
+ * rotating/dropping the session cookie) cannot exceed the plan
+ * IP limit. The plan IP limit itself is the rotation bound —
+ * tightening it to the session limit would break shared-IP
+ * (NAT) users, each with a legitimate own session.
  */
 final class RateLimit
 {
@@ -56,13 +65,18 @@ final class RateLimit
         $windowStart = $now - ($now % self::WINDOW);
         $retryAfter = max(1, $windowStart + self::WINDOW - $now);
 
-        $ip = $this->clientIp($server);
+        $ip = self::bucketIp($this->clientIp($server));
         $buckets = [
             ['catalog:' . $context . ':ip:' . $ip, $limits['ip']],
         ];
         if (null !== $sessionCookie && '' !== $sessionCookie) {
             $buckets[] = [
                 'catalog:' . $context . ':session:' . $sessionCookie,
+                $limits['session'],
+            ];
+            $buckets[] = [
+                'catalog:' . $context . ':ip-session:' . $ip
+                    . '|' . $sessionCookie,
                 $limits['session'],
             ];
         }
@@ -84,6 +98,22 @@ final class RateLimit
             }
         }
         return ['allowed' => true, 'retry_after' => 0, 'failed' => false];
+    }
+
+    /**
+     * Bucket form of an IP: IPv6 collapses to its /64 network
+     * (address rotation inside one allocation shares one bucket);
+     * IPv4 and unparseable values pass through unchanged.
+     */
+    public static function bucketIp(string $ip): string
+    {
+        $packed = @inet_pton($ip);
+        if (false === $packed || 16 !== strlen($packed)) {
+            return $ip;
+        }
+        $network = substr($packed, 0, 8) . str_repeat("\0", 8);
+        $text = inet_ntop($network);
+        return false === $text ? $ip : $text . '/64';
     }
 
     /**

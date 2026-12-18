@@ -367,11 +367,26 @@ final class Phase3ETest extends TestCase
         }
         $wiring = (string) file_get_contents($root
             . '/wp-content/plugins/jaamstore-core/src/Catalog/CatalogWiring.php');
+        // Fix round 1 wiring contract: typed IndexChange ->
+        // onChangeSignal (families from changedFields), daily
+        // CacheCleanup, RestBootstrap route registration,
+        // batch DTO callables, registry health to endpoint.
         foreach (['Normalizer::tokens(...)', 'rest_api_init',
                   'StoreApiPriceGuard::register()',
-                  'new RateLimitSqlStore', 'bumpCoalesced'] as $needle) {
+                  'new RateLimitSqlStore',
+                  'function (IndexChange $change)',
+                  '$cache->onChangeSignal($change)',
+                  'CacheCleanup::scheduleDaily()',
+                  'RestBootstrap::registerCatalog',
+                  'productsBatch', 'brandCountsBatch',
+                  'categoryCountsBatch', 'Registry::health()',
+                  "bumpFamilyAllScopes('count')"] as $needle) {
             self::assertStringContainsString($needle, $wiring, $needle);
         }
+        $tools = (string) file_get_contents($root
+            . '/wp-content/plugins/jaamstore-core/src/Support/SystemTools.php');
+        self::assertStringContainsString('$cache->clearAll()', $tools,
+            'clear_cache bumps every scope x family');
         self::assertSame(
             Normalizer::VERSION,
             \JaamStoreCore\Catalog\IndexSchema::INDEX_VERSION,

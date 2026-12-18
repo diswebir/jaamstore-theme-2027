@@ -555,7 +555,10 @@ final class FixRound2CTest extends TestCase
                 ['magazine_title', 'filter_attributes.label']],
             ['نامک ویژگی ثابت', [64], [
                 'attr_brand', 'attr_storage', 'attr_ram', 'attr_color',
-                'spec_groups.attributes', 'spec_groups.attributes.slug']],
+                'spec_groups.attributes', 'spec_groups.attributes.slug',
+                // Phase 3 fix D: governing manual-brand term id
+                // (00/04 §7) rides the brand-mapping row.
+                '_jaam_brand_term_id']],
             ['دسته لیست قیمت و حالت سفارش', [],
                 ['daily_price_category_id', 'order_mode']],
             ['گیرنده‌های اعلان سفارش', [10, 254], [

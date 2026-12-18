@@ -62,21 +62,40 @@ final class SearchScoring
                 $score += $best;
             }
         }
-        if (0 === $matched) {
+        if (0 === $matched
+            && !self::skuHit(implode('', $queryTokens), $skuNorm)) {
             return ['score' => 0, 'matched' => 0];
         }
         $compactQuery = implode('', $queryTokens);
-        if ('' !== $skuNorm && $skuNorm === $compactQuery) {
-            $score += self::SKU_EXACT;
-        } elseif ('' !== $skuNorm && '' !== $compactQuery
-            && str_starts_with($skuNorm, $compactQuery)) {
-            $score += self::SKU_PREFIX;
+        if (self::skuHit($compactQuery, $skuNorm)) {
+            // Whole-query SKU match counts as matching every
+            // token (fix round 1): «REF-28050» is one SKU, not
+            // two words — per-token sku_norm prefix matching
+            // flooded the exact-SKU search to the whole catalog
+            // via the shared REF prefix + OR fallback.
+            $matched = count($queryTokens);
+            $score += $skuNorm === $compactQuery
+                ? self::SKU_EXACT : self::SKU_PREFIX;
         }
         $phrase = implode(' ', $queryTokens);
         if ('' !== $phrase && str_contains($titleNorm, $phrase)) {
             $score += self::PHRASE;
         }
         return ['score' => $score, 'matched' => $matched];
+    }
+
+    /**
+     * Whole-query SKU hit: compact query (tokens joined) is a
+     * prefix of sku_norm, at least 4 chars and carrying a digit
+     * (SKU-like; a plain word prefix never floods via SKU).
+     * Mirrored in QuerySqlIndex's candidate subquery.
+     */
+    public static function skuHit(string $compactQuery, string $skuNorm): bool
+    {
+        return '' !== $skuNorm
+            && mb_strlen($compactQuery) >= 4
+            && 1 === preg_match('/\p{N}/u', $compactQuery)
+            && str_starts_with($skuNorm, $compactQuery);
     }
 
     /**
@@ -106,9 +125,11 @@ final class SearchScoring
                 }
             }
         }
-        if ('' !== $skuNorm && str_starts_with($skuNorm, $token)) {
-            $best = max($best, self::SKU_PREFIX);
-        }
+        // No per-token sku_norm prefix match (fix round 1): a
+        // shared SKU prefix token («ref», «sm») matched every
+        // product carrying it at SKU_PREFIX score. SKU matching
+        // is whole-query compact form only (skuHit()); the
+        // indexed sku tokens still match exactly above.
         return $best;
     }
 

@@ -106,6 +106,8 @@ jobs:
       - name: God-class growth cap (check:growth-cap, ADR-027)
         timeout-minutes: 2
         run: npm run check:growth-cap
+      - name: Architecture grep (check:architecture, ADR-031)
+        run: npm run check:architecture
       # Font gate (phase-2 audit r5 QA): check:font was local-only,
       # so a regenerated font + updated README record could ship
       # without the deep cmap/axis/unicode-range gate ever running

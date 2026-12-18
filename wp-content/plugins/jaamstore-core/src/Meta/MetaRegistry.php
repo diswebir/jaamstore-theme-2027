@@ -28,6 +28,11 @@ final class MetaRegistry
             '_jaam_warranty' => ['type' => 'string', 'context' => 'product', 'default' => '', 'max' => 160, 'label' => 'گارانتی'],
             '_jaam_in_box' => ['type' => 'string', 'context' => 'product', 'default' => '', 'max' => 240, 'label' => 'اقلام همراه'],
             '_jaam_custom_specs' => ['type' => 'specs', 'context' => 'product', 'default' => [], 'max_items' => 60, 'label' => 'مشخصات فنی'],
+            // Governing manual brand (00/04 §7, JS-P3-T06): the
+            // metabox writes ONLY this term id; the phase-2
+            // _jaam_brand_key is legacy read-fallback in the index
+            // source, never written again. 0/empty = automatic.
+            '_jaam_brand_term_id' => ['type' => 'int', 'context' => 'product', 'default' => null, 'min' => 0, 'max_value' => 2147483647, 'label' => 'برند محصول'],
             // ---- Product category term (02 §5) ----
             '_jaam_cat_art' => ['type' => 'image', 'context' => 'term', 'default' => null, 'label' => 'تصویر گرافیکی دسته'],
             '_jaam_orb_style' => ['type' => 'enum', 'context' => 'term', 'default' => 'default', 'options' => ['default', 'orange', 'blue', 'dark', 'cream', 'green', 'lilac'], 'label' => 'استایل پس‌زمینه گوی'],

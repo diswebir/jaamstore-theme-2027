@@ -22,7 +22,7 @@ describe('fix round 11 B: graph budgets unchanged (no JS growth)', () => {
     const session = initial + gzip('admin-price.js') + gzip('admin-picker.js')
       + gzip('admin-tools.js') + gzip('timings-admin.js')
       + gzip('admin-apply.js');
-    expect(session).toBe(26900);
+    expect(session).toBe(27182); // phase-3 fix D: +282 catalog-health polling
     expect(session).toBeLessThanOrEqual(27282);
   });
 

@@ -61,6 +61,37 @@ final class Product
             . '<span>' . esc_html('inquiry' === $mode ? 'استعلام از فروشگاه' : 'قابل خرید / خودکار') . '</span>'
             . '</div></fieldset>';
 
+        // Section 1b: governing manual brand (JS-P3-T06). The
+        // select writes ONLY _jaam_brand_term_id (product_brand
+        // term id); the legacy _jaam_brand_key is shown read-only
+        // with a warning and is never submitted again, so there is
+        // exactly one manual-brand writer.
+        $brandTermId = (int) ($values['_jaam_brand_term_id'] ?? 0);
+        $brandOptions = ['' => 'خودکار (از برند ثبت‌شده یا عنوان محصول)'];
+        foreach ((array) ($values['_brand_term_options'] ?? []) as $termId => $termName) {
+            $brandOptions[(string) (int) $termId] = (string) $termName;
+        }
+        if ($brandTermId > 0 && !isset($brandOptions[(string) $brandTermId])) {
+            $brandOptions[(string) $brandTermId] =
+                'برند نامعتبر (شناسه ' . Fields::faDigits((string) $brandTermId) . ') — برند درست را انتخاب کنید';
+        }
+        $html .= '<fieldset class="jaam-metabox-section"><legend>'
+            . esc_html__('برند محصول', 'jaamstore') . '</legend>'
+            . Fields::select('_jaam_brand_term_id', 'برند دستی محصول',
+                $brandTermId > 0 ? (string) $brandTermId : '', $brandOptions, [
+                    'errors' => $err('_jaam_brand_term_id'),
+                    'hint' => 'اگر اینجا برند انتخاب کنید، همین برند در جستجو و فیلتر ملاک است و بر تشخیص خودکار مقدم است؛ «خودکار» یعنی تشخیص از برند ثبت‌شده محصول یا عنوان آن.',
+                ]);
+        $legacyBrandKey = trim((string) ($values['_jaam_brand_key'] ?? ''));
+        if ('' !== $legacyBrandKey && $brandTermId <= 0) {
+            $html .= '<p class="jaam-metabox-warning" role="status">'
+                . esc_html__('برای این محصول برند قدیمی «', 'jaamstore')
+                . esc_html($legacyBrandKey)
+                . esc_html__('» ثبت شده است و فعلاً فقط خوانده می‌شود؛ برای تثبیت، همان برند را از فهرست بالا انتخاب و محصول را ذخیره کنید تا فقط یک منبع برند دستی بماند.', 'jaamstore')
+                . '</p>';
+        }
+        $html .= '</fieldset>';
+
         // Section 2: colors.
         $html .= '<fieldset class="jaam-metabox-section"><legend>'
             . esc_html__('رنگ‌بندی محصول', 'jaamstore') . '</legend>'
