@@ -271,9 +271,17 @@ jobs:
           echo "PRODUCT_URL=$(grep '^PRODUCT_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
           echo "POST_URL=$(grep '^POST_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
 
+      - name: Install HTTP shop probe (mu-plugin, diagnostics)
+        run: |
+          mkdir -p "$WP_PATH/wp-content/mu-plugins"
+          cp tools/ci/probe-mu.php "$WP_PATH/wp-content/mu-plugins/jaam-ci-probe.php"
+          ls -la "$WP_PATH/wp-content/mu-plugins/"
+
       - name: Probe shop over HTTP right after seed (diagnostics)
         run: |
+          rm -f /tmp/jaamprobe.json
           code=$(curl -s -o /tmp/shop-after-seed.html -w '%{http_code}' "$BASE_URL/shop/")
+          echo "::warning title=shop-probe-json::$(cat /tmp/jaamprobe.json 2>/dev/null | sed 's/%/%25/g' | cut -c1-3000 || echo missing)"
           echo "::warning title=shop-after-seed-http::$code"
           echo "::warning title=shop-after-seed-cards::$(grep -c 'product-card' /tmp/shop-after-seed.html || true)"
           echo "::warning title=shop-after-seed-jm::$(grep -o 'JM CI Product' /tmp/shop-after-seed.html | wc -l | tr -d ' ')"
