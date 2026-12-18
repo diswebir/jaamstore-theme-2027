@@ -244,23 +244,33 @@ trait PriceGuardClassicArchive
      * widget prints min/max bounds from a direct lookup
      * aggregate; exclude inquiry+hidden rows inside its
      * product subquery so bounds never reveal them.
-     * Editors exempt; unknown SQL shape left untouched
-     * only when it cannot be the widget aggregate. */
+     * Hidden is term-based: Woo stores catalog visibility
+     * only as product_visibility terms (both
+     * exclude-from-catalog + exclude-from-search) and never
+     * writes `_visibility` postmeta (kept as legacy belt).
+     * Editors exempt; a lookup aggregate whose shape is
+     * unknown (reshaped by another filter, missing tables)
+     * fails closed to a safe empty aggregate (NULL bounds,
+     * widget hides itself) instead of leaking bounds. */
     public static function guardPriceFilterSql(
         mixed $sql, mixed $metaQuerySql = null,
         mixed $taxQuerySql = null
     ): mixed {
         global $wpdb;
         if (!is_string($sql) || self::classicEditorExempt()
-            || !is_object($wpdb ?? null) || empty($wpdb->posts)
-            || empty($wpdb->postmeta)
-            || !str_contains($sql, 'wc_product_meta_lookup')
-            || !str_contains($sql, (string) $wpdb->posts)) {
+            || !str_contains($sql, 'wc_product_meta_lookup')) {
             return $sql;
         }
         $trimmed = rtrim($sql);
-        if (!str_ends_with($trimmed, ')')) {
-            return $sql;
+        if (!is_object($wpdb ?? null) || empty($wpdb->posts)
+            || empty($wpdb->postmeta)
+            || empty($wpdb->term_relationships)
+            || empty($wpdb->term_taxonomy)
+            || empty($wpdb->terms)
+            || !str_contains($sql, (string) $wpdb->posts)
+            || !str_ends_with($trimmed, ')')) {
+            return 'SELECT NULL AS min_price,'
+                . ' NULL AS max_price';
         }
         $exclusion = " AND NOT EXISTS (SELECT 1 FROM "
             . "{$wpdb->postmeta} jaam_pf_pm WHERE "
@@ -268,7 +278,20 @@ trait PriceGuardClassicArchive
             . "jaam_pf_pm.meta_key = '_jaam_price_mode' AND "
             . "jaam_pf_pm.meta_value = 'inquiry') OR ("
             . "jaam_pf_pm.meta_key = '_visibility' AND "
-            . "jaam_pf_pm.meta_value = 'hidden')))";
+            . "jaam_pf_pm.meta_value = 'hidden')))"
+            . " AND NOT EXISTS (SELECT 1 FROM "
+            . "{$wpdb->term_relationships} jaam_pf_tr JOIN "
+            . "{$wpdb->term_taxonomy} jaam_pf_tt ON "
+            . "jaam_pf_tt.term_taxonomy_id = "
+            . "jaam_pf_tr.term_taxonomy_id JOIN "
+            . "{$wpdb->terms} jaam_pf_t ON "
+            . "jaam_pf_t.term_id = jaam_pf_tt.term_id WHERE "
+            . "jaam_pf_tr.object_id = {$wpdb->posts}.ID AND "
+            . "jaam_pf_tt.taxonomy = 'product_visibility' AND "
+            . "jaam_pf_t.slug IN ('exclude-from-catalog',"
+            . " 'exclude-from-search') GROUP BY "
+            . "jaam_pf_tr.object_id HAVING "
+            . "COUNT(DISTINCT jaam_pf_t.slug) = 2)";
         return substr($trimmed, 0, -1) . $exclusion . ')';
     }
 

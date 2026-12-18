@@ -1,0 +1,10 @@
+[PASS] shop HTML grep
+[PASS] single HTML+JSON-LD grep
+[PASS] variable single grep
+[PASS] grouped single grep
+[PASS] price-filter widget bounds
+[PASS] widget SQL term-hidden + fail-closed live
+[PASS] shortcode price/on_sale oracle
+[PASS] shortcode GET orderby oracle
+[PASS] products widget price/onsale oracle
+9/9 PASS

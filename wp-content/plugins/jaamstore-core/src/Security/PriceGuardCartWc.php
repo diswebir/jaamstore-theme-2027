@@ -61,6 +61,26 @@ trait PriceGuardCartWc
     }
 
     /**
+     * `woocommerce_cart_item_is_purchasable` (session load
+     * only): since fix round 5 inquiry/non-public products
+     * are is_purchasable=false, so Woo's session load would
+     * drop a flipped cart item itself with a generic error
+     * notice (409 woocommerce_rest_cart_item_error) before
+     * guardCartLoaded can remove it. Keep bad items through
+     * the load so the guard removal below runs and checkout
+     * answers 409 jaam_inquiry_item_removed with the
+     * corrected cart. Normal products keep Woo's verdict.
+     */
+    public static function guardCartItemIsPurchasable(
+        mixed $purchasable, mixed $key = null,
+        mixed $values = null, mixed $product = null
+    ): mixed {
+        return is_object($product)
+            && self::isBad(self::stateFromObject($product))
+            ? true : $purchasable;
+    }
+
+    /**
      * `woocommerce_cart_loaded_from_session`: remove items
      * that became inquiry/non-public after being added, in
      * every cart read, before totals are built; recalculate

@@ -55,7 +55,10 @@ No commit/push. `refrence/` untouched.
 - Live full serial (`live-output.txt`, raw):
   **104/104 not-failed, 0 FAIL, 4 SKIP** (incl. new classic
   HTML+JSON-LD grep + normal-price-present checks in probe;
-  checkout bacs + 409 PASS). Marker/backup 1694980B/restore
+  checkout + 409 and wc/v3 seller were SKIP in this run —
+  no payment method / seller creds; corrected in fix
+  round 6, audit round 6 QA, where they really PASS).
+  Marker/backup 1694980B/restore
   verified: home=200, published=6, symlinks back, marker
   removed. (One earlier run was interrupted by a runtime
   restart mid-probe; harness pre-cleaned to 6 products and

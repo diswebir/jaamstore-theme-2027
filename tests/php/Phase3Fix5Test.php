@@ -104,6 +104,9 @@ final class Phase3Fix5Test extends TestCase
         $GLOBALS['wpdb'] = (object) [
             'posts' => 'wp_posts',
             'postmeta' => 'wp_postmeta',
+            'term_relationships' => 'wp_term_relationships',
+            'term_taxonomy' => 'wp_term_taxonomy',
+            'terms' => 'wp_terms',
         ];
         // Inquiry parent 39 + variation 41 for resolveStates.
         $GLOBALS['jaam_test_posts'] = [

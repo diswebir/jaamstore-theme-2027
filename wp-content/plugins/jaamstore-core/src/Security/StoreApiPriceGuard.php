@@ -241,6 +241,8 @@ final class StoreApiPriceGuard
             ['woocommerce_store_api_validate_add_to_cart',
                 'action', PHP_INT_MAX, 2,
                 'guardStoreValidateAddToCart'],
+            ['woocommerce_cart_item_is_purchasable', 'filter',
+                PHP_INT_MAX, 4, 'guardCartItemIsPurchasable'],
             ['woocommerce_cart_loaded_from_session', 'action',
                 PHP_INT_MAX, 1, 'guardCartLoaded'],
             ['woocommerce_store_api_cart_errors', 'action',
