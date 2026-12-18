@@ -149,8 +149,9 @@ if (class_exists('SQLite3')) {
         public $prefix = '';
         function esc_like($s){ return $s; }
         function prepare($format,...$values){
-            return preg_replace_callback('/%[sd]/',static function ($match) use (&$values) {
+            return preg_replace_callback('/%[sdi]/',static function ($match) use (&$values) {
                 $value = array_shift($values);
+                if ($match[0] === '%i') { return '`'.str_replace('`','``',$value).'`'; }
                 return $match[0] === '%d' ? (string)(int)$value : "'".SQLite3::escapeString((string)$value)."'";
             },$format);
         }
@@ -163,7 +164,7 @@ if (class_exists('SQLite3')) {
     ] as [$id,$search_index,$brand,$storage,$ram,$price,$rank]) {
         $db->exec("INSERT INTO posts VALUES ($id,$id)");
         $can_order = (int)($price > 0);
-        $brandKey = JaamStore\Catalog\IndexStore::brandKey($brand);
+        $brandKey = JaamStore\Catalog\IndexStore::brand_key($brand);
         $db->exec("INSERT INTO jaam_catalog VALUES ($id,'$brand',$brandKey,$price,$can_order,$rank)");
         foreach (JaamStore\Catalog\IndexStore::tokens($search_index) as $token) {
             $db->exec("INSERT INTO jaam_tokens VALUES ($id,'$token')");

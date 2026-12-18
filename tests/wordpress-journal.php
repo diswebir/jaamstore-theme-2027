@@ -80,13 +80,17 @@ $assert(!str_contains($journal, 'عنوان محافظت شده'), 'protected po
 $size = get_option('posts_per_page');
 update_option('posts_per_page', 2);
 $_GET['journal_page'] = '2';
+    $_SERVER["QUERY_STRING"] = http_build_query($_GET);
 $second = $render('page', 'page_id=' . $mappedPages['blog']);
 unset($_GET['journal_page']);
+    $_SERVER["QUERY_STRING"] = http_build_query($_GET);
 $assert(!str_contains($second, 'article-feature') && str_contains($second, 'journal_page=3'), 'pagination');
 update_option('posts_per_page', $size);
 $_GET['article_q'] = 'آزمون مجله 4 دوربین';
+    $_SERVER["QUERY_STRING"] = http_build_query($_GET);
 $search = $render('page', 'page_id=' . $mappedPages['blog']);
 unset($_GET['article_q']);
+    $_SERVER["QUERY_STRING"] = http_build_query($_GET);
 $assert(
     substr_count($search, 'class="article-card"') === 1 &&
         str_contains($search, 'آزمون مجله 4 دوربین</h2>') &&

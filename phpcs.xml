@@ -2,13 +2,9 @@
 <ruleset name="JaamStore">
     <file>wp-content/themes/jaamstore</file>
     <arg name="extensions" value="php"/>
-    <rule ref="Generic.PHP.DisallowShortOpenTag"/>
-    <rule ref="Generic.PHP.DisallowAlternativePHPTags"/>
-    <rule ref="Generic.Files.ByteOrderMark"/>
-    <rule ref="Generic.Files.LineEndings"/>
-    <rule ref="Generic.WhiteSpace.DisallowTabIndent"/>
-    <rule ref="Generic.CodeAnalysis.EmptyStatement"/>
-    <rule ref="Generic.CodeAnalysis.UnconditionalIfStatement"/>
-    <rule ref="Generic.PHP.DeprecatedFunctions"/>
-    <rule ref="Generic.PHP.DiscourageGoto"/>
+    <!-- The autoloader maps namespaced classes directly to case-sensitive PSR-4 paths. -->
+    <rule ref="WordPress-Core">
+        <exclude name="WordPress.Files.FileName"/>
+    </rule>
+    <rule ref="WordPress.Security"/>
 </ruleset>

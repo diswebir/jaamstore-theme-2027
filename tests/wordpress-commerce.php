@@ -161,9 +161,11 @@ $paid->add_product(wc_get_product($fixture),1);
 $paid->calculate_totals();
 $thankYou = static function ($order,$key) {
     $_GET['key']=$key;
+    $_SERVER["QUERY_STRING"] = http_build_query($_GET);
     ob_start();
     do_action('woocommerce_thankyou',$order->get_id());
     unset($_GET['key']);
+    $_SERVER["QUERY_STRING"] = http_build_query($_GET);
     return ob_get_clean();
 };
 $paid->update_status('failed');

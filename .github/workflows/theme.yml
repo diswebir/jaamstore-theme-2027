@@ -20,7 +20,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: mysqli, sqlite3, mbstring, xml
-          tools: wp-cli, phpcs:3.13.5, phpstan:2.1.32
+          tools: wp-cli, phpstan:2.1.32
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,7 +30,7 @@ jobs:
           for f in wp-content/themes/jaamstore/assets/js/*.js; do node --check "$f"; done
           node tools/build-css.mjs
           git diff --exit-code -- '*.min.css'
-          phpcs --standard=phpcs.xml
+          bash tools/wpcs.sh
           bash tools/quality-stubs.sh
           phpstan analyse --no-progress --debug --memory-limit=3G
       - run: php tests/catalog.php

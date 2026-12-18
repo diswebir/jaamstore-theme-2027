@@ -13,9 +13,9 @@ $expect = static function ($condition,$description) use (&$checks) {
     if (!$condition) { throw new RuntimeException($description); }
     $checks++;
 };
-Permalinks::ensurePages();
+Permalinks::ensure_pages();
 $pages = get_option('jaam_pages');
-Permalinks::ensurePages();
+Permalinks::ensure_pages();
 $expect(count(array_unique($pages)) === 14 && $pages === get_option('jaam_pages'),'page creation not idempotent');
 foreach (['مقایسه'=>'compare','وبلاگ'=>'blog','لیست-علاقه-مندی'=>'wishlist','سوالات-متداول'=>'faq',
           'قوانین-و-مقررات'=>'terms','مجوز-ها'=>'licenses','ارتباط-با-ما'=>'contact'] as $path=>$key) {

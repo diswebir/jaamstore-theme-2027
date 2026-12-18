@@ -1,2 +1,2 @@
 <?php
-get_template_part('template-parts/magazine/archive');
+get_template_part( 'template-parts/magazine/archive' );
