@@ -25,10 +25,10 @@ namespace JaamStoreCore\Support;
  * turns the failure shape into an error response, never a fake
  * «انجام شد». Existing system pages are never overwritten (block
  * cart/checkout replacement needs its own report + confirmation,
- * phase 1); only missing pages are created empty. The phase-3
- * search-index table does not exist yet, so rebuild_index clears
- * the picker search cache, recounts the catalog and says exactly
- * that instead of claiming an index was rebuilt.
+ * phase 1); only missing pages are created empty. Phase 3
+ * (integration E): rebuild_index starts the real catalog
+ * backfill through CatalogWiring and reports its progress;
+ * without a wired service in this request it says exactly that.
  */
 final class SystemTools
 {
@@ -188,6 +188,26 @@ final class SystemTools
         if (function_exists('delete_transient')) {
             delete_transient('jaam_sku_health_cache');
         }
+        // Phase 3: catalog result/facet cache invalidates by
+        // generation bump (all scopes, all families) and expired
+        // transient-ledger rows are purged; live entries stay
+        // registered, never prefix-scanned.
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        if (is_object($wpdb) && method_exists($wpdb, 'query')
+            && method_exists($wpdb, 'prepare')) {
+            $prefix = (string) ($wpdb->prefix ?? 'wp_');
+            foreach (['count', 'price', 'search'] as $family) {
+                $wpdb->query($wpdb->prepare(
+                    "INSERT INTO `{$prefix}jaam_cache_generations`"
+                    . ' (scope, family, generation, updated_at)'
+                    . " VALUES ('all', %s, 1, UTC_TIMESTAMP())"
+                    . ' ON DUPLICATE KEY UPDATE'
+                    . ' generation = generation + 1,'
+                    . ' updated_at = UTC_TIMESTAMP()', $family));
+            }
+            $wpdb->query("DELETE FROM `{$prefix}jaam_transient_ledger`"
+                . ' WHERE expires_at <= UTC_TIMESTAMP()');
+        }
         if (function_exists('wp_cache_flush')) {
             wp_cache_flush();
         }
@@ -196,10 +216,11 @@ final class SystemTools
     }
 
     /**
-     * Search-index rebuild, phase-2 honest scope: the phase-3 index
-     * table is not built yet, so this clears the picker search
-     * cache, recounts the published catalog, stamps the run and
-     * reports those facts — it never claims an index exists.
+     * Catalog index rebuild (phase 3, integration E): starts the
+     * chunked backfill through the wired IndexService and reports
+     * done/total; the picker search cache is cleared too. Without
+     * a wired service (degrade / stub process) it recounts and
+     * says the backfill did not start — never a fake rebuild.
      *
      * @return string|array{ok:false,message:string}
      */
@@ -224,9 +245,22 @@ final class SystemTools
         if (function_exists('update_option')) {
             update_option('jaam_search_index_rebuilt_at', time(), false);
         }
-        return 'کش جستجو پاک شد (' . $removed . ' مورد) و کاتالوگ شمرده شد: '
-            . $products . ' محصول منتشرشده و ' . $categories . ' دسته. '
-            . 'جدول ایندکس جستجو در فاز ۳ ساخته می‌شود و هنوز وجود ندارد.';
+        $service = class_exists('JaamStoreCore\\Catalog\\CatalogWiring')
+            ? \JaamStoreCore\Catalog\CatalogWiring::service() : null;
+        if (null === $service) {
+            return 'کش جستجو پاک شد (' . $removed . ' مورد) و کاتالوگ شمرده شد: '
+                . $products . ' محصول منتشرشده و ' . $categories . ' دسته. '
+                . 'سرویس ایندکس کاتالوگ در این درخواست ثبت نشده است و '
+                . 'بازسازی ایندکس شروع نشد.';
+        }
+        $result = $service->backfill()->start();
+        $status = $service->backfill()->status();
+        $started = !empty($result['started']);
+        return 'کش جستجو پاک شد (' . $removed . ' مورد). '
+            . 'ایندکس کاتالوگ: ' . $status['done'] . ' از ' . $status['total']
+            . ' محصول؛ ' . ($started
+                ? 'بازسازی ایندکس شروع شد و در پس‌زمینه ادامه پیدا می‌کند.'
+                : 'بازسازی ایندکس از قبل در حال اجراست.');
     }
 
     /** Delete jaam_search_* transients; returns how many rows went. */

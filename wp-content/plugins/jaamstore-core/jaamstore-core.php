@@ -171,6 +171,25 @@ register_activation_hook(
 			if ( class_exists( 'JaamStoreCore\\Pricing\\HeldPriceEscalation' ) ) {
 				\JaamStoreCore\Pricing\HeldPriceEscalation::schedule();
 			}
+			// Phase 3 (integration E): governing migration
+			// registry (catalog index + rate limits + cache
+			// generations + transient ledger), daily reconcile
+			// schedule, and the automatic backfill on activation
+			// (with WooCommerce active; without it the tables
+			// exist and the init trigger starts the backfill
+			// once WooCommerce and products are present).
+			jaamstore_core_register_autoloader();
+			if ( class_exists( 'JaamStoreCore\\Migration\\Registry' ) ) {
+				\JaamStoreCore\Migration\Registry::run();
+			}
+			if ( class_exists( 'JaamStoreCore\\Catalog\\BackfillScheduler' ) ) {
+				\JaamStoreCore\Catalog\BackfillScheduler::scheduleDailyReconcile();
+			}
+			if ( class_exists( 'WooCommerce' )
+				&& class_exists( 'JaamStoreCore\\Catalog\\CatalogWiring' ) ) {
+				\JaamStoreCore\Catalog\CatalogWiring::makeService()
+					->maybeStartBackfill( true );
+			}
 			return;
 		}
 		if ( ! function_exists( 'deactivate_plugins' ) ) {
@@ -207,6 +226,13 @@ register_deactivation_hook(
 		}
 		if ( class_exists( 'JaamStoreCore\\Pricing\\HeldPriceEscalation' ) ) {
 			\JaamStoreCore\Pricing\HeldPriceEscalation::unschedule();
+		}
+		// Phase 3 (integration E): cancel catalog scheduler
+		// groups (backfill/reconcile/single + orders group);
+		// index data and tables stay (deactivation keeps data).
+		jaamstore_core_register_autoloader();
+		if ( class_exists( 'JaamStoreCore\\Catalog\\BackfillScheduler' ) ) {
+			\JaamStoreCore\Catalog\BackfillScheduler::unscheduleAll();
 		}
 	}
 );
@@ -261,6 +287,10 @@ function jaamstore_core_uninstall() {
 		// including phase-1 index options; deactivation
 		// remains the data-keeping path.
 		'jaamstore_index_version', 'jaamstore_rebuild_progress',
+		// Phase 3 (integration E): migration registry version +
+		// catalog backfill/pending/reconcile state.
+		'jaam_schema_version', 'jaam_catalog_backfill_state',
+		'jaam_catalog_pending_single', 'jaam_catalog_reconcile_report',
 	);
 	foreach ( $jaam_options as $option ) {
 		delete_option( $option );
@@ -278,6 +308,10 @@ function jaamstore_core_uninstall() {
 	if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 		wp_clear_scheduled_hook( 'jaam_held_price_escalation_check' );
 		wp_clear_scheduled_hook( 'jaam_price_batch_recovery_check' );
+		// Phase 3 catalog scheduler hooks.
+		wp_clear_scheduled_hook( 'jaam_catalog_backfill' );
+		wp_clear_scheduled_hook( 'jaam_catalog_reconcile' );
+		wp_clear_scheduled_hook( 'jaam_catalog_index_single' );
 	}
 	if ( class_exists( 'JaamStoreCore\\Options\\SchemaSetup' ) ) {
 		\JaamStoreCore\Options\SchemaSetup::dropTables();
@@ -331,7 +365,8 @@ function jaamstore_core_uninstall() {
 		) );
 		// Exact meta keys this plugin/theme creates.
 		$jaam_meta_keys = array(
-			'_jaam_brand_key', '_jaam_caption', '_jaam_cat_art',
+			'_jaam_brand_key', '_jaam_brand_term_id',
+			'_jaam_caption', '_jaam_cat_art',
 			'_jaam_colors', '_jaam_contact_channels',
 			'_jaam_contact_hours', '_jaam_contact_map_iframe',
 			'_jaam_contact_store_image', '_jaam_custom_specs',
@@ -379,6 +414,9 @@ function jaamstore_core_uninstall() {
 			'jaam_offers', 'jaam_capacities', 'jaam_sessions',
 			'jaam_catalog_tokens', 'jaam_tokens', 'jaam_landings',
 			'jaam_rum_samples',
+			// Phase 3 registry tables (integration E).
+			'jaam_rate_limits', 'jaam_cache_generations',
+			'jaam_transient_ledger', 'jaam_migrations',
 		) as $suffix ) {
 			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$suffix}" );
 		}
@@ -495,31 +533,8 @@ add_action(
 			define( 'JAAMSTORE_CORE_FILE', __FILE__ );
 		}
 
-		/**
-		 * PSR-4 autoloader for the domain layer: JaamStoreCore\ -> src/
-		 * (first consumer is Media\SvgSanitizer, JS-P1-T32). Class-name
-		 * containment (security S-9): only a plain PSR-4 name may
-		 * become a path inside src/.
-		 */
-		spl_autoload_register(
-			static function ( $class ) {
-				$prefix = 'JaamStoreCore\\';
-				if ( 0 !== strpos( $class, $prefix ) ) {
-					return;
-				}
-				$relative = substr( $class, strlen( $prefix ) );
-				if ( ! preg_match( '/^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)*$/', $relative ) ) {
-					return;
-				}
-				$base = realpath( __DIR__ . '/src' );
-				$file = __DIR__ . '/src/' . str_replace( '\\', '/', $relative ) . '.php';
-				$real = is_readable( $file ) ? realpath( $file ) : false;
-				if ( false !== $base && false !== $real
-					&& 0 === strpos( $real, $base . DIRECTORY_SEPARATOR ) ) {
-					require_once $real;
-				}
-			}
-		);
+		// PSR-4 autoloader (containment S-9), post-guard only.
+		jaamstore_core_register_autoloader();
 
 		/**
 		 * HPOS compatible, Cart/Checkout Blocks consciously
@@ -566,6 +581,11 @@ add_action(
 		// clear_cache / rebuild_index) — core handlers for the panel's
 		// jaam_panel_tool_{tool} filters, honest failure shape.
 		\JaamStoreCore\Support\SystemTools::register();
+		// Phase 3 (integration E): catalog index hooks +
+		// scheduler handlers, GET /jaamstore/v1/catalog on
+		// rest_api_init, Store API price-leak guard, migration
+		// registry drift + empty-index backfill trigger on init.
+		\JaamStoreCore\Catalog\CatalogWiring::register();
 		// Fix round 2 (architect B6): cheap version check on
 		// every init (front-end REST/cron included), plus a
 		// self-heal pass on admin_init that recreates a table
@@ -605,3 +625,42 @@ function jaamstore_core_theme_compatible( $theme_version ) {
 		&& version_compare( $theme_version, $m[2], '<' );
 }
 }
+
+/**
+ * PSR-4 autoloader for the domain layer (JaamStoreCore\ -> src/),
+ * with class-name containment (security S-9): only a plain PSR-4
+ * name may become a path inside src/. Registered post-guard on
+ * plugins_loaded, and inside the activation/deactivation hooks
+ * only (phase-3 integration E: migration registry + catalog
+ * wiring need the domain layer there; activation precedes
+ * plugins_loaded). Never registered pre-guard per request.
+ */
+if ( ! function_exists( 'jaamstore_core_register_autoloader' ) ) {
+	function jaamstore_core_register_autoloader() {
+		static $registered = false;
+		if ( $registered ) {
+			return;
+		}
+		$registered = true;
+		spl_autoload_register(
+			static function ( $class ) {
+				$prefix = 'JaamStoreCore\\';
+				if ( 0 !== strpos( $class, $prefix ) ) {
+					return;
+				}
+				$relative = substr( $class, strlen( $prefix ) );
+				if ( ! preg_match( '/^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)*$/', $relative ) ) {
+					return;
+				}
+				$base = realpath( __DIR__ . '/src' );
+				$file = __DIR__ . '/src/' . str_replace( '\\', '/', $relative ) . '.php';
+				$real = is_readable( $file ) ? realpath( $file ) : false;
+				if ( false !== $base && false !== $real
+					&& 0 === strpos( $real, $base . DIRECTORY_SEPARATOR ) ) {
+					require_once $real;
+				}
+			}
+		);
+	}
+}
+

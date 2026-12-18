@@ -271,11 +271,11 @@ describe('PHP coverage denominator 90/97 (GW21 phase-3-entry recount: A RestDisp
       'themes/jaamstore/woocommerce/single-product.php',
       'themes/jaamstore/sidebar-shop.php',
     ];
-    expect(all).toHaveLength(97);
-    expect(denominator).toHaveLength(90);
+    expect(all).toHaveLength(155); // phase-3 E recount
+    expect(denominator).toHaveLength(148);
     expect([...denominator, ...shells].sort()).toEqual(all);
     const config = read('phpunit.xml.dist');
-    expect(config).toContain('90 of 97');
+    expect(config).toContain('148 of 155');
     for (const name of ['jaamstore-core.php', 'functions.php', 'index.php',
       'woo-classic.php', 'woocommerce/archive-product.php',
       'woocommerce/single-product.php', 'sidebar-shop.php']) {

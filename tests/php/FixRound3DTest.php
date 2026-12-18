@@ -69,7 +69,7 @@ final class FixRound3DTest extends TestCase
     {
         // Sibling branches in the same stub-free process: cache clear
         // reports 0 removed (no $wpdb), rebuild reports 0/0 and says
-        // the phase-3 index table does not exist yet.
+        // no catalog service is wired in this process (phase 3 E).
         [$exit, $out] = $this->runCleanPhp(
             'echo \\JaamStoreCore\\Support\\SystemTools::runClearCache(), "\n",'
             . ' \\JaamStoreCore\\Support\\SystemTools::runRebuildIndex();'
@@ -77,6 +77,6 @@ final class FixRound3DTest extends TestCase
         self::assertSame(0, $exit, $out);
         self::assertStringContainsString('کش پاک شد: 0', $out);
         self::assertStringContainsString('0 محصول منتشرشده و 0 دسته', $out);
-        self::assertStringContainsString('هنوز وجود ندارد', $out);
+        self::assertStringContainsString('شروع نشد', $out);
     }
 }
