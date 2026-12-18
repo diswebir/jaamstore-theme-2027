@@ -200,9 +200,17 @@ jobs:
         run: |
           cp -r jaamstore "$WP_PATH/wp-content/themes/jaamstore"
           ls "$WP_PATH/wp-content/themes/jaamstore" | head -8 | tr '\n' '|' | sed 's/%/%25/g' | while IFS= read -r l; do echo "::warning title=theme-files::${l}"; done
-          wp theme activate jaamstore --path="$WP_PATH"
-          echo "::warning title=stylesheet-after-activate::$(wp option get stylesheet --path="$WP_PATH" | sed 's/%/%25/g')"
+          wp theme activate jaamstore --path="$WP_PATH" > /tmp/step.log 2>&1 || true
+          echo "::warning title=activate-cli-out::$(tail -c 1200 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')"
+          echo "::warning title=stylesheet-after-cli-activate::$(wp option get stylesheet --path="$WP_PATH" | sed 's/%/%25/g')"
+          # اگر فعال‌سازی CLI نچسبید، با API هسته switch_theme می‌کنیم (قطعی و بدون ابهام).
+          if [ "$(wp option get stylesheet --path="$WP_PATH")" != "jaamstore" ]; then
+            out=$(wp eval 'switch_theme("jaamstore"); echo "stylesheet=" . get_option("stylesheet");' --path="$WP_PATH" 2>&1)
+            echo "::warning title=switch-theme-eval::$(printf '%s' "$out" | tr '\n' '|' | sed 's/%/%25/g')"
+          fi
+          echo "::warning title=stylesheet-final::$(wp option get stylesheet --path="$WP_PATH" | sed 's/%/%25/g')"
           wp theme list --path="$WP_PATH" --fields=name,status | grep -i jaam | sed 's/%/%25/g' | while IFS= read -r l; do echo "::warning title=theme-list::${l}"; done
+          [ "$(wp option get stylesheet --path="$WP_PATH")" = "jaamstore" ] || { echo "::error title=theme-not-active::stylesheet is not jaamstore after activation attempts"; exit 1; }
 
       - name: Custom order status wc-jaam-awaiting is registered
         run: |
