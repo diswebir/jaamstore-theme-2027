@@ -1,0 +1,8 @@
+[PASS] store grouped list neutralised
+[PASS] store grouped single neutralised
+[PASS] store grouped min/max+binary oracle zero
+[PASS] store grouped orderby=price oracle
+[PASS] store grouped on_sale oracle
+[PASS] catalog grouped exact-range oracle zero
+[PASS] store normal present
+7/7 PASS

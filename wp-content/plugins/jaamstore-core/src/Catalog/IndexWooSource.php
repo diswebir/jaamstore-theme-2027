@@ -129,7 +129,7 @@ final class IndexWooSource implements TypedIndexSource
             'regular_price' => $this->money($product, 'get_regular_price'),
             'stock_status' => method_exists($product, 'get_stock_status')
                 ? (string) $product->get_stock_status() : 'instock',
-            'inquiry' => 'inquiry' === $this->meta($productId, '_jaam_price_mode'),
+            'inquiry' => $this->isInquiry($product, $productId, $type),
             'purchasable' => method_exists($product, 'is_purchasable')
                 ? (bool) $product->is_purchasable() : false,
             'image' => $this->image($imageId),
@@ -177,6 +177,54 @@ final class IndexWooSource implements TypedIndexSource
         return (int) $wpdb->get_var(
             "SELECT COUNT(*) FROM {$wpdb->posts}"
             . " WHERE post_type = 'product' AND post_status = 'publish'");
+    }
+
+    /** Fix8: grouped parent price aggregates children, so a
+     * bad (inquiry/hidden/non-public/missing) child makes the
+     * parent inquiry in the index (no price_min/max oracle). */
+    private function isInquiry(object $product, int $id, string $type): bool
+    {
+        if ('inquiry' === $this->meta($id, '_jaam_price_mode')) {
+            return true;
+        }
+        if ('grouped' !== $type || !method_exists($product, 'get_children')) {
+            return false;
+        }
+        foreach ((array) $product->get_children() as $childId) {
+            $childId = (int) $childId;
+            if ('inquiry' === $this->meta($childId, '_jaam_price_mode')) {
+                return true;
+            }
+            $child = wc_get_product($childId);
+            if (!is_object($child)
+                || (method_exists($child, 'get_status')
+                    && 'publish' !== (string) $child->get_status())
+                || (method_exists($child, 'get_catalog_visibility')
+                    && 'hidden' === (string) $child->get_catalog_visibility())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Fix8: grouped parents listing $productId in the
+     * serialized `_children` meta (child change re-index).
+     * @return list<int> */
+    public function groupedParentIds(int $productId): array
+    {
+        global $wpdb;
+        if (!is_object($wpdb ?? null) || empty($wpdb->postmeta)
+            || !method_exists($wpdb, 'get_col')
+            || !method_exists($wpdb, 'prepare')) {
+            return [];
+        }
+        $ids = $wpdb->get_col($wpdb->prepare(
+            "SELECT post_id FROM {$wpdb->postmeta}"
+            . " WHERE meta_key = '_children' AND (meta_value LIKE %s"
+            . " OR meta_value LIKE %s)",
+            '%i:' . $productId . ';%',
+            '%:"' . $productId . '";%'));
+        return array_values(array_map('intval', (array) $ids));
     }
 
     public function parentId(int $productId): int

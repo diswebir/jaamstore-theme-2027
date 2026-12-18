@@ -196,7 +196,11 @@ trait PriceGuardRestDispatch
             }
             $seen[$oid] = true;
         }
-        if (self::isInquiryDto($node)) {
+        if (self::isInquiryDto($node)
+            // Fix8: grouped DTO price aggregates children.
+            || (self::isPriceDtoNode($node)
+                && self::groupedChildState(
+                    $node, null, true)['bad'])) {
             return self::neutraliseDto($node, $changed);
         }
         foreach (self::entries($node) as $key => $value) {

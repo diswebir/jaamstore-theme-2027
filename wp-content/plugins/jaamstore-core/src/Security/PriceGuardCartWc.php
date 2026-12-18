@@ -211,8 +211,23 @@ trait PriceGuardCartWc
                 ?? ['public' => false, 'inquiry' => true]);
         $canEdit = function_exists('current_user_can')
             && current_user_can('edit_products');
-        if (!$state['inquiry']
-            && ($state['public'] || $canEdit)) {
+        // Fix8: grouped parent aggregates child prices;
+        // inquiry child scrubs for every role, non-public
+        // child for non-editors (classicBadProduct mirror).
+        $child = self::groupedChildState($data);
+        if (is_object($object)
+            && method_exists($object, 'get_children')) {
+            $extra = self::groupedChildState(
+                ['grouped_items' => $object->get_children()]);
+            $child['bad'] = $child['bad'] || $extra['bad'];
+            $child['inquiry'] = $child['inquiry']
+                || $extra['inquiry'];
+            $child['ids'] = array_values(array_unique(
+                array_merge($child['ids'], $extra['ids'])));
+        }
+        if (!$state['inquiry'] && !$child['inquiry']
+            && ($canEdit
+                || ($state['public'] && !$child['bad']))) {
             return $response;
         }
         // Text-strip values: stored price + keyed synonyms
@@ -221,6 +236,10 @@ trait PriceGuardCartWc
             $id > 0 ? self::collectPriceValues($id) : [],
             self::collectKeyedValues($data),
             self::collectExtensionValues($data));
+        foreach ($child['ids'] as $childId) {
+            $values = array_merge($values,
+                self::collectPriceValues($childId));
+        }
         foreach (['price', 'regular_price', 'sale_price',
                   'price_html'] as $key) {
             if (array_key_exists($key, $data)) {

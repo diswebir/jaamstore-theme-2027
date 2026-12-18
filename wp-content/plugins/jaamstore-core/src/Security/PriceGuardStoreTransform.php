@@ -4,11 +4,9 @@ declare(strict_types=1);
 namespace JaamStoreCore\Security;
 
 /**
- * StoreApiPriceGuard seam: Store API node transform (products, cart, totals).
- * Methods moved verbatim from StoreApiPriceGuard at fix
- * round 2 integration (ADR-027 capped seams); behaviour
- * is locked by Phase3Fix2ATest/Phase3CTest. Private
- * state/constants stay on the using class.
+ * StoreApiPriceGuard seam: Store API node transform
+ * (products, cart, totals); ADR-027 capped seam, behaviour
+ * locked by Phase3Fix2ATest/Phase3CTest.
  */
 trait PriceGuardStoreTransform
 {
@@ -16,11 +14,8 @@ trait PriceGuardStoreTransform
      * Scrub one Store API payload (product/list/variation/
      * cart/checkout/error/batch/collection-data, nested).
      * Idempotent; depth-capped; cycle-safe.
-     *
-     * @param null|callable(int[]):array $resolver Batch state
-     *        resolver; defaults to resolveStates().
-     * @return array{data:mixed,root_removed:bool,
-     *     list_removed:int,unknown_price_keys:string[]}
+     * @param null|callable(int[]):array $resolver defaults resolveStates()
+     * @return array{data:mixed,root_removed:bool,list_removed:int,unknown_price_keys:string[]}
      */
     public static function scrubStoreData(
         mixed $data, ?callable $resolver = null
@@ -45,6 +40,55 @@ trait PriceGuardStoreTransform
         ];
     }
 
+    /** Fix8: grouped child ids from node lists, else `_children`
+     * meta (grouped type / caller-asserted product); simple and
+     * variable nodes skip the meta. @return int[] */
+    private static function groupedChildIds(
+        mixed $node, bool $metaFallback = false): array {
+        $ids = [];
+        foreach (['grouped_items', 'grouped_products'] as $key) {
+            $list = self::get($node, $key);
+            foreach (is_array($list) ? $list : [] as $item) {
+                $id = is_scalar($item) ? (int) $item : self::nodeId($item);
+                if ($id > 0) { $ids[$id] = $id; }
+            }
+        }
+        $id = self::nodeId($node);
+        if ([] === $ids && $id > 0 && function_exists('get_post_meta')
+            && ($metaFallback || 'grouped' === (string) self::get($node, 'type'))) {
+            $children = get_post_meta($id, '_children', true);
+            foreach (is_array($children) ? $children : [] as $child) {
+                if ((int) $child > 0) { $ids[(int) $child] = (int) $child; }
+            }
+        }
+        return array_values($ids);
+    }
+
+    /** Fix8 mirror of classicBadProduct: any bad (inquiry /
+     * non-public) grouped child taints the parent aggregate
+     * price; missing state fails closed.
+     * @param null|array<int,array{public:bool,inquiry:bool}> $states
+     * @return array{bad:bool,inquiry:bool,ids:int[]} */
+    private static function groupedChildState(
+        mixed $node, ?array $states = null, bool $metaFallback = false): array {
+        $ids = self::groupedChildIds($node, $metaFallback);
+        $out = ['bad' => false, 'inquiry' => false, 'ids' => $ids];
+        $states ??= [] === $ids ? [] : self::resolveStates($ids);
+        foreach ($ids as $id) {
+            $state = $states[$id] ?? ['public' => false, 'inquiry' => true];
+            $out['bad'] = $out['bad'] || self::isBad($state);
+            $out['inquiry'] = $out['inquiry'] || $state['inquiry'];
+        }
+        return $out;
+    }
+
+    /** Catalog price-DTO shape (fix8 grouped check gate). */
+    private static function isPriceDtoNode(mixed $node): bool {
+        $price = self::get($node, 'price');
+        return (is_array($price) || is_object($price))
+            && (self::has($price, 'is_inquiry') || self::has($price, 'price_toman'));
+    }
+
     /** @param array<int,int> $ids */
     private static function collectIds(
         mixed $node, int $depth, array &$seen, array &$ids
@@ -65,6 +109,10 @@ trait PriceGuardStoreTransform
             $id = self::nodeId($node);
             if ($id > 0) {
                 $ids[$id] = $id;
+            }
+            // Fix8: grouped children decide parent price.
+            foreach (self::groupedChildIds($node) as $childId) {
+                $ids[$childId] = $childId;
             }
         }
         if ('cart' === $kind) {
@@ -140,12 +188,15 @@ trait PriceGuardStoreTransform
             if (!$state['public']) {
                 return [null, true];
             }
-            if ('cart_item' === $kind && $state['inquiry']) {
+            $grouped = self::groupedChildState($node, $states);
+            if ('cart_item' === $kind
+                && ($state['inquiry'] || $grouped['bad'])) {
                 return [null, true];
             }
             $node = self::transformChildren(
                 $node, $depth, $seen, $states, $ctx, []);
-            if ('product' === $kind && $state['inquiry']) {
+            if ('product' === $kind
+                && ($state['inquiry'] || $grouped['bad'])) {
                 $node = self::neutraliseProduct($node, $ctx);
             }
             return [$node, false];
@@ -155,10 +206,8 @@ trait PriceGuardStoreTransform
     }
 
     /**
-     * Recurse into children; list elements flagged drop are
-     * removed (and counted for product lists), assoc values
-     * flagged drop become null.
-     *
+     * Recurse into children; list drops are removed (counted
+     * for product lists), assoc drops become null.
      * @param string[] $skipKeys
      */
     private static function transformChildren(
@@ -188,9 +237,8 @@ trait PriceGuardStoreTransform
     }
 
     /**
-     * Cart/checkout/error cart node: drop bad items; if any
-     * dropped, neutralise every total of this node (closed
-     * list, plan §3.11) so nothing can be derived.
+     * Cart/checkout/error node: drop bad items; if any dropped,
+     * neutralise every total (closed list, plan §3.11).
      */
     private static function transformCart(
         mixed $node, int $depth, array &$seen,
@@ -205,8 +253,10 @@ trait PriceGuardStoreTransform
                 // id-bearing bad entry drops, signature or
                 // not (S3).
                 if (self::nodeId($item) > 0
-                    && self::isBad(
-                        self::nodeState($item, $states))) {
+                    && (self::isBad(
+                        self::nodeState($item, $states))
+                        || self::groupedChildState(
+                            $item, $states)['bad'])) {
                     $qty = self::get($item, 'quantity');
                     $removedQty += is_numeric($qty)
                         ? (int) $qty : 1;

@@ -5,10 +5,8 @@ namespace JaamStoreCore\Security;
 
 /**
  * StoreApiPriceGuard seam: classic (non-REST) price surfaces
- * (fix round 4 U2 archive oracle; fix round 5 V1/V2: classic
- * HTML price, JSON-LD offers, variation JSON, price-filter
- * widget bounds, shortcode/widget price ordering oracles).
- * ADR-027 capped seam split from PriceGuardRestDispatch.
+ * (archive oracle, HTML/JSON-LD/variation, widget bounds,
+ * shortcode/widget ordering oracles). ADR-027 capped seam.
  */
 trait PriceGuardClassicArchive
 {
@@ -26,13 +24,15 @@ trait PriceGuardClassicArchive
     /** Hidden = BOTH product_visibility terms (fix6 pattern;
      * Woo writes no `_visibility` meta), COUNT DISTINCT = 2. */
     private static function hiddenTermExclusion(
-        mixed $wpdb, string $alias, string $objectCond): string {
+        mixed $wpdb, string $alias, string $objectCond,
+        bool $negate = true): string {
         if (!is_object($wpdb ?? null) || empty($wpdb->terms)
             || empty($wpdb->term_relationships)
             || empty($wpdb->term_taxonomy)) {
             return '';
         }
-        return " AND NOT EXISTS (SELECT 1 FROM "
+        return ($negate ? " AND NOT EXISTS (SELECT 1 FROM "
+            : " OR EXISTS (SELECT 1 FROM ")
             . "{$wpdb->term_relationships} {$alias}_tr JOIN "
             . "{$wpdb->term_taxonomy} {$alias}_tt ON {$alias}_tt."
             . "term_taxonomy_id = {$alias}_tr.term_taxonomy_id JOIN "
@@ -44,9 +44,8 @@ trait PriceGuardClassicArchive
             . "HAVING COUNT(DISTINCT {$alias}_t.slug) = 2)";
     }
 
-    /** Fix7 (audit r7): pre-query price-oracle exclusion —
-     * inquiry meta + hidden term-based, parent-aware (Store
-     * has no visibility tax_query; meta is legacy belt). */
+    /** Fix7: pre-query oracle exclusion — inquiry meta +
+     * hidden term-based, parent-aware (meta = legacy belt). */
     private static function oracleExclusion(mixed $wpdb): string
     {
         return " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} "
@@ -58,14 +57,34 @@ trait PriceGuardClassicArchive
             . "jaam_oracle_pm.meta_value = 'hidden')))"
             . self::hiddenTermExclusion($wpdb, 'jaam_oracle',
                 "jaam_oracle_tr.object_id IN ({$wpdb->posts}.ID,"
-                . " {$wpdb->posts}.post_parent)");
+                . " {$wpdb->posts}.post_parent)")
+            . self::groupedBadChildExclusion($wpdb);
+    }
+
+    /** Fix8: armed queries pre-exclude grouped parents whose
+     * serialized `_children` holds a bad child id. */
+    private static function groupedBadChildExclusion(mixed $wpdb): string {
+        if (!is_object($wpdb ?? null) || empty($wpdb->posts)
+            || empty($wpdb->postmeta)) { return ''; }
+        return " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} jaam_grp_pm"
+            . " JOIN {$wpdb->posts} jaam_grp_child ON jaam_grp_pm.post_id ="
+            . " {$wpdb->posts}.ID AND jaam_grp_pm.meta_key = '_children' AND"
+            . " (jaam_grp_pm.meta_value LIKE CONCAT('%i:', jaam_grp_child.ID, ';%')"
+            . " OR jaam_grp_pm.meta_value LIKE CONCAT('%:\"', jaam_grp_child.ID, '\";%'))"
+            . " WHERE jaam_grp_child.post_type = 'product' AND"
+            . " (jaam_grp_child.post_status <> 'publish' OR EXISTS (SELECT 1 FROM"
+            . " {$wpdb->postmeta} jaam_grp_bad WHERE jaam_grp_bad.post_id ="
+            . " jaam_grp_child.ID AND ((jaam_grp_bad.meta_key = '_jaam_price_mode'"
+            . " AND jaam_grp_bad.meta_value = 'inquiry') OR"
+            . " (jaam_grp_bad.meta_key = '_visibility'"
+            . " AND jaam_grp_bad.meta_value = 'hidden')))"
+            . self::hiddenTermExclusion($wpdb, 'jaam_grp',
+                'jaam_grp_tr.object_id = jaam_grp_child.ID', false) . '))';
     }
 
     /** Bad = inquiry or non-public (plan §3.11, all roles).
-     * Grouped/variable parents aggregate child prices into a
-     * range (wc_format_price_range), so any bad child makes
-     * the parent's price HTML / offers bad too — found live:
-     * grouped range printed the inquiry child's sale price. */
+     * Grouped/variable parents aggregate child prices, so any
+     * bad child makes parent price HTML/offers bad (live-found). */
     private static function classicBadProduct(mixed $product): bool
     {
         if (!is_object($product)) {
@@ -93,10 +112,9 @@ trait PriceGuardClassicArchive
     /* ---- V1: classic HTML / JSON-LD / variation JSON ---- */
 
     /** `woocommerce_get_price_html` (PHP_INT_MAX): the single
-     * filter behind loop, single, widget, shortcode, grouped
-     * and related/upsell price HTML. Inquiry/non-public gets
-     * the inquiry label, never the stored amount, for every
-     * role (§3.11 deletion-for-all; no editor exemption). */
+     * filter behind loop/single/widget/shortcode/grouped price
+     * HTML. Inquiry/non-public gets the label, never the amount,
+     * every role (§3.11; no editor exemption). */
     public static function guardClassicPriceHtml(
         mixed $html, mixed $product = null
     ): mixed {
@@ -120,9 +138,8 @@ trait PriceGuardClassicArchive
     }
 
     /** `woocommerce_available_variation`: the
-     * `data-product_variations` JSON carries price_html plus
-     * raw display prices; neutralise all three when the
-     * variation (or its parent) is inquiry/non-public. */
+     * `data-product_variations` JSON: neutralise price_html +
+     * display prices when variation/parent is bad. */
     public static function guardAvailableVariation(
         mixed $data, mixed $product = null,
         mixed $variation = null
@@ -140,9 +157,7 @@ trait PriceGuardClassicArchive
 
     /** `woocommerce_is_purchasable` /
      * `woocommerce_variation_is_purchasable`: inquiry is not
-     * purchasable (§3.11). Also closes the grouped-product
-     * template, which prints wc_price(get_price()) in the
-     * sold-individually checkbox label bypassing price_html,
+     * purchasable (§3.11); also closes grouped template label
      * and every classic add-to-cart button. */
     public static function guardClassicPurchasable(
         mixed $purchasable, mixed $product = null
@@ -162,16 +177,10 @@ trait PriceGuardClassicArchive
 
     /* ---- V2: secondary-query price oracles ---- */
 
-    /** Fix round 4 (U2) + round 5 (V2): arm the pre-query
-     * inquiry+hidden exclusion for ANY product query that
-     * filters or sorts by price — main archive ($_GET
-     * min/max_price, orderby=price*, price default catalog
-     * order), [products] shortcode (orderby from $_GET or
-     * attribute lands in the query vars), products widget
-     * (meta_key=_price + meta_value_num), hide-free/on-sale
-     * meta queries. Editors exempt (merchant ordering);
-     * plain secondary queries (related, recent) untouched,
-     * so inquiry products still list with their label. */
+    /** Arm pre-query inquiry+hidden exclusion for ANY product
+     * query filtering/sorting by price (archive min/max/orderby,
+     * [products] shortcode, widget meta_key=_price, on-sale).
+     * Editors exempt; plain secondary queries untouched. */
     public static function guardClassicPriceOracle(mixed $query): void
     {
         if (!is_object($query) || !method_exists($query, 'get')
@@ -254,11 +263,9 @@ trait PriceGuardClassicArchive
     }
 
     /** Final-clauses belt (called from the clauses guard):
-     * Woo's price-ordering posts_clauses callback is global
-     * and outlives the shortcode/main query that armed it,
-     * so any later query whose clauses sort/filter on the
-     * lookup price columns (or join _price meta) gets the
-     * exclusion too, armed or not. Editors exempt. */
+     * Woo's price-ordering clauses callback is global: any
+     * later query sorting/filtering on lookup price columns
+     * (or _price meta) gets the exclusion too. Editors exempt. */
     private static function classicPriceClauses(
         array $clauses, mixed $query
     ): bool {
@@ -278,18 +285,10 @@ trait PriceGuardClassicArchive
                 "/meta_key\\s*=\\s*'_price'/", $sql);
     }
 
-    /** `woocommerce_price_filter_sql`: the price-filter
-     * widget prints min/max bounds from a direct lookup
-     * aggregate; exclude inquiry+hidden rows inside its
-     * product subquery so bounds never reveal them.
-     * Hidden is term-based: Woo stores catalog visibility
-     * only as product_visibility terms (both
-     * exclude-from-catalog + exclude-from-search) and never
-     * writes `_visibility` postmeta (kept as legacy belt).
-     * Editors exempt; a lookup aggregate whose shape is
-     * unknown (reshaped by another filter, missing tables)
-     * fails closed to a safe empty aggregate (NULL bounds,
-     * widget hides itself) instead of leaking bounds. */
+    /** `woocommerce_price_filter_sql`: exclude inquiry+hidden
+     * (term-based, `_visibility` legacy belt) inside the widget
+     * bounds aggregate. Editors exempt; unknown aggregate shape
+     * fails closed to NULL bounds instead of leaking. */
     public static function guardPriceFilterSql(
         mixed $sql, mixed $metaQuerySql = null,
         mixed $taxQuerySql = null
@@ -318,14 +317,14 @@ trait PriceGuardClassicArchive
             . "jaam_pf_pm.meta_key = '_visibility' AND "
             . "jaam_pf_pm.meta_value = 'hidden')))"
             . self::hiddenTermExclusion($wpdb, 'jaam_pf',
-                "jaam_pf_tr.object_id = {$wpdb->posts}.ID");
+                "jaam_pf_tr.object_id = {$wpdb->posts}.ID")
+            . self::groupedBadChildExclusion($wpdb);
         return substr($trimmed, 0, -1) . $exclusion . ')';
     }
 
     /** On-sale id lists ([sale_products] / on_sale shortcode,
      * products widget show=onsale) are post__in oracles:
-     * presence reveals a sale price exists. Append the
-     * inquiry+hidden meta exclusion to those query args. */
+     * append inquiry+hidden exclusion to those args. */
     public static function guardShortcodeProductsQuery(
         mixed $args, mixed $attributes = null,
         mixed $type = null
@@ -349,11 +348,9 @@ trait PriceGuardClassicArchive
     }
 
     /** Filter bad ids out of an on-sale post__in list.
-     * (A meta_query NOT EXISTS/!= OR group returns empty in
-     * WP_Meta_Query join aliasing — proven live — so the
-     * exclusion is by resolved state on the id list itself.)
-     * @param array<string,mixed> $args
-     *  @return array<string,mixed> */
+     * (meta_query exclusion returns empty live; resolved-state
+     * filtering on the id list itself instead.)
+     * @param array<string,mixed> $args @return array<string,mixed> */
     private static function classicExcludeBadMeta(array $args): array
     {
         if (self::classicEditorExempt()
@@ -366,8 +363,11 @@ trait PriceGuardClassicArchive
         $args['post__in'] = array_values(array_filter(
             $ids,
             static fn (int $id): bool => 0 === $id
-                || !self::isBad($states[$id]
-                    ?? ['public' => false, 'inquiry' => true])));
+                || (!self::isBad($states[$id]
+                    ?? ['public' => false, 'inquiry' => true])
+                    // Fix8: grouped parent sale flag is child's.
+                    && !self::groupedChildState(
+                        ['id' => $id], null, true)['bad'])));
         return $args;
     }
 }

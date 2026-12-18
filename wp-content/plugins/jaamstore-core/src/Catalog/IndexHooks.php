@@ -109,6 +109,18 @@ final class IndexHooks
     public function onProduct(int $productId): void
     {
         $this->queue->enqueue($this->source->parentId($productId));
+        $this->enqueueGroupedParents($productId);
+    }
+
+    /** Fix8: a grouped child's change re-indexes its parents
+     * (parent inquiry/price_min aggregates children). */
+    private function enqueueGroupedParents(int $productId): void
+    {
+        if (method_exists($this->source, 'groupedParentIds')) {
+            foreach ($this->source->groupedParentIds($productId) as $parentId) {
+                $this->queue->enqueue((int) $parentId);
+            }
+        }
     }
 
     public function onVariation(int $variationId): void
@@ -126,6 +138,7 @@ final class IndexHooks
             $this->queue->enqueue($parent); // trashed variation -> parent
         } else {
             $this->queue->enqueueRemoval($postId);
+            $this->enqueueGroupedParents($postId);
         }
     }
 
@@ -153,12 +166,14 @@ final class IndexHooks
         } else {
             $this->queue->enqueueRemoval($id);
         }
+        $this->enqueueGroupedParents($id);
     }
 
     public function onMeta(int $objectId, string $key): void
     {
         if (in_array($key, self::META_KEYS, true) || str_starts_with($key, '_jaam_')) {
             $this->queue->enqueue($this->source->parentId($objectId));
+            $this->enqueueGroupedParents($objectId);
         }
     }
 
@@ -166,6 +181,7 @@ final class IndexHooks
     {
         if ($this->isCatalogTaxonomy($taxonomy)) {
             $this->queue->enqueue($this->source->parentId($objectId));
+            $this->enqueueGroupedParents($objectId);
         }
     }
 
