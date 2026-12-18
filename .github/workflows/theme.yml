@@ -71,7 +71,16 @@ jobs:
           (
             mkdir "$RUNNER_TEMP/site"
             cd "$RUNNER_TEMP/site"
-            wp core download
+            attempt=0
+            until wp core download; do
+              attempt=$((attempt + 1))
+              if [ "$attempt" -ge 5 ]; then
+                echo "wp core download failed $attempt times"
+                exit 1
+              fi
+              echo "wp core download attempt $attempt failed; retrying in 30s"
+              sleep 30
+            done
             wp config create --dbname=jaam_ci --dbhost=127.0.0.1 --dbuser=jaam --dbpass=local_ci_only
             wp config set DISABLE_WP_CRON true --raw
             wp core install --url=https://example.test --title=QA --admin_user=qa --admin_email=qa@example.test --skip-email
