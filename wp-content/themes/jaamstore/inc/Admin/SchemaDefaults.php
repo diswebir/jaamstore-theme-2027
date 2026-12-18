@@ -25,7 +25,7 @@ trait SchemaDefaults
                     'social' => [['title' => 'اینستاگرام', 'url' => 'https://instagram.com/jaamstore.ir']],
                 ];
             case 'header':
-                $d = ['placeholder' => 'جستجو در جم استور'];
+                $d = ['placeholder' => 'جستجو در جم استور', 'empty_note' => true];
                 foreach (['آیفون ۱۷', 'سامسونگ A56', 'ردمی نوت', 'مک‌بوک ایر', 'ایرپاد'] as $q) {
                     $d['suggestions'][] = ['title' => $q, 'q' => $q];
                 }
@@ -40,7 +40,100 @@ trait SchemaDefaults
                 ) {
                     $d['desktop'][] = ['title' => $title, 'url' => '/' . $slug, 'enabled' => true];
                 }
-                $d['mobile'] = $d['desktop'];
+                $d['mobile'] = [
+                    ['title' => 'فروشگاه', 'url' => '/shop', 'enabled' => true],
+                    ['title' => 'مجله جم', 'url' => '/blog', 'enabled' => true],
+                    ['title' => 'مقایسه محصولات', 'url' => '/compare', 'enabled' => true],
+                    ['title' => 'لیست قیمت', 'url' => '/daily-price', 'enabled' => true],
+                    ['title' => 'سوالات متداول', 'url' => '/faq', 'enabled' => true],
+                ];
+                $why = [
+                    ['title' => 'جدیدترین مدل‌ها', 'url' => '/shop?sort=new'],
+                    ['title' => 'گارانتی ۱۸ ماهه', 'url' => '/terms'],
+                    ['title' => 'تحویل سریع اصفهان', 'url' => '/contact'],
+                    ['title' => 'بازگشت ۷ روزه', 'url' => '/terms'],
+                ];
+                $priceRange = [
+                    ['title' => '۴ تا ۶ گیگابایت', 'url' => '/shop?ram=4'],
+                    ['title' => '۶ تا ۸ گیگابایت', 'url' => '/shop?ram=6'],
+                    ['title' => '۸ تا ۱۲ گیگابایت', 'url' => '/shop?ram=8'],
+                ];
+                $popular = [
+                    ['title' => 'آیفون ۱۷', 'url' => '/shop?q=آیفون'],
+                    ['title' => 'گلکسی A56', 'url' => '/shop?q=A56'],
+                    ['title' => 'ردمی نوت', 'url' => '/shop?q=ردمی'],
+                ];
+                $megaCols = [
+                    'phones' => [
+                        ['title' => 'چرا جم استور', 'links' => $why],
+                        ['title' => 'بازه قیمتی', 'links' => $priceRange],
+                        ['title' => 'مدل‌های محبوب', 'links' => $popular],
+                    ],
+                    'gear' => [
+                        ['title' => 'چرا جم استور', 'links' => $why],
+                        ['title' => 'بازه قیمتی', 'links' => $priceRange],
+                        ['title' => 'مدل‌های محبوب', 'links' => $popular],
+                    ],
+                    'mac' => [
+                        ['title' => 'چرا جم استور', 'links' => $why],
+                        [
+                            'title' => 'حافظه داخلی',
+                            'links' => [
+                                ['title' => '۲۵۶ گیگابایت', 'url' => '/shop?storage=256'],
+                                ['title' => '۵۱۲ گیگابایت', 'url' => '/shop?storage=512'],
+                            ],
+                        ],
+                        [
+                            'title' => 'حافظه رم',
+                            'links' => [
+                                ['title' => '۸ گیگابایت', 'url' => '/shop?ram=8'],
+                                ['title' => '۱۶ گیگابایت', 'url' => '/shop?ram=16'],
+                                ['title' => '۱۸ گیگابایت', 'url' => '/shop?ram=18'],
+                            ],
+                        ],
+                    ],
+                    'used' => [
+                        [
+                            'title' => 'انتخاب برند',
+                            'links' => [
+                                ['title' => 'آیفون کارکرده', 'url' => '/shop?category=used-iphone'],
+                                ['title' => 'سامسونگ کارکرده', 'url' => '/shop?category=used-samsung'],
+                                ['title' => 'شیائومی کارکرده', 'url' => '/shop?category=used-xiaomi'],
+                            ],
+                        ],
+                        [
+                            'title' => 'انتخاب حافظه',
+                            'links' => [
+                                ['title' => '۱۲۸ گیگابایت', 'url' => '/shop?storage=128'],
+                                ['title' => '۲۵۶ گیگابایت', 'url' => '/shop?storage=256'],
+                                ['title' => '۵۱۲ گیگابایت', 'url' => '/shop?storage=512'],
+                            ],
+                        ],
+                        [
+                            'title' => 'راهنمای خرید',
+                            'links' => [
+                                ['title' => 'مقایسه محصولات', 'url' => '/compare'],
+                                ['title' => 'مشاوره با فروشگاه', 'url' => '/contact'],
+                                ['title' => 'سوالات متداول', 'url' => '/faq'],
+                            ],
+                        ],
+                    ],
+                    // journal columns resolve dynamically (topics + latest posts).
+                ];
+                $megaBadge = [
+                    'phones' => 'جدیدترین',
+                    'gear' => 'پرفروش‌ترین',
+                    'mac' => 'سبک و قدرتمند',
+                    'used' => 'خرید اقتصادی',
+                    'journal' => 'از مجله جم',
+                ];
+                $megaDest = [
+                    'phones' => '/shop?sort=new',
+                    'gear' => '/shop?sort=new',
+                    'mac' => '/shop',
+                    'used' => '/shop?category=used-iphone',
+                    'journal' => '/blog',
+                ];
                 foreach (
                     [
                         ['گوشی موبایل', 'smartphone', 'phones', 'phones'],
@@ -55,8 +148,12 @@ trait SchemaDefaults
                         'style' => 'promo-' . $style,
                         'image' => $art($file),
                         'promo' => $title,
+                        'badge' => $megaBadge[$style],
+                        'bar' => $style !== 'mac',
                         'mode' => 'auto',
                         'url' => $style === 'journal' ? '/blog' : '/shop',
+                        'destination' => $megaDest[$style],
+                        'columns' => $megaCols[$style] ?? [],
                     ];
                 }
                 return $d;

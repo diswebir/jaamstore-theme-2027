@@ -115,6 +115,7 @@ final class Schema
             ],
             'header' => [
                 'placeholder' => 'متن جستجو',
+                'empty_note' => ['نمایش «بدون محصول»', 'check'],
                 'suggestions' => ['جستجوهای پیشنهادی', 'rows', $link + ['q' => 'عبارت']],
                 'desktop' => ['منوی دسکتاپ', 'rows', $nav[2]],
                 'mobile' => ['میانبر موبایل', 'rows', $nav[2]],
@@ -138,6 +139,7 @@ final class Schema
                             ],
                         ],
                         'badge' => 'برچسب کارت',
+                        'bar' => ['نمایش در نوار منو', 'check'],
                         'promo' => 'عنوان کارت',
                         'image' => ['تصویر کارت', 'image'],
                         'style' => [

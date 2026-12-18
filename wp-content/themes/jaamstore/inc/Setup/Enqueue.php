@@ -98,6 +98,9 @@ final class Enqueue
         $file = 'assets/js/store.js';
         wp_enqueue_script('jaam-store', get_theme_file_uri($file), ['jaam-ui'], self::version($file), true);
         wp_localize_script('jaam-store', 'JaamShop', ['cart' => jaam_page_url('cart')]);
+        // Masthead: live search, mega menu and the mobile drawer run everywhere.
+        $file = 'assets/js/navigation.js';
+        wp_enqueue_script('jaam-navigation', get_theme_file_uri($file), ['jaam-ui'], self::version($file), true);
         foreach (['compare', 'orders'] as $name) {
             $file = "assets/js/$name.js";
             wp_enqueue_script('jaam-' . $name, get_theme_file_uri($file), ['jaam-ui', 'jaam-store'], self::version($file), true);

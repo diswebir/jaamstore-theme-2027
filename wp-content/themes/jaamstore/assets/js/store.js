@@ -187,7 +187,7 @@
 
   // ---------- rendering: header badges ----------
   function renderBadges() {
-    const counts = { favorites: state.favorites.length, cart: cartCount() };
+    const counts = { favorites: state.favorites.length, cart: cartCount(), compare: state.compare.length };
     document.querySelectorAll('[data-count]').forEach(node => {
       const value = counts[node.dataset.count];
       if (value === undefined) return;

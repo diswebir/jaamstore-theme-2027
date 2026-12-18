@@ -1,3 +1,6 @@
+<?php
+use JaamStore\UI\Icons;
+?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
@@ -8,22 +11,32 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a href="#jaam-content" class="skip">پرش به محتوای اصلی</a>
+<div class="mega-shade" data-mega-shade hidden aria-hidden="true"></div>
 <header class="site-header">
-    <div class="wrap jaam-brand-row">
-        <a class="brand" href="<?php echo esc_url(home_url('/')); ?>">
-            <?php echo JaamStore\UI\Icons::get('brand', 52); ?>
-            <strong><?php echo esc_html(JaamStore\Bootstrap::settings('identity')['name'] ?: get_bloginfo('name')); ?></strong>
-        </a>
+    <div class="wrap masthead">
+        <button class="icon-button mobile-menu-button" type="button" data-drawer-open aria-label="باز کردن منو">
+            <?php echo Icons::get('menu', 25); ?>
+        </button>
+        <?php get_template_part('template-parts/navigation/brand'); ?>
+        <?php get_template_part('template-parts/navigation/search-bar'); ?>
         <div class="header-actions">
-            <a class="counter-link" href="<?php echo esc_url(jaam_page_url('wishlist')); ?>" aria-label="لیست علاقه‌مندی‌ها">
-                <?php echo JaamStore\UI\Icons::get('heart', 22); ?>
-                <i data-count="favorites" hidden>0</i>
+            <a class="account-link" href="<?php echo esc_url(jaam_page_url('my_account')); ?>">
+                <?php echo Icons::get('user-round', 21); ?>
+                حساب کاربری
             </a>
-            <a class="counter-link" href="<?php echo esc_url(jaam_page_url('cart')); ?>" aria-label="سبد خرید">
-                <?php echo JaamStore\UI\Icons::get('shopping-cart', 22); ?>
-                <i data-count="cart" hidden>0</i>
+            <span class="action-divider"></span>
+            <a class="counter-link" href="<?php echo esc_url(jaam_page_url('wishlist')); ?>" aria-label="علاقه‌مندی‌ها" title="علاقه‌مندی‌ها">
+                <?php echo Icons::get('heart', 24); ?>
+                <i data-count="favorites" hidden>۰</i>
+            </a>
+            <a class="counter-link" href="<?php echo esc_url(jaam_page_url('cart')); ?>" aria-label="سبد خرید" title="سبد خرید">
+                <?php echo Icons::get('shopping-cart', 24); ?>
+                <i data-count="cart">۰</i>
             </a>
         </div>
     </div>
+    <?php get_template_part('template-parts/navigation/desktop-megamenu'); ?>
 </header>
+<?php get_template_part('template-parts/navigation/mobile-drawer'); ?>
+<?php get_template_part('template-parts/navigation/mobile-bottom'); ?>
 <div id="jaam-content" tabindex="-1">

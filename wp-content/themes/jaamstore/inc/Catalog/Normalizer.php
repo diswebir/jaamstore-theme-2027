@@ -57,6 +57,27 @@ final class Normalizer
     {
         return str_replace(range(0, 9), self::FA, self::digits($s));
     }
+    /** Display grouping for phone numbers: ۰۹۱۳ ۸۰۰ ۸۷۶۳ (4-3-4 for 11 digits). */
+    static function phone($s)
+    {
+        $digits = preg_replace('/\D+/', '', self::digits((string) $s)) ?? '';
+        if ($digits === '') {
+            return self::fa($s);
+        }
+        if (strlen($digits) === 11 && str_starts_with($digits, '09')) {
+            $digits = substr($digits, 0, 4) . ' ' . substr($digits, 4, 3) . ' ' . substr($digits, 7, 4);
+        } elseif (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            $digits = substr($digits, 0, 3) . ' ' . substr($digits, 3, 4) . ' ' . substr($digits, 7, 4);
+        } else {
+            $digits = trim(chunk_split($digits, 4, ' '));
+        }
+        return self::fa($digits);
+    }
+    /** Latin digits, whitespace removed — safe for tel: hrefs. */
+    static function tel($s)
+    {
+        return str_replace(' ', '', self::digits((string) $s));
+    }
     static function toman($price)
     {
         return (float) $price /

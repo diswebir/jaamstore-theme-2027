@@ -90,6 +90,11 @@ final class Rest
     {
         $page = self::int($request, 'page', 1, 1);
         $per = self::int($request, 'per_page', 12, self::MAX_PAGE);
+        // The search bar documents `limit`; keep it as an alias of per_page.
+        $limit = self::arg($request, 'limit');
+        if ($limit !== '') {
+            $per = max(1, min(self::MAX_PAGE, (int) Normalizer::digits($limit)));
+        }
         $params = [];
         $q = self::arg($request, 'q');
         if ($q === '') {
@@ -116,12 +121,34 @@ final class Rest
                 $items[] = $product;
             }
         }
+        // Live-search category pills: up to three matching product categories.
+        $categories = [];
+        if ($q !== '') {
+            $terms = get_terms([
+                'taxonomy' => 'product_cat',
+                'search' => $q,
+                'hide_empty' => false,
+                'number' => 3,
+                'orderby' => 'count',
+                'order' => 'DESC',
+            ]);
+            if (!is_wp_error($terms)) {
+                foreach ($terms as $term) {
+                    $href = get_term_link($term);
+                    $categories[] = [
+                        'name' => $term->name,
+                        'url' => is_wp_error($href) ? home_url('/') : $href,
+                    ];
+                }
+            }
+        }
         return self::respond([
             'items' => $items,
             'total' => (int) $result['total'],
             'pages' => (int) $result['pages'],
             'page' => $page,
             'per_page' => $per,
+            'categories' => $categories,
         ]);
     }
 
