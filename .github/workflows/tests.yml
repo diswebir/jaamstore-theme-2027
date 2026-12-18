@@ -178,6 +178,8 @@ jobs:
             cat /tmp/step.log
             exit 1
           fi
+          # پیوندهای زیبا برای تست رندر قالب‌ها (حالت پیش‌فرض نصب plain است).
+          wp rewrite structure '/%postname%/' --hard --path="$WP_PATH"
 
       - name: Install + activate WooCommerce
         run: |
@@ -240,13 +242,13 @@ jobs:
             local code
             code=$(curl -sL -o /tmp/body.html -w '%{http_code}' "$BASE_URL$path")
             if [ "$code" != "$expect" ]; then
-              echo "FAIL $path -> HTTP $code (expected $expect)"; head -c 2000 /tmp/body.html; exit 1
+              echo "FAIL $path -> HTTP $code (expected $expect)"; echo "::error title=render-empty-http::path=$path code=$code expected=$expect body=$(head -c 700 /tmp/body.html | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
             fi
             if grep -qiE 'Fatal error|Parse error|Uncaught' /tmp/body.html; then
-              echo "FAIL $path -> fatal error in body"; head -c 2000 /tmp/body.html; exit 1
+              echo "FAIL $path -> fatal error in body"; echo "::error title=render-empty-fatal::path=$path body=$(grep -iE 'Fatal error|Parse error|Uncaught' /tmp/body.html | head -2 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
             fi
             if [ -n "$needle" ] && ! grep -q "$needle" /tmp/body.html; then
-              echo "FAIL $path -> missing '$needle'"; exit 1
+              echo "FAIL $path -> missing '$needle'"; echo "::error title=render-empty-needle::path=$path needle=$needle"; exit 1
             fi
             echo "OK $path -> $code"
           }
@@ -313,13 +315,13 @@ jobs:
             case "$url" in http*) ;; *) url="$BASE_URL$url";; esac
             code=$(curl -sL -o /tmp/body.html -w '%{http_code}' "$url")
             if [ "$code" != "$expect" ]; then
-              echo "FAIL $path -> HTTP $code (expected $expect)"; head -c 2000 /tmp/body.html; exit 1
+              echo "FAIL $path -> HTTP $code (expected $expect)"; echo "::error title=render-product-http::path=$path code=$code expected=$expect body=$(head -c 700 /tmp/body.html | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
             fi
             if grep -qiE 'Fatal error|Parse error|Uncaught' /tmp/body.html; then
-              echo "FAIL $path -> fatal error in body"; head -c 2000 /tmp/body.html; exit 1
+              echo "FAIL $path -> fatal error in body"; echo "::error title=render-product-fatal::path=$path body=$(grep -iE 'Fatal error|Parse error|Uncaught' /tmp/body.html | head -2 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
             fi
             if [ -n "$needle" ] && ! grep -q "$needle" /tmp/body.html; then
-              echo "FAIL $path -> missing '$needle'"; exit 1
+              echo "FAIL $path -> missing '$needle'"; echo "::error title=render-product-needle::path=$path needle=$needle"; exit 1
             fi
             echo "OK $path -> $code"
           }
