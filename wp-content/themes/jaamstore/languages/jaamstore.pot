@@ -90,7 +90,7 @@ msgstr ""
 msgid "از"
 msgstr ""
 
-#: inc/Commerce/Orders.php:187
+#: inc/Commerce/Orders.php:183
 msgid "از درگاه فروشگاه استفاده کنید"
 msgstr ""
 
@@ -330,7 +330,7 @@ msgstr ""
 msgid "بسته"
 msgstr ""
 
-#: template-parts/catalog/product-rail.php:10 template-parts/catalog/showcase.php:33
+#: template-parts/catalog/product-rail.php:10 template-parts/catalog/showcase.php:27
 msgid "بعدی"
 msgstr ""
 
@@ -704,7 +704,7 @@ msgstr ""
 msgid "درخواست استعلام و تأیید تلفنی"
 msgstr ""
 
-#: inc/Commerce/Orders.php:222
+#: inc/Commerce/Orders.php:218
 msgid "درخواست تکراری است"
 msgstr ""
 
@@ -936,7 +936,7 @@ msgstr ""
 msgid "سبد خرید جم استور"
 msgstr ""
 
-#: inc/Commerce/Orders.php:202 template-parts/service/customer.php:77
+#: inc/Commerce/Orders.php:198 template-parts/service/customer.php:77
 msgid "سبد خرید خالی است"
 msgstr ""
 
@@ -964,11 +964,11 @@ msgstr ""
 msgid "سرمه‌ای"
 msgstr ""
 
-#: inc/Commerce/Orders.php:270
+#: inc/Commerce/Orders.php:266
 msgid "سفارش ثبت نشد"
 msgstr ""
 
-#: inc/Commerce/Orders.php:176
+#: inc/Commerce/Orders.php:172
 msgid "سفارش یافت نشد"
 msgstr ""
 
@@ -1016,7 +1016,7 @@ msgstr ""
 msgid "شماره موبایل"
 msgstr ""
 
-#: inc/Commerce/Orders.php:161
+#: inc/Commerce/Orders.php:157
 msgid "شماره موبایل معتبر نیست"
 msgstr ""
 
@@ -1180,7 +1180,7 @@ msgstr ""
 msgid "قبل از ثبت سفارش قیمت و موجودی را استعلام کنید."
 msgstr ""
 
-#: template-parts/catalog/product-rail.php:10 template-parts/catalog/showcase.php:33
+#: template-parts/catalog/product-rail.php:10 template-parts/catalog/showcase.php:27
 msgid "قبلی"
 msgstr ""
 
@@ -1356,7 +1356,7 @@ msgstr ""
 msgid "مسیریابی گوگل"
 msgstr ""
 
-#: front-page.php:42 page-templates/template-categories.php:21 template-parts/catalog/showcase.php:43 template-parts/navigation/desktop-megamenu.php:36
+#: front-page.php:42 page-templates/template-categories.php:21 template-parts/catalog/showcase.php:37 template-parts/navigation/desktop-megamenu.php:36
 msgid "مشاهده"
 msgstr ""
 
@@ -1508,7 +1508,7 @@ msgstr ""
 msgid "موجود"
 msgstr ""
 
-#: inc/Commerce/Orders.php:215 inc/Commerce/Sessions.php:271
+#: inc/Commerce/Orders.php:211 inc/Commerce/Sessions.php:271
 msgid "موجودی کافی نیست"
 msgstr ""
 
@@ -1576,7 +1576,7 @@ msgstr ""
 msgid "نام و نام خانوادگی"
 msgstr ""
 
-#: inc/Commerce/Orders.php:195
+#: inc/Commerce/Orders.php:191
 msgid "نام و نشانی کامل را وارد کنید"
 msgstr ""
 
@@ -1868,7 +1868,7 @@ msgstr ""
 msgid "کارکرده"
 msgstr ""
 
-#: inc/Commerce/Orders.php:210
+#: inc/Commerce/Orders.php:206
 msgid "کالا قابل سفارش نیست"
 msgstr ""
 
@@ -1916,7 +1916,7 @@ msgstr ""
 msgid "کد پیگیری یا شماره سفارش"
 msgstr ""
 
-#: inc/Commerce/Orders.php:66
+#: inc/Commerce/Orders.php:62
 msgid "کد پیگیری:"
 msgstr ""
 
@@ -1928,7 +1928,7 @@ msgstr ""
 msgid "کرم هندزفری"
 msgstr ""
 
-#: inc/Commerce/Orders.php:153
+#: inc/Commerce/Orders.php:149
 msgid "کمی بعد دوباره تلاش کنید"
 msgstr ""
 

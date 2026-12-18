@@ -57,12 +57,8 @@ final class Orders {
 			'woocommerce_thankyou',
 			static function ( $id ) {
 				$order = wc_get_order( $id );
-				if (
-				$order &&
-				'' !== \JaamStore\PublicQuery::text( 'key' ) &&
-				$order->is_paid() &&
-				$order->key_is_valid( \JaamStore\PublicQuery::text( 'key' ) )
-				) {
+				$key   = \JaamStore\PublicQuery::values()['key'] ?? '';
+				if ( $order && '' !== $key && $order->is_paid() && $order->key_is_valid( $key ) ) {
 					echo '<p class="code-box">' . esc_html__( 'کد پیگیری:', 'jaamstore' ) . ' ', esc_html( self::code( $order ) ), '</p>';
 				}
 			}

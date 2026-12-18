@@ -11,13 +11,7 @@ if ( $slides ) :
 	?>
 	<div class="main-banner" tabindex="0" aria-label="<?php esc_attr_e( 'ویترین', 'jaamstore' ); ?>">
 	<?php foreach ( $slides as $i => $slide ) : ?>
-<div class="slide-<?php echo esc_attr( sanitize_html_class( pathinfo( $slide['image'], PATHINFO_FILENAME ) ) ); ?>" data-slide
-		<?php
-		if ( $i ) {
-			echo 'hidden';
-		}
-		?>
-style="background:<?php echo esc_attr( $slide['color'] ); ?>">
+<div class="slide-<?php echo esc_attr( sanitize_html_class( pathinfo( $slide['image'], PATHINFO_FILENAME ) ) ); ?>" data-slide <?php echo $i ? 'hidden' : ''; ?> style="background:<?php echo esc_attr( $slide['color'] ); ?>">
 		<?php
 		if ( $slide['image'] ) :
 			?>

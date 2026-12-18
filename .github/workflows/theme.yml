@@ -27,7 +27,7 @@ jobs:
       - name: Lint and rebuild CSS
         run: |
           find wp-content tests -name '*.php' -exec php -l {} +
-          for f in wp-content/themes/jaamstore/assets/js/*.js; do node --check "$f"; done
+          find wp-content tools tests -type f \( -name '*.js' -o -name '*.cjs' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
           node tools/build-css.mjs
           git diff --exit-code -- '*.min.css'
           bash tools/wpcs.sh

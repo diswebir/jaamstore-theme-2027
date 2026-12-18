@@ -82,6 +82,13 @@ $expect($find(['storage'=>512,'min'=>60,'max'=>60]) === [$variable],'variable fi
 $expect($find(['storage'=>12]) === [],'capacity substring');
 $expect(CollectionQuery::run([])['storage'] === ['128','256','512'],'storage facets');
 $all = array_merge($ids,[$variable]);
+$lastPage = CollectionQuery::run(['page'=>99, 'limit'=>2, 'sort'=>'cheap']);
+$expect($lastPage['total'] === count($all) && $lastPage['pages'] === 3 && $lastPage['page'] === 3,
+    'filtered count and out-of-range page clamp');
+$expect(array_column($lastPage['products'], 'id') === array_slice($all, -2), 'last page matches sort');
+$none = CollectionQuery::run(['q'=>'zzznomatch999']);
+$expect($none['total'] === 0 && $none['products'] === [] && $none['brands'] === [] && $none['storage'] === [],
+    'empty aggregate and facets');
 foreach (['new','default','cheap','expensive'] as $sort) {
     $expect($find(['sort'=>$sort]) === ($sort === 'cheap' ? $all : array_reverse($all)),'sort '.$sort);
 }
