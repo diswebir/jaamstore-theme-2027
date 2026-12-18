@@ -650,7 +650,7 @@ msgstr ""
 msgid "خلاصه سفارش"
 msgstr ""
 
-#: template-parts/magazine/card.php:28
+#: template-parts/magazine/card.php:22
 msgid "خواندن مقاله"
 msgstr ""
 

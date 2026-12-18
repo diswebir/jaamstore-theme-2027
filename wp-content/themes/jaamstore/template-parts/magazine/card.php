@@ -5,13 +5,7 @@ $item     = $args['item'];
 $featured = ! empty( $args['featured'] );
 $topics   = get_the_category( $item->ID );
 ?>
-<a class="article-card
-<?php
-if ( $featured ) {
-	echo ' article-feature';
-}
-?>
-" href="<?php echo esc_url( get_permalink( $item ) ); ?>">
+<a class="<?php echo $featured ? 'article-card article-feature' : 'article-card'; ?>" href="<?php echo esc_url( get_permalink( $item ) ); ?>">
 	<div class="article-image"><?php echo get_the_post_thumbnail( $item, $featured ? 'jaam-article-cover' : 'jaam-article-card' ); ?></div>
 	<div class="article-preview">
 		<div class="article-meta">
