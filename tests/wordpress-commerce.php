@@ -176,6 +176,23 @@ $expect(str_starts_with((string)$paid->get_meta(Orders::META),'JM'),'payment com
 $expect(Orders::code($paid)===$paid->get_meta(Orders::META),'stable payment code');
 $expect(!str_contains($thankYou($paid,'wrong-key'),Orders::code($paid)),'wrong return key hides tracking');
 $expect(str_contains($thankYou($paid,$paid->get_order_key()),Orders::code($paid)),'paid callback shows tracking');
+$issued = Orders::code($paid);
+$paid->payment_complete('fixture-payment');
+$paid = wc_get_order($paid->get_id());
+$expect($paid->get_transaction_id() === 'fixture-payment' && Orders::code($paid) === $issued,
+    'repeated payment completion preserves transaction and tracking');
+$expect(!str_contains($thankYou($paid,''),'code-box'), 'missing key hides paid order tracking');
+// Exercise Woo CRUD, not a live gateway transfer.
+$total = (float) $paid->get_total();
+foreach ([1.0, $total - 1.0] as $index => $amount) {
+    $refund = wc_create_refund(['order_id'=>$paid->get_id(), 'amount'=>$amount, 'refund_payment'=>false]);
+    $expect($refund instanceof WC_Order_Refund, 'create refund '.$index);
+    $paid = wc_get_order($paid->get_id());
+    $expect(Orders::code($paid) === $issued, 'refund preserves tracking '.$index);
+    $expect((float)$paid->get_total_refunded() === ($index ? $total : 1.0), 'refunded amount '.$index);
+}
+$expect($paid->has_status('refunded') && !str_contains($thankYou($paid,$paid->get_order_key()),'code-box'),
+    'fully refunded order no longer renders a payment success code');
 $paid->delete(true);
 update_option(OptionsSchema::KEY, $options);
 $markup = '';

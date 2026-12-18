@@ -470,7 +470,7 @@ msgstr ""
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:133
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:138
 msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 msgstr ""
 
@@ -590,7 +590,7 @@ msgstr ""
 msgid "حافظه و رم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:92
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:94
 msgid "حجم تنظیمات بیش از حد مجاز است."
 msgstr ""
 
@@ -606,7 +606,7 @@ msgstr ""
 msgid "حداکثر حجم فایل یک مگابایت است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:57
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:59
 msgid "حداکثر حجم یک مگابایت است."
 msgstr ""
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "درخواست ناموفق بود. صفحه را تازه کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:68
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:70
 msgid "درخواست یا فایل نامعتبر است."
 msgstr ""
 
@@ -796,7 +796,7 @@ msgstr ""
 msgid "ذخیره انجام نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:136
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:141
 msgid "ذخیره انجام نشد."
 msgstr ""
 
@@ -804,7 +804,7 @@ msgstr ""
 msgid "ذخیره تغییرات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:112
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:114
 msgid "ذخیره دیگری در جریان است."
 msgstr ""
 
@@ -908,7 +908,7 @@ msgstr ""
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:72
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:74
 msgid "ساختار داده‌ها معتبر نیست."
 msgstr ""
 
@@ -1796,7 +1796,7 @@ msgstr ""
 msgid "پس‌زمینه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:63
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:65
 msgid "پشتیبان ناقص است."
 msgstr ""
 

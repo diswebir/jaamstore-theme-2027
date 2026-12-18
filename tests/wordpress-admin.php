@@ -95,6 +95,32 @@ $brand['name'] = 'تست ذخیره';
 $expect($result['success'] && jaam_settings('brand')['name'] === $brand['name'],'settings write');
 $revision = $result['data']['revision'];
 $expect($revision !== $initial,'revision did not advance');
+$expect($revision === hash('sha256', serialize($result['data']['settings'])), 'revision matches returned snapshot');
+$lockName = 'jaam_options_write_lock';
+$lease = time().':'.wp_generate_uuid4();
+add_option($lockName, $lease, '', false);
+try {
+    [$status,$busy] = $send('reset', [], $revision);
+    $expect(!$busy['success'] && AjaxHandlers::revision() === $revision && get_option($lockName) === $lease,
+        'busy editor cannot overwrite or release another editor lease');
+} finally {
+    delete_option($lockName);
+}
+// The first read sees a stale option; the read under lock sees the current database state.
+$reads = 0;
+$staleRead = static function ($value) use (&$reads) {
+    return ++$reads === 1 ? ['shop'=>['page_size'=>7]] : $value;
+};
+add_filter('pre_option_'.OptionsSchema::KEY, $staleRead);
+try {
+    [, $conflict] = $send('reset', [], $revision);
+} finally {
+    remove_filter('pre_option_'.OptionsSchema::KEY, $staleRead);
+}
+$expect(!$conflict['success'] && AjaxHandlers::revision() === $revision, 'stale base rejected even with current client revision');
+add_option($lockName, (time()-120).':'.wp_generate_uuid4(), '', false);
+[, $repeat] = $send('save', $brand, $revision);
+$expect($repeat['success'] && $repeat['data']['revision'] === $revision, 'expired lease recovered for idempotent save');
 [$status,$result] = $send('reset',[],$initial);
 $expect(!$result['success'] && AjaxHandlers::revision() === $revision,'stale revision');
 [, $result] = $send('import',str_repeat('x',AjaxHandlers::MAX_BYTES+1),$revision);

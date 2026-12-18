@@ -51,8 +51,10 @@ final class AjaxHandlers {
 				)
 			);
 		}
-		$key  = sanitize_key( $_POST['tab'] ?? '' );
-		$json = (string) filter_var( wp_unslash( $_POST['json'] ?? '' ), FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/^[^\x00]*$/uD' ) ) );
+		// A stale request-local option cache must not overwrite another tab.
+		$base_revision = hash( 'sha256', serialize( $saved ) );
+		$key           = sanitize_key( $_POST['tab'] ?? '' );
+		$json          = (string) filter_var( wp_unslash( $_POST['json'] ?? '' ), FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/^[^\x00]*$/uD' ) ) );
 		if ( strlen( $json ) > self::MAX_BYTES ) {
 			wp_send_json_error( __( 'حداکثر حجم یک مگابایت است.', 'jaamstore' ), 413 );
 		}
@@ -115,11 +117,14 @@ final class AjaxHandlers {
 			wp_cache_delete( OptionsSchema::KEY, 'options' );
 			wp_cache_delete( 'notoptions', 'options' );
 			wp_cache_delete( 'alloptions', 'options' );
-			$stale = ! hash_equals( self::revision(), sanitize_text_field( wp_unslash( $_POST['revision'] ?? '' ) ) );
-			$ok    =
-				! $stale &&
-				( update_option( OptionsSchema::KEY, $saved, false ) ||
-					get_option( OptionsSchema::KEY ) === $saved );
+			$submitted = sanitize_text_field( wp_unslash( $_POST['revision'] ?? '' ) );
+			$stale     = ! hash_equals( $base_revision, $submitted ) || ! hash_equals( self::revision(), $submitted );
+			$ok        = false;
+			if ( ! $stale ) {
+				update_option( OptionsSchema::KEY, $saved, false );
+				// Respond only for the exact snapshot verified while holding the lease.
+				$ok = get_option( OptionsSchema::KEY ) === $saved;
+			}
 		} finally {
 			$wpdb->delete(
 				$wpdb->options,
@@ -138,7 +143,7 @@ final class AjaxHandlers {
 		wp_send_json_success(
 			array(
 				'settings' => $saved,
-				'revision' => self::revision(),
+				'revision' => hash( 'sha256', serialize( $saved ) ),
 			)
 		);
 	}
