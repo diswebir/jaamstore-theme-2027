@@ -61,12 +61,16 @@ switch ( $phase ) {
 		break;
 
 	case 'pages':
-		$slugs = array( 'shop', 'categories', 'daily-price', 'compare', 'wishlist', 'cart', 'checkout', 'tracing', 'my_account', 'blog', 'faq', 'terms', 'licenses', 'contact' );
+		$slugs = array( 'shop', 'categories', 'daily-price', 'compare', 'wishlist', 'cart', 'checkout', 'tracing', 'blog', 'faq', 'terms', 'licenses', 'contact' );
 		$missing = array();
 		foreach ( $slugs as $slug ) {
 			if ( ! get_page_by_path( $slug ) ) {
 				$missing[] = $slug;
 			}
+		}
+		// برگه حساب: قالب برگه my-account ووکامرس را reuse می‌کند (نامک my_account مستعار آن است).
+		if ( ! get_page_by_path( 'my_account' ) && ! get_page_by_path( 'my-account' ) ) {
+			$missing[] = 'my_account|my-account';
 		}
 		if ( $missing ) {
 			jaam_ci_fail( 'system pages missing: ' . implode( ', ', $missing ) );

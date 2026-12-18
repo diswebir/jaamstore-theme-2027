@@ -254,7 +254,7 @@ jobs:
           check_url "/shop/" 200
           check_url "/cart/" 200
           check_url "/checkout/" 200
-          check_url "/my_account/" 200
+          check_url "/my-account/" 200
           check_url "/tracing/" 200
           check_url "/compare/" 200
           check_url "/blog/" 200
@@ -331,7 +331,7 @@ jobs:
           check_url "/checkout/" 200
           check_url "/tracing/" 200
           check_url "/compare/" 200
-          check_url "/my_account/" 200
+          check_url "/my-account/" 200
 
       - name: Yoast SEO suppresses internal meta/schema
         run: |
