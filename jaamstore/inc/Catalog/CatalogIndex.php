@@ -379,19 +379,27 @@ final class CatalogIndex {
 			}
 		}
 		if ( $terms ) {
-			// FULLTEXT برای مقیاس: همه ترم‌ها + اجباری؛ ترم‌های کوتاه (<۴ نویسه
-			// که ft_min_word_len حذفشان می‌کند) با LIKE روی ستون تایپ‌دار پوشش داده می‌شوند.
-			$bool_terms = array();
+			// FULLTEXT برای مقیاس: ترم‌های بلند با MATCH boolean؛ ترم‌های کوتاه
+			// (کمتر از ۴ نویسه) که ft_min_word_len حذفشان می‌کند فقط با LIKE پوشش
+			// داده می‌شوند — اگر در MATCH بمانند و تنها ترم باشند، MATCH هیچ
+			// ردیفی نمی‌دهد و نتیجه جستجو همیشه خالی می‌شود.
+			$bool_terms  = array();
+			$short_terms = array();
 			foreach ( $terms as $term ) {
-				$bool_terms[] = '+' . str_replace( array( '+', '-', '*', '"', '(', ')', '~' ), '', $term );
-			}
-			$where[] = 'MATCH (search_text) AGAINST (%s IN BOOLEAN MODE)';
-			$args[]  = implode( ' ', $bool_terms );
-			foreach ( $terms as $term ) {
-				if ( function_exists( 'mb_strlen' ) ? mb_strlen( $term, 'UTF-8' ) < 4 : strlen( $term ) < 4 ) {
-					$where[] = 'search_text LIKE %s';
-					$args[]  = '%' . self::esc_like( $term ) . '%';
+				$is_short = function_exists( 'mb_strlen' ) ? mb_strlen( $term, 'UTF-8' ) < 4 : strlen( $term ) < 4;
+				if ( $is_short ) {
+					$short_terms[] = $term;
+				} else {
+					$bool_terms[] = '+' . str_replace( array( '+', '-', '*', '"', '(', ')', '~' ), '', $term );
 				}
+			}
+			if ( $bool_terms ) {
+				$where[] = 'MATCH (search_text) AGAINST (%s IN BOOLEAN MODE)';
+				$args[]  = implode( ' ', $bool_terms );
+			}
+			foreach ( $short_terms as $term ) {
+				$where[] = 'search_text LIKE %s';
+				$args[]  = '%' . self::esc_like( $term ) . '%';
 			}
 		}
 

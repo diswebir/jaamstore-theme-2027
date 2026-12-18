@@ -362,4 +362,32 @@ final class CatalogIndexTest extends TestCase {
 		self::assertContains( 105, $apple_orderable );
 		self::assertNotContains( 200, $apple_orderable );
 	}
+
+	/**
+	 * ترم کوتاه (<۴ نویسه) زیر ft_min_word_len است: در MATCH می‌ماند و تنها ترم
+	 * باشد، MATCH هیچ ردیفی نمی‌دهد (جستجوی «JM» در CI یکپارچه خالی برمی‌گشت).
+	 * ترم کوتاه باید فقط با LIKE پوشش داده شود.
+	 */
+	public function test_build_query_short_term_uses_like_without_match(): void {
+		list( $sql, $args ) = CatalogIndex::build_query( [ 'terms' => [ 'jm' ] ] );
+		self::assertStringNotContainsString( 'MATCH', $sql );
+		self::assertStringContainsString( 'search_text LIKE', $sql );
+		self::assertContains( '%jm%', $args );
+	}
+
+	public function test_build_query_long_term_uses_match_without_like(): void {
+		list( $sql, $args ) = CatalogIndex::build_query( [ 'terms' => [ 'product' ] ] );
+		self::assertStringContainsString( 'MATCH (search_text) AGAINST', $sql );
+		self::assertStringNotContainsString( 'search_text LIKE', $sql );
+		self::assertContains( '+product', $args );
+	}
+
+	public function test_build_query_mixed_terms_split_match_and_like(): void {
+		list( $sql, $args ) = CatalogIndex::build_query( [ 'terms' => [ 'jm', 'product' ] ] );
+		self::assertStringContainsString( 'MATCH (search_text) AGAINST', $sql );
+		self::assertStringContainsString( 'search_text LIKE', $sql );
+		self::assertContains( '+product', $args );
+		self::assertNotContains( '+jm', $args );
+		self::assertContains( '%jm%', $args );
+	}
 }
