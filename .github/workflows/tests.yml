@@ -271,6 +271,14 @@ jobs:
           echo "PRODUCT_URL=$(grep '^PRODUCT_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
           echo "POST_URL=$(grep '^POST_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
 
+      - name: Probe shop over HTTP right after seed (diagnostics)
+        run: |
+          code=$(curl -s -o /tmp/shop-after-seed.html -w '%{http_code}' "$BASE_URL/shop/")
+          echo "::warning title=shop-after-seed-http::$code"
+          echo "::warning title=shop-after-seed-cards::$(grep -c 'product-card' /tmp/shop-after-seed.html || true)"
+          echo "::warning title=shop-after-seed-jm::$(grep -o 'JM CI Product' /tmp/shop-after-seed.html | wc -l | tr -d ' ')"
+          echo "::warning title=shop-after-seed-excerpt::$(grep -oE '.{0,80}product-grid.{0,200}|.{0,80}همه محصولات.{0,120}' /tmp/shop-after-seed.html | head -2 | tr '\n' '|' | sed 's/%/%25/g' | cut -c1-700)"
+
       - name: Probe catalog query state (diagnostics)
         run: |
           JAAM_CI_PHASE=catalogprobe JAAM_CI_PRODUCT_ID="$PRODUCT_ID" wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-catalogprobe::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
@@ -343,7 +351,7 @@ jobs:
               echo "FAIL $path -> fatal error in body"; echo "::error title=render-product-fatal::path=$path body=$(grep -iE 'Fatal error|Parse error|Uncaught' /tmp/body.html | head -2 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
             fi
             if [ -n "$needle" ] && ! grep -q "$needle" /tmp/body.html; then
-              echo "FAIL $path -> missing '$needle'"; echo "::error title=render-product-needle::path=$path needle=$needle"; exit 1
+              echo "FAIL $path -> missing '$needle'"; echo "::error title=render-product-needle::path=$path needle=$needle cards=$(grep -c 'product-card' /tmp/body.html || true) excerpt=$(grep -oE '.{0,60}product-grid.{0,160}|.{0,60}همه محصولات.{0,100}' /tmp/body.html | head -2 | tr '\n' '|' | sed 's/%/%25/g' | cut -c1-600)"; exit 1
             fi
             echo "OK $path -> $code"
           }
