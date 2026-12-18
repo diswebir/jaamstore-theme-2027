@@ -367,7 +367,7 @@ trait PriceGuardClassicArchive
                     ?? ['public' => false, 'inquiry' => true])
                     // Fix8: grouped parent sale flag is child's.
                     && !self::groupedChildState(
-                        ['id' => $id], null, true)['bad'])));
+                        ['id' => $id])['bad'])));
         return $args;
     }
 }

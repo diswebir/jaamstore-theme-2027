@@ -1,0 +1,5 @@
+[PASS] store _fields list grouped neutralised
+[PASS] store _fields single grouped neutralised
+[PASS] store cart grouped inquiry zero price
+[PASS] store _fields normal price stands
+4/4 PASS

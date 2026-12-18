@@ -40,11 +40,11 @@ trait PriceGuardStoreTransform
         ];
     }
 
-    /** Fix8: grouped child ids from node lists, else `_children`
-     * meta (grouped type / caller-asserted product); simple and
-     * variable nodes skip the meta. @return int[] */
-    private static function groupedChildIds(
-        mixed $node, bool $metaFallback = false): array {
+    /** Fix8/9: grouped child ids from node lists, else
+     * `_children` meta for every id-bearing node (no type
+     * gate: `_fields=id,prices` strips type/grouped_*).
+     * @return int[] */
+    private static function groupedChildIds(mixed $node): array {
         $ids = [];
         foreach (['grouped_items', 'grouped_products'] as $key) {
             $list = self::get($node, $key);
@@ -54,8 +54,8 @@ trait PriceGuardStoreTransform
             }
         }
         $id = self::nodeId($node);
-        if ([] === $ids && $id > 0 && function_exists('get_post_meta')
-            && ($metaFallback || 'grouped' === (string) self::get($node, 'type'))) {
+        if ([] === $ids && $id > 0
+            && function_exists('get_post_meta')) {
             $children = get_post_meta($id, '_children', true);
             foreach (is_array($children) ? $children : [] as $child) {
                 if ((int) $child > 0) { $ids[(int) $child] = (int) $child; }
@@ -70,8 +70,8 @@ trait PriceGuardStoreTransform
      * @param null|array<int,array{public:bool,inquiry:bool}> $states
      * @return array{bad:bool,inquiry:bool,ids:int[]} */
     private static function groupedChildState(
-        mixed $node, ?array $states = null, bool $metaFallback = false): array {
-        $ids = self::groupedChildIds($node, $metaFallback);
+        mixed $node, ?array $states = null): array {
+        $ids = self::groupedChildIds($node);
         $out = ['bad' => false, 'inquiry' => false, 'ids' => $ids];
         $states ??= [] === $ids ? [] : self::resolveStates($ids);
         foreach ($ids as $id) {
