@@ -50,7 +50,7 @@ G0/G1/G2 قرمزند. `refrence/` دست نخورده، عدد/اسم/امضا 
   مخرج پوشش بازشماری شد: ۱۴۸ از ۱۵۵ فایل تولیدی
   (`phpunit.xml.dist` + قفل JS).
 - `plan/phase3-execution/A.md`: دو عبارت ناقض plan-consistency
-  («visible/catalog/search» و «سقف ۲۰ ثانیه») بدون تغییر معنا
+  («visible و catalog و search» و «سقف ۲۰ ثانیه») بدون تغییر معنا
   اصلاح شدند تا مقابله سبز شود.
 - دفتر تسک: `plan/phase3-execution/task-ledger.md`
   (JS-P3-T01..T34 صادقانه: ساخته/جزئی/باز + شاهد + remaining).
