@@ -279,9 +279,10 @@ jobs:
 
       - name: Probe shop over HTTP right after seed (diagnostics)
         run: |
-          rm -f /tmp/jaamprobe.json
+          rm -f /tmp/jaamprobe.json /tmp/jaamprobe-wp.json
           code=$(curl -s -o /tmp/shop-after-seed.html -w '%{http_code}' "$BASE_URL/shop/")
           echo "::warning title=shop-probe-json::$(cat /tmp/jaamprobe.json 2>/dev/null | sed 's/%/%25/g' | cut -c1-3000 || echo missing)"
+          echo "::warning title=shop-probe-wp-json::$(cat /tmp/jaamprobe-wp.json 2>/dev/null | sed 's/%/%25/g' | cut -c1-3000 || echo missing)"
           echo "::warning title=shop-after-seed-http::$code"
           echo "::warning title=shop-after-seed-cards::$(grep -c 'product-card' /tmp/shop-after-seed.html || true)"
           echo "::warning title=shop-after-seed-jm::$(grep -o 'JM CI Product' /tmp/shop-after-seed.html | wc -l | tr -d ' ')"

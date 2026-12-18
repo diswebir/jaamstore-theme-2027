@@ -106,3 +106,56 @@ add_action(
 	},
 	5
 );
+
+// Second probe: at `wp` the main query has run (template-like context).
+add_action(
+	'wp',
+	static function () {
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) : '';
+		if ( '/shop' !== $path && '/shop/' !== $path ) {
+			return;
+		}
+		$out = array( 'stage' => 'start' );
+		try {
+			global $wp_query;
+			$out['is_shop']             = function_exists( 'is_shop' ) ? (bool) is_shop() : 'n/a';
+			$out['is_product_category'] = function_exists( 'is_product_category' ) ? (bool) is_product_category() : 'n/a';
+			$out['is_tax']              = function_exists( 'is_tax' ) ? (bool) is_tax() : 'n/a';
+			$out['is_product_archive']  = function_exists( 'is_post_type_archive' ) ? (bool) is_post_type_archive( 'product' ) : 'n/a';
+			$out['qv_is_shop']          = isset( $wp_query->is_shop ) ? (bool) $wp_query->is_shop : null;
+			$out['qv_is_tax']           = isset( $wp_query->is_tax ) ? (bool) $wp_query->is_tax : null;
+			$vars                       = isset( $wp_query->query_vars ) && is_array( $wp_query->query_vars ) ? $wp_query->query_vars : array();
+			$out['query_vars']          = array_intersect_key(
+				$vars,
+				array_flip( array( 'post_type', 'product_cat', 'pagename', 'page_id', 'post__in', 'meta_query', 'tax_query', 's', 'name' ) )
+			);
+			$queried               = get_queried_object();
+			$out['queried_class']  = is_object( $queried ) ? get_class( $queried ) : gettype( $queried );
+			$out['queried_id']     = is_object( $queried ) ? (int) ( $queried->ID ?? $queried->term_id ?? 0 ) : 0;
+			$out['queried_slug']   = is_object( $queried ) ? (string) ( $queried->post_name ?? $queried->slug ?? '' ) : '';
+			$out['queried_tax']    = is_object( $queried ) ? (string) ( $queried->taxonomy ?? $queried->post_type ?? '' ) : '';
+			$out['get']            = isset( $_GET ) && is_array( $_GET ) ? array_map( static fn ( $v ) => is_scalar( $v ) ? (string) $v : '?', $_GET ) : array();
+
+			$raw = array( 'limit' => 24 );
+			if ( function_exists( 'is_product_category' ) && is_product_category() ) {
+				$term = get_queried_object();
+				if ( $term && isset( $term->term_id ) ) {
+					$raw['category'] = (string) $term->slug;
+				}
+			}
+			$out['sim_raw']            = $raw;
+			$res_sim                 = \JaamStore\Catalog\CollectionQuery::query( $raw );
+			$out['sim_total']        = $res_sim['total'] ?? -1;
+			$out['sim_count']        = isset( $res_sim['products'] ) && is_array( $res_sim['products'] ) ? count( $res_sim['products'] ) : -1;
+			$out['sim_ids']          = isset( $res_sim['products'] ) && is_array( $res_sim['products'] ) ? array_map( static fn ( $d ) => (int) ( $d['id'] ?? 0 ), $res_sim['products'] ) : array();
+			$res_plain               = \JaamStore\Catalog\CollectionQuery::query( array( 'limit' => 24 ) );
+			$out['plain_total']      = $res_plain['total'] ?? -1;
+			$out['plain_ids']        = isset( $res_plain['products'] ) && is_array( $res_plain['products'] ) ? array_map( static fn ( $d ) => (int) ( $d['id'] ?? 0 ), $res_plain['products'] ) : array();
+			$out['stage']            = 'done';
+		} catch ( \Throwable $e ) {
+			$out['error'] = get_class( $e ) . ': ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine();
+		}
+		file_put_contents( '/tmp/jaamprobe-wp.json', wp_json_encode( $out ) );
+	},
+	5
+);
