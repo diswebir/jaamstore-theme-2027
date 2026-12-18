@@ -273,11 +273,20 @@ jobs:
 
       - name: REST endpoints respond (state/products/catalog/compare)
         run: |
-          curl -fsS "$BASE_URL/wp-json/jaamstore/v1/state" > /tmp/state.json
-          curl -fsS "$BASE_URL/wp-json/jaamstore/v1/products" > /tmp/products.json
-          curl -fsS "$BASE_URL/wp-json/jaamstore/v1/catalog" > /tmp/catalog.json
-          grep -q 'JM CI Product' /tmp/catalog.json || { echo "FAIL catalog missing seeded product"; cat /tmp/catalog.json; exit 1; }
-          curl -fsS "$BASE_URL/wp-json/jaamstore/v1/compare?ids=$PRODUCT_ID" > /tmp/compare.json
+          rest_get() {
+            local name="$1" path="$2" outfile="$3" code
+            code=$(curl -s -o "$outfile" -w '%{http_code}' "$BASE_URL$path")
+            echo "::warning title=rest-${name}::$code"
+            if [ "$code" != "200" ]; then
+              echo "::error title=rest-${name}-http::code=$code body=$(head -c 900 "$outfile" | tr '\n' '|' | sed 's/%/%25/g')"
+              return 1
+            fi
+          }
+          rest_get state "/wp-json/jaamstore/v1/state" /tmp/state.json || exit 1
+          rest_get products "/wp-json/jaamstore/v1/products" /tmp/products.json || exit 1
+          rest_get catalog "/wp-json/jaamstore/v1/catalog" /tmp/catalog.json || exit 1
+          grep -q 'JM CI Product' /tmp/catalog.json || { echo "FAIL catalog missing seeded product"; echo "::error title=rest-catalog-needle::body=$(head -c 1200 /tmp/catalog.json | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          rest_get compare "/wp-json/jaamstore/v1/compare?ids=$PRODUCT_ID" /tmp/compare.json || exit 1
           echo "OK REST listings"
 
       - name: REST order creation is rate limited (429)
@@ -289,22 +298,29 @@ jobs:
             codes="$codes $c"
           done
           echo "burst responses:$codes"
-          case "$codes" in *" 429"*) ;; *) echo "FAIL expected a 429 in burst"; exit 1;; esac
+          case "$codes" in *" 429"*) ;; *) echo "FAIL expected a 429 in burst"; echo "::error title=ratelimit-burst::codes=$codes"; exit 1;; esac
           wp eval '\JaamStore\Orders\RateLimiter::reset("orders_create", "127.0.0.1");' --path="$WP_PATH"
 
       - name: Create JM order via REST + tracking lookup
         run: |
-          resp=$(curl -fsS -X POST "$BASE_URL/wp-json/jaamstore/v1/orders" \
+          resp=$(curl -s -w '\n%{http_code}' -X POST "$BASE_URL/wp-json/jaamstore/v1/orders" \
             -H 'Content-Type: application/json' \
             -d "{\"name\":\"مشتری تست\",\"phone\":\"09123456789\",\"address\":\"تهران، خیابان تست، پلاک ۱۲، واحد ۳\",\"items\":[{\"id\":$PRODUCT_ID,\"quantity\":1}]}")
-          echo "order response: $resp"
+          http_code=$(printf '%s' "$resp" | tail -1)
+          resp=$(printf '%s' "$resp" | sed '$d')
+          echo "order response ($http_code): $resp"
+          if [ "$http_code" != "200" ]; then
+            echo "::error title=order-create-http::code=$http_code body=$(printf '%s' "$resp" | head -c 900 | tr '\n' '|' | sed 's/%/%25/g')"
+            exit 1
+          fi
           code=$(printf '%s' "$resp" | grep -oE 'JM[0-9A-Z]+' | head -1)
-          [ -n "$code" ] || { echo "FAIL no JM tracking code in response"; exit 1; }
+          [ -n "$code" ] || { echo "FAIL no JM tracking code in response"; echo "::error title=order-create-nocode::body=$(printf '%s' "$resp" | head -c 900 | sed 's/%/%25/g')"; exit 1; }
           echo "TRACKING_CODE=$code" >> "$GITHUB_ENV"
           JAAM_CI_PHASE=order JAAM_CI_CODE="$code" wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-order::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
           cat /tmp/eval.log
-          curl -fsS "$BASE_URL/wp-json/jaamstore/v1/orders?code=$code&phone=09123456789" > /tmp/tracking.json
-          grep -q "$code" /tmp/tracking.json || { echo "FAIL tracking response missing code"; cat /tmp/tracking.json; exit 1; }
+          curl -s -o /tmp/tracking.json -w '%{http_code}' "$BASE_URL/wp-json/jaamstore/v1/orders?code=$code&phone=09123456789" > /tmp/tracking.code
+          echo "::warning title=rest-tracking-http::$(cat /tmp/tracking.code)"
+          grep -q "$code" /tmp/tracking.json || { echo "FAIL tracking response missing code"; echo "::error title=rest-tracking::code=$(cat /tmp/tracking.code) body=$(head -c 1200 /tmp/tracking.json | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
           echo "OK order + tracking ($code)"
 
       - name: Render templates (with product, no fatals)
