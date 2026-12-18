@@ -129,7 +129,7 @@ add_filter(
 
 add_filter(
 	'get_template_part_template-parts/catalog/product-card',
-	static function ( $template, $slug, $name, $args ) {
+	static function ( $template, $slug, $name ) {
 		if ( ! isset( $GLOBALS['jaam_ci_tpl_state'] ) || ! is_array( $GLOBALS['jaam_ci_tpl_state'] ) ) {
 			$GLOBALS['jaam_ci_tpl_state'] = array(
 				'template'      => '(no template_include seen)',
@@ -179,6 +179,10 @@ add_action(
 			$out['queried_id']     = is_object( $queried ) ? (int) ( $queried->ID ?? $queried->term_id ?? 0 ) : 0;
 			$out['queried_slug']   = is_object( $queried ) ? (string) ( $queried->post_name ?? $queried->slug ?? '' ) : '';
 			$out['queried_tax']    = is_object( $queried ) ? (string) ( $queried->taxonomy ?? $queried->post_type ?? '' ) : '';
+			$out['queried_title']  = is_object( $queried ) ? (string) ( $queried->post_title ?? '' ) : '';
+			$out['page_template']  = function_exists( 'get_page_template' ) ? (string) get_page_template() : 'n/a';
+			$out['theme_template'] = function_exists( 'get_template' ) ? (string) get_template() : 'n/a';
+			$out['theme_stylesheet'] = function_exists( 'get_stylesheet' ) ? (string) get_stylesheet() : 'n/a';
 			$out['get']            = isset( $_GET ) && is_array( $_GET ) ? array_map( static fn ( $v ) => is_scalar( $v ) ? (string) $v : '?', $_GET ) : array();
 
 			$raw = array( 'limit' => 24 );

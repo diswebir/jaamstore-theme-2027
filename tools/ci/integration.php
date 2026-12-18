@@ -141,6 +141,12 @@ switch ( $phase ) {
 		$ann    = static function ( string $label, string $value ): void {
 			echo "::warning title=catalogprobe-{$label}::" . str_replace( array( '%', "\n", "\r" ), array( '%25', '|', '%0D' ), $value ) . "\n";
 		};
+		$ann( 'template-opt', (string) get_template() . '|' . (string) get_stylesheet() . '|desc=' . (string) get_bloginfo( 'description' ) );
+		global $wpdb;
+		$horizon_posts = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_type, post_status, post_title FROM {$wpdb->posts} WHERE post_title LIKE %s OR post_content LIKE %s LIMIT 5", '%' . $wpdb->esc_like( 'horizon' ) . '%', '%' . $wpdb->esc_like( 'horizon' ) . '%' ), ARRAY_A );
+		$ann( 'horizon-posts', wp_json_encode( $horizon_posts ) );
+		$horizon_opts = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_value LIKE %s LIMIT 10", '%' . $wpdb->esc_like( 'horizon' ) . '%' ) );
+		$ann( 'horizon-options', implode( ',', (array) $horizon_opts ) );
 		$ann( 'cache-version', (string) get_option( 'jaamstore_coll_ver', 1 ) );
 		$ann( 'cache-key', (string) $ckey );
 		$ann( 'cached-total', is_array( $cached ) ? (string) ( $cached['total'] ?? '?' ) : 'miss' );
