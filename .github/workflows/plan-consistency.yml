@@ -324,7 +324,7 @@ jobs:
       - name: composer install (lockfile only)
         timeout-minutes: 5
         run: composer install --no-interaction --prefer-dist
-      - name: PHP coverage gate (Xdebug 3.5.3; denominator 76/83 = core/src + theme/inc + template-parts, 7 named shells excluded in phpunit.xml.dist)
+      - name: PHP coverage gate (Xdebug 3.5.3; denominator 90/97 = core/src + theme/inc + template-parts, 7 named shells excluded in phpunit.xml.dist)
         timeout-minutes: 10
         run: |
           mkdir -p coverage/php

@@ -65,15 +65,24 @@ final class PriceEditor
                 return true;
             }
         }
-        if (function_exists('get_transient') && function_exists('get_current_user_id')) {
-            $result = get_transient('jaam_price_result_' . (int) get_current_user_id());
-            // A draft autosave result must never force the eager
-            // render (and with it tab/focus steal) on next load
-            // (fix round 3); autosave no longer sets one at all.
-            return false !== $result
-                && !(is_array($result) && 'draft_saved' === ($result['kind'] ?? ''));
+        return self::hasPendingResult();
+    }
+
+    /**
+     * A non-draft price result is waiting for this user (GW11):
+     * peek only, never consume — PriceEditor::render() stays the
+     * read-once consumer inside the shop tab. A draft autosave
+     * result never counts (fix round 3: it must not force the
+     * eager render or steal tab/focus on next load).
+     */
+    public static function hasPendingResult(): bool
+    {
+        if (!function_exists('get_transient') || !function_exists('get_current_user_id')) {
+            return false;
         }
-        return false;
+        $result = get_transient('jaam_price_result_' . (int) get_current_user_id());
+        return false !== $result
+            && !(is_array($result) && 'draft_saved' === ($result['kind'] ?? ''));
     }
 
     public static function render(): void

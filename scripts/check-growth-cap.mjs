@@ -1,6 +1,8 @@
-// ADR-027 growth-cap gate (GW9, phase-2 fix round 5 E):
-// Panel.php / PricingHooks.php / MetaCapGuard.php may not grow
-// more than maxNetGrowthLines (50) net lines over the recorded
+// ADR-027 growth-cap gate (GW9, phase-2 fix round 5 E;
+// GW21 entry added RestDispatchGuard + its five seam
+// classes): every file in growth-cap-baseline.json may
+// not grow more than maxNetGrowthLines (50) net lines
+// over the recorded
 // baseline. The cap was broken silently in its birth round
 // because nothing measured it; this script + the required CI
 // step + the Vitest lock make the next breach loud. Baseline

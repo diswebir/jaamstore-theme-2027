@@ -69,7 +69,7 @@ final class PricingHooks
             [self::class, 'guardVariationRest'], 10, 3);
         add_action('woocommerce_rest_insert_product_variation_object',
             [self::class, 'recordProductRest'], 99, 3);
-        RestDispatchGuard::registerVariationParentSync(); // r18
+        GroupedChildSync::registerVariationParentSync(); // r18
         // Duplicate inherits the source baseline (canon T56).
         add_action('woocommerce_product_duplicate',
             [self::class, 'recordDuplicateBaseline'], 10, 2);
@@ -1591,10 +1591,10 @@ final class PricingHooks
     public static function guardSinglePrice(int $productId): bool
     {
         $row = WooPriceRepository::currentRow($productId);
-        $typeClear = RestDispatchGuard::typeClears(
+        $typeClear = TypeClearSync::typeClears(
             self::unslash($_POST['product-type'] ?? null), $row);
-        RestDispatchGuard::bindTypeClear($productId, false); // r11: new save supersedes stale purge
-        RestDispatchGuard::bindSyncHeal($productId, false); // r16/r17: same stale rule for the sync queue
+        TypeClearSync::bindTypeClear($productId, false); // r11: new save supersedes stale purge
+        TypeClearSync::bindSyncHeal($productId, false); // r16/r17: same stale rule for the sync queue
         if (!isset($_POST['_regular_price']) && !isset($_POST['_sale_price'])
             && !isset($_POST['_sale_price_dates_from'])
             && !isset($_POST['_sale_price_dates_to']) && !$typeClear) {
@@ -1636,7 +1636,7 @@ final class PricingHooks
         }
         // Admin type-clear purges retained meta too (r11); blank posted
         // prices + dates — Woo re-writes both, poisoning purge (r13).
-        RestDispatchGuard::bindTypeClear($productId, $typeClear && $ok);
+        TypeClearSync::bindTypeClear($productId, $typeClear && $ok);
         // Sync binds even on price rejection: other fields
         // save, rows re-prove from children (r17).
         self::bindSyncQueue($productId,
@@ -1658,8 +1658,8 @@ final class PricingHooks
 
     public static function recordSinglePrice(int $productId): void
     {
-        RestDispatchGuard::applyTypeClear($productId);
-        RestDispatchGuard::applySyncHeal($productId); // r17 unified sync resync, zero audit
+        TypeClearSync::applyTypeClear($productId);
+        TypeClearSync::applySyncHeal($productId); // r17 unified sync resync, zero audit
         $row = WooPriceRepository::currentRow($productId);
         if (null !== $row) {
             self::history()?->record($productId, $row['regular_price'],
@@ -1680,12 +1680,12 @@ final class PricingHooks
     private static function bindSyncQueue(
         int $id, mixed $postedType, bool $shutdown = false
     ): void {
-        $needed = RestDispatchGuard::syncNeeded($id, $postedType);
-        RestDispatchGuard::bindSyncHeal($id, $needed);
+        $needed = TypeClearSync::syncNeeded($id, $postedType);
+        TypeClearSync::bindSyncHeal($id, $needed);
         if ($needed && $shutdown) {
-            RestDispatchGuard::queueShutdownSync($id);
+            GroupedChildSync::queueShutdownSync($id);
         } elseif ($needed) {
-            RestDispatchGuard::queueShutdownSyncOnConversion($id, $postedType);
+            GroupedChildSync::queueShutdownSyncOnConversion($id, $postedType);
         }
     }
 
@@ -1836,7 +1836,7 @@ final class PricingHooks
 
     private static function guardQuickEditValues(int $productId): bool
     {
-        RestDispatchGuard::bindTypeClear($productId, false); // stale purge superseded; quick edit cannot type-clear
+        TypeClearSync::bindTypeClear($productId, false); // stale purge superseded; quick edit cannot type-clear
         self::bindSyncQueue($productId, null, true); // r17: heal/resync + shutdown record, title/status too
         if (!isset($_REQUEST['_regular_price'])
             && !isset($_REQUEST['_sale_price'])
@@ -1891,7 +1891,7 @@ final class PricingHooks
 
     private static function guardBulkEditValues(int $productId): bool
     {
-        RestDispatchGuard::bindTypeClear($productId, false); // stale purge superseded; bulk edit cannot type-clear
+        TypeClearSync::bindTypeClear($productId, false); // stale purge superseded; bulk edit cannot type-clear
         self::bindSyncQueue($productId, null, true); // r17: heal/resync + shutdown record, non-price/refused too
         $priceChange = false;
         foreach (['change_regular_price', 'change_sale_price'] as $key) {
@@ -2031,9 +2031,9 @@ final class PricingHooks
             }
         }
         $datesPosted = RestSaleDates::posted($params);
-        $typeClear = RestDispatchGuard::typeClears($params['type'] ?? null, $row);
-        RestDispatchGuard::bindTypeClear($id, false); // r11: supersede stale purge
-        RestDispatchGuard::bindSyncHeal($id, false); // r16/r17: same stale rule for the sync queue
+        $typeClear = TypeClearSync::typeClears($params['type'] ?? null, $row);
+        TypeClearSync::bindTypeClear($id, false); // r11: supersede stale purge
+        TypeClearSync::bindSyncHeal($id, false); // r16/r17: same stale rule for the sync queue
         if (!self::isAdmin() && RestSaleDates::refuseInvalid($params, $id, self::actorId(), 'rest_sale_dates')) {
             return class_exists('WP_Error') ? new \WP_Error('price_guard_rejected', 'تاریخ فروش با قالب نامعتبر ارسال شده است؛ چیزی ذخیره نشد.', ['status' => 403]) : $product;
         }
@@ -2078,7 +2078,7 @@ final class PricingHooks
                 $typeClear ? null : RestSaleDates::bound($params, 'to', $row['sale_date_to'] ?? null),
                 $params, $typeClear ? 'rest_type_clear_dates' : 'rest_sale_dates');
         }
-        RestDispatchGuard::bindTypeClear($id, $typeClear && $ok); if ($typeClear && $ok) RestDispatchGuard::clearTypeClearProps($product, $params['type'] ?? null); // r13 residue
+        TypeClearSync::bindTypeClear($id, $typeClear && $ok); if ($typeClear && $ok) TypeClearSync::clearTypeClearProps($product, $params['type'] ?? null); // r13 residue
         if ($ok) self::bindSyncQueue($id, $params['type'] ?? null); // r17 unified sync; refused REST saves nothing
         if (!$ok && class_exists('WP_Error')) {
             return new \WP_Error('price_guard_rejected',
@@ -2169,7 +2169,7 @@ final class PricingHooks
     /**
      * Post-save final-meta review (T2) + history recording.
      * Final price AND sale window re-judged vs snapshot in
-     * RestDispatchGuard::reviewPostSaveRest (r16 security
+     * PostSavePriceReview::reviewPostSaveRest (r16 security
      * §3.1 padded dates-only activation); admins never enter.
      *
      * @param mixed $product @param mixed $request @param mixed $creating
@@ -2189,7 +2189,7 @@ final class PricingHooks
             if (null !== $final && null !== $snapshot) {
                 $params = is_object($request) && method_exists($request, 'get_params')
                     ? (array) $request->get_params() : [];
-                RestDispatchGuard::reviewPostSaveRest($id, $snapshot,
+                PostSavePriceReview::reviewPostSaveRest($id, $snapshot,
                     $final, self::history(),
                     self::confirmedWithReason($params), self::actorId());
             } elseif (null !== $final && null === $snapshot) {
@@ -2203,7 +2203,7 @@ final class PricingHooks
                     $final['regular_price'] ?? null, $final['sale_price'] ?? null,
                     $params, 'rest_create_post_save');
                 if (!$ok) {
-                    RestDispatchGuard::revertPriceMeta($id, ['regular_price' => null, 'sale_price' => null]);
+                    PostSavePriceReview::revertPriceMeta($id, ['regular_price' => null, 'sale_price' => null]);
                     if (function_exists('wp_update_post')) {
                         wp_update_post(['ID' => $id, 'post_status' => 'draft']);
                     }
@@ -2211,9 +2211,9 @@ final class PricingHooks
             }
         }
         // r18: create sync bind (guard saw id 0) + response refresh.
-        RestDispatchGuard::bindRestCreateSync($product, $creating);
+        TypeClearSync::bindRestCreateSync($product, $creating);
         self::recordSinglePrice($id);
-        RestDispatchGuard::refreshRestPrice($product);
+        PostSavePriceReview::refreshRestPrice($product);
     }
 
     /**

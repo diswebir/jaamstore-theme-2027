@@ -30,6 +30,7 @@ declare(strict_types=1);
  */
 
 
+use JaamStoreCore\Pricing\GroupedChildSync;
 use JaamStoreCore\Pricing\PricingHooks;
 use JaamStoreCore\Pricing\RestDispatchGuard;
 use JaamStoreCore\Pricing\RestSaleDates;
@@ -514,7 +515,7 @@ final class Phase2FixRound18ATest extends TestCase
     private function resetRequestStatics(): void
     {
         foreach ([[PricingHooks::class, 'restPriceSnapshots'],
-                  [RestDispatchGuard::class,
+                  [GroupedChildSync::class,
                    'pendingParentSyncShutdown']] as
                  [$class, $name]) {
             $prop = new ReflectionProperty($class, $name);
@@ -1801,7 +1802,7 @@ final class Phase2FixRound18ATest extends TestCase
         self::assertCount(1, $save,
             'after-save hook registered once');
         self::assertSame(
-            [RestDispatchGuard::class,
+            [GroupedChildSync::class,
              'queueGroupedParentSync'],
             $save[0][0], 'after-save callback wired');
         $delete = array_slice($GLOBALS['jaam_a_hooks']
@@ -1810,7 +1811,7 @@ final class Phase2FixRound18ATest extends TestCase
         self::assertCount(1, $delete,
             'pre-delete filter registered once');
         self::assertSame(
-            [RestDispatchGuard::class,
+            [GroupedChildSync::class,
              'queueGroupedParentSyncOnDelete'],
             $delete[0][0], 'pre-delete callback wired');
         self::assertSame(2, $delete[0][2],

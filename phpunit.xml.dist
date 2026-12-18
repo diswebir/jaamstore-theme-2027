@@ -4,8 +4,12 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (83 of 90 production PHP files, recount
-     confirmed on the final phase-2 fix-round-10 integration tree (E):
+     template-parts/ (90 of 97 production PHP files, recount
+     on the GW8+GW21 phase-3-entry tree: GW21 builder A split
+     RestDispatchGuard into +5 core Pricing seam files;
+     was 85 of 92 at GW8 (builder B): Panel split added
+     theme inc/Admin/PanelOnboarding.php + PanelSearch.php;
+     was 83 of 90 at phase-2 fix-round-10 integration (E):
      fix round 10 A added core Pricing/RestDispatchGuard.php;
      was 82 of 89 at fix round 9 (A added Pricing/RestSaleDates.php);
      was 81 of 88 at fix round 7 (A added Roles/WooRequestParse.php);

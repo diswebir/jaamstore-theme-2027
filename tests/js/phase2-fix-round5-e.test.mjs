@@ -25,18 +25,27 @@ import {
 const root = process.cwd();
 
 describe('fix round 5 E: GW9 growth-cap gate', () => {
-  it('baseline is the fix-round-7 integration-E recount (deltas +0/+49/+46 within cap) and tree is inside cap', () => {
+  it('baseline is the GW8+GW21 phase-3-entry recount + entry-audit fix (Panel 1550, PanelOnboarding 207, PanelSearch 168, PriceEditor 1900 capped; RestDispatchGuard 505 after dead-facade removal + five seam classes at split size; PricingHooks/MetaCapGuard unchanged) and tree is inside cap', () => {
     const baseline = JSON.parse(readFileSync(
       join(root, 'scripts/growth-cap-baseline.json'), 'utf8'));
     expect(baseline.maxNetGrowthLines).toBe(50);
     expect(baseline.files).toEqual({
-      'wp-content/themes/jaamstore/inc/Admin/Panel.php': 1790,
+      'wp-content/themes/jaamstore/inc/Admin/Panel.php': 1550,
       'wp-content/plugins/jaamstore-core/src/Pricing/PricingHooks.php': 2252,
       'wp-content/plugins/jaamstore-core/src/Roles/MetaCapGuard.php': 2967,
+      'wp-content/plugins/jaamstore-core/src/Pricing/RestDispatchGuard.php': 505,
+      'wp-content/themes/jaamstore/inc/Admin/PanelOnboarding.php': 207,
+      'wp-content/themes/jaamstore/inc/Admin/PanelSearch.php': 168,
+      'wp-content/themes/jaamstore/inc/Admin/PriceEditor.php': 1900,
+      'wp-content/plugins/jaamstore-core/src/Pricing/TypeClearSync.php': 450,
+      'wp-content/plugins/jaamstore-core/src/Pricing/PostSavePriceReview.php': 375,
+      'wp-content/plugins/jaamstore-core/src/Pricing/GroupedChildSync.php': 439,
+      'wp-content/plugins/jaamstore-core/src/Pricing/ParentPriceSync.php': 338,
+      'wp-content/plugins/jaamstore-core/src/Pricing/ProductTypeSlug.php': 84,
     });
     const { rows, failures } = checkGrowthCap(root);
     expect(failures).toEqual([]);
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(12);
     for (const row of rows) expect(row.delta).toBeLessThanOrEqual(50);
   });
 

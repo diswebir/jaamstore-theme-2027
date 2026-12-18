@@ -247,7 +247,7 @@ describe('CSS rebase blind spots (audit r4 SEO §2)', () => {
   });
 });
 
-describe('PHP coverage denominator 83/90 (phase-2 fix round 10 integration E recount: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
+describe('PHP coverage denominator 90/97 (GW21 phase-3-entry recount: A RestDispatchGuard split added TypeClearSync/PostSavePriceReview/GroupedChildSync/ParentPriceSync/ProductTypeSlug.php; was 85/92 at GW8: B Panel split added PanelOnboarding.php + PanelSearch.php; was 83/90 at phase-2 fix round 10 integration E: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
   it('every production PHP file is in denominator or a named shell', () => {
     const walk = (dir, base = dir, out = []) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -271,11 +271,11 @@ describe('PHP coverage denominator 83/90 (phase-2 fix round 10 integration E rec
       'themes/jaamstore/woocommerce/single-product.php',
       'themes/jaamstore/sidebar-shop.php',
     ];
-    expect(all).toHaveLength(90);
-    expect(denominator).toHaveLength(83);
+    expect(all).toHaveLength(97);
+    expect(denominator).toHaveLength(90);
     expect([...denominator, ...shells].sort()).toEqual(all);
     const config = read('phpunit.xml.dist');
-    expect(config).toContain('83 of 90');
+    expect(config).toContain('90 of 97');
     for (const name of ['jaamstore-core.php', 'functions.php', 'index.php',
       'woo-classic.php', 'woocommerce/archive-product.php',
       'woocommerce/single-product.php', 'sidebar-shop.php']) {

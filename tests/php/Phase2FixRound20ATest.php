@@ -23,6 +23,7 @@ declare(strict_types=1);
  */
 
 
+use JaamStoreCore\Pricing\GroupedChildSync;
 use JaamStoreCore\Pricing\PricingHooks;
 use JaamStoreCore\Pricing\RestDispatchGuard;
 use JaamStoreCore\Roles\AuditLog;
@@ -579,7 +580,7 @@ final class Phase2FixRound20ATest extends TestCase
     {
         foreach ([[PricingHooks::class, 'restPriceSnapshots'],
                   [PricingHooks::class, 'bulkPriceDecided'],
-                  [RestDispatchGuard::class,
+                  [GroupedChildSync::class,
                    'pendingParentSyncShutdown']] as
                  [$class, $name]) {
             $prop = new ReflectionProperty($class, $name);

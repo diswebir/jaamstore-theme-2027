@@ -33,6 +33,7 @@ declare(strict_types=1);
  */
 
 
+use JaamStoreCore\Pricing\GroupedChildSync;
 use JaamStoreCore\Pricing\PricingHooks;
 use JaamStoreCore\Pricing\RestDispatchGuard;
 use JaamStoreCore\Roles\AuditLog;
@@ -549,7 +550,7 @@ final class Phase2FixRound19ATest extends TestCase
     {
         foreach ([[PricingHooks::class, 'restPriceSnapshots'],
                   [PricingHooks::class, 'bulkPriceDecided'],
-                  [RestDispatchGuard::class,
+                  [GroupedChildSync::class,
                    'pendingParentSyncShutdown']] as
                  [$class, $name]) {
             $prop = new ReflectionProperty($class, $name);
@@ -1718,7 +1719,7 @@ final class Phase2FixRound19ATest extends TestCase
             self::assertCount(1, $entries,
                 "$tag registered once");
             self::assertSame(
-                [RestDispatchGuard::class, $method],
+                [GroupedChildSync::class, $method],
                 $entries[0][0], "$tag callback wired");
             if ('woocommerce_after_product_object_save'
                     !== $tag) {
