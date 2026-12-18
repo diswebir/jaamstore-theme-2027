@@ -752,8 +752,13 @@ final class FixRound4ATest extends TestCase
 		// Import graph of the default entry.
 		$graph = Enqueue::jsImportGraph('assets/js/main.js');
 		sort($graph);
+		// Phase-4 graph: header search + megamenu + mobile nav join
+		// the phase-1 primitives (integration E).
 		self::assertSame([
+			'assets/js/header-search.js',
 			'assets/js/main.js',
+			'assets/js/megamenu.js',
+			'assets/js/navigation.js',
 			'assets/js/timings.js',
 			'assets/js/ui/bars.js',
 			'assets/js/ui/modal.js',

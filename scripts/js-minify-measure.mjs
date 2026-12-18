@@ -33,7 +33,8 @@
 // imports the minified bytes so shipped JS is executed, not merely
 // produced.
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -339,10 +340,38 @@ export async function measureGraph({ themeRoot = THEME_ROOT } = {}) {
   return { rows, rawGzip, minGzip, saving: rawGzip - minGzip, tightestCap };
 }
 
+/**
+ * Delivered-size manifest (ADR-032): Enqueue charges the JS budget
+ * pool by delivered (minified) bytes, so the recorded gzip per
+ * graph file is the minified gzip, trusted only while the source
+ * file's byte size + sha256 still match (same rule as the CSS
+ * bundle manifest). In the release package the JS on disk is
+ * already minified, the source hash no longer matches, and
+ * Enqueue falls back to gzipping the delivered file itself.
+ */
+export async function writeJsManifest({ themeRoot = THEME_ROOT } = {}) {
+  const { rows } = await measureGraph({ themeRoot });
+  const files = {};
+  for (const r of rows) {
+    const source = await readFile(join(themeRoot, r.path), 'utf8');
+    files[r.path] = {
+      bytes: r.rawBytes,
+      sha256: createHash('sha256').update(source).digest('hex'),
+      gzip: r.minGzip,
+    };
+  }
+  const manifest = { files };
+  await writeFile(join(themeRoot, 'assets/js/js-manifest.json'),
+    JSON.stringify(manifest, null, 2) + '\n');
+  return manifest;
+}
+
 export async function main(argv = process.argv.slice(2), {
   log = (line) => console.log(line),
 } = {}) {
   const { rows, rawGzip, minGzip, saving, tightestCap } = await measureGraph();
+  await writeJsManifest();
+  log('assets/js/js-manifest.json written (delivered gzip per graph file)');
   for (const r of rows) {
     log(`${r.path} raw=${r.rawBytes} gzip=${r.rawGzip} min=${r.minBytes} minGzip=${r.minGzip}`);
   }

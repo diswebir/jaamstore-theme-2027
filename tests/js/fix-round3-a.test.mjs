@@ -119,25 +119,35 @@ describe('skip-link + focusable #main on EVERY front template (audit r3 QA)', ()
   // root or woocommerce/ overrides must carry the contract. A future
   // template without it turns this red instead of shipping (the shop
   // archive escaped exactly this way).
+  // Phase-4 integration: the document head + skip-link live in
+  // header.php; front templates are discovered by get_header()
+  // (a future template without it escapes the shell and this
+  // discovery expectation turns red instead of shipping).
   const candidates = [
     ...readdirSync(join(root, theme)).filter((f) => f.endsWith('.php'))
       .map((f) => `${theme}/${f}`),
     ...readdirSync(join(root, theme, 'woocommerce')).filter((f) => f.endsWith('.php'))
       .map((f) => `${theme}/woocommerce/${f}`),
-  ].filter((p) => read(p).includes('<!DOCTYPE html>'));
+  ].filter((p) => read(p).includes('get_header()'));
   it('discovery includes index, woo-classic and the Woo shop path', () => {
     for (const tpl of ['index.php', 'woo-classic.php',
       'woocommerce/archive-product.php', 'woocommerce/single-product.php']) {
       expect(candidates).toContain(`${theme}/${tpl}`);
     }
+    const header = read(`${theme}/header.php`);
+    expect(header).toContain('<!DOCTYPE html>');
+    expect(header).toContain('<a class="skip-link" href="#main">');
+    expect(header).toContain('viewport-fit=cover');
   });
-  it.each(candidates)('%s renders skip-link to #main[tabindex=-1]', (tpl) => {
+  it.each(candidates)('%s renders skip-link (header) to #main[tabindex=-1]', (tpl) => {
     const src = read(tpl);
-    expect(src).toContain('<a class="skip-link" href="#main">');
     expect(src).toContain('<main id="main" class="site-main" tabindex="-1">');
     expect(src.match(/<main id="main"/g)).toHaveLength(1);
-    // Skip link before main, so it is the first focusable element.
-    expect(src.indexOf('<a class="skip-link"')).toBeLessThan(src.indexOf('<main id="main"'));
+    // Header (skip-link) before main, so it is first focusable.
+    expect(src.indexOf('get_header()')).toBeLessThan(src.indexOf('<main id="main"'));
+    // Footer shell before wp_footer, never double-closed.
+    expect(src.indexOf('get_footer()')).toBeGreaterThan(-1);
+    expect(src.indexOf('get_footer()')).toBeLessThan(src.indexOf('wp_footer()'));
   });
 });
 

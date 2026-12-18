@@ -133,6 +133,23 @@ function jaamstore_core_admin_notice( $message, $css_class ) {
 }
 
 /**
+ * Canonical shell URL (phase-4 integration E, 00/03 §2): the theme
+ * links account/wishlist/compare/... only through this, never an
+ * alias. Defined pre-guard like the deny gates, but the resolver
+ * class is a post-guard service: when core is degraded the class is
+ * absent and this returns '' so the theme's documented fallback
+ * (ShellNav::pageUrl) takes over — never a fatal, never a guess.
+ */
+if ( ! function_exists( 'jaam_page_url' ) ) {
+	function jaam_page_url( $key ) {
+		if ( ! class_exists( '\\JaamStoreCore\\Migration\\PageUrl' ) ) {
+			return '';
+		}
+		return \JaamStoreCore\Migration\PageUrl::url( (string) $key );
+	}
+}
+
+/**
  * Load and register ONLY the SVG deny gate (fix round 2, S2-9).
  * Called at plugins_loaded before every guard so degrade never means
  * "SVG uploads undefended if another plugin enabled them". The three
@@ -689,6 +706,9 @@ add_action(
 		// rest_api_init, Store API price-leak guard, migration
 		// registry drift + empty-index backfill trigger on init.
 		\JaamStoreCore\Catalog\CatalogWiring::register();
+		// Phase 4 step 2 (builder B): megamenu DTO cache invalidation
+		// events + jaamstore_megamenu_groups/dto filters (04/02 §3.4).
+		\JaamStoreCore\Support\MegaMenuCache::register();
 		// Phase 3 fix D (T29/T16): alias 301 + canonical catalog
 		// URL in core Migration, WP-CLI catalog health commands.
 		\JaamStoreCore\Migration\AliasRedirects::register();

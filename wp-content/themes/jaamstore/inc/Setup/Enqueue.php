@@ -331,7 +331,7 @@ final class Enqueue
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+94adc760';
+    public const ASSET_VERSION = '1.0.0+1d373c7d';
 
     /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';
@@ -345,6 +345,9 @@ final class Enqueue
         'assets/js/ui/modal.js',
         'assets/js/ui/toast.js',
         'assets/js/ui/bars.js',
+        'assets/js/header-search.js',
+        'assets/js/navigation.js',
+        'assets/js/megamenu.js',
     ];
 
     /** Base CSS bundle on every front route, in cascade order. */
@@ -1196,9 +1199,20 @@ final class Enqueue
         return $memo[$key] = false === $gzipped ? null : strlen($gzipped);
     }
 
-    /** Recorded gzip for a bundle file, verified against its size. */
+    /**
+     * Recorded delivered gzip, verified against the file on disk:
+     * CSS bundles from bundle-manifest.json; front JS graph files
+     * from assets/js/js-manifest.json (ADR-032 — recorded gzip is
+     * the packager-minified size, trusted only while source size +
+     * sha256 match; in the release package the minified file itself
+     * is gzipped by the caller fallback).
+     */
     private static function manifestGzipBytes(string $path): ?int
     {
+        $jsGzip = self::jsManifestGzipBytes($path);
+        if (null !== $jsGzip) {
+            return $jsGzip;
+        }
         static $manifest = null;
         if (null === $manifest) {
             $manifest = [];
@@ -1220,6 +1234,38 @@ final class Enqueue
         // not inherit a stale gzip number).
         if (@filesize($path) !== $entry['bytes']
             || false === strpos(str_replace('\\', '/', $path), '/assets/css/bundles/')) {
+            return null;
+        }
+        if (is_string($entry['sha256'] ?? null)
+            && @hash_file('sha256', $path) !== $entry['sha256']) {
+            return null;
+        }
+        return $entry['gzip'];
+    }
+
+    /** Recorded delivered gzip for a front JS graph file (ADR-032). */
+    private static function jsManifestGzipBytes(string $path): ?int
+    {
+        $normalised = str_replace('\\', '/', $path);
+        $pos = strpos($normalised, '/assets/js/');
+        if (false === $pos || !str_ends_with($normalised, '.js')) {
+            return null;
+        }
+        static $manifest = null;
+        if (null === $manifest) {
+            $manifest = [];
+            $file = get_template_directory() . '/assets/js/js-manifest.json';
+            $json = is_readable($file) ? @file_get_contents($file) : false;
+            $decoded = is_string($json) ? json_decode($json, true) : null;
+            if (is_array($decoded) && is_array($decoded['files'] ?? null)) {
+                $manifest = $decoded['files'];
+            }
+        }
+        $relative = 'assets/js/' . substr($normalised, $pos + strlen('/assets/js/'));
+        $entry = $manifest[$relative] ?? null;
+        if (!is_array($entry) || !is_int($entry['gzip'] ?? null)
+            || !is_int($entry['bytes'] ?? null)
+            || @filesize($path) !== $entry['bytes']) {
             return null;
         }
         if (is_string($entry['sha256'] ?? null)

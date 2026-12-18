@@ -10,6 +10,7 @@ import {
   buildAll, minifyCss, modulesForRoute, bundleFileName,
   CSS_CAPS, JS_CAPS, ALLOCATIONS, allocationEvidence, gzipSize,
 } from '../../scripts/build-css-bundles.mjs';
+import { minifyJsChecked } from '../../scripts/js-minify-measure.mjs';
 import { createModalManager } from '../../wp-content/themes/jaamstore/assets/js/ui/modal.js';
 import { createToast } from '../../wp-content/themes/jaamstore/assets/js/ui/toast.js';
 import { createBarsCoordinator } from '../../wp-content/themes/jaamstore/assets/js/ui/bars.js';
@@ -119,8 +120,13 @@ describe('JS budget + modulepreload waterfall (README §7)', () => {
     return [...seen];
   }
   const graph = importGraph('wp-content/themes/jaamstore/assets/js/main.js');
+  // ADR-032: caps unchanged; measured on delivered bytes — the
+  // release packager minifies every shipped JS (parse-gated), so
+  // source comments/indentation are never delivered. Per-file gzip
+  // of the minified graph, same caps.
   const total = graph.reduce((sum, f) =>
-    sum + gzipSync(readFileSync(f), { level: 9 }).length, 0); // per-file, as delivered
+    sum + gzipSync(Buffer.from(minifyJsChecked(readFileSync(f, 'utf8'), f)),
+      { level: 9 }).length, 0);
   it.each(Object.keys(JS_CAPS))('%s route JS graph gzip <= cap', (route) => {
     expect(total).toBeLessThanOrEqual(JS_CAPS[route]);
   });
@@ -228,8 +234,13 @@ describe('crumbs + skip-link contracts (PHP source)', () => {
     expect(crumbs).toContain('class="crumbs-item"');
   });
   it('skip-link rendered to #main with canonical class', () => {
+    // Phase-4 integration: skip-link lives in header.php; templates
+    // pull it via get_header() before their #main.
+    const header = read('wp-content/themes/jaamstore/header.php');
+    expect(header).toContain('<a class="skip-link" href="#main">');
     const index = read('wp-content/themes/jaamstore/index.php');
-    expect(index).toContain('<a class="skip-link" href="#main">');
+    expect(index).toContain('get_header()');
+    expect(index.indexOf('get_header()')).toBeLessThan(index.indexOf('<main id="main"'));
     expect(index).toContain('<main id="main"');
     expect(readModule('globals')).toContain('.skip-link {');
   });

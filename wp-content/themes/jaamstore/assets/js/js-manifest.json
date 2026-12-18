@@ -1,0 +1,44 @@
+{
+  "files": {
+    "assets/js/header-search.js": {
+      "bytes": 17729,
+      "sha256": "1478df45e00f4f2433a800e243f1a8507457676da39e93e2e50982bda11d1a2f",
+      "gzip": 4298
+    },
+    "assets/js/main.js": {
+      "bytes": 1791,
+      "sha256": "cb5d12428e206f0711e4b1eec58104cfd7f4b997314e920feab38637dd91111a",
+      "gzip": 406
+    },
+    "assets/js/megamenu.js": {
+      "bytes": 7289,
+      "sha256": "2ae6a15b8dd92fda8f5c1c0b9f7a3cd7a2034861d35c9295ed533d2c913013fc",
+      "gzip": 1738
+    },
+    "assets/js/navigation.js": {
+      "bytes": 4504,
+      "sha256": "fcddc0238e01badd124076fc618fd93b61a374cc7ccf6b242281409ded8bfa31",
+      "gzip": 1209
+    },
+    "assets/js/timings.js": {
+      "bytes": 1617,
+      "sha256": "53bfff96f2e58260237ee180477588c5e6e3f31f064bf34b797062bd801b67d6",
+      "gzip": 386
+    },
+    "assets/js/ui/bars.js": {
+      "bytes": 4699,
+      "sha256": "e6ff761744938baed3594f8c4169776eb0eabdf021da96266fec45f1145cb75d",
+      "gzip": 1079
+    },
+    "assets/js/ui/modal.js": {
+      "bytes": 10293,
+      "sha256": "17a8c571d693637e78cf9c0850d2b6abf41d1908ffc26995d946c0d90ed7c2ef",
+      "gzip": 2275
+    },
+    "assets/js/ui/toast.js": {
+      "bytes": 9332,
+      "sha256": "eae60abd7583a0a234370d27a6530c9900e6767e20c1bb504d0c3e8a2d681045",
+      "gzip": 2030
+    }
+  }
+}

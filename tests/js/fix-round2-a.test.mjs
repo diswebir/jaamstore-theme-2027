@@ -13,6 +13,7 @@ import {
   buildAll, modulesForRoute, modulesForAdmin, modulesForEditor,
   bundleFileName, CSS_CAPS, JS_CAPS, rebaseCssUrls, CSS_DIR, BUNDLE_DIR,
 } from '../../scripts/build-css-bundles.mjs';
+import { minifyJsChecked } from '../../scripts/js-minify-measure.mjs';
 import { createModalManager } from '../../wp-content/themes/jaamstore/assets/js/ui/modal.js';
 import { createToast } from '../../wp-content/themes/jaamstore/assets/js/ui/toast.js';
 import { createBarsCoordinator } from '../../wp-content/themes/jaamstore/assets/js/ui/bars.js';
@@ -417,6 +418,13 @@ function importGraph(entry, includeDynamic = true) {
 }
 const gzipOf = (files) => files.reduce(
   (sum, f) => sum + gzipSync(readFileSync(f), { level: 9 }).length, 0);
+// ADR-032: front route caps are measured on delivered (packager-
+// minified) bytes; the admin panel session cap stays source-basis
+// per README §7, so panel asserts below keep gzipOf.
+const gzipOfDelivered = (files) => files.reduce(
+  (sum, f) => sum + gzipSync(
+    Buffer.from(minifyJsChecked(readFileSync(f, 'utf8'), f)),
+    { level: 9 }).length, 0);
 
 describe('JS budget: complete graph, route entries, panel JS', () => {
   const caps = readmeCaps();
@@ -433,7 +441,7 @@ describe('JS budget: complete graph, route entries, panel JS', () => {
       const cap = route ? caps[route].js
         : Math.min(...Object.entries(caps)
           .filter(([r]) => r !== 'admin').map(([, c]) => c.js));
-      expect(gzipOf(graph), entry.handle).toBeLessThanOrEqual(cap);
+      expect(gzipOfDelivered(graph), entry.handle).toBeLessThanOrEqual(cap);
     }
   });
   it('every theme JS file is in an entry graph or the panel budget', () => {
@@ -554,10 +562,14 @@ describe('fallback delivery: bundle-only front/admin, complete editor', () => {
 });
 
 describe('skip-link, disabled variants, aria-busy, CLS reserved boxes', () => {
-  it('both templates render skip-link to a focusable #main', () => {
+  it('both templates render skip-link (via header.php) to a focusable #main', () => {
+    expect(read(`${theme}/header.php`))
+      .toContain('<a class="skip-link" href="#main">');
     for (const tpl of ['index.php', 'woo-classic.php']) {
       const src = read(`${theme}/${tpl}`);
-      expect(src, tpl).toContain('<a class="skip-link" href="#main">');
+      expect(src, tpl).toContain('get_header()');
+      expect(src.indexOf('get_header()'), tpl)
+        .toBeLessThan(src.indexOf('<main id="main"'));
       expect(src, tpl).toContain('<main id="main" class="site-main" tabindex="-1">');
     }
   });

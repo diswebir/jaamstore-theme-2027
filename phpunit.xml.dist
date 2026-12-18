@@ -4,7 +4,10 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (179 of 190 production PHP files, recount
+     template-parts/ (189 of 202 production PHP files, recount
+     at phase-4 integration: +10 denominator files (MegaMenuResolver,
+     MegaMenuCache, ShellNav, PageUrl, 6 navigation template-parts)
+     and +2 shells header.php/footer.php; was 179 of 190, recount
      at phase-3 fix round 4: +1 guard seam PriceGuardClassicArchive; was 178 of 189, recount
      at phase-3 fix round 2 integration 2026-12-18: +17
      denominator files (10 Catalog typed/landing/self-heal
@@ -33,8 +36,9 @@
      1 agents added 14 more incl. core Support/ProductSearch.php;
      was 61 of 68 at phase-2 integration and 20 of 27 at phase-1
      close; integration recounts the final tree), never tests/php.
-     Explicitly excluded, with rationale: the eleven entry/template shells
+     Explicitly excluded, with rationale: the thirteen entry/template shells
      jaamstore-core.php, functions.php, index.php, woo-classic.php,
+     header.php, footer.php,
      woocommerce/archive-product.php, woocommerce/single-product.php,
      sidebar-shop.php, page-templates/template-faq.php,
      page-templates/template-terms.php,
@@ -50,7 +54,7 @@
      the denominator automatically; a new shell file needs the same
      explicit rationale here — enforced by the denominator discovery
      test in tests/js/fix-round4-b.test.mjs (every production PHP file
-     is either in the denominator or one of the eleven named shells).
+     is either in the denominator or one of the thirteen named shells).
      The coverage CI job blocks inside itself; required-check
      activation is the owner G0 step (00/06 §7). -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

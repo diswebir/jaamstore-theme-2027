@@ -4,7 +4,7 @@
  * jaamstore_front_scripts entry on every front route and is served
  * as type="module" (script_loader_tag via MODULE_ENTRIES), so the
  * imports below run as a native ES module graph.
- * Imports carry ?ver=1.0.0+94adc760 version> (style.css Version, asserted in
+ * Imports carry ?ver=1.0.0+1d373c7d version> (style.css Version, asserted in
  * tests) and Enqueue::modulePreload prints the identical versioned
  * URLs, so an update never mixes a fresh entry with stale cached
  * dependencies (audit r2 SEO §2).
@@ -12,10 +12,13 @@
  * [data-jaam-bar="nav"|"sticky-buy"|"tray"].
  */
 
-import { initModals } from './ui/modal.js?ver=1.0.0+94adc760';
-import { createToast } from './ui/toast.js?ver=1.0.0+94adc760';
-import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+94adc760';
-import { TOAST_TIMINGS } from './timings.js?ver=1.0.0+94adc760';
+import { initModals } from './ui/modal.js?ver=1.0.0+1d373c7d';
+import { createToast } from './ui/toast.js?ver=1.0.0+1d373c7d';
+import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+1d373c7d';
+import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+1d373c7d';
+import { initHeaderSearch } from './header-search.js?ver=1.0.0+1d373c7d';
+import { initNavigation } from './navigation.js?ver=1.0.0+1d373c7d';
+import { initDesktopNavigation } from './megamenu.js?ver=1.0.0+1d373c7d';
 
 const modals = initModals();
 const toast = createToast({ timings: TOAST_TIMINGS });
@@ -28,4 +31,10 @@ const bars = createBarsCoordinator({
 });
 bars.observe();
 
-window.jaamUi = { modals, toast, bars };
+const navigation = initNavigation();
+const desktopNav = initDesktopNavigation();
+const headerSearch = initHeaderSearch(document, {
+	debounceMs: HEADER_SEARCH_DEBOUNCE_MS,
+});
+
+window.jaamUi = { modals, toast, bars, navigation, desktopNav, headerSearch };

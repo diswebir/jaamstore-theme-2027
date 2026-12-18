@@ -127,6 +127,20 @@ export function templateHtml(template, routeCss) {
     `function body_class() { echo 'class="jaam-template-fixture"'; }`,
     `function wp_body_open() {}`,
     `function esc_html_e($t, $d = 'default') { echo htmlspecialchars($t, ENT_QUOTES, 'UTF-8'); }`,
+    // Phase-4 shell (integration E): templates call get_header()/
+    // get_footer(); the harness renders the REAL header.php/footer.php
+    // (megamenu DTO absent in harness = empty sections, panel absent =
+    // canonical fallbacks) so axe covers the shipped shell markup.
+    `function esc_attr_e($t, $d = 'default') { echo htmlspecialchars($t, ENT_QUOTES, 'UTF-8'); }`,
+    `function esc_html__($t, $d = 'default') { return htmlspecialchars($t, ENT_QUOTES, 'UTF-8'); }`,
+    `function rest_url($p = '') { return '/wp-json/' . ltrim($p, '/'); }`,
+    `function sanitize_text_field($t) { return trim((string) $t); }`,
+    `function wp_unslash($v) { return $v; }`,
+    `define('ABSPATH', '/');`,
+    `require ${JSON.stringify(join(themeRoot, 'inc', 'UI', 'Icons.php'))};`,
+    `require ${JSON.stringify(join(themeRoot, 'inc', 'Navigation', 'ShellNav.php'))};`,
+    `function get_header() { include ${JSON.stringify(join(themeRoot, 'header.php'))}; }`,
+    `function get_footer() { include ${JSON.stringify(join(themeRoot, 'footer.php'))}; }`,
     `function home_url($p = '/') { return $p; }`,
     `$GLOBALS['jaam_posts'] = 1;`,
     `function have_posts() { return $GLOBALS['jaam_posts'] > 0; }`,

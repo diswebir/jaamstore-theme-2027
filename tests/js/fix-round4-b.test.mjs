@@ -247,7 +247,7 @@ describe('CSS rebase blind spots (audit r4 SEO §2)', () => {
   });
 });
 
-describe('PHP coverage denominator 179/190 (phase-3 fix round 4: +1 guard seam PriceGuardClassicArchive; was 178/189 at phase-3 fix round 2 integration recount: +17 denominator files from builders C/D typed+landing+self-heal and the 7 guard seams; was 161/172 at phase-3 fix round 1 integration recount: +13 denominator files from builders A/B/D + Api/RestBootstrap, +4 service page-template shells; was 148/155 at phase-3 integration E; GW21 phase-3-entry recount: A RestDispatchGuard split added TypeClearSync/PostSavePriceReview/GroupedChildSync/ParentPriceSync/ProductTypeSlug.php; was 85/92 at GW8: B Panel split added PanelOnboarding.php + PanelSearch.php; was 83/90 at phase-2 fix round 10 integration E: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
+describe('PHP coverage denominator 189/202 (phase-4 integration recount: +10 denominator files — MegaMenuResolver/MegaMenuCache/ShellNav/PageUrl + 6 navigation template-parts — and +2 shells header.php/footer.php; was 179/190 at phase-3 fix round 4: +1 guard seam PriceGuardClassicArchive; was 178/189 at phase-3 fix round 2 integration recount: +17 denominator files from builders C/D typed+landing+self-heal and the 7 guard seams; was 161/172 at phase-3 fix round 1 integration recount: +13 denominator files from builders A/B/D + Api/RestBootstrap, +4 service page-template shells; was 148/155 at phase-3 integration E; GW21 phase-3-entry recount: A RestDispatchGuard split added TypeClearSync/PostSavePriceReview/GroupedChildSync/ParentPriceSync/ProductTypeSlug.php; was 85/92 at GW8: B Panel split added PanelOnboarding.php + PanelSearch.php; was 83/90 at phase-2 fix round 10 integration E: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
   it('every production PHP file is in denominator or a named shell', () => {
     const walk = (dir, base = dir, out = []) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -276,19 +276,24 @@ describe('PHP coverage denominator 179/190 (phase-3 fix round 4: +1 guard seam P
       'themes/jaamstore/page-templates/template-terms.php',
       'themes/jaamstore/page-templates/template-licenses.php',
       'themes/jaamstore/page-templates/template-contact.php',
+      // Phase-4 shell (integration E): header/footer fragments,
+      // live-probe + wiring-contract covered like index.php.
+      'themes/jaamstore/header.php',
+      'themes/jaamstore/footer.php',
     ];
-    expect(all).toHaveLength(190); // phase-3 fix round 4 recount
-    expect(denominator).toHaveLength(179);
+    expect(all).toHaveLength(202); // phase-4 integration recount
+    expect(denominator).toHaveLength(189);
     expect([...denominator, ...shells].sort()).toEqual(all);
     const config = read('phpunit.xml.dist');
-    expect(config).toContain('179 of 190');
+    expect(config).toContain('189 of 202');
     for (const name of ['jaamstore-core.php', 'functions.php', 'index.php',
       'woo-classic.php', 'woocommerce/archive-product.php',
       'woocommerce/single-product.php', 'sidebar-shop.php',
       'page-templates/template-faq.php',
       'page-templates/template-terms.php',
       'page-templates/template-licenses.php',
-      'page-templates/template-contact.php']) {
+      'page-templates/template-contact.php',
+      'header.php', 'footer.php']) {
       expect(config, name).toContain(name);
     }
   });
@@ -305,11 +310,16 @@ describe('axe shop/single templates + suite stale disposition (audit r4 UX §5)'
     // Integration leftovers: theme-color in every template head,
     // pinned woo @version comparison (green + unequal/missing/
     // unrecorded red), required package entries complete.
+    // Phase-4 integration: head (theme-color) lives in header.php;
+    // every front template pulls it via get_header().
+    const headerSrc = readFileSync(join(theme, 'header.php'), 'utf8');
+    expect(headerSrc).toContain('<meta name="theme-color"');
+    expect(headerSrc).toContain("apply_filters('jaamstore_theme_color', '#ffda20')");
     for (const tpl of ['index.php', 'woo-classic.php',
       'woocommerce/archive-product.php', 'woocommerce/single-product.php']) {
       const src = readFileSync(join(theme, tpl), 'utf8');
-      expect(src, tpl).toContain('<meta name="theme-color"');
-      expect(src, tpl).toContain("apply_filters('jaamstore_theme_color', '#ffda20')");
+      expect(src, tpl).toContain('get_header()');
+      expect(src, tpl).toContain('get_footer()');
     }
     expect(PINNED_WOO_TEMPLATE_VERSIONS).toEqual({
       'woocommerce/archive-product.php': '8.6.0',

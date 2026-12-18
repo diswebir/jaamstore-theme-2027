@@ -38,7 +38,8 @@
     "check:woo-versions": "node scripts/check-woo-template-versions.mjs",
     "check:font": "python3 scripts/build-font.py --check",
     "check:growth-cap": "node scripts/check-growth-cap.mjs",
-    "check:architecture": "node scripts/check-architecture.mjs"
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "build:js": "node scripts/js-minify-measure.mjs"
   },
   "version": "0.0.0",
   "packageManager": "npm@10.9.4"

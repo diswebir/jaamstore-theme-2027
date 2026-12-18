@@ -14,17 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 ?>
-<!DOCTYPE html>
-<html <?php language_attributes(); ?>>
-<head>
-<meta charset="<?php bloginfo('charset'); ?>">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="<?php echo esc_attr(apply_filters('jaamstore_theme_color', '#ffda20')); ?>">
-<?php wp_head(); ?>
-</head>
-<body <?php body_class(); ?>>
-<?php wp_body_open(); ?>
-<a class="skip-link" href="#main"><?php esc_html_e('پرش به محتوای اصلی', 'jaamstore'); ?></a>
+<?php get_header(); ?>
 <main id="main" class="site-main" tabindex="-1">
 <?php
 // Exactly one <h1> per page and excerpts in listings (audit r3 SEO):
@@ -70,6 +60,7 @@ if (!$jaam_singular) :
 <?php endif; ?>
 </main>
 <?php get_template_part('template-parts/ui/widget-area'); ?>
+<?php get_footer(); ?>
 <?php wp_footer(); ?>
 </body>
 </html>
