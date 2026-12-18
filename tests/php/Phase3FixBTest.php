@@ -510,8 +510,11 @@ final class Phase3FixBTest extends TestCase
         // No slot => rate budget untouched.
         $minute = intdiv(time(), 60);
         self::assertNull($store->get('jaam_deg_rate_' . $hash . '_' . $minute));
-        // Free one slot: degrade runs and consumes exactly 1 rate.
-        $store->delete('jaam_deg_' . $hash . '_0');
+        // Free the slots (round 3: 2 best-effort attempts):
+        // degrade runs and consumes exactly 1 rate.
+        for ($i = 0; $i < 4; $i++) {
+            $store->delete('jaam_deg_' . $hash . '_' . $i);
+        }
         self::assertSame('v',
             $cache->remember('hot', 'search', static fn (): string => 'v'));
         self::assertSame(1,
@@ -590,7 +593,9 @@ final class Phase3FixBTest extends TestCase
     public function testLockCapPurgesExpiredBeforeRefusing(): void
     {
         $GLOBALS['jaam_fixb_ext_cache'] = false;
-        $counts = [500, 3];
+        // Fix round 3 INSERT-first: winner inserts, count
+        // 501 > cap purges expired, recount 3 keeps the row.
+        $counts = [501, 3];
         $db = new Phase3FixBFakeDb();
         $db->getVarResult = static function (string $sql) use (&$counts): mixed {
             if (str_contains($sql, 'COUNT(*)')) {
@@ -603,6 +608,17 @@ final class Phase3FixBTest extends TestCase
         $sql = implode("\n", $db->queries);
         self::assertStringContainsString('DELETE FROM wp_options', $sql);
         self::assertStringContainsString('INSERT IGNORE INTO wp_options', $sql);
+        // Still over cap after purge: refuse, delete own row.
+        $counts = [501, 501];
+        $db2 = new Phase3FixBFakeDb();
+        $db2->getVarResult = static function (string $sql) use (&$counts): mixed {
+            if (str_contains($sql, 'COUNT(*)')) {
+                return (string) array_shift($counts);
+            }
+            return null;
+        };
+        self::assertFalse(
+            (new CacheWpStore($db2))->add('jaam_lock_new', 'token', 5));
     }
 
     // ---- 6. Input caps / overflow ----

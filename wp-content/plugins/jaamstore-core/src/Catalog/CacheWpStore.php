@@ -306,43 +306,16 @@ final class CacheWpStore implements CacheFreshStore
     private function optionAdd(string $key, mixed $value, int $ttlSeconds): bool
     {
         $stored = (string) $value . ':' . (time() + $ttlSeconds);
-        $existing = $this->db->get_var($this->db->prepare(
-            "SELECT option_value FROM {$this->db->options}"
-            . " WHERE BINARY option_name = %s",
-            $key
-        ));
-        if (null !== $existing) {
-            $expiry = (int) substr((string) strrchr((string) $existing, ':'), 1);
-            if ($expiry > time()) {
-                return false;
-            }
-            $won = $this->db->query($this->db->prepare(
-                "UPDATE {$this->db->options} SET option_value = %s"
-                . " WHERE BINARY option_name = %s AND BINARY option_value = %s",
-                $stored,
-                $key,
-                (string) $existing
-            ));
-            $this->invalidateOptionCache($key);
-            return 1 === (int) $won;
-        }
-        // Cap check + plain INSERT IGNORE (fix round 2
-        // stampede evidence): the round-1 conditional
-        // INSERT...SELECT COUNT(*) took shared locks over the
-        // scanned option rows and serialized a 100-process
-        // degrade wave behind lock waits (p50 > 1.5s on the
-        // transient path). A plain MVCC COUNT probe (no locks)
-        // plus INSERT IGNORE keeps growth bounded — overshoot
-        // is at most the in-flight concurrency of distinct
-        // cold keys, and expired rows are purged before
-        // refusing. Contenders for a live lock never reach
-        // here (existing-row check above returns first).
-        if ($this->lockRowCount() >= self::LOCK_CAP) {
-            $this->purgeExpiredLockRows();
-            if ($this->lockRowCount() >= self::LOCK_CAP) {
-                return false; // bounded growth; caller degrades
-            }
-        }
+        // INSERT IGNORE first (fix round 3 stampede): the
+        // round-2 SELECT-then-COUNT-then-INSERT made every
+        // racer for an absent slot pay 3 queries in the
+        // synchronized degrade wave (transient holder-crash
+        // p95 588ms). One atomic insert decides the winner;
+        // losers pay one expiry read for takeover. Growth cap
+        // is checked by the winner only, after inserting:
+        // overshoot is at most in-flight concurrency (as
+        // round 2 already admitted), expired rows purge
+        // before refusing, refusal deletes only our own row.
         $inserted = (int) $this->db->query($this->db->prepare(
             "INSERT IGNORE INTO {$this->db->options}"
             . " (option_name, option_value, autoload)"
@@ -351,7 +324,38 @@ final class CacheWpStore implements CacheFreshStore
             $stored
         ));
         $this->invalidateOptionCache($key);
-        return 1 === $inserted;
+        if (1 === $inserted) {
+            if ($this->lockRowCount() > self::LOCK_CAP) {
+                $this->purgeExpiredLockRows();
+                if ($this->lockRowCount() > self::LOCK_CAP) {
+                    $this->db->query($this->db->prepare(
+                        "DELETE FROM {$this->db->options}"
+                        . ' WHERE BINARY option_name = %s'
+                        . ' AND BINARY option_value = %s',
+                        $key, $stored));
+                    $this->invalidateOptionCache($key);
+                    return false; // bounded growth; degrade
+                }
+            }
+            return true;
+        }
+        $existing = $this->optionRow($key);
+        if (null === $existing) {
+            return false; // lost a delete race; caller degrades
+        }
+        $expiry = (int) substr((string) strrchr($existing, ':'), 1);
+        if ($expiry > time()) {
+            return false;
+        }
+        $won = $this->db->query($this->db->prepare(
+            "UPDATE {$this->db->options} SET option_value = %s"
+            . " WHERE BINARY option_name = %s AND BINARY option_value = %s",
+            $stored,
+            $key,
+            $existing
+        ));
+        $this->invalidateOptionCache($key);
+        return 1 === (int) $won;
     }
 
     private function lockRowCount(): int

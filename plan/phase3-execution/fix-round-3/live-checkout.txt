@@ -1,0 +1,32 @@
+[PASS] home 200 — status=200
+[PASS] schema version == '4' — got '4'
+[PASS] jaam tables exist — wp_jaam_audit_log,wp_jaam_cache_generations,wp_jaam_catalog_facets,wp_jaam_catalog_index,wp_jaam_catalog_tokens,wp_jaam_import_tokens,wp_jaam_migrations,wp_jaam_option_revisions,wp_jaam_price_batch_items,wp_jaam_price_batches,wp_jaam_price_history,wp_jaam_product_name_history,wp_jaam_rate_limits,wp_jaam_transient_ledger
+[PASS] search probe iphone17 — status=200 total=1
+[PASS] search probe ایفون ۱۷ — status=200 total=1
+[FAIL] search probe گلکسی — status=404 total=None
+[PASS] search probe samsung — status=200 total=1
+[PASS] search probe پوکو — status=200 total=1
+[PASS] search probe مک بوک — status=200 total=1
+[PASS] catalog REST + no-store — status=200 cache-control='private, no-store'
+[PASS] inquiry leak: Store API single
+[PASS] inquiry leak: Store API list
+[PASS] collection-data price_range null (inquiry-only) — status=200 keys={'price_range': None}
+[PASS] inquiry leak: RSS price grep — status=200 price_hits=[]
+[PASS] store price oracle min/max+binary (guest) — baseline_present=True probe_present=[False, False, False, False, False, False] binary_seen=0/31 normal_present=True
+[PASS] store price oracle orderby=price (guest) — ids=['40']
+[PASS] store price oracle on_sale (guest) — on_sale_true=[] on_sale_false=[]
+[PASS] inquiry leak: oEmbed — status=200 
+[PASS] inquiry leak: wc/v3 admin — status=200 
+[PASS] inquiry leak: wc/v3 seller — status=200 
+[PASS] inquiry leak: batch — status=207  body={'responses': [{'body': {'code': 'woocommerce_rest_add_to_cart_error', 'message': 'این محصول قیمت استعلامی دارد یا قابل خرید نیست و به سبد افزوده نشد.', 'data': {'status': 400}}, '
+[PASS] cart add-item — status=201 body={'items': [{'key': 'd645920e395fedad7bbbed0eca3fe2e0', 'parent_item_key': None, 'id': 40, 'type': 'simple', 'quantity': 1, 'quantity_limits': {'minimum': 1, 'maximum': 9999, 'multi
+[PASS] cart GET totals — status=200
+[PASS] checkout real order + retry no-duplicate — method=bacs first=200 order_id=41 code1=None retry=409 orders 0->1
+[PASS] checkout 409 inquiry-item-removed — status=409 code=jaam_inquiry_item_removed
+[PASS] hook: create publish -> searchable
+[PASS] hook: price edit -> still searchable
+[PASS] hook: draft -> not searchable
+[PASS] hook: republish -> searchable
+[PASS] hook: delete -> not searchable
+
+29/30 not-failed (1 FAIL, 0 SKIP)

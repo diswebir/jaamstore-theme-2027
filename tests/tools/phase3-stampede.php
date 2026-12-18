@@ -370,6 +370,7 @@ function jaam_stampede_mode(
                 'outcome' => $outcome,
                 'ms' => (microtime(true) - $start) * 1000,
                 'ledger' => CacheWpStore::$ledgerLockStats,
+                'queries' => $GLOBALS['jaam_stampede_wpdb']->queryCount ?? null,
             ];
         },
         static fn (int $i): mixed => $makeStore());
@@ -389,6 +390,7 @@ function jaam_stampede_mode(
         'ms_p95' => round($percentile($times, 95), 1),
         'ms_max' => round(max($times ?: [0]), 1),
         'ledger_lock' => jaam_stampede_ledger_totals($rows),
+        'queries_avg' => jaam_stampede_queries_avg($rows),
     ];
 
     // 2) Holder crash: lock held by a dead holder, never released.
@@ -421,6 +423,7 @@ function jaam_stampede_mode(
                 'outcome' => $outcome,
                 'ms' => (microtime(true) - $start) * 1000,
                 'ledger' => CacheWpStore::$ledgerLockStats,
+                'queries' => $GLOBALS['jaam_stampede_wpdb']->queryCount ?? null,
             ];
         },
         static fn (int $i): mixed => $makeStore());
@@ -439,6 +442,7 @@ function jaam_stampede_mode(
         'ms_p95' => round($percentile($times, 95), 1),
         'ms_max' => round(max($times ?: [0]), 1),
         'ledger_lock' => jaam_stampede_ledger_totals($rows),
+        'queries_avg' => jaam_stampede_queries_avg($rows),
     ];
 
     // 3) Degrade compute cap: dead holder + 600ms compute.
@@ -475,6 +479,7 @@ function jaam_stampede_mode(
                 'outcome' => $outcome,
                 'ms' => (microtime(true) - $start) * 1000,
                 'ledger' => CacheWpStore::$ledgerLockStats,
+                'queries' => $GLOBALS['jaam_stampede_wpdb']->queryCount ?? null,
             ];
         },
         static fn (int $i): mixed => $makeStore());
@@ -491,9 +496,19 @@ function jaam_stampede_mode(
         'ms_p95' => round($percentile($times, 95), 1),
         'ms_max' => round(max($times ?: [0]), 1),
         'ledger_lock' => jaam_stampede_ledger_totals($rows),
+        'queries_avg' => jaam_stampede_queries_avg($rows),
     ];
 
     return $scenarios;
+}
+
+/** @param list<array<string,mixed>> $rows */
+function jaam_stampede_queries_avg(array $rows): ?float
+{
+    $qs = array_filter(array_column($rows, 'queries'),
+        static fn (mixed $q): bool => is_int($q));
+    return [] === $qs ? null
+        : round(array_sum($qs) / count($qs), 1);
 }
 
 /** @param list<array<string,mixed>> $rows */
@@ -584,7 +599,9 @@ if ('both' === $mode || 'transient' === $mode) {
                 $conn = jaam_mariadb_connect($scratch);
                 $GLOBALS['jaam_stampede_mysqli'] = $conn;
                 CacheWpStore::resetLedgerLockStats();
-                return new CacheWpStore(new JaamMysqliWpdb($conn));
+                $wpdb = new JaamMysqliWpdb($conn);
+                $GLOBALS['jaam_stampede_wpdb'] = $wpdb;
+                return new CacheWpStore($wpdb);
             };
             $reset = static function () use ($mysqli): void {
                 $mysqli->query('DELETE FROM wp_options');

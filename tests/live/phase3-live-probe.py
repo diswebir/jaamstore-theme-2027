@@ -271,6 +271,73 @@ def drain(max_chunks=30):
         timeout=300)
 
 
+def run_oracle_checks(anon, inquiry_id, normal_id, stored):
+    """Fix round 3 (security T1): guest Store price oracle.
+
+    With the pre-query exclusion, an inquiry product must be
+    ABSENT from every price-filtered/sorted/on-sale list at
+    every probe value (below/on/above stored price and a full
+    31-step binary search), while present unfiltered and a
+    normal priced product stays present under the same params.
+    """
+    if not stored or not str(stored).strip().isdigit():
+        record("store price oracle (guest)", None,
+               "stored price unreadable (wp-cli env?)")
+        return
+    price = int(str(stored).strip())
+    iid, nid = str(inquiry_id), str(normal_id or "")
+
+    def ids(path):
+        s, _, b = anon.json("GET", path)
+        got = [str(p.get("id")) for p in b] if isinstance(b, list) else []
+        return s, got
+
+    s, got = ids(f"/wp-json/wc/store/v1/products?include={iid}")
+    baseline = s == 200 and iid in got
+    probes = []
+    for x in (max(1, price - 1), price, price + 1):
+        _, got = ids("/wp-json/wc/store/v1/products"
+                     f"?include={iid}&min_price={x}")
+        probes.append(iid in got)
+        _, got = ids("/wp-json/wc/store/v1/products"
+                     f"?include={iid}&max_price={x}")
+        probes.append(iid in got)
+    # Binary search on min_price: presence would recover the
+    # exact stored price in ~31 requests; must never appear.
+    lo, hi, seen = 0, 2 ** 31, 0
+    for _ in range(31):
+        mid = (lo + hi) // 2
+        _, got = ids("/wp-json/wc/store/v1/products"
+                     f"?include={iid}&min_price={max(1, mid)}")
+        if iid in got:
+            seen += 1
+            lo = mid + 1
+        else:
+            hi = mid
+    normal_ok = True
+    if nid:
+        _, got = ids("/wp-json/wc/store/v1/products"
+                     f"?include={nid}&min_price=1&orderby=price")
+        normal_ok = nid in got
+    record("store price oracle min/max+binary (guest)",
+           baseline and not any(probes) and seen == 0 and normal_ok,
+           f"baseline_present={baseline} probe_present={probes} "
+           f"binary_seen={seen}/31 normal_present={normal_ok}")
+    both = f"{iid},{nid}" if nid else iid
+    _, got = ids("/wp-json/wc/store/v1/products"
+                 f"?include={both}&orderby=price&order=asc")
+    record("store price oracle orderby=price (guest)",
+           iid not in got and (not nid or nid in got),
+           f"ids={got}")
+    _, got_t = ids("/wp-json/wc/store/v1/products"
+                   f"?include={iid}&on_sale=true")
+    _, got_f = ids("/wp-json/wc/store/v1/products"
+                   f"?include={iid}&on_sale=false")
+    record("store price oracle on_sale (guest)",
+           iid not in got_t and iid not in got_f,
+           f"on_sale_true={got_t} on_sale_false={got_f}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mutate", action="store_true",
@@ -371,17 +438,38 @@ def main():
         leaks = list(price_leaks(node)) if node else ["product absent"]
         record("inquiry leak: Store API list", not leaks,
                "; ".join(leaks[:3]))
+        # Fix round 3 (qa): semantic asserts, not status-only.
+        # Inquiry-only collection: every price-range key null.
         s, _, b = anon.json(
             "GET", "/wp-json/wc/store/v1/products/collection-data"
-                   "?calculate_price_range=true")
-        pr = (b or {}).get("price_range") if isinstance(b, dict) else None
-        record("collection-data price_range present-or-null",
-               s == 200, f"status={s} price_range={pr!r} "
-               "(integrator: verify inquiry-only category gives null)")
+                   f"?calculate_price_range=true&include={inquiry_id}")
+        b = b if isinstance(b, dict) else {}
+        range_keys = [k for k in ("price_range", "min_price",
+                                  "max_price") if k in b]
+        record("collection-data price_range null (inquiry-only)",
+               s == 200 and bool(range_keys)
+               and all(b[k] is None for k in range_keys),
+               f"status={s} keys={ {k: b.get(k) for k in range_keys} }")
+        # RSS: grep the stored inquiry price (raw + grouped)
+        # in the feed body; SKIP only if price unreadable.
+        stored = wp_eval(
+            f"echo get_post_meta({int(inquiry_id)},"
+            " '_regular_price', true);")
         s, _, raw = anon.request(
-            "GET", f"/?feed=rss2&post_type=product")
-        record("inquiry leak: RSS reachable", s == 200,
-               "integrator: grep inquiry title price in feed body")
+            "GET", "/?feed=rss2&post_type=product&posts_per_rss=100")
+        if not stored or not str(stored).strip().isdigit():
+            record("inquiry leak: RSS price grep", None,
+                   "stored price unreadable (wp-cli env?)")
+        else:
+            price = int(str(stored).strip())
+            variants = {str(price), f"{price:,}",
+                        f"{price:,}".replace(",", " "),
+                        f"{price:,}".replace(",", "٬")}
+            hits = [v for v in variants if v in raw]
+            record("inquiry leak: RSS price grep",
+                   s == 200 and not hits,
+                   f"status={s} price_hits={hits}")
+        run_oracle_checks(anon, inquiry_id, normal_id, stored)
         s, _, b = anon.json(
             "GET", "/wp-json/oembed/1.0/embed?" + urllib.parse.urlencode(
                 {"url": f"{base}/?post_type=product&p={inquiry_id}"}))
@@ -473,25 +561,116 @@ def run_mutations(base, admin, inquiry_id, normal_id):
         s, _, b = shopper.json("GET", "/wp-json/wc/store/v1/cart")
         record("cart GET totals", s == 200 and isinstance(b, dict)
                and "totals" in b, f"status={s}")
-        # Checkout without payment data: expect validation error,
-        # then a second attempt must not duplicate the order (409
-        # semantics recorded verbatim for the integrator report).
+        # Fix round 3 (qa): REAL checkout. Pick an available
+        # payment method from the checkout endpoint itself,
+        # place the order, retry the identical POST and prove
+        # no duplicate order; then the guard's real 409 path
+        # (cart item flipped to inquiry after add).
         payload = {"billing_address": {
             "first_name": "Probe", "last_name": "Probe",
-            "address_1": "x", "city": "Isfahan", "postcode": "12345",
+            "address_1": "Probe Street 1", "city": "Isfahan",
+            "state": "ESF", "postcode": "8145678901",
             "country": "IR", "email": "probe@example.test",
             "phone": "09120000000"}}
-        s1, _, b1 = shopper.json(
-            "POST", "/wp-json/wc/store/v1/checkout", payload,
-            headers={"Nonce": nonce})
-        s2, _, b2 = shopper.json(
-            "POST", "/wp-json/wc/store/v1/checkout", payload,
-            headers={"Nonce": nonce})
-        record("checkout attempt + retry recorded",
-               s1 in (200, 201, 400, 409),
-               f"first={s1} second={s2} "
-               f"code1={(b1 or {}).get('code') if isinstance(b1, dict) else b1!r} "
-               f"code2={(b2 or {}).get('code') if isinstance(b2, dict) else b2!r}")
+        _, _, checkout_info = shopper.json(
+            "GET", "/wp-json/wc/store/v1/checkout")
+        # Woo 11.3.2 draft checkout: singular payment_method
+        # (session/default gateway); payment_methods is legacy.
+        methods = []
+        if isinstance(checkout_info, dict):
+            if checkout_info.get("payment_method"):
+                methods = [checkout_info["payment_method"]]
+            else:
+                methods = [m.get("id") for m in
+                           checkout_info.get("payment_methods", [])
+                           if isinstance(m, dict) and m.get("id")]
+        if not methods:
+            # Draft default can be empty while a gateway is
+            # enabled; ask WP directly (integrator wp-cli).
+            enabled = wp_eval(
+                "$ids=[]; foreach (WC()->payment_gateways"
+                "->payment_gateways() as $id=>$gw) {"
+                " if ('yes' === $gw->enabled) { $ids[] = $id; } }"
+                " echo implode(',', $ids);")
+            methods = [m for m in str(enabled or "").split(",") if m]
+        if not methods:
+            record("checkout real order + retry no-duplicate", None,
+                   "no payment method available on test store")
+            record("checkout 409 inquiry-item-removed", None,
+                   "no payment method available on test store")
+        else:
+            payload["payment_method"] = methods[0]
+            payload["payment_data"] = []
+            orders_before = wp_eval(
+                "echo wc_orders_count('processing')"
+                " + wc_orders_count('pending')"
+                " + wc_orders_count('on-hold')"
+                " + wc_orders_count('completed');")
+            s1, _, b1 = shopper.json(
+                "POST", "/wp-json/wc/store/v1/checkout", payload,
+                headers={"Nonce": nonce})
+            order_id = (b1 or {}).get("order_id") \
+                if isinstance(b1, dict) else None
+            s2, _, b2 = shopper.json(
+                "POST", "/wp-json/wc/store/v1/checkout", payload,
+                headers={"Nonce": nonce})
+            orders_after = wp_eval(
+                "echo wc_orders_count('processing')"
+                " + wc_orders_count('pending')"
+                " + wc_orders_count('on-hold')"
+                " + wc_orders_count('completed');")
+            dup_ok = (orders_before is not None
+                      and orders_after is not None
+                      and int(orders_after) == int(orders_before) + 1)
+            record("checkout real order + retry no-duplicate",
+                   s1 in (200, 201) and bool(order_id)
+                   and s2 in (400, 409) and dup_ok,
+                   f"method={methods[0]} first={s1} order_id={order_id} "
+                   f"code1={(b1 or {}).get('code') if isinstance(b1, dict) else b1!r} "
+                   f"retry={s2} orders {orders_before}->{orders_after}")
+            # 409: add normal, flip to inquiry, checkout must
+            # 409 with jaam_inquiry_item_removed, no order made.
+            shopper2 = Client(base)
+            _, hdrs, _ = shopper2.json(
+                "GET", "/wp-json/wc/store/v1/cart")
+            nonce2 = hdrs.get("Nonce") or hdrs.get("nonce") or ""
+            shopper2.json(
+                "POST", "/wp-json/wc/store/v1/cart/add-item",
+                {"id": int(normal_id), "quantity": 1},
+                headers={"Nonce": nonce2})
+            # Second purchasable item stays, so checkout reaches
+            # the guard 409 instead of woocommerce_rest_cart_empty.
+            _, _, extra = admin.json("POST", "/wp-json/wc/v3/products", {
+                "name": "JaamProbeCheckoutExtra", "type": "simple",
+                "regular_price": "555000", "status": "publish",
+                "virtual": True})
+            extra_id = extra.get("id") if isinstance(extra, dict) else None
+            if extra_id:
+                shopper2.json(
+                    "POST", "/wp-json/wc/store/v1/cart/add-item",
+                    {"id": int(extra_id), "quantity": 1},
+                    headers={"Nonce": nonce2})
+            flipped = wp_eval(
+                f"update_post_meta({int(normal_id)},"
+                " '_jaam_price_mode', 'inquiry'); echo 'ok';")
+            try:
+                s3, _, b3 = shopper2.json(
+                    "POST", "/wp-json/wc/store/v1/checkout", payload,
+                    headers={"Nonce": nonce2})
+                code3 = (b3 or {}).get("code") \
+                    if isinstance(b3, dict) else None
+                record("checkout 409 inquiry-item-removed",
+                       flipped == "ok" and s3 == 409
+                       and code3 == "jaam_inquiry_item_removed",
+                       f"status={s3} code={code3}")
+            finally:
+                wp_eval(
+                    f"delete_post_meta({int(normal_id)},"
+                    " '_jaam_price_mode'); echo 'ok';")
+                if extra_id:
+                    admin.json(
+                        "DELETE",
+                        f"/wp-json/wc/v3/products/{extra_id}?force=true")
 
     # Hook matrix: create -> edit price -> draft -> publish -> trash
     # -> restore -> delete a throwaway product via wc/v3, asserting
@@ -506,13 +685,24 @@ def run_mutations(base, admin, inquiry_id, normal_id):
         return
     anon = Client(base)
 
-    def searchable():
-        _, _, b = anon.json(
-            "GET", "/wp-json/jaamstore/v1/catalog?" +
-            urllib.parse.urlencode({"context": "search", "q": marker}))
-        total = (((b or {}).get("data") or {}).get("meta") or {}
-                 ).get("total") if isinstance(b, dict) else None
-        return (total or 0) >= 1
+    def searchable(expect=True):
+        # Index singles are queued; poll until expectation met
+        # or ~15s (negative checks must not pass on stale hits).
+        for _ in range(8):
+            status, hdrs, b = anon.json(
+                "GET", "/wp-json/jaamstore/v1/catalog?" +
+                urllib.parse.urlencode(
+                    {"context": "search", "q": marker}))
+            if status == 429:
+                time.sleep(min(15, int(
+                    hdrs.get("Retry-After") or 5)) + 1)
+                continue
+            total = (((b or {}).get("data") or {}).get("meta") or {}
+                     ).get("total") if isinstance(b, dict) else None
+            if ((total or 0) >= 1) == expect:
+                return expect
+            time.sleep(2)
+        return not expect
 
     try:
         record("hook: create publish -> searchable", searchable())
@@ -521,14 +711,14 @@ def run_mutations(base, admin, inquiry_id, normal_id):
         record("hook: price edit -> still searchable", searchable())
         admin.json("PUT", f"/wp-json/wc/v3/products/{pid}",
                    {"status": "draft"})
-        record("hook: draft -> not searchable", not searchable())
+        record("hook: draft -> not searchable", not searchable(False))
         admin.json("PUT", f"/wp-json/wc/v3/products/{pid}",
                    {"status": "publish"})
         record("hook: republish -> searchable", searchable())
     finally:
         admin.json("DELETE",
                    f"/wp-json/wc/v3/products/{pid}?force=true")
-    record("hook: delete -> not searchable", not searchable())
+    record("hook: delete -> not searchable", not searchable(False))
 
 
 # ------------------------------------------------------------------
@@ -593,9 +783,16 @@ def run_scenario(name, ctx):
 
 
 def catalog_total(anon, q):
-    _, _, b = anon.json("GET", "/wp-json/jaamstore/v1/catalog?"
-                        + urllib.parse.urlencode(
-                            {"context": "search", "q": q}))
+    # Retry 429 rate_limited (probe hammers one IP; the assert
+    # is the total, not surviving our own rate limit).
+    for attempt in range(6):
+        status, hdrs, b = anon.json(
+            "GET", "/wp-json/jaamstore/v1/catalog?"
+            + urllib.parse.urlencode({"context": "search", "q": q}))
+        if status != 429:
+            break
+        wait = min(15, int(hdrs.get("Retry-After") or 5))
+        time.sleep(wait + 1)
     total = (((b or {}).get("data") or {}).get("meta") or {}
              ).get("total") if isinstance(b, dict) else None
     items = ((b or {}).get("data") or {}).get("items") \

@@ -187,6 +187,9 @@ final class StoreApiPriceGuard
     /** @var string[] Titles removed from the cart this request. */
     private static array $removedTitles = [];
 
+    /** Armed Store price-oracle requests (object ids, batch safe). */
+    private static array $priceOracleArmed = [];
+
     /**
      * Named hook manifest (T34 probe + integrator wiring).
      * Response rewrites at PHP_INT_MAX (S3): no ordinary
@@ -198,6 +201,12 @@ final class StoreApiPriceGuard
     public static function hookManifest(): array
     {
         $rows = [
+            // Fix round 3 (audit T1): pre-query price-oracle
+            // interceptor for Store product lists (below).
+            ['rest_pre_dispatch', 'filter', PHP_INT_MAX, 3,
+                'guardRestPreDispatch'],
+            ['posts_clauses', 'filter', PHP_INT_MAX, 2,
+                'guardStorePriceOracleClauses'],
             ['rest_post_dispatch', 'filter', PHP_INT_MAX, 3,
                 'guardRestPostDispatch'],
             ['woocommerce_add_to_cart_validation', 'filter',
@@ -292,6 +301,7 @@ final class StoreApiPriceGuard
     {
         self::$stateCache = [];
         self::$removedTitles = [];
+        self::$priceOracleArmed = [];
     }
 
     /** Status change (incl. batch sub-request): drop memo. */

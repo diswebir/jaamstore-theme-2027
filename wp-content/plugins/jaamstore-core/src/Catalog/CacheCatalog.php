@@ -40,7 +40,8 @@ require_once __DIR__ . '/CatalogQuery.php';
  *
  * Cold-key stampede (§3.4): one holder computes (atomic add lock,
  * 5s, random token, compare-then-delete release); waiters poll
- * 10ms up to 100ms (search) / 150ms (catalog) with a FRESH read
+ * with backoff+jitter up to 70ms (search) / 100ms (catalog,
+ * fix round 3) with a FRESH read
  * (CacheFreshStore) so another process's write is seen on both
  * object-cache and transient paths, take a same-generation stale
  * copy when present, else degrade through a bounded semaphore
@@ -60,11 +61,17 @@ final class CacheCatalog
      * Governing p95 budgets (plan README §7): search 250ms,
      * catalog 350ms. The degrade compute cap is this budget
      * minus the wait already spent (fix round 2, audit seo 2):
-     * a waiter that burned its 100/150ms poll may only compute
+     * a waiter that burned its 70/100ms poll may only compute
      * inside the remainder, cooperatively checked between
      * sub-queries (QueryCollection) and enforced on return.
      */
     private const P95_BUDGET_MS = ['search' => 250, 'catalog' => 350];
+    /** Fix round 3 stampede: degrade deadline reserves this
+     * much p95 budget for return/throw + one sub-query step,
+     * so the degraded RESPONSE lands inside budget. */
+    private const DEGRADE_RESERVE_MS = 80;
+    /** Slot attempts per degrade; deadline-gated (round 3). */
+    private const DEGRADE_SLOT_ATTEMPTS = 2;
 
     /** @var array<string, true> in-request bump coalescing set */
     private array $bumped = [];
@@ -174,7 +181,7 @@ final class CacheCatalog
             }
             $token = bin2hex(random_bytes(16));
             $lockKey = 'jaam_lock_' . hash('sha256', $key);
-            if ($this->store->add($lockKey, $token, self::LOCK_TTL)) {
+            if ($this->tryAdd($lockKey, $token)) {
                 try {
                     // Double-check under the lock (fresh): another
                     // holder may have just filled this key.
@@ -192,37 +199,48 @@ final class CacheCatalog
             // Waiter: bounded poll with fresh reads, stale
             // same-generation copy wins. The deadline is shared
             // across nested remember() calls in this request tree.
-            $budgetMs = 'search' === $context ? 100 : 150;
+            // Fix round 3: wait cap 150/100 -> 100/70ms so the
+            // crash degrade wave starts (and ends) earlier
+            // inside the same p95 budget.
+            $budgetMs = 'search' === $context ? 70 : 100;
             $now = $this->now();
             if (null === $this->waitDeadline) {
                 $this->waitDeadline = $now + $budgetMs / 1000;
             }
             $deadline = min($this->waitDeadline, $now + $budgetMs / 1000);
+            // Fix round 3: backoff 12ms x1.7 cap 45ms + jitter
+            // instead of a fixed grid — 100 waiters on one grid
+            // are a synchronized transient query wave (round-2
+            // crash p95 588ms). Sleep capped by remaining.
+            $pollUs = 12000;
+            $staleChecked = false;
             while ($this->now() < $deadline) {
-                // 15ms poll (fix round 2 stampede evidence):
-                // 10ms polling from 100 waiters is itself a
-                // query wave on the transient path; 15ms keeps
-                // holder visibility prompt inside the budget
-                // with ~1/3 fewer fresh reads. The sleep is
-                // capped by the remaining budget so the shared
-                // nested deadline is never overshot by a poll.
                 $remainingUs = (int) (($deadline - $this->now())
                     * 1000000);
-                $this->sleep(max(1, min(15000, $remainingUs)));
-                $fresh = $this->read($key, false, true);
+                $jitterUs = (int) ($pollUs
+                    * (50 + random_int(0, 100)) / 100);
+                $this->sleep(max(1, min($jitterUs, $remainingUs)));
+                $pollUs = min(45000, (int) ($pollUs * 1.7));
+                // Last poll doubles as the stale check (round
+                // 3): one less synchronized read at wave exit.
+                $staleChecked = $this->now() >= $deadline;
+                $fresh = $this->read($key, $staleChecked, true);
                 if (null !== $fresh) {
                     return $fresh;
                 }
             }
-            $stale = $this->read($key, true, true);
-            if (null !== $stale) {
-                return $stale;
+            if (!$staleChecked) {
+                $stale = $this->read($key, true, true);
+                if (null !== $stale) {
+                    return $stale;
+                }
             }
             // Degrade compute cap: §7 p95 budget from entry,
             // never past an outer degrade deadline (nested calls
             // share the top-level remainder, like the wait budget).
             $cap = $enteredAt
-                + (self::P95_BUDGET_MS[$context] ?? 350) / 1000;
+                + ((self::P95_BUDGET_MS[$context] ?? 350)
+                    - self::DEGRADE_RESERVE_MS) / 1000;
             if (null !== $this->degradeDeadline) {
                 $cap = min($cap, $this->degradeDeadline);
             }
@@ -407,14 +425,22 @@ final class CacheCatalog
         // must not burn the 20/minute degrade budget.
         $slotKey = null;
         $token = bin2hex(random_bytes(16));
-        // Random slot start (fix round 2): 100 waiters trying
-        // slot 0 first serialize on one option row; spreading
-        // the first attempt cuts slot contention queries.
+        // Random slot start (fix round 2). Fix round 3: at
+        // most 2 attempts (best-effort slot: under a wave
+        // each of the 4 slots still draws ~50 attempts and
+        // fills; losers degrade fast instead of queueing on
+        // 4 sequential adds) and deadline re-checked before
+        // every attempt so contention cannot push the
+        // degraded response past the p95 cap.
         $slotStart = random_int(0, self::DEGRADE_CONCURRENT - 1);
-        for ($n = 0; $n < self::DEGRADE_CONCURRENT; $n++) {
+        for ($n = 0; $n < self::DEGRADE_SLOT_ATTEMPTS; $n++) {
+            if ($this->now() >= $deadline) {
+                throw new CacheDegraded(
+                    'degrade budget exhausted by slot contention');
+            }
             $i = ($slotStart + $n) % self::DEGRADE_CONCURRENT;
             $candidate = 'jaam_deg_' . $hash . '_' . $i;
-            if ($this->store->add($candidate, $token, self::LOCK_TTL)) {
+            if ($this->tryAdd($candidate, $token)) {
                 $slotKey = $candidate;
                 break;
             }
@@ -423,6 +449,10 @@ final class CacheCatalog
             throw new CacheDegraded('degrade concurrency exceeded');
         }
         try {
+            if ($this->now() >= $deadline) {
+                throw new CacheDegraded(
+                    'degrade budget exhausted by slot contention');
+            }
             $minute = intdiv(time(), 60);
             $rate = $this->store->incr(
                 'jaam_deg_rate_' . $hash . '_' . $minute,
@@ -450,6 +480,19 @@ final class CacheCatalog
         } finally {
             $this->release($slotKey, $token);
         }
+    }
+
+    /**
+     * Read-first atomic add (fix round 3 stampede): a held
+     * lock/slot is visible to a cheap MVCC read, so 100
+     * waiters/losers skip the INSERT IGNORE write attempt
+     * (duplicate-key waits) entirely; add() still decides
+     * races where both sides read absent.
+     */
+    private function tryAdd(string $key, string $token): bool
+    {
+        return null === $this->store->get($key)
+            && $this->store->add($key, $token, self::LOCK_TTL);
     }
 
     private function release(string $key, string $token): void

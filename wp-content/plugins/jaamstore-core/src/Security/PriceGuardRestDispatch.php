@@ -4,24 +4,71 @@ declare(strict_types=1);
 namespace JaamStoreCore\Security;
 
 /**
- * StoreApiPriceGuard seam: REST post-dispatch scope + catalog DTO egress scrub.
- * Methods moved verbatim from StoreApiPriceGuard at fix
- * round 2 integration (ADR-027 capped seams); behaviour
- * is locked by Phase3Fix2ATest/Phase3CTest. Private
- * state/constants stay on the using class.
+ * StoreApiPriceGuard seam: REST dispatch scope + catalog DTO
+ * egress scrub (ADR-027 capped seam; locked by Fix2A/C tests).
  */
 trait PriceGuardRestDispatch
 {
-    /**
-     * `rest_post_dispatch` handler, scoped to wc/store plus
-     * our catalog route (inquiry-DTO egress, S2); every
-     * other namespace passes through untouched. The Store
-     * API route itself is never closed.
-     */
+    /** Fix round 3 (T1): arm pre-query exclusion for guest Store
+     * price-param lists; disarmed post-dispatch, editors exempt. */
+    public static function guardRestPreDispatch(
+        mixed $result, mixed $server = null, mixed $request = null): mixed {
+        if (null !== $result || !is_object($request)
+            || !method_exists($request, 'get_route')
+            || !preg_match('#^/wc/store/v\d+/products(/collection-data)?/?$#i',
+                (string) $request->get_route())
+            || (method_exists($request, 'get_method')
+                && 'GET' !== strtoupper((string) $request->get_method()))
+            || (function_exists('current_user_can')
+                && current_user_can('edit_products'))) {
+            return $result;
+        }
+        $params = method_exists($request, 'get_params')
+            ? (array) $request->get_params() : [];
+        if (!empty($params['min_price']) || !empty($params['max_price'])
+            || 'price' === strtolower((string) ($params['orderby'] ?? ''))
+            || (array_key_exists('on_sale', $params)
+                && null !== $params['on_sale'] && '' !== $params['on_sale'])) {
+            self::$priceOracleArmed[] = spl_object_id($request);
+        }
+        return $result;
+    }
+
+    /** Armed: exclude inquiry+hidden (parent-aware) pre-query.
+     * @param array<string,string> $clauses @return array<string,string> */
+    public static function guardStorePriceOracleClauses(
+        array $clauses, mixed $query = null): array {
+        global $wpdb;
+        if ([] === self::$priceOracleArmed || !is_object($wpdb ?? null)
+            || empty($wpdb->posts) || empty($wpdb->postmeta)) {
+            return $clauses;
+        }
+        $types = is_object($query) && method_exists($query, 'get')
+            ? (array) $query->get('post_type') : [];
+        if ([] !== $types && !array_intersect(
+            $types, ['product', 'product_variation'])) {
+            return $clauses;
+        }
+        $clauses['where'] = ($clauses['where'] ?? '')
+            . " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} jaam_oracle_pm"
+            . " WHERE jaam_oracle_pm.post_id IN ({$wpdb->posts}.ID,"
+            . " {$wpdb->posts}.post_parent) AND ((jaam_oracle_pm.meta_key"
+            . " = '_jaam_price_mode' AND jaam_oracle_pm.meta_value = 'inquiry')"
+            . " OR (jaam_oracle_pm.meta_key = '_visibility'"
+            . " AND jaam_oracle_pm.meta_value = 'hidden')))";
+        return $clauses;
+    }
+
+    /** `rest_post_dispatch`: wc/store + catalog route only;
+     * other namespaces untouched, Store route never closed. */
     public static function guardRestPostDispatch(
         mixed $response, mixed $server = null,
         mixed $request = null
     ): mixed {
+        if (is_object($request)) { // disarm price-oracle exclusion
+            self::$priceOracleArmed = array_values(array_diff(
+                self::$priceOracleArmed, [spl_object_id($request)]));
+        }
         $route = is_object($request)
             && method_exists($request, 'get_route')
             ? (string) $request->get_route() : '';
