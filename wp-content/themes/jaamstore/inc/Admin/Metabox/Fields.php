@@ -28,8 +28,12 @@ final class Fields
      *
      * @param array<string,string[]> $errors key => messages
      * @param string[] $warnings
+     * @param string[]|null $linkableKeys keys actually rendered
+     *        on this screen; an error for any other key (other
+     *        template, admin-only field) is plain text, never a
+     *        dead anchor (T47). Null = every real key linkable.
      */
-    public static function summary(array $errors, array $warnings = []): string
+    public static function summary(array $errors, array $warnings = [], ?array $linkableKeys = null): string
     {
         $html = '';
         if ([] !== $errors) {
@@ -42,6 +46,8 @@ final class Fields
                     // real key renders an element with this exact id
                     // (field, image fieldset, or repeater container).
                     $html .= in_array((string) $key, ['_nonce', '_capability'], true)
+                        || (null !== $linkableKeys
+                            && !in_array((string) $key, $linkableKeys, true))
                         ? '<li>' . esc_html((string) $message) . '</li>'
                         : '<li><a href="#jaam-field-' . esc_attr((string) $key) . '">'
                             . esc_html((string) $message) . '</a></li>';
@@ -203,13 +209,19 @@ final class Fields
                 $name = class_exists('JaamStore\\Admin\\FieldRenderer')
                     ? \JaamStore\Admin\FieldRenderer::presetLabel($file)
                     : 'تصویر آماده';
+                $themeDir = function_exists('get_template_directory')
+                    ? (string) get_template_directory() : '';
+                $exists = '' === $themeDir
+                    || is_file($themeDir . '/assets/images/store/' . $file);
                 $html .= '<label class="jaam-studio-item"><input type="radio" name="jaam_meta['
                     . esc_attr($key) . '][preset]" value="' . esc_attr($file) . '"'
                     . ($file === $preset ? ' checked' : '') . '>'
-                    . ('' !== $themeUri
+                    . ('' !== $themeUri && $exists
                         ? '<img src="' . esc_url($themeUri . '/assets/images/store/' . $file)
                             . '" alt="" loading="lazy" width="72" height="72">'
-                        : '')
+                        : '<span class="jaam-studio-missing">'
+                            . esc_html__('پیش‌نمایش این تصویر در این محیط ساخته نشده است', 'jaamstore')
+                            . '</span>')
                     . '<span>' . esc_html((string) $name) . '</span></label>';
             }
             $html .= '</div></fieldset>';

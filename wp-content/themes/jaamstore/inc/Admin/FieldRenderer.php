@@ -21,12 +21,15 @@ namespace JaamStore\Admin;
 final class FieldRenderer
 {
     /**
-     * Studio gallery presets (T62, fix round 2): shipped files
-     * only, stated honestly — 22 store images in the theme tree
-     * plus the 10 fallback subjects whose 640px derivatives the
-     * release packager injects under assets/images/fallbacks/.
-     * The plan's 23rd store image (studio original) is not a
-     * selectable preset: only its derivatives ship.
+     * Studio gallery presets (T62): 23 store images + 10
+     * fallbacks, stated honestly — 22 store originals ship in
+     * the theme tree; the 23rd (studio, refrence/public/store/
+     * studio.webp) ships only as derivatives, so its 640px
+     * derivative is the selectable preset, like the 10 fallback
+     * 640px derivatives. Derivatives are build output (release
+     * packager injects them; dev clones run npm run setup:dev);
+     * when one is absent the gallery renders an honest
+     * placeholder instead of a broken thumbnail.
      *
      * @var list<string> paths relative to assets/images/
      */
@@ -38,7 +41,7 @@ final class FieldRenderer
         'store/midnight.webp', 'store/note.webp', 'store/phones.webp',
         'store/plug.webp', 'store/redmi.webp', 'store/sage.webp',
         'store/sky.webp', 'store/speaker.webp', 'store/tower.webp',
-        'store/ultra.webp',
+        'store/ultra.webp', 'store/studio-640.webp',
         'fallbacks/category-tech-640.webp', 'fallbacks/hero-phones-640.webp',
         'fallbacks/pro-studio-640.webp', 'fallbacks/product-buds-640.webp',
         'fallbacks/product-iphone-640.webp', 'fallbacks/product-laptop-640.webp',
@@ -59,7 +62,8 @@ final class FieldRenderer
             'midnight' => 'گوشی مشکی', 'note' => 'گوشی نوت', 'phones' => 'چند گوشی',
             'plug' => 'شارژر دیواری', 'redmi' => 'گوشی ردمی', 'sage' => 'گوشی سبز ملایم',
             'sky' => 'گوشی آبی روشن', 'speaker' => 'اسپیکر', 'tower' => 'کیس کامپیوتر',
-            'ultra' => 'گوشی اولترا', 'category-tech-640' => 'دسته فناوری',
+            'ultra' => 'گوشی اولترا', 'studio-640' => 'استودیو جم استور',
+            'category-tech-640' => 'دسته فناوری',
             'hero-phones-640' => 'گوشی‌های هیرو', 'pro-studio-640' => 'استودیو حرفه‌ای',
             'product-buds-640' => 'ایربادز محصول', 'product-iphone-640' => 'آیفون محصول',
             'product-laptop-640' => 'لپ‌تاپ محصول', 'product-powerbank-640' => 'پاوربانک محصول',
@@ -590,7 +594,7 @@ final class FieldRenderer
         if (in_array((string) ($field['key'] ?? ''), ['logo_image', 'favicon_image'], true)) {
             return '<input type="hidden" name="' . esc_attr($name) . '[preset]" value="">';
         }
-        // Lazy gallery DOM (fix round 3, panel weight): 32 radio
+        // Lazy gallery DOM (fix round 3, panel weight): 33 radio
         // thumbs per image field no longer ship in the initial
         // DOM. The hidden input carries the current preset so a
         // save without opening the gallery keeps it; JS clones
@@ -617,6 +621,9 @@ final class FieldRenderer
     {
         $themeUri = function_exists('get_template_directory_uri')
             ? (string) get_template_directory_uri() : '';
+        $themeDir = function_exists('get_template_directory')
+            ? (string) get_template_directory() : '';
+        $missingDerivative = false;
         $html = '<template data-jaam-studio-template>'
             . '<fieldset class="jaam-studio-gallery"><legend>'
             . 'یا از گالری استودیویی جم استور انتخاب کنید (تصویرهای آماده همراه قالب)'
@@ -626,13 +633,25 @@ final class FieldRenderer
             . ' value="" data-jaam-preset> بدون تصویر آماده</label>';
         foreach (self::STUDIO_PRESETS as $file) {
             $label = self::presetLabel($file);
+            $exists = '' === $themeDir
+                || is_file($themeDir . '/assets/images/' . $file);
+            if (!$exists) {
+                $missingDerivative = true;
+            }
             $html .= '<label class="jaam-studio-item"><input type="radio" name="__PRESET_NAME__"'
                 . ' value="' . esc_attr($file) . '" data-jaam-preset>'
-                . ('' !== $themeUri
+                . ('' !== $themeUri && $exists
                     ? '<img src="' . esc_url($themeUri . '/assets/images/' . $file)
                         . '" alt="" loading="lazy" width="72" height="72">'
-                    : '')
+                    : '<span class="jaam-studio-missing">پیش‌نمایش این تصویر '
+                        . 'در این محیط ساخته نشده است</span>')
                 . '<span>' . esc_html((string) $label) . '</span></label>';
+        }
+        if ($missingDerivative) {
+            $html .= '<p class="jaam-hint">بعضی تصویرهای آماده مشتق '
+                . 'ساخته‌شده‌اند و در این محیط هنوز ساخته نشده‌اند؛ در '
+                . 'نسخه نهایی قالب همراه‌اند و در محیط توسعه با '
+                . 'npm run setup:dev ساخته می‌شوند.</p>';
         }
         return $html . '</div></fieldset></template>';
     }

@@ -49,6 +49,11 @@ if (!function_exists('get_posts')) {
             // absint->intval in VariationBulkGuard goes red.
             return (int) $args['post_parent'] > 0 ? [11] : [];
         }
+        if ('product_variation' === ($args['post_type'] ?? '')) {
+            // Variation SKU hits as id=>parent: 9 duplicates a
+            // product-SKU hit, 11 is only reachable via variation.
+            return [71 => 9, 72 => 11];
+        }
         if (isset($args['meta_query'])) {
             return [7, 9]; // SKU hits, 7 duplicates a title hit
         }
@@ -127,15 +132,52 @@ final class Phase2SearchTest extends TestCase
                 ['id' => 5, 'title' => 'محصول 5', 'type' => 'product'],
                 ['id' => 7, 'title' => 'محصول 7', 'type' => 'product'],
                 ['id' => 9, 'title' => 'محصول 9', 'type' => 'product'],
+                ['id' => 11, 'title' => 'محصول 11', 'type' => 'product'],
             ],
             $items,
         );
         $calls = $GLOBALS['jaam_search_test_calls'];
-        // Title ids + SKU ids + exactly one title fetch.
-        self::assertCount(3, $calls);
+        // Title ids + SKU ids + variation-SKU parents + one fetch.
+        self::assertCount(4, $calls);
         self::assertSame('ids', $calls[0]['fields']);
         self::assertSame('ids', $calls[1]['fields']);
-        self::assertSame([5, 7, 9], $calls[2]['post__in']);
+        self::assertSame('product_variation', $calls[2]['post_type']);
+        self::assertSame('id=>parent', $calls[2]['fields']);
+        self::assertSame([5, 7, 9, 11], $calls[3]['post__in']);
+    }
+
+    public function testVariationSkuOnlyFindsParentProduct(): void
+    {
+        // T12: title + product-SKU miss, variation SKU hits; the
+        // parent product (not the variation) is the picker row.
+        $GLOBALS['jaam_search_test_handler'] = static function (array $args): mixed {
+            if (isset($args['post__in'])) {
+                return array_map(
+                    static fn (int $id): object => (object) [
+                        'ID' => $id, 'post_title' => 'محصول ' . $id,
+                    ],
+                    $args['post__in'],
+                );
+            }
+            if ('product_variation' === ($args['post_type'] ?? '')) {
+                return [71 => 42, 72 => 42, 73 => 0];
+            }
+            return [];
+        };
+        try {
+            $items = Panel::searchItems('VAR-SKU-1', 'product');
+        } finally {
+            $GLOBALS['jaam_search_test_handler'] = null;
+        }
+        self::assertSame(
+            [['id' => 42, 'title' => 'محصول 42', 'type' => 'product']],
+            $items,
+        );
+        $args = ProductSearch::variationSkuQueryArgs('VAR-SKU-1');
+        self::assertSame('publish', $args['post_status']);
+        self::assertFalse($args['update_post_meta_cache']);
+        self::assertSame('_sku', $args['meta_query'][0]['key']);
+        self::assertSame([42], ProductSearch::parentIds([71 => 42, 72 => '42', 73 => 0, 74 => -1]));
     }
 
     public function testPanelCategorySearchUsesIdNameMap(): void

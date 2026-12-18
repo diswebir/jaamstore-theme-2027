@@ -273,25 +273,25 @@ final class Phase2PricingTest extends TestCase
         self::assertTrue(CouponCapGuard::validateSellerCoupon([
             'discount_type' => 'percent', 'amount' => 30, 'expiry_days_from_creation' => 30,
             'usage_limit' => 10, 'usage_limit_per_user' => 1,
-        ])['ok']);
+        ], 30.0)['ok']);
         $over = CouponCapGuard::validateSellerCoupon([
             'discount_type' => 'percent', 'amount' => 31, 'expiry_days_from_creation' => 30,
             'usage_limit' => 10,
-        ]);
+        ], 30.0);
         self::assertSame('coupon_cap_exceeded', $over['error']);
         self::assertSame('seller_cap', $over['reason']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon([
             'discount_type' => 'fixed_cart', 'amount' => 400, 'minimum_amount' => 1000,
             'expiry_days_from_creation' => 10, 'usage_limit' => 5,
-        ])['ok']);
+        ], 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon([
             'discount_type' => 'free_shipping', 'amount' => 0,
             'expiry_days_from_creation' => 10, 'usage_limit' => 5,
-        ])['ok']);
-        $agg = CouponCapGuard::validateAggregate(1000.0, 301.0, true);
+        ], 30.0)['ok']);
+        $agg = CouponCapGuard::validateAggregate(1000.0, 301.0, true, 30.0);
         self::assertSame('coupon_invalid', $agg['error']);
         self::assertSame('aggregate_cap', $agg['reason']);
-        self::assertTrue(CouponCapGuard::validateAggregate(1000.0, 900.0, false)['ok']);
+        self::assertTrue(CouponCapGuard::validateAggregate(1000.0, 900.0, false, 30.0)['ok']);
 
         self::assertSame('allow', CouponCapGuard::singlePriceDecision(1000000, 1050000, null, null)['decision']);
         self::assertSame('confirm', CouponCapGuard::singlePriceDecision(1000000, 1150000, null, null)['decision']);

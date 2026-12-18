@@ -3,16 +3,66 @@ import {
   createConfirm, moveItem, reindexBracketName, reindexId,
   rowHasContent, toFaDigits,
 } from './admin-shared.js';
+/* Debounced preview announcer (T28/T40): typing must not make
+ * the aria-live region speak on every keystroke. input() only
+ * (re)arms the timer; the latest summary is announced once when
+ * typing pauses, and flush() (blur/change) announces at once. */
+export function createDebouncedAnnouncer(announce, timers = {}, delay = 900) {
+  const setT = timers.setTimeout ?? setTimeout;
+  const clearT = timers.clearTimeout ?? clearTimeout;
+  let timer = null;
+  let pending = null;
+  const cancel = () => { if (timer !== null) clearT(timer); timer = null; };
+  return {
+    input(message) {
+      pending = message;
+      cancel();
+      timer = setT(() => { timer = null; const m = pending; pending = null; if (m) announce(m); }, delay);
+    },
+    flush(message) {
+      cancel();
+      const m = message ?? pending;
+      pending = null;
+      if (m) announce(m);
+    },
+  };
+}
+
+/* File name shown under the category orb (T34): the chosen
+ * preset name wins, else the preview image URL basename, else
+ * an honest empty label. Query/hash never reach the label. */
+export function orbFileName(preset, previewSrc) {
+  const clean = (v) => String(v ?? '').split(/[?#]/)[0].split('/').filter(Boolean).pop() ?? '';
+  return clean(preset) || clean(previewSrc) || '';
+}
+
+
 
 function initMetaboxes(doc, win) {
   const hasMetabox = doc.querySelector(
     '[data-jaam-row], [data-jaam-add], .jaam-metabox-errors, '
-    + '[data-jaam-image-field], [data-jaam-media-pick-row]',
+    + '[data-jaam-image-field], [data-jaam-media-pick-row], '
+    + '[data-jaam-card-preview], [data-jaam-orb-preview], '
+    + '[data-jaam-article-preview]',
   );
   if (!hasMetabox) return;
 
   const summary = doc.querySelector('.jaam-metabox-errors[data-jaam-error-summary]');
   if (summary) summary.focus();
+  // Error-summary links move focus to the field/repeater they
+  // name (T47); a missing target is left as a plain anchor.
+  summary?.querySelectorAll('a[href^="#jaam-field-"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const target = doc.querySelector(link.getAttribute('href'));
+      if (target) {
+        if (!target.hasAttribute('tabindex')
+          && !/^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(target.tagName)) {
+          target.setAttribute('tabindex', '-1');
+        }
+        target.focus?.();
+      }
+    });
+  });
 
   doc.querySelectorAll('[data-jaam-card-preview], [data-jaam-orb-preview], [data-jaam-article-preview]')
     .forEach((el) => {
@@ -542,6 +592,22 @@ function initMetaboxes(doc, win) {
   }
 
   const field = (key) => doc.querySelector(`[name="jaam_meta[${key}]"]`);
+  // Preview announcements (T28/T40): visual update is instant,
+  // the aria-live summary speaks once on pause / blur / change,
+  // never on every keystroke.
+  const previewAnnouncer = createDebouncedAnnouncer(announce, {
+    setTimeout: win.setTimeout ?? setTimeout,
+    clearTimeout: win.clearTimeout ?? clearTimeout,
+  });
+  const wirePreview = (keys, update, summary) => {
+    keys.forEach((key) => {
+      const el = typeof key === 'string' ? field(key) : key;
+      if (!el) return;
+      el.addEventListener('input', () => { update(); previewAnnouncer.input(summary()); });
+      el.addEventListener('change', () => { update(); previewAnnouncer.flush(summary()); });
+      el.addEventListener('blur', () => previewAnnouncer.flush(summary()));
+    });
+  };
   const card = doc.querySelector('[data-jaam-card-preview]');
   if (card) {
     const update = () => {
@@ -553,10 +619,8 @@ function initMetaboxes(doc, win) {
           ? 'استعلام از فروشگاه' : 'قابل خرید / خودکار';
       }
     };
-    ['_jaam_short_name', '_jaam_caption', '_jaam_price_mode'].forEach((key) => {
-      field(key)?.addEventListener('input', update);
-      field(key)?.addEventListener('change', update);
-    });
+    wirePreview(['_jaam_short_name', '_jaam_caption', '_jaam_price_mode'], update,
+      () => `پیش‌نمایش کارت محصول: ${[...card.children].map((c) => c.textContent).filter(Boolean).join('، ')}`);
   }
   const orb = doc.querySelector('[data-jaam-orb-preview]');
   if (orb) {
@@ -566,6 +630,16 @@ function initMetaboxes(doc, win) {
       if (span) span.textContent = label || 'گوی دسته';
       const style = field('_jaam_orb_style')?.value;
       if (style) orb.className = `jaam-orb-preview jaam-orb--${style}`;
+      // File name (T34) follows preset / media preview.
+      const nameEl = doc.querySelector('[data-jaam-orb-filename] span');
+      if (nameEl) {
+        const preset = doc.querySelector(
+          '[name="jaam_meta[_jaam_cat_art][preset]"]:checked')?.value ?? '';
+        const preview = doc.querySelector(
+          '#jaam-field-_jaam_cat_art [data-jaam-image-preview]');
+        nameEl.textContent = orbFileName(preset, preview?.hidden ? '' : preview?.src)
+          || 'بدون تصویر';
+      }
     };
     ['_jaam_short_label', '_jaam_orb_style'].forEach((key) => {
       field(key)?.addEventListener('input', update);
@@ -574,6 +648,14 @@ function initMetaboxes(doc, win) {
     doc.querySelectorAll('[name="jaam_meta[_jaam_cat_art][preset]"]').forEach((el) => {
       el.addEventListener('change', update);
     });
+    // Media pick/clear swaps the preview src after dispatching
+    // input, so observe it instead of guessing the order.
+    const preview = doc.querySelector('#jaam-field-_jaam_cat_art [data-jaam-image-preview]');
+    if (preview && typeof win.MutationObserver === 'function') {
+      new win.MutationObserver(update).observe(preview, {
+        attributes: true, attributeFilter: ['src', 'hidden'],
+      });
+    }
   }
   const article = doc.querySelector('[data-jaam-article-preview]');
   if (article) {
@@ -581,7 +663,8 @@ function initMetaboxes(doc, win) {
       const title = doc.querySelector('#title')?.value.trim();
       if (title && article.children[0]) article.children[0].textContent = title;
     };
-    doc.querySelector('#title')?.addEventListener('input', update);
+    wirePreview([doc.querySelector('#title')], update,
+      () => `پیش‌نمایش کارت مقاله: ${article.children[0]?.textContent ?? ''}`);
   }
 }
 

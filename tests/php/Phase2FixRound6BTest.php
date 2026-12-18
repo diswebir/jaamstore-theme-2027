@@ -184,14 +184,21 @@ final class Phase2FixRound6BTest extends TestCase
 
     public function testCouponRejectionNamesCapInPersian(): void
     {
+        // Isolate: no admin percent coupon in this world (other
+        // suites seed one in globals; clear + reset the cache).
+        $GLOBALS['jaam_test_post_meta'] = [];
+        $GLOBALS['jaam_test_post_fields'] = [];
+        $GLOBALS['jaam_test_user_caps'] = [];
+        CouponCapGuard::resetCapCache();
         $method = new ReflectionMethod(PricingHooks::class, 'couponCapMessage');
         $method->setAccessible(true);
         $message = (string) $method->invoke(null, true);
-        // Cap number named, in Persian digits, from the guard.
-        self::assertSame(30.0, CouponCapGuard::MAX_PERCENT);
-        self::assertStringContainsString('سقف تخفیف حساب شما ۳۰٪ است', $message);
-        self::assertStringContainsString('حداکثر ۳۰ روز', $message);
-        self::assertStringContainsString('با مدیر فروشگاه هماهنگ کنید', $message);
+        // T56 closure: no fixed percent constant remains; with
+        // no admin percent coupon in this unit world the message
+        // is the honest fail-closed one, never an invented cap.
+        self::assertFalse(defined(CouponCapGuard::class . '::MAX_PERCENT'));
+        self::assertStringContainsString('هنوز هیچ کوپن درصدی نساخته است', $message);
+        self::assertStringContainsString('از مدیر فروشگاه بخواهید', $message);
         self::assertStringNotContainsString('30%', $message);
 
         // Every seller rejection surface uses the named-cap

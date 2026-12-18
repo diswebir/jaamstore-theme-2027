@@ -98,7 +98,7 @@ describe('fix round 5 E: GW9 growth-cap gate', () => {
 });
 
 describe('fix round 5 E: panel graph ratchet + package counts', () => {
-  it('panel initial graph is 16623 gzip, 309 under cap-1500 (r7 B)', () => {
+  it('panel initial graph is 16857 gzip, 75 under cap-1500 (r7 B)', () => {
     const js = join(root, 'wp-content/themes/jaamstore/assets/js');
     const gzipOf = (f) => gzipSync(
       readFileSync(join(js, f)), { level: 9 }).length;
@@ -107,8 +107,8 @@ describe('fix round 5 E: panel graph ratchet + package counts', () => {
     // own budgets in fix-round2-a.
     const initial = gzipOf('admin-panel.js')
       + gzipOf('admin-shared.js') + gzipOf('tinymce-table.js');
-    expect(initial).toBe(16623);
-    expect(16932 - initial).toBe(309); // cap 18432 - 1500 ratchet
+    expect(initial).toBe(16857);
+    expect(16932 - initial).toBe(75); // cap 18432 - 1500 ratchet
   });
 
   it('package counts: 41 required entries, 34 derivatives', () => {

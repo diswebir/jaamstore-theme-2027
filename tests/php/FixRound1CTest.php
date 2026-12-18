@@ -227,8 +227,14 @@ final class FixRound1CTest extends TestCase
         self::assertStringContainsString('jaam-studio-gallery', $cat);
         self::assertStringContainsString('assets/images/store/orange.webp', $cat);
         self::assertStringNotContainsString('red.webp', $cat); // no such file ships
-        self::assertSame(22, count(Category::ART_PRESETS));
+        self::assertSame(23, count(Category::ART_PRESETS));
         foreach (Category::ART_PRESETS as $file) {
+            if ('studio-640.webp' === $file) {
+                // 23rd refrence image ships as derivative only.
+                self::assertFileExists(dirname(__DIR__, 2)
+                    . '/assets-src/store/studio.webp');
+                continue;
+            }
             self::assertFileExists(dirname(__DIR__, 2)
                 . '/wp-content/themes/jaamstore/assets/images/store/' . $file, $file);
         }

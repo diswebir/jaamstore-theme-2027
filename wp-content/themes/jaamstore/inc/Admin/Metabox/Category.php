@@ -17,6 +17,8 @@ final class Category
         'cord.webp', 'gear.webp', 'lilac.webp', 'midnight.webp',
         'note.webp', 'phones.webp', 'plug.webp', 'redmi.webp',
         'sage.webp', 'sky.webp', 'speaker.webp', 'tower.webp', 'ultra.webp',
+        // 23rd refrence store image: derivative only (T62).
+        'studio-640.webp',
     ];
 
     public const ORB_STYLES = [
@@ -67,10 +69,20 @@ final class Category
                 'type' => 'number', 'errors' => $err('_jaam_orb_order'),
                 'hint' => 'عدد کوچک‌تر جلوتر است؛ ترتیب مساوی با نام دسته حل می‌شود.',
             ]);
-        // Orb preview (JS-P2-T34): style class + chosen artwork name.
+        // Orb preview (JS-P2-T34): style class + label + the
+        // chosen artwork file name (preset, else attachment URL
+        // basename, else an honest empty label).
+        $artId = (int) ($art['id'] ?? 0);
+        $fileName = '' !== (string) ($art['preset'] ?? '')
+            ? basename((string) $art['preset'])
+            : ($artId > 0 && function_exists('wp_get_attachment_url')
+                ? basename((string) (wp_get_attachment_url($artId) ?: '')) : '');
         $html .= '<div class="jaam-orb-preview jaam-orb--' . esc_attr($style)
             . '" data-jaam-orb-preview aria-hidden="true"><span>'
-            . esc_html((string) (($values['_jaam_short_label'] ?? '') ?: 'گوی دسته')) . '</span></div>';
+            . esc_html((string) (($values['_jaam_short_label'] ?? '') ?: 'گوی دسته')) . '</span></div>'
+            . '<p class="description" data-jaam-orb-filename>نام فایل گوی: '
+            . '<span dir="ltr">' . esc_html('' !== $fileName ? $fileName : 'بدون تصویر')
+            . '</span></p>';
         return $html . '</div>';
     }
 }

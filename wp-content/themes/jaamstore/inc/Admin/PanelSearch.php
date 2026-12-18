@@ -136,6 +136,17 @@ final class PanelSearch
                 >= \JaamStoreCore\Support\ProductSearch::LIMIT) {
                 break;
             }
+            // Variation SKU (T12): the code sits on the variation
+            // post; surface its parent product instead.
+            $idLists[] = \JaamStoreCore\Support\ProductSearch::parentIds(
+                (array) get_posts(
+                    \JaamStoreCore\Support\ProductSearch::variationSkuQueryArgs($variant)
+                )
+            );
+            if (count(\JaamStoreCore\Support\ProductSearch::mergeIds($idLists))
+                >= \JaamStoreCore\Support\ProductSearch::LIMIT) {
+                break;
+            }
         }
         $ids = \JaamStoreCore\Support\ProductSearch::mergeIds($idLists);
         if ([] === $ids) {

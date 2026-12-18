@@ -458,3 +458,17 @@ if (!function_exists('get_page_by_path')) {
         return null;
     }
 }
+
+if (!function_exists('user_can')) {
+	function user_can($user, string $cap): bool
+	{
+		$id = is_object($user) ? (int) ($user->ID ?? 0) : (int) $user;
+		return in_array($cap, $GLOBALS['jaam_test_user_caps'][$id] ?? [], true);
+	}
+}
+if (!function_exists('get_post_field')) {
+	function get_post_field(string $field, $id = 0)
+	{
+		return $GLOBALS['jaam_test_post_fields'][(int) $id][$field] ?? '';
+	}
+}

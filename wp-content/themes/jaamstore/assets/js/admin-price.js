@@ -53,7 +53,20 @@ export function createPriceTools({ root, win, doc, activateTab, showToast, annou
       return [...edited].filter((id) => id && !checked.has(id)).length;
     };
     let draftTimer = null;
+    let draftSaving = false;
+    let draftPending = false;
     const autosaveDraft = async () => {
+      // No overlapping autosaves (T61): queue one rerun instead.
+      if (draftSaving) { draftPending = true; return; }
+      draftSaving = true;
+      try {
+        await autosaveDraftOnce();
+      } finally {
+        draftSaving = false;
+        if (draftPending) { draftPending = false; queueDraft(); }
+      }
+    };
+    const autosaveDraftOnce = async () => {
       if (!draftNonce || !draftUrl || !win.fetch || !draftStatus) return;
       const selected = boxes().filter((b) => b.checked).length;
       const unchecked = editedUnchecked();

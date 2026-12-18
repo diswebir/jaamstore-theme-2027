@@ -498,14 +498,14 @@ final class Phase2FixRound2ATest extends TestCase
             'minimum_amount' => 1000000.0, 'free_shipping' => false,
             'expiry_days_from_creation' => 10, 'usage_limit' => 5,
             'usage_limit_per_user' => 1];
-        self::assertTrue(CouponCapGuard::validateSellerCoupon($base)['ok']);
+        self::assertTrue(CouponCapGuard::validateSellerCoupon($base, 30.0)['ok']);
         foreach (['amount', 'minimum_amount', 'expiry_days_from_creation',
                   'usage_limit', 'usage_limit_per_user'] as $key) {
             $bad = $base;
             $bad[$key] = NAN;
-            self::assertFalse(CouponCapGuard::validateSellerCoupon($bad)['ok'], $key);
+            self::assertFalse(CouponCapGuard::validateSellerCoupon($bad, 30.0)['ok'], $key);
             $bad[$key] = INF;
-            self::assertFalse(CouponCapGuard::validateSellerCoupon($bad)['ok'], $key);
+            self::assertFalse(CouponCapGuard::validateSellerCoupon($bad, 30.0)['ok'], $key);
         }
     }
 

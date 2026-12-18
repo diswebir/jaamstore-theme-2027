@@ -343,17 +343,43 @@ final class FixRound2CTest extends TestCase
             static fn (string $p): bool => str_starts_with($p, 'store/'));
         $fallbacks = array_filter(FieldRenderer::STUDIO_PRESETS,
             static fn (string $p): bool => str_starts_with($p, 'fallbacks/'));
-        self::assertCount(22, $store, 'theme tree ships 22 store images, not 23');
+        // T62 closure: 23 store presets (22 shipped originals +
+        // the studio derivative; refrence/public/store holds 23
+        // originals incl. studio.webp, whose original never
+        // ships) and 10 fallback derivatives.
+        self::assertCount(23, $store);
         self::assertCount(10, $fallbacks);
+        self::assertContains('store/studio-640.webp', $store);
+        self::assertFileExists($root . '/refrence/public/store/studio.webp');
+        self::assertSame(23, count(glob($root . '/refrence/public/store/*.webp') ?: []));
         foreach ($store as $preset) {
+            if ('store/studio-640.webp' === $preset) {
+                // Derivative: source original is the shipped truth.
+                self::assertFileExists($root . '/assets-src/store/studio.webp');
+                continue;
+            }
             self::assertFileExists(
                 $root . '/wp-content/themes/jaamstore/assets/images/' . $preset, $preset);
         }
         foreach ($fallbacks as $preset) {
-            // Derivatives live in repo assets until the packager
-            // injects them into the release zip.
-            self::assertFileExists($root . '/assets/images/' . $preset, $preset);
+            // Derivative source originals live in assets-src; the
+            // built 640px files are packager/dev-setup output and
+            // must not be required by a fresh-clone unit run.
+            $subject = preg_replace('/-640\.webp$/', '', basename($preset));
+            $sources = glob($root . '/assets-src/fallbacks/' . $subject . '.*') ?: [];
+            self::assertNotSame([], $sources, $preset);
         }
+        // Dev honesty: a derivative absent from the theme tree
+        // renders a placeholder + note, never a broken thumbnail.
+        $template = FieldRenderer::studioGalleryTemplate();
+        $themeDir = $root . '/wp-content/themes/jaamstore';
+        if (!is_file($themeDir . '/assets/images/fallbacks/category-tech-640.webp')) {
+            self::assertStringContainsString('jaam-studio-missing', $template);
+            self::assertStringContainsString('npm run setup:dev', $template);
+            self::assertStringNotContainsString(
+                'assets/images/fallbacks/category-tech-640.webp"', $template);
+        }
+        self::assertStringContainsString('استودیو جم استور', $template);
     }
 
     public function testPanelImageFieldRendersGalleryExceptLogoFavicon(): void
@@ -365,14 +391,14 @@ final class FixRound2CTest extends TestCase
         ]);
         // Fix round 3 (panel weight): gallery DOM is lazy — the
         // field ships a hidden current preset + open button; the
-        // 33 radios live once in the shared template.
+        // 34 radios live once in the shared template.
         self::assertStringContainsString('data-jaam-studio-open', $html);
         self::assertStringContainsString(
             'value="store/orange.webp" data-jaam-preset-current', $html);
         self::assertStringNotContainsString('jaam-studio-item', $html);
         $template = FieldRenderer::studioGalleryTemplate();
-        self::assertSame(33, substr_count($template, 'data-jaam-preset'),
-            'empty choice + 22 store + 10 fallbacks');
+        self::assertSame(34, substr_count($template, 'data-jaam-preset'),
+            'empty choice + 23 store + 10 fallbacks');
         self::assertStringContainsString('/assets/images/store/orange.webp', $template);
         foreach (['logo_image', 'favicon_image'] as $key) {
             $brand = FieldRenderer::render(

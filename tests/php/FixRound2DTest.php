@@ -25,6 +25,7 @@ use JaamStoreCore\Options\ImportExport;
 use JaamStoreCore\Options\OptionsDb;
 use JaamStoreCore\Options\OptionsSchema;
 use JaamStoreCore\Options\OptionsStore;
+use JaamStoreCore\Pricing\CouponCapGuard;
 use JaamStoreCore\Pricing\PricingHooks;
 use JaamStoreCore\Pricing\WooPriceRepository;
 use JaamStoreCore\Roles\AuditLog;
@@ -220,6 +221,14 @@ final class FixRound2DTest extends TestCase
         $GLOBALS['jaam_d_terms'] = [];
         $GLOBALS['jaam_d_post_updates'] = [];
         $GLOBALS['jaam_test_post_meta'] = [];
+        // T56: seller cap derives from an admin percent coupon;
+        // seed one at 30% (get_posts meta stub returns ids 7,9).
+        $GLOBALS['jaam_test_post_meta'][7] = [
+            'discount_type' => 'percent', 'coupon_amount' => '30',
+        ];
+        $GLOBALS['jaam_test_post_fields'] = [7 => ['post_author' => 1]];
+        $GLOBALS['jaam_test_user_caps'] = [1 => ['manage_options']];
+        CouponCapGuard::resetCapCache();
         $GLOBALS['jaam_test_transients'] = [];
         $GLOBALS['jaam_aggregate_cap_rejected'] = false;
         $this->setCaps([]);
@@ -234,6 +243,7 @@ final class FixRound2DTest extends TestCase
 
     protected function tearDown(): void
     {
+        CouponCapGuard::resetCapCache();
         AuditLog::setWriterForTests(null);
         $this->setCaps([]);
         $_POST = [];

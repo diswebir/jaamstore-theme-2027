@@ -41,7 +41,21 @@ final class Service
         string $pageContent = ''
     ): string {
         $kind = self::TEMPLATES[$template] ?? null;
-        $html = '<div class="jaam-metabox">' . Fields::nonce() . Fields::summary($errors, $warnings);
+        // Only keys this template/role actually renders may be
+        // error-summary links (T47 dead-anchor fix).
+        $linkable = match ($kind) {
+            'faq' => ['_jaam_faq_sections'],
+            'terms' => ['_jaam_terms_notice', '_jaam_terms_items'],
+            'licenses' => array_merge(
+                ['_jaam_licenses_title', '_jaam_licenses_desc', '_jaam_trust_badges'],
+                $isAdmin ? ['_jaam_trust_badge_raw'] : []),
+            'contact' => array_merge(
+                ['_jaam_contact_store_image', '_jaam_contact_hours', '_jaam_contact_channels'],
+                $isAdmin ? ['_jaam_contact_map_iframe'] : []),
+            default => [],
+        };
+        $html = '<div class="jaam-metabox">' . Fields::nonce()
+            . Fields::summary($errors, $warnings, $linkable);
         if (null === $kind) {
             return $html . '<p class="description">'
                 . esc_html__('برای این برگه قالب خدماتی انتخاب نشده است؛ از کشویی «قالب برگه» یکی از قالب‌های سوالات متداول، قوانین، مجوزها یا ارتباط با ما را انتخاب کنید. داده قالب قبلی پاک نمی‌شود و با برگشت به آن برمی‌گردد.', 'jaamstore')

@@ -807,6 +807,25 @@ describe('initPanel search/repeater/media/preview/counter', () => {
     expect(p.posted.length).toBeGreaterThan(before);
   });
 
+  it('preview applies unsaved data on change + repeater add (T13)', async () => {
+    const p = buildPanel({ fetchImpl: () => okJson({}) });
+    initPanel(p.doc, p.win);
+    await flushChunks();
+    // Select/checkbox-style edit: only a change event fires,
+    // carrying the unsaved (not yet saved) form values.
+    p.form._entries = [['fields[brand_name]', 'برند ذخیره‌نشده']];
+    const before = p.posted.length;
+    await p.brandInput.dispatch('change');
+    p.flushTimers();
+    expect(p.posted.length).toBeGreaterThan(before);
+    expect(p.posted.at(-1).msg.fields.brand_name).toBe('برند ذخیره‌نشده');
+    // Repeater add (click, no input/change) also refreshes.
+    const beforeAdd = p.posted.length;
+    await p.repeater.querySelector('[data-jaam-repeater-add]').dispatch('click');
+    p.flushTimers();
+    expect(p.posted.length).toBeGreaterThan(beforeAdd);
+  });
+
   it('grapheme counter updates and flags over-max', async () => {
     const p = buildPanel({ fetchImpl: () => okJson({}) });
     initPanel(p.doc, p.win);

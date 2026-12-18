@@ -136,7 +136,7 @@ final class Phase2FixRound1ATest extends TestCase
     public function testCouponFreeShippingFlagRejectedEvenAtLegalPercent(): void
     {
         $r = CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['free_shipping' => true]));
+            $this->sellerCoupon(['free_shipping' => true]), 30.0);
         self::assertFalse($r['ok']);
         self::assertSame('coupon_cap_exceeded', $r['error']);
         self::assertSame('seller_cap', $r['reason']);
@@ -146,52 +146,52 @@ final class Phase2FixRound1ATest extends TestCase
     public function testCouponTypeAndBoundaries(): void
     {
         self::assertTrue(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['amount' => 30.0]))['ok']);
+            $this->sellerCoupon(['amount' => 30.0]), 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['amount' => 30.01]))['ok']);
+            $this->sellerCoupon(['amount' => 30.01]), 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['discount_type' => 'fixed_product', 'amount' => 100.0]))['ok']);
+            $this->sellerCoupon(['discount_type' => 'fixed_product', 'amount' => 100.0]), 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['discount_type' => 'free_shipping', 'amount' => 0.0]))['ok']);
+            $this->sellerCoupon(['discount_type' => 'free_shipping', 'amount' => 0.0]), 30.0)['ok']);
         // fixed_cart: needs minimum, amount <= 30% of it
         self::assertTrue(CouponCapGuard::validateSellerCoupon($this->sellerCoupon(
-            ['discount_type' => 'fixed_cart', 'amount' => 300.0, 'minimum_amount' => 1000.0]))['ok']);
+            ['discount_type' => 'fixed_cart', 'amount' => 300.0, 'minimum_amount' => 1000.0]), 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon($this->sellerCoupon(
-            ['discount_type' => 'fixed_cart', 'amount' => 301.0, 'minimum_amount' => 1000.0]))['ok']);
+            ['discount_type' => 'fixed_cart', 'amount' => 301.0, 'minimum_amount' => 1000.0]), 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon($this->sellerCoupon(
-            ['discount_type' => 'fixed_cart', 'amount' => 10.0, 'minimum_amount' => 0.0]))['ok']);
+            ['discount_type' => 'fixed_cart', 'amount' => 10.0, 'minimum_amount' => 0.0]), 30.0)['ok']);
         // expiry / usage edges
         self::assertFalse(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['expiry_days_from_creation' => 31]))['ok']);
+            $this->sellerCoupon(['expiry_days_from_creation' => 31]), 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['expiry_days_from_creation' => null]))['ok']);
+            $this->sellerCoupon(['expiry_days_from_creation' => null]), 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['usage_limit' => null]))['ok']);
+            $this->sellerCoupon(['usage_limit' => null]), 30.0)['ok']);
         self::assertFalse(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['usage_limit_per_user' => 51]))['ok']);
+            $this->sellerCoupon(['usage_limit_per_user' => 51]), 30.0)['ok']);
         self::assertTrue(CouponCapGuard::validateSellerCoupon(
-            $this->sellerCoupon(['usage_limit_per_user' => null]))['ok']);
+            $this->sellerCoupon(['usage_limit_per_user' => null]), 30.0)['ok']);
     }
 
     public function testAggregateProspectiveFirstCouponAndSellerInCart(): void
     {
         // First 90% coupon: existing discount 0, prospective counts.
         $est = CouponCapGuard::estimateDiscount('percent', 90.0, 1000000.0);
-        $r = CouponCapGuard::validateAggregateProspective(1000000.0, 0.0, $est, true);
+        $r = CouponCapGuard::validateAggregateProspective(1000000.0, 0.0, $est, true, 30.0);
         self::assertFalse($r['ok']);
         self::assertSame('coupon_invalid', $r['error']);
         self::assertSame('aggregate_cap', $r['reason']);
         // Seller coupon in cart caps a later admin coupon.
         $r = CouponCapGuard::validateAggregateProspective(
             1000000.0, 200000.0,
-            CouponCapGuard::estimateDiscount('percent', 20.0, 1000000.0), true);
+            CouponCapGuard::estimateDiscount('percent', 20.0, 1000000.0), true, 30.0);
         self::assertFalse($r['ok']);
         // No seller coupon: uncapped.
         self::assertTrue(CouponCapGuard::validateAggregateProspective(
-            1000000.0, 0.0, 900000.0, false)['ok']);
+            1000000.0, 0.0, 900000.0, false, 30.0)['ok']);
         // Exactly 30% passes.
         self::assertTrue(CouponCapGuard::validateAggregateProspective(
-            1000000.0, 100000.0, 200000.0, true)['ok']);
+            1000000.0, 100000.0, 200000.0, true, 30.0)['ok']);
     }
 
     public function testSinglePriceDeepNewSaleAndCumulativeSteps(): void

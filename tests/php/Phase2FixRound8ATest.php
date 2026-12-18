@@ -87,6 +87,9 @@ if (!function_exists('get_posts')) {
                     'ID' => $id, 'post_title' => 'محصول ' . $id],
                 $args['post__in']);
         }
+        if ('product_variation' === ($args['post_type'] ?? '')) {
+            return [71 => 9, 72 => 11]; // variation SKU id=>parent (T12)
+        }
         return isset($args['meta_query']) ? [7, 9] : [5, 7];
     }
 }
@@ -751,13 +754,13 @@ final class Phase2FixRound8ATest extends TestCase
             'discount_type' => 'percent', 'amount' => '3e1',
             'minimum_amount' => 0, 'free_shipping' => false,
             'expiry_days_from_creation' => 10,
-            'usage_limit' => 5, 'usage_limit_per_user' => 1]);
+            'usage_limit' => 5, 'usage_limit_per_user' => 1], 30.0);
         self::assertFalse($decision['ok'], 'coupon 3e1 = 31%');
         $decision = CouponCapGuard::validateSellerCoupon([
             'discount_type' => 'percent', 'amount' => '30',
             'minimum_amount' => 0, 'free_shipping' => false,
             'expiry_days_from_creation' => 10,
-            'usage_limit' => 5, 'usage_limit_per_user' => 1]);
+            'usage_limit' => 5, 'usage_limit_per_user' => 1], 30.0);
         self::assertTrue($decision['ok'], 'coupon 30% at cap');
     }
 

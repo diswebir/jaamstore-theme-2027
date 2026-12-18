@@ -597,6 +597,7 @@ function initPanel(doc, win) {
       const fallback = items[position + 1] ?? items[position - 1];
       ownItem.remove();
       reindexRepeater(repeater); markDirty();
+      queuePreview(button.closest?.('[data-jaam-tab-form]')); // T13 post-confirm
       announce(`${label} حذف شد.`);
       (fallback?.querySelector('[data-jaam-repeater-remove]')
         ?? directChild(repeater, 'data-jaam-repeater-add'))?.focus();
@@ -994,11 +995,22 @@ function initPanel(doc, win) {
   };
   root.querySelectorAll('[data-jaam-preview]').forEach(initPreviewBlock);
   let previewTimer = null;
-  root.addEventListener('input', (event) => {
-    const form = event.target.closest?.('[data-jaam-tab-form]');
+  const queuePreview = (form) => {
     if (!form || !root.querySelector('[data-jaam-preview]')) return;
     win.clearTimeout(previewTimer);
     previewTimer = win.setTimeout(() => sendPreview(form), 400);
+  };
+  // Unsaved data reaches the preview (T13) on every edit kind:
+  // input, change (selects/checkboxes/pickers), repeater/media
+  // clicks (after the mutation handlers have run).
+  ['input', 'change'].forEach((type) => root.addEventListener(type, (event) => {
+    queuePreview(event.target.closest?.('[data-jaam-tab-form]'));
+  }));
+  root.addEventListener('click', (event) => {
+    const mutates = ['data-jaam-repeater-add', 'data-jaam-repeater-remove',
+      'data-jaam-repeater-up', 'data-jaam-repeater-down', 'data-jaam-media-clear',
+    ].some((attr) => event.target.closest?.(`[${attr}]`));
+    if (mutates) queuePreview(event.target.closest?.('[data-jaam-tab-form]'));
   });
   let toolsInit = null;
   let toolsLoading = null;
