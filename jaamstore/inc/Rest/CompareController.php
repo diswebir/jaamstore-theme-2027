@@ -69,13 +69,13 @@ class CompareController {
 	 * هندلر برد مقایسه.
 	 *
 	 * @param \WP_REST_Request $request
-	 * @return array{products:array,groups:array,min_price_id:int}
+	 * @return array{products:array<mixed>,groups:array<mixed>,min_price_id:int}
 	 */
 	/**
 	 * Handle compare.
 	 *
 	 * @param mixed $request Request.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function handle_compare( $request ): array {
 		$raw = is_object( $request ) ? (string) $request->get_param( 'ids' ) : '';

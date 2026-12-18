@@ -54,6 +54,7 @@ class ProductMetaBox {
 	 *
 	 * @param int    $id Value.
 	 * @param string $key Key.
+	 * @return mixed
 	 */
 	private static function meta( int $id, string $key ) {
 		$value = get_post_meta( $id, $key, true );
@@ -100,9 +101,9 @@ class ProductMetaBox {
 			'jaam-product-colors',
 			__( 'رنگ‌های محصول', 'jaamstore' ),
 			$colors,
-			static function ( string $idx, array $row ) use ( $i ): string {
-				$name = isset( $row['name'] ) ? self::safe_str( $row['name'] ?? '' ) : '';
-				$hex  = isset( $row['hex'] ) ? self::safe_str( $row['hex'] ?? '' ) : '';
+			static function ( string $idx, array $row ): string {
+				$name = isset( $row['name'] ) ? self::safe_str( $row['name'] ) : '';
+				$hex  = isset( $row['hex'] ) ? self::safe_str( $row['hex'] ) : '';
 				if ( '' === $hex && '' !== $name ) {
 					$hex = AttributeMapper::color_to_hex( $name );
 				}
@@ -147,7 +148,7 @@ class ProductMetaBox {
 			$custom_specs,
 			static function ( string $idx, array $row ) use ( $i, $group_options ): string {
 				$base  = '_jaam_custom_specs[' . $idx . ']';
-				$group = isset( $row['group'] ) ? self::safe_str( $row['group'] ?? '' ) : 'سایر مشخصات';
+				$group = isset( $row['group'] ) ? self::safe_str( $row['group'] ) : 'سایر مشخصات';
 				if ( ! isset( $group_options[ $group ] ) ) {
 					$group_options_local           = $group_options;
 					$group_options_local[ $group ] = $group;
@@ -177,7 +178,7 @@ class ProductMetaBox {
 	 * Sanitize colors.
 	 *
 	 * @param mixed $rows Rows.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function sanitize_colors( $rows ): array {
 		if ( ! is_array( $rows ) ) {
@@ -194,8 +195,8 @@ class ProductMetaBox {
 			if ( ! is_array( $row ) ) {
 				continue;
 			}
-			$name = isset( $row['name'] ) ? trim( self::safe_str( $row['name'] ?? '' ) ) : '';
-			$hex  = isset( $row['hex'] ) ? trim( self::safe_str( $row['hex'] ?? '' ) ) : '';
+			$name = isset( $row['name'] ) ? trim( self::safe_str( $row['name'] ) ) : '';
+			$hex  = isset( $row['hex'] ) ? trim( self::safe_str( $row['hex'] ) ) : '';
 			$name = function_exists( 'sanitize_text_field' ) ? sanitize_text_field( $name ) : trim( strip_tags( $name ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- مسیر جایگزین فقط وقتی sanitize_text_field در دسترس نیست.
 			if ( '' !== $hex && ! preg_match( '/^#[0-9a-fA-F]{6}$/', $hex ) ) {
 				$hex = '';
@@ -222,7 +223,7 @@ class ProductMetaBox {
 	 * Sanitize custom specs.
 	 *
 	 * @param mixed $rows Rows.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function sanitize_custom_specs( $rows ): array {
 		if ( ! is_array( $rows ) ) {

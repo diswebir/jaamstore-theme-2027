@@ -41,8 +41,8 @@ class CollectionQuery {
 	/**
 	 * Normalize params.
 	 *
-	 * @param array $raw Raw.
-	 * @return array
+	 * @param array<mixed> $raw Raw.
+	 * @return array<mixed>
 	 */
 	public static function normalize_params( array $raw ): array {
 		$q = isset( $raw['q'] ) ? (string) $raw['q'] : '';
@@ -196,6 +196,7 @@ class CollectionQuery {
 	 * Cache get.
 	 *
 	 * @param string $key Key.
+	 * @return mixed
 	 */
 	private static function cache_get( string $key ) {
 		return function_exists( 'get_transient' ) ? get_transient( $key ) : false;
@@ -218,9 +219,9 @@ class CollectionQuery {
 	/**
 	 * Cache key.
 	 *
-	 * @param array  $params Params.
-	 * @param string $kind Kind.
-	 * @param mixed  $extra_category_ids Extra category ids.
+	 * @param array<mixed> $params Params.
+	 * @param string       $kind Kind.
+	 * @param mixed        $extra_category_ids Extra category ids.
 	 * @return string
 	 */
 	private static function cache_key( array $params, string $kind, $extra_category_ids ): string {
@@ -248,7 +249,7 @@ class CollectionQuery {
 	/**
 	 * Headphone ids cached.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function headphone_ids_cached(): array {
 		if ( ! class_exists( 'WP_Query' ) ) {
@@ -292,8 +293,8 @@ class CollectionQuery {
 	/**
 	 * Fetch ids chunked.
 	 *
-	 * @param array $args Args.
-	 * @return array
+	 * @param array<mixed> $args Args.
+	 * @return array<mixed>
 	 */
 	private static function fetch_ids_chunked( array $args ): array {
 		$args['fields']                 = 'ids';
@@ -322,10 +323,10 @@ class CollectionQuery {
 	/**
 	 * Group args.
 	 *
-	 * @param array  $base_args Base args.
-	 * @param array  $params Params.
-	 * @param string $group Group.
-	 * @return array
+	 * @param array<mixed> $base_args Base args.
+	 * @param array<mixed> $params Params.
+	 * @param string       $group Group.
+	 * @return array<mixed>
 	 */
 	private static function group_args( array $base_args, array $params, string $group ): array {
 		$args = $base_args;
@@ -361,7 +362,7 @@ class CollectionQuery {
 	/**
 	 * Count query.
 	 *
-	 * @param array $args Args.
+	 * @param array<mixed> $args Args.
 	 * @return int
 	 */
 	private static function count_query( array $args ): int {
@@ -379,13 +380,13 @@ class CollectionQuery {
 	/**
 	 * Fetch page ids.
 	 *
-	 * @param array $base_args Base args.
-	 * @param array $params Params.
-	 * @param bool  $is_new Is new.
-	 * @param array $counts Counts.
-	 * @param int   $page Page.
-	 * @param int   $limit Limit.
-	 * @return array
+	 * @param array<mixed> $base_args Base args.
+	 * @param array<mixed> $params Params.
+	 * @param bool         $is_new Is new.
+	 * @param array<mixed> $counts Counts.
+	 * @param int          $page Page.
+	 * @param int          $limit Limit.
+	 * @return array<mixed>
 	 */
 	private static function fetch_page_ids( array $base_args, array $params, bool $is_new, array $counts, int $page, int $limit ): array {
 		if ( $is_new ) {
@@ -441,11 +442,11 @@ class CollectionQuery {
 	/**
 	 * Build payload.
 	 *
-	 * @param array $base_args Base args.
-	 * @param array $params Params.
-	 * @param array $q_terms Q terms.
-	 * @param bool  $is_new Is new.
-	 * @return array
+	 * @param array<mixed> $base_args Base args.
+	 * @param array<mixed> $params Params.
+	 * @param array<mixed> $q_terms Q terms.
+	 * @param bool         $is_new Is new.
+	 * @return array<mixed>
 	 */
 	private static function build_payload( array $base_args, array $params, array $q_terms, bool $is_new ): array {
 		$payload = array(
@@ -484,10 +485,10 @@ class CollectionQuery {
 	/**
 	 * Query facet ids.
 	 *
-	 * @param array $base_args Base args.
-	 * @param array $params Params.
-	 * @param array $q_terms Q terms.
-	 * @return array
+	 * @param array<mixed> $base_args Base args.
+	 * @param array<mixed> $params Params.
+	 * @param array<mixed> $q_terms Q terms.
+	 * @return array<mixed>
 	 */
 	private static function query_facet_ids( array $base_args, array $params, array $q_terms ): array {
 		$facet_args = $base_args;
@@ -535,8 +536,8 @@ class CollectionQuery {
 	/**
 	 * Compute facet lists.
 	 *
-	 * @param array $facet_ids Facet ids.
-	 * @return array
+	 * @param array<mixed> $facet_ids Facet ids.
+	 * @return array<mixed>
 	 */
 	private static function compute_facet_lists( array $facet_ids ): array {
 		$brands       = array();
@@ -586,9 +587,9 @@ class CollectionQuery {
 	/**
 	 * Sort dtos.
 	 *
-	 * @param array  $dtos Dtos.
-	 * @param string $sort Sort.
-	 * @return array
+	 * @param array<mixed> $dtos Dtos.
+	 * @param string       $sort Sort.
+	 * @return array<mixed>
 	 */
 	public static function sort_dtos( array $dtos, string $sort = 'default' ): array {
 		// ریل دستی (فاز ۵): ترتیب پنل عیناً می‌ماند.
@@ -632,8 +633,8 @@ class CollectionQuery {
 	/**
 	 * Find category ids by keywords.
 	 *
-	 * @param array $keywords Keywords.
-	 * @return array
+	 * @param array<mixed> $keywords Keywords.
+	 * @return array<mixed>
 	 */
 	private static function find_category_ids_by_keywords( array $keywords ): array {
 		static $memo = array();
@@ -658,8 +659,8 @@ class CollectionQuery {
 			);
 			if ( is_array( $terms ) ) {
 				foreach ( $terms as $term ) {
-					$slug = isset( $term->slug ) ? (string) $term->slug : '';
-					$name = isset( $term->name ) ? (string) $term->name : '';
+					$slug = (string) $term->slug;
+					$name = (string) $term->name;
 					foreach ( $keywords as $keyword ) {
 						if ( false !== strpos( $slug, $keyword ) || false !== strpos( $name, $keyword ) ) {
 							$ids[] = (int) $term->term_id;
@@ -678,9 +679,9 @@ class CollectionQuery {
 	/**
 	 * Build meta query.
 	 *
-	 * @param array $params Params.
-	 * @param bool  $with_facets With facets.
-	 * @return array
+	 * @param array<mixed> $params Params.
+	 * @param bool         $with_facets With facets.
+	 * @return array<mixed>
 	 */
 	private static function build_meta_query( array $params, bool $with_facets ): array {
 		$meta_query = array( 'relation' => 'AND' );
@@ -777,13 +778,13 @@ class CollectionQuery {
 	 * جدا کوئری می‌شوند و به هم چسبانده می‌شوند (قابل‌خریدها همیشه اول،
 	 * عین products.sort رفرنس؛ مرتب‌سازی قیمتی ناموجودها را به انتها می‌برد).
 	 *
-	 * @return array{0:array,1:string} [orderby، meta_key]
+	 * @return array{0:array<mixed>,1:string} [orderby، meta_key]
 	 */
 	/**
 	 * Group order.
 	 *
 	 * @param string $sort Sort.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function group_order( string $sort ): array {
 		switch ( $sort ) {
@@ -817,13 +818,13 @@ class CollectionQuery {
 	/**
 	 * اجرای کوئری روی ووکامرس.
 	 *
-	 * @return array{products:array,total:int,page:int,pages:int,brands:string[],storage:string[],ram:string[]}
+	 * @return array{products:array<mixed>,total:int,page:int,pages:int,brands:string[],storage:string[],ram:string[]}
 	 */
 	/**
 	 * Query.
 	 *
-	 * @param array $raw_params Raw params.
-	 * @return array
+	 * @param array<mixed> $raw_params Raw params.
+	 * @return array<mixed>
 	 */
 	public static function query( array $raw_params ): array {
 		$params = self::normalize_params( $raw_params );
@@ -842,7 +843,7 @@ class CollectionQuery {
 		}
 
 		$q_terms = array_filter(
-			explode( ' ', $params['q_normalized'] ),
+			explode( ' ', (string) ( $params['q_normalized'] ?? '' ) ),
 			static function ( $term ) {
 				return '' !== $term;
 			}
@@ -906,8 +907,7 @@ class CollectionQuery {
 			|| $params['max'] > 0
 			|| $params['available']
 			|| in_array( 'featured', array( (string) ( $params['source'] ?? '' ) ), true )
-			|| in_array( 'sale', array( (string) ( $params['source'] ?? '' ) ), true )
-			|| in_array( 'airpod', $q_terms, true );
+			|| in_array( 'sale', array( (string) ( $params['source'] ?? '' ) ), true );
 		if ( $needs_index && CatalogIndex::ensure_ready() ) {
 			$table_ids = CatalogIndex::query_ids(
 				array(
@@ -960,6 +960,7 @@ class CollectionQuery {
 		}
 		// جستجوی airpod فقط برند اپل (عین رفرنس) — در مسیر تایپ‌دار force_brand_apple همین کار را کرد.
 		if ( in_array( 'airpod', $q_terms, true ) && ! self::$table_driven ) {
+			// @phpstan-ignore-next-line -- meta_query ممکن است در مسیر fallback ست نشده باشد؛ این گارد دفاعی عمداً نگه داشته شده است.
 			$base_args['meta_query']   = isset( $base_args['meta_query'] ) && is_array( $base_args['meta_query'] ) ? $base_args['meta_query'] : array( 'relation' => 'AND' );
 			$base_args['meta_query'][] = array(
 				'key'     => '_jaam_brand',

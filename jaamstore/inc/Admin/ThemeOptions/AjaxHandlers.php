@@ -229,7 +229,7 @@ class AjaxHandlers {
 	 * Product item.
 	 *
 	 * @param int $id Value.
-	 * @return array|null
+	 * @return array<mixed>|null
 	 */
 	private static function product_item( int $id ): ?array {
 		$title = function_exists( 'get_the_title' ) ? (string) get_the_title( $id ) : '';

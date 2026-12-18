@@ -39,14 +39,14 @@ class MegaMenuResolver {
 	/**
 	 * حل داده مگامنو و نوار دسکتاپ.
 	 *
-	 * @param array|null $header_settings تنظیمات تب «هدر»؛ null یعنی خواندن از تنظیمات ذخیره‌شده.
+	 * @param array<mixed>|null $header_settings تنظیمات تب «هدر»؛ null یعنی خواندن از تنظیمات ذخیره‌شده.
 	 * @return array{groups: array<int,array<string,mixed>>, bar: array<int,array<string,mixed>>}
 	 */
 	/**
 	 * Resolve.
 	 *
-	 * @param array|null $header_settings Header settings.
-	 * @return array
+	 * @param array<mixed>|null $header_settings Header settings.
+	 * @return array<mixed>
 	 */
 	public static function resolve( ?array $header_settings = null ): array {
 		if ( null === $header_settings ) {
@@ -94,11 +94,11 @@ class MegaMenuResolver {
 	/**
 	 * Build group.
 	 *
-	 * @param array $raw Raw.
-	 * @param int   $index Index.
-	 * @param array $terms Terms.
-	 * @param array $slug_counts Slug counts.
-	 * @return array
+	 * @param array<mixed> $raw Raw.
+	 * @param int          $index Index.
+	 * @param array<mixed> $terms Terms.
+	 * @param array<mixed> $slug_counts Slug counts.
+	 * @return array<mixed>
 	 */
 	private static function build_group( array $raw, int $index, array $terms, array $slug_counts ): array {
 		$title = trim( self::str( $raw['title'] ?? '' ) );
@@ -192,9 +192,9 @@ class MegaMenuResolver {
 	/**
 	 * Build promo.
 	 *
-	 * @param array  $raw_promo Raw promo.
-	 * @param string $fallback_href Fallback href.
-	 * @return array|null
+	 * @param array<mixed> $raw_promo Raw promo.
+	 * @param string       $fallback_href Fallback href.
+	 * @return array<mixed>|null
 	 */
 	private static function build_promo( array $raw_promo, string $fallback_href ): ?array {
 		if ( ! $raw_promo ) {
@@ -255,8 +255,8 @@ class MegaMenuResolver {
 	/**
 	 * Heading text.
 	 *
-	 * @param string     $title Title.
-	 * @param array|null $promo Promo.
+	 * @param string            $title Title.
+	 * @param array<mixed>|null $promo Promo.
 	 * @return string
 	 */
 	private static function heading_text( string $title, ?array $promo ): string {
@@ -274,7 +274,7 @@ class MegaMenuResolver {
 	/**
 	 * Drawer first text.
 	 *
-	 * @param array|null $promo Promo.
+	 * @param array<mixed>|null $promo Promo.
 	 * @return string
 	 */
 	private static function drawer_first_text( ?array $promo ): string {
@@ -298,9 +298,9 @@ class MegaMenuResolver {
 	/**
 	 * Desktop bar.
 	 *
-	 * @param array $bar_items Bar items.
-	 * @param array $groups Groups.
-	 * @return array
+	 * @param array<mixed> $bar_items Bar items.
+	 * @param array<mixed> $groups Groups.
+	 * @return array<mixed>
 	 */
 	public static function desktop_bar( array $bar_items, array $groups ): array {
 		$group_by_href = array();
@@ -403,9 +403,9 @@ class MegaMenuResolver {
 	/**
 	 * Column from links.
 	 *
-	 * @param array  $links Links.
-	 * @param string $title Title.
-	 * @return array
+	 * @param array<mixed> $links Links.
+	 * @param string       $title Title.
+	 * @return array<mixed>
 	 */
 	public static function column_from_links( array $links, string $title ): array {
 		$out = array();
@@ -436,8 +436,8 @@ class MegaMenuResolver {
 	/**
 	 * Normalize columns.
 	 *
-	 * @param array $columns Columns.
-	 * @return array
+	 * @param array<mixed> $columns Columns.
+	 * @return array<mixed>
 	 */
 	private static function normalize_columns( array $columns ): array {
 		$out = array();
@@ -479,9 +479,9 @@ class MegaMenuResolver {
 	/**
 	 * Mark empty links.
 	 *
-	 * @param array $columns Columns.
-	 * @param array $slug_counts Slug counts.
-	 * @return array
+	 * @param array<mixed> $columns Columns.
+	 * @param array<mixed> $slug_counts Slug counts.
+	 * @return array<mixed>
 	 */
 	public static function mark_empty_links( array $columns, array $slug_counts ): array {
 		foreach ( $columns as $i => $column ) {
@@ -526,7 +526,7 @@ class MegaMenuResolver {
 	/**
 	 * Product categories.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function product_categories(): array {
 		if ( ! function_exists( 'get_terms' ) ) {
@@ -541,15 +541,12 @@ class MegaMenuResolver {
 		if ( ! is_array( $terms ) ) {
 			return array();
 		}
-		if ( function_exists( 'is_wp_error' ) && is_wp_error( $terms ) ) {
-			return array();
-		}
 		$out = array();
 		foreach ( $terms as $term ) {
-			if ( ! is_object( $term ) || ! isset( $term->term_id ) ) {
+			if ( ! is_object( $term ) ) {
 				continue;
 			}
-			if ( isset( $term->taxonomy ) && 'product_cat' !== (string) $term->taxonomy ) {
+			if ( 'product_cat' !== (string) $term->taxonomy ) {
 				continue;
 			}
 			$out[] = $term;
@@ -566,8 +563,8 @@ class MegaMenuResolver {
 	/**
 	 * Slug count map.
 	 *
-	 * @param array $terms Terms.
-	 * @return array
+	 * @param array<mixed> $terms Terms.
+	 * @return array<mixed>
 	 */
 	private static function slug_count_map( array $terms ): array {
 		$map = array();

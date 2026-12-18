@@ -1,0 +1,152 @@
+<?php
+/**
+ * چک‌های یکپارچه CI جم‌استور — اجرا با WP-CLI پس از بوت‌استرپ وردپرس:
+ *
+ *   JAAM_CI_PHASE=statuses wp eval-file tools/ci/integration.php --path=<wp>
+ *
+ * فازها: statuses | pages | table | seed | order | seo
+ * - statuses: ثبت wc-jaam-awaiting در get_post_stati و wc_get_order_statuses.
+ * - pages:    وجود همه برگه‌های سیستمی قالب پس از فعال‌سازی (بدون ویرایشگر).
+ * - table:    وجود جدول ایندکس کاتالوگ.
+ * - seed:     ساخت دسته/محصول/نوشته تستی + backfill ایندکس؛ خروجی PRODUCT_ID/URL.
+ * - order:    یافتن سفارش JM با متای _jaam_tracking_code (env: JAAM_CI_CODE).
+ * - seo:      فعال‌بودن تشخیص افزونه SEO و توقف render متا/اسکیمای داخلی قالب.
+ *
+ * این فایل بخشی از بسته قالب نیست (داخل tools/ ریپو می‌ماند).
+ */
+
+function jaam_ci_fail( string $message ): void {
+	fwrite( STDERR, "[integration] FAIL: {$message}\n" );
+	exit( 1 );
+}
+
+function jaam_ci_ok( string $what ): void {
+	echo "[integration] OK: {$what}\n";
+}
+
+$phase = (string) ( getenv( 'JAAM_CI_PHASE' ) ?: '' );
+
+switch ( $phase ) {
+	case 'statuses':
+		$stati = get_post_stati();
+		if ( ! isset( $stati['wc-jaam-awaiting'] ) ) {
+			jaam_ci_fail( 'wc-jaam-awaiting missing from get_post_stati()' );
+		}
+		$statuses = wc_get_order_statuses();
+		if ( ! isset( $statuses['wc-jaam-awaiting'] ) ) {
+			jaam_ci_fail( 'wc-jaam-awaiting missing from wc_get_order_statuses()' );
+		}
+		jaam_ci_ok( 'custom order status wc-jaam-awaiting registered' );
+		break;
+
+	case 'pages':
+		$slugs = array( 'shop', 'categories', 'daily-price', 'compare', 'wishlist', 'cart', 'checkout', 'tracing', 'my_account', 'blog', 'faq', 'terms', 'licenses', 'contact' );
+		$missing = array();
+		foreach ( $slugs as $slug ) {
+			if ( ! get_page_by_path( $slug ) ) {
+				$missing[] = $slug;
+			}
+		}
+		if ( $missing ) {
+			jaam_ci_fail( 'system pages missing: ' . implode( ', ', $missing ) );
+		}
+		jaam_ci_ok( 'all system pages auto-created on activation' );
+		break;
+
+	case 'table':
+		if ( ! \JaamStore\Catalog\CatalogIndex::ensure_ready() ) {
+			jaam_ci_fail( 'CatalogIndex::ensure_ready() returned false' );
+		}
+		global $wpdb;
+		$table = \JaamStore\Catalog\CatalogIndex::table_name();
+		$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- چک وجود جدول ایندکس در CI.
+		if ( $found !== $table ) {
+			jaam_ci_fail( "catalog index table {$table} not found" );
+		}
+		jaam_ci_ok( "catalog index table {$table} exists" );
+		break;
+
+	case 'seed':
+		$term = wp_insert_term( 'JM CI Category', 'product_cat' );
+		if ( is_wp_error( $term ) ) {
+			jaam_ci_fail( 'category create failed: ' . $term->get_error_message() );
+		}
+		$cat_id = (int) $term['term_id'];
+
+		$product = new \WC_Product_Simple();
+		$product->set_name( 'JM CI Product' );
+		$product->set_status( 'publish' );
+		$product->set_regular_price( '150000' );
+		$product->set_catalog_visibility( 'visible' );
+		$product->set_stock_status( 'instock' );
+		$product->set_manage_stock( false );
+		$product->set_category_ids( array( $cat_id ) );
+		$product_id = $product->save();
+		if ( ! $product_id || is_wp_error( $product_id ) ) {
+			jaam_ci_fail( 'product create failed' );
+		}
+
+		$post_id = wp_insert_post(
+			array(
+				'post_title'   => 'JM CI Post',
+				'post_status'  => 'publish',
+				'post_type'    => 'post',
+				'post_content' => 'JM CI post body.',
+			)
+		);
+		if ( ! $post_id || is_wp_error( $post_id ) ) {
+			jaam_ci_fail( 'post create failed' );
+		}
+
+		\JaamStore\Catalog\CatalogIndex::backfill_all();
+
+		echo 'PRODUCT_ID=' . (int) $product_id . "\n";
+		echo 'PRODUCT_URL=' . get_permalink( $product_id ) . "\n";
+		echo 'POST_URL=' . get_permalink( $post_id ) . "\n";
+		jaam_ci_ok( 'seeded product + post, catalog index backfilled' );
+		break;
+
+	case 'order':
+		$code = (string) ( getenv( 'JAAM_CI_CODE' ) ?: '' );
+		if ( '' === $code ) {
+			jaam_ci_fail( 'JAAM_CI_CODE env is empty' );
+		}
+		$ids = wc_get_orders(
+			array(
+				'meta_key'   => '_jaam_tracking_code',
+				'meta_value' => $code,
+				'return'     => 'ids',
+			)
+		);
+		if ( ! $ids ) {
+			jaam_ci_fail( "no order found for tracking code {$code}" );
+		}
+		$order = wc_get_order( (int) $ids[0] );
+		if ( ! $order || 'jaam-awaiting' !== $order->get_status() ) {
+			jaam_ci_fail( "order {$code} not in wc-jaam-awaiting status" );
+		}
+		jaam_ci_ok( "order {$code} exists with wc-jaam-awaiting status" );
+		break;
+
+	case 'seo':
+		if ( ! \JaamStore\Seo\MetaTags::seo_plugin_active() ) {
+			jaam_ci_fail( 'MetaTags::seo_plugin_active() is false (SEO plugin not detected)' );
+		}
+		ob_start();
+		\JaamStore\Seo\MetaTags::render();
+		$meta_out = (string) ob_get_clean();
+		ob_start();
+		\JaamStore\Seo\SchemaBuilder::render_all();
+		$schema_out = (string) ob_get_clean();
+		if ( '' !== trim( $meta_out ) ) {
+			jaam_ci_fail( 'internal meta tags still rendered with SEO plugin active' );
+		}
+		if ( '' !== trim( $schema_out ) ) {
+			jaam_ci_fail( 'internal schema still rendered with SEO plugin active' );
+		}
+		jaam_ci_ok( 'internal meta/schema suppressed with SEO plugin active' );
+		break;
+
+	default:
+		jaam_ci_fail( 'unknown JAAM_CI_PHASE: ' . $phase );
+}

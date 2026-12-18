@@ -32,14 +32,14 @@ final class HomepageResolver {
 	/**
 	 * ساخت داده صفحه اصلی از تنظیمات تب ۴ (ادغام‌شده با پیش‌فرض‌ها).
 	 *
-	 * @param array|null $homepage بخش homepage از OptionsStorage::get_section وقتی null.
-	 * @return array{sections:array,slides:array,side_banners:array,categories:array,rails:array,decision:array,brands:array,magazine:array,benefits:array}
+	 * @param array<mixed>|null $homepage بخش homepage از OptionsStorage::get_section وقتی null.
+	 * @return array{sections:array<mixed>,slides:array<mixed>,side_banners:array<mixed>,categories:array<mixed>,rails:array<mixed>,decision:array<mixed>,brands:array<mixed>,magazine:array<mixed>,benefits:array<mixed>}
 	 */
 	/**
 	 * Resolve.
 	 *
-	 * @param array|null $homepage Homepage.
-	 * @return array
+	 * @param array<mixed>|null $homepage Homepage.
+	 * @return array<mixed>
 	 */
 	public static function resolve( ?array $homepage = null ): array {
 		$h = null !== $homepage ? $homepage : OptionsStorage::get_section( 'homepage' );
@@ -93,8 +93,8 @@ final class HomepageResolver {
 	/**
 	 * Resolve slides.
 	 *
-	 * @param array $rows Rows.
-	 * @return array
+	 * @param array<mixed> $rows Rows.
+	 * @return array<mixed>
 	 */
 	private static function resolve_slides( array $rows ): array {
 		$slides = array();
@@ -130,8 +130,8 @@ final class HomepageResolver {
 	/**
 	 * Resolve side banners.
 	 *
-	 * @param array $side Side.
-	 * @return array
+	 * @param array<mixed> $side Side.
+	 * @return array<mixed>
 	 */
 	private static function resolve_side_banners( array $side ): array {
 		$out = array();
@@ -160,8 +160,8 @@ final class HomepageResolver {
 	/**
 	 * Resolve category row.
 	 *
-	 * @param array $cat Cat.
-	 * @return array
+	 * @param array<mixed> $cat Cat.
+	 * @return array<mixed>
 	 */
 	private static function resolve_category_row( array $cat ): array {
 		if ( ! isset( $cat['mode'] ) || 'manual' === $cat['mode'] ) {
@@ -220,8 +220,8 @@ final class HomepageResolver {
 	/**
 	 * Resolve rail.
 	 *
-	 * @param array $rail Rail.
-	 * @return array
+	 * @param array<mixed> $rail Rail.
+	 * @return array<mixed>
 	 */
 	private static function resolve_rail( array $rail ): array {
 		return array(
@@ -245,8 +245,8 @@ final class HomepageResolver {
 	/**
 	 * Rail query.
 	 *
-	 * @param array $rail Rail.
-	 * @return array
+	 * @param array<mixed> $rail Rail.
+	 * @return array<mixed>
 	 */
 	public static function rail_query( array $rail ): array {
 		$count  = max( 1, min( 50, isset( $rail['count'] ) ? (int) $rail['count'] : 12 ) );
@@ -293,8 +293,8 @@ final class HomepageResolver {
 	/**
 	 * Resolve decision.
 	 *
-	 * @param array $decision Decision.
-	 * @return array
+	 * @param array<mixed> $decision Decision.
+	 * @return array<mixed>
 	 */
 	private static function resolve_decision( array $decision ): array {
 		$compare = isset( $decision['compare'] ) && is_array( $decision['compare'] ) ? $decision['compare'] : array();
@@ -326,8 +326,8 @@ final class HomepageResolver {
 	/**
 	 * Resolve brands.
 	 *
-	 * @param array $brands Brands.
-	 * @return array
+	 * @param array<mixed> $brands Brands.
+	 * @return array<mixed>
 	 */
 	private static function resolve_brands( array $brands ): array {
 		$title = self::str( $brands['title'] ?? '' );
@@ -379,8 +379,8 @@ final class HomepageResolver {
 	/**
 	 * Resolve magazine.
 	 *
-	 * @param array $magazine Magazine.
-	 * @return array
+	 * @param array<mixed> $magazine Magazine.
+	 * @return array<mixed>
 	 */
 	private static function resolve_magazine( array $magazine ): array {
 		return array(
@@ -396,8 +396,8 @@ final class HomepageResolver {
 	/**
 	 * Resolve benefits.
 	 *
-	 * @param array $rows Rows.
-	 * @return array
+	 * @param array<mixed> $rows Rows.
+	 * @return array<mixed>
 	 */
 	private static function resolve_benefits( array $rows ): array {
 		$out = array();
@@ -469,7 +469,7 @@ final class HomepageResolver {
 	/**
 	 * Product terms.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function product_terms(): array {
 		if ( ! function_exists( 'get_terms' ) ) {
@@ -486,7 +486,7 @@ final class HomepageResolver {
 		}
 		$out = array();
 		foreach ( $terms as $term ) {
-			if ( is_object( $term ) && isset( $term->taxonomy ) && 'product_cat' === $term->taxonomy ) {
+			if ( is_object( $term ) && 'product_cat' === $term->taxonomy ) {
 				$out[] = $term;
 			}
 		}
@@ -498,7 +498,7 @@ final class HomepageResolver {
 	 * Child terms.
 	 *
 	 * @param int $parent_id Parent id.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function child_terms( int $parent_id ): array {
 		$out = array();

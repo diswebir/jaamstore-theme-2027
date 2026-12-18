@@ -20,7 +20,7 @@ final class OptionsStorage {
 	/**
 	 * کش درون‌درخواستی خروجی get_options (با اثر انگشت مقدار خام) — merge_defaults در هر فراخوانی تکرار نمی‌شود.
 	 *
-	 * @var array|null
+	 * @var array<mixed>|null
 	 */
 	private static $merged_cache = null;
 
@@ -62,7 +62,7 @@ final class OptionsStorage {
 	/**
 	 * Get options.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function get_options(): array {
 		$saved = array();
@@ -84,7 +84,7 @@ final class OptionsStorage {
 	 * Get section.
 	 *
 	 * @param string $section Section.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function get_section( string $section ): array {
 		$options = self::get_options();
@@ -95,9 +95,9 @@ final class OptionsStorage {
 	/**
 	 * Merge defaults.
 	 *
-	 * @param array $defaults Defaults.
-	 * @param array $saved Saved.
-	 * @return array
+	 * @param array<mixed> $defaults Defaults.
+	 * @param array<mixed> $saved Saved.
+	 * @return array<mixed>
 	 */
 	public static function merge_defaults( array $defaults, array $saved ): array {
 		$out = $defaults;
@@ -117,7 +117,7 @@ final class OptionsStorage {
 	/**
 	 * Is sequential.
 	 *
-	 * @param array $arr Arr.
+	 * @param array<mixed> $arr Arr.
 	 * @return bool
 	 */
 	private static function is_sequential( array $arr ): bool {
@@ -131,8 +131,8 @@ final class OptionsStorage {
 	/**
 	 * Update section.
 	 *
-	 * @param string $section Section.
-	 * @param array  $sanitized Sanitized.
+	 * @param string       $section Section.
+	 * @param array<mixed> $sanitized Sanitized.
 	 * @return bool
 	 */
 	public static function update_section( string $section, array $sanitized ): bool {

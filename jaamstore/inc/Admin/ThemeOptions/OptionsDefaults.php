@@ -22,7 +22,7 @@ final class OptionsDefaults {
 	/**
 	 * Defaults.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function defaults(): array {
 		static $cache = null;
@@ -36,7 +36,7 @@ final class OptionsDefaults {
 	/**
 	 * Build defaults.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function build_defaults(): array {
 		return array(
@@ -147,7 +147,7 @@ final class OptionsDefaults {
 	/**
 	 * Default megamenu.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function default_megamenu(): array {
 		$link = static function ( string $label, string $url ): array {
@@ -322,7 +322,7 @@ final class OptionsDefaults {
 	/**
 	 * Default homepage.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function default_homepage(): array {
 		return array(

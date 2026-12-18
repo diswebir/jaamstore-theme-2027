@@ -52,7 +52,7 @@ trait FieldRenderer {
 	/**
 	 * Attrs to string.
 	 *
-	 * @param array $attrs Attrs.
+	 * @param array<mixed> $attrs Attrs.
 	 * @return string
 	 */
 	private function attrs_to_string( array $attrs ): string {
@@ -69,11 +69,11 @@ trait FieldRenderer {
 	/**
 	 * Field text.
 	 *
-	 * @param string $name Name.
-	 * @param string $label Label.
-	 * @param string $value Value.
-	 * @param array  $attrs Attrs.
-	 * @param string $description Description.
+	 * @param string       $name Name.
+	 * @param string       $label Label.
+	 * @param string       $value Value.
+	 * @param array<mixed> $attrs Attrs.
+	 * @param string       $description Description.
 	 * @return string
 	 */
 	protected function field_text( string $name, string $label, string $value = '', array $attrs = array(), string $description = '' ): string {
@@ -96,11 +96,11 @@ trait FieldRenderer {
 	/**
 	 * Field textarea.
 	 *
-	 * @param string $name Name.
-	 * @param string $label Label.
-	 * @param string $value Value.
-	 * @param array  $attrs Attrs.
-	 * @param string $description Description.
+	 * @param string       $name Name.
+	 * @param string       $label Label.
+	 * @param string       $value Value.
+	 * @param array<mixed> $attrs Attrs.
+	 * @param string       $description Description.
 	 * @return string
 	 */
 	protected function field_textarea( string $name, string $label, string $value = '', array $attrs = array(), string $description = '' ): string {
@@ -117,11 +117,11 @@ trait FieldRenderer {
 	/**
 	 * Field select.
 	 *
-	 * @param string $name Name.
-	 * @param string $label Label.
-	 * @param string $value Value.
-	 * @param array  $options Options.
-	 * @param string $description Description.
+	 * @param string       $name Name.
+	 * @param string       $label Label.
+	 * @param string       $value Value.
+	 * @param array<mixed> $options Options.
+	 * @param string       $description Description.
 	 * @return string
 	 */
 	protected function field_select( string $name, string $label, string $value = '', array $options = array(), string $description = '' ): string {
@@ -262,18 +262,18 @@ trait FieldRenderer {
 	/**
 	 * ساختار تکرارگر مرتب‌شونده.
 	 *
-	 * @param callable $item_renderer fn(string $index, array $item): string — بدنه آیتم
+	 * @param callable $item_renderer fn(string $index, array<mixed> $item): string — بدنه آیتم
 	 */
 	/**
 	 * Repeater.
 	 *
-	 * @param string   $id Value.
-	 * @param string   $title Title.
-	 * @param array    $items Items.
-	 * @param callable $item_renderer Item renderer.
-	 * @param string   $add_label Add label.
-	 * @param array    $empty_item Empty item.
-	 * @param bool     $nested Nested.
+	 * @param string       $id Value.
+	 * @param string       $title Title.
+	 * @param array<mixed> $items Items.
+	 * @param callable     $item_renderer Item renderer.
+	 * @param string       $add_label Add label.
+	 * @param array<mixed> $empty_item Empty item.
+	 * @param bool         $nested Nested.
 	 * @return string
 	 */
 	protected function repeater( string $id, string $title, array $items, callable $item_renderer, string $add_label = '', array $empty_item = array(), bool $nested = false ): string {

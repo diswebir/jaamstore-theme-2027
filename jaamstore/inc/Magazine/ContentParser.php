@@ -61,7 +61,7 @@ class ContentParser {
 	 * Toc from content.
 	 *
 	 * @param string $content Content.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function toc_from_content( string $content ): array {
 		$toc = array();
@@ -129,7 +129,7 @@ class ContentParser {
 	 * Accordion groups from content.
 	 *
 	 * @param string $content Content.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function accordion_groups_from_content( string $content ): array {
 		if ( '' === trim( $content ) ) {
@@ -187,8 +187,8 @@ class ContentParser {
 	/**
 	 * Add heading ids.
 	 *
-	 * @param string $content Content.
-	 * @param array  $toc Toc.
+	 * @param string       $content Content.
+	 * @param array<mixed> $toc Toc.
 	 * @return string
 	 */
 	public static function add_heading_ids( string $content, array $toc ): string {
@@ -208,7 +208,7 @@ class ContentParser {
 				}
 				$id = $toc[ $index ]['id'];
 				$index++;
-				$attrs = isset( $matches[2] ) ? (string) $matches[2] : '';
+				$attrs = (string) $matches[2];
 				if ( false !== strpos( $attrs, 'id=' ) ) {
 					return $matches[0];
 				}

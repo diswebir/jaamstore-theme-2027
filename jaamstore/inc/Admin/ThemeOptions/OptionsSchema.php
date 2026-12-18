@@ -26,7 +26,7 @@ class OptionsSchema {
 	/**
 	 * Sections.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function sections(): array {
 		return array(
@@ -44,7 +44,7 @@ class OptionsSchema {
 	/**
 	 * Defaults.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function defaults(): array {
 		return OptionsDefaults::defaults();
@@ -54,7 +54,7 @@ class OptionsSchema {
 	/**
 	 * Get options.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function get_options(): array {
 		return OptionsStorage::get_options();
@@ -64,7 +64,7 @@ class OptionsSchema {
 	 * Get section.
 	 *
 	 * @param string $section Section.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function get_section( string $section ): array {
 		return OptionsStorage::get_section( $section );
@@ -73,9 +73,9 @@ class OptionsSchema {
 	/**
 	 * Merge defaults.
 	 *
-	 * @param array $defaults Defaults.
-	 * @param array $saved Saved.
-	 * @return array
+	 * @param array<mixed> $defaults Defaults.
+	 * @param array<mixed> $saved Saved.
+	 * @return array<mixed>
 	 */
 	public static function merge_defaults( array $defaults, array $saved ): array {
 		return OptionsStorage::merge_defaults( $defaults, $saved );
@@ -84,8 +84,8 @@ class OptionsSchema {
 	/**
 	 * Update section.
 	 *
-	 * @param string $section Section.
-	 * @param array  $sanitized Sanitized.
+	 * @param string       $section Section.
+	 * @param array<mixed> $sanitized Sanitized.
 	 * @return bool
 	 */
 	public static function update_section( string $section, array $sanitized ): bool {
@@ -144,10 +144,10 @@ class OptionsSchema {
 	/**
 	 * Sanitize section.
 	 *
-	 * @param string $section Section.
-	 * @param array  $input Input.
-	 * @param bool   $from_form From form.
-	 * @return array
+	 * @param string       $section Section.
+	 * @param array<mixed> $input Input.
+	 * @param bool         $from_form From form.
+	 * @return array<mixed>
 	 */
 	public static function sanitize_section( string $section, array $input, bool $from_form = true ): array {
 		return OptionsSanitizer::sanitize_section( $section, $input, $from_form );
@@ -157,6 +157,7 @@ class OptionsSchema {
 	 * Sanitize all.
 	 *
 	 * @param mixed $input Input.
+	 * @return array<mixed>|null
 	 */
 	public static function sanitize_all( $input ) {
 		return OptionsSanitizer::sanitize_all( $input );
@@ -175,6 +176,7 @@ class OptionsSchema {
 	 * Sanitize import.
 	 *
 	 * @param string $json Json.
+	 * @return array<mixed>|null
 	 */
 	public static function sanitize_import( string $json ) {
 		return OptionsSanitizer::sanitize_import( $json );

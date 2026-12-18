@@ -225,12 +225,12 @@ final class SessionStore {
 	/**
 	 * بازیابی نشست درخواست جاری.
 	 *
-	 * @return array{id:string,user_id:int,data:array|null} data=null یعنی ردیفی نیست.
+	 * @return array{id:string,user_id:int,data:array<mixed>|null} data=null یعنی ردیفی نیست.
 	 */
 	/**
 	 * Load for request.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function load_for_request(): array {
 		self::ensure_table();
@@ -266,9 +266,9 @@ final class SessionStore {
 	/**
 	 * Save.
 	 *
-	 * @param string $id Value.
-	 * @param array  $data Data.
-	 * @param int    $user_id User id.
+	 * @param string       $id Value.
+	 * @param array<mixed> $data Data.
+	 * @param int          $user_id User id.
 	 * @return bool
 	 */
 	public static function save( string $id, array $data, int $user_id = 0 ): bool {
@@ -308,10 +308,10 @@ final class SessionStore {
 	/**
 	 * Normalize refs.
 	 *
-	 * @param array    $data Data.
-	 * @param callable $exists Exists.
-	 * @param callable $can_order Can order.
-	 * @return array
+	 * @param array<mixed> $data Data.
+	 * @param callable     $exists Exists.
+	 * @param callable     $can_order Can order.
+	 * @return array<mixed>
 	 */
 	public static function normalize_refs( array $data, callable $exists, callable $can_order ): array {
 		$ids = static function ( $refs, int $limit ) use ( $exists ): array {
@@ -386,7 +386,7 @@ final class SessionStore {
 	 * Fetch.
 	 *
 	 * @param string $id Value.
-	 * @return array|null
+	 * @return array<mixed>|null
 	 */
 	private static function fetch( string $id ): ?array {
 		global $wpdb;
@@ -394,7 +394,7 @@ final class SessionStore {
 			return null;
 		}
 		$table = self::table_name();
-		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE id = %s', $table, $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE id = %s', $table, $id ), 'ARRAY_A' );
 		return is_array( $row ) ? $row : null;
 	}
 
@@ -402,7 +402,7 @@ final class SessionStore {
 	 * Fetch by user.
 	 *
 	 * @param int $user_id User id.
-	 * @return array|null
+	 * @return array<mixed>|null
 	 */
 	private static function fetch_by_user( int $user_id ): ?array {
 		global $wpdb;
@@ -410,7 +410,7 @@ final class SessionStore {
 			return null;
 		}
 		$table = self::table_name();
-		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE user_id = %d ORDER BY updated_at DESC LIMIT 1', $table, $user_id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE user_id = %d ORDER BY updated_at DESC LIMIT 1', $table, $user_id ), 'ARRAY_A' );
 		return is_array( $row ) ? $row : null;
 	}
 

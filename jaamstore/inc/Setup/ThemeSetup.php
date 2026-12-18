@@ -114,8 +114,8 @@ class ThemeSetup {
 	/**
 	 * Title parts.
 	 *
-	 * @param array $parts Parts.
-	 * @return array
+	 * @param array<mixed> $parts Parts.
+	 * @return array<mixed>
 	 */
 	public static function title_parts( array $parts ): array {
 		$brand = '';

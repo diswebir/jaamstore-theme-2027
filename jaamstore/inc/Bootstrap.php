@@ -41,7 +41,7 @@ class Bootstrap {
 		}
 		if ( function_exists( 'wp_get_theme' ) ) {
 			$theme = wp_get_theme();
-			if ( $theme && $theme->exists() ) {
+			if ( $theme->exists() ) {
 				$version = $theme->get( 'Version' );
 				if ( $version ) {
 					return (string) $version;

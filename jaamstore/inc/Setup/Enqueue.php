@@ -350,7 +350,7 @@ class Enqueue {
 		}
 
 		// افزودن/ویرایش دسته‌بندی محصول.
-		if ( isset( $screen->taxonomy ) && 'product_cat' === $screen->taxonomy
+		if ( 'product_cat' === $screen->taxonomy
 			&& in_array( $screen->base, array( 'edit-tags', 'term' ), true )
 		) {
 			return true;

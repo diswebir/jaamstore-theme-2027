@@ -13,7 +13,7 @@ declare( strict_types=1 );
 if ( ! function_exists( 'jaam_options' ) ) {
 	/** همه تنظیمات قالب (ادغام‌شده با پیش‌فرض‌های OptionsSchema).
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	function jaam_options(): array {
 		return \JaamStore\Admin\ThemeOptions\OptionsSchema::get_options();
@@ -28,6 +28,7 @@ if ( ! function_exists( 'jaam_option' ) ) {
 	 * @param mixed $section Section.
 	 * @param mixed $key Key.
 	 * @param mixed $default_value Default value.
+	 * @return mixed
 	 */
 	function jaam_option( $section, $key = null, $default_value = null ) {
 		$options = jaam_options();
@@ -65,9 +66,9 @@ if ( ! function_exists( 'jaam_page_url' ) ) {
 if ( ! function_exists( 'jaam_icon' ) ) {
 	/** چاپ SVG آیکون Lucide.
 	 *
-	 * @param string $name Name.
-	 * @param int    $size Size.
-	 * @param array  $attrs Attrs.
+	 * @param string       $name Name.
+	 * @param int          $size Size.
+	 * @param array<mixed> $attrs Attrs.
 	 * @return void
 	 */
 	function jaam_icon( string $name, int $size = 20, array $attrs = array() ): void {
@@ -79,9 +80,9 @@ if ( ! function_exists( 'jaam_icon_html' ) ) {
 	/**
 	 * Jaam icon html.
 	 *
-	 * @param string $name Name.
-	 * @param int    $size Size.
-	 * @param array  $attrs Attrs.
+	 * @param string       $name Name.
+	 * @param int          $size Size.
+	 * @param array<mixed> $attrs Attrs.
 	 * @return string
 	 */
 	function jaam_icon_html( string $name, int $size = 20, array $attrs = array() ): string {

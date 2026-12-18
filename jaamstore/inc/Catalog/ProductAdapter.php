@@ -29,7 +29,7 @@ class ProductAdapter {
 	/**
 	 * ایندکس‌شده‌های همین درخواست (dedupe هوک‌ها: چند هوک ذخیره ← یک اجرا).
 	 *
-	 * @var array<int,bool>
+	 * @var array<int,array<mixed>>
 	 */
 	private static $indexed_in_request = array();
 
@@ -98,6 +98,7 @@ class ProductAdapter {
 	 * Index product by id.
 	 *
 	 * @param mixed $id Value.
+	 * @return array<mixed>|null
 	 */
 	public static function index_product_by_id( $id ) {
 		$id = (int) $id;
@@ -145,7 +146,7 @@ class ProductAdapter {
 	 *
 	 * @param int $paged Paged.
 	 * @param int $batch_size Batch size.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function rebuild_batch( int $paged = 1, int $batch_size = self::REBUILD_BATCH_SIZE ): array {
 		$paged      = max( 1, $paged );
@@ -214,7 +215,7 @@ class ProductAdapter {
 	/**
 	 * Rebuild progress.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function rebuild_progress(): array {
 		$progress = function_exists( 'get_option' ) ? get_option( 'jaamstore_rebuild_progress', array() ) : array();
@@ -233,7 +234,7 @@ class ProductAdapter {
 	/**
 	 * Save rebuild progress.
 	 *
-	 * @param array $progress Progress.
+	 * @param array<mixed> $progress Progress.
 	 * @return void
 	 */
 	private static function save_rebuild_progress( array $progress ): void {
@@ -302,8 +303,8 @@ class ProductAdapter {
 	/**
 	 * Write index meta.
 	 *
-	 * @param int   $id Value.
-	 * @param array $dto Dto.
+	 * @param int          $id Value.
+	 * @param array<mixed> $dto Dto.
 	 * @return void
 	 */
 	private static function write_index_meta( int $id, array $dto ): void {
@@ -331,6 +332,7 @@ class ProductAdapter {
 	 *
 	 * @param int    $id Value.
 	 * @param string $key Key.
+	 * @return mixed
 	 */
 	private static function meta( int $id, string $key ) {
 		if ( $id <= 0 || ! function_exists( 'get_post_meta' ) ) {
@@ -346,6 +348,7 @@ class ProductAdapter {
 	 * @param mixed  $target Object whose method is called.
 	 * @param string $method Method.
 	 * @param mixed  $default_value Default value.
+	 * @return mixed
 	 */
 	private static function call_method( $target, string $method, $default_value = null ) {
 		if ( is_object( $target ) && method_exists( $target, $method ) ) {
@@ -373,6 +376,7 @@ class ProductAdapter {
 	 * Term for id.
 	 *
 	 * @param int $term_id Term id.
+	 * @return \WP_Term|null
 	 */
 	private static function term_for_id( int $term_id ) {
 		if ( $term_id <= 0 ) {
@@ -398,6 +402,7 @@ class ProductAdapter {
 	 *
 	 * @param int    $term_id Term id.
 	 * @param string $key Key.
+	 * @return mixed
 	 */
 	private static function term_meta( int $term_id, string $key ) {
 		if ( $term_id <= 0 || ! function_exists( 'get_term_meta' ) ) {
@@ -458,7 +463,7 @@ class ProductAdapter {
 	 * Build attributes.
 	 *
 	 * @param mixed $product Product.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function build_attributes( $product ): array {
 		$raw_attributes = self::call_method( $product, 'get_attributes', array() );
@@ -535,17 +540,13 @@ class ProductAdapter {
 			if ( is_array( $brand_terms ) && $brand_terms ) {
 				$names = array();
 				foreach ( $brand_terms as $brand_term ) {
-					if ( isset( $brand_term->name ) ) {
-						$names[] = (string) $brand_term->name;
-					}
+					$names[] = (string) $brand_term->name;
 				}
-				if ( $names ) {
-					$attributes[] = array(
-						'name'     => 'برند',
-						'taxonomy' => 'product_brand',
-						'terms'    => $names,
-					);
-				}
+				$attributes[] = array(
+					'name'     => 'برند',
+					'taxonomy' => 'product_brand',
+					'terms'    => $names,
+				);
 			}
 		}
 
@@ -556,9 +557,9 @@ class ProductAdapter {
 	/**
 	 * Variation color names.
 	 *
-	 * @param mixed $product Product.
-	 * @param array $map Map.
-	 * @return array
+	 * @param mixed        $product Product.
+	 * @param array<mixed> $map Map.
+	 * @return array<mixed>
 	 */
 	private static function variation_color_names( $product, array $map ): array {
 		$names      = array();
@@ -653,7 +654,7 @@ class ProductAdapter {
 	/**
 	 * Compute caption.
 	 *
-	 * @param array $parts Parts.
+	 * @param array<mixed> $parts Parts.
 	 * @return string
 	 */
 	private static function compute_caption( array $parts ): string {
@@ -688,14 +689,14 @@ class ProductAdapter {
 	 * تبدیل هر محصول شبه‌ووکامرسی (WC_Product یا شیء هم‌قرارداد در تست‌ها) به DTO.
 	 *
 	 * @param object $product محصول ووکامرس
-	 * @param array  $options 'attribute_map'، 'spec_groups'، 'currency' (برای تست/override)
+	 * @param array<mixed>  $options 'attribute_map'، 'spec_groups'، 'currency' (برای تست/override)
 	 */
 	/**
 	 * To dto.
 	 *
-	 * @param mixed $product Product.
-	 * @param array $options Options.
-	 * @return array
+	 * @param mixed        $product Product.
+	 * @param array<mixed> $options Options.
+	 * @return array<mixed>
 	 */
 	public static function to_dto( $product, array $options = array() ): array {
 		$id   = (int) self::call_method( $product, 'get_id', 0 );
@@ -935,9 +936,9 @@ class ProductAdapter {
 	/**
 	 * Related from.
 	 *
-	 * @param array $candidates Candidates.
-	 * @param array $current Current.
-	 * @return array
+	 * @param array<mixed> $candidates Candidates.
+	 * @param array<mixed> $current Current.
+	 * @return array<mixed>
 	 */
 	public static function related_from( array $candidates, array $current ): array {
 		$self_id    = (int) ( $current['id'] ?? 0 );
@@ -977,7 +978,7 @@ class ProductAdapter {
 					}
 				}
 				// تساوی کامل ← ترتیب ورودی (مرتب‌سازی پایدار JS).
-				return (int) ( $a['_jaam_related_pos'] ?? 0 ) <=> (int) ( $b['_jaam_related_pos'] ?? 0 );
+				return (int) $a['_jaam_related_pos'] <=> (int) $b['_jaam_related_pos'];
 			}
 		);
 
@@ -1009,10 +1010,10 @@ class ProductAdapter {
 	/**
 	 * Apply custom spec groups.
 	 *
-	 * @param array $groups Groups.
-	 * @param array $custom_specs Custom specs.
-	 * @param array $specs Specs.
-	 * @return array
+	 * @param array<mixed> $groups Groups.
+	 * @param array<mixed> $custom_specs Custom specs.
+	 * @param array<mixed> $specs Specs.
+	 * @return array<mixed>
 	 */
 	private static function apply_custom_spec_groups( array $groups, array $custom_specs, array $specs ): array {
 		$grouped = array();

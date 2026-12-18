@@ -52,8 +52,8 @@ final class MetaTags {
 	/**
 	 * Build for.
 	 *
-	 * @param array $ctx Ctx.
-	 * @return array
+	 * @param array<mixed> $ctx Ctx.
+	 * @return array<mixed>
 	 */
 	public static function build_for( array $ctx ): array {
 		$title       = trim( (string) ( $ctx['title'] ?? '' ) );
@@ -183,7 +183,7 @@ final class MetaTags {
 	/**
 	 * Current context.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function current_context(): array {
 		$site_name = function_exists( 'jaam_option' ) ? (string) jaam_option( 'general', 'brand_name', '' ) : '';

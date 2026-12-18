@@ -64,6 +64,7 @@ final class FrontCache {
 	 *
 	 * @param string   $bucket Bucket.
 	 * @param callable $producer Producer.
+	 * @return mixed
 	 */
 	public static function remember( string $bucket, callable $producer ) {
 		if ( array_key_exists( $bucket, self::$memo ) ) {

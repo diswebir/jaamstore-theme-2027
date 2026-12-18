@@ -102,7 +102,7 @@ class CatalogController {
 	 * Handle catalog.
 	 *
 	 * @param mixed $request Request.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function handle_catalog( $request ): array {
 		$q        = trim( (string) $request->get_param( 'q' ) );
@@ -168,8 +168,8 @@ class CatalogController {
 	/**
 	 * Shape product.
 	 *
-	 * @param array $dto Dto.
-	 * @return array
+	 * @param array<mixed> $dto Dto.
+	 * @return array<mixed>
 	 */
 	public static function shape_product( array $dto ): array {
 		return array(
@@ -193,8 +193,8 @@ class CatalogController {
 	/**
 	 * Shape category.
 	 *
-	 * @param array $term Term.
-	 * @return array
+	 * @param array<mixed> $term Term.
+	 * @return array<mixed>
 	 */
 	public static function shape_category( array $term ): array {
 		return array(
@@ -215,7 +215,7 @@ class CatalogController {
 	 *
 	 * @param string $q Value.
 	 * @param int    $limit Limit.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function match_categories( string $q, int $limit = self::MAX_CATEGORIES ): array {
 		$needle = Normalizer::normalize_search( trim( $q ) );
@@ -231,16 +231,13 @@ class CatalogController {
 		if ( ! is_array( $terms ) ) {
 			return array();
 		}
-		if ( function_exists( 'is_wp_error' ) && is_wp_error( $terms ) ) {
-			return array();
-		}
 
 		$out = array();
 		foreach ( $terms as $term ) {
-			if ( ! is_object( $term ) || ! isset( $term->name ) || '' === (string) $term->name ) {
+			if ( '' === (string) $term->name ) {
 				continue;
 			}
-			if ( isset( $term->taxonomy ) && 'product_cat' !== (string) $term->taxonomy ) {
+			if ( 'product_cat' !== (string) $term->taxonomy ) {
 				continue;
 			}
 			$name_normalized = Normalizer::normalize_search( (string) $term->name );
@@ -250,8 +247,8 @@ class CatalogController {
 			$out[] = self::shape_category(
 				array(
 					'name'  => (string) $term->name,
-					'slug'  => (string) ( $term->slug ?? '' ),
-					'count' => (int) ( $term->count ?? 0 ),
+					'slug'  => (string) $term->slug,
+					'count' => (int) $term->count,
 					'url'   => MegaMenuResolver::term_url( $term ),
 				)
 			);

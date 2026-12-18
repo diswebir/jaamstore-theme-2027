@@ -23,14 +23,14 @@ final class CategoryTree {
 	 * هر خانواده: ['term' => ترم, 'count' => مجموع زیرشاخه, 'children' => [['term'=>, 'count'=>], ...]]
 	 * دسته `uncategorized` فقط وقتی حذف می‌شود که مجموعش صفر باشد.
 	 *
-	 * @param array $terms آرایه‌ای از اشیای ترم (term_id/parent/count/slug).
-	 * @return array
+	 * @param array<mixed> $terms آرایه‌ای از اشیای ترم (term_id/parent/count/slug).
+	 * @return array<mixed>
 	 */
 	/**
 	 * Aggregate.
 	 *
-	 * @param array $terms Terms.
-	 * @return array
+	 * @param array<mixed> $terms Terms.
+	 * @return array<mixed>
 	 */
 	public static function aggregate( array $terms ): array {
 		$by_id = array();
@@ -45,7 +45,7 @@ final class CategoryTree {
 
 		$children_of = array();
 		foreach ( $by_id as $term ) {
-			$parent = (int) $term->parent;
+			$parent = (int) ( $term->parent ?? 0 );
 			// والد گمشده/ناموجود ← ریشه محسوب می‌شود.
 			if ( $parent > 0 && ! isset( $by_id[ $parent ] ) ) {
 				$parent = 0;
@@ -72,7 +72,7 @@ final class CategoryTree {
 		foreach ( $children_of[0] ?? array() as $root_id ) {
 			$term  = $by_id[ $root_id ];
 			$count = $subtree_count( $root_id );
-			if ( 'uncategorized' === (string) $term->slug && 0 === $count ) {
+			if ( 'uncategorized' === (string) ( $term->slug ?? '' ) && 0 === $count ) {
 				continue;
 			}
 			$children = array();
@@ -95,7 +95,7 @@ final class CategoryTree {
 	/**
 	 * Families.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function families(): array {
 		// کش گذرا (فاز ۸): شمارنده‌های دسته پرهزینه‌ترین بخش‌اند؛ باطل‌سازی در FrontCache.
@@ -111,7 +111,7 @@ final class CategoryTree {
 	/**
 	 * Families uncached.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function families_uncached(): array {
 		if ( ! function_exists( 'get_terms' ) ) {
@@ -128,7 +128,7 @@ final class CategoryTree {
 		}
 		$out = array();
 		foreach ( $terms as $term ) {
-			if ( is_object( $term ) && isset( $term->taxonomy ) && 'product_cat' === $term->taxonomy ) {
+			if ( 'product_cat' === $term->taxonomy ) {
 				$out[] = $term;
 			}
 		}

@@ -71,6 +71,7 @@ class ServicePagesMetaBox {
 	 *
 	 * @param int    $id Value.
 	 * @param string $key Key.
+	 * @return mixed
 	 */
 	private static function meta( int $id, string $key ) {
 		$value = get_post_meta( $id, $key, true );
@@ -409,7 +410,7 @@ class ServicePagesMetaBox {
 	 * Sanitize faq sections.
 	 *
 	 * @param mixed $rows Rows.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function sanitize_faq_sections( $rows ): array {
 		if ( ! is_array( $rows ) ) {
@@ -453,7 +454,7 @@ class ServicePagesMetaBox {
 	 * Sanitize terms items.
 	 *
 	 * @param mixed $rows Rows.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function sanitize_terms_items( $rows ): array {
 		if ( ! is_array( $rows ) ) {
@@ -482,7 +483,7 @@ class ServicePagesMetaBox {
 	 *
 	 * @param mixed $rows Rows.
 	 * @param bool  $can_manage Can manage.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function sanitize_badges( $rows, bool $can_manage = false ): array {
 		if ( ! is_array( $rows ) ) {
@@ -512,7 +513,7 @@ class ServicePagesMetaBox {
 	 * Sanitize channels.
 	 *
 	 * @param mixed $rows Rows.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function sanitize_channels( $rows ): array {
 		if ( ! is_array( $rows ) ) {
@@ -525,7 +526,7 @@ class ServicePagesMetaBox {
 			}
 			$label   = isset( $row['label'] ) ? self::clean_text( $row['label'] ) : '';
 			$value   = isset( $row['value'] ) ? self::clean_text( $row['value'] ) : '';
-			$url_raw = isset( $row['url'] ) ? trim( self::safe_str( $row['url'] ?? '' ) ) : '';
+			$url_raw = isset( $row['url'] ) ? trim( self::safe_str( $row['url'] ) ) : '';
 			$url     = '';
 			if ( '' !== $url_raw ) {
 				$url = function_exists( 'sanitize_url' ) ? sanitize_url( $url_raw ) : ( function_exists( 'esc_url' ) ? esc_url( $url_raw ) : $url_raw );
@@ -600,7 +601,7 @@ class ServicePagesMetaBox {
 	 * Faq sections.
 	 *
 	 * @param int $post_id Post id.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function faq_sections( int $post_id ): array {
 		$value = self::meta( $post_id, '_jaam_faq_sections' );
@@ -621,7 +622,7 @@ class ServicePagesMetaBox {
 	 * Terms items.
 	 *
 	 * @param int $post_id Post id.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function terms_items( int $post_id ): array {
 		$value = self::meta( $post_id, '_jaam_terms_items' );
@@ -653,7 +654,7 @@ class ServicePagesMetaBox {
 	 * Licenses badges.
 	 *
 	 * @param int $post_id Post id.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function licenses_badges( int $post_id ): array {
 		$value = self::meta( $post_id, '_jaam_licenses_badges' );
@@ -685,7 +686,7 @@ class ServicePagesMetaBox {
 	 * Contact channels.
 	 *
 	 * @param int $post_id Post id.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function contact_channels( int $post_id ): array {
 		$value = self::meta( $post_id, '_jaam_contact_channels' );

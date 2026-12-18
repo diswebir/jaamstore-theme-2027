@@ -79,12 +79,13 @@ class OrdersController {
 	 * ترتیب بررسی عین رفرنس: اول اقلام (موجودی/قابل‌سفارش)، بعد فیلدهای مشتری.
 	 *
 	 * @param \WP_REST_Request $request
-	 * @return array|\WP_Error
+	 * @return array<mixed>|\WP_Error
 	 */
 	/**
 	 * Handle create.
 	 *
 	 * @param mixed $request Request.
+	 * @return array<mixed>|\WP_Error
 	 */
 	public static function handle_create( $request ) {
 		// محدودیت نرخ ضد اسپم (فاز ۸): حداکثر ۵ ثبت در دقیقه برای هر IP.
@@ -129,12 +130,13 @@ class OrdersController {
 	 * GET orders: پیگیری با کد + موبایل.
 	 *
 	 * @param \WP_REST_Request $request
-	 * @return array|\WP_Error
+	 * @return array<mixed>|\WP_Error
 	 */
 	/**
 	 * Handle tracking.
 	 *
 	 * @param mixed $request Request.
+	 * @return array<mixed>|\WP_Error
 	 */
 	public static function handle_tracking( $request ) {
 		// محدودیت نرخ ضد حدس‌زدن کد پیگیری (فاز ۸): حداکثر ۲۰ تلاش در دقیقه برای هر IP.
@@ -163,6 +165,7 @@ class OrdersController {
 	 * @param string $code Code.
 	 * @param string $message Message.
 	 * @param int    $status Status.
+	 * @return array<mixed>|\WP_Error
 	 */
 	private static function error( string $code, string $message, int $status ) {
 		if ( class_exists( 'WP_Error' ) ) {

@@ -83,7 +83,7 @@ final class SchemaBuilder {
 	/**
 	 * Store.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function store(): array {
 		$brand = function_exists( 'jaam_option' ) ? trim( (string) jaam_option( 'general', 'brand_name', '' ) ) : '';
@@ -149,8 +149,8 @@ final class SchemaBuilder {
 	/**
 	 * Breadcrumb.
 	 *
-	 * @param array $items Items.
-	 * @return array
+	 * @param array<mixed> $items Items.
+	 * @return array<mixed>
 	 */
 	public static function breadcrumb( array $items ): array {
 		$elements = array();
@@ -182,7 +182,7 @@ final class SchemaBuilder {
 	/**
 	 * Breadcrumb items.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function breadcrumb_items(): array {
 		$home  = array(
@@ -259,9 +259,9 @@ final class SchemaBuilder {
 	/**
 	 * Product.
 	 *
-	 * @param array  $dto Dto.
-	 * @param string $url Url.
-	 * @return array
+	 * @param array<mixed> $dto Dto.
+	 * @param string       $url Url.
+	 * @return array<mixed>
 	 */
 	public static function product( array $dto, string $url ): array {
 		$price_toman = (int) ( $dto['price_toman'] ?? $dto['price'] ?? 0 );
@@ -305,7 +305,7 @@ final class SchemaBuilder {
 	/**
 	 * Article.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function article(): array {
 		$post_id     = function_exists( 'get_the_ID' ) ? (int) get_the_ID() : 0;
@@ -359,8 +359,8 @@ final class SchemaBuilder {
 	/**
 	 * Faq.
 	 *
-	 * @param array $sections Sections.
-	 * @return array|null
+	 * @param array<mixed> $sections Sections.
+	 * @return array<mixed>|null
 	 */
 	public static function faq( array $sections ): ?array {
 		$entities = array();

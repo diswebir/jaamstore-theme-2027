@@ -88,6 +88,8 @@ final class CatalogIndex {
 
 	/**
 	 * Wpdb.
+	 *
+	 * @return \wpdb|null
 	 */
 	private static function wpdb() {
 		global $wpdb;
@@ -118,7 +120,7 @@ final class CatalogIndex {
 			return false;
 		}
 		$table   = self::table_name();
-		$charset = isset( $wpdb->charset ) && '' !== (string) $wpdb->charset ? (string) $wpdb->charset : 'utf8mb4';
+		$charset = '' !== (string) $wpdb->charset ? (string) $wpdb->charset : 'utf8mb4';
 		$sql     = "CREATE TABLE {$table} (
 			product_id bigint(20) unsigned NOT NULL,
 			brand varchar(191) NOT NULL DEFAULT '',
@@ -305,8 +307,8 @@ final class CatalogIndex {
 	/**
 	 * Upsert product.
 	 *
-	 * @param int   $id Value.
-	 * @param array $dto Dto.
+	 * @param int          $id Value.
+	 * @param array<mixed> $dto Dto.
 	 * @return bool
 	 */
 	public static function upsert_product( int $id, array $dto ): bool {
@@ -357,13 +359,13 @@ final class CatalogIndex {
 	 * ساخت SQL کوئری شناسه‌ها از روی فیلترها.
 	 *
 	 * @param array{terms?:string[],brand?:string,storage?:string,ram?:string,min?:float,max?:float,available?:bool,require_orderable?:bool,source?:string,force_brand_apple?:bool} $filters
-	 * @return array{0:string,1:array} [meta-sql با placeholder، آرگومان‌ها]
+	 * @return array{0:string,1:array<mixed>} [meta-sql با placeholder، آرگومان‌ها]
 	 */
 	/**
 	 * Build query.
 	 *
-	 * @param array $filters Filters.
-	 * @return array
+	 * @param array<mixed> $filters Filters.
+	 * @return array<mixed>
 	 */
 	public static function build_query( array $filters ): array {
 		$where = array( '1=1' );
@@ -461,8 +463,8 @@ final class CatalogIndex {
 	/**
 	 * Query ids.
 	 *
-	 * @param array $filters Filters.
-	 * @return array|null
+	 * @param array<mixed> $filters Filters.
+	 * @return array<mixed>|null
 	 */
 	public static function query_ids( array $filters ): ?array {
 		$wpdb = self::wpdb();
@@ -470,7 +472,8 @@ final class CatalogIndex {
 			return null;
 		}
 		list( $sql, $args ) = self::build_query( $filters );
-		$ids                = $wpdb->get_col( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ sniff منشأ $sql را نمی‌شناسد.
+		// @phpstan-ignore-next-line -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ منشأ $sql برای استاب literal-string نیست.
+		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ sniff منشأ $sql را نمی‌شناسد.
 		if ( ! is_array( $ids ) ) {
 			return null;
 		}

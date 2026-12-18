@@ -125,7 +125,7 @@ class Permalinks {
 	/**
 	 * System pages.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function system_pages(): array {
 		return self::SYSTEM_PAGES;
@@ -134,7 +134,7 @@ class Permalinks {
 	/**
 	 * Aliases.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function aliases(): array {
 		return self::ALIASES;
@@ -201,6 +201,7 @@ class Permalinks {
 	 * Find page by slug.
 	 *
 	 * @param string $slug Slug.
+	 * @return \WP_Post|null
 	 */
 	public static function find_page_by_slug( string $slug ) {
 		if ( function_exists( 'get_page_by_path' ) ) {
@@ -234,7 +235,7 @@ class Permalinks {
 	/**
 	 * Create system pages.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function create_system_pages(): array {
 		$created = array();
@@ -261,7 +262,8 @@ class Permalinks {
 				true
 			);
 
-			if ( is_wp_error( $page_id ) || ! $page_id ) {
+			// @phpstan-ignore-next-line -- wp_insert_post در عمل می‌تواند 0 برگرداند؛ استاب‌ها بازگشت مثبت فرض می‌کنند، گارد دفاعی نگه داشته شده است.
+			if ( is_wp_error( $page_id ) || 0 === (int) $page_id ) {
 				$skipped[] = $key;
 				continue;
 			}

@@ -28,7 +28,7 @@ class CategoryTermMeta {
 	/**
 	 * Orb styles.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function orb_styles(): array {
 		return array(
@@ -60,6 +60,7 @@ class CategoryTermMeta {
 	 *
 	 * @param int    $term_id Term id.
 	 * @param string $key Key.
+	 * @return mixed
 	 */
 	private static function meta( int $term_id, string $key ) {
 		if ( ! function_exists( 'get_term_meta' ) ) {

@@ -67,8 +67,8 @@ class ClassicMode {
 	/**
 	 * Classic toolbar.
 	 *
-	 * @param array $buttons Buttons.
-	 * @return array
+	 * @param array<mixed> $buttons Buttons.
+	 * @return array<mixed>
 	 */
 	public static function classic_toolbar( array $buttons ): array {
 		return $buttons;
@@ -82,7 +82,7 @@ class ClassicMode {
 	/**
 	 * Classic toolbar second row.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function classic_toolbar_second_row(): array {
 		return array(
@@ -109,8 +109,8 @@ class ClassicMode {
 	/**
 	 * Tinymce rtl init.
 	 *
-	 * @param array $init Init.
-	 * @return array
+	 * @param array<mixed> $init Init.
+	 * @return array<mixed>
 	 */
 	public static function tinymce_rtl_init( array $init ): array {
 		$init['directionality'] = 'rtl';

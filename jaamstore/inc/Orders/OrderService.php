@@ -179,7 +179,7 @@ final class OrderService {
 	 * Resolve items.
 	 *
 	 * @param mixed $raw_items Raw items.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function resolve_items( $raw_items ): array {
 		$fail = static function ( string $message ): array {
@@ -253,13 +253,14 @@ final class OrderService {
 	/**
 	 * Create order.
 	 *
-	 * @param string $name Name.
-	 * @param string $phone Phone.
-	 * @param string $address Address.
-	 * @param array  $items Items.
-	 * @param float  $total Total.
-	 * @param string $code Code.
-	 * @param int    $customer_id Customer id.
+	 * @param string       $name Name.
+	 * @param string       $phone Phone.
+	 * @param string       $address Address.
+	 * @param array<mixed> $items Items.
+	 * @param float        $total Total.
+	 * @param string       $code Code.
+	 * @param int          $customer_id Customer id.
+	 * @return \WP_Error|int
 	 */
 	public static function create_order( string $name, string $phone, string $address, array $items, float $total, string $code, int $customer_id = 0 ) {
 		if ( ! function_exists( 'wc_create_order' ) ) {
@@ -267,7 +268,7 @@ final class OrderService {
 		}
 
 		$order = wc_create_order( array( 'customer_id' => $customer_id ) );
-		if ( ! $order || ( class_exists( 'WP_Error' ) && is_wp_error( $order ) ) ) {
+		if ( ! $order instanceof \WC_Order ) {
 			return new \WP_Error( 'jaam_order_create', __( 'ثبت درخواست ممکن نشد. دوباره تلاش کنید.', 'jaamstore' ), array( 'status' => 500 ) );
 		}
 
@@ -322,7 +323,7 @@ final class OrderService {
 	 *
 	 * @param string $code Code.
 	 * @param string $phone Phone.
-	 * @return array|null
+	 * @return array<mixed>|null
 	 */
 	public static function find_by_code_phone( string $code, string $phone ): ?array {
 		$code  = strtoupper( trim( $code ) );
@@ -395,7 +396,9 @@ final class OrderService {
 		}
 		if ( method_exists( $order, 'get_meta' ) ) {
 			$candidates[] = (string) $order->get_meta( '_jaam_mobile' );
-			$billing      = $order->get_address( 'billing' );
+		}
+		if ( method_exists( $order, 'get_address' ) ) {
+			$billing = $order->get_address( 'billing' );
 			if ( is_array( $billing ) && isset( $billing['phone'] ) ) {
 				$candidates[] = (string) $billing['phone'];
 			}

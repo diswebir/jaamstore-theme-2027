@@ -51,7 +51,7 @@ final class ArticlePresenter {
 		if ( '' === trim( $raw ) && function_exists( 'get_post' ) ) {
 			$post = get_post( $post_id );
 			if ( is_object( $post ) ) {
-				$raw = (string) ( $post->post_excerpt ?? ( $post->post_content ?? '' ) );
+				$raw = '' !== (string) $post->post_excerpt ? (string) $post->post_excerpt : (string) $post->post_content;
 			}
 		}
 
@@ -91,7 +91,7 @@ final class ArticlePresenter {
 	 * Primary category.
 	 *
 	 * @param int $post_id Post id.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function primary_category( int $post_id ): array {
 		$empty = array(
@@ -116,8 +116,8 @@ final class ArticlePresenter {
 			$url  = is_string( $link ) ? $link : '';
 		}
 		return array(
-			'term_id' => isset( $term->term_id ) ? (int) $term->term_id : 0,
-			'name'    => isset( $term->name ) ? (string) $term->name : '',
+			'term_id' => (int) $term->term_id,
+			'name'    => (string) $term->name,
 			'url'     => $url,
 		);
 	}
@@ -151,7 +151,7 @@ final class ArticlePresenter {
 	/**
 	 * Featured post id.
 	 *
-	 * @param array $candidate_ids Candidate ids.
+	 * @param array<mixed> $candidate_ids Candidate ids.
 	 * @return int
 	 */
 	public static function featured_post_id( array $candidate_ids ): int {
@@ -174,7 +174,7 @@ final class ArticlePresenter {
 	 *
 	 * @param int $post_id Post id.
 	 * @param int $count Count.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function related_post_ids( int $post_id, int $count = 3 ): array {
 		if ( $post_id <= 0 || ! class_exists( 'WP_Query' ) ) {
@@ -191,7 +191,7 @@ final class ArticlePresenter {
 			$terms = get_the_terms( $post_id, 'category' );
 			if ( is_array( $terms ) ) {
 				foreach ( $terms as $term ) {
-					if ( is_object( $term ) && isset( $term->term_id ) ) {
+					if ( is_object( $term ) ) {
 						$term_ids[] = (int) $term->term_id;
 					}
 				}
@@ -212,7 +212,7 @@ final class ArticlePresenter {
 		}
 
 		$query = new \WP_Query( $args );
-		$ids   = isset( $query->posts ) && is_array( $query->posts ) ? $query->posts : array();
+		$ids   = $query->posts;
 		return array_values( array_map( 'intval', $ids ) );
 	}
 }

@@ -67,6 +67,7 @@ class ArticleMetaBox {
 	 *
 	 * @param int    $id Value.
 	 * @param string $key Key.
+	 * @return mixed
 	 */
 	private static function meta( int $id, string $key ) {
 		$value = get_post_meta( $id, $key, true );

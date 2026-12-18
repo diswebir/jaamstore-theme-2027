@@ -69,7 +69,7 @@ final class JalaliDate {
 	 * Jal cal.
 	 *
 	 * @param int $jy Value.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function jal_cal( int $jy ): array {
 		$breaks = array( -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178 );
@@ -156,7 +156,7 @@ final class JalaliDate {
 	 * @param int $gy Value.
 	 * @param int $gm Value.
 	 * @param int $gd Value.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function to_jalali( int $gy, int $gm, int $gd ): array {
 		$jdn   = self::g2d( $gy, $gm, $gd );

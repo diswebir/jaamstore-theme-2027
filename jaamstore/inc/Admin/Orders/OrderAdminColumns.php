@@ -63,8 +63,8 @@ class OrderAdminColumns {
 	/**
 	 * Extend search meta keys.
 	 *
-	 * @param array $meta_keys Meta keys.
-	 * @return array
+	 * @param array<mixed> $meta_keys Meta keys.
+	 * @return array<mixed>
 	 */
 	public static function extend_search_meta_keys( array $meta_keys ): array {
 		foreach ( array( '_jaam_tracking_code', '_jaam_mobile' ) as $key ) {
@@ -84,8 +84,8 @@ class OrderAdminColumns {
 	/**
 	 * Add columns.
 	 *
-	 * @param array $columns Columns.
-	 * @return array
+	 * @param array<mixed> $columns Columns.
+	 * @return array<mixed>
 	 */
 	public static function add_columns( array $columns ): array {
 		$extra = array(

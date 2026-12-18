@@ -98,10 +98,10 @@ final class OptionsSanitizer {
 	/**
 	 * Bool value.
 	 *
-	 * @param array  $input Input.
-	 * @param string $key Key.
-	 * @param int    $default_value Default value.
-	 * @param bool   $from_form From form.
+	 * @param array<mixed> $input Input.
+	 * @param string       $key Key.
+	 * @param int          $default_value Default value.
+	 * @param bool         $from_form From form.
 	 * @return int
 	 */
 	private static function bool_value( array $input, string $key, int $default_value, bool $from_form ): int {
@@ -209,7 +209,7 @@ final class OptionsSanitizer {
 	 *
 	 * @param mixed    $rows Rows.
 	 * @param callable $row_sanitizer Row sanitizer.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function sanitize_rows( $rows, callable $row_sanitizer ): array {
 		if ( ! is_array( $rows ) ) {
@@ -235,10 +235,10 @@ final class OptionsSanitizer {
 	/**
 	 * Sanitize section.
 	 *
-	 * @param string $section Section.
-	 * @param array  $input Input.
-	 * @param bool   $from_form From form.
-	 * @return array
+	 * @param string       $section Section.
+	 * @param array<mixed> $input Input.
+	 * @param bool         $from_form From form.
+	 * @return array<mixed>
 	 */
 	public static function sanitize_section( string $section, array $input, bool $from_form = true ): array {
 		switch ( $section ) {
@@ -265,6 +265,7 @@ final class OptionsSanitizer {
 	 * Sanitize all.
 	 *
 	 * @param mixed $input Input.
+	 * @return array<mixed>|null
 	 */
 	public static function sanitize_all( $input ) {
 		if ( ! is_array( $input ) ) {
@@ -282,9 +283,9 @@ final class OptionsSanitizer {
 	/**
 	 * Sanitize general.
 	 *
-	 * @param array $input Input.
-	 * @param bool  $from_form From form.
-	 * @return array
+	 * @param array<mixed> $input Input.
+	 * @param bool         $from_form From form.
+	 * @return array<mixed>
 	 */
 	private static function sanitize_general( array $input, bool $from_form ): array {
 		$default = OptionsDefaults::defaults()['general'];
@@ -309,8 +310,8 @@ final class OptionsSanitizer {
 	/**
 	 * Sanitize contact.
 	 *
-	 * @param array $input Input.
-	 * @return array
+	 * @param array<mixed> $input Input.
+	 * @return array<mixed>
 	 */
 	private static function sanitize_contact( array $input ): array {
 		$default = OptionsDefaults::defaults()['contact'];
@@ -336,9 +337,9 @@ final class OptionsSanitizer {
 	/**
 	 * Sanitize header.
 	 *
-	 * @param array $input Input.
-	 * @param bool  $from_form From form.
-	 * @return array
+	 * @param array<mixed> $input Input.
+	 * @param bool         $from_form From form.
+	 * @return array<mixed>
 	 */
 	private static function sanitize_header( array $input, bool $from_form ): array {
 		$default = OptionsDefaults::defaults()['header'];
@@ -479,10 +480,10 @@ final class OptionsSanitizer {
 	/**
 	 * Sanitize rail.
 	 *
-	 * @param array $input Input.
-	 * @param array $default_value Default value.
-	 * @param bool  $from_form From form.
-	 * @return array
+	 * @param array<mixed> $input Input.
+	 * @param array<mixed> $default_value Default value.
+	 * @param bool         $from_form From form.
+	 * @return array<mixed>
 	 */
 	private static function sanitize_rail( array $input, array $default_value, bool $from_form ): array {
 		$source = isset( $input['source'] ) ? self::key( $input['source'] ) : (string) $default_value['source'];
@@ -533,9 +534,9 @@ final class OptionsSanitizer {
 	/**
 	 * Sanitize homepage.
 	 *
-	 * @param array $input Input.
-	 * @param bool  $from_form From form.
-	 * @return array
+	 * @param array<mixed> $input Input.
+	 * @param bool         $from_form From form.
+	 * @return array<mixed>
 	 */
 	private static function sanitize_homepage( array $input, bool $from_form ): array {
 		$default = OptionsDefaults::defaults()['homepage'];
@@ -763,8 +764,8 @@ final class OptionsSanitizer {
 	/**
 	 * Sanitize shop.
 	 *
-	 * @param array $input Input.
-	 * @return array
+	 * @param array<mixed> $input Input.
+	 * @return array<mixed>
 	 */
 	private static function sanitize_shop( array $input ): array {
 		$default   = OptionsDefaults::defaults()['shop'];
@@ -862,8 +863,8 @@ final class OptionsSanitizer {
 	/**
 	 * Sanitize orders.
 	 *
-	 * @param array $input Input.
-	 * @return array
+	 * @param array<mixed> $input Input.
+	 * @return array<mixed>
 	 */
 	private static function sanitize_orders( array $input ): array {
 		$default = OptionsDefaults::defaults()['orders'];
@@ -893,6 +894,7 @@ final class OptionsSanitizer {
 	 * Sanitize import.
 	 *
 	 * @param string $json Json.
+	 * @return array<mixed>|null
 	 */
 	public static function sanitize_import( string $json ) {
 		// سقف اندازه ورودی: JSON تنظیمات واقعی کمتر از چند ده کیلوبایت است.
@@ -913,7 +915,7 @@ final class OptionsSanitizer {
 	/**
 	 * Import exceeds limits.
 	 *
-	 * @param array $value Value.
+	 * @param array<mixed> $value Value.
 	 * @return bool
 	 */
 	private static function import_exceeds_limits( array $value ): bool {

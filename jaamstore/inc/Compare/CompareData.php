@@ -36,9 +36,9 @@ final class CompareData {
 	/**
 	 * Build.
 	 *
-	 * @param array $dtos Dtos.
-	 * @param array $spec_groups Spec groups.
-	 * @return array
+	 * @param array<mixed> $dtos Dtos.
+	 * @param array<mixed> $spec_groups Spec groups.
+	 * @return array<mixed>
 	 */
 	public static function build( array $dtos, array $spec_groups ): array {
 		$products = array();
@@ -122,9 +122,9 @@ final class CompareData {
 	/**
 	 * Spec groups union.
 	 *
-	 * @param array $dtos Dtos.
-	 * @param array $spec_groups Spec groups.
-	 * @return array
+	 * @param array<mixed> $dtos Dtos.
+	 * @param array<mixed> $spec_groups Spec groups.
+	 * @return array<mixed>
 	 */
 	public static function spec_groups_union( array $dtos, array $spec_groups ): array {
 		$union = array();
@@ -187,10 +187,10 @@ final class CompareData {
 	/**
 	 * Rows for keys.
 	 *
-	 * @param array $keys Keys.
-	 * @param array $products Products.
-	 * @param array $dtos Dtos.
-	 * @return array
+	 * @param array<mixed> $keys Keys.
+	 * @param array<mixed> $products Products.
+	 * @param array<mixed> $dtos Dtos.
+	 * @return array<mixed>
 	 */
 	private static function rows_for_keys( array $keys, array $products, array $dtos ): array {
 		$rows = array();
@@ -216,9 +216,9 @@ final class CompareData {
 	/**
 	 * Value for.
 	 *
-	 * @param string $key Key.
-	 * @param array  $product Product.
-	 * @param array  $dto Dto.
+	 * @param string       $key Key.
+	 * @param array<mixed> $product Product.
+	 * @param array<mixed> $dto Dto.
 	 * @return string
 	 */
 	private static function value_for( string $key, array $product, array $dto ): string {
@@ -240,7 +240,7 @@ final class CompareData {
 	/**
 	 * Fallback price label.
 	 *
-	 * @param array $product Product.
+	 * @param array<mixed> $product Product.
 	 * @return string
 	 */
 	private static function fallback_price_label( array $product ): string {

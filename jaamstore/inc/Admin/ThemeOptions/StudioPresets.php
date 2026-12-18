@@ -26,7 +26,7 @@ class StudioPresets {
 	/**
 	 * Store presets.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function store_presets(): array {
 		return array(
@@ -128,7 +128,7 @@ class StudioPresets {
 	/**
 	 * Fallback presets.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function fallback_presets(): array {
 		return array(
@@ -279,7 +279,7 @@ class StudioPresets {
 	/**
 	 * Picker items.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function picker_items(): array {
 		$items = array();

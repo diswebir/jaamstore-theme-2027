@@ -55,7 +55,7 @@ class AttributeMapper {
 	/**
 	 * Default spec groups.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function default_spec_groups(): array {
 		return array(
@@ -87,15 +87,15 @@ class AttributeMapper {
 	 * گروه خالی حذف می‌شود؛ کلیدهای ناشناخته در «سایر مشخصات» می‌آیند.
 	 *
 	 * @param array<string,string> $specs  نقشه برچسب=>مقدار
-	 * @param array|null           $groups پیکربندی گروه‌ها از پنل (null = پیش‌فرض)
+	 * @param array<mixed>|null           $groups پیکربندی گروه‌ها از پنل (null = پیش‌فرض)
 	 * @return array<int, array{name:string, keys:string[]}>
 	 */
 	/**
 	 * Group specs.
 	 *
-	 * @param array $specs Specs.
-	 * @param mixed $groups Groups.
-	 * @return array
+	 * @param array<mixed> $specs Specs.
+	 * @param mixed        $groups Groups.
+	 * @return array<mixed>
 	 */
 	public static function group_specs( array $specs, $groups = null ): array {
 		if ( ! is_array( $groups ) || ! $groups ) {
@@ -144,7 +144,7 @@ class AttributeMapper {
 	/**
 	 * Color palette.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function color_palette(): array {
 		return array(
@@ -193,15 +193,15 @@ class AttributeMapper {
 	 * رنگ‌های متاباکس (با کد دلخواه Color Picker) اولویت نمایش دارند.
 	 *
 	 * @param string[] $attribute_color_names نام‌های رنگ از ویژگی رنگ ووکامرس
-	 * @param array    $meta_colors           خروجی متاباکس: [['name'=>، 'hex'=>]...]
+	 * @param array<mixed>    $meta_colors           خروجی متاباکس: [['name'=>، 'hex'=>]...]
 	 * @return array<int, array{0:string,1:string}>
 	 */
 	/**
 	 * Merge colors.
 	 *
-	 * @param array $attribute_color_names Attribute color names.
-	 * @param array $meta_colors Meta colors.
-	 * @return array
+	 * @param array<mixed> $attribute_color_names Attribute color names.
+	 * @param array<mixed> $meta_colors Meta colors.
+	 * @return array<mixed>
 	 */
 	public static function merge_colors( array $attribute_color_names, array $meta_colors ): array {
 		$result = array();
@@ -278,9 +278,9 @@ class AttributeMapper {
 	/**
 	 * Extract storage.
 	 *
-	 * @param array  $specs Specs.
-	 * @param string $name Name.
-	 * @param string $mapped_value Mapped value.
+	 * @param array<mixed> $specs Specs.
+	 * @param string       $name Name.
+	 * @param string       $mapped_value Mapped value.
 	 * @return string
 	 */
 	public static function extract_storage( array $specs, string $name, string $mapped_value = '' ): string {
@@ -324,9 +324,9 @@ class AttributeMapper {
 	/**
 	 * Extract ram.
 	 *
-	 * @param array  $specs Specs.
-	 * @param string $name Name.
-	 * @param string $mapped_value Mapped value.
+	 * @param array<mixed> $specs Specs.
+	 * @param string       $name Name.
+	 * @param string       $mapped_value Mapped value.
 	 * @return string
 	 */
 	public static function extract_ram( array $specs, string $name, string $mapped_value = '' ): string {
@@ -351,14 +351,15 @@ class AttributeMapper {
 	 * @param array<int,array<string,mixed>> $attributes ویژگی‌های نرمال‌شده محصول
 	 * @param string                         $configured مقدار تب ۵ (نامک تاکسونومی مثل pa_brand یا نام نمایشی؛ '' یعنی خودکار)
 	 * @param string[]                       $aliases    نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند)
-	 * @return array|null خود ویژگی یا null
+	 * @return array<mixed>|null خود ویژگی یا null
 	 */
 	/**
 	 * Find attribute.
 	 *
-	 * @param array  $attributes Attributes.
-	 * @param string $configured Configured.
-	 * @param array  $aliases Aliases.
+	 * @param array<mixed> $attributes Attributes.
+	 * @param string       $configured Configured.
+	 * @param array<mixed> $aliases Aliases.
+	 * @return array<mixed>|null
 	 */
 	public static function find_attribute( array $attributes, string $configured, array $aliases ) {
 		$configured = trim( $configured );
@@ -462,18 +463,18 @@ class AttributeMapper {
 	 * برند محصول: نگاشت دستی پنل ← ویژگی برند/شرکت سازنده ← تاکسونومی product_brand
 	 * ← تشخیص از عنوان ← نام دسته (حذف پیشوند «گوشی ») ← «سایر برندها».
 	 *
-	 * @param array  $attributes   ویژگی‌های نرمال‌شده
-	 * @param array  $category_names نام دسته‌های محصول (به ترتیب)
+	 * @param array<mixed>  $attributes   ویژگی‌های نرمال‌شده
+	 * @param array<mixed>  $category_names نام دسته‌های محصول (به ترتیب)
 	 * @param string $title        عنوان محصول
-	 * @param array  $map          نگاشت تب ۵: ['brand'=>...]
+	 * @param array<mixed>  $map          نگاشت تب ۵: ['brand'=>...]
 	 */
 	/**
 	 * Resolve brand.
 	 *
-	 * @param array  $attributes Attributes.
-	 * @param array  $category_names Category names.
-	 * @param string $title Title.
-	 * @param array  $map Map.
+	 * @param array<mixed> $attributes Attributes.
+	 * @param array<mixed> $category_names Category names.
+	 * @param string       $title Title.
+	 * @param array<mixed> $map Map.
 	 * @return string
 	 */
 	public static function resolve_brand( array $attributes, array $category_names, string $title, array $map ): string {

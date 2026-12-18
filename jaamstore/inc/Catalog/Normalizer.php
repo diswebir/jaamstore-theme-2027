@@ -116,7 +116,7 @@ class Normalizer {
 	/**
 	 * Search replacements.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	private static function search_replacements(): array {
 		return array(
@@ -328,9 +328,9 @@ class Normalizer {
 	/**
 	 * Capacity.
 	 *
-	 * @param string $name Name.
-	 * @param array  $specs Specs.
-	 * @param string $field Field.
+	 * @param string       $name Name.
+	 * @param array<mixed> $specs Specs.
+	 * @param string       $field Field.
 	 * @return string
 	 */
 	public static function capacity( string $name, array $specs = array(), string $field = 'storage' ): string {
@@ -366,10 +366,10 @@ class Normalizer {
 	/**
 	 * Details summary.
 	 *
-	 * @param array  $specs Specs.
-	 * @param string $storage Storage.
-	 * @param string $ram Ram.
-	 * @return array
+	 * @param array<mixed> $specs Specs.
+	 * @param string       $storage Storage.
+	 * @param string       $ram Ram.
+	 * @return array<mixed>
 	 */
 	public static function details_summary( array $specs, string $storage = '', string $ram = '' ): array {
 		$cam = '';

@@ -96,7 +96,7 @@ class StateController {
 	/**
 	 * GET state: نشست جاری با DTO زنده (یا data=null وقتی ردیفی نیست — عین رفرنس).
 	 *
-	 * @return array|\WP_Error
+	 * @return array<mixed>|\WP_Error
 	 */
 	public static function handle_get_state() {
 		$session = SessionStore::load_for_request();
@@ -119,12 +119,13 @@ class StateController {
 	 * POST state: نرمال‌سازی و ذخیره شناسه‌ها.
 	 *
 	 * @param \WP_REST_Request $request
-	 * @return array|\WP_Error
+	 * @return array<mixed>|\WP_Error
 	 */
 	/**
 	 * Handle post state.
 	 *
 	 * @param mixed $request Request.
+	 * @return array<mixed>|\WP_Error
 	 */
 	public static function handle_post_state( $request ) {
 		$session = SessionStore::load_for_request();
@@ -163,7 +164,7 @@ class StateController {
 	 * Handle products.
 	 *
 	 * @param mixed $request Request.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function handle_products( $request ): array {
 		$raw = is_object( $request ) ? (string) $request->get_param( 'ids' ) : '';
@@ -192,8 +193,8 @@ class StateController {
 	/**
 	 * Hydrate.
 	 *
-	 * @param array $normalized Normalized.
-	 * @return array
+	 * @param array<mixed> $normalized Normalized.
+	 * @return array<mixed>
 	 */
 	public static function hydrate( array $normalized ): array {
 		$map = static function ( array $ids ): array {
@@ -262,7 +263,7 @@ class StateController {
 	 * Dto for id.
 	 *
 	 * @param int $id Value.
-	 * @return array|null
+	 * @return array<mixed>|null
 	 */
 	public static function dto_for_id( int $id ): ?array {
 		if ( array_key_exists( $id, self::$dto_cache ) ) {

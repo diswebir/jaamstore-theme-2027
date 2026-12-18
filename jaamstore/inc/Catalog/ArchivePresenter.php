@@ -24,7 +24,7 @@ final class ArchivePresenter {
 	/**
 	 * Sort options.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function sort_options(): array {
 		return array(
@@ -72,7 +72,7 @@ final class ArchivePresenter {
 	/**
 	 * Has active filters.
 	 *
-	 * @param array $state State.
+	 * @param array<mixed> $state State.
 	 * @return bool
 	 */
 	public static function has_active_filters( array $state ): bool {
@@ -83,7 +83,7 @@ final class ArchivePresenter {
 	/**
 	 * Active filter count.
 	 *
-	 * @param array $state State.
+	 * @param array<mixed> $state State.
 	 * @return int
 	 */
 	public static function active_filter_count( array $state ): int {
@@ -93,18 +93,18 @@ final class ArchivePresenter {
 	/**
 	 * چیپ‌های فیلتر فعال: هر کدام ['key','label','url'] — url همان صفحه بدون آن فیلتر.
 	 *
-	 * @param array  $state خروجی normalize_params (+ کلید q خام).
+	 * @param array<mixed>  $state خروجی normalize_params (+ کلید q خام).
 	 * @param string $base  نشانی صفحه جاری (بدون کوئری)؛ خالی یعنی فقط برچسب (url خالی).
-	 * @param array  $extra پارامترهای نمایشی حفظ‌شدنی (مثل view) که در URL حذف نمی‌شوند.
-	 * @return array
+	 * @param array<mixed>  $extra پارامترهای نمایشی حفظ‌شدنی (مثل view) که در URL حذف نمی‌شوند.
+	 * @return array<mixed>
 	 */
 	/**
 	 * Chips.
 	 *
-	 * @param array  $state State.
-	 * @param string $base Base.
-	 * @param array  $extra Extra.
-	 * @return array
+	 * @param array<mixed> $state State.
+	 * @param string       $base Base.
+	 * @param array<mixed> $extra Extra.
+	 * @return array<mixed>
 	 */
 	public static function chips( array $state, string $base = '', array $extra = array() ): array {
 		$chips = array();
@@ -231,7 +231,7 @@ final class ArchivePresenter {
 	 *
 	 * @param int $page Page.
 	 * @param int $pages Pages.
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function pager_items( int $page, int $pages ): array {
 		$pages = max( 1, $pages );

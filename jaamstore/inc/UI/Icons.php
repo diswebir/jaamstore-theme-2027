@@ -295,9 +295,9 @@ class Icons {
 	/**
 	 * Get.
 	 *
-	 * @param string $name Name.
-	 * @param int    $size Size.
-	 * @param array  $attrs Attrs.
+	 * @param string       $name Name.
+	 * @param int          $size Size.
+	 * @param array<mixed> $attrs Attrs.
 	 * @return string
 	 */
 	public static function get( string $name, int $size = 20, array $attrs = array() ): string {
@@ -342,8 +342,8 @@ class Icons {
 	/**
 	 * Brand svg.
 	 *
-	 * @param int   $width Width.
-	 * @param array $attrs Attrs.
+	 * @param int          $width Width.
+	 * @param array<mixed> $attrs Attrs.
 	 * @return string
 	 */
 	public static function brand_svg( int $width = 52, array $attrs = array() ): string {
@@ -370,8 +370,8 @@ class Icons {
 	/**
 	 * Apple mark svg.
 	 *
-	 * @param int   $size Size.
-	 * @param array $attrs Attrs.
+	 * @param int          $size Size.
+	 * @param array<mixed> $attrs Attrs.
 	 * @return string
 	 */
 	public static function apple_mark_svg( int $size = 20, array $attrs = array() ): string {
@@ -394,7 +394,7 @@ class Icons {
 	/**
 	 * Names.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function names(): array {
 		return array_keys( self::PATHS );
@@ -404,13 +404,13 @@ class Icons {
 	/**
 	 * All choices.
 	 *
-	 * @return array
+	 * @return array<mixed>
 	 */
 	public static function all_choices(): array {
 		$choices = array();
 		foreach ( self::PATHS as $key => $inner ) {
 			$choices[ $key ] = array(
-				'label' => self::LABELS[ $key ] ?? $key,
+				'label' => self::LABELS[ $key ],
 				'svg'   => self::get( $key, 20 ),
 			);
 		}
