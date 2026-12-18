@@ -268,11 +268,13 @@ final class SchemaBuilder {
 		$in_stock    = ! empty( $dto['in_stock'] );
 		$brand       = trim( (string) ( $dto['brand'] ?? '' ) );
 
-		$schema = array(
+		// details در DTO آرایه ردیف‌های مشخصات است؛ description اسکیما از caption (رشته) می‌آید.
+		$details_text = $dto['details'] ?? '';
+		$schema       = array(
 			'@context'    => 'https://schema.org',
 			'@type'       => 'Product',
 			'name'        => (string) ( $dto['name'] ?? '' ),
-			'description' => (string) ( $dto['details'] ?? $dto['caption'] ?? '' ),
+			'description' => is_string( $details_text ) ? $details_text : (string) ( $dto['caption'] ?? '' ),
 			'url'         => $url,
 		);
 		$image  = trim( (string) ( $dto['image'] ?? '' ) );

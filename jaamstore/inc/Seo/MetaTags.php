@@ -233,9 +233,11 @@ final class MetaTags {
 				// og:title محصول با نام کوتاه عین متادیتای رفرنس (BUG-6).
 				$ctx['title']       = (string) ( $dto['short_name'] ?? $dto['name'] ?? '' );
 				$excerpt            = function_exists( 'get_the_excerpt' ) ? (string) get_the_excerpt( get_the_ID() ) : '';
+				// details در DTO آرایه ردیف‌های مشخصات است؛ توضیح متا از caption (رشته) می‌آید.
+				$details_text       = $dto['details'] ?? '';
 				$ctx['description'] = '' !== trim( $excerpt )
 					? $excerpt
-					: (string) ( $dto['details'] ?? $dto['caption'] ?? '' );
+					: ( is_string( $details_text ) && '' !== trim( $details_text ) ? $details_text : (string) ( $dto['caption'] ?? '' ) );
 				$ctx['canonical']   = (string) ( $dto['url'] ?? '' );
 				$ctx['image']       = (string) ( $dto['image'] ?? '' );
 				if ( '' === trim( $ctx['image'] ) ) {

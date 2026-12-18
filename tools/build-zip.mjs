@@ -9,13 +9,15 @@
  * پیش‌فرض خروجی:       dist/jaamstore.zip
  */
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const themeDir = join(repoRoot, 'jaamstore');
-const outPath = process.argv[2] ? join(repoRoot, process.argv[2]) : join(repoRoot, 'dist', 'jaamstore.zip');
+// resolve (نه join) تا مسیر خروجی مطلق مثل $RUNNER_TEMP در CI درست کار کند؛
+// join با قطعه مطلق ریست نمی‌شود و فایل را زیر ریپو می‌نوشت.
+const outPath = process.argv[2] ? resolve(repoRoot, process.argv[2]) : join(repoRoot, 'dist', 'jaamstore.zip');
 
 const EXCLUDED_DIRS = new Set(['tests', 'node_modules', '.git']);
 

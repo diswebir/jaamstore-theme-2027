@@ -32,6 +32,19 @@ final class SchemaBuilderTest extends TestCase {
 		self::assertNotFalse( json_decode( (string) json_encode( $schema, JSON_UNESCAPED_UNICODE ), true ) );
 	}
 
+	public function test_product_description_falls_back_to_caption_when_details_is_array(): void {
+		// details واقعی DTO آرایه ردیف‌هاست (ProductAdapter)؛ description باید از caption بیاید، نه cast آرایه به رشته.
+		$schema = SchemaBuilder::product( [
+			'name'        => 'آیفون ۱۷',
+			'details'     => [ [ 'حافظه', '۲۵۶' ] ],
+			'caption'     => 'کپشن محصول',
+			'price_toman' => 100,
+			'in_stock'    => true,
+		], 'https://example.test/p' );
+
+		self::assertSame( 'کپشن محصول', $schema['description'] );
+	}
+
 	public function test_product_schema_out_of_stock_and_no_brand(): void {
 		$schema = SchemaBuilder::product( [
 			'name'        => 'کالای ناموجود',
