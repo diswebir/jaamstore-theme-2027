@@ -53,7 +53,7 @@ $shop = function_exists('wc_get_shop_url') ? wc_get_shop_url() : home_url('/');
             <p>کد پیگیری را نگه دارید. این درخواست در انتظار تأیید قیمت و موجودی است و پرداختی انجام نشده است.</p>
             <div class="code-box">
                 <span>کد پیگیری</span>
-                <strong dir="ltr"><?php echo esc_html($success['code']); ?></strong>
+                <strong><bdi dir="ltr"><?php echo esc_html($success['code']); ?></bdi></strong>
                 <button type="button" data-copy aria-label="کپی کد پیگیری"><?php echo Icons::get('clipboard', 19); ?></button>
             </div>
             <a class="button dark" href="<?php echo esc_url(jaam_page_url('tracing') . '?code=' . rawurlencode($success['code'])); ?>">

@@ -40,6 +40,7 @@ jobs:
           php tests/phase6.php --html > "$RUNNER_TEMP/phase6.html"
           php tests/phase7.php
           php tests/phase7.php --html > "$RUNNER_TEMP/phase7.html"
+          php tests/phase8.php
           npm install --prefix "$RUNNER_TEMP/browser" playwright-core@1.55.0 @sparticuz/chromium@140.0.0
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/storefront-browser.cjs < "$RUNNER_TEMP/store.html"
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tests/phase4-browser.cjs < "$RUNNER_TEMP/phase4.html"

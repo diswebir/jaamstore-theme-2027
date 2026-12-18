@@ -9,6 +9,10 @@ final class ThemeSetup
     public static function boot(): void
     {
         add_filter('woocommerce_enqueue_styles', '__return_empty_array');
+        // WooCommerce JS registers through this filter; the storefront drives
+        // cart and checkout through jaamstore/v1 with vanilla ES6 instead.
+        add_filter('woocommerce_enqueue_scripts', '__return_empty_array');
+        add_action('wp_enqueue_scripts', [self::class, 'stripFrontend'], 100);
         add_filter('document_title_separator', fn(): string => '|');
         add_filter('document_title_parts', static function (array $parts): array {
             $name = trim(Bootstrap::settings('identity')['name'] ?? '');
@@ -49,5 +53,29 @@ final class ThemeSetup
             add_image_size('jaam-article-cover', 820, 461, true);
         });
         Enqueue::boot();
+    }
+
+    /**
+     * Keep the storefront free of Gutenberg block CSS, jQuery and the
+     * WooCommerce frontend scripts — every theme module is ES6 with defer.
+     */
+    public static function stripFrontend(): void
+    {
+        foreach (
+            [
+                'wp-block-library',
+                'wp-block-library-inline-css',
+                'wp-block-styles',
+                'wc-blocks-style',
+                'wc-blocks-widgets-style',
+            ] as $style
+        ) {
+            wp_dequeue_style($style);
+            wp_deregister_style($style);
+        }
+        foreach (['wp-block-library', 'jquery', 'jquery-core', 'jquery-migrate'] as $script) {
+            wp_dequeue_script($script);
+            wp_deregister_script($script);
+        }
     }
 }

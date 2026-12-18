@@ -191,6 +191,11 @@ final class Rest
         if ($code === '' || $phone === '') {
             return self::fail('کد پیگیری و شماره موبایل را وارد کنید.', 400);
         }
+        // Throttle per code + client so tracking codes cannot be guessed.
+        $limit = RateLimit::guard('order-lookup:' . $code, RateLimit::identity(), 10, 300);
+        if ($limit !== null) {
+            return $limit;
+        }
         $order = Orders::find($code, $phone);
         if ($order === null) {
             return self::fail('سفارشی با این مشخصات پیدا نشد.', 404);
@@ -200,6 +205,11 @@ final class Rest
 
     public static function orderPost(\WP_REST_Request $request)
     {
+        // Spam guard: five order attempts per client per ten minutes.
+        $limit = RateLimit::guard('order-create', RateLimit::identity(), 5, 600);
+        if ($limit !== null) {
+            return $limit;
+        }
         $body = $request->get_json_params();
         if (!is_array($body)) {
             return self::fail('درخواست نامعتبر است.', 400);

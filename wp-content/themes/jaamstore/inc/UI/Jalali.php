@@ -18,6 +18,24 @@ final class Jalali
     /** Persian digits, zero padded: ۱۴۰۵/۰۹/۲۵ */
     public static function date(int $timestamp): string
     {
+        // Native ICU Persian calendar when the intl extension is loaded; the
+        // ported algorithm below is the always-available fallback. Both paths
+        // read the same Gregorian timestamp, so wp-parsidate's Persianized
+        // output filters can never double-convert these dates.
+        if (class_exists(\IntlDateFormatter::class)) {
+            $zone = function_exists('wp_timezone') ? wp_timezone() : new \DateTimeZone('UTC');
+            $formatter = new \IntlDateFormatter(
+                'fa_IR@calendar=persian',
+                \IntlDateFormatter::NONE,
+                \IntlDateFormatter::NONE,
+                $zone,
+                'yyyy/MM/dd'
+            );
+            $native = $formatter->format($timestamp);
+            if (is_string($native) && $native !== '') {
+                return Normalizer::fa(strtr($native, ['-' => '/', '.' => '/']));
+            }
+        }
         $zone = function_exists('wp_timezone') ? wp_timezone() : new \DateTimeZone('UTC');
         $local = (new \DateTimeImmutable('@' . $timestamp))->setTimezone($zone)->format('Y-n-j');
         [$year, $month, $day] = self::parts($local);

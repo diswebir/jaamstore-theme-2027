@@ -34,6 +34,7 @@ final class Bootstrap
         Store\Session::boot();
         Store\Rest::boot();
         Navigation\MegaMenuResolver::boot();
+        Seo\Seo::boot();
         // Statuses must register on the front too — the tracing page reads them.
         Admin\MetaBoxes\OrderAdminColumns::boot();
         add_action('jaam_retire_logo', static function (int $id): void {
