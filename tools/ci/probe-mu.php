@@ -183,6 +183,9 @@ add_action(
 			$out['page_template']  = function_exists( 'get_page_template' ) ? (string) get_page_template() : 'n/a';
 			$out['theme_template'] = function_exists( 'get_template' ) ? (string) get_template() : 'n/a';
 			$out['theme_stylesheet'] = function_exists( 'get_stylesheet' ) ? (string) get_stylesheet() : 'n/a';
+			$out['has_tpl_filter']   = has_filter( 'template_include' );
+			$sim_tpl               = apply_filters( 'template_include', get_page_template() );
+			$out['sim_template_include'] = (string) $sim_tpl;
 			$out['get']            = isset( $_GET ) && is_array( $_GET ) ? array_map( static fn ( $v ) => is_scalar( $v ) ? (string) $v : '?', $_GET ) : array();
 
 			$raw = array( 'limit' => 24 );
