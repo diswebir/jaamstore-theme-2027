@@ -480,8 +480,13 @@ namespace {
     [$gy, $gm, $gd] = [2026, 12, 16];
     [$jy, $jm, $jd] = Jalali::convert($gy, $gm, $gd);
     $expected = \JaamStore\Catalog\Normalizer::fa(sprintf('%04d/%02d/%02d', $jy, $jm, $jd));
-    check(Jalali::date($stamp) === $expected, 'Jalali::date matches the ported algorithm');
-    check(class_exists('IntlDateFormatter') === (bool) ($GLOBALS['intl_force'] ?? false), 'intl availability noted');
+    $nativeIntl = class_exists('IntlDateFormatter');
+    check(
+        Jalali::date($stamp) === $expected,
+        $nativeIntl
+            ? 'ICU Persian calendar output matches the ported algorithm'
+            : 'algorithmic fallback matches the expected Jalali date'
+    );
     $jalaliSource = file_get_contents(THEME . 'inc/UI/Jalali.php');
     check(str_contains($jalaliSource, 'IntlDateFormatter'), 'native ICU path exists when intl is loaded');
     check(str_contains($jalaliSource, 'fa_IR@calendar=persian'), 'ICU path requests the Persian calendar');

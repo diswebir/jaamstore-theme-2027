@@ -28,6 +28,8 @@ jobs:
           node-version: 22
       - name: Syntax, unit tests and CSS parity
         run: |
+          set -o pipefail
+          (
           find wp-content tests -name '*.php' -print0 | xargs -0 php -l
           find wp-content -name '*.js' -print0 | xargs -0 -n1 node --check
           php tests/normalizer.php
@@ -49,6 +51,16 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/css" esbuild@0.28.2
           ESBUILD="$RUNNER_TEMP/css/node_modules/.bin/esbuild" sh wp-content/themes/jaamstore/assets/css/bundle.sh
           test -z "$(git status --porcelain -- wp-content/themes/jaamstore/assets/css)"
+          ) 2>&1 | tee "$RUNNER_TEMP/unit.log"
+      - name: Annotate unit failure
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/unit.log" ]; then
+            tail -c 9000 "$RUNNER_TEMP/unit.log" | tr '\n' '|' | sed 's/%/%25/g' > "$RUNNER_TEMP/unit.tail"
+            echo "::error title=Unit tail::$(cat "$RUNNER_TEMP/unit.tail")"
+          else
+            echo "::error title=Unit::log file missing; the step failed before tee started"
+          fi
       - name: Disposable WordPress and WooCommerce
         env:
           JAAM_DISPOSABLE_SITE: 'yes'
