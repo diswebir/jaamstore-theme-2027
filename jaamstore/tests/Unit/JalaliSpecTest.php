@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 final class JalaliSpecTest extends TestCase {
 
 	/** [gy,gm,gd] => [jy,jm,jd] — معیار پذیرش سند + مرزها. */
-	public function jalali_provider(): array {
+	public static function jalali_provider(): array {
 		return [
 			'Nowruz 1403 (acceptance)'  => [ [ 2024, 3, 20 ], [ 1403, 1, 1 ] ],
 			'2025-01-01 (acceptance)'   => [ [ 2025, 1, 1 ], [ 1403, 10, 12 ] ],

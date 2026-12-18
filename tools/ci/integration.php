@@ -16,7 +16,11 @@
  */
 
 function jaam_ci_fail( string $message ): void {
+	global $phase;
 	fwrite( STDERR, "[integration] FAIL: {$message}\n" );
+	// خروجی annotation برای CI (لاگ کامل گام در دسترس نیست؛ annotation از API خواناست).
+	$ann = str_replace( array( '%', "\r", "\n" ), array( '%25', '%0D', '%0A' ), $message );
+	echo "::error title=integration-{$phase}::{$ann}\n";
 	exit( 1 );
 }
 
@@ -26,15 +30,16 @@ function jaam_ci_ok( string $what ): void {
 
 $phase = (string) ( getenv( 'JAAM_CI_PHASE' ) ?: '' );
 
+try {
 switch ( $phase ) {
 	case 'statuses':
 		$stati = get_post_stati();
 		if ( ! isset( $stati['wc-jaam-awaiting'] ) ) {
-			jaam_ci_fail( 'wc-jaam-awaiting missing from get_post_stati()' );
+			jaam_ci_fail( 'wc-jaam-awaiting missing from get_post_stati(); stati tail: ' . implode( ',', array_slice( array_keys( (array) $stati ), -8 ) ) );
 		}
 		$statuses = wc_get_order_statuses();
 		if ( ! isset( $statuses['wc-jaam-awaiting'] ) ) {
-			jaam_ci_fail( 'wc-jaam-awaiting missing from wc_get_order_statuses()' );
+			jaam_ci_fail( 'wc-jaam-awaiting missing from wc_get_order_statuses(); keys tail: ' . implode( ',', array_slice( array_keys( (array) $statuses ), -8 ) ) );
 		}
 		jaam_ci_ok( 'custom order status wc-jaam-awaiting registered' );
 		break;
@@ -149,4 +154,7 @@ switch ( $phase ) {
 
 	default:
 		jaam_ci_fail( 'unknown JAAM_CI_PHASE: ' . $phase );
+}
+} catch ( \Throwable $e ) {
+	jaam_ci_fail( 'uncaught ' . get_class( $e ) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine() );
 }

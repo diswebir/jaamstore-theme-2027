@@ -24,7 +24,7 @@ final class PermalinksSpecTest extends TestCase {
 	}
 
 	/** کلید => [نامک پیش‌فرض، عنوان، قالب] — عین جدول سند فاز ۰ بخش ۳. */
-	public function system_pages_provider(): array {
+	public static function system_pages_provider(): array {
 		return [
 			'shop'        => [ 'shop', 'shop', 'فروشگاه', null ],
 			'categories'  => [ 'categories', 'categories', 'همه دسته‌بندی‌ها', 'page-templates/template-categories.php' ],

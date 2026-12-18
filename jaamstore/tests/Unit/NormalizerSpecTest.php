@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 final class NormalizerSpecTest extends TestCase {
 
 	/** دیکشنری هم‌ارزی سند فاز ۳ بند ۱.۳: ورودی فارسی/ترکیبی ← توکن لاتین. */
-	public function dictionary_provider(): array {
+	public static function dictionary_provider(): array {
 		return [
 			'xiaomi fa 1' => [ 'شیائومی', 'xiaomi' ],
 			'xiaomi fa 2' => [ 'شیایومی', 'xiaomi' ],

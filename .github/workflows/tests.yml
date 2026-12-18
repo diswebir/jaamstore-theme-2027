@@ -35,6 +35,9 @@ jobs:
           except Exception as e:
               print('::error title=phpunit-junit::' + esc(f'junit parse failed: {e}'))
               raise SystemExit
+          root = tree.getroot()
+          summ = ' '.join(f"{k}={v}" for k, v in root.attrib.items())
+          print('::error title=phpunit-junit-summary::' + esc(summ))
           shown = 0
           for tc in tree.iter('testcase'):
               for child in tc:
@@ -47,11 +50,15 @@ jobs:
               if shown >= 8:
                   break
           if shown == 0:
-              print('::error title=phpunit-summary::no junit failures parsed; see phpunit tail in log')
+              print('::error title=phpunit-summary::no junit failures parsed; raw junit head follows')
+              try:
+                  print('::error title=phpunit-junit-raw::' + esc(open('/tmp/junit.xml').read()[:2000]))
+              except Exception as e:
+                  print('::error title=phpunit-junit-raw-unreadable::' + esc(str(e)))
           PY
-            tail -5 /tmp/phpunit.log | head -3 | while IFS= read -r line; do
-              printf '::error title=phpunit-tail::%s\n' "$(printf '%s' "$line" | sed 's/%/%25/g')"
-            done
+          grep -vE '^\s*$' /tmp/phpunit.log | tail -10 | while IFS= read -r line; do
+            printf '::error title=phpunit-tail::%s\n' "$(printf '%s' "$line" | cut -c1-300 | sed 's/%/%25/g')"
+          done
           fi
           exit $status
 
@@ -170,12 +177,16 @@ jobs:
           wp theme activate jaamstore --path="$WP_PATH"
 
       - name: Custom order status wc-jaam-awaiting is registered
-        run: JAAM_CI_PHASE=statuses wp eval-file tools/ci/integration.php --path="$WP_PATH"
+        run: |
+          JAAM_CI_PHASE=statuses wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-statuses::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
 
       - name: System pages auto-created + catalog index table exists
         run: |
-          JAAM_CI_PHASE=pages wp eval-file tools/ci/integration.php --path="$WP_PATH"
-          JAAM_CI_PHASE=table wp eval-file tools/ci/integration.php --path="$WP_PATH"
+          JAAM_CI_PHASE=pages wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-pages::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
+          JAAM_CI_PHASE=table wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-table::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
 
       - name: Start local server
         run: |
@@ -216,7 +227,7 @@ jobs:
 
       - name: Seed product + post and rebuild catalog index
         run: |
-          JAAM_CI_PHASE=seed wp eval-file tools/ci/integration.php --path="$WP_PATH" | tee /tmp/seed.txt
+          JAAM_CI_PHASE=seed wp eval-file tools/ci/integration.php --path="$WP_PATH" 2>&1 | tee /tmp/seed.txt || { echo "::error title=eval-seed::$(tail -c 2500 /tmp/seed.txt | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
           grep -q '^PRODUCT_ID=' /tmp/seed.txt
           echo "PRODUCT_ID=$(grep '^PRODUCT_ID=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
           echo "PRODUCT_URL=$(grep '^PRODUCT_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
@@ -252,7 +263,8 @@ jobs:
           code=$(printf '%s' "$resp" | grep -oE 'JM[0-9A-Z]+' | head -1)
           [ -n "$code" ] || { echo "FAIL no JM tracking code in response"; exit 1; }
           echo "TRACKING_CODE=$code" >> "$GITHUB_ENV"
-          JAAM_CI_PHASE=order JAAM_CI_CODE="$code" wp eval-file tools/ci/integration.php --path="$WP_PATH"
+          JAAM_CI_PHASE=order JAAM_CI_CODE="$code" wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-order::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
           curl -fsS "$BASE_URL/wp-json/jaamstore/v1/orders?code=$code&phone=09123456789" > /tmp/tracking.json
           grep -q "$code" /tmp/tracking.json || { echo "FAIL tracking response missing code"; cat /tmp/tracking.json; exit 1; }
           echo "OK order + tracking ($code)"
@@ -288,14 +300,16 @@ jobs:
       - name: Yoast SEO suppresses internal meta/schema
         run: |
           wp plugin install wordpress-seo --activate --path="$WP_PATH"
-          JAAM_CI_PHASE=seo wp eval-file tools/ci/integration.php --path="$WP_PATH"
+          JAAM_CI_PHASE=seo wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-seo-yoast::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
           wp plugin deactivate wordpress-seo --path="$WP_PATH"
           wp plugin delete wordpress-seo --path="$WP_PATH"
 
       - name: Rank Math suppresses internal meta/schema
         run: |
           wp plugin install seo-by-rank-math --activate --path="$WP_PATH"
-          JAAM_CI_PHASE=seo wp eval-file tools/ci/integration.php --path="$WP_PATH"
+          JAAM_CI_PHASE=seo wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-seo-rankmath::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
 
       - name: Theme zip builds without tests/
         run: |
