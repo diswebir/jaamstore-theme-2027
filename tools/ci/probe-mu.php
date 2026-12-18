@@ -107,6 +107,51 @@ add_action(
 	5
 );
 
+// Third probe helpers: which template renders + product-card template part calls.
+add_filter(
+	'template_include',
+	static function ( $template ) {
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) : '';
+		if ( '/shop' !== $path && '/shop/' !== $path ) {
+			return $template;
+		}
+		$GLOBALS['jaam_ci_tpl_state'] = array(
+			'template'       => (string) $template,
+			'card_calls'     => 0,
+			'card_products'  => array(),
+			'footer_seen'    => false,
+		);
+		file_put_contents( '/tmp/jaamprobe-tpl.json', wp_json_encode( $GLOBALS['jaam_ci_tpl_state'] ) );
+		return $template;
+	},
+	99
+);
+
+add_filter(
+	'get_template_part_template-parts/catalog/product-card',
+	static function ( $template, $slug, $name, $args ) {
+		if ( ! isset( $GLOBALS['jaam_ci_tpl_state'] ) || ! is_array( $GLOBALS['jaam_ci_tpl_state'] ) ) {
+			$GLOBALS['jaam_ci_tpl_state'] = array(
+				'template'      => '(no template_include seen)',
+				'card_calls'    => 0,
+				'card_products' => array(),
+				'footer_seen'   => false,
+			);
+		}
+		$GLOBALS['jaam_ci_tpl_state']['card_calls']++;
+		$prod = isset( $args['product'] ) && is_array( $args['product'] ) ? $args['product'] : array();
+		$GLOBALS['jaam_ci_tpl_state']['card_products'][] = array(
+			'id'    => isset( $prod['id'] ) ? (int) $prod['id'] : -1,
+			'name'  => isset( $prod['name'] ) ? (string) $prod['name'] : '(none)',
+			'keys'  => array_keys( $prod ),
+		);
+		file_put_contents( '/tmp/jaamprobe-tpl.json', wp_json_encode( $GLOBALS['jaam_ci_tpl_state'] ) );
+		return $template;
+	},
+	10,
+	4
+);
+
 // Second probe: at `wp` the main query has run (template-like context).
 add_action(
 	'wp',
