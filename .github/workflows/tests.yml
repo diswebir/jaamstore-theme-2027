@@ -143,7 +143,20 @@ jobs:
             cat /tmp/step.log
           }
           run_ann wp-version wp --version
-          run_ann core-download wp core download --path="$WP_PATH" --version=7.2
+          # دانلود وردپرس از wordpress.org گاه 502 گذرا می‌دهد؛ چند تلاش با مکث.
+          downloaded=""
+          for attempt in 1 2 3 4; do
+            echo "core download attempt $attempt"
+            if wp core download --path="$WP_PATH" --version=7.2 > /tmp/step.log 2>&1; then
+              downloaded=1; cat /tmp/step.log; break
+            fi
+            cat /tmp/step.log; sleep 8
+          done
+          if [ -z "$downloaded" ]; then
+            msg=$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')
+            echo "::error title=core-download::${msg}"
+            exit 1
+          fi
           run_ann config-create wp config create --path="$WP_PATH" \
             --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
           run_ann config-debug wp config set WP_DEBUG true --path="$WP_PATH"
@@ -167,7 +180,19 @@ jobs:
           fi
 
       - name: Install + activate WooCommerce
-        run: wp plugin install woocommerce --activate --path="$WP_PATH"
+        run: |
+          installed=""
+          for attempt in 1 2 3 4; do
+            if wp plugin install woocommerce --activate --path="$WP_PATH" > /tmp/step.log 2>&1; then
+              installed=1; cat /tmp/step.log; break
+            fi
+            cat /tmp/step.log; sleep 8
+          done
+          if [ -z "$installed" ]; then
+            msg=$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')
+            echo "::error title=plugin-woocommerce::${msg}"
+            exit 1
+          fi
 
       # فعال‌سازی قالب: برگه‌های سیستمی و جدول ایندکس کاتالوگ خودکار ساخته می‌شوند
       # (ساخت برگه‌ها برنامه‌ای با wp_insert_post است؛ نیازی به Gutenberg نیست).
@@ -302,7 +327,12 @@ jobs:
 
       - name: Yoast SEO suppresses internal meta/schema
         run: |
-          wp plugin install wordpress-seo --activate --path="$WP_PATH"
+          installed=""
+          for attempt in 1 2 3 4; do
+            if wp plugin install wordpress-seo --activate --path="$WP_PATH" > /tmp/step.log 2>&1; then installed=1; cat /tmp/step.log; break; fi
+            cat /tmp/step.log; sleep 8
+          done
+          [ -n "$installed" ] || { echo "::error title=plugin-yoast::$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
           JAAM_CI_PHASE=seo wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-seo-yoast::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
           cat /tmp/eval.log
           wp plugin deactivate wordpress-seo --path="$WP_PATH"
@@ -310,7 +340,12 @@ jobs:
 
       - name: Rank Math suppresses internal meta/schema
         run: |
-          wp plugin install seo-by-rank-math --activate --path="$WP_PATH"
+          installed=""
+          for attempt in 1 2 3 4; do
+            if wp plugin install seo-by-rank-math --activate --path="$WP_PATH" > /tmp/step.log 2>&1; then installed=1; cat /tmp/step.log; break; fi
+            cat /tmp/step.log; sleep 8
+          done
+          [ -n "$installed" ] || { echo "::error title=plugin-rankmath::$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
           JAAM_CI_PHASE=seo wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-seo-rankmath::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
           cat /tmp/eval.log
 
