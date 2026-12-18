@@ -39,8 +39,7 @@ trait PriceGuardRestDispatch
     public static function guardStorePriceOracleClauses(
         array $clauses, mixed $query = null): array {
         global $wpdb;
-        $classic = is_object($query) && in_array(spl_object_id($query),
-            self::$classicOracleArmed, true);
+        $classic = self::classicPriceClauses($clauses, $query);
         if (([] === self::$priceOracleArmed && !$classic)
             || !is_object($wpdb ?? null) || empty($wpdb->posts)
             || empty($wpdb->postmeta)) {

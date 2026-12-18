@@ -431,12 +431,61 @@ final class Phase3Fix2DTest extends TestCase
     {
         $ledger = self::read('plan/phase3-execution/task-ledger.md');
         self::assertStringContainsString('۲۴ تسک', $ledger);
-        self::assertStringContainsString('۲٫۱۰ روز-نفر', $ledger);
         self::assertStringContainsString('collate باینری', $ledger);
         self::assertStringContainsString('T47 فاز ۲', $ledger);
         self::assertStringContainsString('جزئی', $ledger);
-        // 0.90 + 0.10 + 0.50 + 0.60 = 2.10
-        self::assertEqualsWithDelta(2.10, 0.90 + 0.10 + 0.50 + 0.60, 0.001);
+        // Real row arithmetic (fix round 5): parse the
+        // Persian-digit amounts out of the ledger table and
+        // summary instead of asserting a hardcoded sum.
+        $num = static function (string $s): float {
+            $s = strtr($s, ['۰' => '0', '۱' => '1', '۲' => '2',
+                '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6',
+                '۷' => '7', '۸' => '8', '۹' => '9', '٫' => '.']);
+            return (float) $s;
+        };
+        $rows = [];
+        foreach (explode("\n", $ledger) as $line) {
+            if (preg_match('/^\| (.+?) \|.*\| ([۰-۹]+(?:٫[۰-۹]+)?) \|$/u',
+                trim($line), $m)) {
+                $rows[$m[1]] = $num($m[2]);
+            }
+        }
+        self::assertNotEmpty($rows);
+        $t47 = null;
+        $phase3 = 0.0;
+        foreach ($rows as $task => $days) {
+            if (str_contains($task, 'T47')) {
+                $t47 = $days;
+            } else {
+                $phase3 += $days;
+            }
+        }
+        self::assertNotNull($t47, 'T47 row missing');
+        // ADR debt components + stated subtotal.
+        self::assertMatchesRegularExpression(
+            '/جمع بدهی: ([۰-۹٫]+)/u', $ledger);
+        preg_match('/جمع بدهی: ([۰-۹٫]+)/u', $ledger, $m);
+        $adr = $num($m[1]);
+        // Summary line: phase3 + T47 + ADR + phase-0 = total.
+        self::assertMatchesRegularExpression(
+            '/remaining: تسک‌های فاز ۳ ‏([۰-۹٫]+) \+ T47 ‏([۰-۹٫]+)'
+            . ' \+ بدهی ADR ‏([۰-۹٫]+)\s+'
+            . '\+ رکورد پروب فاز ۰ ‏([۰-۹٫]+) = \*\*([۰-۹٫]+) روز-نفر\*\*/u',
+            $ledger);
+        preg_match(
+            '/remaining: تسک‌های فاز ۳ ‏([۰-۹٫]+) \+ T47 ‏([۰-۹٫]+)'
+            . ' \+ بدهی ADR ‏([۰-۹٫]+)\s+'
+            . '\+ رکورد پروب فاز ۰ ‏([۰-۹٫]+) = \*\*([۰-۹٫]+) روز-نفر\*\*/u',
+            $ledger, $sum);
+        [$statedPhase3, $statedT47, $statedAdr, $probe, $total]
+            = array_map($num, array_slice($sum, 1));
+        self::assertEqualsWithDelta(
+            $phase3, $statedPhase3, 0.001, 'table rows vs summary');
+        self::assertEqualsWithDelta($t47, $statedT47, 0.001);
+        self::assertEqualsWithDelta($adr, $statedAdr, 0.001);
+        self::assertEqualsWithDelta($total,
+            $statedPhase3 + $statedT47 + $statedAdr + $probe,
+            0.001, 'summary arithmetic');
     }
 
     public function testCiRunsPartialsWithEnvAndFailsOnSkip(): void

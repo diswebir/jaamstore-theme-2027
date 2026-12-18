@@ -477,6 +477,62 @@ def run_oracle_checks(anon, inquiry_id, normal_id, stored):
            f"inquiry_present={order_results} "
            f"normal_present={normal_order}")
 
+    # Fix round 5 (V1): classic HTML + JSON-LD must not print
+    # the stored inquiry price in any digit shape (raw,
+    # grouped Latin/Persian, Persian digits); the inquiry
+    # label shows instead and a normal product keeps its
+    # price. Shop loop and single product both grepped.
+    def price_variants(value):
+        grouped = f"{value:,}"
+        fa = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+        return {str(value), grouped, grouped.replace(",", " "),
+                grouped.replace(",", "٬"),
+                str(value).translate(fa),
+                grouped.translate(fa).replace(",", "٬")}
+
+    variants = price_variants(price)
+    s_shop, _, shop_html = anon.request(
+        "GET", f"/shop/?s={q}")
+    permalink = single.get("permalink", "") \
+        if isinstance(single, dict) else ""
+    s_single, _, single_html = (0, {}, "")
+    if permalink:
+        s_single, _, single_html = anon.request(
+            "GET", permalink)
+    shop_hits = [v for v in variants if v in shop_html]
+    single_hits = [v for v in variants if v in single_html]
+    ld_blocks = re.findall(
+        r'<script type="application/ld\+json">(.*?)</script>',
+        single_html, re.S)
+    ld_hits = [v for v in variants
+               if any(v in block for block in ld_blocks)]
+    record("classic HTML+JSON-LD inquiry price grep (guest)",
+           s_shop == 200 and s_single == 200
+           and not shop_hits and not single_hits
+           and not ld_hits
+           and "قیمت استعلامی" in shop_html
+           and "قیمت استعلامی" in single_html,
+           f"shop_hits={shop_hits} single_hits={single_hits} "
+           f"jsonld_blocks={len(ld_blocks)} "
+           f"jsonld_hits={ld_hits}")
+    if nid:
+        nstored = wp_eval(
+            f"echo get_post_meta({int(nid)},"
+            " '_regular_price', true);")
+        nsingle = locals().get("nsingle")
+        npermalink = nsingle.get("permalink", "") \
+            if isinstance(nsingle, dict) else ""
+        normal_html_ok = None
+        if nstored and str(nstored).strip().isdigit() \
+                and npermalink:
+            _, _, nhtml = anon.request("GET", npermalink)
+            normal_html_ok = any(
+                v in nhtml for v in
+                price_variants(int(str(nstored).strip())))
+        record("classic HTML normal price present (guest)",
+               normal_html_ok,
+               f"normal_price_in_single={normal_html_ok}")
+
 
 def main():
     ap = argparse.ArgumentParser()
