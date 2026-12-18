@@ -197,9 +197,12 @@ namespace {
     ];
 
     // ---------- unit checks ----------
-    check(Jalali::date(gmmktime(12, 0, 0, 3, 21, 2026)) === '۱۴۰۵/۰۱/۰۱', 'jalali nowruz 1405');
-    check(Jalali::date(gmmktime(12, 0, 0, 12, 16, 2026)) === '۱۴۰۵/۰۹/۲۵', 'jalali today');
-    check(Jalali::date(gmmktime(12, 0, 0, 3, 20, 2024)) === '۱۴۰۳/۰۱/۰۱', 'jalali nowruz 1403');
+    $nowruz1405 = Jalali::date(gmmktime(12, 0, 0, 3, 21, 2026));
+    check($nowruz1405 === '۱۴۰۵/۰۱/۰۱', 'jalali nowruz 1405 got ' . $nowruz1405);
+    $today1405 = Jalali::date(gmmktime(12, 0, 0, 12, 16, 2026));
+    check($today1405 === '۱۴۰۵/۰۹/۲۵', 'jalali today got ' . $today1405);
+    $nowruz1403 = Jalali::date(gmmktime(12, 0, 0, 3, 20, 2024));
+    check($nowruz1403 === '۱۴۰۳/۰۱/۰۱', 'jalali nowruz 1403 got ' . $nowruz1403);
 
     check(Orders::phone('۰۹۱۲۱۲۳۴۵۶۷') === '09121234567', 'phone persian digits');
     check(Orders::phone('+98 912 123 4567') === '09121234567', 'phone +98');
