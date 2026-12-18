@@ -303,6 +303,8 @@ if (!function_exists('wp_enqueue_style')) {
 if (!function_exists('get_transient')) {
 	function get_transient(string $key)
 	{
+		$GLOBALS['jaam_test_transient_reads'] =
+			($GLOBALS['jaam_test_transient_reads'] ?? 0) + 1;
 		return $GLOBALS['jaam_test_transients'][$key] ?? false;
 	}
 	function set_transient(string $key, $value, int $expiration = 0): bool
@@ -426,4 +428,33 @@ if (!function_exists('esc_attr_e')) {
 	{
 		echo esc_attr($text);
 	}
+}
+if (!defined('OBJECT')) {
+    define('OBJECT', 'OBJECT');
+}
+if (!function_exists('wp_timezone')) {
+    function wp_timezone(): DateTimeZone
+    {
+        return new DateTimeZone(
+            (string) ($GLOBALS['jaam_test_timezone'] ?? 'UTC'));
+    }
+}
+if (!function_exists('get_comment')) {
+    function get_comment(int $id): object|null
+    {
+        return $GLOBALS['jaam_test_comments'][$id] ?? null;
+    }
+}
+if (!function_exists('get_page_by_path')) {
+    function get_page_by_path(string $path, $output = null, $postType = 'page'): object|null
+    {
+        foreach ((array) ($GLOBALS['jaam_test_posts'] ?? []) as $post) {
+            if (is_object($post)
+                && $path === (string) ($post->post_name ?? '')
+                && 'trash' !== (string) ($post->post_status ?? '')) {
+                return $post;
+            }
+        }
+        return null;
+    }
 }

@@ -1,5 +1,5 @@
-/* Single Vazirmatn Variable @font-face (01/02 §3). File pending:
-   assets/fonts/vazirmatn/README (JS-P1-T41 blocker, G1 red). */
+/* Single Vazirmatn Variable @font-face (01/02 §3, ADR-029). Shipped
+   file record: assets/fonts/vazirmatn/README (JS-P1-T15/T41). */
 @font-face {
   font-family: 'Vazirmatn';
   src: url('../fonts/vazirmatn/vazirmatn-variable.woff2') format('woff2-variations');

@@ -393,7 +393,10 @@ describe('budget caps are read from README §7, not re-typed constants', () => {
 
 // Complete import graph: static from, side-effect, dynamic import(),
 // export-from; query strings stripped for file resolution.
-function importGraph(entry) {
+// Fix round 4 (C): includeDynamic=false gives the INITIAL graph
+// (what a plain panel load downloads); dynamic chunks are
+// budgeted separately below, never silently uncounted.
+function importGraph(entry, includeDynamic = true) {
   const seen = new Set();
   const walk = (file) => {
     const abs = resolve(root, file);
@@ -404,7 +407,8 @@ function importGraph(entry) {
     const specs = [
       ...src.matchAll(/(?:import|export)[^'"]*?from\s*['"](\.[^'"]+)['"]/g),
       ...src.matchAll(/import\s*['"](\.[^'"]+)['"]/g),
-      ...src.matchAll(/import\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g),
+      ...(includeDynamic
+        ? [...src.matchAll(/import\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g)] : []),
     ].map((m) => m[1].split('?')[0]);
     for (const spec of specs) walk(join(dirname(file), spec));
   };
@@ -434,17 +438,61 @@ describe('JS budget: complete graph, route entries, panel JS', () => {
   });
   it('every theme JS file is in an entry graph or the panel budget', () => {
     const accounted = new Set(entries.flatMap((e) => importGraph(e.path)));
-    const panel = [`${theme}/assets/js/tinymce-table.js`];
-    for (const f of panel) accounted.add(resolve(root, f));
+    // Fix round 2 (B) split: panel entry graph (panel + shared +
+    // timings) + TinyMCE table plugin, and the metabox entry
+    // graph (metabox + shared) — each screen downloads one graph,
+    // each against the admin §7 cap with real headroom.
+    const panel = [...importGraph(`${theme}/assets/js/admin-panel.js`),
+      resolve(root, `${theme}/assets/js/tinymce-table.js`)];
+    const metabox = importGraph(`${theme}/assets/js/admin-metabox.js`);
+    for (const f of [...panel, ...metabox]) accounted.add(f);
     const walkDir = (dir) => readdirSync(join(root, dir), { withFileTypes: true })
       .flatMap((d) => (d.isDirectory() ? walkDir(`${dir}/${d.name}`)
         : d.name.endsWith('.js') ? [`${dir}/${d.name}`] : []));
     for (const file of walkDir(`${theme}/assets/js`)) {
       expect(accounted.has(resolve(root, file)), `unbudgeted JS: ${file}`).toBe(true);
     }
-    // Panel JS (TinyMCE table plugin) against the admin §7 cap.
-    expect(gzipOf(panel.map((f) => resolve(root, f))))
-      .toBeLessThanOrEqual(caps.admin.js);
+    // Fix round 3: panel ratchet cap-1500 -> cap-100 (assigned
+    // panel features consumed the headroom). Fix round 4 (C,
+    // seo-perf §10): price/picker/tools split into lazy
+    // dynamic-import chunks, so the INITIAL graph (static
+    // imports + tinymce) restores the cap-1500 ratchet. Lazy
+    // chunks carry their own hard budgets and the session
+    // total (initial + every chunk) is asserted against the
+    // sum of budgets — lazy is accounted, never free.
+    const panelInitial = [
+      ...importGraph(`${theme}/assets/js/admin-panel.js`, false),
+      resolve(root, `${theme}/assets/js/tinymce-table.js`)];
+    expect(gzipOf(panelInitial)).toBeLessThanOrEqual(caps.admin.js - 1500);
+    const lazyBudgets = {
+      'admin-price.js': 3600,
+      'admin-picker.js': 2250,
+      'admin-tools.js': 2600,
+      'timings-admin.js': 400,
+      // Fix round 5 (C): chunked-apply continuation chunk,
+      // loaded only on apply confirm; measured 1391 gzip.
+      'admin-apply.js': 1500,
+    };
+    let sessionTotal = gzipOf(panelInitial);
+    for (const [file, budget] of Object.entries(lazyBudgets)) {
+      const size = gzipOf([resolve(root, `${theme}/assets/js/${file}`)]);
+      expect(size, `lazy chunk ${file}`).toBeLessThanOrEqual(budget);
+      sessionTotal += size;
+    }
+    // Fixed session cap (audit r6 seo-perf §4): README §7 row
+    // 27282 gzip. Previously ratchet + sum-of-chunk-budgets, so
+    // every new chunk auto-raised the session ceiling; now a new
+    // chunk must fit inside 27282 or §7 changes by ADR.
+    expect(sessionTotal).toBeLessThanOrEqual(27282);
+    // Every dynamic chunk in the complete graph is budgeted.
+    for (const file of panel) {
+      const name = file.split('/').pop();
+      if (!panelInitial.includes(file)) {
+        expect(lazyBudgets, `unbudgeted lazy chunk ${name}`)
+          .toHaveProperty(name);
+      }
+    }
+    expect(gzipOf(metabox)).toBeLessThanOrEqual(caps.admin.js - 1500);
     expect(classicPhp).toContain('tinymce-table.js');
   });
   it('imports + preload versioned together; preload conditional on entry', () => {

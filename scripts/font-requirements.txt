@@ -1,0 +1,10 @@
+# Pinned font derivation/check tools (fix round 5, audit r5 QA:
+# check:font runs in the required CI job with exactly these builds).
+# Wheel hashes are the cp312 manylinux x86_64 artifacts the CI runner
+# (ubuntu-24.04, Python 3.12.3) installs; scripts/build-font.py also
+# asserts the installed versions on every run. Install with:
+#   python3 -m pip install --no-deps --require-hashes -r scripts/font-requirements.txt
+fonttools==4.46.0 \
+    --hash=sha256:9e6aeb5c340416d11a3209d75c48d13e72deea9e1517837dd1522c1fd1f17c11
+brotli==1.1.0 \
+    --hash=sha256:d0c5516f0aed654134a2fc936325cc2e642f8a0e096d075209672eb321cff408

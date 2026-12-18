@@ -247,7 +247,7 @@ describe('CSS rebase blind spots (audit r4 SEO §2)', () => {
   });
 });
 
-describe('PHP coverage denominator 20/27 (audit r4 QA; A added 2 files)', () => {
+describe('PHP coverage denominator 83/90 (phase-2 fix round 10 integration E recount: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
   it('every production PHP file is in denominator or a named shell', () => {
     const walk = (dir, base = dir, out = []) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -271,11 +271,11 @@ describe('PHP coverage denominator 20/27 (audit r4 QA; A added 2 files)', () => 
       'themes/jaamstore/woocommerce/single-product.php',
       'themes/jaamstore/sidebar-shop.php',
     ];
-    expect(all).toHaveLength(27);
-    expect(denominator).toHaveLength(20);
+    expect(all).toHaveLength(90);
+    expect(denominator).toHaveLength(83);
     expect([...denominator, ...shells].sort()).toEqual(all);
     const config = read('phpunit.xml.dist');
-    expect(config).toContain('20 of 27');
+    expect(config).toContain('83 of 90');
     for (const name of ['jaamstore-core.php', 'functions.php', 'index.php',
       'woo-classic.php', 'woocommerce/archive-product.php',
       'woocommerce/single-product.php', 'sidebar-shop.php']) {
@@ -327,10 +327,31 @@ describe('axe shop/single templates + suite stale disposition (audit r4 UX §5)'
     expect(checkWooTemplateVersions(neg).join(' ')).toContain('no pinned upstream');
     for (const required of ['woocommerce/archive-product.php',
       'woocommerce/single-product.php', 'sidebar-shop.php', 'index.php',
-      'functions.php', 'style.css', 'assets/js/main.js']) {
+      'functions.php', 'style.css', 'assets/js/main.js',
+      'assets/js/admin-panel.js']) {
       expect(REQUIRED_PACKAGE_ENTRIES, required).toContain(required);
     }
-    expect(REQUIRED_PACKAGE_ENTRIES).toHaveLength(29);
+    // 30 since fix round 2: bundle-search* dropped (C, search
+    // delivers the shop bundle) but admin-shared/admin-metabox
+    // split entries added (B). 34 since fix-round-2 integration:
+    // timings.js + ui/modal/toast/bars (imported by main/panel)
+    // are required by name too.
+    for (const required of ['assets/js/timings.js',
+      'assets/js/ui/modal.js', 'assets/js/ui/toast.js',
+      'assets/js/ui/bars.js', 'assets/js/admin-shared.js',
+      'assets/js/admin-metabox.js']) {
+      expect(REQUIRED_PACKAGE_ENTRIES, required).toContain(required);
+    }
+    // Fix round 3 B: + assets/js/timings-admin.js (panel split).
+    // Fix round 4 C: + admin-price/picker/tools lazy chunks.
+    // Phase-1 closure F: + Vazirmatn woff2 + OFL.txt (ADR-029).
+    for (const required of ['assets/fonts/vazirmatn/vazirmatn-variable.woff2',
+      'assets/fonts/vazirmatn/OFL.txt']) {
+      expect(REQUIRED_PACKAGE_ENTRIES, required).toContain(required);
+    }
+    // Fix round 5 C: + admin-apply.js chunked-apply chunk.
+    expect(REQUIRED_PACKAGE_ENTRIES).toContain('assets/js/admin-apply.js');
+    expect(REQUIRED_PACKAGE_ENTRIES).toHaveLength(41);
     const spec = read('tests/e2e/axe-fixture.spec.mjs');
     expect(spec).toContain('woocommerce/archive-product.php');
     expect(spec).toContain('woocommerce/single-product.php');

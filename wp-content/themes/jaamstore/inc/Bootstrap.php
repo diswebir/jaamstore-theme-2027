@@ -5,6 +5,7 @@ namespace JaamStore;
 
 use JaamStore\Setup\ClassicMode;
 use JaamStore\Setup\Enqueue;
+use JaamStore\Setup\PreviewDocument;
 use JaamStore\Setup\ThemeSetup;
 use JaamStore\Setup\WooCompat;
 
@@ -87,11 +88,21 @@ final class Bootstrap
         ThemeSetup::register();
         ClassicMode::register();
         Enqueue::register();
+        PreviewDocument::register(); // ?jaam_preview=1 panel iframe doc (T13)
         WooCompat::register();
 
         if (is_admin()) {
             ClassicMode::register_admin();
             add_action('admin_notices', [self::class, 'degrade_notices']);
+            // Phase 2 panel: core-dependent, registered only through
+            // the gate (name 'panel'); in degrade it is withheld and
+            // named in the notice above, never half-registered.
+            self::register_core_dependent_service('panel', [\JaamStore\Admin\Panel::class, 'register']);
+            // Phase 2 metaboxes (builder C): core-dependent gate.
+            self::register_core_dependent_service('metaboxes', [\JaamStore\Admin\Metaboxes::class, 'register'], 'متاباکس‌های جم استور');
+            // Phase 2 builder D: tab5 price editor + tab6 notifications.
+            self::register_core_dependent_service('price-editor', [\JaamStore\Admin\PriceEditor::class, 'register'], 'ویرایشگر گروهی قیمت');
+            self::register_core_dependent_service('order-notifications', [\JaamStore\Admin\NotificationsTab::class, 'register'], 'اعلان سفارش');
         }
     }
 

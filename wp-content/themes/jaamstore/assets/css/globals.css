@@ -253,8 +253,14 @@ main {
   text-decoration-color: var(--c-eac000);
   text-decoration-thickness: 2px;
 }
+/* WCAG 1.4.12 (closure H): the trail wraps instead of clipping.
+   Forced letter/word spacing must not cut breadcrumb text off behind
+   overflow:hidden + ellipsis; items wrap to the next line (and long
+   labels wrap inside the item) so no content is lost. A trail that
+   fits on one line renders exactly as before. */
 .crumbs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
   max-width: 100%;
@@ -262,14 +268,13 @@ main {
   font-size: 13px;
   line-height: 1.7;
   margin-bottom: 24px;
-  white-space: nowrap;
-  overflow: hidden;
 }
 .crumbs > span {
   display: flex;
   align-items: center;
   gap: 7px;
   min-width: 0;
+  max-width: 100%;
 }
 .crumbs > span:not(:last-child) {
   flex: 0 1 auto;
@@ -281,19 +286,21 @@ main {
   align-items: center;
   min-height: 44px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .crumbs > span:last-child {
-  flex: 1 1 auto;
+  /* Basis 0: the current item shrinks and its label wraps in-row
+     instead of pushing the whole trail onto a second line. */
+  flex: 1 1 0;
   min-width: 0;
 }
 .crumbs > span:last-child {
   color: var(--text);
 }
 .crumbs > span > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .crumbs svg {
   color: var(--c-969aa3);
@@ -604,8 +611,13 @@ main {
     --wrap: 94vw;
     --nav-height: calc(66px + env(safe-area-inset-bottom));
   }
+  /* Page-end space must clear the whole fixed bar stack (bottom nav +
+     sticky-buy + tray), not only the nav: --scroll-pad-bottom is the
+     coordinator-maintained stack height + gap (closure H, T42).
+     scroll-padding alone creates no scrollable space, so the last
+     focusable link stayed under the sticky-buy bar. */
   body {
-    padding-bottom: var(--nav-height);
+    padding-bottom: var(--scroll-pad-bottom);
   }
   .inner-page {
     padding-block: 20px 52px;
@@ -691,13 +703,13 @@ main {
     gap: 3px;
   }
   /* Deep trail: keep home, parent (penultimate) and current; hide
-     earlier middles so the current item is never pushed off-screen. */
+     earlier middles so the current item is never pushed off-screen.
+     The current label wraps (WCAG 1.4.12) instead of ellipsizing. */
   .crumbs > span:not(:last-child):not(:nth-last-child(2)) {
     display: none;
   }
   .crumbs > span:last-child > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
   .empty-state,
   .success-box,

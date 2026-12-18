@@ -1,7 +1,30 @@
-Vazirmatn Variable — font asset record (plan 01/02 §3, §3.1; JS-P1-T15/T41)
+Vazirmatn Variable — font asset record (plan 01/02 §3, §3.1; JS-P1-T15/T41; ADR-029)
 
-Expected file: vazirmatn-variable.woff2 (ONE variable file, wght 400-900)
-License: SIL Open Font License 1.1 (OFL-1.1)
+Shipped file: vazirmatn-variable.woff2 (ONE variable file, wght 400-900)
+License: SIL Open Font License 1.1 (OFL-1.1), full text in OFL.txt beside
+this file. No Reserved Font Name is declared in the copyright line, so the
+subset/clamp derivation below keeps the Vazirmatn name under OFL-1.1.
+
+Owner delivery (2026-12-17): Reza delivered vazirmatn-v33.003_0_9oeh.zip;
+upstream file fonts/webfonts/Vazirmatn[wght].woff2, Vazirmatn Version
+33.003, 111152 bytes, wght axis 100-900 (default 400), cmap 811
+codepoints, 1333 glyphs.
+upstream sha256: 4e3fa217d38fdafc1fea4414ceb58ca5e662cf0ab5fa735a8c8c20e8b42cad92
+
+Derivation (scripts/build-font.py --source <upstream.woff2>, fontTools
+4.46.0 + brotli 1.1.0, measured 2026-12-17): subset to exactly the locked
+unicode-range of assets/css/fonts.css (all layout features and name
+records kept), then clamp wght to 400-900 (plan §3: unused 100-300
+weights are not kept in the file). Shipped result: 58976 bytes, cmap 364
+codepoints, 824 glyphs, fvar wght 400-900, mandatory glyph set of
+01/02 §3 complete, GSUB/GPOS feature lists identical to upstream.
+shipped sha256: caf60dbcb74f9fe2533b4af995db412898f8f4822c978c42e45bf32e6d52c103
+
+Budget: README §7 font cap 128KB (131072 bytes), locked by ADR-029 from
+the T41 spike; shipped 58976 bytes is 45.0% of cap (headroom 72096
+bytes). One font request on the front (preload, same file), no static
+weights, no second file, no CDN.
+
 Reference evidence (transferable, measured in phase 0):
   - @fontsource/vazirmatn ^5.3.1 in refrence/package.json; lockfile resolves
     5.3.1, license OFL-1.1; refrence/src/app/layout.tsx imports six static
@@ -10,15 +33,5 @@ Reference evidence (transferable, measured in phase 0):
     34 intermediate (450:1, 550:4, 650:12, 750:11, 850:6) — plan/00/css-inventory.md.
     The 111/41 count includes deleted telegram.css demo and is not governing.
 
-BLOCKER — file not present, size NOT measured (no invented number):
-  Searched 2026-12-17: zero font files in refrence/, wp-content/, assets-src/;
-  no refrence/node_modules; root node_modules has no @fontsource package.
-  The variable build (@fontsource-variable/vazirmatn or upstream OFL release)
-  is not in the tree or the reference lockfile, so the real variable file
-  size, fvar wght axis and cmap coverage cannot be measured locally.
-  Provisional cap stays the README §7 font row; G1 is RED until JS-P1-T41
-  runs: obtain the OFL variable file, record version+sha256 here, read fvar
-  with fontTools, subset only the same single file with the locked
-  unicode-range in assets/css/fonts.css, re-read fvar+cmap (mandatory glyph
-  set §3), record byte size before/after subset and font request count.
-  No static weights, no second file, no CDN.
+Gate check: python3 scripts/build-font.py --check (size cap, fvar axis,
+mandatory cmap glyphs, shipped sha256 against this record).

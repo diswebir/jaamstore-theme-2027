@@ -1,0 +1,6 @@
+# Audit r7 synthesis
+Arch9.55 WP9.87 UX9.78 SEO9.70 Sec9.55doc QA9.28 Merchant9.65 PM9.60 = 76.98/8=9.6225 >9.5. Proven defects remain, no commit yet.
+A core: parse exactly as Woo all priority-0 guards absint/wc_clean(wp_unslash), bulk negative product_id, schedule day-truncation judging, negative order_id remove/mark, REST meta id-form+line meta+sku+name/tax_class, timed sale-date form bounds, audit refund/download proof, lease >900s, enumeration refunds/preview batch wp/v2 importer actions; rollback all-conflict terminal state, recovery examined-work budget + stuck preload bound + rearm, rollback rowsByIds prefetch, VariationBulkGuard N+1 prefetch.
+B theme: price-result kind labels+Persian error map all codes+continue lock/busy, picker note/readonly naming/focus-steal guard, focal empty axis, bdi batch, email Persian, pct99, bulk 10-20 confirm alternative path sentence.
+C docs: PM stale mirrors denominator80/87 baseline1790/2203/2921 G2 r6/r7 bullet BUILD-STATE paragraph session mtime, QA G2 item9+checker docstring, README §7 numbers 26392/16459, §2.1 names send_order_details.
+E live negative probes zero-change + suites + checker refresh LAST. Audit r8 confirmation; commit if avg>9.5 no proven defects. G2/T56 owner questions stand, no push.

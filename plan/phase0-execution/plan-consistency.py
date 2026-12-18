@@ -4,11 +4,15 @@
 plan-consistency — بررسی مکانیکی خودِ پلن (00/06 §7، تسک JS-P0-T73)
 اجرا:  python3 plan/phase0-execution/plan-consistency.py [--root <repo>]
 خروجی: گزارش مارک‌داون روی stdout؛ کد خروج 0 = سبز، 1 = قرمز.
-دامنه پارس تسک: plan/**/*.md به‌جز plan/reviews/ و plan/phase0-execution/
-       (تسک فقط در سند پلن تعریف می‌شود). دامنه grep مقابله ۸ گسترده‌تر است:
-       گزارش‌های اجرای فاز ۰ در plan/phase0-execution/*.md هم داخل‌اند و فقط
-       زیرپوشه‌های ممیزی/اصلاح (audit-round-*/fix-round-*/، نقل الگو به‌عنوان
-       شاهد) و خروجی تولیدی plan-consistency-output.md بیرون‌اند (00/06 §7).
+دامنه پارس تسک و grep مقابله ۸ هر دو از یک فهرست می‌آیند:
+       plan/**/*.md به‌جز plan/reviews/ و plan/phase0-execution/،
+       به‌علاوه گزارش‌های سطح بالای فاز ۰ در plan/phase0-execution/*.md
+       به‌جز خروجی تولیدی plan-consistency-output.md. پس زیرپوشه‌های
+       ممیزی/اصلاح فاز ۰ (phase0-execution/audit-round-*/fix-round-*/)
+       بیرون‌اند، ولی گزارش‌های ممیزی/اصلاح فازهای ۱ و ۲
+       (phase1-execution/ و phase2-execution/ audit-round-*/fix-round-*/)
+       داخل دامنه‌اند و برخوردشان allowlist اثرانگشت‌دار می‌خواهد؛
+       شمار سند خروجی با فرود هر گزارش تازه بالا می‌رود (00/06 §7).
 هشت مقابله 00/06 §7 مکانیکی پیاده شده؛ ورودی ناموجود (manifest بصری) صریح
 «ناموجود» هشدار می‌گیرد، نه سبز جعلی، و manifest موجود اعتبارسنجی کامل می‌شود.
 """
@@ -339,6 +343,45 @@ ALLOW8 = {
     ("plan/phase1-execution/audit-round-4/seo-perf.md", "budget"): ("گزارش ممیزی دور ۴ فاز ۱: اندازه‌گیری شاهدی preload و انیمیشن هیرو، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی ریزاصلاح دور ۴)", ("۴۶٫۸٪", "اسکلتون و لوگو بسته‌اند")),
     ("plan/phase1-execution/fix-round-4/A.md", "budget"): ("گزارش اصلاح دور ۴ فاز ۱: سقف اسکن هویت دیسک SVG است، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی ریزاصلاح دور ۴)", "۱۶MiB"),
     ("plan/phase1-execution/audit-round-5/seo-perf.md", "budget"): ("گزارش ممیزی دور ۵ فاز ۱: اندازه‌گیری شاهدی preload هدر و سهم آن از CSS محتوا است، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی نهایی دور ۵)", "۴۷٫۵٪ CSS محتوا"),
+    ("plan/phase2-execution/builder-B.md", "budget"): ("گزارش سازنده B فاز ۲: اندازه‌گیری شاهدی حجم پنل در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی فاز ۲)", ("8190", "gzip")),
+    ("plan/phase2-execution/audit-round-1/seo-perf.md", "budget"): ("گزارش ممیزی دور ۱ فاز ۲: اندازه‌گیری شاهدی وزن پنل/متاباکس/بسته در برابر سقف‌های حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۱ E)", ("سقف ۱۸KB", "۱۱KB gzip", "۸۱۲KB")),
+    ("plan/phase2-execution/audit-round-1/wp-woo.md", "capability-second-matrix"): ("گزارش ممیزی دور ۱ فاز ۲: تیتر یافته نشت نقش است، جدول ماتریس دوم نیست (یکپارچه‌سازی اصلاح دور ۱ E)", "ماتریس نقش روی سطح‌های بومی نشت دارد"),
+    ("plan/phase2-execution/fix-round-1/A.md", "coupon_cap_exceeded"): ("گزارش اصلاح دور ۱ فاز ۲: نام شکل رد گارد کوپن پیاده‌شده در هسته است، حکم دوم نیست (یکپارچه‌سازی E)", "Rejection shape `coupon_cap_exceeded`"),
+    ("plan/phase2-execution/fix-round-1/B.md", "budget"): ("گزارش اصلاح دور ۱ فاز ۲: اندازه‌گیری شاهدی باندل ادمین در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی E)", "4665 بایت"),
+    ("plan/phase2-execution/fix-round-1/C.md", "budget"): ("گزارش اصلاح دور ۱ فاز ۲: اندازه‌گیری شاهدی باندل ادمین در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی E)", "4612B"),
+    ("plan/phase2-execution/audit-round-2/security.md", "coupon_cap_exceeded"): ("گزارش ممیزی دور ۲ فاز ۲: نام شکل رد گارد کوپن در شاهد زنده است، حکم دوم نیست (یکپارچه‌سازی اصلاح دور ۲ E)", "REST batch ساخت ۱۰۰٪"),
+    ("plan/phase2-execution/audit-round-2/seo-perf.md", "budget"): ("گزارش ممیزی دور ۲ فاز ۲: اندازه‌گیری شاهدی وزن پنل/بسته در برابر سقف‌های حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۲ E)", ("بودجه و بسته را", "بیرون بودجه JS", "۱۷٫۸KB gzip منبع", "رشد JS بخش B/C به‌روز نشده", "۹۰۰KB خام")),
+    ("plan/phase2-execution/audit-round-2/wp-woo.md", "capability-second-matrix"): ("گزارش ممیزی دور ۲ فاز ۲: تیتر یافته ماتریس نقش یگانه است، جدول ماتریس دوم نیست (یکپارچه‌سازی اصلاح دور ۲ E)", "ماتریس نقش / meta-cap"),
+    ("plan/phase2-execution/fix-round-2/A.md", "coupon_cap_exceeded"): ("گزارش اصلاح دور ۲ فاز ۲: نام شکل رد گارد کوپن پیاده‌شده در هسته است، حکم دوم نیست (یکپارچه‌سازی E)", "seller stamp) rejected 403"),
+    ("plan/phase2-execution/fix-round-2/C.md", "budget"): ("گزارش اصلاح دور ۲ فاز ۲: اندازه‌گیری شاهدی حجم بسته در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی E)", "ZIP ذخیره‌ای ۲٫۲۷MB"),
+    ("plan/phase2-execution/audit-round-3/security.md", "coupon_cap_exceeded"): ("گزارش ممیزی دور ۳ فاز ۲: نام شکل رد گارد کوپن در شاهد زنده است، حکم دوم نیست (یکپارچه‌سازی اصلاح دور ۳ E)", ("403 `coupon_cap_exceeded` و کوپنی ساخته نشد؛", "`amount=\"NaN\"` هم 403 `coupon_cap_exceeded`")),
+    ("plan/phase2-execution/audit-round-3/seo-perf.md", "budget"): ("گزارش ممیزی دور ۳ فاز ۲: اندازه‌گیری شاهدی وزن پنل/بسته در برابر سقف‌های حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۳ E)", ("بیرون بودجه §۷؛ وزن واقعی صفحه پنل", "بسته ۱۲۵ مدخل و ۱٬۱۳۶٬۰۱۵ بایت", "۱۳۷بایتی گیت بودجه JS")),
+    ("plan/phase2-execution/fix-round-3/B.md", "budget"): ("گزارش اصلاح دور ۳ فاز ۲: اندازه‌گیری شاهدی گراف JS پنل در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی E)", ("**۱۸٬۲۴۰** gzip، زیر سقف حاکم", "حاشیه گراف JS پنل فقط ۱۹۲ بایت")),
+    ("plan/phase2-execution/fix-round-3/C.md", "budget"): ("گزارش اصلاح دور ۳ فاز ۲: همگام‌سازی عددهای بودجه سند یکپارچه‌سازی با اندازه‌گیری شاهدی، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی E)", "عددهای بودجه `integration.md` کهنه"),
+    ("plan/phase2-execution/integration.md", "budget"): ("سند یکپارچه‌سازی فاز ۲: اندازه‌گیری شاهدی گراف JS پنل در برابر سقف حاکم README §۷ با مبنای صریح، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۳ C/E)", "حاکم JS ادمین §۷ برابر 18432 بایت است"),
+    ("plan/phase2-execution/audit-round-4/qa.md", "budget"): ("گزارش ممیزی دور ۴ فاز ۲: اندازه‌گیری شاهدی حاشیه گراف JS پنل و رچت در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۴ E)", ("حاشیه گراف JS پنل ۱۸۴ بایت", "تراش گراف JS پنل تا حاشیه دست‌کم ۵۰۰ بایت")),
+    ("plan/phase2-execution/audit-round-4/seo-perf.md", "budget"): ("گزارش ممیزی دور ۴ فاز ۲: اندازه‌گیری شاهدی گراف JS پنل و وزن HTML در برابر سقف‌های حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۴ E)", ("گراف JS پنل ۱٬۴۵۳ بایت", "۴۴۰ بایت gzip بهتر است", "۱٬۴۵۳ بایت gzip منبع به JS اضافه کردند", "۲٬۰۸۸ بایت gzip از HTML فیکسچر", "رچت JS پنل cap−100 با حاشیه ۱۸۴ بایت", "تراش گراف JS پنل دست‌کم ۱٬۵۰۰ بایت")),
+    ("plan/phase2-execution/audit-round-4/wp-woo.md", "budget"): ("گزارش ممیزی دور ۴ فاز ۲: اندازه‌گیری شاهدی وزن پنل و حاشیه JS در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۴ E)", "وزن پنل: زمینه کامل در هر بارگذاری، حاشیه JS ‏184 بایت"),
+    ("plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md", "budget"): ("ADR-029 اسپایک فونت: اندازه‌گیری شاهدی فایل تحویلی در برابر سقف قفل‌شده README §7، بازچاپ عدد بودجه مسیر نیست (بستن فاز ۱ F)", "اسپایک فونت `JS-P1-T41` و قفل بودجه فونت"),
+    ("plan/gate-records/G1.md", "budget"): ("رکورد G1 بستن F: شاهد اندازه‌گیری فونت تحویلی و قفل بودجه ADR-029 در برابر سقف حاکم README §7، بازچاپ عدد بودجه مسیر نیست", ("روی سقف 128KB قفل شد", "قفل بودجه سقف 128KB")),
+    ("plan/phase1-execution/task-ledger.md", "budget"): ("دفتر فاز ۱ بستن F: شاهد اندازه‌گیری فونت T15/T28/T41 در برابر سقف قفل‌شده README §7، بازچاپ عدد بودجه مسیر نیست", ("مشتق تحویلی 58976 بایت (subset+clamp", "سقف 128KB و فایل 58976", "مشتق تحویلی 58976 بایت با اسپایک عددی")),
+    ("plan/phase1-execution/closure-font-decisions-2026-12-17.md", "budget"): ("گزارش بستن F: قفل بودجه فونت ADR-029 با اندازه‌گیری شاهدی در برابر سقف حاکم README §7، بازچاپ عدد بودجه مسیر نیست", ("قفل بودجه (ADR-029 و ردیف فونت README §7): سقف همان 128KB", "45.0٪ سقف است (حاشیه 72096 بایت)")),
+    ("plan/phase2-execution/fix-round-3/E-integration.md", "budget"): ("گزارش یکپارچه‌سازی اصلاح دور ۳ فاز ۲: حاشیه اندازه‌گیری‌شده گراف JS پنل در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (E)", "حاشیه گراف JS پنل 184 بایت است"),
+    ("plan/phase1-execution/closure-e2e-fix-h.md", "budget"): ("گزارش بستن H: شاهد اندازه‌گیری باندل CSS و فونت تحویلی پس از اصلاح دو قرمز e2e، بازچاپ عدد بودجه مسیر README §۷ نیست", "باندل CSS: 18 فایل و drift صفر"),
+    ("plan/gate-records/G2.md", "budget"): ("رکورد G2 اصلاح دور ۵: شاهد اندازه‌گیری فونت تحویلی و گراف پنل در برابر سقف‌های حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی E)", ("فونت وزیرمتن تحویلی تک‌فایل 58976 بایت", "گراف اولیه پنل 16808")),
+    ("plan/phase2-execution/audit-round-5/merchant.md", "budget"): ("گزارش ممیزی دور ۵ فاز ۲ (فروشنده): اندازه‌گیری شاهدی وزن صفحه در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۵ E)", "وزن کامل صفحه حدود ۱٫۸۷ مگابایت gzip"),
+    ("plan/phase2-execution/audit-round-5/seo-perf.md", "budget"): ("گزارش ممیزی دور ۵ فاز ۲ (SEO/پرف): اندازه‌گیری شاهدی حجم بسته در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۵ E)", "بسته ۱۳۱ مدخل و حدود ۱٫۲۲ تا ۱٫۲۷ مگابایت"),
+    ("plan/phase2-execution/audit-round-5/ux-ui.md", "budget"): ("گزارش ممیزی دور ۵ فاز ۲ (UX/UI): اندازه‌گیری شاهدی فونت تحویلی در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۵ E)", "وزیرمتن Variable subset+clamp، 58976 بایت"),
+    ("plan/phase2-execution/fix-round-5/C.md", "budget"): ("گزارش اصلاح دور ۵ فاز ۲ (C): اندازه‌گیری شاهدی CLS در برابر سقف spec، بازچاپ عدد بودجه مسیر README §۷ نیست (یکپارچه‌سازی E)", "هر چهار **CLS = 0** (زیر سقف 0.1"),
+    ("plan/phase2-execution/fix-round-5/C.md", "cell-count-549"): ("گزارش اصلاح دور ۵ فاز ۲ (C): ۵۴۹ زیرمجموعه اجراپذیرنبودن از ماتریس ۵۶۷ سلولی قالب‌های فاز ۴–۷ است، شمارش کل ماتریس نیست (یکپارچه‌سازی E)", "۵۴۹ سلول ماتریس بصری قالب‌های فاز ۴–۷‌اند"),
+    ("plan/phase2-execution/audit-round-6/qa.md", "cell-count-549"): ("گزارش ممیزی دور ۶ فاز ۲ (QA): 549 زیرمجموعه اجراپذیرنبودن از ماتریس ۵۶۷ سلولی قالب‌های فاز ۴–۷ است، شمارش کل ماتریس نیست (یکپارچه‌سازی اصلاح دور ۶ E)", "549 سلول تا فرود قالب‌های فاز ۴–۷ شاهد"),
+    ("plan/phase2-execution/audit-round-6/qa.md", "budget"): ("گزارش ممیزی دور ۶ فاز ۲ (QA): اندازه‌گیری شاهدی حاشیه گراف JS پنل در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۶ E)", "حاشیه گراف JS پنل 124 بایت"),
+    ("plan/phase2-execution/audit-round-6/seo-perf.md", "budget"): ("گزارش ممیزی دور ۶ فاز ۲ (SEO/پرف): اندازه‌گیری شاهدی وزن صفحه پنل در برابر سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (یکپارچه‌سازی اصلاح دور ۶ E)", "gzip حدود ۱٫۸۷ مگابایت"),
+    ("plan/phase2-execution/audit-round-6/ux-ui.md", "cell-count-549"): ("گزارش ممیزی دور ۶ فاز ۲ (UX/UI): ۵۴۹ زیرمجموعه اجراپذیرنبودن از ماتریس 567 سلولی قالب‌های فاز ۴–۷ است، شمارش کل ماتریس نیست (یکپارچه‌سازی اصلاح دور ۶ E)", ("۵۴۹ سلول قالب فاز ۴ تا ۷ است", "۵۴۹ سلول قالب فاز ۴ تا ۷ باز است")),
+    ("plan/phase2-execution/audit-round-6/wp-woo.md", "cell-count-549"): ("گزارش ممیزی دور ۶ فاز ۲ (WP/Woo): ۵۴۹ زیرمجموعه اجراپذیرنبودن از ماتریس بصری قالب‌های فاز ۴–۷ است، شمارش کل ماتریس نیست (یکپارچه‌سازی اصلاح دور ۶ E)", "ماتریس بصری ۵۴۹ سلول فازهای ۴–۷"),
+    ("plan/phase2-execution/fix-round-6/E-integration.md", "budget"): ("گزارش یکپارچه‌سازی اصلاح دور ۶ فاز ۲ (E): حاشیه اندازه‌گیری‌شده چانک‌های JS پنل در برابر بودجه‌های حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (E)", "Picker/tools/apply JS headroom is thin (16–47 bytes)"),
+    ("plan/phase2-execution/fix-round-9/A.md", "limit-cap"): ("گزارش اصلاح ریز دور ۹ فاز ۲ (A): سقف نمایش صف دسته‌های مسدود در قرارداد core است، حکم limit مسیر README §۷ نیست (یکپارچه‌سازی E)", "blockedQueueView(actorId,isAdmin,limit=50)"),
+    ("plan/phase2-execution/fix-round-9/B.md", "limit-cap"): ("گزارش اصلاح ریز دور ۹ فاز ۲ (B): سقف نمایش صف دسته‌های مسدود در قرارداد core است، حکم limit مسیر README §۷ نیست (یکپارچه‌سازی E)", "blockedQueueView(int $actorId, bool $isAdmin, int $limit = 50)"),
 }
 # BEGIN allowlist-line-hashes (scripts/refresh-allowlist-hashes.py)
 # اثرانگشت = sha256 خط کامل (strip)؛ زیررشته به‌تنهایی معاف نمی‌کند.
@@ -370,6 +413,45 @@ ALLOW8_LINE_HASHES = {
     ('plan/phase1-execution/audit-round-4/seo-perf.md', 'budget'): ("86eb985c5ee92cd72df3f91676bfe8a5832e89269ad41969a42e53ee2f9f4070", "38085cdccf5fd0b449c5481bca0f339ea520dc8c3a4114dc4e79a226abe508f4"),
     ('plan/phase1-execution/fix-round-4/A.md', 'budget'): ("274d9895a67dc82b70d6a2be8abdfb4e5afd2c0e8e1fdcbf4088787a50502ce4",),
     ('plan/phase1-execution/audit-round-5/seo-perf.md', 'budget'): ("5b179838f4152f0740cd96e3bc8e13481b05bc6a5fa2a9df4351fb6b36733a54",),
+    ('plan/phase2-execution/builder-B.md', 'budget'): ("b4f724931a16b36191482fbf47c6634ac279111dd5681b2a754d3f44e69d11fd", "e483a7a652f84e1c86b68a527b908b1f9e65a05abe6a9ef7ee264fb6ff54db36", "eea83d1ce7012b64ebc21b6fe0c6b312298bbfa51bba78f04312b4118ef827da"),
+    ('plan/phase2-execution/audit-round-1/seo-perf.md', 'budget'): ("ac888eab578cd4c25ff930ff01c4f398692f210e277681a549475c1bf70f07d1", "c666cf174a32fd6654e2599bc6c23fd2389120239caa840bb3651ee8b765a4f2", "a655ca286477f0e1f98270ada89d288e53d6ec0b897d6a30b8aafafceac1ee39"),
+    ('plan/phase2-execution/audit-round-1/wp-woo.md', 'capability-second-matrix'): ("c202aefa1cad064742f6eb3691effc82f8d4f49a05184155c745520957d180b4",),
+    ('plan/phase2-execution/fix-round-1/A.md', 'coupon_cap_exceeded'): ("6c908a92ec8699112a8c4c0a7441ed742545bc62907d3b0d2c1997ac7c772e74",),
+    ('plan/phase2-execution/fix-round-1/B.md', 'budget'): ("16990bfb9c7bde94ba2605eaadf6aac54b7f820f17e58221293eb51bc10f58f4",),
+    ('plan/phase2-execution/fix-round-1/C.md', 'budget'): ("523e23c91c7a01cd5b8f9716131c83e087043b3f2564c25a436972b702982117",),
+    ('plan/phase2-execution/audit-round-2/security.md', 'coupon_cap_exceeded'): ("ced322914aa29f965239181f9098ed39c56a2706c4465475ab57386e1355ae18",),
+    ('plan/phase2-execution/audit-round-2/seo-perf.md', 'budget'): ("4315f81d045a180f06c2200d2ed4552f1f297656ee23b9fb02d853179d03f0ae", "56a83825166e17409c6466f207dd2b65bab0bdc73de309443a17c44ab7c3855a", "0b3669dd28272939ab60405c74e2b2ca5d909b03654dfe52a2265d96e2458077", "e6a4a38b740ddcceb164d37b8bc50a365a22bc273116d3a59f6fb00990047808", "5bdb04fdf9347b2bd6aafa07d164e4339cd9f69ba5b44e0412b21142a645bcf5"),
+    ('plan/phase2-execution/audit-round-2/wp-woo.md', 'capability-second-matrix'): ("8b44f75dc72f49af650c2e6d3c990a8c217b073d7904bd227aaecc4b0ac73438",),
+    ('plan/phase2-execution/fix-round-2/A.md', 'coupon_cap_exceeded'): ("fc079ab4cf007cfc0b47a4bf7a48157fb5e3862e8efe1dd9540c51a2e276a09b",),
+    ('plan/phase2-execution/fix-round-2/C.md', 'budget'): ("44e613a447e05b50d746a46e9decf0de43be9d739ad693e7a11d8d1b130529dc",),
+    ('plan/phase2-execution/audit-round-3/security.md', 'coupon_cap_exceeded'): ("0d30b5b68d3fad6d5c11a8585ccfdf562589a8b54bfe3d82a7d08f6cdb8426c0", "27bea9ab713bfba434c283c3417162c2e4dd4d3ce6732671900f740fab1a71be"),
+    ('plan/phase2-execution/audit-round-3/seo-perf.md', 'budget'): ("b1f47529907d7e024a35fc8aee6ac7cefc5a5e706a7e00b8ecaba9cf3d254473", "0ad6526f808c3611143f5a8075c1f90ccfe4c3ae8b1214f3354ed16ca347f821", "3ce47bb9cf9c3337b5e3e63718809cbceb66228d3596b8c0b51ec7f84e9c2eca"),
+    ('plan/phase2-execution/fix-round-3/B.md', 'budget'): ("66c470594aeedf7af614558b445ab219f03c6680bfdcd64026191375efd65345", "92256e241c9986bc95eb0c01b3f7a19e4d45273879fbef2a604d5244b7768c83"),
+    ('plan/phase2-execution/fix-round-3/C.md', 'budget'): ("d43bcf58e3c1c3775d4f25d21c4b5df1f68f014c32bb64ca652786d4a577576e",),
+    ('plan/phase2-execution/integration.md', 'budget'): ("df9f273d4e3f7922d66b943cc2eca3966db252992471550dc8ffcaa8a4d26cef",),
+    ('plan/phase2-execution/audit-round-4/qa.md', 'budget'): ("60b79a9e086eb56139fd7a5f60838316e90e553e34dee46e12516e68fbb12b0d", "37864f18b4852b7c6685a20d2b7c5324d92c2a45a95d60d09316dc1704aca628"),
+    ('plan/phase2-execution/audit-round-4/seo-perf.md', 'budget'): ("f177b0b512cf947e46cd76f2d7268400794d7e10f8a008a5ffd035e018a2d052", "37ca90ef36c14625b6456c0ba413b5fcddea4d8a69322f2eac469100d5be4fec", "ee1df9b78cc54c4b7b98c294df5234286aaf0a2ca45a931147c8e9bd908ced08", "e5264eb5a6370ca2de49528837cc0116b72ca96c390e9421efc59b6c66322fbe", "e10d22166e6d2c4277212232329757d167d05a5c5ef6ad64db692eb2a7c8b3d7", "dd8769772859b049f02210a52fe6cba14159af8b2829106ea46121e949be14ad"),
+    ('plan/phase2-execution/audit-round-4/wp-woo.md', 'budget'): ("9de186aae020bcf8aa8c5346a3b8eef77b5a277287ce7194c72ecafefe29c419",),
+    ('plan/00-discovery-and-architecture/08-decisions-risks-and-traceability.md', 'budget'): ("8910e3f2bdcc239e47396c9c71621faaaa6c388bf0670ddfdf4488f263097c42",),
+    ('plan/gate-records/G1.md', 'budget'): ("d0eee40b896331f8dd6f8a82318813861be0043a4dbb213b799bad6d23345dc3", "c8bea1a5fc852f3411c4e61754f8f10dc89e6d582b1ed8b02a8ea3cd4cc2b446"),
+    ('plan/phase1-execution/task-ledger.md', 'budget'): ("34896458bc59c6ee725c86847e81dae8263b3b1d1c285f5c6843070b5141f1be", "152c42cdfc839c6be1536431dc2edfaf6a38d7181a0e7d6dc95e4c8a6d6948ae", "2f77e24378b807e994d0171970a2f457ce814e115e24721f9cda368fa3cceb2d"),
+    ('plan/phase1-execution/closure-font-decisions-2026-12-17.md', 'budget'): ("cec4bda3e152542c4ed8cbf85493f8ec290ba2f3f07d797599aaf92d8252e4af", "84c8530a69c7b6411aa95c9c8b8ba23e6cbda1ca9a0a955e42f7e26d8d8e16a1"),
+    ('plan/phase2-execution/fix-round-3/E-integration.md', 'budget'): ("0db5abe5dd034fdfd690dfbc31ddd8fc04df5218506ac3496bca77dda83a4769",),
+    ('plan/phase1-execution/closure-e2e-fix-h.md', 'budget'): ("68f8232b325523c4e58c20b7bad12795fe2d01bdd307082b3eb66e5b17dc9335",),
+    ('plan/gate-records/G2.md', 'budget'): ("4a254c781350459f3bdc4bc28e0a67200f3eed761d011a4f92371a9cbc28ec05", "36bc94dadf14fd713c33c70e0937316b67c3efce39825f58f440ab42bb3ebca9"),
+    ('plan/phase2-execution/audit-round-5/merchant.md', 'budget'): ("323cacb5a78dacb45ad6c5bb811f19711c76ea23581f4f17a7c377221c65a96c",),
+    ('plan/phase2-execution/audit-round-5/seo-perf.md', 'budget'): ("24790fe6adce7076cd440d68c2cdf52d42509fbafcd026258dbbe36346879b82",),
+    ('plan/phase2-execution/audit-round-5/ux-ui.md', 'budget'): ("c3937850353b338ea3863e2e6d34c1a2f21c1d39f7929e513c66280a6ecfae27",),
+    ('plan/phase2-execution/fix-round-5/C.md', 'budget'): ("9e9e6931256cc2fcd0b235ee7353c71b79ec1bb175a1f185d359020161727799",),
+    ('plan/phase2-execution/fix-round-5/C.md', 'cell-count-549'): ("e38fd60e7ff421f9751c04223a6e3258239c2d2ece379df4fab9af4a6230eb26",),
+    ('plan/phase2-execution/audit-round-6/qa.md', 'cell-count-549'): ("fbed3b78c1734e505379613ad2f6c99c009848f4e90a29998d99dbaf8636456a",),
+    ('plan/phase2-execution/audit-round-6/qa.md', 'budget'): ("0126cce66193033d09c320ceb919ae951826f2cfb4a5775eb1af8220239936ca",),
+    ('plan/phase2-execution/audit-round-6/seo-perf.md', 'budget'): ("41b06da2a822aeabce8f903f3c39b26f20f6552603dbf787af00d4fb78fd9b98",),
+    ('plan/phase2-execution/audit-round-6/ux-ui.md', 'cell-count-549'): ("24aee32a45dc3a5638d52cf25a90bb65aa86a31d65b2d87ca07c137e5aba9103", "fec093bcaae4b5d6ceb85fc691eea744097256ad96a4ba660123c8a3c20844c1"),
+    ('plan/phase2-execution/audit-round-6/wp-woo.md', 'cell-count-549'): ("f8e9172b061eefcaee2af225e183c6b16d26047f20b5cee3cce15ea5d9cb9728",),
+    ('plan/phase2-execution/fix-round-6/E-integration.md', 'budget'): ("e90ecc69a1fb86844cd39793f7fc6dae66504b5eadbd45c3ff45cfdbbdb31eb8",),
+    ('plan/phase2-execution/fix-round-9/A.md', 'limit-cap'): ("917d42aa3552113c532aec61edcf4b66e1904371bf880e32f09857e956c1c4f9",),
+    ('plan/phase2-execution/fix-round-9/B.md', 'limit-cap'): ("9df2912d7af592c369d438ee8ae954048e79a55b02d73229e9ecd5f21921527f",),
 }
 ALLOW_NEGATION_LINE_HASHES = {
     'plan/00-discovery-and-architecture/04-contracts-and-data-model.md': ("9a35e6c3f71240966b74e56adaefd931708d83c66e9436188e5e92930e08d894", "ebdb238021201a9d18e951ae2a533b3544bfd1c9df1c1c43ba8bd04417d8bbd7", "e7a8aa5170def558b58f50d6965a04a0db5c6586621fbdeff8654f6add13c6ec", "b4e0a0d8fb67024508703dfaebb1a28e67ccbdf75f5a96962955bd86f4ce1aca", "15c2dba653935ad90b00199c676b1f08fbf639db623e02b5ea7c3e3e2844f334", "01a72b3b21b01e2eae6f1a6719d9a16fa3a3773250571f0a3791dee3d6fa7414", "478527940ab5d00615277a176be3d7c49e5747849450335e5323d8a6b62e979f", "c468ae2f82298d157e8b91affc8d0fce8bd560b3fbe1de86ec84ed15bf33a5a6", "80bbcd60b1f5895bb51b4c01bb0222199c5a71f47bea662472b87db2d5bbf67c", "80ac4e069fa161a3af1d76f076fae53c13037408c52ded2f5eac3da930b63505"),
@@ -1724,7 +1806,8 @@ def main():
     # می‌کنند (workflow و اسکریپت‌های بسته‌ساز/مشتق/پوشش و .distignore و
     # تست‌ها و اصل‌های assets-src و lockfileها و کانفیگ ابزار) تا شاهد
     # بسته‌سازی و CI هم به هش گره بخورد. خروجی تولیدی و زیرپوشه‌های
-    # ممیزی/اصلاح بیرون‌اند تا نوشتن خروجی هش را عوض نکند. لاگ ضربان
+    # ممیزی/اصلاح فاز ۰ بیرون‌اند تا نوشتن خروجی هش را عوض نکند؛
+    # گزارش‌های ممیزی/اصلاح فاز ۱ و ۲ داخل دامنه grep و هش‌اند. لاگ ضربان
     # (WATCHDOG-LOG و بخش Heartbeat در BUILD-STATE) بیرون هش است: هر
     # ۱۰ دقیقه عوض می‌شود و حکم حاکم نیست؛ بخش وضعیت BUILD-STATE داخل
     # هش می‌ماند. grep مقابله ۸ روی هر دو فایل سر جایش است.
@@ -1754,11 +1837,11 @@ def main():
     print(f"تاریخ اجرا (UTC): {now}؛ هش محتوای درخت بررسی‌شده (sha256 مسیر نسبی و بایت "
           f"{fa_num(len(hashed) + 1)} فایل دامنه grep و JSON پلن و ابزار "
           f"(workflow و اسکریپت‌ها و .distignore و تست‌ها و assets-src و lockfileها) "
-          f"و خود اسکریپت؛ خروجی تولیدی و زیرپوشه‌های ممیزی/اصلاح و لاگ ضربان "
+          f"و خود اسکریپت؛ خروجی تولیدی و زیرپوشه‌های ممیزی/اصلاح فاز ۰ و لاگ ضربان "
           f"(WATCHDOG-LOG و بخش Heartbeat در BUILD-STATE) بیرون‌اند): "
           f"`{digest.hexdigest()}`؛ هش HEAD گیت فقط برای ارجاع: `{tree}`\n")
     print(f"دامنه: {fa_num(len(files))} سند پلن برای پارس تسک و {fa_num(len(grep_files))} سند برای grep مقابله ۸ "
-          f"(اسناد پلن + گزارش‌های اجرای فاز ۰؛ به‌جز `reviews/` و زیرپوشه‌های ممیزی/اصلاح و خروجی تولیدی)؛ "
+          f"(اسناد پلن شامل گزارش‌های ممیزی/اصلاح فاز ۱ و ۲ + گزارش‌های سطح بالای اجرای فاز ۰؛ به‌جز `reviews/` و زیرپوشه‌های ممیزی/اصلاح فاز ۰ و خروجی تولیدی)؛ "
           f"{fa_num(len(tasks))} تسک پارس شد.\n")
     print("## یافته‌ها (شواهد)\n")
     for c, m in INFO: print(f"- **{c}**: {m}")

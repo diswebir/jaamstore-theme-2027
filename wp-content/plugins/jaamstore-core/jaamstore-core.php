@@ -49,9 +49,12 @@
  *   plan text 00/02 §2.1 now carries the same exception sentence
  *   (fix round 3, completed in micro-fix round 4); this comment is
  *   the code-side record of that contract.
- * - Activation creates no tables, roles or options in this step;
- *   domain schema arrives through the migration registry in later
- *   phases. The multisite guard runs before anything is created.
+ * - Activation (phase 2 fix round 1) creates the core tables, the
+ *   shop-manager role and the held-price escalation schedule — DDL
+ *   runs on activation / schema-version mismatch only, never per
+ *   request. The multisite guard runs before anything is created.
+ *   Deactivation strips core-granted caps and unschedules (data
+ *   kept); uninstall removes jaam options/tables/meta/caps.
  *
  * @package JaamStoreCore
  */
@@ -146,6 +149,28 @@ register_activation_hook(
 	__FILE__,
 	static function ( $network_wide ) {
 		if ( ! is_multisite() ) {
+			// Phase 2 schema + role + held escalation schedule.
+			// Direct requires: the autoloader is a post-guard
+			// service and activation precedes plugins_loaded.
+			$src = __DIR__ . '/src/';
+			foreach ( array(
+				'Roles/CapabilityMatrix.php', 'Roles/AuditLog.php',
+				'Roles/ShopManagerRole.php', 'Options/SchemaSetup.php',
+				'Pricing/HeldPriceEscalation.php',
+			) as $file ) {
+				if ( is_readable( $src . $file ) ) {
+					require_once $src . $file;
+				}
+			}
+			if ( class_exists( 'JaamStoreCore\\Options\\SchemaSetup' ) ) {
+				\JaamStoreCore\Options\SchemaSetup::createTables();
+			}
+			if ( class_exists( 'JaamStoreCore\\Roles\\ShopManagerRole' ) ) {
+				\JaamStoreCore\Roles\ShopManagerRole::ensure();
+			}
+			if ( class_exists( 'JaamStoreCore\\Pricing\\HeldPriceEscalation' ) ) {
+				\JaamStoreCore\Pricing\HeldPriceEscalation::schedule();
+			}
 			return;
 		}
 		if ( ! function_exists( 'deactivate_plugins' ) ) {
@@ -159,6 +184,223 @@ register_activation_hook(
 		);
 	}
 );
+
+/**
+ * Deactivation (phase 2 fix round 1): core-granted seller caps are
+ * stripped (role stays with read, manual grants kept + reported),
+ * the held escalation schedule stops; data is NOT deleted.
+ */
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		$src = __DIR__ . '/src/';
+		foreach ( array(
+			'Roles/CapabilityMatrix.php', 'Roles/AuditLog.php',
+			'Roles/ShopManagerRole.php', 'Pricing/HeldPriceEscalation.php',
+		) as $file ) {
+			if ( is_readable( $src . $file ) ) {
+				require_once $src . $file;
+			}
+		}
+		if ( class_exists( 'JaamStoreCore\\Roles\\ShopManagerRole' ) ) {
+			\JaamStoreCore\Roles\ShopManagerRole::deactivate();
+		}
+		if ( class_exists( 'JaamStoreCore\\Pricing\\HeldPriceEscalation' ) ) {
+			\JaamStoreCore\Pricing\HeldPriceEscalation::unschedule();
+		}
+	}
+);
+
+/**
+ * Uninstall (phase 2 fix round 1): jaam options, tables, transients,
+ * user/post/term meta and caps are removed; the seller role is
+ * removed only when it has no users (else demoted to read).
+ */
+register_uninstall_hook(
+	__FILE__,
+	'jaamstore_core_uninstall'
+);
+
+if ( ! function_exists( 'jaamstore_core_uninstall' ) ) {
+function jaamstore_core_uninstall() {
+	global $wpdb;
+	$src = __DIR__ . '/src/';
+	foreach ( array(
+		'Roles/CapabilityMatrix.php', 'Roles/AuditLog.php',
+		'Roles/ShopManagerRole.php', 'Options/SchemaSetup.php',
+	) as $file ) {
+		if ( is_readable( $src . $file ) ) {
+			require_once $src . $file;
+		}
+	}
+	if ( class_exists( 'JaamStoreCore\\Roles\\ShopManagerRole' ) ) {
+		\JaamStoreCore\Roles\ShopManagerRole::uninstall();
+	}
+	// Fix round 5 (security 3.5 / wp-woo 6): EXACT
+	// namespace. The old LIKE 'jaam_%' / 'jaamstore_%' /
+	// '_jaam_%' sweeps deleted any other plugin/theme's
+	// same-prefix data (namespace is a claim, not proof of
+	// ownership) while HPOS order meta, commentmeta,
+	// jaamstore_ transients and the uploaded logo file
+	// survived. Everything below is an enumerated list of
+	// keys this plugin/theme actually creates; the only
+	// LIKE patterns left are enumerated dynamic prefixes
+	// (per-user / per-hash transients, phase-1 coll_).
+	$jaam_options = array(
+		'jaamstore_options', 'jaam_last_export_at',
+		'jaam_test_email_confirmation', 'jaam_test_email_confirmed_at',
+		'jaam_role_granted_caps', 'jaam_core_schema_version',
+		'jaam_held_price_alert', 'jaam_contact_change_alert',
+		'jaam_audit_failure_alert',
+		'jaam_sku_exempt_ids', 'jaam_sku_exemption_requests',
+		'jaam_sku_health_ok', 'jaam_sku_health_at', 'jaam_attr_map_reviewed_at',
+		'jaam_test_order_done', 'jaam_test_order_at',
+		'jaam_search_index_rebuilt_at',
+		// Phase-1 residue decision (fix round 4, recorded):
+		// uninstall removes the WHOLE JaamStore footprint,
+		// including phase-1 index options; deactivation
+		// remains the data-keeping path.
+		'jaamstore_index_version', 'jaamstore_rebuild_progress',
+	);
+	foreach ( $jaam_options as $option ) {
+		delete_option( $option );
+	}
+	// Exact transients (incl. the theme's jaamstore_ one
+	// the old _transient_jaam_ sweep never matched).
+	foreach ( array(
+		'jaam_batch_recovery_throttle', 'jaam_sku_health_cache',
+		'jaam_schema_selfheal_ok', 'jaamstore_budget_drops',
+	) as $transient ) {
+		if ( function_exists( 'delete_transient' ) ) {
+			delete_transient( $transient );
+		}
+	}
+	if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+		wp_clear_scheduled_hook( 'jaam_held_price_escalation_check' );
+		wp_clear_scheduled_hook( 'jaam_price_batch_recovery_check' );
+	}
+	if ( class_exists( 'JaamStoreCore\\Options\\SchemaSetup' ) ) {
+		\JaamStoreCore\Options\SchemaSetup::dropTables();
+	}
+	// Uploaded sanitized logo: attachment record(s) stamped
+	// _jaam_logo_sanitized + the exact file. Only that
+	// path, never a directory sweep.
+	if ( isset( $wpdb ) && is_object( $wpdb )
+		&& method_exists( $wpdb, 'get_col' ) ) {
+		$logo_ids = $wpdb->get_col( $wpdb->prepare(
+			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s",
+			'_jaam_logo_sanitized'
+		) );
+		foreach ( (array) $logo_ids as $logo_id ) {
+			if ( function_exists( 'wp_delete_attachment' ) ) {
+				wp_delete_attachment( (int) $logo_id, true );
+			}
+		}
+	}
+	if ( function_exists( 'wp_upload_dir' ) ) {
+		$uploads = wp_upload_dir();
+		$logo_file = ( $uploads['basedir'] ?? '' ) . '/jaamstore/logo.svg';
+		if ( '' !== ( $uploads['basedir'] ?? '' ) && is_file( $logo_file ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions -- uninstall of own file
+			unlink( $logo_file );
+		}
+	}
+	if ( isset( $wpdb ) && is_object( $wpdb ) ) {
+		// phpcs:disable WordPress.DB -- uninstall cleanup of own data
+		// Enumerated dynamic transient prefixes only.
+		foreach ( array(
+			'jaam_search_', 'jaam_price_result_', 'jaam_price_notice_',
+			'jaam_coupon_notice_', 'jaam_notifications_result_',
+			'jaam_logo_result_', 'jaam_meta_result_',
+			'jaam_pwreset_u_', 'jaam_pwreset_i_',
+		) as $prefix ) {
+			$wpdb->query( $wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like( '_transient_' . $prefix ) . '%'
+			) );
+			$wpdb->query( $wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%'
+			) );
+		}
+		// Phase-1 collection options: the one enumerated
+		// dynamic option prefix.
+		$wpdb->query( $wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+			$wpdb->esc_like( 'jaamstore_coll_' ) . '%'
+		) );
+		// Exact meta keys this plugin/theme creates.
+		$jaam_meta_keys = array(
+			'_jaam_brand_key', '_jaam_caption', '_jaam_cat_art',
+			'_jaam_colors', '_jaam_contact_channels',
+			'_jaam_contact_hours', '_jaam_contact_map_iframe',
+			'_jaam_contact_store_image', '_jaam_custom_specs',
+			'_jaam_enable_toc', '_jaam_fallback_img',
+			'_jaam_faq_sections', '_jaam_in_box',
+			'_jaam_is_featured_post', '_jaam_license_images',
+			'_jaam_licenses_desc', '_jaam_licenses_title',
+			'_jaam_logo_sanitized', '_jaam_menu_short_title',
+			'_jaam_migration_banner_dismissed', '_jaam_orb_cord',
+			'_jaam_orb_order', '_jaam_orb_style', '_jaam_price_draft',
+			'_jaam_price_mode', '_jaam_reading_time',
+			'_jaam_seller_coupon', '_jaam_seller_coupon_at',
+			'_jaam_short_label', '_jaam_short_name',
+			'_jaam_show_in_orbs', '_jaam_terms_items',
+			'_jaam_terms_notice', '_jaam_trust_badge_raw',
+			'_jaam_trust_badges', '_jaam_warranty',
+		);
+		$placeholders = implode( ',', array_fill( 0, count( $jaam_meta_keys ), '%s' ) );
+		foreach ( array( 'usermeta', 'postmeta', 'termmeta', 'commentmeta' ) as $table ) {
+			if ( ! empty( $wpdb->$table ) ) {
+				$wpdb->query( $wpdb->prepare(
+					"DELETE FROM {$wpdb->$table} WHERE meta_key IN ({$placeholders})",
+					$jaam_meta_keys
+				) );
+			}
+		}
+		// HPOS order meta + order-item meta, when those
+		// tables exist (fix round 5 leftovers).
+		foreach ( array( 'wc_orders_meta', 'woocommerce_order_itemmeta' ) as $suffix ) {
+			$table = $wpdb->prefix . $suffix;
+			$exists = method_exists( $wpdb, 'get_var' )
+				? $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) )
+				: null;
+			if ( $exists ) {
+				$wpdb->query( $wpdb->prepare(
+					"DELETE FROM {$table} WHERE meta_key IN ({$placeholders})",
+					$jaam_meta_keys
+				) );
+			}
+		}
+		// Known phase-1 tables: DROP IF EXISTS is a no-op
+		// where a phase never created them.
+		foreach ( array(
+			'jaam_catalog_index', 'jaam_catalog_facets',
+			'jaam_offers', 'jaam_capacities', 'jaam_sessions',
+			'jaam_catalog_tokens', 'jaam_tokens', 'jaam_landings',
+			'jaam_rum_samples',
+		) as $suffix ) {
+			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}{$suffix}" );
+		}
+		// phpcs:enable
+	}
+	// Direct-SQL deletes bypass the object cache: without
+	// this, alloptions/transient/meta caches in a persistent
+	// cache serve stale JaamStore data to a reinstall
+	// (fix round 5, wp-woo 6). Uninstall is a rare admin
+	// action; a flush is the honest invalidation.
+	if ( function_exists( 'wp_cache_delete' ) ) {
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		foreach ( $jaam_options as $option ) {
+			wp_cache_delete( $option, 'options' );
+		}
+	}
+	if ( function_exists( 'wp_cache_flush' ) ) {
+		wp_cache_flush();
+	}
+}
+}
 
 add_action(
 	'plugins_loaded',
@@ -304,6 +546,44 @@ add_action(
 
 		// Domain services register here in later phases (index, REST,
 		// orders, roles).
+		// Phase 2 builder A: options schema/store + shop-manager role.
+		\JaamStoreCore\Roles\ShopManagerRole::register();
+		// Phase 2 builder C: typed meta registry + secure metabox saving.
+		\JaamStoreCore\Meta\MetaService::register();
+		// Phase 2 builder D: bulk pricing + order notifications.
+		\JaamStoreCore\Pricing\PricingHooks::register();
+		\JaamStoreCore\Notifications\NotificationHooks::register();
+		// Phase 2 fix round 1: T55 meta-cap/refund/auth guards,
+		// held-price escalation cron, logo SVG upload path, and
+		// schema DDL only on version drift, checked on admin_init.
+		\JaamStoreCore\Roles\MetaCapGuard::register();
+		// Fix round 6: variation bulk-edit + download-access guards.
+		\JaamStoreCore\Pricing\VariationBulkGuard::register();
+		\JaamStoreCore\Roles\DownloadAccessGuard::register();
+		\JaamStoreCore\Pricing\HeldPriceEscalation::register();
+		\JaamStoreCore\Options\LogoUpload::register();
+		// Fix round 2 integration: tab-7 system tools (system pages /
+		// clear_cache / rebuild_index) — core handlers for the panel's
+		// jaam_panel_tool_{tool} filters, honest failure shape.
+		\JaamStoreCore\Support\SystemTools::register();
+		// Fix round 2 (architect B6): cheap version check on
+		// every init (front-end REST/cron included), plus a
+		// self-heal pass on admin_init that recreates a table
+		// dropped behind a matching version stamp.
+		add_action(
+			'init',
+			static function () {
+				\JaamStoreCore\Options\SchemaSetup::ensureIfNeeded();
+			},
+			1
+		);
+		add_action(
+			'admin_init',
+			static function () {
+				\JaamStoreCore\Options\SchemaSetup::ensureWithSelfHeal();
+			},
+			1
+		);
 	}
 );
 

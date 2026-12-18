@@ -92,6 +92,32 @@ jobs:
       - name: Woo template @version matches pinned WooCommerce (check:woo-versions)
         timeout-minutes: 2
         run: npm run check:woo-versions
+      # CSS bundle drift gate (phase-2 audit r4 QA): a CSS source
+      # edit without `npm run build:css` must turn the required job
+      # red here; the packager only asserts bundles exist, not that
+      # they are fresh, so a stale bundle would otherwise ship.
+      - name: CSS bundles match sources (check:css-bundles)
+        timeout-minutes: 2
+        run: npm run check:css-bundles
+      # Growth-cap gate (ADR-027 GW9, phase-2 fix round 5 E): the
+      # 50-line/round cap on Panel/PricingHooks/MetaCapGuard was
+      # broken silently in its birth round; net growth over the
+      # recorded baseline +50 now turns the required job red.
+      - name: God-class growth cap (check:growth-cap, ADR-027)
+        timeout-minutes: 2
+        run: npm run check:growth-cap
+      # Font gate (phase-2 audit r5 QA): check:font was local-only,
+      # so a regenerated font + updated README record could ship
+      # without the deep cmap/axis/unicode-range gate ever running
+      # in CI. Tools install hash-pinned from
+      # scripts/font-requirements.txt; build-font.py asserts the
+      # pinned fontTools/brotli versions itself.
+      - name: Vazirmatn font gate (check:font, hash-pinned tools)
+        timeout-minutes: 5
+        run: |
+          python3 -m pip install --no-deps --require-hashes \
+            -r scripts/font-requirements.txt
+          npm run check:font
       - name: JS tooling smoke (Vitest + pixelmatch + axe + Lighthouse)
         timeout-minutes: 10
         run: npx vitest run
@@ -179,15 +205,24 @@ jobs:
       # assert it exists so a missing binary is a loud red, not a skip).
       - name: Assert PHP for e2e fixture harness
         run: php -v
-      - name: E2E gate specs (axe + keyboard + boundary, pinned Chromium)
+      # Phase-2 fix round 1 (QA audit §3): phase2-admin.spec.mjs was
+      # wired into no CI job and no package script — the same defect
+      # the G1 comment above records for phase 1, repeated. It now
+      # runs in this gate step; its static fixture renders the
+      # shipped PriceEditor markup + delivered admin bundle CSS, and
+      # its live tests skip without JAAM_E2E_* env (not gate
+      # evidence until run against the test WP).
+      - name: E2E gate specs (axe + keyboard + boundary + phase2 admin, pinned Chromium)
         timeout-minutes: 15
         run: |
           npx playwright test --list tests/e2e/axe-fixture.spec.mjs \
             tests/e2e/keyboard-fixture.spec.mjs \
-            tests/e2e/boundary-bridge.spec.mjs
+            tests/e2e/boundary-bridge.spec.mjs \
+            tests/e2e/phase2-admin.spec.mjs
           npx playwright test tests/e2e/axe-fixture.spec.mjs \
             tests/e2e/keyboard-fixture.spec.mjs \
-            tests/e2e/boundary-bridge.spec.mjs
+            tests/e2e/boundary-bridge.spec.mjs \
+            tests/e2e/phase2-admin.spec.mjs
       - name: Upload Playwright traces/screenshots/report on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -289,7 +324,7 @@ jobs:
       - name: composer install (lockfile only)
         timeout-minutes: 5
         run: composer install --no-interaction --prefer-dist
-      - name: PHP coverage gate (Xdebug 3.5.3; denominator 20/27 = core/src + theme/inc + template-parts, 7 named shells excluded in phpunit.xml.dist)
+      - name: PHP coverage gate (Xdebug 3.5.3; denominator 76/83 = core/src + theme/inc + template-parts, 7 named shells excluded in phpunit.xml.dist)
         timeout-minutes: 10
         run: |
           mkdir -p coverage/php

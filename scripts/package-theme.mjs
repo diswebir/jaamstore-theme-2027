@@ -23,6 +23,7 @@
 //          [--out dist/jaamstore-theme.zip]
 //          [--verify <existing.zip>]   (assert an existing package only)
 import { createHash } from 'node:crypto';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,13 +49,58 @@ export const REQUIRED_PACKAGE_ENTRIES = [
   'woocommerce/single-product.php',
   'assets/js/main.js',
   'assets/js/tinymce-table.js',
+  // Phase 2: classic options panel script; deleting it must turn
+  // the package red, not ship a panel with dead controls.
+  'assets/js/admin-panel.js',
+  // Phase-2 fix round 4 (C): lazy price/picker/tools chunks the
+  // panel dynamic-imports; deleting any must turn the package
+  // red, not ship a panel whose shop/tools tabs dead-end.
+  'assets/js/admin-price.js',
+  'assets/js/admin-picker.js',
+  'assets/js/admin-tools.js',
+  'assets/js/admin-apply.js',
+  // Fix round 2 (B) split entries: panel/metabox import shared;
+  // deleting any must turn the package red.
+  'assets/js/admin-shared.js',
+  'assets/js/admin-metabox.js',
+  // Fix-round-2 integration verify: every module the entries
+  // import must be required by name — main.js imports ui/* and
+  // timings.js, admin-panel.js imports timings-admin.js; deleting any
+  // must turn the package red, not ship a dead module graph.
+  'assets/js/timings.js',
+  'assets/js/timings-admin.js',
+  'assets/js/ui/modal.js',
+  'assets/js/ui/toast.js',
+  'assets/js/ui/bars.js',
   'languages/README.md',
-  ...['home', 'shop', 'search', 'compare', 'content', 'orders', 'base',
+  // Search delivers the shop bundle (Enqueue::bundlePath alias,
+  // fix round 2 seo-perf §9): bundle-search* is byte-identical to
+  // bundle-shop* and is excluded below, not required.
+  ...['home', 'shop', 'compare', 'content', 'orders', 'base',
     'admin', 'editor'].flatMap((route) => [
     `assets/css/bundles/bundle-${route}.css`,
     `assets/css/bundles/bundle-${route}-nofont.css`,
   ]),
   'assets/css/bundles/bundle-manifest.json',
+  // Phase-1 closure (ADR-029): the single Vazirmatn Variable woff2 +
+  // its OFL license; deleting either must turn the package red, not
+  // ship a theme whose @font-face/preload 404 or whose font license
+  // text is missing.
+  'assets/fonts/vazirmatn/vazirmatn-variable.woff2',
+  'assets/fonts/vazirmatn/OFL.txt',
+];
+
+// CSS that must NOT ship (fix round 2, seo-perf §9): the duplicate
+// search bundles (shop alias delivers the same bytes) and the
+// source modules already concatenated into route bundles. Only
+// fonts/tokens/editor-style source ships, for the ClassicMode
+// editor fallback when the editor bundle is missing.
+export const PACKAGE_EXCLUDED_CSS = [
+  'assets/css/bundles/bundle-search.css',
+  'assets/css/bundles/bundle-search-nofont.css',
+  ...['admin-panel', 'compare', 'content', 'globals', 'navigation',
+    'orders', 'reset', 'shop', 'storefront']
+    .map((name) => `assets/css/${name}.css`),
 ];
 
 // ---- .distignore -------------------------------------------------------
@@ -167,6 +213,9 @@ export function assertPackageEntries(entries, manifest) {
     if (originalNames.includes(basename(entry))) {
       failures.push(`served_original=false original in package: ${entry}`);
     }
+    if (PACKAGE_EXCLUDED_CSS.includes(entry)) {
+      failures.push(`duplicate/source CSS in package: ${entry}`);
+    }
   }
   for (const derivative of derivatives) {
     if (!seen.has(derivative)) failures.push(`derivative missing from package: ${derivative}`);
@@ -203,42 +252,49 @@ const DOS_TIME = 0;
 const DOS_DATE = 0x21; // 1980-01-01
 
 export function buildZip(files) {
-  // files: [{ name, data: Buffer }] — stored (method 0), UTF-8 names.
+  // files: [{ name, data: Buffer }] — deflate (method 8) when it
+  // shrinks the entry, stored (method 0) otherwise; UTF-8 names.
+  // Fix round 2 (seo-perf §9): the stored-only package was 2.27MB
+  // of mostly compressible text. zlib output is deterministic for
+  // a pinned Node, so the same tree still packs byte-identically.
   const localParts = [];
   const centralParts = [];
   let offset = 0;
   for (const { name, data } of files) {
     const nameBuf = Buffer.from(name, 'utf8');
     const crc = crc32(data);
+    const deflated = deflateRawSync(data, { level: 9 });
+    const method = deflated.length < data.length ? 8 : 0;
+    const payload = method === 8 ? deflated : data;
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4); // version needed
     local.writeUInt16LE(0x800, 6); // UTF-8 filename flag
-    local.writeUInt16LE(0, 8); // stored
+    local.writeUInt16LE(method, 8);
     local.writeUInt16LE(DOS_TIME, 10);
     local.writeUInt16LE(DOS_DATE, 12);
     local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(data.length, 18);
-    local.writeUInt32LE(data.length, 22);
+    local.writeUInt32LE(payload.length, 18); // compressed size
+    local.writeUInt32LE(data.length, 22); // uncompressed size
     local.writeUInt16LE(nameBuf.length, 26);
     local.writeUInt16LE(0, 28); // extra length
-    localParts.push(local, nameBuf, data);
+    localParts.push(local, nameBuf, payload);
 
     const central = Buffer.alloc(46);
     central.writeUInt32LE(0x02014b50, 0);
     central.writeUInt16LE(20, 4); // version made by
     central.writeUInt16LE(20, 6); // version needed
     central.writeUInt16LE(0x800, 8);
-    central.writeUInt16LE(0, 10);
+    central.writeUInt16LE(method, 10);
     central.writeUInt16LE(DOS_TIME, 12);
     central.writeUInt16LE(DOS_DATE, 14);
     central.writeUInt32LE(crc, 16);
-    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(payload.length, 20);
     central.writeUInt32LE(data.length, 24);
     central.writeUInt16LE(nameBuf.length, 28);
     central.writeUInt32LE(offset, 42);
     centralParts.push(central, nameBuf);
-    offset += local.length + nameBuf.length + data.length;
+    offset += local.length + nameBuf.length + payload.length;
   }
   const centralSize = centralParts.reduce((n, b) => n + b.length, 0);
   const end = Buffer.alloc(22);
@@ -251,21 +307,38 @@ export function buildZip(files) {
 }
 
 export function readZipFiles(buf) {
-  // Walk local file headers; verify each stored payload's CRC so a
-  // truncated or hand-edited package cannot pass the entry assertion.
+  // Walk local file headers; verify each payload's CRC (after
+  // inflating method-8 entries; method-0 packages built before
+  // fix round 2 still verify) so a truncated or hand-edited
+  // package cannot pass the entry assertion.
   const entries = [];
   let pos = 0;
   while (pos + 30 <= buf.length && buf.readUInt32LE(pos) === 0x04034b50) {
     const method = buf.readUInt16LE(pos + 8);
     const crc = buf.readUInt32LE(pos + 14);
-    const size = buf.readUInt32LE(pos + 18);
+    const size = buf.readUInt32LE(pos + 18); // compressed size
+    const rawSize = buf.readUInt32LE(pos + 22);
     const nameLen = buf.readUInt16LE(pos + 26);
     const extraLen = buf.readUInt16LE(pos + 28);
     const name = buf.toString('utf8', pos + 30, pos + 30 + nameLen);
     const dataStart = pos + 30 + nameLen + extraLen;
-    const data = buf.subarray(dataStart, dataStart + size);
-    if (method !== 0) throw new Error(`package entry ${name}: unsupported compression method ${method}`);
-    if (data.length !== size || crc32(data) !== crc) {
+    const payload = buf.subarray(dataStart, dataStart + size);
+    if (payload.length !== size) {
+      throw new Error(`package entry ${name}: CRC/size mismatch (corrupt package)`);
+    }
+    let data;
+    if (method === 0) {
+      data = payload;
+    } else if (method === 8) {
+      try {
+        data = inflateRawSync(payload);
+      } catch {
+        throw new Error(`package entry ${name}: CRC/size mismatch (corrupt package)`);
+      }
+    } else {
+      throw new Error(`package entry ${name}: unsupported compression method ${method}`);
+    }
+    if (data.length !== rawSize || crc32(data) !== crc) {
       throw new Error(`package entry ${name}: CRC/size mismatch (corrupt package)`);
     }
     entries.push({ name, data: Buffer.from(data) });
@@ -321,6 +394,8 @@ export async function collectPackageFiles({ themeRoot, derivativesRoot, manifest
     // built derivative injected below is the only packaged copy, so a
     // dev clone packages identically to a clean clone (no duplicates).
     if (derivativeSet.has(name)) continue;
+    // Duplicate search bundles + bundled source CSS never ship.
+    if (PACKAGE_EXCLUDED_CSS.includes(name)) continue;
     let data = await readFile(abs);
     // Shipped JS is minified (audit r3 SEO §3; conservative transform,
     // see scripts/js-minify-measure.mjs). Source stays readable in dev.

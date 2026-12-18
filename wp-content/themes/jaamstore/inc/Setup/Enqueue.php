@@ -331,9 +331,9 @@ final class Enqueue
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+13638ca7';
+    public const ASSET_VERSION = '1.0.0+94adc760';
 
-    /** Single variable font file (owner-delivered; G1 blocker). */
+    /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';
 
     /** Static imports of assets/js/main.js, modulepreloaded so the
@@ -378,6 +378,12 @@ final class Enqueue
     {
         if (!isset(self::ROUTE_CSS[$name]) && !in_array($name, ['admin', 'editor'], true)) {
             $name = 'base';
+        }
+        // Search is a shop route with byte-identical modules
+        // (fix round 2, seo-perf §9): deliver the shop bundle so
+        // the release package ships one copy, not two duplicates.
+        if ('search' === $name) {
+            $name = 'shop';
         }
         $suffix = ($fontPresent ?? self::fontPresent()) ? '' : '-nofont';
         return "assets/css/bundles/bundle-{$name}{$suffix}.css";
@@ -752,12 +758,22 @@ final class Enqueue
             . substr($tag, $tagStart + 7);
     }
 
-    /** Admin: fonts + tokens + admin-panel, only on the theme's own screens. */
+    /**
+     * Admin: fonts + tokens + admin-panel, only on the theme's own
+     * screens — the panel AND the classic metabox screens (product/
+     * post/page edit + product_cat term screens, gated by post type/
+     * taxonomy in Metaboxes::isOwnScreen). Without the metabox half
+     * the metaboxes rendered unstyled (audit round 1, ux §2).
+     */
     public static function admin(string $hookSuffix): void
     {
+        $own = str_contains($hookSuffix, 'jaamstore')
+            || (class_exists('\\JaamStore\\Admin\\Metaboxes')
+                && \JaamStore\Admin\Metaboxes::isOwnScreen($hookSuffix));
         $own = (bool) apply_filters(
             'jaamstore_is_own_admin_screen',
-            str_contains($hookSuffix, 'jaamstore')
+            $own,
+            $hookSuffix
         );
         if (!$own) {
             return;
@@ -779,7 +795,7 @@ final class Enqueue
     public static function fontPreload(): void
     {
         if (!self::fontPresent()) {
-            return; // JS-P1-T41 blocker: no file yet, no preload, Tahoma fallback
+            return; // Font file absent: no preload, Tahoma fallback (404 guard)
         }
         printf(
             '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "

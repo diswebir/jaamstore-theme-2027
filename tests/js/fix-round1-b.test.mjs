@@ -195,10 +195,27 @@ describe('44px canon table complete (01/02 §4.2.1.5)', () => {
     expect(toast).toContain('--jaam-sticky-buy-h');
     expect(toast).toContain('--jaam-tray-h');
   });
-  it('crumbs deep trail: middles hide on mobile, current ellipsizes', () => {
+  it('crumbs deep trail: middles hide on mobile, current wraps not ellipsizes', () => {
     const g = readModule('globals');
     expect(g).toContain('.crumbs > span:not(:last-child):not(:nth-last-child(2))');
-    expect(g).toMatch(/\.crumbs > span:last-child > span \{[^}]*text-overflow: ellipsis/);
+    // Closure H (WCAG 1.4.12): ellipsis + overflow:hidden clipped
+    // breadcrumb text under forced spacing (real e2e red, mobile).
+    // The trail wraps instead; no crumbs rule may clip its text.
+    expect(g).toMatch(/\.crumbs \{[^}]*flex-wrap: wrap/);
+    expect(g).not.toMatch(/\.crumbs[^{]*\{[^}]*overflow: hidden/);
+    expect(g).not.toMatch(/\.crumbs[^{]*\{[^}]*text-overflow: ellipsis/);
+    expect(g).not.toMatch(/\.crumbs \{[^}]*white-space: nowrap/);
+    expect(g).toMatch(/\.crumbs > span:last-child > span \{[^}]*overflow-wrap: anywhere/);
+    expect(g).toMatch(/\.crumbs a,\s*\.crumbs-item \{[^}]*min-height: 44px[^}]*overflow-wrap: anywhere/);
+  });
+  it('mobile body end padding clears the whole bar stack (T42)', () => {
+    const g = readModule('globals');
+    // Closure H: padding-bottom was var(--nav-height) (66px) while the
+    // nav+sticky-buy stack is taller, so the end-of-page link stayed
+    // under the sticky-buy bar on real Tab traversal (e2e red).
+    const mobile = g.slice(g.indexOf('@media (max-width: 959px)'));
+    expect(mobile).toMatch(/body \{[^}]*padding-bottom: var\(--scroll-pad-bottom\)/);
+    expect(mobile).not.toMatch(/body \{[^}]*padding-bottom: var\(--nav-height\)/);
   });
 });
 

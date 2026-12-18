@@ -1,4 +1,4 @@
-// Phase-1 step-2 static gates (JS-P1-T15..T27, T41 blocker honesty).
+// Phase-1 step-2 static gates (JS-P1-T15..T27, T41 font delivery).
 // No live WP here (builder A owns the live marker); these are unit/static.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -112,13 +112,26 @@ describe('font strategy (T15/T41)', () => {
     expect(css.fonts).toContain('unicode-range: U+0000-00FF, U+0600-06FF, U+200C-200F, U+2010-2027, U+2030, U+2039-203A, U+2044, U+2190-2199, U+2212;');
     expect(nonToken).not.toMatch(/font-weight:\s*950/);
   });
-  it('blocker is recorded honestly while the file is absent (G1 red)', () => {
+  it('delivered font: present, under README §7 cap, sha matches record, OFL ships (T41/ADR-029)', () => {
     const fontFile = join(root, 'wp-content/themes/jaamstore/assets/fonts/vazirmatn/vazirmatn-variable.woff2');
     const readme = read('wp-content/themes/jaamstore/assets/fonts/vazirmatn/README');
     expect(readme).toContain('94');
     expect(readme).toContain('34');
     expect(readme).toContain('5.3.1');
-    if (!existsSync(fontFile)) expect(readme).toContain('BLOCKER');
+    expect(existsSync(fontFile)).toBe(true);
+    const data = readFileSync(fontFile);
+    expect(data.subarray(0, 4).toString('latin1')).toBe('wOF2');
+    // README §7 font cap locked by ADR-029: 128KB, 1024 reading.
+    expect(data.length).toBeLessThanOrEqual(128 * 1024);
+    const sha = createHash('sha256').update(data).digest('hex');
+    expect(readme).toContain(`shipped sha256: ${sha}`);
+    expect(readme).not.toContain('BLOCKER');
+    const ofl = read('wp-content/themes/jaamstore/assets/fonts/vazirmatn/OFL.txt');
+    expect(ofl).toContain('SIL Open Font License');
+    // Exactly one font file ships (no static weights, plan 01/02 §3).
+    const fontDir = readdirSync(join(root, 'wp-content/themes/jaamstore/assets/fonts/vazirmatn'));
+    expect(fontDir.filter((f) => /\.(woff2?|ttf|otf)$/.test(f)))
+      .toEqual(['vazirmatn-variable.woff2']);
   });
 });
 

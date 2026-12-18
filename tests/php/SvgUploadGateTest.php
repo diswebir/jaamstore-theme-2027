@@ -46,9 +46,30 @@ final class SvgUploadGateTest extends TestCase
 
 	private string $dir;
 	private string $target;
+	/** @var array<string,mixed> globals saved for tearDown */
+	private array $savedGlobals = [];
 
 	protected function setUp(): void
 	{
+		// Pin caps/user empty (r10 QA broad sweep: a leaked
+		// manage_options made the upload_files-only logo
+		// upload succeed through the current-user check).
+		$this->savedGlobals = [];
+		foreach (['jaam_test_hooks', 'jaam_test_mimes',
+			'jaam_a_caps', 'jaam_c_test_caps',
+			'jaam_panel_test_caps', 'jaam_b_user_id',
+			'jaam_c_test_user_id', 'jaam_r8b_user_id',
+			'jaam_test_options', 'jaam_test_transients'] as $key) {
+			$this->savedGlobals[$key] = $GLOBALS[$key] ?? null;
+			$this->savedGlobals['__has_' . $key] =
+				array_key_exists($key, $GLOBALS);
+		}
+		$GLOBALS['jaam_a_caps'] = [];
+		$GLOBALS['jaam_c_test_caps'] = [];
+		$GLOBALS['jaam_panel_test_caps'] = [];
+		$GLOBALS['jaam_b_user_id'] = 0;
+		$GLOBALS['jaam_c_test_user_id'] = 0;
+		$GLOBALS['jaam_r8b_user_id'] = 0;
 		$this->dir    = sys_get_temp_dir() . '/jaam-gate-' . bin2hex(random_bytes(4));
 		mkdir($this->dir);
 		$this->target = $this->dir . '/logo.svg';
@@ -63,6 +84,16 @@ final class SvgUploadGateTest extends TestCase
 			unlink($file);
 		}
 		rmdir($this->dir);
+		foreach ($this->savedGlobals as $key => $value) {
+			if (str_starts_with($key, '__has_')) {
+				continue;
+			}
+			if (empty($this->savedGlobals['__has_' . $key])) {
+				unset($GLOBALS[$key]);
+			} else {
+				$GLOBALS[$key] = $value;
+			}
+		}
 	}
 
 	public function testRegisterWiresAllDenyHooks(): void

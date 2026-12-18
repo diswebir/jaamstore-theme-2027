@@ -119,7 +119,10 @@ export function templateHtml(template, routeCss) {
   const stubs = [
     `function language_attributes() { echo 'lang="fa" dir="rtl"'; }`,
     `function bloginfo($k) { echo 'UTF-8'; }`,
-    `function wp_head() { echo '<link rel="stylesheet" href="/assets/css/${routeCss}">'; }`,
+    // ThemeSetup declares title-tag, so real wp_head() emits <title>;
+    // the stub must too or axe document-title fails on the harness,
+    // not the theme (closure G, first real Chromium run).
+    `function wp_head() { echo '<title>جم استور</title><link rel="stylesheet" href="/assets/css/${routeCss}">'; }`,
     `function wp_footer() { echo '<script type="module" src="/assets/js/main.js"></' . 'script>'; }`,
     `function body_class() { echo 'class="jaam-template-fixture"'; }`,
     `function wp_body_open() {}`,

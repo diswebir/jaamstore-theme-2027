@@ -80,9 +80,10 @@ wp-content/themes/jaamstore/
 │                    faq-section.php, terms-clause.php, trust-badge.php, map-facade.php
 ├── inc/ Bootstrap.php                    (فقط ارائه؛ هیچ منطق دامنه‌ای)
 │   ├── Setup/ ThemeSetup.php, ClassicMode.php, Enqueue.php, WooCompat.php
-│   ├── Admin/ OptionsPage.php, StudioPresets.php,
-│   │          MetaBoxes/{ProductMetaBox,CategoryTermMeta,ArticleMetaBox,
-│   │                     ServicePagesMetaBox}.php   (رندر فرم؛ ذخیره در core)
+│   ├── Admin/ Panel.php, CoreOptions.php, FieldRenderer.php,
+│   │          PriceEditor.php, NotificationsTab.php, Metaboxes.php,
+│   │          Metabox/{Product,Category,Article,Service,Fields}.php
+│   │          (رندر فرم؛ ذخیره در core؛ مسیر تحویلی ADR-028)
 │   ├── Navigation/ رندر مگامنو از DTO core
 │   └── UI/ Icons.php, icons-data.php, SlotHtml.php  (Lucide SVG؛
 │                    SlotHtml فهرست سفید اسلات HTML کامپوننت‌ها، فاز ۱)
@@ -124,14 +125,14 @@ wp-content/plugins/jaamstore-core/
 │   ├── Api/             RestBootstrap, CatalogEndpoint, MagazineSearchEndpoint,
 │   │                    StateEndpoint, CartEndpoint, OrderTraceEndpoint,
 │   │                    IdempotencyStore, WooSessionInitializer (.php)
-│   ├── Admin/           AjaxHandlers.php, ContactChangeGuard.php,
-│   │                    TestEmailConfirmation.php (handler ذخیره کلاسیک؛
-│   │                    رندر فرم در قالب inc/Admin/)
-│   ├── Meta/            MetaRegistry.php (رجیستری متای تایپ‌دار)
+│   ├── Meta/            MetaRegistry.php, MetaSaver.php, MetaService.php,
+│   │                    AttachmentGate.php, TrustBadgeExtractor.php
+│   │                    (رجیستری و ذخیره متای تایپ‌دار؛ ADR-028)
 │   ├── Content/         ContentParser.php (TOC و زمان مطالعه؛ در قالب نیست)
 │   ├── Seo/             SeoManager, Schema, Sitemap, Indexation, FacetLanding,
 │   │                    OwnershipMatrix, PriceConverter (.php)
 │   ├── Performance/     CachePolicy, CacheInvalidation, RumEndpoint (.php)
+│   ├── Media/           SvgSanitizer.php, SvgUploadGate.php
 │   ├── Media/           SvgSanitizer.php, SvgUploadGate.php,
 │   │                    ImageUploadProcessor.php, TrustBadgeExtractor.php
 │   │                    (SvgUploadGate گیت رد آپلود SVG و تنها مسیر
@@ -141,23 +142,29 @@ wp-content/plugins/jaamstore-core/
 │   │                    PaymentReturnHandler, OrderAdminColumns, AccountGuard,
 │   │                    PublishRecoverySweep (.php)
 │   ├── Session/         SessionStore, SessionLifecycle, LegacyCartMigration (.php)
-│   ├── Notifications/   MerchantNotifications.php
+│   ├── Notifications/   NotificationHooks.php, OrderNotificationSettings.php,
+│   │                    OrderNotificationMailer.php, TestEmailConfirmation.php
 │   ├── Roles/           ShopManagerRole.php, CapabilityMatrix.php,
-│   │                    MetaCapGuard.php (ماتریس فاز ۲ §7.1)
+│   │                    MetaCapGuard.php, AuditLog.php (ماتریس فاز ۲ §7.1)
 │   ├── Pricing/         BulkPriceEditor.php (مجری قرارداد قیمت گروهی فاز ۲)،
 │   │                    PriceCsv.php, BulkPriceBatch.php, PriceDraft.php,
 │   │                    SkuGovernance.php, CouponCapGuard.php,
-│   │                    PriceFreshness.php
+│   │                    PricingHooks.php, HeldPriceEscalation.php,
+│   │                    PriceMath.php, WooPriceRepository.php و
+│   │                    فروشگاه‌های بچ/تاریخچه (ADR-028)
 │   ├── Security/        RateLimit, AuthRateLimit, Headers, StoreApiPriceGuard,
 │   │                    Privacy, ImportGuard, EmbedAllowlist, CspReportEndpoint,
 │   │                    OrderAntiAbuse (.php)
 │   ├── Audit/           AuditLog.php
 │   ├── Migration/       Registry, Redirects, AliasRedirects, PageResolver,
 │   │                    Permalinks, YoastMetaTransfer, InternalLinks, MediaAlt (.php)
-│   ├── Options/         OptionsSchema, OptionsRepository, MetaDecoder,
-│   │                    HomepageSettings (.php) + decoder و revision
+│   ├── Options/         OptionsSchema, OptionsStore, OptionsDecoder,
+│   │                    OptionsValidator, OptionsDb, WpdbOptionsDb,
+│   │                    SchemaSetup, ContactChangeGuard, LogoUpload,
+│   │                    Grapheme (.php) + decoder و revision (ADR-028)
 │   └── Support/         CatalogCache, MegaMenuCache, ErrorMessages,
-│                        Logger, Cache, UpgradeLock (.php)
+│                        Logger, Cache, UpgradeLock, ProductSearch,
+│                        SystemTools (.php)
 └── tests/ Catalog/{SearchProbesTest,PerformanceTest,MegaMenuPerformanceTest}.php,
            Security/StoreApiGuardProbeTest.php, probes/{reserve-stock,session-rest,
            coupon-gates}/record.md, fuzz/corpus/{surface}/, seo/, security/embed-payloads/
@@ -166,7 +173,7 @@ wp-content/plugins/jaamstore-core/
 
 **قرارداد مشتق‌های تصویر (اصلاح دور ۲ فاز ۱):** مشتق‌های WebP اصل‌های `assets-src/` (۳۴ فایل: fallbacks هر اصل سه عرض و studio چهار عرض) خروجی بیلدند و در ریشه ریپو `assets/images/{fallbacks,store}/` می‌نشینند و gitignore هستند؛ در قالب منبع `wp-content/themes/jaamstore/assets/images/` فقط `favicon.svg` و `store/` (اصل‌های سرو‌شونده) هست و مشتق‌ها آنجا نیستند. `scripts/package-theme.mjs` هنگام ساخت بسته مشتق‌ها را از `assets/images/` ریشه ریپو برمی‌دارد و در بسته زیر همان مسیر `assets/images/{fallbacks,store}/` تزریق و حضور هر ۳۴ مشتق و صفر اصل سرو‌نشونده را assert می‌کند؛ پس قالب منبع و قالب بسته در این خانه عمداً یکی نیستند و این تفاوت قرارداد است، نه رانش. ساخت مشتق تازه یا تغییر عرض‌ها فقط با به‌روزرسانی همین بند و manifest در همان PR ممکن است. **کلون توسعه (اصلاح دور ۳ فاز ۱):** در کلون توسعه مسیرهای مارکاپ قراردادی مشتق‌ها با `npm run setup:dev` (`scripts/dev-setup.mjs`) پر می‌شوند: مشتق‌ها ساخته و هر ۳۴ فایل به مسیر قراردادی داخل قالب کپی و حضور مسیرهای قراردادی assert می‌شود؛ کپی‌های dev در `.gitignore` هستند (`assets/images/fallbacks/` و `assets/images/store/studio-*.webp` زیر قالب) و هرگز کامیت نمی‌شوند و بسته‌ساز آن‌ها را رد می‌کند و مشتق تازه‌ساخته را یک‌بار تزریق می‌کند، پس بسته کلون توسعه و کلون تمیز یکی است. بسته‌ساز خودش هیچ‌وقت داخل درخت قالب نمی‌نویسد (تست رگرسیون یکپارچه‌سازی دور ۳).
 
-**قرارداد `@version` overrideهای ووکامرس (قفل):** هر فایل زیر `woocommerce/` قالب که override قالب هم‌نام ووکامرس است، در هدرش `@version` دقیقاً برابر `@version` همان قالب در ووکامرس پین‌شده (README §۸) دارد؛ اسکریپت CI هر override را با قالب متناظر در پکیج پین‌شده مقابله می‌کند و نبود `@version` یا نابرابری = قرمز. ارتقای ووکامرس بدون مقابله diff تک‌تک overrideها و به‌روزرسانی `@version` آن‌ها در همان تسک ارتقا ممکن نیست و override بی‌مقابله در ارتقا رد گیت است. نام/جای فایل قرارداد است و این درخت **تنها نقشه ماژول/فایل پلن** است: ماژول یا فایل اعلام‌نشده در سند فاز وجود ندارد و هر مسیر دامنه‌ای سند فاز باید عین یکی از همین خانه‌ها باشد؛ ایندکس فقط در `src/Index/` است و `ContentParser` فقط در `src/Content/` و نگهبان Store API فقط `src/Security/StoreApiPriceGuard.php` و `ProductCardDTO` فقط `src/Contracts/DTO/ProductCardDTO.php` است. جابه‌جایی یا ماژول تازه فقط با به‌روزرسانی همین سند در همان PR ممکن است. **ستون فایل هیچ تسکی wildcard ندارد** و نگاشت تسک‌به‌فایل این است: قیمت گروهی `JS-P2-T18` ← `BulkPriceEditor.php`، بچ `JS-P2-T53` ← `BulkPriceBatch.php`، CSV ‏`JS-P2-T52` ← `PriceCsv.php`، پیش‌نویس `JS-P2-T61` ← `PriceDraft.php`، SKU ‏`JS-P2-T59` ← `SkuGovernance.php` و سقف کوپن و گارد قیمت `JS-P2-T56` ← `CouponCapGuard.php` + `MetaCapGuard.php`؛ نقش `JS-P2-T21` و `JS-P0-T41` ← `ShopManagerRole.php` + `CapabilityMatrix.php` و meta-cap ‏`JS-P2-T55` ← `MetaCapGuard.php`؛ ادمین `JS-P2-T19` ← `AjaxHandlers.php`، تغییر تماس `JS-P2-T57` ← `ContactChangeGuard.php` و تأیید ایمیل `JS-P2-T60` ← `TestEmailConfirmation.php`؛ رسانه `JS-P2-T11` ← `ImageUploadProcessor.php` + `SvgSanitizer.php` و نماد `JS-P2-T44` ← `TrustBadgeExtractor.php`؛ خانه `JS-P5-T04` ← فایل‌های `template-parts/home/` همین درخت و تک‌محصول `JS-P5-T23` ← فایل‌های `template-parts/product/` همین درخت. wildcardهای باقی‌مانده هم نام‌دارند و ستون فایل هیچ تسکی wildcard ندارد: DTO فاز ۰ (`JS-P0-T27`) ← فایل‌های نام‌دار `src/Contracts/DTO/` به‌ازای هر DTO جدول `00/04 §4` (`BrandDTO.php`، `PriceDTO.php`، `BadgeDTO.php`، `ImageDTO.php`، `ProductSummaryDTO.php`، `ProductCardDTO.php`، `ProductDetailDTO.php`، `CategoryDTO.php`، `MegaMenuDTO.php`، `ArticleCardDTO.php`، `FacetDTO.php`، `ChipDTO.php`، `SearchResultDTO.php`، `CollectionResultDTO.php`، `OrderItemDTO.php`، `OrderTotalsDTO.php`، `TimelineEventDTO.php`، `OrderDTO.php`، `ShippingQuoteDTO.php`، `CartItemDTO.php`، `CartDTO.php`، `StateDTO.php`، `ToggleDTO.php`)؛ نشست `JS-P0-T36` ← `SessionStore.php` و `SessionLifecycle.php` و `LegacyCartMigration.php`؛ سفارش `JS-P0-T37` ← فایل‌های نام‌دار `src/Orders/` همین درخت؛ نقش `JS-P0-T41` ← `ShopManagerRole.php` و `CapabilityMatrix.php`؛ CSS/JS فاز ۸ (`JS-P8-T16`) ← فایل‌های نام‌دار `assets/css/` و `assets/js/` همین درخت؛ تست‌ها فقط `*.spec.ts` نام‌دار همین درخت‌اند (`header.spec.ts`، `ShellMobileTest.spec.ts` و visual/integration بالا). wildcard تازه در ستون فایل تسک شکست `plan-consistency` است و تعویق «در نخستین ویرایش» دیگر وجود ندارد. **ماژول منبع در برابر باندل تحویلی JS:** فایل‌های نام‌دار `assets/js/` بالا ماژول منبع‌اند و هر کدام جدا enqueue نمی‌شود؛ باندل تحویلی هر مسیر فقط خروجی entry همان مسیر در manifest enqueue فاز ۱ است (`main` و `navigation` در همه مسیرها و entry مسیرمحور همان صفحه) و بودجه وزن JS مسیر README §۷ روی gzip همان باندل تحویلی سنجیده می‌شود، نه جمع ماژول‌های منبع و نه فایل منفرد؛ ماژول منبع تازه بدون entry و بدون به‌روزرسانی این درخت در همان PR وارد پلن نمی‌شود. همین تمایز برای CSS است: `tokens.css` و `reset.css` و `fonts.css` منبع‌اند و خروجی تحویلی هر مسیر در بودجه CSS همان مسیر شمرده می‌شود.
+**قرارداد `@version` overrideهای ووکامرس (قفل):** هر فایل زیر `woocommerce/` قالب که override قالب هم‌نام ووکامرس است، در هدرش `@version` دقیقاً برابر `@version` همان قالب در ووکامرس پین‌شده (README §۸) دارد؛ اسکریپت CI هر override را با قالب متناظر در پکیج پین‌شده مقابله می‌کند و نبود `@version` یا نابرابری = قرمز. ارتقای ووکامرس بدون مقابله diff تک‌تک overrideها و به‌روزرسانی `@version` آن‌ها در همان تسک ارتقا ممکن نیست و override بی‌مقابله در ارتقا رد گیت است. نام/جای فایل قرارداد است و این درخت **تنها نقشه ماژول/فایل پلن** است: ماژول یا فایل اعلام‌نشده در سند فاز وجود ندارد و هر مسیر دامنه‌ای سند فاز باید عین یکی از همین خانه‌ها باشد؛ ایندکس فقط در `src/Index/` است و `ContentParser` فقط در `src/Content/` و نگهبان Store API فقط `src/Security/StoreApiPriceGuard.php` و `ProductCardDTO` فقط `src/Contracts/DTO/ProductCardDTO.php` است. جابه‌جایی یا ماژول تازه فقط با به‌روزرسانی همین سند در همان PR ممکن است. **ستون فایل هیچ تسکی wildcard ندارد** و نگاشت تسک‌به‌فایل این است: قیمت گروهی `JS-P2-T18` ← `BulkPriceEditor.php`، بچ `JS-P2-T53` ← `BulkPriceBatch.php`، CSV ‏`JS-P2-T52` ← `PriceCsv.php`، پیش‌نویس `JS-P2-T61` ← `PriceDraft.php`، SKU ‏`JS-P2-T59` ← `SkuGovernance.php` و سقف کوپن و گارد قیمت `JS-P2-T56` ← `CouponCapGuard.php` + `MetaCapGuard.php`؛ نقش `JS-P2-T21` و `JS-P0-T41` ← `ShopManagerRole.php` + `CapabilityMatrix.php` و meta-cap ‏`JS-P2-T55` ← `MetaCapGuard.php`؛ ادمین `JS-P2-T19` ← `NotificationHooks.php` + `OrderNotificationSettings.php`، تغییر تماس `JS-P2-T57` ← `src/Options/ContactChangeGuard.php` و تأیید ایمیل `JS-P2-T60` ← `src/Notifications/TestEmailConfirmation.php`؛ رسانه `JS-P2-T11` ← `src/Meta/AttachmentGate.php` + `src/Options/LogoUpload.php` + `SvgSanitizer.php` و نماد `JS-P2-T44` ← `src/Meta/TrustBadgeExtractor.php` (مسیر تحویلی ADR-028)؛ خانه `JS-P5-T04` ← فایل‌های `template-parts/home/` همین درخت و تک‌محصول `JS-P5-T23` ← فایل‌های `template-parts/product/` همین درخت. wildcardهای باقی‌مانده هم نام‌دارند و ستون فایل هیچ تسکی wildcard ندارد: DTO فاز ۰ (`JS-P0-T27`) ← فایل‌های نام‌دار `src/Contracts/DTO/` به‌ازای هر DTO جدول `00/04 §4` (`BrandDTO.php`، `PriceDTO.php`، `BadgeDTO.php`، `ImageDTO.php`، `ProductSummaryDTO.php`، `ProductCardDTO.php`، `ProductDetailDTO.php`، `CategoryDTO.php`، `MegaMenuDTO.php`، `ArticleCardDTO.php`، `FacetDTO.php`، `ChipDTO.php`، `SearchResultDTO.php`، `CollectionResultDTO.php`، `OrderItemDTO.php`، `OrderTotalsDTO.php`، `TimelineEventDTO.php`، `OrderDTO.php`، `ShippingQuoteDTO.php`، `CartItemDTO.php`، `CartDTO.php`، `StateDTO.php`، `ToggleDTO.php`)؛ نشست `JS-P0-T36` ← `SessionStore.php` و `SessionLifecycle.php` و `LegacyCartMigration.php`؛ سفارش `JS-P0-T37` ← فایل‌های نام‌دار `src/Orders/` همین درخت؛ نقش `JS-P0-T41` ← `ShopManagerRole.php` و `CapabilityMatrix.php`؛ CSS/JS فاز ۸ (`JS-P8-T16`) ← فایل‌های نام‌دار `assets/css/` و `assets/js/` همین درخت؛ تست‌ها فقط `*.spec.ts` نام‌دار همین درخت‌اند (`header.spec.ts`، `ShellMobileTest.spec.ts` و visual/integration بالا). wildcard تازه در ستون فایل تسک شکست `plan-consistency` است و تعویق «در نخستین ویرایش» دیگر وجود ندارد. **ماژول منبع در برابر باندل تحویلی JS:** فایل‌های نام‌دار `assets/js/` بالا ماژول منبع‌اند و هر کدام جدا enqueue نمی‌شود؛ باندل تحویلی هر مسیر فقط خروجی entry همان مسیر در manifest enqueue فاز ۱ است (`main` و `navigation` در همه مسیرها و entry مسیرمحور همان صفحه) و بودجه وزن JS مسیر README §۷ روی gzip همان باندل تحویلی سنجیده می‌شود، نه جمع ماژول‌های منبع و نه فایل منفرد؛ ماژول منبع تازه بدون entry و بدون به‌روزرسانی این درخت در همان PR وارد پلن نمی‌شود. همین تمایز برای CSS است: `tokens.css` و `reset.css` و `fonts.css` منبع‌اند و خروجی تحویلی هر مسیر در بودجه CSS همان مسیر شمرده می‌شود.
 
 ## ۴. بوت، هوک و کش
 - بوت تنبل: سرویس فقط در زمینه خودش (admin/front/REST/cron) لود می‌شود؛ `functions.php` فقط autoload + Bootstrap.

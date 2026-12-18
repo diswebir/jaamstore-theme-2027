@@ -1,0 +1,9 @@
+{
+  "files": {
+    "wp-content/plugins/jaamstore-core/src/Pricing/PricingHooks.php": 2252,
+    "wp-content/plugins/jaamstore-core/src/Roles/MetaCapGuard.php": 2967,
+    "wp-content/themes/jaamstore/inc/Admin/Panel.php": 1790
+  },
+  "maxNetGrowthLines": 50,
+  "note": "ADR-027 growth-cap baseline (phase-2 fix round 7 integration E, 2026-12-17). Net growth over baseline+50 lines fails scripts/check-growth-cap.mjs. Baseline updates only at round integration with the delta recorded in that round's integration report; exceeding the cap needs a written ADR-027 exemption (reason, owner, extra lines, compensation deadline). Deltas vs the fix-round-6 baseline (Panel 1790, PricingHooks 2203, MetaCapGuard 2921): Panel +0, PricingHooks +49, MetaCapGuard +46 — all within the +50 cap (round-7 A exact-Woo parsing landed mainly in new Roles/WooRequestParse.php; B touched Panel.php not at all). PricingHooks used 49 of its 50-line round allowance. GW8 panel split still gates phase 3; PricingHooks/MetaCapGuard split gates phase 6."
+}

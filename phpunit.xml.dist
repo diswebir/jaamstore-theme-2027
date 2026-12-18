@@ -4,9 +4,20 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (20 of 27 production PHP files; audit r4 QA
-     corrected the stale 19/23 claim, fix-round-4 A added
-     sidebar-shop.php + template-parts/ui/widget-area.php), never tests/php.
+     template-parts/ (83 of 90 production PHP files, recount
+     confirmed on the final phase-2 fix-round-10 integration tree (E):
+     fix round 10 A added core Pricing/RestDispatchGuard.php;
+     was 82 of 89 at fix round 9 (A added Pricing/RestSaleDates.php);
+     was 81 of 88 at fix round 7 (A added Roles/WooRequestParse.php);
+     was 80 of 87 at fix round 6 (A added Pricing/VariationBulkGuard.php,
+     Pricing/SaleDateClock.php, Roles/OrderIdentityGuard.php and
+     Roles/DownloadAccessGuard.php (was 76 of 83 at fix round 5);
+     fix round 2 integration added core Support/SystemTools.php;
+     was 75 of 82 at fix-round-1 integration (E): phase-2 integration added 41 files under core src/
+     + theme inc/Admin/ incl. Setup/PreviewDocument.php, fix round
+     1 agents added 14 more incl. core Support/ProductSearch.php;
+     was 61 of 68 at phase-2 integration and 20 of 27 at phase-1
+     close; integration recounts the final tree), never tests/php.
      Explicitly excluded, with rationale: the seven entry/template shells
      jaamstore-core.php, functions.php, index.php, woo-classic.php,
      woocommerce/archive-product.php, woocommerce/single-product.php,

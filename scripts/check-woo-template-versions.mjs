@@ -75,20 +75,34 @@ export function checkWooTemplateVersions(
   return failures;
 }
 
-const isMain = process.argv[1]
-  && import.meta.url === pathToFileURL(process.argv[1]).href;
-if (isMain) {
-  const themeDir = process.argv[2]
+/**
+ * CLI entry as an exported main() (fix round 4, QA thin-floor):
+ * same stdout/stderr/exit contract, unit-testable in-process
+ * like dev-setup's main instead of subprocess-only coverage.
+ */
+export function main(argv = process.argv.slice(2), {
+  log = (line) => console.log(line),
+  errorLog = (line) => console.error(line),
+} = {}) {
+  const themeDir = argv[0]
     ?? join(dirname(fileURLToPath(import.meta.url)), '..',
       'wp-content', 'themes', 'jaamstore');
   const failures = checkWooTemplateVersions(themeDir);
   if (failures.length) {
-    console.error('woo template @version check FAILED:');
-    for (const failure of failures) console.error(`- ${failure}`);
-    process.exit(1);
+    errorLog('woo template @version check FAILED:');
+    for (const failure of failures) errorLog(`- ${failure}`);
+    return 1;
   }
   const summary = Object.entries(PINNED_WOO_TEMPLATE_VERSIONS)
     .map(([rel, version]) => `${rel} @version ${version}`)
     .join(', ');
-  console.log(`woo template @version check green: ${summary}`);
+  log(`woo template @version check green: ${summary}`);
+  return 0;
+}
+
+const isMain = process.argv[1]
+  && import.meta.url === pathToFileURL(process.argv[1]).href;
+/* v8 ignore next 3 -- CLI entry guard; main() itself is unit-tested */
+if (isMain) {
+  process.exitCode = main();
 }

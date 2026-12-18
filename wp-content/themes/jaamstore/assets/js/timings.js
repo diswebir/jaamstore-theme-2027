@@ -19,7 +19,8 @@ export const TOAST_EXTENSION_MS = 1000; // Floor after hover/focus leaves.
 
 export const STICKY_BUY_DELAY_MS = 0; // Immediate IntersectionObserver reaction.
 export const COMPARE_PICKER_DEBOUNCE_MS = 300; // Decision constant (ADR-UX-3).
-export const ADMIN_PRICE_AUTOSAVE_DEBOUNCE_MS = 2000; // Decision constant.
+/* ADMIN_PRICE_AUTOSAVE_DEBOUNCE_MS lives in timings-admin.js
+   (fix round 3 split: panel must not download front timings). */
 
 /** Hero dwell from its own text length (01/02 §4.4 reading formula). */
 export function heroDwellMs(graphemeCount) {
