@@ -131,6 +131,31 @@ switch ( $phase ) {
 		jaam_ci_ok( 'seeded product + post, catalog index backfilled' );
 		break;
 
+	case 'catalogprobe':
+		$pid    = (int) ( getenv( 'JAAM_CI_PRODUCT_ID' ) ?: 0 );
+		$norm   = \JaamStore\Catalog\CollectionQuery::normalize_params( array() );
+		$ref    = new \ReflectionMethod( \JaamStore\Catalog\CollectionQuery::class, 'cache_key' );
+		$ref->setAccessible( true );
+		$ckey   = $ref->invoke( null, $norm, 'groups2', null );
+		$cached = get_transient( $ckey );
+		$ann    = static function ( string $label, string $value ): void {
+			echo "::warning title=catalogprobe-{$label}::" . str_replace( array( '%', "\n", "\r" ), array( '%25', '|', '%0D' ), $value ) . "\n";
+		};
+		$ann( 'cache-version', (string) get_option( 'jaamstore_coll_ver', 1 ) );
+		$ann( 'cache-key', (string) $ckey );
+		$ann( 'cached-total', is_array( $cached ) ? (string) ( $cached['total'] ?? '?' ) : 'miss' );
+		foreach ( array( '_jaam_can_order', '_jaam_price', '_jaam_search_index', '_stock_status', '_visibility' ) as $meta_key ) {
+			$ann( 'meta-' . $meta_key, substr( (string) get_post_meta( $pid, $meta_key, true ), 0, 80 ) );
+		}
+		$ann( 'post-status', (string) get_post_status( $pid ) );
+		$result = \JaamStore\Catalog\CollectionQuery::query( array() );
+		$ann( 'query-total', (string) ( $result['total'] ?? -1 ) . ' ids=' . implode( ',', array_map( static fn ( $d ) => (string) ( $d['id'] ?? '' ), (array) ( $result['products'] ?? array() ) ) ) );
+		delete_transient( $ckey );
+		$result2 = \JaamStore\Catalog\CollectionQuery::query( array() );
+		$ann( 'query-after-purge-total', (string) ( $result2['total'] ?? -1 ) );
+		jaam_ci_ok( 'catalog probe dumped' );
+		break;
+
 	case 'order':
 		$code = (string) ( getenv( 'JAAM_CI_CODE' ) ?: '' );
 		if ( '' === $code ) {

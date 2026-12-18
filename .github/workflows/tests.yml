@@ -271,6 +271,11 @@ jobs:
           echo "PRODUCT_URL=$(grep '^PRODUCT_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
           echo "POST_URL=$(grep '^POST_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
 
+      - name: Probe catalog query state (diagnostics)
+        run: |
+          JAAM_CI_PHASE=catalogprobe JAAM_CI_PRODUCT_ID="$PRODUCT_ID" wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-catalogprobe::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
+
       - name: REST endpoints respond (state/products/catalog/compare)
         run: |
           rest_get() {
