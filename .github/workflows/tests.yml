@@ -26,29 +26,29 @@ jobs:
           vendor/bin/phpunit --configuration jaamstore/tests/phpunit.xml.dist --log-junit /tmp/junit.xml 2>&1 | tee /tmp/phpunit.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            python3 - <<'PY'
-            import xml.etree.ElementTree as ET
-            def esc(s):
-                return s.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-            try:
-                tree = ET.parse('/tmp/junit.xml')
-            except Exception as e:
-                print('::error title=phpunit-junit::' + esc(f'junit parse failed: {e}'))
-                raise SystemExit
-            shown = 0
-            for tc in tree.iter('testcase'):
-                for child in tc:
-                    if child.tag in ('failure', 'error'):
-                        text = ((child.text or '')[:1500])
-                        print('::error title=' + (tc.get('classname') or 'test').replace(':', '-') + '::' + esc(text))
-                        shown += 1
-                        if shown >= 8:
-                            break
-                if shown >= 8:
-                    break
-            if shown == 0:
-                print('::error title=phpunit-summary::no junit failures parsed; see phpunit tail in log')
-            PY
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          def esc(s):
+              return s.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          try:
+              tree = ET.parse('/tmp/junit.xml')
+          except Exception as e:
+              print('::error title=phpunit-junit::' + esc(f'junit parse failed: {e}'))
+              raise SystemExit
+          shown = 0
+          for tc in tree.iter('testcase'):
+              for child in tc:
+                  if child.tag in ('failure', 'error'):
+                      text = ((child.text or '')[:1500])
+                      print('::error title=' + (tc.get('classname') or 'test').replace(':', '-') + '::' + esc(text))
+                      shown += 1
+                      if shown >= 8:
+                          break
+              if shown >= 8:
+                  break
+          if shown == 0:
+              print('::error title=phpunit-summary::no junit failures parsed; see phpunit tail in log')
+          PY
             tail -5 /tmp/phpunit.log | head -3 | while IFS= read -r line; do
               printf '::error title=phpunit-tail::%s\n' "$(printf '%s' "$line" | sed 's/%/%25/g')"
             done
@@ -139,8 +139,8 @@ jobs:
           run_ann core-download wp core download --path="$WP_PATH" --version=7.2
           run_ann config-create wp config create --path="$WP_PATH" \
             --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
-          run_ann config-debug wp config set WP_DEBUG true --type=boolean --path="$WP_PATH"
-          run_ann config-debug-log wp config set WP_DEBUG_LOG true --type=boolean --path="$WP_PATH"
+          run_ann config-debug wp config set WP_DEBUG true --path="$WP_PATH"
+          run_ann config-debug-log wp config set WP_DEBUG_LOG true --path="$WP_PATH"
           # تلاش مجدد نصب: MySQL سرویس ممکن است در لحظه اول TCP بپذیرد ولی کامل آماده نباشد.
           installed=""
           for attempt in 1 2 3 4 5; do
