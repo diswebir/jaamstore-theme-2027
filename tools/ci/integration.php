@@ -37,11 +37,18 @@ switch ( $phase ) {
 		$stati_sl  = isset( $stati[0] ) ? $stati : array_keys( (array) $stati );
 		$raw_reg   = isset( $GLOBALS['wp_post_statuses']['wc-jaam-awaiting'] );
 		if ( ! $raw_reg && ! in_array( 'wc-jaam-awaiting', (array) $stati_sl, true ) ) {
+			$jaam_theme = wp_get_theme( 'jaamstore' );
 			$diag = array(
 				'stylesheet=' . get_stylesheet(),
+				'opt_template=' . get_option( 'template' ),
+				'opt_stylesheet=' . get_option( 'stylesheet' ),
+				'jaam_exists_style=' . ( file_exists( ABSPATH . 'wp-content/themes/jaamstore/style.css' ) ? 'yes' : 'no' ),
+				'jaam_exists_index=' . ( file_exists( ABSPATH . 'wp-content/themes/jaamstore/index.php' ) ? 'yes' : 'no' ),
+				'jaam_exists_functions=' . ( file_exists( ABSPATH . 'wp-content/themes/jaamstore/functions.php' ) ? 'yes' : 'no' ),
+				'jaam_name=' . $jaam_theme->get( 'Name' ),
+				'jaam_errors=' . ( $jaam_theme->errors ? implode( ',', array_keys( $jaam_theme->errors ) ) : 'valid' ),
 				'jaam_option=' . ( function_exists( 'jaam_option' ) ? 'yes' : 'no' ),
 				'did_init=' . did_action( 'init' ),
-				'has_wc_order_statuses_filter=' . ( has_filter( 'wc_order_statuses' ) ? 'yes' : 'no' ),
 				'raw_registered=' . ( $raw_reg ? 'yes' : 'no' ),
 			);
 			jaam_ci_fail( 'wc-jaam-awaiting missing; diag: ' . implode( '; ', $diag ) . '; stati=' . implode( ',', (array) $stati_sl ) );

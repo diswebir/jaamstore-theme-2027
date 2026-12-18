@@ -174,7 +174,10 @@ jobs:
       - name: Activate JaamStore theme
         run: |
           cp -r jaamstore "$WP_PATH/wp-content/themes/jaamstore"
+          ls "$WP_PATH/wp-content/themes/jaamstore" | head -8 | tr '\n' '|' | sed 's/%/%25/g' | while IFS= read -r l; do echo "::warning title=theme-files::${l}"; done
           wp theme activate jaamstore --path="$WP_PATH"
+          echo "::warning title=stylesheet-after-activate::$(wp option get stylesheet --path="$WP_PATH" | sed 's/%/%25/g')"
+          wp theme list --path="$WP_PATH" --fields=name,status | grep -i jaam | sed 's/%/%25/g' | while IFS= read -r l; do echo "::warning title=theme-list::${l}"; done
 
       - name: Custom order status wc-jaam-awaiting is registered
         run: |
