@@ -1,0 +1,7 @@
+[PASS] hidden fixture terms-only
+[PASS] store hidden min/max+binary oracle zero
+[PASS] store hidden orderby=price oracle
+[PASS] store hidden on_sale oracle
+[PASS] store hidden exact-range header kept
+[PASS] store normal present
+6/6 PASS

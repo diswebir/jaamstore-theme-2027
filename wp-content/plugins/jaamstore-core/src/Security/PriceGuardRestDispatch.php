@@ -52,12 +52,7 @@ trait PriceGuardRestDispatch
             return $clauses;
         }
         $clauses['where'] = ($clauses['where'] ?? '')
-            . " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} jaam_oracle_pm"
-            . " WHERE jaam_oracle_pm.post_id IN ({$wpdb->posts}.ID,"
-            . " {$wpdb->posts}.post_parent) AND ((jaam_oracle_pm.meta_key"
-            . " = '_jaam_price_mode' AND jaam_oracle_pm.meta_value = 'inquiry')"
-            . " OR (jaam_oracle_pm.meta_key = '_visibility'"
-            . " AND jaam_oracle_pm.meta_value = 'hidden')))";
+            . self::oracleExclusion($wpdb);
         return $clauses;
     }
 

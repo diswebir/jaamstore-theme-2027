@@ -23,6 +23,44 @@ trait PriceGuardClassicArchive
             && current_user_can('edit_products');
     }
 
+    /** Hidden = BOTH product_visibility terms (fix6 pattern;
+     * Woo writes no `_visibility` meta), COUNT DISTINCT = 2. */
+    private static function hiddenTermExclusion(
+        mixed $wpdb, string $alias, string $objectCond): string {
+        if (!is_object($wpdb ?? null) || empty($wpdb->terms)
+            || empty($wpdb->term_relationships)
+            || empty($wpdb->term_taxonomy)) {
+            return '';
+        }
+        return " AND NOT EXISTS (SELECT 1 FROM "
+            . "{$wpdb->term_relationships} {$alias}_tr JOIN "
+            . "{$wpdb->term_taxonomy} {$alias}_tt ON {$alias}_tt."
+            . "term_taxonomy_id = {$alias}_tr.term_taxonomy_id JOIN "
+            . "{$wpdb->terms} {$alias}_t ON {$alias}_t.term_id = "
+            . "{$alias}_tt.term_id WHERE {$objectCond} AND "
+            . "{$alias}_tt.taxonomy = 'product_visibility' AND "
+            . "{$alias}_t.slug IN ('exclude-from-catalog',"
+            . " 'exclude-from-search') GROUP BY {$alias}_tr.object_id "
+            . "HAVING COUNT(DISTINCT {$alias}_t.slug) = 2)";
+    }
+
+    /** Fix7 (audit r7): pre-query price-oracle exclusion —
+     * inquiry meta + hidden term-based, parent-aware (Store
+     * has no visibility tax_query; meta is legacy belt). */
+    private static function oracleExclusion(mixed $wpdb): string
+    {
+        return " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} "
+            . "jaam_oracle_pm WHERE jaam_oracle_pm.post_id IN "
+            . "({$wpdb->posts}.ID, {$wpdb->posts}.post_parent) AND "
+            . "((jaam_oracle_pm.meta_key = '_jaam_price_mode' AND "
+            . "jaam_oracle_pm.meta_value = 'inquiry') OR "
+            . "(jaam_oracle_pm.meta_key = '_visibility' AND "
+            . "jaam_oracle_pm.meta_value = 'hidden')))"
+            . self::hiddenTermExclusion($wpdb, 'jaam_oracle',
+                "jaam_oracle_tr.object_id IN ({$wpdb->posts}.ID,"
+                . " {$wpdb->posts}.post_parent)");
+    }
+
     /** Bad = inquiry or non-public (plan §3.11, all roles).
      * Grouped/variable parents aggregate child prices into a
      * range (wc_format_price_range), so any bad child makes
@@ -279,19 +317,8 @@ trait PriceGuardClassicArchive
             . "jaam_pf_pm.meta_value = 'inquiry') OR ("
             . "jaam_pf_pm.meta_key = '_visibility' AND "
             . "jaam_pf_pm.meta_value = 'hidden')))"
-            . " AND NOT EXISTS (SELECT 1 FROM "
-            . "{$wpdb->term_relationships} jaam_pf_tr JOIN "
-            . "{$wpdb->term_taxonomy} jaam_pf_tt ON "
-            . "jaam_pf_tt.term_taxonomy_id = "
-            . "jaam_pf_tr.term_taxonomy_id JOIN "
-            . "{$wpdb->terms} jaam_pf_t ON "
-            . "jaam_pf_t.term_id = jaam_pf_tt.term_id WHERE "
-            . "jaam_pf_tr.object_id = {$wpdb->posts}.ID AND "
-            . "jaam_pf_tt.taxonomy = 'product_visibility' AND "
-            . "jaam_pf_t.slug IN ('exclude-from-catalog',"
-            . " 'exclude-from-search') GROUP BY "
-            . "jaam_pf_tr.object_id HAVING "
-            . "COUNT(DISTINCT jaam_pf_t.slug) = 2)";
+            . self::hiddenTermExclusion($wpdb, 'jaam_pf',
+                "jaam_pf_tr.object_id = {$wpdb->posts}.ID");
         return substr($trimmed, 0, -1) . $exclusion . ')';
     }
 
