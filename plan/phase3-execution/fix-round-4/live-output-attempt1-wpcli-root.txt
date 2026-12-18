@@ -1,0 +1,91 @@
+[PASS] home 200 — status=200
+[SKIP] schema version — JAAM_LIVE_WP_CLI/PATH not set
+[SKIP] jaam tables exist — wp-cli not configured
+[PASS] catalog route ready — status=200 streak=112 waited=125s
+[PASS] search probe iphone17 — status=200 total=1
+[PASS] search probe ایفون ۱۷ — status=200 total=1
+[PASS] search probe گلکسی — status=200 total=1
+[PASS] search probe samsung — status=200 total=1
+[PASS] search probe پوکو — status=200 total=1
+[PASS] search probe مک بوک — status=200 total=1
+[PASS] catalog REST + no-store — status=200 cache-control='private, no-store'
+[PASS] inquiry leak: Store API single
+[PASS] inquiry leak: Store API list
+[PASS] collection-data price_range null (inquiry-only) — status=200 keys={'price_range': None}
+[SKIP] inquiry leak: RSS price grep — stored price unreadable (wp-cli env?)
+[SKIP] store price oracle (guest) — stored price unreadable (wp-cli env?)
+[PASS] inquiry leak: oEmbed — status=200 
+[PASS] inquiry leak: wc/v3 admin — status=200 
+[PASS] inquiry leak: wc/v3 seller — status=200 
+[PASS] inquiry leak: batch — status=207  body={'responses': [{'body': {'code': 'woocommerce_rest_add_to_cart_error', 'message': 'این محصول قیمت استعلامی دارد یا قابل خرید نیست و به سبد افزوده نشد.', 'data': {'status': 400}}, '
+[PASS] cart add-item — status=201 body={'items': [{'key': 'd645920e395fedad7bbbed0eca3fe2e0', 'parent_item_key': None, 'id': 40, 'type': 'simple', 'quantity': 1, 'quantity_limits': {'minimum': 1, 'maximum': 10, 'multipl
+[PASS] cart GET totals — status=200
+[SKIP] checkout real order + retry no-duplicate — no payment method available on test store
+[SKIP] checkout 409 inquiry-item-removed — no payment method available on test store
+[PASS] hook: create publish -> searchable
+[PASS] hook: price edit -> still searchable
+[PASS] hook: draft -> not searchable
+[PASS] hook: republish -> searchable
+[PASS] hook: delete -> not searchable
+[PASS] alias blog 301 one-hop — GET /%D9%88%D8%A8%D9%84%D8%A7%DA%AF/ -> 301 Location='http://127.0.0.1:8080/blog/' expected=/blog/
+[PASS] alias blog canonical no-loop — GET /blog/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias compare 301 one-hop — GET /%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87/ -> 301 Location='http://127.0.0.1:8080/compare/' expected=/compare/
+[PASS] alias compare canonical no-loop — GET /compare/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias wishlist 301 one-hop — GET /%D9%84%DB%8C%D8%B3%D8%AA-%D8%B9%D9%84%D8%A7%D9%82%D9%87-%D9%85%D9%86%D8%AF%DB%8C/ -> 301 Location='http://127.0.0.1:8080/wishlist/' expected=/wishlist/
+[PASS] alias wishlist canonical no-loop — GET /wishlist/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias faq 301 one-hop — GET /%D8%B3%D9%88%D8%A7%D9%84%D8%A7%D8%AA-%D9%85%D8%AA%D8%AF%D8%A7%D9%88%D9%84/ -> 301 Location='http://127.0.0.1:8080/faq/' expected=/faq/
+[PASS] alias faq canonical no-loop — GET /faq/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias terms 301 one-hop — GET /%D9%82%D9%88%D8%A7%D9%86%DB%8C%D9%86-%D9%88-%D9%85%D9%82%D8%B1%D8%B1%D8%A7%D8%AA/ -> 301 Location='http://127.0.0.1:8080/terms/' expected=/terms/
+[PASS] alias terms canonical no-loop — GET /terms/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias licenses 301 one-hop — GET /%D9%85%D8%AC%D9%88%D8%B2-%D9%87%D8%A7/ -> 301 Location='http://127.0.0.1:8080/licenses/' expected=/licenses/
+[PASS] alias licenses canonical no-loop — GET /licenses/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias contact 301 one-hop — GET /%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D8%B7-%D8%A8%D8%A7-%D9%85%D8%A7/ -> 301 Location='http://127.0.0.1:8080/contact/' expected=/contact/
+[PASS] alias contact canonical no-loop — GET /contact/ -> 404 Location='' (200=page, 404=no page)
+[FAIL] alias my_account 301 one-hop — GET /my-account/ -> 200 Location='' expected=/my_account/
+[FAIL] alias my_account canonical no-loop — GET /my_account/ -> 301 Location='http://127.0.0.1:8080/my-account/' (200=page, 404=no page)
+[PASS] alias categories 301 one-hop — GET /product-category/ -> 301 Location='http://127.0.0.1:8080/categories/' expected=/categories/
+[PASS] alias categories canonical no-loop — GET /categories/ -> 404 Location='' (200=page, 404=no page)
+[PASS] aliases active count — active_301=8/9 resolved_via_wpcli=False
+[PASS] canonical shop plain — status=200 tags=1 href='http://127.0.0.1:8080/shop/' robots='max-image-preview:large, follow' want_noindex=False
+[PASS] canonical shop presentation — status=200 tags=1 href='http://127.0.0.1:8080/shop/' robots='max-image-preview:large, noindex, follow' want_noindex=True
+[PASS] canonical shop search — status=200 tags=1 href='http://127.0.0.1:8080/shop/' robots='noindex, follow, max-image-preview:large' want_noindex=True
+[PASS] uppercase route /wp-json/JAAMSTORE/V1/CATALOG — status=200 total=8 lowercase_total=8 price_string_hits=0
+[PASS] uppercase route /wp-json/jaamstore/v1/CATALOG — status=200 total=8 lowercase_total=8 price_string_hits=0
+[PASS] uppercase Store API inquiry leak — status=200 leaks=0
+[PASS] uppercase alias slug not duplicate-200 — GET /FAQ/ -> 404 Location=''
+[PASS] wp/v2 guest single inquiry leak — status=200 leaks=0 price_meta=[] present=True
+[PASS] wp/v2 guest list inquiry leak — status=200 leaks=0 price_meta=[] present=True
+[PASS] wp/v2 guest write refused — status=401 body='{"code":"rest_cannot_create","message":"\\u0628\\u0627 \\u0639\\u0631\\u0636 \\u067e\\u0648\\u0632\\u0634\\u060c \\u0634\\u0645\\u0627 \\u0627\\u062c\\u0627\\u0632\\u0647\\u0654 \\'
+[PASS] bulk-edit pre searchable — total=3
+[PASS] bulk-edit POST accepted — status=200
+[PASS] bulk-edit woo price/stock x3 — prices=['777000', '777000', '777000'] stocks=[7, 7, 7]
+[SKIP] bulk-edit index price_min — wp-cli not configured
+[PASS] bulk-edit post searchable — total=3
+[PASS] bulk-edit cleanup searchable=0 — total=0
+[FAIL] csv-import insert x2 — result={'_error': 'rc=1 stderr=Error: YIKES! It looks like you\'re running this as root. You probably meant to run this as the user that your WordPress installation exists under.\n\nIf you REALLY mean to run this as root, we won\'t stop you, but just bear in mind that any code on this site will then have full control of your server, making it quite DANGEROUS.\n\nIf you\'d like to continue as root, please run this again, adding this flag:  --allow-root\n\nIf you\'d like to run it as the user that this site is under, you can run the following to become the respective user:\n\n    sudo -u USER -i -- wp <command>\n\n(omit -i when using a system user account)\n\nNote: When using \'sudo -i\', the command is passed via the login shell\'s \'-c\' flag, which strips one layer of quotes. To correctly pass empty arguments or arguments with spaces, wrap them in an extra set of quotes (e.g. single quotes inside double quotes):\n\n    sudo -u USER -i -- wp search-replace "\'old\'" "\'\'" --path=/var/www/html\n\nThe outer double quotes are consumed by the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended\narguments (including empty and space-containing ones) without the quote\ncharacters themselves. out='}
+[FAIL] csv-import update-by-sku x1 — result={'_error': 'rc=1 stderr=Error: YIKES! It looks like you\'re running this as root. You probably meant to run this as the user that your WordPress installation exists under.\n\nIf you REALLY mean to run this as root, we won\'t stop you, but just bear in mind that any code on this site will then have full control of your server, making it quite DANGEROUS.\n\nIf you\'d like to continue as root, please run this again, adding this flag:  --allow-root\n\nIf you\'d like to run it as the user that this site is under, you can run the following to become the respective user:\n\n    sudo -u USER -i -- wp <command>\n\n(omit -i when using a system user account)\n\nNote: When using \'sudo -i\', the command is passed via the login shell\'s \'-c\' flag, which strips one layer of quotes. To correctly pass empty arguments or arguments with spaces, wrap them in an extra set of quotes (e.g. single quotes inside double quotes):\n\n    sudo -u USER -i -- wp search-replace "\'old\'" "\'\'" --path=/var/www/html\n\nThe outer double quotes are consumed by the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended\narguments (including empty and space-containing ones) without the quote\ncharacters themselves. out='}
+[FAIL] csv-import index price_min — index=None want={}
+[FAIL] csv-import searchable — total=0
+[PASS] csv-import cleanup searchable=0 — total=0 cleanup={'_error': 'rc=1 stderr=Error: YIKES! It looks like you\'re running this as root. You probably meant to run this as the user that your WordPress installation exists under.\n\nIf you REALLY mean to run this as root, we won\'t stop you, but just bear in mind that any code on this site will then have full control of your server, making it quite DANGEROUS.\n\nIf you\'d like to continue as root, please run this again, adding this flag:  --allow-root\n\nIf you\'d like to run it as the user that this site is under, you can run the following to become the respective user:\n\n    sudo -u USER -i -- wp <command>\n\n(omit -i when using a system user account)\n\nNote: When using \'sudo -i\', the command is passed via the login shell\'s \'-c\' flag, which strips one layer of quotes. To correctly pass empty arguments or arguments with spaces, wrap them in an extra set of quotes (e.g. single quotes inside double quotes):\n\n    sudo -u USER -i -- wp search-replace "\'old\'" "\'\'" --path=/var/www/html\n\nThe outer double quotes are consumed by the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended\narguments (including empty and space-containing ones) without the quote\ncharacters themselves. out='}
+[FAIL] backfill752 seed — seed={'fixture_rows': None, 'created': None, 'existing': None, 'seeded': None}
+[FAIL] term-rename seed — seed={'_error': 'rc=1 stderr=Error: YIKES! It looks like you\'re running this as root. You probably meant to run this as the user that your WordPress installation exists under.\n\nIf you REALLY mean to run this as root, we won\'t stop you, but just bear in mind that any code on this site will then have full control of your server, making it quite DANGEROUS.\n\nIf you\'d like to continue as root, please run this again, adding this flag:  --allow-root\n\nIf you\'d like to run it as the user that this site is under, you can run the following to become the respective user:\n\n    sudo -u USER -i -- wp <command>\n\n(omit -i when using a system user account)\n\nNote: When using \'sudo -i\', the command is passed via the login shell\'s \'-c\' flag, which strips one layer of quotes. To correctly pass empty arguments or arguments with spaces, wrap them in an extra set of quotes (e.g. single quotes inside double quotes):\n\n    sudo -u USER -i -- wp search-replace "\'old\'" "\'\'" --path=/var/www/html\n\nThe outer double quotes are consumed by the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended\narguments (including empty and space-containing ones) without the quote\ncharacters themselves. out='}
+[FAIL] table-self-heal drop under healthy stamp — before_tokens=None {'_error': 'rc=1 stderr=Error: YIKES! It looks like you\'re running this as root. You probably meant to run this as the user that your WordPress installation exists under.\n\nIf you REALLY mean to run this as root, we won\'t stop you, but just bear in mind that any code on this site will then have full control of your server, making it quite DANGEROUS.\n\nIf you\'d like to continue as root, please run this again, adding this flag:  --allow-root\n\nIf you\'d like to run it as the user that this site is under, you can run the following to become the respective user:\n\n    sudo -u USER -i -- wp <command>\n\n(omit -i when using a system user account)\n\nNote: When using \'sudo -i\', the command is passed via the login shell\'s \'-c\' flag, which strips one layer of quotes. To correctly pass empty arguments or arguments with spaces, wrap them in an extra set of quotes (e.g. single quotes inside double quotes):\n\n    sudo -u USER -i -- wp search-replace "\'old\'" "\'\'" --path=/var/www/html\n\nThe outer double quotes are consumed by the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended\narguments (including empty and space-containing ones) without the quote\ncharacters themselves. out='}
+[FAIL] table-self-heal recreated on init — home=200 healed={'_error': 'rc=1 stderr=Error: YIKES! It looks like you\'re running this as root. You probably meant to run this as the user that your WordPress installation exists under.\n\nIf you REALLY mean to run this as root, we won\'t stop you, but just bear in mind that any code on this site will then have full control of your server, making it quite DANGEROUS.\n\nIf you\'d like to continue as root, please run this again, adding this flag:  --allow-root\n\nIf you\'d like to run it as the user that this site is under, you can run the following to become the respective user:\n\n    sudo -u USER -i -- wp <command>\n\n(omit -i when using a system user account)\n\nNote: When using \'sudo -i\', the command is passed via the login shell\'s \'-c\' flag, which strips one layer of quotes. To correctly pass empty arguments or arguments with spaces, wrap them in an extra set of quotes (e.g. single quotes inside double quotes):\n\n    sudo -u USER -i -- wp search-replace "\'old\'" "\'\'" --path=/var/www/html\n\nThe outer double quotes are consumed by the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended\narguments (including empty and space-containing ones) without the quote\ncharacters themselves. out='}
+[FAIL] table-self-heal tokens refilled — tokens=None index=None published=None search_total=1
+[FAIL] degrade theme switch — activate twentytwentyfive rc=1  the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended
+arguments (including empty and space-containing ones) without the quote
+characters themselves.
+[FAIL] mysql-rollback fault: stamp held, health failed — run={} stamp=None health={} migrations=None
+[PASS] mysql-rollback backoff request safe — home=200
+[FAIL] mysql-rollback repair resumes to stamp 4 — run={} stamp=None migrations=None tables=None
+[FAIL] mysql-rollback catalog healthy after repair — index=None published=None schema=None
+[SKIP] multisite guard — current install is_multisite=None; converting it in place is not safe — integrator: point JAAM_LIVE_MULTISITE_BASE/USER/PASS/INQUIRY_ID at a throwaway multisite with core active + inquiry product seeded, then re-run --scenario multisite
+[FAIL] uninstall deactivate/reactivate around callback — deactivate_rc=1 uotes are used only for grouping, so WP-CLI receives the intended
+arguments (including empty and space-containing ones) without the quote
+characters themselves. activate_rc=1 uotes are used only for grouping, so WP-CLI receives the intended
+arguments (including empty and space-containing ones) without the quote
+characters themselves.
+[FAIL] uninstall residue zero — before={'_error': 'rc=1 stderr=Error: YIKES! It looks like you\'re running this as root. You probably meant to run this as the user that your WordPress installation exists under.\n\nIf you REALLY mean to run this as root, we won\'t stop you, but just bear in mind that any code on this site will then have full control of your server, making it quite DANGEROUS.\n\nIf you\'d like to continue as root, please run this again, adding this flag:  --allow-root\n\nIf you\'d like to run it as the user that this site is under, you can run the following to become the respective user:\n\n    sudo -u USER -i -- wp <command>\n\n(omit -i when using a system user account)\n\nNote: When using \'sudo -i\', the command is passed via the login shell\'s \'-c\' flag, which strips one layer of quotes. To correctly pass empty arguments or arguments with spaces, wrap them in an extra set of quotes (e.g. single quotes inside double quotes):\n\n    sudo -u USER -i -- wp search-replace "\'old\'" "\'\'" --path=/var/www/html\n\nThe outer double quotes are consumed by the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended\narguments (including empty and space-containing ones) without the quote\ncharacters themselves. out='} after={'_error': 'rc=1 stderr=Error: YIKES! It looks like you\'re running this as root. You probably meant to run this as the user that your WordPress installation exists under.\n\nIf you REALLY mean to run this as root, we won\'t stop you, but just bear in mind that any code on this site will then have full control of your server, making it quite DANGEROUS.\n\nIf you\'d like to continue as root, please run this again, adding this flag:  --allow-root\n\nIf you\'d like to run it as the user that this site is under, you can run the following to become the respective user:\n\n    sudo -u USER -i -- wp <command>\n\n(omit -i when using a system user account)\n\nNote: When using \'sudo -i\', the command is passed via the login shell\'s \'-c\' flag, which strips one layer of quotes. To correctly pass empty arguments or arguments with spaces, wrap them in an extra set of quotes (e.g. single quotes inside double quotes):\n\n    sudo -u USER -i -- wp search-replace "\'old\'" "\'\'" --path=/var/www/html\n\nThe outer double quotes are consumed by the login shell, and the inner single quotes are used only for grouping, so WP-CLI receives the intended\narguments (including empty and space-containing ones) without the quote\ncharacters themselves. out='}
+[FAIL] uninstall restore schema+catalog — home=200 catalog=200 schema=None index=None published=None (panel options/meta were removed by design; DB backup restore by integrator is the full rollback)
+
+65/83 not-failed (18 FAIL, 8 SKIP)

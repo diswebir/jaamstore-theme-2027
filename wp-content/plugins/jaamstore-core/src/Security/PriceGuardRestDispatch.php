@@ -9,16 +9,16 @@ namespace JaamStoreCore\Security;
  */
 trait PriceGuardRestDispatch
 {
-    /** Fix round 3 (T1): arm pre-query exclusion for guest Store
-     * price-param lists; disarmed post-dispatch, editors exempt. */
+    /** T1+U1: arm pre-query exclusion, guest Store price lists, HEAD too. */
     public static function guardRestPreDispatch(
         mixed $result, mixed $server = null, mixed $request = null): mixed {
         if (null !== $result || !is_object($request)
             || !method_exists($request, 'get_route')
             || !preg_match('#^/wc/store/v\d+/products(/collection-data)?/?$#i',
                 (string) $request->get_route())
-            || (method_exists($request, 'get_method')
-                && 'GET' !== strtoupper((string) $request->get_method()))
+            || (method_exists($request, 'get_method') && !in_array(
+                strtoupper((string) $request->get_method()),
+                ['GET', 'HEAD'], true))
             || (function_exists('current_user_can')
                 && current_user_can('edit_products'))) {
             return $result;
@@ -27,8 +27,8 @@ trait PriceGuardRestDispatch
             ? (array) $request->get_params() : [];
         if (!empty($params['min_price']) || !empty($params['max_price'])
             || 'price' === strtolower((string) ($params['orderby'] ?? ''))
-            || (array_key_exists('on_sale', $params)
-                && null !== $params['on_sale'] && '' !== $params['on_sale'])) {
+            || (array_key_exists('on_sale', $params) && null !== $params['on_sale']
+                && '' !== $params['on_sale'])) {
             self::$priceOracleArmed[] = spl_object_id($request);
         }
         return $result;
@@ -39,14 +39,17 @@ trait PriceGuardRestDispatch
     public static function guardStorePriceOracleClauses(
         array $clauses, mixed $query = null): array {
         global $wpdb;
-        if ([] === self::$priceOracleArmed || !is_object($wpdb ?? null)
-            || empty($wpdb->posts) || empty($wpdb->postmeta)) {
+        $classic = is_object($query) && in_array(spl_object_id($query),
+            self::$classicOracleArmed, true);
+        if (([] === self::$priceOracleArmed && !$classic)
+            || !is_object($wpdb ?? null) || empty($wpdb->posts)
+            || empty($wpdb->postmeta)) {
             return $clauses;
         }
         $types = is_object($query) && method_exists($query, 'get')
-            ? (array) $query->get('post_type') : [];
-        if ([] !== $types && !array_intersect(
-            $types, ['product', 'product_variation'])) {
+            ? array_filter((array) $query->get('post_type')) : [];
+        if ([] !== $types && !array_intersect($types,
+            ['product', 'product_variation'])) {
             return $clauses;
         }
         $clauses['where'] = ($clauses['where'] ?? '')

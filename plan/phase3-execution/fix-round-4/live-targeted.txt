@@ -1,0 +1,8 @@
+ready status=200 streak=48 waited=126s
+[PASS] store price oracle min/max+binary (guest) — baseline_present=True probe_present=[False, False, False, False, False, False] binary_seen=0/31 normal_present=True
+[PASS] store price oracle orderby=price (guest) — ids=['40']
+[PASS] store price oracle on_sale (guest) — on_sale_true=[] on_sale_false=[]
+[PASS] store price oracle HEAD X-WP-Total (guest) — baseline_total=1 probe_totals=['0', '0', '0', '0', '0', '0'] binary_seen=0/31 normal_total=1
+[PASS] classic archive price oracle min/max+binary (guest) — baseline_present=True probe_present=[False, False, False, False, False, False] binary_seen=0/31 normal_present=True
+[PASS] classic archive price oracle orderby=price (guest) — inquiry_present={'price': False, 'price-desc': False} normal_present=True
+6/6 not-failed (0 FAIL)

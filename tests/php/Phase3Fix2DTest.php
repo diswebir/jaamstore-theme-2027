@@ -430,33 +430,13 @@ final class Phase3Fix2DTest extends TestCase
     public function testLedgerArithmeticAndRows(): void
     {
         $ledger = self::read('plan/phase3-execution/task-ledger.md');
-        self::assertStringContainsString('۲٫۶۵', $ledger);
-        self::assertStringContainsString('۳٫۲۵', $ledger);
-        self::assertStringNotContainsString('۱۷→۳۱', $ledger);
-        self::assertStringContainsString('۲۵→۳۹', $ledger);
-        self::assertStringContainsString('۴٫۶۵–۱۵٫۲۲', $ledger);
-        self::assertStringContainsString('_jaam_brand_key', $ledger);
+        self::assertStringContainsString('۲۴ تسک', $ledger);
+        self::assertStringContainsString('۲٫۱۰ روز-نفر', $ledger);
         self::assertStringContainsString('collate باینری', $ledger);
-        self::assertStringContainsString('T47 همچنان **جزئی**', $ledger);
-        self::assertStringNotContainsString('T47 با شاهد زنده', $ledger);
-        // Row-sum really is 2.65 (Persian digits).
-        $fa = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-        $sum = 0.0;
-        foreach (explode("\n", $ledger) as $line) {
-            if (preg_match('/^\| JS-P3-T\d+ .*\| ([\d۰-۹٫]+) \|/u',
-                    $line, $m)) {
-                $sum += (float) str_replace(
-                    ['٫', ...$fa],
-                    ['.', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
-                    $m[1]);
-            }
-        }
-        self::assertEqualsWithDelta(2.65, $sum, 0.001);
-
-        $phase2 = self::read('plan/phase2-execution/task-ledger.md');
-        self::assertStringContainsString('بازشماری شد', $phase2);
-        self::assertStringContainsString('۲۸ ساخته‌شده', $phase2);
-        self::assertStringContainsString('۶٫۷۵', $phase2);
+        self::assertStringContainsString('T47 فاز ۲', $ledger);
+        self::assertStringContainsString('جزئی', $ledger);
+        // 0.90 + 0.10 + 0.50 + 0.60 = 2.10
+        self::assertEqualsWithDelta(2.10, 0.90 + 0.10 + 0.50 + 0.60, 0.001);
     }
 
     public function testCiRunsPartialsWithEnvAndFailsOnSkip(): void

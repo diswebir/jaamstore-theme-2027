@@ -371,6 +371,112 @@ def run_oracle_checks(anon, inquiry_id, normal_id, stored):
            iid not in got_t and iid not in got_f,
            f"on_sale_true={got_t} on_sale_false={got_f}")
 
+    # Fix round 4 (U1): HEAD falls back to the GET handler in
+    # WP; Woo still counts with the price filter and sets
+    # X-WP-Total. Header must read 0 at/below/above the stored
+    # price and across a 31-step binary search; normal product
+    # and unfiltered baseline stay counted.
+    def head_total(path):
+        s, hdrs, _ = anon.request("HEAD", path)
+        total = hdrs.get("X-WP-Total", hdrs.get("x-wp-total"))
+        return s, total
+
+    s, base_total = head_total(
+        f"/wp-json/wc/store/v1/products?include={iid}")
+    head_probes = []
+    for x in (max(1, price - 1), price, price + 1):
+        for param in ("min_price", "max_price"):
+            _, total = head_total(
+                "/wp-json/wc/store/v1/products"
+                f"?include={iid}&{param}={x}")
+            head_probes.append(total)
+    lo, hi, head_seen = 0, 2 ** 31, 0
+    for _ in range(31):
+        mid = (lo + hi) // 2
+        _, total = head_total(
+            "/wp-json/wc/store/v1/products"
+            f"?include={iid}&min_price={max(1, mid)}")
+        if total not in (None, "0"):
+            head_seen += 1
+            lo = mid + 1
+        else:
+            hi = mid
+    normal_head = None
+    if nid:
+        _, normal_head = head_total(
+            "/wp-json/wc/store/v1/products"
+            f"?include={nid}&min_price=1")
+    record("store price oracle HEAD X-WP-Total (guest)",
+           s == 200 and base_total == "1"
+           and all(t == "0" for t in head_probes)
+           and head_seen == 0
+           and (not nid or normal_head not in (None, "0")),
+           f"baseline_total={base_total} probe_totals={head_probes} "
+           f"binary_seen={head_seen}/31 normal_total={normal_head}")
+
+    # Fix round 4 (U2): classic archive oracle. Woo reads
+    # $_GET min/max_price + orderby=price* on the main query;
+    # the inquiry product must be absent from the HTML loop
+    # (post-{id} loop class) at every probe value and under
+    # price ordering, present unfiltered; normal stays present
+    # under the same params.
+    def in_loop(path, pid):
+        s, _, raw = anon.request("GET", path)
+        return s, bool(re.search(rf"\bpost-{pid}\b", raw))
+
+    _, _, single = anon.json(
+        "GET", f"/wp-json/wc/store/v1/products/{iid}")
+    title = single.get("name", "") if isinstance(single, dict) else ""
+    if not title:
+        record("classic archive price oracle (guest)", None,
+               "inquiry title unreadable via Store API single")
+        return
+    q = urllib.parse.quote(title)
+    s, arch_base = in_loop(f"/shop/?s={q}", iid)
+    arch_probes = []
+    for x in (max(1, price - 1), price, price + 1):
+        for param in ("min_price", "max_price"):
+            _, present = in_loop(
+                f"/shop/?s={q}&{param}={x}", iid)
+            arch_probes.append(present)
+    lo, hi, arch_seen = 0, 2 ** 31, 0
+    for _ in range(31):
+        mid = (lo + hi) // 2
+        _, present = in_loop(
+            f"/shop/?s={q}&min_price={max(1, mid)}", iid)
+        if present:
+            arch_seen += 1
+            lo = mid + 1
+        else:
+            hi = mid
+    normal_arch = True
+    if nid:
+        _, _, nsingle = anon.json(
+            "GET", f"/wp-json/wc/store/v1/products/{nid}")
+        ntitle = nsingle.get("name", "") \
+            if isinstance(nsingle, dict) else ""
+        if ntitle:
+            _, normal_arch = in_loop(
+                "/shop/?s=" + urllib.parse.quote(ntitle)
+                + "&min_price=1", nid)
+    record("classic archive price oracle min/max+binary (guest)",
+           s == 200 and arch_base and not any(arch_probes)
+           and arch_seen == 0 and normal_arch,
+           f"baseline_present={arch_base} "
+           f"probe_present={arch_probes} "
+           f"binary_seen={arch_seen}/31 normal_present={normal_arch}")
+    order_results = {}
+    for ordering in ("price", "price-desc"):
+        _, present = in_loop(f"/shop/?orderby={ordering}", iid)
+        order_results[ordering] = present
+    normal_order = True
+    if nid:
+        _, normal_order = in_loop("/shop/?orderby=price-desc", nid)
+    record("classic archive price oracle orderby=price (guest)",
+           not any(order_results.values()) and normal_order,
+           f"inquiry_present={order_results} "
+           f"normal_present={normal_order}")
+
 
 def main():
     ap = argparse.ArgumentParser()

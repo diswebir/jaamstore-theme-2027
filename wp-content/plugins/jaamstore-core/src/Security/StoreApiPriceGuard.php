@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace JaamStoreCore\Security;
 
 require_once __DIR__ . '/PriceGuardRestDispatch.php';
+require_once __DIR__ . '/PriceGuardClassicArchive.php';
 require_once __DIR__ . '/PriceGuardStoreTransform.php';
 require_once __DIR__ . '/PriceGuardNeutralise.php';
 require_once __DIR__ . '/PriceGuardNodeKeys.php';
@@ -190,6 +191,9 @@ final class StoreApiPriceGuard
     /** Armed Store price-oracle requests (object ids, batch safe). */
     private static array $priceOracleArmed = [];
 
+    /** Armed classic-archive main queries (object ids, U2). */
+    private static array $classicOracleArmed = [];
+
     /**
      * Named hook manifest (T34 probe + integrator wiring).
      * Response rewrites at PHP_INT_MAX (S3): no ordinary
@@ -207,6 +211,9 @@ final class StoreApiPriceGuard
                 'guardRestPreDispatch'],
             ['posts_clauses', 'filter', PHP_INT_MAX, 2,
                 'guardStorePriceOracleClauses'],
+            // Fix round 4 (U2): classic archive price oracle.
+            ['pre_get_posts', 'action', PHP_INT_MAX, 1,
+                'guardClassicPriceOracle'],
             ['rest_post_dispatch', 'filter', PHP_INT_MAX, 3,
                 'guardRestPostDispatch'],
             ['woocommerce_add_to_cart_validation', 'filter',
@@ -302,6 +309,7 @@ final class StoreApiPriceGuard
         self::$stateCache = [];
         self::$removedTitles = [];
         self::$priceOracleArmed = [];
+        self::$classicOracleArmed = [];
     }
 
     /** Status change (incl. batch sub-request): drop memo. */
@@ -531,6 +539,7 @@ final class StoreApiPriceGuard
     // before the class so the pre-autoloader bootstrap
     // direct-require still loads the whole guard.
     use PriceGuardRestDispatch;
+    use PriceGuardClassicArchive;
     use PriceGuardStoreTransform;
     use PriceGuardNeutralise;
     use PriceGuardNodeKeys;

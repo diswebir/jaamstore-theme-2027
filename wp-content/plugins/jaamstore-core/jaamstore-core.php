@@ -608,8 +608,19 @@ add_action(
 			// a long-lived PHP worker's realpath cache still
 			// resolved the theme symlink to the previous theme
 			// (version 0.1.0) after a symlink swap.
-			error_log( '[jaamstore] theme guard: template=' // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-				. $template . ' version=' . $theme_version );
+			// Same hourly throttle as the degrade log above:
+			// a standing incompatible theme must not write one
+			// line per request (audit round 4, wp-woo/architect).
+			$guard_log_key = 'jaam_theme_guard_logged_'
+				. md5( $template . '|' . $theme_version );
+			if ( ! function_exists( 'get_transient' )
+				|| false === get_transient( $guard_log_key ) ) {
+				error_log( '[jaamstore] theme guard: template=' // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+					. $template . ' version=' . $theme_version );
+				if ( function_exists( 'set_transient' ) ) {
+					set_transient( $guard_log_key, 1, HOUR_IN_SECONDS );
+				}
+			}
 			jaamstore_core_admin_notice(
 				__( 'قالب فعال با افزونه جم استور کور سازگار نیست. برای کارکرد کامل فروشگاه، قالب «جم استور» نسخه سازگار را فعال کنید؛ داده‌های فروشگاه دست‌نخورده می‌مانند.', 'jaamstore-core' ),
 				'notice-warning'

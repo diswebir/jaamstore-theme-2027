@@ -322,12 +322,13 @@ final class QueryCollection
             }
             // Selected option with zero count stays (§3.4) so the
             // user can uncheck it.
-            foreach ($selected as $value) {
+            foreach ($selected as $idx => $value) {
                 if (!in_array($value, array_column($options, 'value'), true)) {
                     $options[] = [
                         'value' => $value,
                         'label' => $batchLabels[$group . '|' . $value]
-                            ?? $this->fallbackLabel($group, $value),
+                            ?? $this->fallbackLabel($group, $value,
+                                $idx, count($selected)),
                         'count' => 0,
                         'selected' => true,
                         'numeric_value' => ctype_digit($value)
@@ -376,9 +377,11 @@ final class QueryCollection
             $label = mb_strlen($q) > 64 ? mb_substr($q, 0, 64) . '…' : $q;
             $add('q', $q, 'جستجو: «' . $label . '»');
         }
-        foreach ($filters['brand'] as $brand) {
+        foreach ($filters['brand'] as $idx => $brand) {
             $add('brand', $brand,
-                $this->chipLabel('brand', $brand, $labels['brand|' . $brand] ?? null));
+                $this->chipLabel('brand', $brand,
+                    $labels['brand|' . $brand] ?? null,
+                    $idx, count($filters['brand'])));
         }
         if (null !== $filters['category_id']) {
             // Value is the category SLUG (the removable parameter
@@ -395,17 +398,19 @@ final class QueryCollection
             }
         }
         foreach (['storage', 'ram', 'color'] as $group) {
-            foreach ($filters[$group] as $value) {
+            foreach ($filters[$group] as $idx => $value) {
                 $value = (string) $value;
                 $add($group, $value, $this->chipLabel($group, $value,
-                    $labels[$group . '|' . $value] ?? null));
+                    $labels[$group . '|' . $value] ?? null,
+                    $idx, count($filters[$group])));
             }
         }
         foreach ($filters['attrs'] as $slug => $values) {
-            foreach ($values as $value) {
+            foreach ($values as $idx => $value) {
                 $add('attr:' . $slug, $value, $this->chipLabel(
                     'attr:' . $slug, $value,
-                    $labels['attr:' . $slug . '|' . $value] ?? null));
+                    $labels['attr:' . $slug . '|' . $value] ?? null,
+                    $idx, count($values)));
             }
         }
         if (null !== $filters['min_price'] || null !== $filters['max_price']) {
@@ -435,7 +440,8 @@ final class QueryCollection
      * resolve to their Persian label, anything else falls back
      * to a Persian group label.
      */
-    private function chipLabel(string $group, string $value, ?string $label): string
+    private function chipLabel(string $group, string $value, ?string $label,
+        int $ordinal = 0, int $siblings = 1): string
     {
         if (null !== $label && '' !== trim($label) && $label !== $value
             && preg_match('/\p{Arabic}/u', $label)) {
@@ -452,7 +458,7 @@ final class QueryCollection
             && ('storage' === $group || 'ram' === $group)) {
             return $label;
         }
-        return $this->fallbackLabel($group, $value);
+        return $this->fallbackLabel($group, $value, $ordinal, $siblings);
     }
 
     /** ids mode (§5.0): request order kept, absent ids in missing. */
@@ -522,7 +528,8 @@ final class QueryCollection
         return (string) $row['facet_label'];
     }
 
-    private function fallbackLabel(string $group, string $value): string
+    private function fallbackLabel(string $group, string $value,
+        int $ordinal = 0, int $siblings = 1): string
     {
         if (('storage' === $group || 'ram' === $group) && ctype_digit($value)) {
             return self::capacityLabel((int) $value);
@@ -538,7 +545,12 @@ final class QueryCollection
             }
         }
         // Never a raw Latin slug/id as a user-facing label.
-        return $this->groupLabel($group) . ' انتخاب‌شده';
+        // Several unlabelled values of one group must still be
+        // distinguishable chips (audit round 4 UX): number them
+        // by selection order, same ordinal in facet + chip.
+        $label = $this->groupLabel($group) . ' انتخاب‌شده';
+        return $siblings > 1
+            ? $label . ' ' . Normalizer::fa($ordinal + 1) : $label;
     }
 
     /** Canonical MB → Persian capacity label (§3.5 step 1). */
