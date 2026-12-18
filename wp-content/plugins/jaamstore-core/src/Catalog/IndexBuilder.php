@@ -66,6 +66,13 @@ final class IndexBuilder
         $image = is_array($product['image'] ?? null) ? $product['image'] : [];
         $hasImage = '' !== trim((string) ($image['src'] ?? '')) ? 1 : 0;
 
+        $tokens = $this->tokens($product, $mapped, $brand, $skuNorm);
+        $facets = $this->facets($product, $mapped, $brand, $storageMb,
+            $ramMb, $analysis['price']->isInquiry);
+        // Facet labels + tokens are part of the hash: a term
+        // rename (same id/slug, new name) must change the hash
+        // or dedupe would keep stale labels/search tokens
+        // forever (live term-rename-500 evidence, fix round 2).
         $hash = IndexHash::of([
             'title' => $title, 'sku' => $skuNorm, 'type' => (string) ($product['type'] ?? 'simple'),
             'price_min' => $analysis['price_min'], 'price_max' => $analysis['price_max'],
@@ -85,6 +92,7 @@ final class IndexBuilder
             'date_modified_gmt' => (string) ($product['date_modified_gmt'] ?? ''),
             'index_version' => IndexSchema::INDEX_VERSION,
             'tokenizer_version' => $this->tokenizerVersion,
+            'facets' => $facets, 'tokens' => $tokens,
         ]);
 
         $row = [
@@ -116,10 +124,8 @@ final class IndexBuilder
             'indexed_at' => ($this->clock)(),
         ];
 
-        return ['row' => $row,
-            'tokens' => $this->tokens($product, $mapped, $brand, $skuNorm),
-            'facets' => $this->facets($product, $mapped, $brand, $storageMb, $ramMb,
-                $analysis['price']->isInquiry),
+        return ['row' => $row, 'tokens' => $tokens,
+            'facets' => $facets,
             'hash' => $hash, 'warnings' => $brand['warnings']];
     }
 

@@ -37,14 +37,25 @@ final class IndexWpdb implements IndexDbSnapshot
 
     public function rowMeta(int $productId): ?array
     {
+        // Token/facet counts ride along: dedupe must not skip
+        // when a child table was dropped+recreated empty under
+        // an unchanged hash (live table-self-heal evidence).
         $row = $this->wpdb->get_row($this->wpdb->prepare(
-            "SELECT source_hash, index_version FROM `{$this->tables['jaam_catalog_index']}`"
-            . ' WHERE product_id = %d', $productId), 'ARRAY_A');
+            "SELECT source_hash, index_version,"
+            . " (SELECT COUNT(*) FROM `{$this->tables['jaam_catalog_tokens']}`"
+            . ' WHERE product_id = %d) AS token_count,'
+            . " (SELECT COUNT(*) FROM `{$this->tables['jaam_catalog_facets']}`"
+            . ' WHERE product_id = %d) AS facet_count'
+            . " FROM `{$this->tables['jaam_catalog_index']}`"
+            . ' WHERE product_id = %d',
+            $productId, $productId, $productId), 'ARRAY_A');
         if (!is_array($row)) {
             return null;
         }
         return ['source_hash' => (string) $row['source_hash'],
-            'index_version' => (int) $row['index_version']];
+            'index_version' => (int) $row['index_version'],
+            'token_count' => (int) ($row['token_count'] ?? -1),
+            'facet_count' => (int) ($row['facet_count'] ?? -1)];
     }
 
     public function writeProduct(array $row, array $tokens, array $facets): void

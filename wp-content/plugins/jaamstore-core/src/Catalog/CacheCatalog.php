@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
+require_once __DIR__ . '/IndexChange.php';
+require_once __DIR__ . '/CatalogFilters.php';
+require_once __DIR__ . '/CatalogQuery.php';
+
 /**
  * Catalog result/facet cache with scoped-generation invalidation
  * (phase 3 step 2 §3.4, JS-P3-T27; fix round 1).
@@ -52,50 +56,22 @@ final class CacheCatalog
     private const MAX_ENTRY_BYTES = 65536;
     private const DEGRADE_CONCURRENT = 4;
     private const DEGRADE_PER_MINUTE = 20;
-
     /**
-     * Changed-field -> generation families (§3.4). Brand/category/
-     * attribute changes also move search tokens; stock/inquiry/
-     * visibility are membership (count); sales/rating/date/image
-     * are ordering (price family). Unknown fields bump all three
-     * (safe default, never stale).
-     *
-     * @var array<string, list<string>>
+     * Governing p95 budgets (plan README §7): search 250ms,
+     * catalog 350ms. The degrade compute cap is this budget
+     * minus the wait already spent (fix round 2, audit seo 2):
+     * a waiter that burned its 100/150ms poll may only compute
+     * inside the remainder, cooperatively checked between
+     * sub-queries (QueryCollection) and enforced on return.
      */
-    private const FIELD_FAMILIES = [
-        'price' => ['price'], 'price_min' => ['price'],
-        'price_max' => ['price'], 'regular_price' => ['price'],
-        'total_sales' => ['price'], 'sales' => ['price'],
-        'average_rating' => ['price'], 'rating' => ['price'],
-        'rating_avg' => ['price'], 'rating_count' => ['price'],
-        'date_created_gmt' => ['price'], 'has_image' => ['price'],
-        'image' => ['price'], 'product_type' => ['count', 'price', 'search'],
-        'type' => ['count', 'price', 'search'],
-        'title' => ['search'], 'title_norm' => ['search'],
-        'sku' => ['search'], 'sku_norm' => ['search'],
-        'tokens' => ['search'], 'short_name' => ['search'],
-        'visibility' => ['count', 'price', 'search'],
-        'status' => ['count', 'price', 'search'],
-        'brand' => ['count', 'search'], 'brand_key' => ['count', 'search'],
-        'brand_source' => ['count'], 'brand_label' => ['count', 'search'],
-        'category' => ['count', 'search'], 'categories' => ['count', 'search'],
-        'category_ids' => ['count', 'search'],
-        'category_label' => ['count', 'search'],
-        'attribute' => ['count', 'search'], 'attributes' => ['count', 'search'],
-        'attr_label' => ['count', 'search'], 'facets' => ['count', 'search'],
-        'storage' => ['count', 'search'], 'storage_mb_min' => ['count', 'search'],
-        'storage_mb_max' => ['count', 'search'], 'ram' => ['count', 'search'],
-        'ram_mb_min' => ['count', 'search'], 'ram_mb_max' => ['count', 'search'],
-        'color' => ['count', 'search'], 'colors' => ['count', 'search'],
-        'stock' => ['count'], 'stock_status' => ['count'],
-        'can_order' => ['count'], 'inquiry' => ['count'],
-        'purchasable' => ['count'],
-    ];
+    private const P95_BUDGET_MS = ['search' => 250, 'catalog' => 350];
 
     /** @var array<string, true> in-request bump coalescing set */
     private array $bumped = [];
     /** Shared wait deadline (float seconds) for nested remember(). */
     private ?float $waitDeadline = null;
+    /** Active degrade compute deadline (float seconds), if any. */
+    private ?float $degradeDeadline = null;
     private int $depth = 0;
     /** @var null|callable(): float injectable clock (tests) */
     private mixed $clock;
@@ -152,7 +128,8 @@ final class CacheCatalog
      */
     public function facetKey(array $query, string $facetKey): string
     {
-        $filters = QueryInMemoryIndex::withoutGroup($query['filters'], $facetKey);
+        $filters = CatalogFilters::fromArray($query['filters'])
+            ->withoutGroup($facetKey)->toArray();
         $families = ['count'];
         if (null !== $query['filters']['min_price']
             || null !== $query['filters']['max_price']) {
@@ -166,6 +143,18 @@ final class CacheCatalog
         return $this->key('facet:' . $facetKey, $facetQuery, $filters, $families, true);
     }
 
+    /** Typed result key (CatalogQuery boundary, fix round 2). */
+    public function resultKeyTyped(CatalogQuery $query): string
+    {
+        return $this->resultKey($query->toArray());
+    }
+
+    /** Typed facet key (CatalogQuery boundary, fix round 2). */
+    public function facetKeyTyped(CatalogQuery $query, string $facetKey): string
+    {
+        return $this->facetKey($query->toArray(), $facetKey);
+    }
+
     /**
      * Read-through with single-flight + bounded degrade.
      *
@@ -176,6 +165,7 @@ final class CacheCatalog
      */
     public function remember(string $key, string $context, callable $compute): mixed
     {
+        $enteredAt = $this->now();
         $this->depth++;
         try {
             $fresh = $this->read($key, false, false);
@@ -209,7 +199,16 @@ final class CacheCatalog
             }
             $deadline = min($this->waitDeadline, $now + $budgetMs / 1000);
             while ($this->now() < $deadline) {
-                $this->sleep(10000);
+                // 15ms poll (fix round 2 stampede evidence):
+                // 10ms polling from 100 waiters is itself a
+                // query wave on the transient path; 15ms keeps
+                // holder visibility prompt inside the budget
+                // with ~1/3 fewer fresh reads. The sleep is
+                // capped by the remaining budget so the shared
+                // nested deadline is never overshot by a poll.
+                $remainingUs = (int) (($deadline - $this->now())
+                    * 1000000);
+                $this->sleep(max(1, min(15000, $remainingUs)));
                 $fresh = $this->read($key, false, true);
                 if (null !== $fresh) {
                     return $fresh;
@@ -219,7 +218,15 @@ final class CacheCatalog
             if (null !== $stale) {
                 return $stale;
             }
-            return $this->degrade($key, $compute);
+            // Degrade compute cap: §7 p95 budget from entry,
+            // never past an outer degrade deadline (nested calls
+            // share the top-level remainder, like the wait budget).
+            $cap = $enteredAt
+                + (self::P95_BUDGET_MS[$context] ?? 350) / 1000;
+            if (null !== $this->degradeDeadline) {
+                $cap = min($cap, $this->degradeDeadline);
+            }
+            return $this->degrade($key, $compute, $cap);
         } finally {
             $this->depth--;
             if (0 === $this->depth) {
@@ -257,19 +264,18 @@ final class CacheCatalog
     }
 
     /**
-     * One-liner for builder A's IndexChange signal object
-     * (public readonly oldRow/newRow/changedFields): integrator
-     * wires IndexWriter's onChange to this. Families are derived
-     * HERE from changedFields per §3.4 (price-only = [price],
-     * sales/rating = [price] ordering), not taken from the
-     * signal's own families list.
+     * Typed change signal (fix round 2): integrator wires
+     * IndexWriter's onChange to this. Families come from the
+     * ONE mapping (IndexChange::familiesForChangedFields,
+     * §3.4) via onIndexChange — the same derivation that
+     * produced $change->families, so they cannot drift.
      */
-    public function onChangeSignal(object $change): void
+    public function onChangeSignal(IndexChange $change): void
     {
         $this->onIndexChange(
-            $change->oldRow ?? null,
-            $change->newRow ?? null,
-            (array) ($change->changedFields ?? [])
+            $change->oldRow,
+            $change->newRow,
+            $change->changedFields
         );
     }
 
@@ -281,20 +287,8 @@ final class CacheCatalog
      */
     public static function familiesForChangedFields(array $changedFields): array
     {
-        $families = [];
-        foreach ($changedFields as $field) {
-            $mapped = self::FIELD_FAMILIES[(string) $field] ?? null;
-            if (null === $mapped) {
-                return CacheGenerations::FAMILIES;
-            }
-            foreach ($mapped as $family) {
-                $families[$family] = true;
-            }
-        }
-        return array_values(array_intersect(
-            CacheGenerations::FAMILIES,
-            array_keys($families)
-        ));
+        // Single source of truth: IndexChange::FIELD_FAMILIES.
+        return IndexChange::familiesForChangedFields($changedFields);
     }
 
     /**
@@ -371,15 +365,54 @@ final class CacheCatalog
         }
     }
 
-    /** @param callable(): mixed $compute */
-    private function degrade(string $key, callable $compute): mixed
+    /**
+     * Cooperative degrade-cap check for compute callables:
+     * QueryCollection calls this between sub-queries so a slow
+     * degrade aborts into the degrade contract instead of
+     * running unbounded past the §7 p95 remainder. No-op
+     * outside a degrade compute (holder path is not capped: it
+     * fills the cache for every waiter).
+     *
+     * @throws CacheDegraded
+     */
+    public function assertWithinDegradeDeadline(): void
     {
+        if (null !== $this->degradeDeadline
+            && $this->now() > $this->degradeDeadline) {
+            throw new CacheDegraded(
+                'degrade compute exceeded p95 budget remainder');
+        }
+    }
+
+    /** Active degrade deadline (float seconds) or null. */
+    public function degradeDeadline(): ?float
+    {
+        return $this->degradeDeadline;
+    }
+
+    /** @param callable(): mixed $compute */
+    private function degrade(
+        string $key,
+        callable $compute,
+        float $deadline
+    ): mixed {
+        if ($this->now() >= $deadline) {
+            // Wait already ate the whole p95 budget: degrade
+            // contract now, without burning a slot or rate.
+            throw new CacheDegraded(
+                'degrade budget exhausted by wait');
+        }
         $hash = hash('sha256', $key);
         // Slot first, rate second: a request that gets no slot
         // must not burn the 20/minute degrade budget.
         $slotKey = null;
         $token = bin2hex(random_bytes(16));
-        for ($i = 0; $i < self::DEGRADE_CONCURRENT; $i++) {
+        // Random slot start (fix round 2): 100 waiters trying
+        // slot 0 first serialize on one option row; spreading
+        // the first attempt cuts slot contention queries.
+        $slotStart = random_int(0, self::DEGRADE_CONCURRENT - 1);
+        for ($n = 0; $n < self::DEGRADE_CONCURRENT; $n++) {
+            $i = ($slotStart + $n) % self::DEGRADE_CONCURRENT;
             $candidate = 'jaam_deg_' . $hash . '_' . $i;
             if ($this->store->add($candidate, $token, self::LOCK_TTL)) {
                 $slotKey = $candidate;
@@ -398,7 +431,22 @@ final class CacheCatalog
             if (null === $rate || $rate > self::DEGRADE_PER_MINUTE) {
                 throw new CacheDegraded('degrade rate exceeded');
             }
-            return $compute(); // direct, uncached (§3.4)
+            $previous = $this->degradeDeadline;
+            $this->degradeDeadline = $deadline;
+            try {
+                $value = $compute(); // direct, uncached (§3.4)
+            } finally {
+                $this->degradeDeadline = $previous;
+            }
+            if ($this->now() > $deadline) {
+                // Finished past the cap: answer the degrade
+                // contract, never a late payload presented as
+                // inside budget. (Cooperative checks between
+                // sub-queries abort earlier in the real path.)
+                throw new CacheDegraded(
+                    'degrade compute exceeded p95 budget remainder');
+            }
+            return $value;
         } finally {
             $this->release($slotKey, $token);
         }

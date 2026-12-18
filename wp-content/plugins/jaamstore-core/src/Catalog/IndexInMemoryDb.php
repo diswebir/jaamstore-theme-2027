@@ -28,7 +28,9 @@ final class IndexInMemoryDb implements IndexDbSnapshot
             return null;
         }
         return ['source_hash' => (string) $this->rows[$productId]['source_hash'],
-            'index_version' => (int) $this->rows[$productId]['index_version']];
+            'index_version' => (int) $this->rows[$productId]['index_version'],
+            'token_count' => count($this->tokens[$productId] ?? []),
+            'facet_count' => count($this->facets[$productId] ?? [])];
     }
 
     public function writeProduct(array $row, array $tokens, array $facets): void

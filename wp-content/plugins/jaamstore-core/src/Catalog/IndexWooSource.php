@@ -3,17 +3,41 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
+require_once __DIR__ . '/TypedIndexSource.php';
+
 /**
  * WooCommerce implementation of IndexSource. Read-only against
  * Woo data (the index never rewrites price/stock/title, §2).
  * Every WP/Woo call is guarded: without WooCommerce the phase
  * disables itself silently and the theme never 500s.
  */
-final class IndexWooSource implements IndexSource
+final class IndexWooSource implements TypedIndexSource
 {
     public function product(int $productId): ?array
     {
         return $this->productRow($productId, false);
+    }
+
+    /** Typed product boundary (fix round 2, A5). */
+    public function productSource(int $productId): ?ProductSource
+    {
+        $row = $this->productRow($productId, false);
+        return null === $row ? null : ProductSource::fromArray($row);
+    }
+
+    /**
+     * Batch light-card load, typed (fix round 2, A5).
+     *
+     * @param list<int> $productIds
+     * @return array<int, ProductSource>
+     */
+    public function productsBatchTyped(array $productIds): array
+    {
+        $out = [];
+        foreach ($this->productsBatch($productIds) as $id => $row) {
+            $out[$id] = ProductSource::fromArray($row);
+        }
+        return $out;
     }
 
     /**

@@ -1502,8 +1502,13 @@ final class Panel
         wp_send_json_success([
             'running' => $snapshot['backfill']['running'],
             'finished' => $snapshot['backfill']['finished'],
+            'stalled' => $snapshot['backfill']['stalled'],
             'percent' => $snapshot['backfill']['percent'],
             'progress_text' => CatalogHealth::progressText($snapshot['backfill']),
+            // Full fresh section: when polling ends the JS swaps
+            // it in, so the drift report / brand list / alerts
+            // never stay stale after the backfill (UX r2 #4).
+            'html' => CatalogHealth::html($snapshot),
         ], 200);
     }
 

@@ -136,6 +136,10 @@ final class IndexSchema
                 "CREATE TABLE IF NOT EXISTS `{$prefix}{$suffix}` {$body} {$charset}")) {
                 return false;
             }
+            if (!\JaamStoreCore\Migration\Registry::isBaseTable(
+                $wpdb, $prefix . $suffix)) {
+                return false; // VIEW squatting on the name
+            }
         }
         // Column-level idempotent migration for existing tables.
         if (method_exists($wpdb, 'get_col') && method_exists($wpdb, 'prepare')) {

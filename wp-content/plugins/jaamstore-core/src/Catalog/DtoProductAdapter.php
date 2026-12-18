@@ -94,12 +94,21 @@ final class DtoProductAdapter
         $mapped = $this->mapped($product, $config);
         $analysis = $this->analyze($product);
         $brand = $this->brandDto($product, $mapped);
+        // Decision (fix round 2, UX audit r2 #2): badges are
+        // ADDITIVE, never mutually exclusive — an inquiry product
+        // that is also out of stock carries both badges, and an
+        // out-of-stock sale product carries out_of_stock + sale.
+        // Fixed order inquiry, out_of_stock, sale, then new,
+        // bestseller; the consumer may cap how many it renders,
+        // the DTO never hides a true state behind another one.
         $badges = [];
         if ($analysis['price']->isInquiry) {
             $badges[] = new DtoBadge('inquiry');
-        } elseif (!$analysis['in_stock']) {
+        }
+        if (!$analysis['in_stock']) {
             $badges[] = new DtoBadge('out_of_stock');
-        } elseif ($analysis['price']->onSale) {
+        }
+        if ($analysis['price']->onSale) {
             $badges[] = new DtoBadge('sale');
         }
         if (!empty($product['is_new'])) {

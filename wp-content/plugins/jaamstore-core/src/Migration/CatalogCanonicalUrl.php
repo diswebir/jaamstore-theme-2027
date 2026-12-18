@@ -223,8 +223,17 @@ final class CatalogCanonicalUrl
         if (!is_string($value) && !is_int($value)) {
             return [];
         }
+        // Raw cap before explode/regex (fix round 2, audit R8):
+        // only a bounded prefix is ever processed.
+        $text = (string) $value;
+        if (strlen($text) > 2048) {
+            $text = substr($text, 0, 2048);
+            $cut = strrpos($text, ',');
+            $text = false === $cut ? $text : substr($text, 0, $cut);
+        }
+        $pieces = array_slice(explode(',', $text), 0, 64);
         $out = [];
-        foreach (explode(',', (string) $value) as $piece) {
+        foreach ($pieces as $piece) {
             $piece = mb_strtolower(trim(urldecode($piece)));
             if ('' !== $piece
                 && 1 === preg_match('/^[\p{L}\p{N}][\p{L}\p{N}\-_]*$/u', $piece)) {
@@ -242,8 +251,17 @@ final class CatalogCanonicalUrl
         if (!is_string($value) && !is_int($value)) {
             return [];
         }
+        // Raw cap before explode/regex (fix round 2, audit R8):
+        // only a bounded prefix is ever processed.
+        $text = (string) $value;
+        if (strlen($text) > 2048) {
+            $text = substr($text, 0, 2048);
+            $cut = strrpos($text, ',');
+            $text = false === $cut ? $text : substr($text, 0, $cut);
+        }
+        $pieces = array_slice(explode(',', $text), 0, 64);
         $out = [];
-        foreach (explode(',', (string) $value) as $piece) {
+        foreach ($pieces as $piece) {
             $piece = trim($piece);
             if (1 === preg_match('/^\d+$/', $piece) && (int) $piece > 0) {
                 $out[(int) $piece] = true;

@@ -27,16 +27,18 @@ namespace JaamStoreCore\Catalog;
  *   average_rating, storage_mb_min/max, ram_mb_min/max,
  *   product_type, facets (list of "key|value|label").
  * - $families: cache families that actually changed, subset of
- *   count|price|search in that order, using builder B's §3.4
- *   field->family mapping (CacheCatalog::FIELD_FAMILIES) so
- *   both sides derive the same families: price/sales/rating/
- *   image (price-sorted lists) are [price] — a price-only
- *   change never burns count facets without a price range;
- *   title/sku/tokens are [search]; stock is [count]; brand,
- *   categories, facets, storage, ram are [count, search];
- *   visibility, type and create/delete are all three. B may
- *   consume $families directly or re-derive from
- *   $changedFields; the results are identical.
+ *   count|price|search in that order. Fix round 2: the
+ *   field->family mapping has ONE source of truth,
+ *   IndexChange::FIELD_FAMILIES / familiesForChangedFields()
+ *   below; $families is derived from $changedFields in the
+ *   constructor (never an independent input) and
+ *   CacheCatalog delegates to the same mapping, so producer
+ *   and consumer can never drift. Price/sales/rating/image
+ *   are [price] — a price-only change never burns count
+ *   facets without a price range; title/sku/tokens are
+ *   [search]; stock is [count]; brand, categories, facets,
+ *   storage, ram are [count, search]; visibility, type and
+ *   create/delete are all three.
  * - $scopes: 'all' plus brand:{key} and category:{term_id} for
  *   the UNION of old and new rows, so the old domain is
  *   invalidated on a move/delete/hide.
@@ -46,11 +48,78 @@ namespace JaamStoreCore\Catalog;
  */
 final class IndexChange
 {
+    /** @var list<string> derived from $changedFields, never input */
+    public readonly array $families;
+
+    /**
+     * The ONE changed-field -> cache-family mapping (§3.4).
+     * Brand/category/attribute changes also move search
+     * tokens; stock/inquiry/visibility are membership
+     * (count); sales/rating/date/image are ordering (price
+     * family). Unknown fields bump all three (safe default,
+     * never stale). CacheCatalog delegates here.
+     *
+     * @var array<string, list<string>>
+     */
+    public const FIELD_FAMILIES = [
+        'price' => ['price'], 'price_min' => ['price'],
+        'price_max' => ['price'], 'regular_price' => ['price'],
+        'total_sales' => ['price'], 'sales' => ['price'],
+        'average_rating' => ['price'], 'rating' => ['price'],
+        'rating_avg' => ['price'], 'rating_count' => ['price'],
+        'date_created_gmt' => ['price'], 'has_image' => ['price'],
+        'image' => ['price'], 'product_type' => ['count', 'price', 'search'],
+        'type' => ['count', 'price', 'search'],
+        'title' => ['search'], 'title_norm' => ['search'],
+        'sku' => ['search'], 'sku_norm' => ['search'],
+        'tokens' => ['search'], 'short_name' => ['search'],
+        'visibility' => ['count', 'price', 'search'],
+        'status' => ['count', 'price', 'search'],
+        'brand' => ['count', 'search'], 'brand_key' => ['count', 'search'],
+        'brand_source' => ['count'], 'brand_label' => ['count', 'search'],
+        'category' => ['count', 'search'], 'categories' => ['count', 'search'],
+        'category_ids' => ['count', 'search'],
+        'category_label' => ['count', 'search'],
+        'attribute' => ['count', 'search'], 'attributes' => ['count', 'search'],
+        'attr_label' => ['count', 'search'], 'facets' => ['count', 'search'],
+        'storage' => ['count', 'search'], 'storage_mb_min' => ['count', 'search'],
+        'storage_mb_max' => ['count', 'search'], 'ram' => ['count', 'search'],
+        'ram_mb_min' => ['count', 'search'], 'ram_mb_max' => ['count', 'search'],
+        'color' => ['count', 'search'], 'colors' => ['count', 'search'],
+        'stock' => ['count'], 'stock_status' => ['count'],
+        'can_order' => ['count'], 'inquiry' => ['count'],
+        'purchasable' => ['count'],
+    ];
+
+    /**
+     * Families for a changed-field list (unknown field = all),
+     * in count|price|search order.
+     *
+     * @param list<string> $changedFields
+     * @return list<string>
+     */
+    public static function familiesForChangedFields(array $changedFields): array
+    {
+        $families = [];
+        foreach ($changedFields as $field) {
+            $mapped = self::FIELD_FAMILIES[(string) $field] ?? null;
+            if (null === $mapped) {
+                return ['count', 'price', 'search'];
+            }
+            foreach ($mapped as $family) {
+                $families[$family] = true;
+            }
+        }
+        return array_values(array_intersect(
+            ['count', 'price', 'search'],
+            array_keys($families)
+        ));
+    }
+
     /**
      * @param list<string> $changedFields
      * @param array<string,mixed>|null $oldRow
      * @param array<string,mixed>|null $newRow
-     * @param list<string> $families
      * @param list<string> $scopes
      */
     public function __construct(
@@ -59,9 +128,11 @@ final class IndexChange
         public readonly array $changedFields,
         public readonly ?array $oldRow,
         public readonly ?array $newRow,
-        public readonly array $families,
         public readonly array $scopes,
     ) {
+        $this->families = (null === $oldRow || null === $newRow)
+            ? ['count', 'price', 'search']
+            : self::familiesForChangedFields($changedFields);
     }
 
     /**
@@ -84,7 +155,6 @@ final class IndexChange
             $fields,
             $oldRow,
             $newRow,
-            self::familiesFor($fields, null === $oldRow || null === $newRow),
             self::scopesFor($oldRow, $newRow),
         );
     }
@@ -173,40 +243,6 @@ final class IndexChange
         // Hash changed but no snapshot field did (token-only
         // change, e.g. alias table): search must still refresh.
         return [] === $fields ? ['tokens'] : $fields;
-    }
-
-    /**
-     * @param list<string> $fields
-     * @return list<string> subset of count|price|search, in order
-     */
-    private static function familiesFor(array $fields, bool $createdOrDeleted): array
-    {
-        if ($createdOrDeleted) {
-            return ['count', 'price', 'search'];
-        }
-        // Builder B's governing §3.4 mapping
-        // (CacheCatalog::FIELD_FAMILIES), same result both sides.
-        $map = [
-            'price' => ['price'], 'sales' => ['price'],
-            'rating' => ['price'], 'image' => ['price'],
-            'title' => ['search'], 'sku' => ['search'],
-            'tokens' => ['search'],
-            'stock' => ['count'],
-            'brand' => ['count', 'search'],
-            'categories' => ['count', 'search'],
-            'facets' => ['count', 'search'],
-            'storage' => ['count', 'search'],
-            'ram' => ['count', 'search'],
-            'visibility' => ['count', 'price', 'search'],
-            'type' => ['count', 'price', 'search'],
-        ];
-        $families = ['count' => false, 'price' => false, 'search' => false];
-        foreach ($fields as $field) {
-            foreach ($map[$field] ?? ['count', 'price', 'search'] as $family) {
-                $families[$family] = true;
-            }
-        }
-        return array_keys(array_filter($families));
     }
 
     /**

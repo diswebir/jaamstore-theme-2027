@@ -415,8 +415,34 @@ final class Registry
                 "CREATE TABLE IF NOT EXISTS `{$prefix}{$suffix}` {$body} {$charset}")) {
                 return false;
             }
+            if (!self::isBaseTable($wpdb, $prefix . $suffix)) {
+                // A VIEW (or other object) squatting on the name
+                // makes CREATE IF NOT EXISTS a silent no-op;
+                // claiming success would stamp a broken schema
+                // (live mysql-rollback evidence, fix round 2).
+                return false;
+            }
         }
         return true;
+    }
+
+    /**
+     * True unless information_schema proves the object is not
+     * a base table (VIEW etc.). Unverifiable (unit fakes with
+     * no information_schema) passes; a real database always
+     * answers for an object CREATE just touched.
+     */
+    public static function isBaseTable(object $wpdb, string $table): bool
+    {
+        if (!method_exists($wpdb, 'get_var')
+            || !method_exists($wpdb, 'prepare')) {
+            return true;
+        }
+        $type = $wpdb->get_var($wpdb->prepare(
+            'SELECT TABLE_TYPE FROM information_schema.TABLES'
+            . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s',
+            $table));
+        return null === $type || 'BASE TABLE' === (string) $type;
     }
 
     /** Drop every registry table (uninstall only). */

@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
+require_once __DIR__ . '/CatalogQuery.php';
+require_once __DIR__ . '/CollectionResult.php';
+require_once __DIR__ . '/SearchResult.php';
+
 /**
  * Catalog collection query (phase 3 step 2 §3.2–§3.5): the
  * CollectionQuery contract phases 4/5 consume. Reads ONLY through
@@ -11,7 +15,14 @@ namespace JaamStoreCore\Catalog;
  *
  * Search: AND over canonical tokens; one OR pass with rank
  * penalty only when AND is empty (§3.2). Facets: exclude-own
- * counts (§3.4), zero-count selected options retained. Sorts:
+ * counts (§3.4), zero-count selected options retained.
+ * Decision (fix round 2, UX audit r2 #1): an empty facet group
+ * is NEVER dropped — every registered group is always present
+ * with options=[] when it has no option, so the phase-5 sidebar
+ * renders it disabled in a stable position instead of groups
+ * appearing/disappearing (layout jump) as filters change. The
+ * FacetDTO shape (00/04 §4) is unchanged: emptiness is exactly
+ * options === []. Sorts:
  * the four §3.5 orders, relevance when q is present and orderby
  * is not explicit. Optional CacheCatalog wraps the id/facet/chip
  * payload (never DTOs, never user state).
@@ -28,14 +39,39 @@ final class QueryCollection
         'inquiry' => 'استعلام قیمت',
     ];
 
+    /** @var null|array<string,string> memoized lazy labels */
+    private ?array $resolvedLabels = null;
+
     /**
      * @param array<string, string> $extraAttrLabels registered slug => label
+     * @param null|callable():array<string,string> $labelsResolver
+     *        lazy tab-5 labels (fix round 2): resolved only when
+     *        a catalog payload actually builds facet groups,
+     *        never at endpoint construction / rest_api_init.
      */
     public function __construct(
         private QueryIndexReader $reader,
         private ?CacheCatalog $cache = null,
         private array $extraAttrLabels = [],
+        private mixed $labelsResolver = null,
     ) {
+    }
+
+    /** @return array<string, string> */
+    private function extraAttrLabels(): array
+    {
+        if (null === $this->resolvedLabels) {
+            $this->resolvedLabels = is_callable($this->labelsResolver)
+                ? (array) ($this->labelsResolver)()
+                : $this->extraAttrLabels;
+        }
+        return $this->resolvedLabels;
+    }
+
+    /** Cooperative degrade-cap check between sub-queries. */
+    private function assertDegradeBudget(): void
+    {
+        $this->cache?->assertWithinDegradeDeadline();
     }
 
     /**
@@ -84,6 +120,7 @@ final class QueryCollection
                 (int) $query['limit'],
                 0
             );
+            $this->assertDegradeBudget();
             return [
                 'ids' => self::idsOf($rows),
                 'total' => $total,
@@ -118,6 +155,30 @@ final class QueryCollection
             return null;
         }
         return '"' . hash('sha256', $this->cache->resultKey($query)) . '"';
+    }
+
+    /**
+     * Typed catalog boundary (fix round 2, A5): phases 4/5
+     * consume CatalogQuery -> CollectionResult; the array
+     * catalog() below is the legacy adapter over this.
+     */
+    public function catalogTyped(CatalogQuery $query): CollectionResult
+    {
+        return CollectionResult::fromArray(
+            $this->catalog($query->toArray()));
+    }
+
+    /** Typed search boundary (fix round 2, A5). */
+    public function searchTyped(CatalogQuery $query): SearchResult
+    {
+        return SearchResult::fromArray(
+            $this->search($query->toArray()));
+    }
+
+    /** Typed search validator (fix round 2, A5). */
+    public function searchValidatorTyped(CatalogQuery $query): ?string
+    {
+        return $this->searchValidator($query->toArray());
     }
 
     /**
@@ -161,6 +222,7 @@ final class QueryCollection
             (int) $query['per_page'],
             $offset
         );
+        $this->assertDegradeBudget();
         $facets = $this->facets($query, $orMode);
         return [
             'ids' => self::idsOf($rows),
@@ -214,7 +276,7 @@ final class QueryCollection
     private function facets(array $query, bool $orMode): array
     {
         $groups = ['brand', 'category', 'storage', 'ram', 'color'];
-        foreach (array_keys($this->extraAttrLabels) as $slug) {
+        foreach (array_keys($this->extraAttrLabels()) as $slug) {
             $groups[] = 'attr:' . $slug;
         }
         $groups[] = 'inquiry';
@@ -224,6 +286,7 @@ final class QueryCollection
         $countsByGroup = [];
         $missingPairs = [];
         foreach ($groups as $group) {
+            $this->assertDegradeBudget();
             $compute = fn (): array => $this->reader->facetCounts(
                 'catalog', $query['filters'], $query['tokens'], $orMode, $group
             );
@@ -273,9 +336,9 @@ final class QueryCollection
                 }
             }
             $options = self::sortOptions($group, $options);
-            if ([] === $options) {
-                continue;
-            }
+            // Empty group stays (decision in class docblock):
+            // options=[] is the disabled-stable state, the group
+            // itself never vanishes from the sidebar.
             $out[] = [
                 'key' => $group,
                 'label' => $this->groupLabel($group),
@@ -305,10 +368,13 @@ final class QueryCollection
         $add = static function (string $key, string $value, string $label) use (&$chips): void {
             $chips[] = ['facet_key' => $key, 'value' => $value, 'label' => $label];
         };
-        // Search chip: removable like every other chip.
+        // Search chip: removable like every other chip. Value is
+        // the trimmed parameter value; the label is capped so a
+        // long query never blows up the chip row (UX r2 #5).
         if (null !== ($query['q'] ?? null) && '' !== trim((string) $query['q'])) {
-            $add('q', (string) $query['q'],
-                'جستجو: «' . trim((string) $query['q']) . '»');
+            $q = trim((string) $query['q']);
+            $label = mb_strlen($q) > 64 ? mb_substr($q, 0, 64) . '…' : $q;
+            $add('q', $q, 'جستجو: «' . $label . '»');
         }
         foreach ($filters['brand'] as $brand) {
             $add('brand', $brand,
@@ -316,12 +382,17 @@ final class QueryCollection
         }
         if (null !== $filters['category_id']) {
             // Value is the category SLUG (the removable parameter
-            // value), never the term id.
+            // value), never the term id. Without a slug the chip
+            // could not be removed by parameter, so no chip is
+            // emitted at all rather than an unremovable one
+            // (UX r2 #5); the archive path itself carries it.
             $slug = (string) ($filters['category_slug'] ?? '');
             $idValue = (string) $filters['category_id'];
-            $add('category', '' !== $slug ? $slug : $idValue,
-                $this->chipLabel('category', $idValue,
-                    $labels['category|' . $idValue] ?? null));
+            if ('' !== $slug) {
+                $add('category', $slug,
+                    $this->chipLabel('category', $idValue,
+                        $labels['category|' . $idValue] ?? null));
+            }
         }
         foreach (['storage', 'ram', 'color'] as $group) {
             foreach ($filters[$group] as $value) {
@@ -432,7 +503,7 @@ final class QueryCollection
     private function groupLabel(string $group): string
     {
         if (str_starts_with($group, 'attr:')) {
-            $label = $this->extraAttrLabels[substr($group, 5)] ?? '';
+            $label = $this->extraAttrLabels()[substr($group, 5)] ?? '';
             return '' !== trim($label) ? $label : 'ویژگی';
         }
         return self::GROUP_LABELS[$group] ?? $group;

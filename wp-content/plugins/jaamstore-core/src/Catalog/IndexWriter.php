@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
+require_once __DIR__ . '/ProductSource.php';
+
 /**
  * Transactional index writer with dedupe (JS-P3-T08, §3.6):
  * equal source_hash = zero writes in all three tables and no
@@ -66,7 +68,8 @@ final class IndexWriter
         }
         $this->writing = true;
         try {
-            $product = $this->source->product($productId);
+            $product = ProductSource::fromSource(
+                $this->source, $productId)?->toArray();
             if (null === $product) {
                 $old = $this->snapshot($productId);
                 if (null !== $old) {
@@ -95,7 +98,11 @@ final class IndexWriter
                 $built['row']['brand_source'] ?? null);
             $existing = $this->db->rowMeta($productId);
             if (null !== $existing && $existing['source_hash'] === $built['hash']
-                && $existing['index_version'] === IndexSchema::INDEX_VERSION) {
+                && $existing['index_version'] === IndexSchema::INDEX_VERSION
+                && (int) ($existing['token_count'] ?? count($built['tokens']))
+                    === count($built['tokens'])
+                && (int) ($existing['facet_count'] ?? count($built['facets']))
+                    === count($built['facets'])) {
                 return 'skipped'; // dedupe: zero writes, no bump
             }
             $old = $this->snapshot($productId);

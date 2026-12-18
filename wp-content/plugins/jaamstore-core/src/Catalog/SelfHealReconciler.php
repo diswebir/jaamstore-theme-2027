@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
+require_once __DIR__ . '/ProductSource.php';
+
 /**
  * Drift reconcile (JS-P3-T15, §3.9): daily + manual/CLI/
  * activation/empty-table triggers. In 500-id chunks it finds
@@ -50,6 +52,7 @@ final class SelfHealReconciler
             'checked' => 0, 'started_at' => $started, 'duration' => 0];
 
         // Published side: missing + stale.
+        $healedIds = [];
         $cursor = 0;
         do {
             $ids = $this->source->publishedIdsAfter($cursor, self::CHUNK);
@@ -68,12 +71,14 @@ final class SelfHealReconciler
                 }
                 // A published-but-hidden product has no row by
                 // design; only indexable products count as drift.
-                $product = $this->source->product((int) $id);
+                $product = ProductSource::fromSource(
+                    $this->source, (int) $id)?->toArray();
                 if (null === $product || !IndexBuilder::isIndexable($product)) {
                     continue;
                 }
                 $report[$isMissing ? 'missing' : 'stale']++;
                 $this->writer->indexProduct((int) $id, $config);
+                $healedIds[] = (int) $id;
             }
         } while (count($ids) === self::CHUNK);
 
@@ -86,7 +91,8 @@ final class SelfHealReconciler
             }
             $cursor = (int) end($ids);
             foreach ($ids as $id) {
-                $product = $this->source->product((int) $id);
+                $product = ProductSource::fromSource(
+                    $this->source, (int) $id)?->toArray();
                 if (null === $product || !IndexBuilder::isIndexable($product)) {
                     $report['orphan']++;
                     $this->writer->removeProduct((int) $id);
@@ -94,6 +100,11 @@ final class SelfHealReconciler
             }
         } while (count($ids) === self::CHUNK);
 
+        // T31 warning list freshness (fix round 2 integration):
+        // products just indexed leave the missing-index warning.
+        if ([] !== $healedIds && class_exists(MissingRowSelfHeal::class)) {
+            MissingRowSelfHeal::clearWarningRows($healedIds);
+        }
         $report['duration'] = max(0, ($this->clock)() - $started);
         if (null !== $this->reportStore) {
             ($this->reportStore)($report);

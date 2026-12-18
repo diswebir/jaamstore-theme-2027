@@ -25,12 +25,12 @@ import {
 const root = process.cwd();
 
 describe('fix round 5 E: GW9 growth-cap gate', () => {
-  it('baseline is the phase-3 fix round 1 integration ratchet (Panel 1573, PanelOnboarding 207, PanelSearch 168, PriceEditor 1900 capped; RestDispatchGuard 505 after dead-facade removal + five seam classes at split size; PricingHooks/MetaCapGuard unchanged) and tree is inside cap', () => {
+  it('baseline is the phase-3 fix round 2 integration ratchet (guard split into 7 capped seams; deltas in fix-round-2/E-integration.md) and tree is inside cap', () => {
     const baseline = JSON.parse(readFileSync(
       join(root, 'scripts/growth-cap-baseline.json'), 'utf8'));
     expect(baseline.maxNetGrowthLines).toBe(50);
     expect(baseline.files).toMatchObject({
-      'wp-content/themes/jaamstore/inc/Admin/Panel.php': 1573,
+      'wp-content/themes/jaamstore/inc/Admin/Panel.php': 1578,
       'wp-content/plugins/jaamstore-core/src/Pricing/PricingHooks.php': 2302,
       'wp-content/plugins/jaamstore-core/src/Roles/MetaCapGuard.php': 3019,
       'wp-content/plugins/jaamstore-core/src/Pricing/RestDispatchGuard.php': 505,
@@ -43,20 +43,20 @@ describe('fix round 5 E: GW9 growth-cap gate', () => {
       'wp-content/plugins/jaamstore-core/src/Pricing/ParentPriceSync.php': 338,
       'wp-content/plugins/jaamstore-core/src/Pricing/ProductTypeSlug.php': 84,
     });
-    // Phase-3 fix round 1 integration: 87 capped files
-    // (68 Catalog/Security/Migration, guard ratcheted to 1941
-    // after builder C audit fixes; deltas in the integration
-    // report, seam split priced in the phase-3 ledger).
-    expect(Object.keys(baseline.files)).toHaveLength(87);
+    // Phase-3 fix round 2 integration: 104 capped files
+    // (85 Catalog/Security/Migration; StoreApiPriceGuard split
+    // 2880 -> 530 + 7 seams 240-472; deltas in the integration
+    // report, remaining seam splits priced in the ledger).
+    expect(Object.keys(baseline.files)).toHaveLength(104);
     expect(baseline.files[
       'wp-content/plugins/jaamstore-core/src/Security/StoreApiPriceGuard.php'
-    ]).toBe(1941);
+    ]).toBe(530);
     expect(Object.keys(baseline.files).filter((f) => f.includes(
       '/src/Catalog/') || f.includes('/src/Security/')
-      || f.includes('/src/Migration/'))).toHaveLength(68);
+      || f.includes('/src/Migration/'))).toHaveLength(85);
     const { rows, failures } = checkGrowthCap(root);
     expect(failures).toEqual([]);
-    expect(rows).toHaveLength(87);
+    expect(rows).toHaveLength(104);
     for (const row of rows) expect(row.delta).toBeLessThanOrEqual(50);
   });
 

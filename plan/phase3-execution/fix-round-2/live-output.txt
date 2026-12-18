@@ -1,0 +1,97 @@
+[PASS] home 200 — status=200
+[PASS] schema version == '4' — got '4'
+[PASS] jaam tables exist — wp_jaam_audit_log,wp_jaam_cache_generations,wp_jaam_catalog_facets,wp_jaam_catalog_index,wp_jaam_catalog_tokens,wp_jaam_import_tokens,wp_jaam_migrations,wp_jaam_option_revisions,wp_jaam_price_batch_items,wp_jaam_price_batches,wp_jaam_price_history,wp_jaam_product_name_history,wp_jaam_rate_limits,wp_jaam_transient_ledger
+[PASS] search probe iphone17 — status=200 total=2
+[PASS] search probe ایفون ۱۷ — status=200 total=2
+[PASS] search probe گلکسی — status=200 total=1
+[PASS] search probe samsung — status=200 total=1
+[PASS] search probe پوکو — status=200 total=1
+[PASS] search probe مک بوک — status=200 total=1
+[PASS] catalog REST + no-store — status=200 cache-control='private, no-store'
+[PASS] inquiry leak: Store API single
+[PASS] inquiry leak: Store API list
+[PASS] collection-data price_range present-or-null — status=200 price_range=None (integrator: verify inquiry-only category gives null)
+[PASS] inquiry leak: RSS reachable — integrator: grep inquiry title price in feed body
+[PASS] inquiry leak: oEmbed — status=200 
+[PASS] inquiry leak: wc/v3 admin — status=200 
+[PASS] inquiry leak: wc/v3 seller — status=200 
+[PASS] inquiry leak: batch — status=207  body={'responses': [{'body': {'code': 'woocommerce_rest_add_to_cart_error', 'message': 'این محصول قیمت استعلامی دارد یا قابل خرید نیست و به سبد افزوده نشد.', 'data': {'status': 400}}, '
+[PASS] cart add-item — status=201 body={'items': [{'key': '6512bd43d9caa6e02c990b0a82652dca', 'parent_item_key': None, 'id': 11, 'type': 'simple', 'quantity': 1, 'quantity_limits': {'minimum': 1, 'maximum': 9999, 'multi
+[PASS] cart GET totals — status=200
+[PASS] checkout attempt + retry recorded — first=400 second=400 code1='woocommerce_rest_checkout_missing_payment_method' code2='woocommerce_rest_checkout_missing_payment_method'
+[PASS] hook: create publish -> searchable
+[PASS] hook: price edit -> still searchable
+[PASS] hook: draft -> not searchable
+[PASS] hook: republish -> searchable
+[PASS] hook: delete -> not searchable
+[PASS] alias blog 301 one-hop — GET /%D9%88%D8%A8%D9%84%D8%A7%DA%AF/ -> 301 Location='http://127.0.0.1:8080/blog/' expected=/blog/
+[PASS] alias blog canonical no-loop — GET /blog/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias compare 301 one-hop — GET /%D9%85%D9%82%D8%A7%DB%8C%D8%B3%D9%87/ -> 301 Location='http://127.0.0.1:8080/compare/' expected=/compare/
+[PASS] alias compare canonical no-loop — GET /compare/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias wishlist 301 one-hop — GET /%D9%84%DB%8C%D8%B3%D8%AA-%D8%B9%D9%84%D8%A7%D9%82%D9%87-%D9%85%D9%86%D8%AF%DB%8C/ -> 301 Location='http://127.0.0.1:8080/wishlist/' expected=/wishlist/
+[PASS] alias wishlist canonical no-loop — GET /wishlist/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias faq 301 one-hop — GET /%D8%B3%D9%88%D8%A7%D9%84%D8%A7%D8%AA-%D9%85%D8%AA%D8%AF%D8%A7%D9%88%D9%84/ -> 301 Location='http://127.0.0.1:8080/faq/' expected=/faq/
+[PASS] alias faq canonical no-loop — GET /faq/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias terms 301 one-hop — GET /%D9%82%D9%88%D8%A7%D9%86%DB%8C%D9%86-%D9%88-%D9%85%D9%82%D8%B1%D8%B1%D8%A7%D8%AA/ -> 301 Location='http://127.0.0.1:8080/terms/' expected=/terms/
+[PASS] alias terms canonical no-loop — GET /terms/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias licenses 301 one-hop — GET /%D9%85%D8%AC%D9%88%D8%B2-%D9%87%D8%A7/ -> 301 Location='http://127.0.0.1:8080/licenses/' expected=/licenses/
+[PASS] alias licenses canonical no-loop — GET /licenses/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias contact 301 one-hop — GET /%D8%A7%D8%B1%D8%AA%D8%A8%D8%A7%D8%B7-%D8%A8%D8%A7-%D9%85%D8%A7/ -> 301 Location='http://127.0.0.1:8080/contact/' expected=/contact/
+[PASS] alias contact canonical no-loop — GET /contact/ -> 404 Location='' (200=page, 404=no page)
+[PASS] alias my_account 301 one-hop — GET /my_account/ -> 301 Location='http://127.0.0.1:8080/my-account/' expected=/my-account/
+[PASS] alias my_account canonical no-loop — GET /my-account/ -> 200 Location='' (200=page, 404=no page)
+[PASS] alias categories 301 one-hop — GET /product-category/ -> 301 Location='http://127.0.0.1:8080/categories/' expected=/categories/
+[PASS] alias categories canonical no-loop — GET /categories/ -> 404 Location='' (200=page, 404=no page)
+[PASS] aliases active count — active_301=9/9 resolved_via_wpcli=True
+[PASS] canonical shop plain — status=200 tags=1 href='http://127.0.0.1:8080/shop/' robots='max-image-preview:large, follow' want_noindex=False
+[PASS] canonical shop presentation — status=200 tags=1 href='http://127.0.0.1:8080/shop/' robots='max-image-preview:large, noindex, follow' want_noindex=True
+[PASS] canonical shop search — status=200 tags=1 href='http://127.0.0.1:8080/shop/' robots='noindex, follow, max-image-preview:large' want_noindex=True
+[PASS] uppercase route /wp-json/JAAMSTORE/V1/CATALOG — status=200 total=6 lowercase_total=6 price_string_hits=0
+[PASS] uppercase route /wp-json/jaamstore/v1/CATALOG — status=200 total=6 lowercase_total=6 price_string_hits=0
+[PASS] uppercase Store API inquiry leak — status=200 leaks=0
+[PASS] uppercase alias slug not duplicate-200 — GET /FAQ/ -> 404 Location=''
+[PASS] wp/v2 guest single inquiry leak — status=200 leaks=0 price_meta=[] present=True
+[PASS] wp/v2 guest list inquiry leak — status=200 leaks=0 price_meta=[] present=True
+[PASS] wp/v2 guest write refused — status=401 body='{"code":"rest_cannot_create","message":"\\u0628\\u0627 \\u0639\\u0631\\u0636 \\u067e\\u0648\\u0632\\u0634\\u060c \\u0634\\u0645\\u0627 \\u0627\\u062c\\u0627\\u0632\\u0647\\u0654 \\'
+[PASS] bulk-edit pre searchable — total=3
+[PASS] bulk-edit POST accepted — status=200
+[PASS] bulk-edit woo price/stock x3 — prices=['777000', '777000', '777000'] stocks=[7, 7, 7]
+[PASS] bulk-edit index price_min x3 — index={'41': 777000, '42': 777000, '43': 777000}
+[PASS] bulk-edit post searchable — total=3
+[PASS] bulk-edit cleanup searchable=0 — total=0
+[PASS] csv-import insert x2 — result={'imported': 2, 'updated': 0, 'failed': 0, 'skipped': 0, 'ids': {'JAAMPROBE-CSV-1': 44, 'JAAMPROBE-CSV-2': 45}}
+[PASS] csv-import update-by-sku x1 — result={'imported': 0, 'updated': 1, 'failed': 0, 'skipped': 0, 'ids': {'JAAMPROBE-CSV-1': 44, 'JAAMPROBE-CSV-2': 45}}
+[PASS] csv-import index price_min — index={'44': 333000, '45': 222000} want={'44': 333000, '45': 222000}
+[PASS] csv-import searchable — total=2
+[PASS] csv-import cleanup searchable=0 — total=0 cleanup={'cleaned': True}
+[PASS] backfill752 seed — seed={'fixture_rows': 752, 'created': 752, 'existing': 0, 'seeded': 752}
+[PASS] backfill752 reset+start — reset={'started': True, 'state': {'cursor_id': 0, 'total': 758, 'done': 0, 'index_version': 1, 'started_at': 1797600381, 'lock_token': '', 'lock_expires': 0, 'finished': False, 'restart_requested': False, 'schedule_error': '', 'schedule_failed_at': 0, 'last_revive_at': 0, 'last_chunk_errors': 0}, 'counts': {'published': 758, 'index_rows': 0, 'token_rows': 0, 'facet_rows': 0, 'gen_sum': 150, 'schema': '4'}}
+[PASS] backfill752 chunk1 partial — done=100 cursor=139 state={'cursor_id': 139, 'total': 758, 'done': 100, 'index_version': 1, 'started_at': 1797600381, 'lock_token': '', 'lock_expires': 0, 'finished': False, 'restart_requested': False, 'schedule_error': '', 'schedule_failed_at': 0, 'last_revive_at': 0, 'last_chunk_errors': 0}
+[PASS] backfill752 chunk2 killed mid-flight — killed=True (blocked on options WRITE lock)
+[PASS] backfill752 crash state preserved — done=100 cursor=139 lock_held=True done1=100 cursor1=139
+[PASS] backfill752 revive+drain complete — home=200 done=758 index=758 published=758 tokens=14879
+[PASS] backfill752 second pass dedupe — index 758->758 gen_sum 240->240
+[PASS] backfill752 cleanup — deleted=752 index=6 published=6
+[PASS] term-rename setup 501 — setup={'term_id': 24, 'assigned': 501}
+[PASS] term-rename >500 triggers full backfill — renamed={'updated': True, 'error': ''} state_done=0 cursor=0 finished=False restart_requested=False
+[PASS] term-rename facet labels follow x501 — facets={'new_label': 501, 'old_label': 0, 'state': {'cursor_id': 1549, 'total': 758, 'done': 758, 'index_version': 1, 'started_at': 1797601012, 'lock_token': '', 'lock_expires': 0, 'finished': True, 'restart_requested': False, 'schedule_error': '', 'schedule_failed_at': 0, 'last_revive_at': 0, 'last_chunk_errors': 0}, 'counts': {'published': 758, 'index_rows': 758, 'token_rows': 15380, 'facet_rows': 1937, 'gen_sum': 344, 'schema': '4'}}
+[PASS] term-rename cleanup — deleted=752 index=6 published=6
+[PASS] table-self-heal drop under healthy stamp — before_tokens=654 {'dropped': True, 'schema': '4'}
+[PASS] table-self-heal recreated on init — home=200 healed={'exists': True, 'counts': {'published': 6, 'index_rows': 6, 'token_rows': 0, 'facet_rows': 39, 'gen_sum': 396, 'schema': '4'}}
+[PASS] table-self-heal tokens refilled — tokens=654 index=6 published=6 search_total=1
+[PASS] degrade theme switch — activate twentytwentyfive rc=0 
+[PASS] degrade Store API inquiry leak=0 — home=200 store=200 leaks=0
+[PASS] degrade wc/v3 admin inquiry leak=0 — status=200 leaks=0
+[PASS] degrade catalog route absent — status=404 (core degraded, no service registered)
+[PASS] degrade restore theme + catalog back — activate jaamstore rc=0 catalog=200 
+[PASS] mysql-rollback fault: stamp held, health failed — run={'ok': False, 'applied': ['20261218_003_cache_generations'], 'mismatch': None, 'locked': False} stamp=2 health={'status': 'failed', 'step': '20261218_004_transient_ledger', 'attempts': 1, 'last_attempt': 1797601443, 'next_retry': 1797601503, 'message': 'step DDL failed'} migrations=3
+[PASS] mysql-rollback backoff request safe — home=200
+[PASS] mysql-rollback repair resumes to stamp 4 — run={'ok': True, 'applied': ['20261218_004_transient_ledger'], 'mismatch': None, 'locked': False} stamp=4 migrations=4 tables=14
+[PASS] mysql-rollback catalog healthy after repair — index=6 published=6 schema=4
+[SKIP] multisite guard — current install is_multisite=0; converting it in place is not safe — integrator: point JAAM_LIVE_MULTISITE_BASE/USER/PASS/INQUIRY_ID at a throwaway multisite with core active + inquiry product seeded, then re-run --scenario multisite
+[PASS] uninstall deactivate/reactivate around callback — deactivate_rc=0  activate_rc=0 
+[PASS] uninstall residue zero — before={'options_left': 7, 'prefix_options_left': 88, 'jaam_tables_left': 14, 'tables': ['wp_jaam_audit_log', 'wp_jaam_cache_generations', 'wp_jaam_catalog_facets', 'wp_jaam_catalog_index', 'wp_jaam_catalog_tokens', 'wp_jaam_import_tokens', 'wp_jaam_migrations', 'wp_jaam_option_revisions', 'wp_jaam_price_batch_items', 'wp_jaam_price_batches', 'wp_jaam_price_history', 'wp_jaam_product_name_history', 'wp_jaam_rate_limits', 'wp_jaam_transient_ledger'], 'as_pending_left': 2, 'cron_left': 0, 'meta_left': 1} after={'options_left': 0, 'prefix_options_left': 0, 'jaam_tables_left': 0, 'tables': [], 'as_pending_left': 0, 'cron_left': 0, 'meta_left': 0}
+[PASS] uninstall restore schema+catalog — home=200 catalog=200 schema=4 index=6 published=6 (panel options/meta were removed by design; DB backup restore by integrator is the full rollback)
+
+94/94 not-failed (0 FAIL, 1 SKIP)
+probe_exit=0

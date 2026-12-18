@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace JaamStoreCore\Catalog;
 
 require_once __DIR__ . '/QueryIndexReader.php';
+require_once __DIR__ . '/CatalogFilters.php';
 
 /**
  * In-memory QueryIndexReader with exactly the SQL reader's
@@ -347,28 +348,12 @@ final class QueryInMemoryIndex implements QueryIndexReader
      */
     public static function withoutGroup(array $filters, string $facetKey): array
     {
-        switch ($facetKey) {
-            case 'brand':
-                $filters['brand'] = [];
-                break;
-            case 'category':
-                $filters['category_id'] = null;
-                $filters['category_slug'] = null;
-                break;
-            case 'storage':
-            case 'ram':
-            case 'color':
-                $filters[$facetKey] = [];
-                break;
-            case 'inquiry':
-                $filters['inquiry'] = false;
-                break;
-            default:
-                if (str_starts_with($facetKey, 'attr:')) {
-                    unset($filters['attrs'][substr($facetKey, 5)]);
-                }
-        }
-        return $filters;
+        // Single exclude-own implementation: CatalogFilters.
+        // This oracle class is test/probe only; production
+        // SQL/cache paths call CatalogFilters directly and
+        // never depend on this class (fix round 2, A8).
+        return CatalogFilters::fromArray($filters)
+            ->withoutGroup($facetKey)->toArray();
     }
 
     /**

@@ -22,6 +22,8 @@ final class CacheCleanup
 {
     public const GROUP = 'jaamstore-catalog';
     public const HOOK = 'jaam_catalog_cache_cleanup';
+    /** Tools-tab report store (CatalogHealth reads it). */
+    public const REPORT_OPTION = 'jaam_catalog_cache_cleanup_report';
 
     /** @var object wpdb-like */
     private object $db;
@@ -140,6 +142,12 @@ final class CacheCleanup
         ];
         error_log('jaamstore catalog cache cleanup: '
             . (string) json_encode($report));
+        // Persist for the tools tab (fix round 2 integration):
+        // report + ran_at, autoload off (admin-only read).
+        if (function_exists('update_option')) {
+            update_option(self::REPORT_OPTION,
+                $report + ['ran_at' => time()], false);
+        }
         return $report;
     }
 

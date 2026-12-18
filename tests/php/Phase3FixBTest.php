@@ -101,7 +101,7 @@ foreach ([
     'DtoBadge', 'DtoImage', 'DtoProductCard', 'DtoProductSummary',
     'DtoProductDetail', 'DtoMetaDecoder', 'AttributeCapacity',
     'AttributeMapper', 'BrandResolver', 'DtoProductAdapter',
-    'IndexSchema', 'IndexDb', 'IndexSource', 'IndexHash',
+    'IndexSchema', 'IndexDb', 'IndexSource', 'IndexHash', 'IndexChange',
     'IndexTokenizer', 'IndexBuilder', 'SelfHealService',
     'DtoCatalogProvider',
 ] as $class) {
@@ -120,8 +120,8 @@ final class Phase3FixBFakeDb
     public mixed $getRowResult = null;
     /** @var list<mixed> */
     public array $getColResult = [];
-    /** @var list<array<string, mixed>> */
-    public array $getResultsResult = [];
+    /** @var list<array<string, mixed>>|callable */
+    public mixed $getResultsResult = [];
 
     public function prepare(string $sql, mixed ...$args): string
     {
@@ -132,10 +132,13 @@ final class Phase3FixBFakeDb
         return $sql;
     }
 
+    public mixed $queryResult = 1;
+
     public function query(string $sql): int
     {
         $this->queries[] = $sql;
-        return 1;
+        return is_callable($this->queryResult)
+            ? ($this->queryResult)($sql) : $this->queryResult;
     }
 
     public function get_var(string $sql): mixed
@@ -160,7 +163,9 @@ final class Phase3FixBFakeDb
     public function get_results(string $sql, mixed $mode = null): array
     {
         $this->queries[] = $sql;
-        return $this->getResultsResult;
+        return is_callable($this->getResultsResult)
+            ? ($this->getResultsResult)($sql)
+            : $this->getResultsResult;
     }
 }
 
@@ -359,11 +364,12 @@ final class Phase3FixBTest extends TestCase
         $apple = self::query(['brand' => 'apple']);
         $facet = $cache->facetKey($apple, 'storage');
         $result = $cache->resultKey($apple);
-        $cache->onChangeSignal((object) [
-            'oldRow' => ['brand_key' => 'apple', 'category_ids' => [10, 5]],
-            'newRow' => ['brand_key' => 'apple', 'category_ids' => [10, 5]],
-            'changedFields' => ['price'],
-        ]);
+        // Fix round 2: onChangeSignal is typed IndexChange.
+        $cache->onChangeSignal(new \JaamStoreCore\Catalog\IndexChange(
+            1, 'written', ['price'],
+            ['brand_key' => 'apple', 'category_ids' => [10, 5]],
+            ['brand_key' => 'apple', 'category_ids' => [10, 5]],
+            ['all', 'brand:apple', 'category:10', 'category:5']));
         self::assertNotSame($result, $cache->resultKey($apple));
         self::assertSame($facet, $cache->facetKey($apple, 'storage'));
     }
@@ -415,6 +421,19 @@ final class Phase3FixBTest extends TestCase
         $GLOBALS['jaam_fixb_cache_deletes'] = [];
         $GLOBALS['jaam_fixb_ext_cache'] = false;
         $db = new Phase3FixBFakeDb();
+        // Fix round 2: value keys read value+timeout rows in
+        // one direct query; the fake serves those rows from the
+        // same underlying transient store the holder writes.
+        $db->getResultsResult = static function (string $sql): array {
+            $rows = [];
+            foreach ($GLOBALS['jaam_test_transients'] as $k => $v) {
+                $rows[] = ['option_name' => '_transient_' . $k,
+                    'option_value' => serialize($v)];
+                $rows[] = ['option_name' => '_transient_timeout_' . $k,
+                    'option_value' => (string) (time() + 600)];
+            }
+            return $rows;
+        };
         $store = new CacheWpStore($db);
         // First read misses and (in WP) poisons notoptions.
         self::assertNull($store->get('jaam_cat_x'));
@@ -584,7 +603,6 @@ final class Phase3FixBTest extends TestCase
         $sql = implode("\n", $db->queries);
         self::assertStringContainsString('DELETE FROM wp_options', $sql);
         self::assertStringContainsString('INSERT IGNORE INTO wp_options', $sql);
-        self::assertStringContainsString('< 500', $sql);
     }
 
     // ---- 6. Input caps / overflow ----

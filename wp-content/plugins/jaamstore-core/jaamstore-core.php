@@ -340,6 +340,12 @@ function jaamstore_core_uninstall() {
 		'jaam_catalog_brand_warnings_overflow',
 		'jaam_catalog_index_log', 'jaam_migration_health',
 		'jaam_upgrade_lock',
+		// Phase 3 fix round 2: missing-index warning, cache
+		// cleanup report, init/revive throttle stamps.
+		'jaam_catalog_missing_index',
+		'jaam_catalog_cache_cleanup_report',
+		'jaam_catalog_init_checked_at',
+		'jaam_catalog_revive_checked_at',
 	);
 	foreach ( $jaam_options as $option ) {
 		delete_option( $option );

@@ -1,10 +1,5 @@
-/* Tools tab actions (rollback/export/import/reset/system
- * tools) — lazy chunk. Fix round 4 (seo-perf §10): split out
- * of admin-panel.js, dynamic-imported only when tools DOM is
- * present (tools tab first open), restoring the cap-1500
- * ratchet on the initial graph. Behaviour verbatim; panel
- * services injected, revisionToken as a getter because saves
- * rotate it. Own budget line in the budget tests. */
+/* Tools tab — lazy chunk (own budget line). Services
+ * injected; revisionToken is a getter (saves rotate it). */
 import { toFaDigits } from './admin-shared.js';
 
 export function createTools({ doc, strings, confirmPost, confirmDestructive, post, showToast, revisionToken }) {
@@ -26,7 +21,7 @@ export function createTools({ doc, strings, confirmPost, confirmDestructive, pos
       strings.exportWarning ?? 'فایل برون‌بری را مثل سند داخلی نگه دارید.',
       'برون‌بری تنظیمات',
     );
-    if (confirmed) form.submit(); // POST + nonce download (§4.3)
+    if (confirmed) form.submit(); // POST + nonce (§4.3)
   });
   const importFile = scope.querySelector('[data-jaam-import-file]');
   const importDiff = scope.querySelector('[data-jaam-import-diff]');
@@ -35,8 +30,7 @@ export function createTools({ doc, strings, confirmPost, confirmDestructive, pos
   let importJson = '';
   scope.querySelector('[data-jaam-import-dry-run]')?.addEventListener('click', async (event) => {
     const btn = event.currentTarget;
-    // Busy + double-click guard while the file is read and
-    // previewed; a large file must not look dead (r6).
+    // Busy + double-click guard (r6).
     if (btn.disabled) return;
     const file = importFile?.files?.[0];
     if (!file) { showToast('اول فایل درون‌ریزی را انتخاب کنید.'); return; }
@@ -70,7 +64,7 @@ export function createTools({ doc, strings, confirmPost, confirmDestructive, pos
       importDiff.appendChild(heading);
       const list = doc.createElement('ul');
       const changeFa = { added: 'افزوده', removed: 'حذف', changed: 'تغییر' };
-      const fmt = (v) => { // readable, never [object Object] (r4)
+      const fmt = (v) => { // never [object Object] (r4)
         if (v === null || v === undefined || v === '') return 'خالی';
         if (typeof v === 'boolean') return v ? 'روشن' : 'خاموش';
         if (Array.isArray(v)) return v.length
@@ -110,20 +104,36 @@ export function createTools({ doc, strings, confirmPost, confirmDestructive, pos
       'قواعد نشانی‌های سایت دوباره ساخته می‌شود؛ داده‌ای از بین نمی‌رود.',
       'jaam_panel_flush_rewrite', {},
       'پیوندهای یکتا بازسازی شد.', 'بازسازی انجام نشد.'));
-  // Catalog health (T16): poll backfill progress in place
-  // while running; stop on finish/error/detach.
+  // Catalog health (T16): poll silently; on finish/stall
+  // swap in fresh fragment (UX r2 #4), announce once.
   const health = scope.querySelector('[data-jaam-catalog-health]');
   if (health?.dataset.jaamHealthRunning === '1') {
+    let lastText = '';
+    const progress = () => health.querySelector('[data-jaam-health-progress]');
     const tick = async () => {
       if (!health.isConnected) return;
       const r = await post('jaam_panel_catalog_health', {});
       if (!r.ok) return;
-      const el = health.querySelector('[data-jaam-health-progress]');
-      if (el && r.data?.progress_text) el.textContent = r.data.progress_text;
-      const bar = health.querySelector('[data-jaam-health-bar]');
-      if (bar && Number.isFinite(r.data?.percent)) bar.value = r.data.percent;
-      if (r.data?.running) setTimeout(tick, 5000);
-      else health.dataset.jaamHealthRunning = '0';
+      if (r.data?.running) {
+        const el = progress();
+        if (el && r.data.progress_text && r.data.progress_text !== lastText) {
+          lastText = el.textContent = r.data.progress_text;
+        }
+        const bar = health.querySelector('[data-jaam-health-bar]');
+        if (bar && Number.isFinite(r.data.percent)) bar.value = r.data.percent;
+        setTimeout(tick, 5000);
+        return;
+      }
+      health.dataset.jaamHealthRunning = '0';
+      const fresh = typeof r.data?.html === 'string' && r.data.html
+        ? new DOMParser().parseFromString(r.data.html, 'text/html')
+          .querySelector('[data-jaam-catalog-health]') : null;
+      if (fresh) health.innerHTML = fresh.innerHTML;
+      else if (progress() && r.data?.progress_text) {
+        progress().textContent = r.data.progress_text;
+      }
+      progress()?.setAttribute?.('role', 'status');
+      progress()?.setAttribute?.('aria-live', 'polite');
     };
     setTimeout(tick, 5000);
   }

@@ -108,6 +108,36 @@ final class BackfillScheduler
         return (bool) ($backend['has_pending'])($hook, $args, self::GROUP);
     }
 
+    /** Any pending/running daily reconcile occurrence? */
+    public static function hasDailyReconcile(): bool
+    {
+        $backend = self::backend();
+        if (null === $backend || !isset($backend['has_pending'])) {
+            return false;
+        }
+        return (bool) ($backend['has_pending'])(
+                self::HOOK_RECONCILE, [], self::GROUP)
+            || (isset($backend['has_running'])
+                && (bool) ($backend['has_running'])(
+                    self::HOOK_RECONCILE, [], self::GROUP));
+    }
+
+    /**
+     * Revive the daily reconcile chain (fix round 2, audit
+     * wp-woo 4): if the recurring action was deleted (AS
+     * cleanup, manual group cancel) nothing re-registered it
+     * until the next schema drift, so daily drift checks slept
+     * silently. Called from the throttled init check; a live
+     * chain (pending or running occurrence) is left alone.
+     */
+    public static function reviveDailyReconcile(): bool
+    {
+        if (self::hasDailyReconcile()) {
+            return true;
+        }
+        return self::scheduleDailyReconcile();
+    }
+
     /** Daily reconcile (drift check); idempotent registration. */
     public static function scheduleDailyReconcile(): bool
     {

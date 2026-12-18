@@ -96,7 +96,7 @@ final class BackfillRunner
             return $this->status() + ['started' => false,
                 'scheduled' => false, 'restart_requested' => true];
         }
-        $scheduled = $this->schedule([]);
+        $scheduled = $this->scheduleFresh();
         if (!$scheduled) {
             $this->recordScheduleError('backfill_start_schedule_failed');
         }
@@ -167,8 +167,11 @@ final class BackfillRunner
                 }
                 $state['cursor_id'] = $cursor;
                 $state['done'] = $doneBefore + $ran;
-                $state['total'] = max((int) ($state['total'] ?? 0),
-                    (int) $state['done']);
+                // Total is refreshed from the live published
+                // count every chunk (fix round 2, audit wp-woo
+                // 5): catalog growth/shrinkage mid-pass must
+                // not leave the panel percentage stale.
+                $state['total'] = max($total, (int) $state['done']);
                 $state['finished'] = $finished;
                 $state['lock_token'] = '';
                 $state['lock_expires'] = 0;
@@ -192,7 +195,7 @@ final class BackfillRunner
                 'scheduled' => $scheduled, 'errors' => $errors];
         }
         if ('restarted' === $outcome) {
-            $scheduled = $this->schedule([]);
+            $scheduled = $this->scheduleFresh();
             if (!$scheduled) {
                 $this->recordScheduleError('backfill_restart_schedule_failed');
             }
@@ -248,9 +251,19 @@ final class BackfillRunner
     public function status(?array $state = null): array
     {
         $state = $state ?? $this->state->read();
+        $total = (int) ($state['total'] ?? 0);
+        if ([] !== $state) {
+            // Fresh total for the panel (fix round 2): one
+            // published-count query on this admin-facing read,
+            // never below done. A finished pass over a grown
+            // catalog reports the grown total, not the stale
+            // start-of-pass snapshot.
+            $total = max($total, (int) ($state['done'] ?? 0),
+                $this->source->publishedCount());
+        }
         return [
             'cursor_id' => (int) ($state['cursor_id'] ?? 0),
-            'total' => (int) ($state['total'] ?? 0),
+            'total' => $total,
             'done' => (int) ($state['done'] ?? 0),
             'index_version' => (int) ($state['index_version'] ?? 0),
             'started_at' => (int) ($state['started_at'] ?? 0),
@@ -297,6 +310,23 @@ final class BackfillRunner
     {
         return '' !== (string) ($state['lock_token'] ?? '')
             && (int) ($state['lock_expires'] ?? 0) > ($this->clock)();
+    }
+
+    /**
+     * Schedule a fresh pass without the first-chunk delay (fix
+     * round 2, audit wp-woo 3): idle start keeps args [] (the
+     * pinned contract), but when that schedule is refused
+     * because the identical [] chunk is the one currently
+     * RUNNING (restart applied at the end of chunk 1, or a
+     * start racing a running first chunk), retry immediately
+     * with distinct args [-1] instead of waiting for the next
+     * init revival. The handler ignores args; cursor truth
+     * stays in state. [-1] can never collide with a
+     * continuation [cursor>=0] or the revive [0].
+     */
+    private function scheduleFresh(): bool
+    {
+        return $this->schedule([]) || $this->schedule([-1]);
     }
 
     /** @param list<int> $args */

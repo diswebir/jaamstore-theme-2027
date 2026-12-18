@@ -63,7 +63,10 @@ if (!function_exists('_prime_post_caches')) {
     function _prime_post_caches(array $ids,
         bool $terms = true, bool $meta = true): void
     {
+        // Record in BOTH globals: whichever suite's stub wins
+        // the load-order race, the chunk record is the same.
         $GLOBALS['jaam_c_prime'][] = count($ids);
+        $GLOBALS['jaam_r14_post_prime_chunks'][] = count($ids);
     }
     function update_postmeta_cache(array $ids): bool
     {
@@ -1000,16 +1003,22 @@ final class Phase3CTest extends TestCase
             ];
             $ids[] = $i;
         }
+        // Load-order independent (fix round 2, QA): another
+        // suite's _prime_post_caches stub may win and record
+        // into jaam_r14_post_prime_chunks instead of
+        // jaam_c_prime; reset and read BOTH, assert always —
+        // never conditional on which stub loaded first.
         $GLOBALS['jaam_c_prime'] = [];
+        $GLOBALS['jaam_r14_post_prime_chunks'] = [];
         $states = StoreApiPriceGuard::resolveStates($ids);
         self::assertCount(250, $states);
-        if ([] !== ($GLOBALS['jaam_c_prime'] ?? [])) {
-            foreach ($GLOBALS['jaam_c_prime'] as $chunk) {
-                self::assertLessThanOrEqual(100, $chunk);
-            }
-            self::assertSame([100, 100, 50],
-                $GLOBALS['jaam_c_prime']);
+        $chunks = [] !== ($GLOBALS['jaam_c_prime'] ?? [])
+            ? $GLOBALS['jaam_c_prime']
+            : ($GLOBALS['jaam_r14_post_prime_chunks'] ?? []);
+        foreach ($chunks as $chunk) {
+            self::assertLessThanOrEqual(100, $chunk);
         }
+        self::assertSame([100, 100, 50], $chunks);
     }
 
     /* ---------------- probe + text shapes ------------------- */

@@ -23,4 +23,12 @@ final class RateLimitInMemoryStore implements RateLimitStore
         $this->counts[$key] = ($this->counts[$key] ?? 0) + 1;
         return $this->counts[$key];
     }
+
+    public function count(string $bucketHash, int $windowStart): ?int
+    {
+        if ($this->fail) {
+            return null;
+        }
+        return $this->counts[$bucketHash . '|' . $windowStart] ?? 0;
+    }
 }

@@ -29,6 +29,14 @@ final class QueryParams
     public const MAX_PAGE = 1000;
     /** Per-filter value-list cap (fix round 1): bounds IN (...) size. */
     public const MAX_FILTER_VALUES = 20;
+    /**
+     * Raw list caps (fix round 2, audit R8): checked BEFORE
+     * explode/regex, so a huge duplicated list (JSON body on
+     * GET) is a clean 400, not unbounded per-piece work. Legit
+     * max is 20 values x 64 chars + commas = 1299 chars.
+     */
+    public const MAX_RAW_LIST_CHARS = 2048;
+    public const MAX_RAW_LIST_PIECES = 64;
 
     private const CATALOG_PARAMS = [
         'context', 'q', 'category', 'brand', 'attr_storage', 'attr_ram',
@@ -37,14 +45,50 @@ final class QueryParams
     ];
     private const SEARCH_PARAMS = ['context', 'q', 'limit'];
 
+    /** @var null|array{0:array<string,list<string>>,1:array<string,int>} */
+    private ?array $resolvedRegistry = null;
+
     /**
      * @param array<string, list<string>> $extraAttrs registered slug => term values
      * @param array<string, int> $categorySlugs known category slug => term id
+     * @param null|callable():array{0:array<string,list<string>>,1:array<string,int>} $registryResolver
+     *        lazy live registry (fix round 2, audit wp-woo 1):
+     *        when given, the term registries are built only on
+     *        first actual need (a category or extra-attr
+     *        parameter), never at endpoint construction /
+     *        rest_api_init for unrelated REST routes.
      */
     public function __construct(
         private array $extraAttrs = [],
         private array $categorySlugs = [],
+        private mixed $registryResolver = null,
     ) {
+    }
+
+    /** @return array<string, list<string>> */
+    private function extraAttrs(): array
+    {
+        $this->resolveRegistry();
+        return $this->extraAttrs;
+    }
+
+    /** @return array<string, int> */
+    private function categorySlugs(): array
+    {
+        $this->resolveRegistry();
+        return $this->categorySlugs;
+    }
+
+    private function resolveRegistry(): void
+    {
+        if (null !== $this->resolvedRegistry
+            || !is_callable($this->registryResolver)) {
+            return;
+        }
+        $resolved = ($this->registryResolver)();
+        $this->extraAttrs = (array) ($resolved[0] ?? []);
+        $this->categorySlugs = (array) ($resolved[1] ?? []);
+        $this->resolvedRegistry = [$this->extraAttrs, $this->categorySlugs];
     }
 
     /**
@@ -178,15 +222,25 @@ final class QueryParams
         if (isset($params['category'])) {
             $slug = is_string($params['category'])
                 ? mb_strtolower(trim(urldecode($params['category']))) : '';
-            if (isset($this->categorySlugs[$slug])) {
+            $categorySlugs = $this->categorySlugs();
+            if (isset($categorySlugs[$slug])) {
                 $filters['category_slug'] = $slug;
-                $filters['category_id'] = $this->categorySlugs[$slug];
+                $filters['category_id'] = $categorySlugs[$slug];
             } elseif ($strict) {
                 $bad('category', 'دسته‌بندی شناخته‌شده نیست.');
             }
         }
         if (isset($params['brand'])) {
             $brands = $this->slugList($params['brand']);
+            if (null === $brands) {
+                if ($strict) {
+                    $bad('brand', 'فهرست برندها بیش از حد طولانی است.');
+                    $brands = [];
+                } else {
+                    $brands = $this->slugList(
+                        self::truncateList($params['brand'])) ?? [];
+                }
+            }
             if (count($brands) > self::MAX_BRANDS && $strict) {
                 $bad('brand', 'تعداد برندهای انتخابی بیش از حد است.');
             }
@@ -195,6 +249,10 @@ final class QueryParams
         foreach (['storage', 'ram'] as $key) {
             if (isset($params['attr_' . $key])) {
                 $values = $this->intList($params['attr_' . $key]);
+                if (null === $values && !$strict) {
+                    $values = $this->intList(
+                        self::truncateList($params['attr_' . $key]));
+                }
                 if (null === $values && $strict) {
                     $bad('attr_' . $key, 'مقدار ظرفیت باید عدد صحیح مگابایت باشد.');
                 }
@@ -208,18 +266,45 @@ final class QueryParams
         }
         if (isset($params['attr_color'])) {
             $colors = $this->slugList($params['attr_color']);
+            if (null === $colors) {
+                if ($strict) {
+                    $bad('attr_color', 'فهرست رنگ‌ها بیش از حد طولانی است.');
+                    $colors = [];
+                } else {
+                    $colors = $this->slugList(
+                        self::truncateList($params['attr_color'])) ?? [];
+                }
+            }
             if (count($colors) > self::MAX_FILTER_VALUES && $strict) {
                 $bad('attr_color', 'تعداد مقدارهای انتخابی بیش از حد است.');
             }
             $filters['color'] = array_slice(
                 $colors, 0, self::MAX_FILTER_VALUES);
         }
-        foreach ($this->extraAttrs as $slug => $terms) {
+        $extraAttrs = [];
+        foreach (array_keys($params) as $paramKey) {
+            if (str_starts_with((string) $paramKey, 'attr_')
+                && !in_array($paramKey,
+                    ['attr_storage', 'attr_ram', 'attr_color'], true)) {
+                $extraAttrs = $this->extraAttrs();
+                break;
+            }
+        }
+        foreach ($extraAttrs as $slug => $terms) {
             $key = 'attr_' . $slug;
             if (!isset($params[$key])) {
                 continue;
             }
             $values = $this->slugList($params[$key]);
+            if (null === $values) {
+                if ($strict) {
+                    $bad($key, 'فهرست مقدارها بیش از حد طولانی است.');
+                    $values = [];
+                } else {
+                    $values = $this->slugList(
+                        self::truncateList($params[$key])) ?? [];
+                }
+            }
             if (count($values) > self::MAX_FILTER_VALUES && $strict) {
                 $bad($key, 'تعداد مقدارهای انتخابی بیش از حد است.');
             }
@@ -298,7 +383,9 @@ final class QueryParams
         if (isset($params['ids'])) {
             // ids keep request order (§5.0); intList would sort them.
             $ids = null;
-            if (is_string($params['ids']) || is_int($params['ids'])) {
+            if ((is_string($params['ids']) || is_int($params['ids']))
+                && strlen((string) $params['ids'])
+                    <= self::MAX_RAW_LIST_CHARS) {
                 $ids = [];
                 foreach (explode(',', (string) $params['ids']) as $piece) {
                     $piece = trim($piece);
@@ -330,10 +417,25 @@ final class QueryParams
         return [] === $fields ? $this->ok($query) : $this->fail($fields);
     }
 
+    /**
+     * Bounded prefix of an oversize list for the lenient page
+     * URL (R8): at most MAX_RAW_LIST_CHARS chars cut at a comma
+     * boundary, so work stays capped and the first values keep
+     * the old slice behaviour. Strict REST never truncates.
+     */
+    private static function truncateList(mixed $value): string
+    {
+        $text = substr((string) $value, 0, self::MAX_RAW_LIST_CHARS);
+        $cut = strrpos($text, ',');
+        $text = false === $cut ? $text : substr($text, 0, $cut);
+        return implode(',', array_slice(
+            explode(',', $text), 0, self::MAX_RAW_LIST_PIECES));
+    }
+
     private function isExtraAttrParam(string $key): bool
     {
         return str_starts_with($key, 'attr_')
-            && isset($this->extraAttrs[substr($key, 5)]);
+            && isset($this->extraAttrs()[substr($key, 5)]);
     }
 
     /** @return array<string, mixed> */
@@ -357,14 +459,21 @@ final class QueryParams
             || $filters['in_stock'] || $filters['inquiry'];
     }
 
-    /** @return list<string> sorted unique slugs */
-    private function slugList(mixed $value): array
+    /** @return null|list<string> sorted unique slugs; null = raw cap */
+    private function slugList(mixed $value): ?array
     {
         if (!is_string($value) && !is_int($value)) {
             return [];
         }
+        if (strlen((string) $value) > self::MAX_RAW_LIST_CHARS) {
+            return null;
+        }
+        $pieces = explode(',', (string) $value);
+        if (count($pieces) > self::MAX_RAW_LIST_PIECES) {
+            return null;
+        }
         $out = [];
-        foreach (explode(',', (string) $value) as $piece) {
+        foreach ($pieces as $piece) {
             $piece = mb_strtolower(trim(urldecode($piece)));
             if ('' !== $piece && mb_strlen($piece) <= 64
                 && preg_match('/^[\p{L}\p{N}][\p{L}\p{N}\-_]*$/u', $piece)) {
@@ -382,8 +491,15 @@ final class QueryParams
         if (!is_string($value) && !is_int($value)) {
             return null;
         }
+        if (strlen((string) $value) > self::MAX_RAW_LIST_CHARS) {
+            return null;
+        }
+        $pieces = explode(',', (string) $value);
+        if (count($pieces) > self::MAX_RAW_LIST_PIECES) {
+            return null;
+        }
         $out = [];
-        foreach (explode(',', (string) $value) as $piece) {
+        foreach ($pieces as $piece) {
             $piece = trim($piece);
             if (!preg_match('/^\d+$/', $piece)
                 || strlen(ltrim($piece, '0')) > 18) {

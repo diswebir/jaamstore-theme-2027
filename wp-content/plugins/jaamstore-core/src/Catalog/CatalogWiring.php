@@ -29,6 +29,15 @@ final class CatalogWiring
 {
     private static ?IndexService $service = null;
     private static ?CacheCatalog $cache = null;
+    /**
+     * In-request memo of the live term registries (fix round 2).
+     *
+     * @var null|array{0:array<string,list<string>>,1:array<string,string>,2:array<string,int>}
+     */
+    private static ?array $registriesMemo = null;
+    private const REGISTRIES_CACHE_KEY = 'jaam_catalog_registries_v1';
+    private const INIT_CHECK_OPTION = 'jaam_catalog_init_checked_at';
+    private const INIT_CHECK_THROTTLE = 60;
 
     /** The wired index service (tools tab / activation), if any. */
     public static function service(): ?IndexService
@@ -45,15 +54,19 @@ final class CatalogWiring
         return self::$cache;
     }
 
-    /** Tab-5 panel config provider (100% dynamic, no hardcode). */
+    /**
+     * Tab-5 panel config provider (100% dynamic, no hardcode).
+     * Fix round 2: failures are NOT swallowed here — they
+     * propagate to the caller that owns the log
+     * (IndexService::config logs config_provider_failed via
+     * its ring-buffer logger; DtoCatalogProvider and
+     * endpoint() error_log it). Silently returning [] made
+     * the index run with an empty mapping and no trace.
+     */
     public static function configProvider(): callable
     {
         return static function (): array {
-            try {
-                $values = OptionsStore::make()->get();
-            } catch (\Throwable) {
-                return [];
-            }
+            $values = OptionsStore::make()->get();
             $config = [];
             foreach (['attr_brand', 'attr_storage', 'attr_ram', 'attr_color',
                       'filter_attributes', 'spec_groups'] as $key) {
@@ -82,8 +95,9 @@ final class CatalogWiring
             : null;
         self::$cache = $cache;
         // Fix round 1 integration: typed IndexChange signal.
-        // Families are derived in CacheCatalog from changedFields
-        // (builder B §3.4 mapping governs, NOT $change->families:
+        // Families derive from changedFields via the ONE
+        // mapping (IndexChange::FIELD_FAMILIES, §3.4; the same
+        // derivation behind $change->families:
         // price-only bumps [price] only, sales/rating bump the
         // price/ordering family); scopes are old ∪ new brand /
         // category, so a move/delete/hidden invalidates the OLD
@@ -107,6 +121,9 @@ final class CatalogWiring
         $service = self::makeService();
         $service->register();
         StoreApiPriceGuard::register();
+        // Brand landing SEO decision (fix round 2, builder C):
+        // wp_robots/canonical at priority 20, unknown-brand 404.
+        BrandLanding::register();
         // Daily cache cleanup (fix round 1, builder B): expired
         // transient-ledger/lock/degrade/rate rows. register() +
         // scheduleDaily() are idempotent; unschedule() runs on
@@ -140,18 +157,54 @@ final class CatalogWiring
             self::$cache->bumpFamilyAllScopes('count');
         };
         add_action('update_option', $bumpCount, 20, 3);
+        // Registry cache invalidation (fix round 2): term or
+        // tab-5 mapping changes drop the cached live registries
+        // so lazy resolution never serves a stale slug/value set.
+        $invalidateRegistries = static function (): void {
+            self::resetRegistryCache();
+        };
+        foreach (['created_term', 'edited_term', 'delete_term'] as $hook) {
+            add_action($hook, $invalidateRegistries, 20, 0);
+        }
+        add_action('update_option',
+            static function (mixed $option) use ($invalidateRegistries): void {
+                if ('jaamstore_options' === $option) {
+                    $invalidateRegistries();
+                }
+            }, 21, 1);
         add_action('add_option',
             static function (mixed $option, mixed $value) use ($bumpCount): void {
                 $bumpCount($option, null, $value);
             }, 20, 2);
         add_action('rest_api_init', static function () use ($service): void {
-            RestBootstrap::registerCatalog(self::endpoint($service));
+            $extraAttrSlugs = [];
+            $endpoint = self::endpoint($service, $extraAttrSlugs);
+            RestBootstrap::registerCatalog($endpoint, $extraAttrSlugs);
         });
-        // Schema drift + empty-index backfill trigger, cheap in
-        // steady state: one option read each; DDL/backfill only
-        // when something actually drifted (activation does both
-        // unconditionally).
+        // Schema drift + empty-index backfill trigger. Fix
+        // round 2 (audit wp-woo 1): ensureIfNeeded() paid a
+        // SHOW TABLES on EVERY init. Steady state (stamp ==
+        // code version, health ok — both autoloaded option
+        // reads, no query) now runs the full check at most
+        // once per INIT_CHECK_THROTTLE window across requests;
+        // any drift signal runs it immediately. A dropped
+        // table under a healthy stamp is therefore healed
+        // within the window, not on the very next request.
         add_action('init', static function () use ($service): void {
+            if (function_exists('get_option')) {
+                $steady = (int) get_option(
+                        Registry::VERSION_OPTION, 0)
+                    === Registry::version()
+                    && 'ok' === (Registry::health()['status'] ?? 'ok');
+                $last = (int) get_option(self::INIT_CHECK_OPTION, 0);
+                if ($steady && $last > 0
+                    && time() - $last < self::INIT_CHECK_THROTTLE) {
+                    return;
+                }
+                if (function_exists('update_option')) {
+                    update_option(self::INIT_CHECK_OPTION, time(), true);
+                }
+            }
             if (Registry::ensureIfNeeded()) {
                 BackfillScheduler::scheduleDailyReconcile();
                 $service->maybeStartBackfill(true);
@@ -167,17 +220,42 @@ final class CatalogWiring
         }, 1);
     }
 
-    /** Catalog REST endpoint with live registries injected. */
-    public static function endpoint(IndexService $service): RestCatalogEndpoint
-    {
+    /**
+     * Catalog REST endpoint with live registries injected.
+     *
+     * @param list<string>|null $extraAttrSlugs out: registered
+     *        tab-5 slugs, for dynamic attr_{slug} route args
+     */
+    public static function endpoint(
+        IndexService $service,
+        ?array &$extraAttrSlugs = null
+    ): RestCatalogEndpoint {
         $wpdb = $GLOBALS['wpdb'] ?? null;
         $config = self::configProvider();
-        [$extraAttrs, $labels] = self::extraAttrRegistry($config());
+        try {
+            $configValues = $config();
+        } catch (\Throwable $e) {
+            // Real log, never silent (fix round 2); the empty
+            // registry is only the degrade value.
+            error_log('[jaamstore] catalog config_provider_failed: '
+                . $e->getMessage());
+            $configValues = [];
+        }
+        // Fix round 2 (audit wp-woo 1): route-arg slugs/labels
+        // come from tab-5 config only (no get_terms); the live
+        // term values + category slug map resolve lazily on
+        // first catalog-parameter need, through the cached
+        // registries() — endpoint construction on rest_api_init
+        // for unrelated routes (Store API, wc/v3) pays no
+        // get_terms at all.
+        [, $labels] = self::extraAttrSlugsAndLabels($configValues);
+        $extraAttrSlugs = array_keys($labels);
         $cache = self::$cache ?? (is_object($wpdb)
             ? new CacheCatalog(new CacheWpStore($wpdb),
                 new CacheSqlGenerations($wpdb)) : null);
         $query = new QueryCollection(
-            new QuerySqlIndex($wpdb), $cache, $labels);
+            new QuerySqlIndex($wpdb, true), $cache, $labels,
+            static fn (): array => self::registries()[1]);
         $source = new IndexWooSource();
         $dtos = new DtoCatalogProvider(
             $source, $service->adapter(), $config,
@@ -198,7 +276,10 @@ final class CatalogWiring
             ? (int) get_option(Registry::VERSION_OPTION, Registry::version())
             : Registry::version();
         return new RestCatalogEndpoint(
-            new QueryParams($extraAttrs, self::categorySlugs()),
+            new QueryParams([], [], static function (): array {
+                $registries = self::registries();
+                return [$registries[0], $registries[2]];
+            }),
             $query, $dtos,
             new RateLimit(new RateLimitSqlStore($wpdb), $trusted),
             max(1, $schema),
@@ -207,7 +288,21 @@ final class CatalogWiring
             // answers the degrade contract, never stale data
             // presented as healthy. Health detail stays
             // server-side (admin notice), not in the response.
-            static fn (): array => Registry::health());
+            static fn (): array => Registry::health(),
+            // T31 missing-row self-heal in the result path
+            // (fix round 2, builder C; wired at integration):
+            // one bounded candidate query + batch load, matched
+            // products visible in this response, single index
+            // scheduled, seller warning recorded.
+            is_object($wpdb) ? new MissingRowSelfHeal(
+                MissingRowSelfHeal::wpdbCandidates($wpdb),
+                static fn (array $ids): array =>
+                    $source->productsBatch($ids),
+                new IndexBuilder(
+                    $service->adapter(), Normalizer::tokens(...)),
+                $config,
+                static fn (int $id): bool =>
+                    $service->scheduleSingle($id)) : null);
     }
 
     /**
@@ -252,17 +347,9 @@ final class CatalogWiring
      */
     public static function extraAttrRegistry(array $config): array
     {
+        [, $labels] = self::extraAttrSlugsAndLabels($config);
         $attrs = [];
-        $labels = [];
-        foreach ((array) ($config['filter_attributes'] ?? []) as $row) {
-            if (!is_array($row)) {
-                continue;
-            }
-            $slug = trim((string) ($row['slug'] ?? ''));
-            if ('' === $slug || isset($attrs[$slug])) {
-                continue;
-            }
-            $labels[$slug] = trim((string) ($row['label'] ?? '')) ?: $slug;
+        foreach (array_keys($labels) as $slug) {
             $values = [];
             if (function_exists('get_terms')) {
                 $terms = get_terms([
@@ -277,6 +364,82 @@ final class CatalogWiring
             $attrs[$slug] = $values;
         }
         return [$attrs, $labels];
+    }
+
+    /**
+     * Tab-5 extra-attribute slugs + labels from config ONLY
+     * (fix round 2): no get_terms, safe at rest_api_init for
+     * dynamic route args.
+     *
+     * @param array<string,mixed> $config
+     * @return array{0:list<string>,1:array<string,string>}
+     */
+    public static function extraAttrSlugsAndLabels(array $config): array
+    {
+        $labels = [];
+        foreach ((array) ($config['filter_attributes'] ?? []) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $slug = trim((string) ($row['slug'] ?? ''));
+            if ('' === $slug || isset($labels[$slug])) {
+                continue;
+            }
+            $labels[$slug] = trim((string) ($row['label'] ?? '')) ?: $slug;
+        }
+        return [array_keys($labels), $labels];
+    }
+
+    /**
+     * Live term registries, cached (fix round 2, audit wp-woo
+     * 1): in-request memo + object cache (5 min, group
+     * jaamstore-catalog) with invalidation on term/mapping
+     * change (register()). Without a persistent object cache
+     * wp_cache is per-request, which still removes the
+     * get_terms-per-rest_api_init cost for unrelated routes
+     * because resolution is lazy. Config is read through the
+     * same provider the endpoint uses.
+     *
+     * @return array{0:array<string,list<string>>,1:array<string,string>,2:array<string,int>}
+     *         [extra attr values, extra attr labels, category slugs]
+     */
+    public static function registries(): array
+    {
+        if (null !== self::$registriesMemo) {
+            return self::$registriesMemo;
+        }
+        if (function_exists('wp_cache_get')) {
+            $cached = wp_cache_get(
+                self::REGISTRIES_CACHE_KEY, 'jaamstore-catalog');
+            if (is_array($cached) && isset($cached[0], $cached[1], $cached[2])) {
+                return self::$registriesMemo = $cached;
+            }
+        }
+        $config = self::configProvider();
+        try {
+            $configValues = $config();
+        } catch (\Throwable $e) {
+            error_log('[jaamstore] catalog config_provider_failed: '
+                . $e->getMessage());
+            $configValues = [];
+        }
+        [$extraAttrs, $labels] = self::extraAttrRegistry($configValues);
+        $registries = [$extraAttrs, $labels, self::categorySlugs()];
+        if (function_exists('wp_cache_set')) {
+            wp_cache_set(self::REGISTRIES_CACHE_KEY, $registries,
+                'jaamstore-catalog', 300);
+        }
+        return self::$registriesMemo = $registries;
+    }
+
+    /** Drop memoized/cached registries (term/mapping change). */
+    public static function resetRegistryCache(): void
+    {
+        self::$registriesMemo = null;
+        if (function_exists('wp_cache_delete')) {
+            wp_cache_delete(
+                self::REGISTRIES_CACHE_KEY, 'jaamstore-catalog');
+        }
     }
 
     /** @return array<string,int> product_cat slug => term id (live) */

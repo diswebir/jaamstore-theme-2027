@@ -345,3 +345,193 @@ jobs:
           name: coverage-reports
           path: coverage/
           if-no-files-found: warn
+
+  # E2E partials gate (phase-3 fix round 2, QA audit round 2):
+  # the three phase2-partials specs previously ran in NO CI job
+  # and skip silently without JAAM_E2E_* env, so T47 was green
+  # nowhere. This job builds a REAL WordPress 7.2 + WooCommerce
+  # 11.3.2 + MariaDB 11.4.5 (README §8 pins) with the repo
+  # theme + core plugin, exports JAAM_E2E_BASE_URL/USER/PASS,
+  # runs all three specs serially, and FAILS if any test is
+  # skipped — a silent skip can never read as a green gate.
+  e2e-partials:
+    name: e2e-partials
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:11.4.5
+        env:
+          MARIADB_ROOT_PASSWORD: jaam-ci-root
+          MARIADB_DATABASE: jaam_e2e
+          MARIADB_USER: jaam_e2e
+          MARIADB_PASSWORD: jaam-ci-pass
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      JAAM_E2E_BASE_URL: http://127.0.0.1:8080
+      JAAM_E2E_USER: jaam_e2e_admin
+      JAAM_E2E_PASS: jaam-ci-admin-pass
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.1"
+      - name: Pin and assert npm 10.9.4 (tarball integrity locked)
+        run: |
+          curl -sSfL -o /tmp/npm-10.9.4.tgz https://registry.npmjs.org/npm/-/npm-10.9.4.tgz
+          python3 -c "import hashlib,base64,sys; d=open('/tmp/npm-10.9.4.tgz','rb').read(); got='sha512-'+base64.b64encode(hashlib.sha512(d).digest()).decode(); want='sha512-OnUG836FwboQIbqtefDNlyR0gTHzIfwRfE3DuiNewBvnMnWEpB0VEXwBlFVgqpNzIgYo/MHh3d2Hel/pszapAA=='; sys.exit(0 if got==want else 1)"
+          npm install -g /tmp/npm-10.9.4.tgz
+          test "$(node -v)" = "v24.22.1"
+          test "$(npm -v)" = "10.9.4"
+      - name: npm ci (lockfile only, engine-strict)
+        timeout-minutes: 5
+        run: npm ci
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.4.23"
+          extensions: mysqli, gd, intl, mbstring, curl, zip, xml
+      - name: Assert pinned PHP
+        run: |
+          php -r 'exit(PHP_VERSION === "8.4.23" ? 0 : 1);'
+      - name: Install pinned Chromium (Playwright 1.66.0 bundle)
+        timeout-minutes: 10
+        run: npx playwright install --with-deps chromium
+      - name: Download pinned WordPress 7.2 + WooCommerce 11.3.2
+        timeout-minutes: 5
+        run: |
+          curl -sSfL -o /tmp/wordpress.tar.gz https://wordpress.org/wordpress-7.2.tar.gz
+          curl -sSfL -o /tmp/woocommerce.zip https://downloads.wordpress.org/plugin/woocommerce.11.3.2.zip
+          mkdir -p /tmp/jaam-wp
+          tar -xzf /tmp/wordpress.tar.gz -C /tmp/jaam-wp --strip-components=1
+          python3 -c "import zipfile; zipfile.ZipFile('/tmp/woocommerce.zip').extractall('/tmp/jaam-wp/wp-content/plugins')"
+          cp -r wp-content/themes/jaamstore /tmp/jaam-wp/wp-content/themes/jaamstore
+          cp -r wp-content/plugins/jaamstore-core /tmp/jaam-wp/wp-content/plugins/jaamstore-core
+          test -f /tmp/jaam-wp/wp-content/plugins/woocommerce/woocommerce.php
+          test -f /tmp/jaam-wp/wp-content/themes/jaamstore/style.css
+          test -f /tmp/jaam-wp/wp-content/plugins/jaamstore-core/jaamstore-core.php
+      - name: Install WordPress + WooCommerce + theme + core (real DB)
+        timeout-minutes: 10
+        run: |
+          cat > /tmp/jaam-wp/wp-config.php <<'PHP'
+          <?php
+          define('DB_NAME', 'jaam_e2e');
+          define('DB_USER', 'jaam_e2e');
+          define('DB_PASSWORD', 'jaam-ci-pass');
+          define('DB_HOST', '127.0.0.1:3306');
+          define('DB_CHARSET', 'utf8mb4');
+          define('DB_COLLATE', '');
+          define('AUTH_KEY', 'jaam-ci-auth-key');
+          define('SECURE_AUTH_KEY', 'jaam-ci-secure-auth-key');
+          define('LOGGED_IN_KEY', 'jaam-ci-logged-in-key');
+          define('NONCE_KEY', 'jaam-ci-nonce-key');
+          define('AUTH_SALT', 'jaam-ci-auth-salt');
+          define('SECURE_AUTH_SALT', 'jaam-ci-secure-auth-salt');
+          define('LOGGED_IN_SALT', 'jaam-ci-logged-in-salt');
+          define('NONCE_SALT', 'jaam-ci-nonce-salt');
+          $table_prefix = 'wp_';
+          define('WP_DEBUG', false);
+          define('WP_HOME', 'http://127.0.0.1:8080');
+          define('WP_SITEURL', 'http://127.0.0.1:8080');
+          if (!defined('ABSPATH')) { define('ABSPATH', __DIR__ . '/'); }
+          require_once ABSPATH . 'wp-settings.php';
+          PHP
+          cat > /tmp/jaam-install.php <<'PHP'
+          <?php
+          define('WP_INSTALLING', true);
+          require '/tmp/jaam-wp/wp-load.php';
+          require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+          require_once ABSPATH . 'wp-admin/includes/plugin.php';
+          global $wp_version;
+          if ('7.2' !== $wp_version) { fwrite(STDERR, "WP $wp_version != 7.2\n"); exit(1); }
+          $result = wp_install('JaamStore E2E', getenv('JAAM_E2E_USER'),
+              'e2e@example.invalid', true, '', getenv('JAAM_E2E_PASS'));
+          if (empty($result['user_id'])) { fwrite(STDERR, "wp_install failed\n"); exit(1); }
+          wp_set_current_user((int) $result['user_id']);
+          foreach (['woocommerce/woocommerce.php',
+                    'jaamstore-core/jaamstore-core.php'] as $plugin) {
+              $err = activate_plugin($plugin);
+              if (is_wp_error($err)) {
+                  fwrite(STDERR, "activate $plugin: " . $err->get_error_message() . "\n");
+                  exit(1);
+              }
+          }
+          switch_theme('jaamstore');
+          update_option('permalink_structure', '/%postname%/');
+          update_option('woocommerce_currency', 'IRT');
+          if (!defined('WC_VERSION') || '11.3.2' !== WC_VERSION) {
+              fwrite(STDERR, 'Woo ' . (defined('WC_VERSION') ? WC_VERSION : '?') . " != 11.3.2\n");
+              exit(1);
+          }
+          // Seed the minimum real data the specs exercise: one
+          // global attribute (tab-5 picker), one category, one
+          // published priced product (bulk-price cards/metabox).
+          if (function_exists('wc_create_attribute')
+              && !wc_attribute_taxonomy_id_by_name('storage')) {
+              wc_create_attribute(['name' => 'Storage', 'slug' => 'storage',
+                  'type' => 'select', 'order_by' => 'menu_order',
+                  'has_archives' => false]);
+          }
+          $cat = wp_insert_term('E2E Category', 'product_cat',
+              ['slug' => 'e2e-category']);
+          $product = new WC_Product_Simple();
+          $product->set_name('E2E Product');
+          $product->set_status('publish');
+          $product->set_regular_price('1000000');
+          $product->set_price('1000000');
+          if (!is_wp_error($cat)) {
+              $product->set_category_ids([(int) $cat['term_id']]);
+          }
+          $product->save();
+          flush_rewrite_rules();
+          echo "installed WP $wp_version Woo " . WC_VERSION
+              . " product=" . $product->get_id() . "\n";
+          PHP
+          php /tmp/jaam-install.php
+      - name: Serve WordPress and run phase2-partials e2e (no silent skip)
+        timeout-minutes: 15
+        run: |
+          test -n "$JAAM_E2E_BASE_URL"
+          test -n "$JAAM_E2E_USER"
+          test -n "$JAAM_E2E_PASS"
+          php -S 127.0.0.1:8080 -t /tmp/jaam-wp > /tmp/jaam-wp-server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null "$JAAM_E2E_BASE_URL/wp-login.php" && break
+            sleep 2
+          done
+          curl -sf -o /dev/null "$JAAM_E2E_BASE_URL/wp-login.php"
+          npx playwright test --list \
+            tests/e2e/phase2-partials-panel.spec.mjs \
+            tests/e2e/phase2-partials-metabox.spec.mjs \
+            tests/e2e/phase2-partials-svg.spec.mjs
+          PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/jaam-e2e-results.json \
+          npx playwright test --workers=1 --reporter=list,json \
+            tests/e2e/phase2-partials-panel.spec.mjs \
+            tests/e2e/phase2-partials-metabox.spec.mjs \
+            tests/e2e/phase2-partials-svg.spec.mjs
+          python3 - <<'PYEOF'
+          import json, sys
+          stats = json.load(open('/tmp/jaam-e2e-results.json'))['stats']
+          print('e2e-partials stats:', stats)
+          ok = (stats.get('expected', 0) > 0
+                and stats.get('skipped', 0) == 0
+                and stats.get('unexpected', 0) == 0
+                and stats.get('flaky', 0) == 0)
+          sys.exit(0 if ok else 1)
+          PYEOF
+      - name: Upload Playwright traces/screenshots/report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-partials-failure-artifacts
+          path: |
+            playwright-report/
+            test-results/
+            /tmp/jaam-wp-server.log
+          if-no-files-found: warn
+          retention-days: 14

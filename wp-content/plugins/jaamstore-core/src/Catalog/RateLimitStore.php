@@ -18,4 +18,11 @@ interface RateLimitStore
      * fail closed with 429, §3.6).
      */
     public function hit(string $bucketHash, int $windowStart, int $windowSeconds): ?int;
+
+    /**
+     * Current count of one bucket window without incrementing
+     * (sliding-window previous-window read, fix round 2 R7).
+     * Null = counter failure (fail closed).
+     */
+    public function count(string $bucketHash, int $windowStart): ?int;
 }

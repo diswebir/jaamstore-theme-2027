@@ -123,7 +123,7 @@ describe('fix round 8 B: apply terminal error guidance', () => {
     const session = initial + gzip('admin-price.js') + gzip('admin-picker.js')
       + gzip('admin-tools.js') + gzip('timings-admin.js')
       + gzip('admin-apply.js');
-    expect(session).toBe(27182); // phase-3 fix D: +282 catalog-health polling
+    expect(session).toBe(27147); // phase-3 fix round 2 integration: health fragment swap, trimmed under prior exact
     expect(session).toBeLessThanOrEqual(27282);
   });
 });

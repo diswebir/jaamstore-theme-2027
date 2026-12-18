@@ -133,19 +133,31 @@ final class IndexPendingQueue
 
     /**
      * Record a failed attempt: backoff retry or dead letter.
+     * Claim ownership is checked exactly like complete() (fix
+     * round 2, audit wp-woo 2): a stale worker whose claim
+     * expired and was re-claimed by another worker must not
+     * bump attempts, clear the new owner's claim, or
+     * dead-letter the entry — it gets 'not_owner' and the
+     * entry is untouched.
      *
-     * @return array{status:'retry'|'dead'|'gone',attempts:int,next_at:int}
+     * @return array{status:'retry'|'dead'|'gone'|'not_owner',attempts:int,next_at:int}
      */
     public function fail(int $productId, string $worker, string $error): array
     {
         $now = ($this->clock)();
         return $this->store->mutate(self::OPTION,
-            static function (mixed $state) use ($productId, $error, $now): array {
+            static function (mixed $state) use ($productId, $worker, $error, $now): array {
                 $state = self::normalize($state);
                 $entry = $state['entries'][$productId] ?? null;
                 if (null === $entry) {
                     return [$state, ['status' => 'gone',
                         'attempts' => 0, 'next_at' => 0]];
+                }
+                if ('' !== $entry['claimed_by']
+                    && $entry['claimed_by'] !== $worker) {
+                    return [$state, ['status' => 'not_owner',
+                        'attempts' => $entry['attempts'],
+                        'next_at' => $entry['next_at']]];
                 }
                 $attempts = $entry['attempts'] + 1;
                 if ($attempts >= self::MAX_ATTEMPTS) {

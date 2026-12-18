@@ -1,0 +1,2162 @@
+{
+    "harness": "tests\/tools\/phase3-perf-harness.php",
+    "engine": "SQLite3 in-process (NOT MySQL\/InnoDB, NOT live WP)",
+    "php": "8.4.23",
+    "fixture": "reference-752",
+    "products": 752,
+    "token_rows": 17593,
+    "facet_rows": 2218,
+    "fixture_load_ms": 129.9,
+    "gate_ref": "plan\/README.md §7 (cap numbers live only there)",
+    "limits": [
+        "SQLite planner\/timings do not prove MySQL budgets; see phase3-mysql-explain.php artifact",
+        "No live WP\/Woo\/REST server; shop route TOTAL query count is live-only, core share is gated here",
+        "DTO assembly from fixture data; productsBatch prime counted as +1 documented, inner WP queries live-only",
+        "Fixture sku\/date\/sales synthetic; 667 prices are 0"
+    ],
+    "scenarios": {
+        "search-iphone17": {
+            "total": 6,
+            "ids_first5": [
+                23654,
+                23864,
+                22617,
+                22616,
+                28050
+            ],
+            "queries_per_run": 6,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 4.124,
+            "ms_p95": 4.841,
+            "ms_max": 4.969,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'iphone' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'iphone' AND token < 'iphonf' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '17' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'iphone17' AND sku_norm < 'iphone18') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 2 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'search')",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, (COALESCE(m.token_score, 0) + CASE WHEN m.sku_hit = 1 AND c.sku_norm = 'iphone17' THEN 1000 WHEN m.sku_hit = 1 THEN 400 ELSE 0 END + CASE WHEN c.title_norm LIKE '%iphone 17%' THEN 300 ELSE 0 END) AS score FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'iphone' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'iphone' AND token < 'iphonf' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '17' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'iphone17' AND sku_norm < 'iphone18') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 2 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'search') ORDER BY score DESC, c.can_order DESC, c.has_image DESC, c.date_created_gmt DESC, c.product_id ASC LIMIT 5 OFFSET 0",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'iphone' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'iphone' AND token < 'iphonf' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '17' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'iphone17' AND sku_norm < 'iphone18') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 2 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'search') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'iphone' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'iphone' AND token < 'iphonf' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '17' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'iphone17' AND sku_norm < 'iphone18') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 2 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'search') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT brand_key, brand_source, COUNT(*) AS cnt FROM wp_jaam_catalog_index WHERE brand_key IN ('apple') AND visibility IN ('visible', 'catalog') GROUP BY brand_key, brand_source",
+                    "plan": [
+                        "SEARCH wp_jaam_catalog_index USING INDEX wp_jaam_catalog_index_brand_order (brand_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND f.facet_value IN ('33') AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING COVERING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=? AND facet_value=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)"
+                    ]
+                }
+            ]
+        },
+        "search-multi-token": {
+            "total": 3,
+            "ids_first5": [
+                22617,
+                28050,
+                23653
+            ],
+            "queries_per_run": 6,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 13.681,
+            "ms_p95": 16.345,
+            "ms_max": 18.541,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'iphone' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'iphone' AND token < 'iphonf' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '17' GROUP BY product_id UNION ALL SELECT product_id, 2 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'pro' GROUP BY product_id UNION ALL SELECT product_id, 2 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'pro' AND token < 'prp' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 3 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '256' GROUP BY product_id UNION ALL SELECT product_id, 3 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= '256' AND token < '257' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'iphone17pro256' AND sku_norm < 'iphone17pro257') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 4 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'search')",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, (COALESCE(m.token_score, 0) + CASE WHEN m.sku_hit = 1 AND c.sku_norm = 'iphone17pro256' THEN 1000 WHEN m.sku_hit = 1 THEN 400 ELSE 0 END + CASE WHEN c.title_norm LIKE '%iphone 17 pro 256%' THEN 300 ELSE 0 END) AS score FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'iphone' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'iphone' AND token < 'iphonf' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '17' GROUP BY product_id UNION ALL SELECT product_id, 2 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'pro' GROUP BY product_id UNION ALL SELECT product_id, 2 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'pro' AND token < 'prp' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 3 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '256' GROUP BY product_id UNION ALL SELECT product_id, 3 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= '256' AND token < '257' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'iphone17pro256' AND sku_norm < 'iphone17pro257') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 4 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'search') ORDER BY score DESC, c.can_order DESC, c.has_image DESC, c.date_created_gmt DESC, c.product_id ASC LIMIT 5 OFFSET 0",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'iphone' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'iphone' AND token < 'iphonf' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '17' GROUP BY product_id UNION ALL SELECT product_id, 2 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'pro' GROUP BY product_id UNION ALL SELECT product_id, 2 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'pro' AND token < 'prp' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 3 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '256' GROUP BY product_id UNION ALL SELECT product_id, 3 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= '256' AND token < '257' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'iphone17pro256' AND sku_norm < 'iphone17pro257') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 4 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'search') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'iphone' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'iphone' AND token < 'iphonf' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '17' GROUP BY product_id UNION ALL SELECT product_id, 2 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'pro' GROUP BY product_id UNION ALL SELECT product_id, 2 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'pro' AND token < 'prp' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 3 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '256' GROUP BY product_id UNION ALL SELECT product_id, 3 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= '256' AND token < '257' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'iphone17pro256' AND sku_norm < 'iphone17pro257') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 4 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'search') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT brand_key, brand_source, COUNT(*) AS cnt FROM wp_jaam_catalog_index WHERE brand_key IN ('apple') AND visibility IN ('visible', 'catalog') GROUP BY brand_key, brand_source",
+                    "plan": [
+                        "SEARCH wp_jaam_catalog_index USING INDEX wp_jaam_catalog_index_brand_order (brand_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND f.facet_value IN ('33') AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING COVERING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=? AND facet_value=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)"
+                    ]
+                }
+            ]
+        },
+        "search-galaxy": {
+            "total": 281,
+            "ids_first5": [
+                22628,
+                26608,
+                28424,
+                28416,
+                26581
+            ],
+            "queries_per_run": 6,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 13.157,
+            "ms_p95": 14.643,
+            "ms_max": 15.102,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'search')",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, (COALESCE(m.token_score, 0) + CASE WHEN m.sku_hit = 1 AND c.sku_norm = 'galaxy' THEN 1000 WHEN m.sku_hit = 1 THEN 400 ELSE 0 END + CASE WHEN c.title_norm LIKE '%galaxy%' THEN 300 ELSE 0 END) AS score FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'search') ORDER BY score DESC, c.can_order DESC, c.has_image DESC, c.date_created_gmt DESC, c.product_id ASC LIMIT 5 OFFSET 0",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'search') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'search') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT brand_key, brand_source, COUNT(*) AS cnt FROM wp_jaam_catalog_index WHERE brand_key IN ('samsung') AND visibility IN ('visible', 'catalog') GROUP BY brand_key, brand_source",
+                    "plan": [
+                        "SEARCH wp_jaam_catalog_index USING INDEX wp_jaam_catalog_index_brand_order (brand_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND f.facet_value IN ('30','1500','1147','34') AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING COVERING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=? AND facet_value=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)"
+                    ]
+                }
+            ]
+        },
+        "catalog-page1-24": {
+            "total": 752,
+            "ids_first5": [
+                26476,
+                30969,
+                30966,
+                25960,
+                28424
+            ],
+            "queries_per_run": 8,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 3.949,
+            "ms_p95": 4.499,
+            "ms_max": 4.692,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, (0) AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') ORDER BY c.can_order DESC, c.has_image DESC, c.total_sales DESC, c.date_created_gmt DESC, score DESC, c.can_order DESC, c.has_image DESC, c.date_created_gmt DESC, c.product_id ASC LIMIT 24 OFFSET 0",
+                    "plan": [
+                        "SCAN c USING INDEX wp_jaam_catalog_index_default_order",
+                        "USE TEMP B-TREE FOR RIGHT PART OF ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-page1-60": {
+            "total": 752,
+            "ids_first5": [
+                26476,
+                30969,
+                30966,
+                25960,
+                28424
+            ],
+            "queries_per_run": 8,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 4.066,
+            "ms_p95": 4.833,
+            "ms_max": 5.243,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, (0) AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') ORDER BY c.can_order DESC, c.has_image DESC, c.total_sales DESC, c.date_created_gmt DESC, score DESC, c.can_order DESC, c.has_image DESC, c.date_created_gmt DESC, c.product_id ASC LIMIT 60 OFFSET 0",
+                    "plan": [
+                        "SCAN c USING INDEX wp_jaam_catalog_index_default_order",
+                        "USE TEMP B-TREE FOR RIGHT PART OF ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-brand-storage": {
+            "total": 53,
+            "ids_first5": [
+                26476,
+                20866,
+                26344,
+                20330,
+                20317
+            ],
+            "queries_per_run": 8,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 5.291,
+            "ms_p95": 5.82,
+            "ms_max": 6.289,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'storage' AND f.facet_value IN ('262144'))",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "CORRELATED SCALAR SUBQUERY 2",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, (0) AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'storage' AND f.facet_value IN ('262144')) ORDER BY c.can_order DESC, c.has_image DESC, c.total_sales DESC, c.date_created_gmt DESC, score DESC, c.can_order DESC, c.has_image DESC, c.date_created_gmt DESC, c.product_id ASC LIMIT 24 OFFSET 0",
+                    "plan": [
+                        "SCAN c USING INDEX wp_jaam_catalog_index_default_order",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "CORRELATED SCALAR SUBQUERY 2",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR RIGHT PART OF ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'storage' AND f.facet_value IN ('262144')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'storage' AND f.facet_value IN ('262144')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "CORRELATED SCALAR SUBQUERY 2",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'storage' AND f.facet_value IN ('262144')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "CORRELATED SCALAR SUBQUERY 2",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'storage' AND f.facet_value IN ('262144')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "CORRELATED SCALAR SUBQUERY 2",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'storage' AND f.facet_value IN ('262144')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "CORRELATED SCALAR SUBQUERY 2",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-price-asc": {
+            "total": 752,
+            "ids_first5": [
+                20793,
+                25168,
+                29527,
+                10179,
+                30616
+            ],
+            "queries_per_run": 9,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 4.231,
+            "ms_p95": 4.618,
+            "ms_max": 5.112,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min IS NOT NULL ORDER BY c.price_min ASC, c.can_order ASC, c.product_id ASC LIMIT 25",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_order (price_min>?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min = 0 AND c.can_order = 1 AND c.has_image = 1 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 24",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-price-asc-60": {
+            "total": 752,
+            "ids_first5": [
+                20793,
+                25168,
+                29527,
+                10179,
+                30616
+            ],
+            "queries_per_run": 11,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 5.297,
+            "ms_p95": 6.102,
+            "ms_max": 6.197,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min IS NOT NULL ORDER BY c.price_min ASC, c.can_order ASC, c.product_id ASC LIMIT 61",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_order (price_min>?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min = 0 AND c.can_order = 1 AND c.has_image = 1 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 60",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min = 0 AND c.can_order = 1 AND c.has_image = 0 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 28",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min = 0 AND c.can_order = 0 AND c.has_image = 1 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 6",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-price-asc-page2-60": {
+            "total": 752,
+            "ids_first5": [
+                2550,
+                18245,
+                724,
+                2549,
+                5104
+            ],
+            "queries_per_run": 11,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 5.934,
+            "ms_p95": 6.347,
+            "ms_max": 6.623,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min IS NOT NULL ORDER BY c.price_min ASC, c.can_order ASC, c.product_id ASC LIMIT 121",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_order (price_min>?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min = 0 AND c.can_order = 1 AND c.has_image = 1 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 120",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min = 0 AND c.can_order = 1 AND c.has_image = 0 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 88",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min = 0 AND c.can_order = 0 AND c.has_image = 1 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 66",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-price-desc": {
+            "total": 752,
+            "ids_first5": [
+                26476,
+                31272,
+                23864,
+                22628,
+                29016
+            ],
+            "queries_per_run": 8,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 3.821,
+            "ms_p95": 4.336,
+            "ms_max": 4.438,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min IS NOT NULL ORDER BY c.price_min DESC, c.can_order ASC, c.product_id ASC LIMIT 25",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min>?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-price-desc-60": {
+            "total": 752,
+            "ids_first5": [
+                26476,
+                31272,
+                23864,
+                22628,
+                29016
+            ],
+            "queries_per_run": 8,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 3.886,
+            "ms_p95": 3.974,
+            "ms_max": 4.041,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.price_min IS NOT NULL ORDER BY c.price_min DESC, c.can_order ASC, c.product_id ASC LIMIT 61",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min>?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-date": {
+            "total": 752,
+            "ids_first5": [
+                18249,
+                22628,
+                1458,
+                2553,
+                12042
+            ],
+            "queries_per_run": 8,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 3.832,
+            "ms_p95": 4.077,
+            "ms_max": 4.754,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') ORDER BY c.date_created_gmt DESC, c.product_id DESC LIMIT 25",
+                    "plan": [
+                        "SCAN c USING INDEX wp_jaam_catalog_index_created_order"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-date-60": {
+            "total": 752,
+            "ids_first5": [
+                18249,
+                22628,
+                1458,
+                2553,
+                12042
+            ],
+            "queries_per_run": 9,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 3.999,
+            "ms_p95": 4.572,
+            "ms_max": 4.977,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') ORDER BY c.date_created_gmt DESC, c.product_id DESC LIMIT 61",
+                    "plan": [
+                        "SCAN c USING INDEX wp_jaam_catalog_index_created_order"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND c.date_created_gmt = '2025-12-03 00:00:00' AND c.can_order = 1 AND c.has_image = 1 ORDER BY c.product_id ASC LIMIT 1",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_created_order (date_created_gmt=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-brand-price-asc": {
+            "total": 304,
+            "ids_first5": [
+                28416,
+                30820,
+                26344,
+                14619,
+                22522
+            ],
+            "queries_per_run": 11,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 6.535,
+            "ms_p95": 7.033,
+            "ms_max": 8.137,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung'))",
+                    "plan": [
+                        "SEARCH c USING COVERING INDEX wp_jaam_catalog_index_visibility_order (visibility=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND c.price_min IS NOT NULL ORDER BY c.price_min ASC, c.can_order ASC, c.product_id ASC LIMIT 61",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_order (price_min>?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND c.price_min = 0 AND c.can_order = 1 AND c.has_image = 1 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 60",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND c.price_min = 0 AND c.can_order = 1 AND c.has_image = 0 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 56",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, 0 AS score FROM wp_jaam_catalog_index c WHERE c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) AND c.price_min = 0 AND c.can_order = 0 AND c.has_image = 1 ORDER BY c.date_created_gmt DESC, c.product_id ASC LIMIT 54",
+                    "plan": [
+                        "SEARCH c USING INDEX wp_jaam_catalog_index_price_desc_order (price_min=? AND can_order=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') AND EXISTS (SELECT 1 FROM wp_jaam_catalog_facets f WHERE f.product_id = c.product_id AND f.facet_key = 'brand' AND f.facet_value IN ('samsung')) GROUP BY f.facet_value",
+                    "plan": [
+                        "SEARCH f USING INDEX wp_jaam_catalog_facets_facet_lookup (facet_key=?)",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "CORRELATED SCALAR SUBQUERY 1",
+                        "SEARCH f USING COVERING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=? AND facet_value=?)",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "catalog-q-galaxy": {
+            "total": 281,
+            "ids_first5": [
+                22628,
+                26608,
+                28424,
+                28416,
+                26581
+            ],
+            "queries_per_run": 8,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 25.691,
+            "ms_p95": 29.763,
+            "ms_max": 51.053,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'catalog')",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, (COALESCE(m.token_score, 0) + CASE WHEN m.sku_hit = 1 AND c.sku_norm = 'galaxy' THEN 1000 WHEN m.sku_hit = 1 THEN 400 ELSE 0 END + CASE WHEN c.title_norm LIKE '%galaxy%' THEN 300 ELSE 0 END) AS score FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'catalog') ORDER BY score DESC, c.can_order DESC, c.has_image DESC, c.date_created_gmt DESC, c.product_id ASC LIMIT 24 OFFSET 0",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'storage' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'ram' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'color' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'galaxy' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'galaxy' AND token < 'galaxz' AND token_type = 'title' GROUP BY product_id) arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 1 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'inquiry' AND c.visibility IN ('visible', 'catalog') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                }
+            ]
+        },
+        "search-sku-exact": {
+            "total": 1,
+            "ids_first5": [
+                28050
+            ],
+            "queries_per_run": 5,
+            "sql_vs_inmemory_agree": true,
+            "ms_p50": 16.842,
+            "ms_p95": 18.14,
+            "ms_max": 18.888,
+            "runs": 50,
+            "explain": [
+                {
+                    "sql": "SELECT COUNT(*) FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'ref' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'ref' AND token < 'reg' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '28050' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= '28050' AND token < '28051' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'ref28050' AND sku_norm < 'ref28051') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 2 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'search')",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)"
+                    ]
+                },
+                {
+                    "sql": "SELECT c.product_id, c.brand_key, c.price_min, c.can_order, c.has_image, c.total_sales, c.date_created_gmt, c.visibility, c.sku_norm, c.title_norm, (COALESCE(m.token_score, 0) + CASE WHEN m.sku_hit = 1 AND c.sku_norm = 'ref28050' THEN 1000 WHEN m.sku_hit = 1 THEN 400 ELSE 0 END + CASE WHEN c.title_norm LIKE '%ref 28050%' THEN 300 ELSE 0 END) AS score FROM wp_jaam_catalog_index c JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'ref' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'ref' AND token < 'reg' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '28050' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= '28050' AND token < '28051' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'ref28050' AND sku_norm < 'ref28051') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 2 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE c.visibility IN ('visible', 'search') ORDER BY score DESC, c.can_order DESC, c.has_image DESC, c.date_created_gmt DESC, c.product_id ASC LIMIT 5 OFFSET 0",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "USE TEMP B-TREE FOR ORDER BY"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'ref' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'ref' AND token < 'reg' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '28050' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= '28050' AND token < '28051' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'ref28050' AND sku_norm < 'ref28051') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 2 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'brand' AND c.visibility IN ('visible', 'search') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT f.facet_value, MAX(f.facet_label) AS facet_label, MAX(f.numeric_value) AS numeric_value, COUNT(DISTINCT f.product_id) AS cnt FROM wp_jaam_catalog_facets f JOIN wp_jaam_catalog_index c ON c.product_id = f.product_id JOIN (SELECT product_id, SUM(best) AS token_score, COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) AS matched, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, qi, MAX(best) AS best, MAX(sku_hit) AS sku_hit FROM (SELECT product_id, 0 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = 'ref' GROUP BY product_id UNION ALL SELECT product_id, 0 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= 'ref' AND token < 'reg' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, MAX(CASE token_type WHEN 'title' THEN 100 WHEN 'brand' THEN 80 WHEN 'alias' THEN 60 WHEN 'attribute' THEN 30 WHEN 'category' THEN 20 WHEN 'sku' THEN 400 ELSE 0 END) AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token = '28050' GROUP BY product_id UNION ALL SELECT product_id, 1 AS qi, 50 AS best, 0 AS sku_hit FROM wp_jaam_catalog_tokens WHERE token >= '28050' AND token < '28051' AND token_type = 'title' GROUP BY product_id UNION ALL SELECT product_id, -1 AS qi, 0 AS best, 1 AS sku_hit FROM wp_jaam_catalog_index WHERE sku_norm >= 'ref28050' AND sku_norm < 'ref28051') arms GROUP BY product_id, qi) u GROUP BY product_id HAVING COUNT(DISTINCT CASE WHEN qi >= 0 THEN qi END) = 2 OR MAX(sku_hit) = 1) m ON m.product_id = c.product_id WHERE f.facet_key = 'category' AND c.visibility IN ('visible', 'search') GROUP BY f.facet_value",
+                    "plan": [
+                        "CO-ROUTINE m",
+                        "CO-ROUTINE u",
+                        "CO-ROUTINE arms",
+                        "COMPOUND QUERY",
+                        "LEFT-MOST SUBQUERY",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_tokens USING INDEX wp_jaam_catalog_tokens_lookup (token>? AND token<?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "UNION ALL",
+                        "SEARCH wp_jaam_catalog_index USING COVERING INDEX wp_jaam_catalog_index_sku (sku_norm>? AND sku_norm<?)",
+                        "SCAN arms",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "SCAN u",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)",
+                        "SCAN m",
+                        "SEARCH c USING INDEX sqlite_autoindex_wp_jaam_catalog_index_1 (product_id=?)",
+                        "SEARCH f USING INDEX sqlite_autoindex_wp_jaam_catalog_facets_1 (product_id=? AND facet_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY",
+                        "USE TEMP B-TREE FOR count(DISTINCT)"
+                    ]
+                },
+                {
+                    "sql": "SELECT brand_key, brand_source, COUNT(*) AS cnt FROM wp_jaam_catalog_index WHERE brand_key IN ('apple') AND visibility IN ('visible', 'catalog') GROUP BY brand_key, brand_source",
+                    "plan": [
+                        "SEARCH wp_jaam_catalog_index USING INDEX wp_jaam_catalog_index_brand_order (brand_key=?)",
+                        "USE TEMP B-TREE FOR GROUP BY"
+                    ]
+                }
+            ]
+        }
+    },
+    "e2e": {
+        "e2e-search-iphone17": {
+            "gate_ref": "plan\/README.md §7",
+            "cold": {
+                "ms_p50": 4.107,
+                "ms_p95": 4.422,
+                "ms_max": 4.96,
+                "runs": 50,
+                "sql_queries": 8
+            },
+            "warm": {
+                "ms_p50": 0.153,
+                "ms_p95": 0.202,
+                "ms_max": 0.209,
+                "runs": 50,
+                "sql_queries": 2
+            },
+            "core_queries_cold": 9,
+            "core_queries_warm": 3,
+            "payload_bytes": 1625,
+            "p95_gate_pass": true
+        },
+        "e2e-search-galaxy": {
+            "gate_ref": "plan\/README.md §7",
+            "cold": {
+                "ms_p50": 13.902,
+                "ms_p95": 14.687,
+                "ms_max": 16.425,
+                "runs": 50,
+                "sql_queries": 8
+            },
+            "warm": {
+                "ms_p50": 0.616,
+                "ms_p95": 0.663,
+                "ms_max": 0.705,
+                "runs": 50,
+                "sql_queries": 2
+            },
+            "core_queries_cold": 9,
+            "core_queries_warm": 3,
+            "payload_bytes": 1633,
+            "p95_gate_pass": true
+        },
+        "e2e-catalog-60": {
+            "gate_ref": "plan\/README.md §7",
+            "cold": {
+                "ms_p50": 5.723,
+                "ms_p95": 6.231,
+                "ms_max": 6.356,
+                "runs": 50,
+                "sql_queries": 10
+            },
+            "warm": {
+                "ms_p50": 1.248,
+                "ms_p95": 1.371,
+                "ms_max": 1.566,
+                "runs": 50,
+                "sql_queries": 2
+            },
+            "core_queries_cold": 11,
+            "core_queries_warm": 3,
+            "payload_bytes": 18286,
+            "p95_gate_pass": true
+        },
+        "e2e-catalog-60-price-asc": {
+            "gate_ref": "plan\/README.md §7",
+            "cold": {
+                "ms_p50": 7.043,
+                "ms_p95": 7.504,
+                "ms_max": 7.957,
+                "runs": 50,
+                "sql_queries": 13
+            },
+            "warm": {
+                "ms_p50": 1.343,
+                "ms_p95": 1.762,
+                "ms_max": 2.241,
+                "runs": 50,
+                "sql_queries": 2
+            },
+            "core_queries_cold": 14,
+            "core_queries_warm": 3,
+            "payload_bytes": 17479,
+            "p95_gate_pass": true
+        },
+        "e2e-catalog-60-brand-storage": {
+            "gate_ref": "plan\/README.md §7",
+            "cold": {
+                "ms_p50": 6.985,
+                "ms_p95": 7.558,
+                "ms_max": 8.172,
+                "runs": 50,
+                "sql_queries": 10
+            },
+            "warm": {
+                "ms_p50": 0.729,
+                "ms_p95": 0.791,
+                "ms_max": 0.799,
+                "runs": 50,
+                "sql_queries": 2
+            },
+            "core_queries_cold": 11,
+            "core_queries_warm": 3,
+            "payload_bytes": 14898,
+            "p95_gate_pass": true
+        }
+    },
+    "backfill": {
+        "products": 752,
+        "chunk_size": 100,
+        "chunks": 8,
+        "interrupted_after_chunk": 2,
+        "done_at_interrupt": 200,
+        "done": 752,
+        "total": 752,
+        "finished": true,
+        "index_rows": 752,
+        "ms": 142.3,
+        "dedupe_second_pass": {
+            "chunks": 8,
+            "ms": 126,
+            "index_rows": 752
+        },
+        "gate_pass": true
+    },
+    "gate": {
+        "pass": true,
+        "checks": [
+            {
+                "name": "sql==inmemory search-iphone17",
+                "pass": true,
+                "detail": "total=6"
+            },
+            {
+                "name": "sql==inmemory search-multi-token",
+                "pass": true,
+                "detail": "total=3"
+            },
+            {
+                "name": "sql==inmemory search-galaxy",
+                "pass": true,
+                "detail": "total=281"
+            },
+            {
+                "name": "sql==inmemory catalog-page1-24",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-page1-60",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-brand-storage",
+                "pass": true,
+                "detail": "total=53"
+            },
+            {
+                "name": "sql==inmemory catalog-price-asc",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-price-asc-60",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-price-asc-page2-60",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-price-desc",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-price-desc-60",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-date",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-date-60",
+                "pass": true,
+                "detail": "total=752"
+            },
+            {
+                "name": "sql==inmemory catalog-brand-price-asc",
+                "pass": true,
+                "detail": "total=304"
+            },
+            {
+                "name": "sql==inmemory catalog-q-galaxy",
+                "pass": true,
+                "detail": "total=281"
+            },
+            {
+                "name": "sql==inmemory search-sku-exact",
+                "pass": true,
+                "detail": "total=1"
+            },
+            {
+                "name": "sort index-ordered catalog-price-asc",
+                "pass": true,
+                "detail": "bare SCAN c: no, sort index in plan: yes"
+            },
+            {
+                "name": "sort index-ordered catalog-price-asc-60",
+                "pass": true,
+                "detail": "bare SCAN c: no, sort index in plan: yes"
+            },
+            {
+                "name": "sort index-ordered catalog-price-desc",
+                "pass": true,
+                "detail": "bare SCAN c: no, sort index in plan: yes"
+            },
+            {
+                "name": "sort index-ordered catalog-price-desc-60",
+                "pass": true,
+                "detail": "bare SCAN c: no, sort index in plan: yes"
+            },
+            {
+                "name": "sort index-ordered catalog-date",
+                "pass": true,
+                "detail": "bare SCAN c: no, sort index in plan: yes"
+            },
+            {
+                "name": "sort index-ordered catalog-date-60",
+                "pass": true,
+                "detail": "bare SCAN c: no, sort index in plan: yes"
+            },
+            {
+                "name": "sort index-ordered catalog-brand-price-asc",
+                "pass": true,
+                "detail": "bare SCAN c: no, sort index in plan: yes"
+            },
+            {
+                "name": "e2e cold p95 e2e-search-iphone17",
+                "pass": true,
+                "detail": "p95=4.422ms budget=250ms"
+            },
+            {
+                "name": "e2e warm p95 e2e-search-iphone17",
+                "pass": true,
+                "detail": "p95=0.202ms budget=250ms"
+            },
+            {
+                "name": "core queries cold e2e-search-iphone17",
+                "pass": true,
+                "detail": "core=9 cap=30 (shop route cap 60)"
+            },
+            {
+                "name": "e2e cold p95 e2e-search-galaxy",
+                "pass": true,
+                "detail": "p95=14.687ms budget=250ms"
+            },
+            {
+                "name": "e2e warm p95 e2e-search-galaxy",
+                "pass": true,
+                "detail": "p95=0.663ms budget=250ms"
+            },
+            {
+                "name": "core queries cold e2e-search-galaxy",
+                "pass": true,
+                "detail": "core=9 cap=30 (shop route cap 60)"
+            },
+            {
+                "name": "e2e cold p95 e2e-catalog-60",
+                "pass": true,
+                "detail": "p95=6.231ms budget=350ms"
+            },
+            {
+                "name": "e2e warm p95 e2e-catalog-60",
+                "pass": true,
+                "detail": "p95=1.371ms budget=350ms"
+            },
+            {
+                "name": "core queries cold e2e-catalog-60",
+                "pass": true,
+                "detail": "core=11 cap=30 (shop route cap 60)"
+            },
+            {
+                "name": "e2e cold p95 e2e-catalog-60-price-asc",
+                "pass": true,
+                "detail": "p95=7.504ms budget=350ms"
+            },
+            {
+                "name": "e2e warm p95 e2e-catalog-60-price-asc",
+                "pass": true,
+                "detail": "p95=1.762ms budget=350ms"
+            },
+            {
+                "name": "core queries cold e2e-catalog-60-price-asc",
+                "pass": true,
+                "detail": "core=14 cap=30 (shop route cap 60)"
+            },
+            {
+                "name": "e2e cold p95 e2e-catalog-60-brand-storage",
+                "pass": true,
+                "detail": "p95=7.558ms budget=350ms"
+            },
+            {
+                "name": "e2e warm p95 e2e-catalog-60-brand-storage",
+                "pass": true,
+                "detail": "p95=0.791ms budget=350ms"
+            },
+            {
+                "name": "core queries cold e2e-catalog-60-brand-storage",
+                "pass": true,
+                "detail": "core=11 cap=30 (shop route cap 60)"
+            },
+            {
+                "name": "backfill 752 time",
+                "pass": true,
+                "detail": "ms=142.3 budget=300000"
+            },
+            {
+                "name": "backfill 752 complete",
+                "pass": true,
+                "detail": "done=752 rows=752"
+            }
+        ]
+    }
+}

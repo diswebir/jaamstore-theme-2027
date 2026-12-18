@@ -23,6 +23,15 @@ namespace JaamStoreCore\Catalog;
  * IP limit. The plan IP limit itself is the rotation bound —
  * tightening it to the session limit would break shared-IP
  * (NAT) users, each with a legitimate own session.
+ *
+ * Fix round 2 (audit R7): IPv4-mapped IPv6 (::ffff:a.b.c.d)
+ * buckets as the embedded IPv4 — never the shared ::/64 — and
+ * the fixed window is sliding-weighted (previous window count
+ * decays linearly across the current window), so the boundary
+ * cannot double-burst 2x the limit. Session cookies over 128
+ * chars create no session rows (IP bucket still applies);
+ * expired rows are reaped opportunistically by the SQL store
+ * even without cron.
  */
 final class RateLimit
 {
@@ -69,7 +78,8 @@ final class RateLimit
         $buckets = [
             ['catalog:' . $context . ':ip:' . $ip, $limits['ip']],
         ];
-        if (null !== $sessionCookie && '' !== $sessionCookie) {
+        if (null !== $sessionCookie && '' !== $sessionCookie
+            && strlen($sessionCookie) <= 128) {
             $buckets[] = [
                 'catalog:' . $context . ':session:' . $sessionCookie,
                 $limits['session'],
@@ -80,20 +90,26 @@ final class RateLimit
                 $limits['session'],
             ];
         }
+        $elapsed = $now - $windowStart;
         foreach ($buckets as [$bucket, $limit]) {
-            $count = $this->store->hit(
-                hash('sha256', $bucket),
-                $windowStart,
-                self::WINDOW
-            );
-            if (null === $count) {
+            $hash = hash('sha256', $bucket);
+            $count = $this->store->hit($hash, $windowStart, self::WINDOW);
+            $previous = null === $count ? null
+                : $this->store->count($hash, $windowStart - self::WINDOW);
+            if (null === $count || null === $previous) {
                 // Fail closed (§3.6); log carries no raw IP/session.
                 error_log('jaamstore catalog rate counter failure');
                 return ['allowed' => false, 'retry_after' => $retryAfter,
                         'failed' => true];
             }
-            if ($count > $limit) {
-                return ['allowed' => false, 'retry_after' => $retryAfter,
+            // Sliding weight: previous window decays linearly;
+            // at the boundary it counts in full (no 2x burst).
+            $effective = $count
+                + $previous * (1 - $elapsed / self::WINDOW);
+            if ($effective > $limit) {
+                return ['allowed' => false,
+                        'retry_after' => self::retryAfter(
+                            $count, $previous, $limit, $elapsed),
                         'failed' => false];
             }
         }
@@ -111,9 +127,32 @@ final class RateLimit
         if (false === $packed || 16 !== strlen($packed)) {
             return $ip;
         }
+        // IPv4-mapped ::ffff:a.b.c.d buckets as a.b.c.d (R7):
+        // collapsing it to ::/64 would put every mapped client
+        // in ONE shared bucket and 429 them all together.
+        if (str_repeat("\0", 10) . "\xff\xff" === substr($packed, 0, 12)) {
+            $v4 = inet_ntop(substr($packed, 12));
+            return false === $v4 ? $ip : $v4;
+        }
         $network = substr($packed, 0, 8) . str_repeat("\0", 8);
         $text = inet_ntop($network);
         return false === $text ? $ip : $text . '/64';
+    }
+
+    /**
+     * Seconds until the sliding weight falls to the limit with
+     * no new hits (bounded 1..2 windows).
+     */
+    private static function retryAfter(
+        int $count, int $previous, int $limit, int $elapsed
+    ): int {
+        if ($previous > 0 && $count <= $limit) {
+            // Solve count + prev*(1-(elapsed+t)/W) = limit.
+            $t = self::WINDOW * (1 - ($limit - $count) / $previous)
+                - $elapsed;
+            return max(1, min(2 * self::WINDOW, (int) ceil($t)));
+        }
+        return max(1, self::WINDOW - $elapsed);
     }
 
     /**

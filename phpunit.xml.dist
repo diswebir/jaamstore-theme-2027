@@ -4,8 +4,12 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (161 of 172 production PHP files, recount
-     at phase-3 fix round 1 integration 2026-12-18: builders
+     template-parts/ (178 of 189 production PHP files, recount
+     at phase-3 fix round 2 integration 2026-12-18: +17
+     denominator files (10 Catalog typed/landing/self-heal
+     from builders C/D, 7 Security guard seams from the
+     StoreApiPriceGuard split); was 161 of 172 at phase-3
+     fix round 1 integration 2026-12-18: builders
      A/B/D added 12 denominator files + Api/RestBootstrap and
      four service page-template shells; was 148 of 155 at
      phase-3 integration E: builders A/B/C added

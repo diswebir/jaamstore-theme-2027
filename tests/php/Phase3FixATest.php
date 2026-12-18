@@ -945,10 +945,15 @@ final class Phase3FixATest extends TestCase
         $now += IndexPendingQueue::CLAIM_TTL + 1;
         self::assertSame([7], array_keys($queue->claimDue('worker-b')),
             'expired claim (crashed worker) is reclaimable');
+        // Claim ownership (fix round 2): a stale worker that does
+        // not hold the claim cannot fail the entry — not_owner,
+        // entry untouched. The claim owner fails it below.
+        self::assertSame('not_owner', $queue->fail(7, 'w', 'boom')['status']);
         // Bounded attempts with backoff, then dead letter.
         for ($attempt = 1; $attempt <= IndexPendingQueue::MAX_ATTEMPTS; $attempt++) {
-            $queue->claimDue('w');
-            $result = $queue->fail(7, 'w', 'boom');
+            $owner = 1 === $attempt ? 'worker-b' : 'w';
+            $queue->claimDue($owner);
+            $result = $queue->fail(7, $owner, 'boom');
             if ($attempt < IndexPendingQueue::MAX_ATTEMPTS) {
                 self::assertSame('retry', $result['status']);
                 self::assertGreaterThan($now, $result['next_at']);

@@ -178,9 +178,37 @@ final class IndexService
             || (bool) ($result['restart_requested'] ?? false);
     }
 
-    /** Init revival for backfill + pending singles. */
-    public function reviveStuck(): void
+    /**
+     * Init revival for backfill + pending singles + the daily
+     * reconcile chain, throttled (fix round 2, audit wp-woo
+     * 1+4): the unthrottled version paid two direct option-row
+     * reads plus Action Scheduler probes on EVERY init. The
+     * check now runs at most once per REVIVE_THROTTLE window
+     * across requests (autoloaded timestamp option, read with
+     * the alloptions cache — no query in steady state). This
+     * is only the safety net: real work schedules itself
+     * (restart/enqueue), so a ≤60s revival delay loses
+     * nothing. The daily reconcile chain is revived here too,
+     * so a deleted recurring action returns within the window
+     * instead of waiting for schema drift.
+     */
+    public const REVIVE_THROTTLE = 60;
+    public const REVIVE_CHECK_OPTION = 'jaam_catalog_revive_checked_at';
+
+    public function reviveStuck(bool $force = false): void
     {
+        if (!$force && function_exists('get_option')) {
+            $now = ($this->clock)();
+            $last = (int) get_option(self::REVIVE_CHECK_OPTION, 0);
+            if ($last > 0 && $now - $last < self::REVIVE_THROTTLE) {
+                return;
+            }
+            if (function_exists('update_option')) {
+                // Stamp first: concurrent inits in the same
+                // window skip instead of stampeding the probes.
+                update_option(self::REVIVE_CHECK_OPTION, $now, true);
+            }
+        }
         $this->backfill->revive(
             static fn (): bool => BackfillScheduler::hasPendingBackfill());
         if ($this->pendingQueue->hasPending()
@@ -190,6 +218,9 @@ final class IndexService
                 null === $when ? null : max(($this->clock)(), $when))) {
                 $this->log(0, 'pending_revive_schedule_failed');
             }
+        }
+        if (!BackfillScheduler::reviveDailyReconcile()) {
+            $this->log(0, 'reconcile_revive_schedule_failed');
         }
     }
 
@@ -299,6 +330,12 @@ final class IndexService
             if ('error' === $result) {
                 $failed = $this->pendingQueue->fail(
                     (int) $id, $worker, 'index_write_failed');
+                if ('not_owner' === $failed['status']) {
+                    // Claim expired and another worker owns the
+                    // entry now (fix round 2): not our failure
+                    // to count, entry untouched by fail().
+                    continue;
+                }
                 $summary['dead' === $failed['status'] ? 'dead' : 'retry']++;
                 if ('dead' === $failed['status']) {
                     $this->log((int) $id, 'pending_dead_letter');

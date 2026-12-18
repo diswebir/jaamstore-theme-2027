@@ -33,20 +33,58 @@ final class CacheWpStore implements CacheFreshStore
             $value = wp_cache_get($key, self::GROUP);
             return false === $value ? null : $value;
         }
+        // Fix round 2 (stampede evidence): the old read paid
+        // get_transient() (timeout + value option reads) PLUS
+        // an option-row probe on every waiter poll — under a
+        // 100-process cold wave that query volume alone blew
+        // the 150ms wait budget on the transient path. Value
+        // keys (jaam_cat_*) now read value+timeout in ONE
+        // direct query (same rows set_transient writes, same
+        // expiry semantics, always fresh across processes);
+        // lock/slot keys (jaam_lock_*/jaam_deg_*) read only
+        // their option row.
+        if (str_starts_with($key, 'jaam_lock_')
+            || str_starts_with($key, 'jaam_deg_')) {
+            $row = $this->optionRow($key);
+            if (null === $row) {
+                return null;
+            }
+            $pos = strrpos($row, ':');
+            if (false === $pos
+                || (int) substr($row, $pos + 1) <= time()) {
+                return null;
+            }
+            return substr($row, 0, $pos);
+        }
+        if (method_exists($this->db, 'get_results')
+            && !empty($this->db->options)) {
+            $rows = $this->db->get_results($this->db->prepare(
+                "SELECT option_name, option_value FROM {$this->db->options}"
+                . ' WHERE BINARY option_name IN (%s, %s)',
+                '_transient_' . $key,
+                '_transient_timeout_' . $key));
+            $value = null;
+            $timeout = null;
+            foreach ((array) $rows as $row) {
+                $row = (array) $row;
+                if ('_transient_' . $key === $row['option_name']) {
+                    $value = $row['option_value'];
+                } elseif ('_transient_timeout_' . $key
+                    === $row['option_name']) {
+                    $timeout = (int) $row['option_value'];
+                }
+            }
+            if (null === $value
+                || (null !== $timeout && $timeout <= time())) {
+                return null;
+            }
+            $unserialized = @unserialize((string) $value,
+                ['allowed_classes' => false]);
+            return false === $unserialized && 'b:0;' !== $value
+                ? null : $unserialized;
+        }
         $value = get_transient($key);
-        if (false !== $value) {
-            return $value;
-        }
-        // Lock/slot rows live in options as "token:expiry" (§3.4).
-        $row = $this->optionRow($key);
-        if (null === $row) {
-            return null;
-        }
-        $pos = strrpos($row, ':');
-        if (false === $pos || (int) substr($row, $pos + 1) <= time()) {
-            return null;
-        }
-        return substr($row, 0, $pos);
+        return false === $value ? null : $value;
     }
 
     /**
@@ -87,6 +125,35 @@ final class CacheWpStore implements CacheFreshStore
 
     private const LEDGER_MAX_ENTRIES = 1000;
     private const LEDGER_MAX_BYTES = 67108864; // 64MB (§3.4)
+    /**
+     * Ledger lock wait cap (fix round 2, audit seo 2): the old
+     * GET_LOCK(...,2) let a cold wave serialize every transient
+     * write behind a lock wait of up to 2s, which alone can
+     * break the §7 catalog p95 of 350ms. Waiting is now bounded
+     * to ~100ms total (try-lock + short retries); past that the
+     * entry is simply not cached — the response stays inside
+     * budget and the next request retries the fill.
+     */
+    private const LEDGER_LOCK_WAIT_MS = 100;
+
+    /**
+     * Ledger lock wait statistics for perf evidence (harness /
+     * stampede tool read these; no payload data).
+     *
+     * @var array{acquired:int,refused:int,wait_ms_total:float,wait_ms_max:float}
+     */
+    public static array $ledgerLockStats = [
+        'acquired' => 0, 'refused' => 0,
+        'wait_ms_total' => 0.0, 'wait_ms_max' => 0.0,
+    ];
+
+    public static function resetLedgerLockStats(): void
+    {
+        self::$ledgerLockStats = [
+            'acquired' => 0, 'refused' => 0,
+            'wait_ms_total' => 0.0, 'wait_ms_max' => 0.0,
+        ];
+    }
 
     /**
      * Register/reserve one catalog transient in the ledger,
@@ -97,11 +164,26 @@ final class CacheWpStore implements CacheFreshStore
      */
     private function ledgerReserve(string $key, mixed $value, int $ttl): bool
     {
-        $lock = $this->db->get_var($this->db->prepare(
-            'SELECT GET_LOCK(%s, %d)', 'jaam_ledger_catalog', 2));
+        $started = microtime(true);
+        $deadline = $started + self::LEDGER_LOCK_WAIT_MS / 1000;
+        $lock = 0;
+        while (true) {
+            $lock = $this->db->get_var($this->db->prepare(
+                'SELECT GET_LOCK(%s, %d)', 'jaam_ledger_catalog', 0));
+            if (1 === (int) $lock || microtime(true) >= $deadline) {
+                break;
+            }
+            usleep(5000);
+        }
+        $waitMs = (microtime(true) - $started) * 1000;
+        self::$ledgerLockStats['wait_ms_total'] += $waitMs;
+        self::$ledgerLockStats['wait_ms_max'] = max(
+            self::$ledgerLockStats['wait_ms_max'], $waitMs);
         if (1 !== (int) $lock) {
+            self::$ledgerLockStats['refused']++;
             return false;
         }
+        self::$ledgerLockStats['acquired']++;
         try {
             return $this->ledgerReserveLocked($key, $value, $ttl);
         } finally {
@@ -114,14 +196,19 @@ final class CacheWpStore implements CacheFreshStore
     {
         $table = (string) $this->db->prefix . 'jaam_transient_ledger';
         $bytes = strlen(serialize($value));
-        // Expired rows free their budget first (§3.4).
-        $this->db->query(
-            "DELETE FROM {$table} WHERE expires_at <= UTC_TIMESTAMP()");
+        // Expired rows are excluded inside the aggregate (fix
+        // round 2): the old DELETE-expired on every write added
+        // a write query to every cold fill under the ledger
+        // lock; daily CacheCleanup owns physical removal.
         $row = $this->db->get_row($this->db->prepare(
-            "SELECT COUNT(*) AS entries,"
-            . " COALESCE(SUM(byte_size), 0) AS bytes,"
-            . " COALESCE(SUM(transient_key = %s), 0) AS mine,"
+            "SELECT COALESCE(SUM(expires_at > UTC_TIMESTAMP()), 0)"
+            . " AS entries,"
+            . " COALESCE(SUM(CASE WHEN expires_at > UTC_TIMESTAMP()"
+            . " THEN byte_size ELSE 0 END), 0) AS bytes,"
+            . " COALESCE(SUM(transient_key = %s"
+            . " AND expires_at > UTC_TIMESTAMP()), 0) AS mine,"
             . " COALESCE(SUM(CASE WHEN transient_key = %s"
+            . " AND expires_at > UTC_TIMESTAMP()"
             . " THEN byte_size ELSE 0 END), 0) AS my_bytes"
             . " FROM {$table} WHERE scope = 'catalog'",
             $key, $key));
@@ -159,11 +246,15 @@ final class CacheWpStore implements CacheFreshStore
             wp_cache_delete($key, self::GROUP);
             return;
         }
-        delete_transient($key);
+        if (!str_starts_with($key, 'jaam_lock_')
+            && !str_starts_with($key, 'jaam_deg_')) {
+            delete_transient($key);
+        }
         if (str_starts_with($key, 'jaam_cat_')) {
             $this->db->query($this->db->prepare(
                 'DELETE FROM ' . (string) $this->db->prefix
                 . 'jaam_transient_ledger WHERE transient_key = %s', $key));
+            return; // value keys never live in lock option rows
         }
         // Conditional release: only the exact row we read (§3.4
         // binary compare; never blind-delete another holder).
@@ -235,33 +326,32 @@ final class CacheWpStore implements CacheFreshStore
             $this->invalidateOptionCache($key);
             return 1 === (int) $won;
         }
-        $lockRows = $this->lockRowCount();
-        if ($lockRows >= self::LOCK_CAP) {
-            // Expired lock/slot rows must not block new locks
-            // forever (fix round 1): purge them, then recount.
+        // Cap check + plain INSERT IGNORE (fix round 2
+        // stampede evidence): the round-1 conditional
+        // INSERT...SELECT COUNT(*) took shared locks over the
+        // scanned option rows and serialized a 100-process
+        // degrade wave behind lock waits (p50 > 1.5s on the
+        // transient path). A plain MVCC COUNT probe (no locks)
+        // plus INSERT IGNORE keeps growth bounded — overshoot
+        // is at most the in-flight concurrency of distinct
+        // cold keys, and expired rows are purged before
+        // refusing. Contenders for a live lock never reach
+        // here (existing-row check above returns first).
+        if ($this->lockRowCount() >= self::LOCK_CAP) {
             $this->purgeExpiredLockRows();
-            $lockRows = $this->lockRowCount();
+            if ($this->lockRowCount() >= self::LOCK_CAP) {
+                return false; // bounded growth; caller degrades
+            }
         }
-        if ($lockRows >= self::LOCK_CAP) {
-            // Bounded growth (§3.4): no new lock row; caller degrades.
-            return false;
-        }
-        // Conditional insert re-checks the cap in the same
-        // statement, so concurrent cold keys cannot both pass a
-        // stale count and grow options without bound.
-        $inserted = $this->db->query($this->db->prepare(
+        $inserted = (int) $this->db->query($this->db->prepare(
             "INSERT IGNORE INTO {$this->db->options}"
             . " (option_name, option_value, autoload)"
-            . " SELECT %s, %s, 'off' FROM DUAL WHERE"
-            . " (SELECT COUNT(*) FROM {$this->db->options}"
-            . " WHERE option_name LIKE 'jaam\\_%' AND autoload = 'off')"
-            . ' < %d',
+            . " VALUES (%s, %s, 'off')",
             $key,
-            $stored,
-            self::LOCK_CAP
+            $stored
         ));
         $this->invalidateOptionCache($key);
-        return 1 === (int) $inserted;
+        return 1 === $inserted;
     }
 
     private function lockRowCount(): int

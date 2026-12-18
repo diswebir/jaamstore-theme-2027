@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
+require_once __DIR__ . '/ProductSource.php';
+
 /**
  * Self-heal on read — the single governing behaviour (00/04 §2,
  * JS-P3-T14): a published product with no index row or a stale
@@ -123,7 +125,8 @@ final class SelfHealService
         foreach ($ids as $id) {
             $product = $products[$id] ?? null;
             if (null === $product && null === $batchProducts) {
-                $product = $this->source->product($id);
+                $product = ProductSource::fromSource(
+                    $this->source, $id)?->toArray();
             }
             if (!is_array($product) || !IndexBuilder::isIndexable($product)) {
                 continue;
@@ -147,7 +150,8 @@ final class SelfHealService
      */
     public function liveCard(int $productId, array $config = []): ?DtoProductCard
     {
-        $product = $this->source->product($productId);
+        $product = ProductSource::fromSource(
+                $this->source, $productId)?->toArray();
         if (null === $product || !IndexBuilder::isIndexable($product)) {
             return null;
         }

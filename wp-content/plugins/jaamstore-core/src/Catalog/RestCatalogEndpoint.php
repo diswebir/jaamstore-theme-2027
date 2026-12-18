@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Catalog;
 
+require_once __DIR__ . '/CatalogQuery.php';
+require_once __DIR__ . '/TypedRestDtoProvider.php';
+
 /**
  * GET /wp-json/jaamstore/v1/catalog — governing contract 00/04
  * §5.0 only (phase 3 step 2 §3.6 adds no second contract):
@@ -51,6 +54,7 @@ final class RestCatalogEndpoint
         private RateLimit $rateLimit,
         private int $schemaVersion = 1,
         ?callable $healthProvider = null,
+        private ?MissingRowSelfHeal $missingRowHeal = null,
     ) {
         $this->healthProvider = $healthProvider;
     }
@@ -207,17 +211,51 @@ final class RestCatalogEndpoint
         // Early revalidation: validator from normalized tokens +
         // limit + scoped generations, checked BEFORE the query
         // and DTO work (fix round 1).
-        $validator = $this->query->searchValidator($query);
-        if (null !== $validator && self::etagMatches($ifNoneMatch, $validator)) {
+        $typedQuery = CatalogQuery::fromArray($query);
+        $validator = $this->query->searchValidatorTyped($typedQuery);
+        // T31 (fix round 2 integration): with missing-row heal
+        // wired, the early 304 is skipped — a missing-row
+        // product changes neither generations nor validator, so
+        // revalidating before the merge would keep it invisible
+        // and never schedule its index. The content-hash ETag
+        // below still answers 304 after the merged query.
+        if (null === $this->missingRowHeal && null !== $validator
+            && self::etagMatches($ifNoneMatch, $validator)) {
             return ['status' => 304, 'headers' => [
                 'Cache-Control' => 'public, s-maxage=60',
                 'ETag' => $validator,
             ], 'body' => []];
         }
-        $result = $this->query->search($query);
-        $summaries = $this->dtos->summaries($result['ids']);
+        // Typed boundary (fix round 2, A5): CatalogQuery ->
+        // SearchResult -> DTO objects; arrays only at egress.
+        $result = $this->query->searchTyped($typedQuery);
+        if (null !== $this->missingRowHeal) {
+            $result = SearchResult::fromArray($this->missingRowHeal
+                ->merge($result->toArray(), $query, 'search'));
+        }
+        if ($this->dtos instanceof TypedRestDtoProvider) {
+            $summaries = [];
+            foreach ($this->dtos->summariesTyped($result->ids)
+                     as $id => $dto) {
+                $summaries[$id] = $dto->toArray();
+            }
+            $categories = array_map(
+                static fn (DtoCategory $c): array => $c->toArray(),
+                $this->dtos->categorySuggestionsTyped(
+                    $result->categoryMatches));
+            $brands = array_map(
+                static fn (DtoBrand $b): array => $b->toArray(),
+                $this->dtos->brandSuggestionsTyped(
+                    $result->brandMatches));
+        } else {
+            $summaries = $this->dtos->summaries($result->ids);
+            $categories = $this->dtos->categorySuggestions(
+                $result->categoryMatches);
+            $brands = $this->dtos->brandSuggestions(
+                $result->brandMatches);
+        }
         $items = [];
-        foreach ($result['ids'] as $id) {
+        foreach ($result->ids as $id) {
             if (isset($summaries[$id])) {
                 $items[] = self::guardPrice($summaries[$id]);
             }
@@ -225,18 +263,15 @@ final class RestCatalogEndpoint
         $data = [
             'items' => $items,
             'suggestions' => [
-                'categories' => $this->dtos->categorySuggestions(
-                    $result['suggestions']['categories']
-                ),
-                'brands' => $this->dtos->brandSuggestions(
-                    $result['suggestions']['brands']
-                ),
+                'categories' => $categories,
+                'brands' => $brands,
             ],
-            'meta' => ['total' => $result['total'],
+            'meta' => ['total' => $result->total,
                        'limit' => $query['limit'], 'context' => 'search'],
         ];
-        $etag = $validator
-            ?? '"' . hash('sha256', (string) json_encode($data)) . '"';
+        $etag = null === $this->missingRowHeal && null !== $validator
+            ? $validator
+            : '"' . hash('sha256', (string) json_encode($data)) . '"';
         $headers = [
             'Cache-Control' => 'public, s-maxage=60',
             'ETag' => $etag,
@@ -274,11 +309,25 @@ final class RestCatalogEndpoint
     /** @param array<string, mixed> $query */
     private function catalog(array $query, string $requestId): array
     {
-        $result = $this->query->catalog($query);
-        $cards = $this->dtos->cards($result['ids']);
+        // Typed boundary (fix round 2, A5).
+        $typedQuery = CatalogQuery::fromArray($query);
+        $result = $this->query->catalogTyped($typedQuery);
+        if (null !== $this->missingRowHeal) {
+            $result = CollectionResult::fromArray($this->missingRowHeal
+                ->merge($result->toArray(), $query, 'catalog'));
+        }
+        if ($this->dtos instanceof TypedRestDtoProvider) {
+            $cards = [];
+            foreach ($this->dtos->cardsTyped($result->ids)
+                     as $id => $dto) {
+                $cards[$id] = $dto->toArray();
+            }
+        } else {
+            $cards = $this->dtos->cards($result->ids);
+        }
         $items = [];
-        $missing = $result['missing'];
-        foreach ($result['ids'] as $id) {
+        $missing = $result->missing;
+        foreach ($result->ids as $id) {
             if (isset($cards[$id])) {
                 $items[] = self::guardPrice($cards[$id]);
             } elseif (null !== $query['ids']) {
@@ -287,16 +336,16 @@ final class RestCatalogEndpoint
         }
         $data = [
             'items' => $items,
-            'facets' => $result['facets'],
-            'chips' => $result['chips'],
+            'facets' => $result->facets,
+            'chips' => $result->chips,
             'missing' => array_values(array_unique($missing)),
             'meta' => [
-                'total' => $result['total'],
-                'page' => $result['page'],
-                'per_page' => $result['per_page'],
-                'total_pages' => $result['total_pages'],
+                'total' => $result->total,
+                'page' => $result->page,
+                'per_page' => $result->perPage,
+                'total_pages' => $result->totalPages,
                 'context' => 'catalog',
-                'sort' => $result['sort'],
+                'sort' => $result->sort,
             ],
         ];
         return $this->ok($data, $requestId,
