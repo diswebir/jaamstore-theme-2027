@@ -16,11 +16,11 @@
  */
 
 function jaam_ci_fail( string $message ): void {
-	global $phase;
 	fwrite( STDERR, "[integration] FAIL: {$message}\n" );
 	// خروجی annotation برای CI (لاگ کامل گام در دسترس نیست؛ annotation از API خواناست).
+	$phase_name = (string) ( getenv( 'JAAM_CI_PHASE' ) ?: 'cli' );
 	$ann = str_replace( array( '%', "\r", "\n" ), array( '%25', '%0D', '%0A' ), $message );
-	echo "::error title=integration-{$phase}::{$ann}\n";
+	echo "::error title=integration-{$phase_name}::{$ann}\n";
 	exit( 1 );
 }
 
@@ -33,9 +33,18 @@ $phase = (string) ( getenv( 'JAAM_CI_PHASE' ) ?: '' );
 try {
 switch ( $phase ) {
 	case 'statuses':
-		$stati = get_post_stati();
-		if ( ! isset( $stati['wc-jaam-awaiting'] ) ) {
-			jaam_ci_fail( 'wc-jaam-awaiting missing from get_post_stati(); stati tail: ' . implode( ',', array_slice( array_keys( (array) $stati ), -8 ) ) );
+		$stati     = get_post_stati();
+		$stati_sl  = isset( $stati[0] ) ? $stati : array_keys( (array) $stati );
+		$raw_reg   = isset( $GLOBALS['wp_post_statuses']['wc-jaam-awaiting'] );
+		if ( ! $raw_reg && ! in_array( 'wc-jaam-awaiting', (array) $stati_sl, true ) ) {
+			$diag = array(
+				'stylesheet=' . get_stylesheet(),
+				'jaam_option=' . ( function_exists( 'jaam_option' ) ? 'yes' : 'no' ),
+				'did_init=' . did_action( 'init' ),
+				'has_wc_order_statuses_filter=' . ( has_filter( 'wc_order_statuses' ) ? 'yes' : 'no' ),
+				'raw_registered=' . ( $raw_reg ? 'yes' : 'no' ),
+			);
+			jaam_ci_fail( 'wc-jaam-awaiting missing; diag: ' . implode( '; ', $diag ) . '; stati=' . implode( ',', (array) $stati_sl ) );
 		}
 		$statuses = wc_get_order_statuses();
 		if ( ! isset( $statuses['wc-jaam-awaiting'] ) ) {
