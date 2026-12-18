@@ -236,17 +236,51 @@ function jaam_probe_state() {
     $s = get_option('jaam_catalog_backfill_state', []);
     return is_array($s) ? $s : [];
 }
+function jaam_probe_state_fresh() {
+    // Direct row read: get_option() is stale in this process
+    // when the Action Scheduler runner (another process) is the
+    // one advancing/completing chunks (no persistent object
+    // cache to invalidate across processes).
+    global $wpdb;
+    $raw = $wpdb->get_var($wpdb->prepare(
+        "SELECT option_value FROM {$wpdb->options}"
+        . " WHERE BINARY option_name = %s",
+        'jaam_catalog_backfill_state'));
+    $s = null === $raw ? [] : @unserialize($raw,
+        ['allowed_classes' => false]);
+    return is_array($s) ? $s : [];
+}
 function jaam_probe_drain($max = 30) {
     // Run pending singles + backfill chunks synchronously through
     // the real registered hooks (same callbacks Action Scheduler
-    // would fire), until finished or the cap is hit.
+    // would fire), until finished or the deadline. Attempt-count
+    // caps are wrong here: while the AS runner holds the chunk
+    // lock (~seconds per 100-product chunk) every synchronous
+    // attempt returns 'locked' instantly, so 30 attempts burn in
+    // under one chunk and the drain falsely reports incomplete
+    // (fix-round-3 flake: revive drain stuck at done=200/760).
+    // Poll progress instead; $max is kept for call-site compat
+    // and now bounds only consecutive no-progress waits.
     $ran = 0;
-    for ($i = 0; $i < $max; $i++) {
+    $deadline = time() + 240;
+    $lastDone = -1;
+    $stalled = 0;
+    while (time() < $deadline) {
         do_action('jaam_catalog_index_single');
-        $s = jaam_probe_state();
+        $s = jaam_probe_state_fresh();
         if (!empty($s['finished'])) { break; }
         do_action('jaam_catalog_backfill');
         $ran++;
+        $s = jaam_probe_state_fresh();
+        if (!empty($s['finished'])) { break; }
+        $done = (int) ($s['done'] ?? 0);
+        if ($done === $lastDone) {
+            if (++$stalled > max(60, $max * 4)) { break; }
+            usleep(250000);
+        } else {
+            $stalled = 0;
+            $lastDone = $done;
+        }
     }
     do_action('jaam_catalog_index_single');
     return $ran;
@@ -401,6 +435,36 @@ def main():
         record("jaam tables exist", None, "wp-cli not configured")
     else:
         record("jaam tables exist", "jaam_catalog_index" in tables, tables)
+
+    # Route readiness: after the integrator swaps the theme
+    # symlink, long-lived PHP workers keep the OLD theme
+    # realpath cached (realpath_cache_ttl=120s), read the old
+    # style.css version (0.1.0), and core's theme guard
+    # degrades that worker — catalog route answers
+    # rest_no_route 404 intermittently (گلکسی probe) until the
+    # cache expires. One 200 proves nothing, and neither does
+    # a fast streak: stale workers busy with AS/cron requests
+    # can miss the streak entirely and serve the next probe
+    # (seen live: streak=40 PASS, then پوکو/مک بوک/catalog
+    # 404). The only guarantee is time: a realpath entry
+    # cached before the swap expires <=120s later, and this
+    # readiness phase starts after the swap, so poll until
+    # >=125s elapsed AND 40 consecutive namespace 200s (no
+    # rate-limit cost), up to 300s. Probes below still assert
+    # honestly if it never stabilises.
+    ready = 0
+    streak = 0
+    start = time.time()
+    deadline = start + 300
+    while time.time() < deadline and not (
+            streak >= 40 and time.time() - start >= 125):
+        ready, _, _ = anon.request("GET", "/wp-json/jaamstore/v1")
+        streak = streak + 1 if ready == 200 else 0
+        time.sleep(0.5 if ready != 200 else 1.0)
+    record("catalog route ready",
+           streak >= 40 and time.time() - start >= 125,
+           f"status={ready} streak={streak} "
+           f"waited={int(time.time() - start)}s")
 
     # Six locked search probes (each exactly 1 on the 6-product seed;
     # on a larger catalog assert >=1 and first-hit sanity instead).
@@ -1360,10 +1424,15 @@ jaam_probe_out(['state' => jaam_probe_state(),
         # state-read process may legitimately advance chunks once
         # the lock TTL passes. The crash invariant is monotonic
         # progress with no reset/loss.
+        # total tracks the live published count (752 fixture +
+        # however many seed products the run created: 760 with
+        # inquiry+normal), never a hardcoded fixture sum.
         record("backfill752 crash state preserved",
                int(st2.get("done") or 0) >= done1
                and int(st2.get("cursor_id") or 0) >= cursor1
-               and int(st2.get("total") or 0) == 758,
+               and int(st2.get("total") or 0)
+               == int((after.get("counts") or {}).get(
+                   "published") or 0),
                f"done={st2.get('done')} cursor={st2.get('cursor_id')} "
                f"lock_held={bool(st2.get('lock_token'))} "
                f"done1={done1} cursor1={cursor1}")

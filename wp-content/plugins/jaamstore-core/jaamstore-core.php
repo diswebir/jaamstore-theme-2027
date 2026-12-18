@@ -104,6 +104,20 @@ if ( ! function_exists( 'jaamstore_core_can_see_notices' ) ) {
  */
 if ( ! function_exists( 'jaamstore_core_admin_notice' ) ) {
 function jaamstore_core_admin_notice( $message, $css_class ) {
+	// Degrade is otherwise silent outside wp-admin: a guard
+	// refusal also unregisters every core REST route, which
+	// surfaced live only as intermittent rest_no_route 404s
+	// with no diagnosable reason. Log it (throttled to once
+	// per hour per message so a standing degrade cannot flood
+	// the log on every request).
+	$log_key = 'jaam_degrade_logged_' . md5( (string) $message );
+	if ( ! function_exists( 'get_transient' )
+		|| false === get_transient( $log_key ) ) {
+		error_log( '[jaamstore] core degraded: ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		if ( function_exists( 'set_transient' ) ) {
+			set_transient( $log_key, 1, HOUR_IN_SECONDS );
+		}
+	}
 	add_action(
 		'admin_notices',
 		static function () use ( $message, $css_class ) {
@@ -589,6 +603,13 @@ add_action(
 		$template      = method_exists( $theme, 'get_template' ) ? $theme->get_template() : $theme->get_stylesheet();
 		$theme_version = $parent ? (string) $parent->get( 'Version' ) : (string) $theme->get( 'Version' );
 		if ( 'jaamstore' !== $template || ! jaamstore_core_theme_compatible( $theme_version ) ) {
+			// Log the judged values: this guard flapped live
+			// (intermittent rest_no_route 404, 2026-12-18) when
+			// a long-lived PHP worker's realpath cache still
+			// resolved the theme symlink to the previous theme
+			// (version 0.1.0) after a symlink swap.
+			error_log( '[jaamstore] theme guard: template=' // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+				. $template . ' version=' . $theme_version );
 			jaamstore_core_admin_notice(
 				__( 'قالب فعال با افزونه جم استور کور سازگار نیست. برای کارکرد کامل فروشگاه، قالب «جم استور» نسخه سازگار را فعال کنید؛ داده‌های فروشگاه دست‌نخورده می‌مانند.', 'jaamstore-core' ),
 				'notice-warning'
