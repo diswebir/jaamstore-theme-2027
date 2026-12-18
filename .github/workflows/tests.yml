@@ -195,6 +195,12 @@ jobs:
             echo "::error title=plugin-woocommerce::${msg}"
             exit 1
           fi
+          # ووکامرس تازه‌نصب از نسخه ۹.۶ به بعد Coming Soon را پیش‌فرض روشن می‌کند
+          # و صفحه فروشگاه را با قالب coming-soon جایگزین می‌کند؛ برای تست رندر
+          # فروشگاه آن را خاموش می‌کنیم (همان اثری که پایان ویزارد نصب دارد).
+          echo "::warning title=coming-soon-before::$(wp option get woocommerce_coming_soon --path="$WP_PATH" 2>/dev/null || echo none)"
+          wp option update woocommerce_coming_soon no --path="$WP_PATH"
+          echo "::warning title=coming-soon-after::$(wp option get woocommerce_coming_soon --path="$WP_PATH" 2>/dev/null || echo none)"
 
       # فعال‌سازی قالب: برگه‌های سیستمی و جدول ایندکس کاتالوگ خودکار ساخته می‌شوند
       # (ساخت برگه‌ها برنامه‌ای با wp_insert_post است؛ نیازی به Gutenberg نیست).
