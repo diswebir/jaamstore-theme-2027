@@ -1,0 +1,2 @@
+# Phase4 audit1 HEAD 2bf463c avg 8.825
+arch8.3 WP8.6 UX9.2 SEO8.9 sec9.2 QA8.8 merch8.4 PM9.2. All no. Convergent: configured megamenu never live-proven, T12/T32 axe/visual missing, tab3 schema toggle/article-cat missing, dead degrade cap, PageUrl draft leak, desktop_nav panel dead, drawer DTO badge loss + raw fallback, UX close/focus/badge/tap, SEO memo/nofollow/h3/logo, JS growth-cap red phase3. Fix round1 lean dispatched.
