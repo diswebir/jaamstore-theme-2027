@@ -103,4 +103,36 @@ final class ThemeActivationTest extends TestCase {
 		self::assertSame( 'https://example.test/faq', Permalinks::page_url( 'faq' ) );
 		self::assertSame( 'https://example.test/shop', Permalinks::page_url( 'shop' ) );
 	}
+
+	/** قانون my-account باید به نامک واقعی برگه موجود برود (ووکامرس: my-account)؛ وگرنه 404. */
+	public function test_my_account_rewrite_targets_woo_page_slug(): void {
+		wp_insert_post(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				'post_title'  => 'My account',
+				'post_name'   => 'my-account',
+			)
+		);
+		$GLOBALS['jaam_fake_rewrite_rules'] = array();
+		Permalinks::register_rewrites();
+		self::assertSame( 'index.php?pagename=my-account', $this->rewrite_query_for( 'account' ) );
+	}
+
+	/** بدون برگه ووکامرس، قانون به برگه ساخته‌شده قالب (my_account) برود. */
+	public function test_my_account_rewrite_targets_theme_page_slug(): void {
+		Permalinks::create_system_pages();
+		$GLOBALS['jaam_fake_rewrite_rules'] = array();
+		Permalinks::register_rewrites();
+		self::assertSame( 'index.php?pagename=my_account', $this->rewrite_query_for( 'account' ) );
+	}
+
+	private function rewrite_query_for( string $needle ): ?string {
+		foreach ( $GLOBALS['jaam_fake_rewrite_rules'] ?? array() as $regex => $rule ) {
+			if ( str_contains( (string) $regex, $needle ) ) {
+				return (string) $rule['query'];
+			}
+		}
+		return null;
+	}
 }

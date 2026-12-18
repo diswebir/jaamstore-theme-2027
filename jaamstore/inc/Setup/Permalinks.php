@@ -147,7 +147,15 @@ class Permalinks {
 	 */
 	public static function register_rewrites(): void {
 		foreach ( self::ALIASES as $alias => $target ) {
-			add_rewrite_rule( '^' . preg_quote( $alias, '/' ) . '/?$', 'index.php?pagename=' . $target, 'top' );
+			$rule_target = $target;
+			if ( 'my_account' === $target ) {
+				// برگه حساب ووکامرس نامک my-account دارد و قالب آن را reuse می‌کند؛
+				// قانون باید به نامک واقعی برگه موجود برود، وگرنه /my-account/ روی
+				// pagename ناموجود my_account تمام می‌شود (404).
+				$page        = self::find_page_by_slug( $target );
+				$rule_target = $page ? (string) $page->post_name : $alias;
+			}
+			add_rewrite_rule( '^' . preg_quote( $alias, '/' ) . '/?$', 'index.php?pagename=' . $rule_target, 'top' );
 		}
 	}
 
