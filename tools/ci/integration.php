@@ -148,6 +148,12 @@ switch ( $phase ) {
 			$ann( 'meta-' . $meta_key, substr( (string) get_post_meta( $pid, $meta_key, true ), 0, 80 ) );
 		}
 		$ann( 'post-status', (string) get_post_status( $pid ) );
+		$shop_page = get_page_by_path( 'shop' );
+		$ann( 'shop-page', $shop_page ? ( 'id=' . $shop_page->ID . ' title=' . $shop_page->post_title . ' tplmeta=' . (string) get_post_meta( $shop_page->ID, '_wp_page_template', true ) . ' contentlen=' . strlen( (string) $shop_page->post_content ) . ' contenthead=' . substr( (string) $shop_page->post_content, 0, 60 ) ) : 'none' );
+		$ann( 'wc-shop-page-id', (string) get_option( 'woocommerce_shop_page_id', 0 ) );
+		$ann( 'stylesheet', (string) get_stylesheet() );
+		$ann( 'locate-archive', (string) locate_template( array( 'woocommerce/archive-product.php', 'archive-product.php' ) ) );
+		$ann( 'locate-page', (string) locate_template( 'page.php' ) );
 		$result = \JaamStore\Catalog\CollectionQuery::query( array() );
 		$ann( 'query-total', (string) ( $result['total'] ?? -1 ) . ' ids=' . implode( ',', array_map( static fn ( $d ) => (string) ( $d['id'] ?? '' ), (array) ( $result['products'] ?? array() ) ) ) );
 		delete_transient( $ckey );
