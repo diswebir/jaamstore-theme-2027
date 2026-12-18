@@ -489,7 +489,8 @@ namespace {
     );
     $jalaliSource = file_get_contents(THEME . 'inc/UI/Jalali.php');
     check(str_contains($jalaliSource, 'IntlDateFormatter'), 'native ICU path exists when intl is loaded');
-    check(str_contains($jalaliSource, 'fa_IR@calendar=persian'), 'ICU path requests the Persian calendar');
+    check(str_contains($jalaliSource, "IntlCalendar::createInstance") && str_contains($jalaliSource, "'persian'"), 'ICU path builds an explicit Persian calendar');
+    check(str_contains($jalaliSource, '1100') && str_contains($jalaliSource, '1600'), 'ICU results are sanity-checked before use');
     check(str_contains($jalaliSource, 'wp-parsidate'), 'wp-parsidate compatibility is documented');
 
     // =====================================================================

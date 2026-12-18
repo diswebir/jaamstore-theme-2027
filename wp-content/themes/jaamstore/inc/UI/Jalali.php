@@ -18,26 +18,16 @@ final class Jalali
     /** Persian digits, zero padded: ۱۴۰۵/۰۹/۲۵ */
     public static function date(int $timestamp): string
     {
-        // Native ICU Persian calendar when the intl extension is loaded; the
-        // ported algorithm below is the always-available fallback. Both paths
-        // read the same Gregorian timestamp, so wp-parsidate's Persianized
-        // output filters can never double-convert these dates.
-        if (class_exists(\IntlDateFormatter::class)) {
+        // Native ICU Persian calendar when the intl extension is loaded —
+        // IntlDateFormatter first, IntlCalendar fields as a cross-check —
+        // with the ported algorithm below as the always-available fallback.
+        // Every path reads the same Gregorian timestamp, so wp-parsidate's
+        // Persianized output filters can never double-convert these dates.
+        if (class_exists(\IntlDateFormatter::class) && class_exists(\IntlCalendar::class)) {
             $zone = function_exists('wp_timezone') ? wp_timezone() : new \DateTimeZone('UTC');
-            // Named arguments keep us safe from constructor-signature shifts
-            // across PHP builds; the Persian calendar is passed explicitly so
-            // it cannot fall back to Gregorian behind a locale keyword.
-            $formatter = new \IntlDateFormatter(
-                locale: 'fa_IR',
-                dateType: \IntlDateFormatter::NONE,
-                timeType: \IntlDateFormatter::NONE,
-                timezone: $zone,
-                pattern: 'yyyy/MM/dd',
-                calendar: \IntlCalendar::createInstance($zone, 'persian'),
-            );
-            $native = $formatter->format($timestamp);
-            if (is_string($native) && $native !== '') {
-                return Normalizer::fa(strtr($native, ['-' => '/', '.' => '/']));
+            $native = self::icuDate($timestamp, $zone);
+            if ($native !== null) {
+                return $native;
             }
         }
         $zone = function_exists('wp_timezone') ? wp_timezone() : new \DateTimeZone('UTC');
@@ -45,6 +35,51 @@ final class Jalali
         [$year, $month, $day] = self::parts($local);
         [$jy, $jm, $jd] = self::convert((int) $year, (int) $month, (int) $day);
         return Normalizer::fa(sprintf('%04d/%02d/%02d', $jy, $jm, $jd));
+    }
+
+    /**
+     * ICU rendering of the Persian date, or null when the extension cannot
+     * produce a plausible Jalali year (a Gregorian result means the calendar
+     * was ignored, and the algorithmic path takes over).
+     */
+    private static function icuDate(int $timestamp, \DateTimeZone $zone): ?string
+    {
+        $calendar = \IntlCalendar::createInstance($zone, 'persian');
+        if (!$calendar instanceof \IntlCalendar) {
+            return null;
+        }
+        // Named arguments keep us safe from constructor-signature shifts.
+        $formatter = new \IntlDateFormatter(
+            locale: 'fa_IR',
+            dateType: \IntlDateFormatter::NONE,
+            timeType: \IntlDateFormatter::NONE,
+            timezone: $zone,
+            pattern: 'yyyy/MM/dd',
+            calendar: $calendar,
+        );
+        $candidates = [];
+        $formatted = $formatter->format($timestamp);
+        if (is_string($formatted) && $formatted !== '') {
+            $candidates[] = $formatted;
+        }
+        $calendar->setTime((int) ($timestamp * 1000));
+        $candidates[] = sprintf(
+            '%04d/%02d/%02d',
+            (int) $calendar->get(\IntlCalendar::FIELD_YEAR),
+            (int) $calendar->get(\IntlCalendar::FIELD_MONTH) + 1,
+            (int) $calendar->get(\IntlCalendar::FIELD_DAY_OF_MONTH),
+        );
+        foreach ($candidates as $candidate) {
+            $latin = Normalizer::digits(strtr($candidate, ['-' => '/', '.' => '/']));
+            if (
+                preg_match('/^(\d{4})\/(\d{2})\/(\d{2})$/D', $latin, $matches)
+                && (int) $matches[1] >= 1100
+                && (int) $matches[1] < 1600
+            ) {
+                return Normalizer::fa($latin);
+            }
+        }
+        return null;
     }
 
     private static function parts(string $date): array
