@@ -14,7 +14,7 @@ final class PublicQuery {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			parse_str( (string) filter_var( wp_unslash( $_SERVER['QUERY_STRING'] ?? '' ), FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/^[^\x00]*$/D' ) ) ), $values );
 		}
-		return is_array( $values ) ? array_filter( $values, 'is_string' ) : array();
+		return array_filter( (array) $values, 'is_string' );
 	}
 
 	/** Sanitize a single plain-text parameter. */

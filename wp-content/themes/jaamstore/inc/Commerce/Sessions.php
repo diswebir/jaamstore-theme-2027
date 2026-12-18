@@ -95,7 +95,7 @@ final class Sessions {
 	/** Hash the current account or anonymous cookie identity. */
 	public static function key(): string {
 		$token = sanitize_text_field( wp_unslash( $_COOKIE['jaam_session'] ?? '' ) );
-		if ( ! is_string( $token ) || ! preg_match( '/^[a-f0-9]{64}$/D', $token ) ) {
+		if ( ! preg_match( '/^[a-f0-9]{64}$/D', $token ) ) {
 			$token = bin2hex( random_bytes( 32 ) );
 			if ( ! headers_sent() ) {
 				setcookie(
