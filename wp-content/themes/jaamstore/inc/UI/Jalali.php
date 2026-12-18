@@ -24,12 +24,14 @@ final class Jalali
         // output filters can never double-convert these dates.
         if (class_exists(\IntlDateFormatter::class)) {
             $zone = function_exists('wp_timezone') ? wp_timezone() : new \DateTimeZone('UTC');
+            // Named arguments: the constructor signature differs across PHP
+            // builds (pattern vs calendar position), names stay stable.
             $formatter = new \IntlDateFormatter(
-                'fa_IR@calendar=persian',
-                \IntlDateFormatter::NONE,
-                \IntlDateFormatter::NONE,
-                $zone,
-                'yyyy/MM/dd'
+                locale: 'fa_IR@calendar=persian',
+                dateType: \IntlDateFormatter::NONE,
+                timeType: \IntlDateFormatter::NONE,
+                timezone: $zone,
+                pattern: 'yyyy/MM/dd'
             );
             $native = $formatter->format($timestamp);
             if (is_string($native) && $native !== '') {
