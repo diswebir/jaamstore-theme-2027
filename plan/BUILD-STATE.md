@@ -278,3 +278,4 @@
 - 2026-12-18: Reza permanent context rule "note then clear": raw outputs read once, key learned line (fact/file:line/decision/test result) written to project .md status, raw dump dropped from working context, never re-read/carry full logs step by step. All future agent briefs: compact note report with doc references, targeted linear file reads. Applies orchestrator, all coding, especially WordPress.
 - Phase3 audit6 avg 9.62 (QA no evidence defect, security widget weakness); fix6 lean dispatched; multisite/CI deferred by 10-min rule, remaining 2.10 carried.
 - PHASE 3 COMPLETE: round6 9.62, QA 9.7 yes, security round11 9.6 yes, live 104/104, PHPUnit 1015/16254. Multisite/CI deferred, remaining 2.10 carried. Phase 4 starts.
+- PHASE4 COMPLETE avg9.6125 WP9.7 live28/28. Axe/CWV deferred CI before final. Phase5 starts.
