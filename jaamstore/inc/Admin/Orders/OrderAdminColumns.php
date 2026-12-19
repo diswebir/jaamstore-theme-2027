@@ -158,5 +158,4 @@ class OrderAdminColumns {
 		$tel = preg_replace( '/[^\d+]/', '', $mobile );
 		echo '<a href="tel:' . esc_attr( (string) $tel ) . '" dir="ltr">' . esc_html( $mobile ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput -- هر دو بخش escape شده‌اند.
 	}
-
 }

@@ -149,6 +149,9 @@ final class OrderAdminColumnsTest extends TestCase {
 	}
 
 	public function test_filter_search_jm_refines_main_shop_order_query(): void {
+		// منطق فیلتر JM در افزونه مکمل jaamstore-orders است.
+		require_once dirname( __DIR__, 3 ) . '/jaamstore-orders/jaamstore-orders.php';
+
 		$GLOBALS['jaam_fake_is_admin'] = true;
 		$query = new class {
 			/** @var array<string,mixed> */
@@ -167,7 +170,7 @@ final class OrderAdminColumnsTest extends TestCase {
 			}
 		};
 
-		OrderAdminColumns::filter_search( $query );
+		jaamstore_orders_filter_search( $query );
 
 		self::assertSame( '_jaam_tracking_code', $query->vars['meta_key'] ?? null );
 		self::assertSame( 'JM1234567AB', $query->vars['meta_value'] ?? null );
@@ -175,6 +178,8 @@ final class OrderAdminColumnsTest extends TestCase {
 	}
 
 	public function test_filter_search_ignores_non_jm_and_frontend(): void {
+		require_once dirname( __DIR__, 3 ) . '/jaamstore-orders/jaamstore-orders.php';
+
 		$GLOBALS['jaam_fake_is_admin'] = true;
 		$query = new class {
 			/** @var array<string,mixed> */
@@ -193,14 +198,14 @@ final class OrderAdminColumnsTest extends TestCase {
 			}
 		};
 
-		OrderAdminColumns::filter_search( $query );
+		jaamstore_orders_filter_search( $query );
 		self::assertSame( 'علی رضایی', $query->vars['s'] );
 		self::assertArrayNotHasKey( 'meta_key', $query->vars );
 
 		// فرانت: حتی با عبارت JM نباید دست‌کاری شود.
 		$GLOBALS['jaam_fake_is_admin'] = false;
 		$query->vars['s'] = 'JM9999999ZZ';
-		OrderAdminColumns::filter_search( $query );
+		jaamstore_orders_filter_search( $query );
 		self::assertSame( 'JM9999999ZZ', $query->vars['s'] );
 		self::assertArrayNotHasKey( 'meta_key', $query->vars );
 	}
