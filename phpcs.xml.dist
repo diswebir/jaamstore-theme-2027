@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <ruleset name="JaamStore">
     <description>قوانین کدنویسی قالب جم‌استور بر پایه WordPress Coding Standards</description>
-    <file>jaamstore/inc</file>
+    <!-- کل کد PHP قالب (inc + قالب‌ها) زیر اسکوپ PHPCS است؛ tests مستثنی‌اند. -->
+    <file>jaamstore</file>
     <exclude-pattern>*/tests/*</exclude-pattern>
     <rule ref="WordPress">
         <!-- ساختار PSR-4 قالب (JaamStore\ -> inc/) عمدی است و نام فایل‌ها دقیقاً
@@ -32,7 +33,7 @@
         </properties>
     </rule>
     <!-- خروجی‌های OptionsTabsRenderer (متدهای FieldRenderer با escape داخلی کامل)
-         با phpcs:disable موضعی در همان فایل پوشش داده شده‌اند؛ sniff زنجیرهٔ
+         روی هر خط echo با phpcs:ignore خطی در همان فایل پوشش داده شده‌اند (توجیه کامل در داک‌بلاک همان فایل)؛ sniff زنجیرهٔ
          self::instance()->method() را نمی‌شناسد و customEscapingFunctions روی
          نام نمایشی اول (self) کلید می‌خورد، پس ثبت در ruleset اثری ندارد. -->
     <rule ref="WordPress.WP.Capabilities">

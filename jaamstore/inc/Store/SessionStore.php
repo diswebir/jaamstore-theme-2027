@@ -8,6 +8,11 @@
  * داده ذخیره‌شده شناسه محصول است؛ قیمت/موجودی هنگام بازیابی زنده خوانده می‌شود.
  *
  * @package JaamStore
+ *
+ * این کلاس لایهٔ دسترسی به جدول اختصاصی نشست‌هاست؛ دادهٔ تراکنشی نشست
+ * با خواندن/نوشتن اتمیک روی جدول اختصاصی نگه داشته می‌شود و کش شیء/
+ * ترنزینت جایگزین مطمئن آن نیست (انقضا، race و از دست رفتن نشست مهمان)؛
+ * فراخوانی‌های کوئری با phpcs:ignore خطی پوشش داده شده‌اند.
  */
 
 namespace JaamStore\Store;
@@ -16,9 +21,6 @@ namespace JaamStore\Store;
  * Session store.
  */
 final class SessionStore {
-
-	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- این کلاس لایهٔ دسترسی به جدول اختصاصی نشست‌هاست؛ داده تراکنشی نشست با خواندن/نوشتن اتمیک روی جدول اختصاصی نگه داشته می‌شود و کش شیء/ترنزینت جایگزین مطمئن آن نیست (انقضا، race و از دست رفتن نشست مهمان).
-
 	public const COOKIE_NAME = 'jaam_session';
 
 	private const TABLE_VERSION = 1;
@@ -79,7 +81,7 @@ final class SessionStore {
 		$table     = self::table_name();
 		$removed   = 0;
 		for ( $i = 0; $i < 5; $i++ ) {
-			$n        = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE updated_at < %s LIMIT 500', $table, $cutoff ) );
+			$n        = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE updated_at < %s LIMIT 500', $table, $cutoff ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول اختصاصی قالب؛ کوئری تایپ‌دار ناگزیر و کش شیء بی‌فایده (رجوع به داک‌بلاک فایل).
 			$removed += max( 0, $n );
 			if ( $n < 500 ) {
 				break;
@@ -357,7 +359,7 @@ final class SessionStore {
 			return null;
 		}
 		$table = self::table_name();
-		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE id = %s', $table, $id ), 'ARRAY_A' );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE id = %s', $table, $id ), 'ARRAY_A' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول اختصاصی قالب؛ کوئری تایپ‌دار ناگزیر و کش شیء بی‌فایده (رجوع به داک‌بلاک فایل).
 		return is_array( $row ) ? $row : null;
 	}
 
@@ -373,9 +375,8 @@ final class SessionStore {
 			return null;
 		}
 		$table = self::table_name();
-		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE user_id = %d ORDER BY updated_at DESC LIMIT 1', $table, $user_id ), 'ARRAY_A' );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE user_id = %d ORDER BY updated_at DESC LIMIT 1', $table, $user_id ), 'ARRAY_A' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول اختصاصی قالب؛ کوئری تایپ‌دار ناگزیر و کش شیء بی‌فایده (رجوع به داک‌بلاک فایل).
 		return is_array( $row ) ? $row : null;
 	}
 
-	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 }

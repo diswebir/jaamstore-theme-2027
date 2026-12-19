@@ -17,6 +17,11 @@
  *
  * @package JaamStore
  * @subpackage Catalog
+ *
+ * این کلاس سازندهٔ کوئری کاتالوگ است و فیلترهای متا/تکسونومی ذاتِ آن‌اند؛
+ * مسیر اصلی فروشگاه‌های بزرگ ایندکس جدولی CatalogIndex است و این مسیر
+ * fallback کاتالوگ کوچک/بدون ایندکس است؛ فراخوانی‌های WP_Query با
+ * phpcs:ignore خطی پوشش داده شده‌اند (بدون disable سراسری).
  */
 
 declare( strict_types=1 );
@@ -27,9 +32,6 @@ namespace JaamStore\Catalog;
  * Collection query.
  */
 class CollectionQuery {
-
-	// phpcs:disable WordPress.DB.SlowDBQuery -- این کلاس سازندهٔ کوئری کاتالوگ است و فیلترهای متا/تکسونومی ذاتِ آن‌اند؛ مسیر اصلی فروشگاه‌های بزرگ ایندکس جدولی CatalogIndex است و این مسیر fallback کاتالوگ کوچک/بدون ایندکس است.
-
 	/**
 	 * در این درخواست کوئری از ایندکس تایپ‌دار آمده است (CatalogIndex) یا نه.
 	 *
@@ -291,7 +293,7 @@ class CollectionQuery {
 		$paged = 1;
 		do {
 			$args['paged'] = $paged;
-			$query         = new \WP_Query( $args );
+			$query         = new \WP_Query( $args ); // phpcs:ignore WordPress.DB.SlowDBQuery -- مسیر fallback کاتالوگ بدون ایندکس (رجوع به داک‌بلاک فایل).
 			$batch         = array_map( 'intval', (array) $query->posts );
 			$ids           = array_merge( $ids, $batch );
 			$batch_count   = count( $batch );
@@ -350,7 +352,7 @@ class CollectionQuery {
 		$args['update_post_meta_cache'] = false;
 		$args['update_post_term_cache'] = false;
 		unset( $args['offset'], $args['paged'] );
-		$query = new \WP_Query( $args );
+		$query = new \WP_Query( $args ); // phpcs:ignore WordPress.DB.SlowDBQuery -- مسیر fallback کاتالوگ بدون ایندکس (رجوع به داک‌بلاک فایل).
 		return (int) $query->found_posts;
 	}
 
@@ -379,7 +381,7 @@ class CollectionQuery {
 			}
 			$args['no_found_rows'] = true;
 			unset( $args['offset'] );
-			return array_map( 'intval', (array) ( new \WP_Query( $args ) )->posts );
+			return array_map( 'intval', (array) ( new \WP_Query( $args ) )->posts ); // phpcs:ignore WordPress.DB.SlowDBQuery -- مسیر fallback کاتالوگ بدون ایندکس (رجوع به داک‌بلاک فایل).
 		}
 
 		$ids       = array();
@@ -401,7 +403,7 @@ class CollectionQuery {
 				$args['offset']         = $skip;
 				$args['no_found_rows']  = true;
 				unset( $args['paged'] );
-				$ids        = array_merge( $ids, array_map( 'intval', (array) ( new \WP_Query( $args ) )->posts ) );
+				$ids        = array_merge( $ids, array_map( 'intval', (array) ( new \WP_Query( $args ) )->posts ) ); // phpcs:ignore WordPress.DB.SlowDBQuery -- مسیر fallback کاتالوگ بدون ایندکس (رجوع به داک‌بلاک فایل).
 				$remaining -= $need;
 			}
 			$skip = 0;
@@ -969,5 +971,4 @@ class CollectionQuery {
 		);
 	}
 
-	// phpcs:enable WordPress.DB.SlowDBQuery
 }

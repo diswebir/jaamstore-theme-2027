@@ -21,6 +21,11 @@
  * فعال‌سازی قالب و ارتقای نسخه، نصب+بک‌فیل خودکار انجام می‌شود.
  *
  * @package JaamStore\Catalog
+ *
+ * این کلاس لایهٔ دسترسی به جدول ایندکس اختصاصی کاتالوگ است؛ API هسته
+ * جایگزین کوئری تایپ‌دار روی جدول اختصاصی نیست و کش شیء برای داده‌ای که
+ * با هر ذخیره/حذف محصول باطل می‌شود سودی ندارد؛ به همین دلیل فراخوانی‌های
+ * کوئری با phpcs:ignore خطی پوشش داده شده‌اند (بدون disable سراسری).
  */
 
 declare( strict_types=1 );
@@ -31,9 +36,6 @@ namespace JaamStore\Catalog;
  * Catalog index.
  */
 final class CatalogIndex {
-
-	// phpcs:disable WordPress.DB.DirectDatabaseQuery -- این کلاس لایهٔ دسترسی به جدول ایندکس اختصاصی کاتالوگ است؛ API هسته جایگزین کوئری تایپ‌دار روی جدول اختصاصی نیست و کش شیء برای داده‌ای که با هر ذخیره/حذف محصول باطل می‌شود سودی ندارد.
-
 	public const TABLE_VERSION = 1;
 
 	private const OPTION_VERSION = 'jaamstore_catalog_table_version';
@@ -177,7 +179,7 @@ final class CatalogIndex {
 			return false;
 		}
 		$table = self::table_name();
-		$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
+		$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول اختصاصی قالب؛ کوئری تایپ‌دار ناگزیر و کش شیء بی‌فایده (رجوع به داک‌بلاک فایل).
 		return null !== $found;
 	}
 
@@ -191,7 +193,7 @@ final class CatalogIndex {
 		if ( ! $wpdb || ! method_exists( $wpdb, 'get_var' ) ) {
 			return 0;
 		}
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::table_name() ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::table_name() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول اختصاصی قالب؛ کوئری تایپ‌دار ناگزیر و کش شیء بی‌فایده (رجوع به داک‌بلاک فایل).
 	}
 
 	/**
@@ -444,7 +446,7 @@ final class CatalogIndex {
 		}
 		list( $sql, $args ) = self::build_query( $filters );
 		// @phpstan-ignore-next-line -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ منشأ $sql برای استاب literal-string نیست.
-		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ sniff منشأ $sql را نمی‌شناسد.
+		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ sniff منشأ $sql را نمی‌شناسد.
 		if ( ! is_array( $ids ) ) {
 			return null;
 		}
@@ -458,7 +460,7 @@ final class CatalogIndex {
 	public static function drop_table(): void {
 		$wpdb = self::wpdb();
 		if ( $wpdb && method_exists( $wpdb, 'query' ) ) {
-			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::table_name() ) );
+			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', self::table_name() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول اختصاصی قالب؛ کوئری تایپ‌دار ناگزیر و کش شیء بی‌فایده (رجوع به داک‌بلاک فایل).
 		}
 	}
 
@@ -472,5 +474,4 @@ final class CatalogIndex {
 		self::$backfill_running = false;
 	}
 
-	// phpcs:enable WordPress.DB.DirectDatabaseQuery
 }

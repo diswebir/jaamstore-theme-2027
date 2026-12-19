@@ -934,6 +934,3 @@ function jaam_fake_reset_state(): void {
 		\JaamStore\Setup\FrontCache::flush_all();
 	}
 }
-l();
-	}
-}
