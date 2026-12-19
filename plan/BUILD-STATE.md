@@ -279,3 +279,4 @@
 - Phase3 audit6 avg 9.62 (QA no evidence defect, security widget weakness); fix6 lean dispatched; multisite/CI deferred by 10-min rule, remaining 2.10 carried.
 - PHASE 3 COMPLETE: round6 9.62, QA 9.7 yes, security round11 9.6 yes, live 104/104, PHPUnit 1015/16254. Multisite/CI deferred, remaining 2.10 carried. Phase 4 starts.
 - PHASE4 COMPLETE avg9.6125 WP9.7 live28/28. Axe/CWV deferred CI before final. Phase5 starts.
+- PHASE5 audit1 avg 8.85 (arch9.3 WP8.4 UX8.5 SEO9.0 sec8.7 QA9.2 merch8.6 PM9.1) below 9.5, NOT complete. Synthesis plan/phase5-execution/audit-round-1/synthesis.md. Lean fix round1 next: grouped-inquiry leak single/daily, AJAX card parity, dead buttons, focus, taxonomy archives, Woo hooks, ReviewGuard admin, qty cap, daily cap, DTO factory+try/catch, h1/lazy/srcset, brand count/rail/fields, T30+ledger. Visual/PHP-cov/axe deferred CI pre-launch explicit.
