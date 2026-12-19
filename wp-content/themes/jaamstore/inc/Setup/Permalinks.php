@@ -93,6 +93,29 @@ final class Permalinks {
 		return isset( self::pages()[ $path ] ) ? $path : ( \JaamStore\Meta::populated( array_search( $path, self::ALIASES, true ) ) ?? '' );
 	}
 
+	/** Resolve Persian paths on sites still using plain links, without changing permalink settings. */
+	public static function plain_alias( \WP $wp ): void {
+		if ( get_option( 'permalink_structure' ) || ! in_array( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ), array( 'get', 'head' ), true ) ) {
+			return;
+		}
+		$uri  = esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) );
+		$path = rawurldecode( (string) wp_parse_url( $uri, PHP_URL_PATH ) );
+		$base = trailingslashit( rawurldecode( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ) );
+		if ( ! str_starts_with( $path, $base ) ) {
+			return;
+		}
+		$slug = trim( substr( $path, strlen( $base ) ), '/' );
+		$key  = array_search( $slug, self::ALIASES, true );
+		if ( ! in_array( $key, array( 'compare', 'blog', 'faq', 'contact' ), true ) ) {
+			return;
+		}
+		$id = self::find( (string) $key );
+		if ( $id && 'publish' === get_post_status( $id ) ) {
+			unset( $wp->query_vars['error'], $wp->query_vars['pagename'] );
+			$wp->query_vars['page_id'] = $id;
+		}
+	}
+
 	/** Redirect legacy page aliases while preserving query arguments. */
 	public static function redirect(): void {
 		global $wp;

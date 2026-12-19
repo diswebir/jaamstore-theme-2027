@@ -9,6 +9,6 @@ foreach ( array( 'tokens', 'capacities', 'catalog', 'sessions' ) as $suffix ) {
 foreach ( array( 'jaam_index_batch', 'jaam_index_ids', 'jaam_cleanup' ) as $hook ) {
 	wp_unschedule_hook( $hook );
 }
-foreach ( array( 'jaam_session_schema', 'jaam_catalog_index_version', 'jaam_catalog_stamp', 'jaam_options_write_lock' ) as $key ) {
+foreach ( array( 'jaam_session_schema', 'jaam_catalog_index_version', 'jaam_catalog_stamp', 'jaam_projection_generation', 'jaam_options_write_lock' ) as $key ) {
 	delete_option( $key );
 }

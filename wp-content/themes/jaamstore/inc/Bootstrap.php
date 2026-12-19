@@ -38,6 +38,7 @@ final class Bootstrap {
 			Admin\ThemeOptions\OptionsPage::register();
 			Admin\MetaBoxes\Manager::register();
 		} else {
+			add_action( 'parse_request', array( Setup\Permalinks::class, 'plain_alias' ) );
 			add_action( 'template_redirect', array( Setup\Permalinks::class, 'redirect' ), 1 );
 			Setup\Enqueue::register();
 		}

@@ -9,6 +9,7 @@ const path = require('node:path');
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type()==='error') errors.push(m.text()); });
+    const clean = process.argv.includes('--empty');
     for (const [name,slug,selector] of [
       ['home','','.home-wrap'], ['compare','مقایسه','#picker'], ['blog','وبلاگ','#journal-results'],
       ['faq','سوالات-متداول','.service-page'], ['contact','ارتباط-با-ما','.service-page'],
@@ -20,15 +21,16 @@ const path = require('node:path');
       assert.ok(await page.locator('header .brand :is(img,svg)').first().isVisible(),'logo');
       assert.ok(await page.locator('header .desktop-nav a').count() >= 3,'menu');
       assert.ok(await page.locator('header form[role=search] input').isVisible(),'search');
-      if (name==='home') assert.ok(await page.locator('.quick-categories .category-orb:not(.all-cats)').count()>=4,'categories');
+      if (name==='home' && !clean) assert.ok(await page.locator('.quick-categories .category-orb:not(.all-cats)').count()>=4,'categories');
       await page.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all([...document.images].map(img => {img.loading='eager';return img.decode().catch(()=>{});}));
       });
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0,name);
-      await page.screenshot({path:path.join(process.env.JAAM_SHOTS,name+'.jpg'),quality:88,fullPage:true});
+      await page.screenshot({path:path.join(process.env.JAAM_SHOTS,(clean?'empty-':'')+name+'.jpg'),quality:88,fullPage:true});
       console.log(name, res.status(), await page.title(), 'overflow=0');
     }
     assert.deepEqual(errors,[]);
+    console.log(`::notice::Chrome ${clean?'empty/plain':'six products/pretty'}: 5 direct HTTP 200, zero JS/console errors, no horizontal overflow`);
   } finally { await browser.close(); }
 })().catch(e=>{ console.error(e); process.exitCode=1; });

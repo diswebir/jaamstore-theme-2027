@@ -10,7 +10,7 @@ jobs:
       matrix:
         include:
           - { php: '8.2', wp: '6.6', woo: '9.4.3', yoast: '23.7', rankmath: '1.0.231' }
-          - { php: '8.4', wp: '7.2', woo: 'latest', yoast: 'latest-stable', rankmath: 'latest-stable' }
+          - { php: '8.4', wp: '7.2', woo: '11.3.2', yoast: 'latest-stable', rankmath: 'latest-stable' }
     services:
       mysql:
         image: mysql:8.4
@@ -93,22 +93,30 @@ jobs:
           if grep -Ei 'dbDelta|WordPress database error' "$RUNNER_TEMP/wp-cli-main.log"; then exit 1; fi
           wp eval 'if (count(get_option("jaam_pages", []))!==14) WP_CLI::error("Activation incomplete"); echo "WP ".get_bloginfo("version")." / WC ".WC_VERSION."; 14 pages on activation\n";'
           wp eval 'unload_textdomain("jaamstore",true); add_filter("locale",static fn()=>"fa_IR"); if (!load_textdomain("jaamstore",get_template_directory()."/languages/fa_IR.mo","fa_IR") || __("جستجو","jaamstore")!=="جست‌وجو") WP_CLI::error("Persian MO not loaded"); echo "fa_IR gettext OK\n";'
-          wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
           if [[ '${{ matrix.wp }}' == '7.2' ]]; then
             export JAAM_SHOTS="$RUNNER_TEMP/shots"
             mkdir -p "$JAAM_SHOTS"
             npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts playwright-core@1.55.0
             previous=$(command wp option get permalink_structure)
-            wp rewrite structure '/%postname%/'
+            wp option update permalink_structure ''
+            wp rewrite flush
             php -S 127.0.0.1:8898 "$root/tests/clean-router.php" >"$RUNNER_TEMP/server.log" 2>&1 &
             server=$!
+            NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "$root/tests/clean-browser.cjs" --empty || { tail -50 "$RUNNER_TEMP/server.log"; exit 1; }
+          fi
+          wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
+          echo "::notice::$(grep -Eo '[0-9]+ integration checks passed' "$RUNNER_TEMP/wp-cli-main.log"); 36 exact recovery probes"
+          if [[ '${{ matrix.wp }}' == '7.2' ]]; then
+            wp rewrite structure '/%postname%/'
             NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "$root/tests/clean-browser.cjs" || { tail -50 "$RUNNER_TEMP/server.log"; exit 1; }
             kill "$server"
+            node "$root/tests/visual/report.cjs"
             wp option update permalink_structure "$previous"
             wp rewrite flush
           fi
           export JAAM_NAV_HTML="$RUNNER_TEMP/navigation.html"
           wp eval-file "$root/tests/wordpress-admin.php" --user=fixture
+          echo "::notice::$(grep -Eo '[0-9]+ admin checks passed' "$RUNNER_TEMP/wp-cli-main.log")"
           wp eval-file "$root/tests/wordpress-smoke.php"
           wp eval-file "$root/tests/wordpress-navigation.php" --user=fixture
           wp eval-file "$root/tests/wordpress-storefront.php" --user=fixture
@@ -129,6 +137,7 @@ jobs:
             test -f "wp-content/plugins/$plugin" || { echo "::error::Missing plugin entry point $plugin"; exit 1; }
             wp eval 'require_once ABSPATH."wp-admin/includes/plugin.php"; $r = activate_plugin(getenv("JAAM_TEST_PROVIDER")); if (is_wp_error($r)) WP_CLI::error($r->get_error_message());' --user=fixture
             wp eval-file "$root/tests/wordpress-seo-handoff.php" --user=fixture
+            echo "::notice::SEO $plugin $version handoff OK"
             wp eval 'require_once ABSPATH."wp-admin/includes/plugin.php"; deactivate_plugins(getenv("JAAM_TEST_PROVIDER"));' --user=fixture
           done
           # Exercise the actual settings lease with independent WordPress processes.
@@ -144,9 +153,9 @@ jobs:
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: matrix.wp == '7.2'
         with:
           name: clean-storefront
-          path: ${{ runner.temp }}/shots/*.jpg
+          path: ${{ runner.temp }}/shots/
           if-no-files-found: error
