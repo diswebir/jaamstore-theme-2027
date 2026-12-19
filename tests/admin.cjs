@@ -41,6 +41,10 @@ for (const key of ['masthead','footbuilder']) {
   assert.deepEqual(read().mobile,before.mobile);
   board.querySelector('.j-presets button').click();
   assert.deepEqual(read(),before);
+  board.querySelectorAll('.j-presets button')[1].click();
+  assert.ok(read().desktop.off.includes('brand'));
+  board.querySelector('.j-presets button').click();
+  assert.deepEqual(read(),before);
 }
 for (const tab of all('[data-tab]')) {
   w.location.hash = tab.dataset.tab;

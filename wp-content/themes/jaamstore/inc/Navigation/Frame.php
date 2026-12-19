@@ -8,6 +8,9 @@ final class Frame {
 	public static function settings( string $key ): array {
 		$config = jaam_settings( $key );
 		$mode   = is_page() ? get_post_meta( get_queried_object_id(), '_jaam_' . $key . '_mode', true ) : '';
+		if ( is_string( $mode ) && isset( \JaamStore\Admin\ThemeOptions\FrameSchema::variants()[ $mode ] ) ) {
+			return array( 'mode' => 'builder' ) + $config[ $mode ];
+		}
 		if ( ! in_array( $mode, array( 'hidden', 'builder', 'classic' ), true ) ) {
 			$mode = $config['enabled'] ? 'builder' : 'classic';
 			if ( 'footbuilder' === $key && ! jaam_settings( 'appearance' )['footer'] ) {
@@ -56,6 +59,12 @@ final class Frame {
 		<div class="js-frame frame-<?php echo $header ? 'head' : 'foot'; ?> frame-<?php echo esc_attr( $config['spacing'] ); ?>" style="<?php echo esc_attr( $style ); ?>"><div class="wrap frame-flow">
 		<?php
 		foreach ( $desktop + $mobile as $id => $order ) {
+			if ( ( 'copyright' === $id && '' === trim( jaam_settings( 'brand' )['copyright'] ) )
+				|| ( 'content' === $id && '' === trim( $config['copy'] ) && ! $config['picture'] )
+				|| ( 'cta' === $id && ( ! trim( $config['cta_text'] ) || ! $config['cta_url'] ) )
+				|| ( in_array( $id, array( 'links', 'badges' ), true ) && ! $config[ $id ] ) ) {
+				continue;
+			}
 			$classes  = 'frame-item frame-' . $id;
 			$classes .= isset( $desktop[ $id ] ) ? '' : ' frame-mobile-only';
 			$classes .= isset( $mobile[ $id ] ) ? '' : ' frame-desktop-only';

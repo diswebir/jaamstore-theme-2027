@@ -243,6 +243,24 @@ function mega(nav) {
     }
   });
 }
+// Match keyboard and reading order to the active board without cloning controls.
+for (const flow of document.querySelectorAll('.frame-flow')) {
+  const viewport = window.matchMedia('(max-width:959px)');
+  const items = [...flow.querySelectorAll(':scope > .frame-item')];
+  function arrange() {
+    const prop = viewport.matches ? '--mobile' : '--desktop';
+    const focused = flow.contains(document.activeElement) ? document.activeElement : null;
+    const end = flow.querySelector('.frame-break');
+    let anchor = flow.firstElementChild;
+    for (const item of items.sort((a,b) => Number(a.style.getPropertyValue(prop)) - Number(b.style.getPropertyValue(prop)))) {
+      if (item !== anchor) flow.insertBefore(item,anchor || end);
+      anchor = item.nextElementSibling;
+    }
+    if (focused && focused !== document.activeElement) focused.focus({preventScroll:true});
+  }
+  arrange();
+  viewport.addEventListener('change',arrange);
+}
 const box = document.querySelector('.header-search'),
   nav = document.querySelector('.desktop-nav');
 if (box) search(box);

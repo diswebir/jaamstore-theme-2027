@@ -24,6 +24,14 @@ final class FrameSchema {
 		return ! $items;
 	}
 
+	/** @return array<string,string> */
+	public static function variants(): array {
+		return array(
+			'alternate' => __( 'طرح اختصاصی دوم', 'jaamstore' ),
+			'campaign'  => __( 'طرح اختصاصی سوم', 'jaamstore' ),
+		);
+	}
+
 	/** @return array<string,mixed> */
 	public static function overrides(): array {
 		$choice = array(
@@ -34,7 +42,7 @@ final class FrameSchema {
 				'builder' => __( 'چیدمان سازنده', 'jaamstore' ),
 				'classic' => __( 'چیدمان اصلی قالب', 'jaamstore' ),
 				'hidden'  => __( 'بدون نمایش', 'jaamstore' ),
-			),
+			) + self::variants(),
 		);
 		return array(
 			'masthead_mode'    => array( 'label' => __( 'هدر برگه', 'jaamstore' ) ) + $choice,
@@ -182,7 +190,7 @@ final class FrameSchema {
 				),
 			);
 		}
-		return $fields + array(
+		$fields += array(
 			'links'    => array(
 				'type'  => 'rows',
 				'label' => __( 'لینک‌های سفارشی', 'jaamstore' ),
@@ -212,5 +220,15 @@ final class FrameSchema {
 				'label' => __( 'محتوای بخش متن و تصویر', 'jaamstore' ),
 			),
 		);
+		$variant = $fields;
+		unset( $variant['enabled'] );
+		foreach ( self::variants() as $key => $label ) {
+			$fields[ $key ] = array(
+				'type'  => 'group',
+				'label' => $label,
+				'rules' => $variant,
+			);
+		}
+		return $fields;
 	}
 }

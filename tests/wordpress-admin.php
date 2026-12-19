@@ -160,12 +160,19 @@ $legacy=$backup;
 $legacy['version']=1;
 unset($legacy['settings']['labels'],$legacy['settings']['appearance'],$legacy['settings']['placements']);
 [, $result]=$send('import',$legacy,AjaxHandlers::revision());
-$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===3,'legacy import retains current design');
+$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===4,'legacy import retains current design');
 $older=$backup;
 $older['version']=2;
 unset($older['settings']['masthead'],$older['settings']['footbuilder']);
 [, $result]=$send('import',$older,AjaxHandlers::revision());
 $expect($result['success'] && !jaam_settings('masthead')['enabled'],'version two import');
+$v3=$backup;
+$v3['version']=3;
+foreach (['masthead','footbuilder'] as $section) {
+    unset($v3['settings'][$section]['alternate'],$v3['settings'][$section]['campaign']);
+}
+[, $result]=$send('import',$v3,AjaxHandlers::revision());
+$expect($result['success'] && isset(jaam_settings('footbuilder')['campaign']['desktop']),'upgrade version three boards');
 foreach (['masthead','footbuilder'] as $section) {
     $config=jaam_settings($section);
     $invalid=$config;

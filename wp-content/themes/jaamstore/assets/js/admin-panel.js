@@ -173,6 +173,7 @@
     },'button-link-delete');
     return details;
   }
+  let boardId = 0;
   function board(box,key,schema,data,set) {
     const spec = schema[key], lanes = {
       top:__('ردیف بالا','jaamstore'), main:__('ردیف اصلی','jaamstore'),
@@ -182,10 +183,17 @@
     const toolbar = el(box,'div','j-presets');
     const preview = el(box,'div','j-wire');
     const canvas = el(box,'div','j-canvas');
-    const history = [];
-    const undo = button(toolbar,__('برگردان','jaamstore'),() => apply(history.pop(),false));
-    function apply(next,remember = true) {
-      if (remember) history.push(structuredClone(data[key]));
+    canvas.id = `jaam-board-${++boardId}`;
+    preview.setAttribute('aria-live','polite');
+    const history = [], future = [];
+    const undo = button(toolbar,__('برگردان','jaamstore'),() => apply(history.pop(),future));
+    const redo = button(toolbar,__('انجام دوباره','jaamstore'),() => apply(future.pop(),history));
+    function apply(next,stack) {
+      if (!next || JSON.stringify(next) === JSON.stringify(data[key])) return;
+      if (!stack) future.length = 0;
+      const target = stack || history;
+      target.push(structuredClone(data[key]));
+      if (target.length > 50) target.shift();
       set(structuredClone(next)); draw();
     }
     for (const [name,label] of Object.entries({initial:__('پایه','jaamstore'), compact:__('مینیمال','jaamstore'), extended:__('کامل','jaamstore')})) {
@@ -194,7 +202,8 @@
     button(toolbar,__('کپی از','jaamstore')+' '+schema[other].label,() => apply(data[other]));
     function draw() {
       undo.disabled = !history.length;
-      preview.replaceChildren(); canvas.replaceChildren();
+      redo.disabled = !future.length;
+      preview.replaceChildren(); $(canvas).empty();
       const lists = {};
       for (const [lane,title] of Object.entries(lanes)) {
         const row = el(canvas,'div','j-lane');
@@ -202,6 +211,7 @@
         const list = lists[lane] = el(row,'div','j-slots');
         const wire = lane !== 'off' && data[key][lane].length && el(preview,'div');
         for (const [index,id] of data[key][lane].entries()) {
+          if (wire && lane === 'main' && schema.columns && key === 'desktop') wire.className = 'j-wire-columns';
           const label = spec.rules[id];
           if (wire) el(wire,'span','',label);
           const chip = el(list,'div','j-chip'); chip.dataset.id = id;
@@ -222,7 +232,7 @@
         }
       }
       for (const list of Object.values(lists)) $(list).sortable({
-        connectWith:`[data-tab="${box.closest('[data-tab]').dataset.tab}"] [data-field="${key}"] .j-slots`,
+        connectWith:`#${canvas.id} .j-slots`,
         handle:'.j-handle',items:'> .j-chip',placeholder:'j-placeholder',
         stop:() => {
           const next = {};
@@ -278,6 +288,12 @@
             b.style.backgroundColor = color; b.title = title; b.setAttribute('aria-label',title);
           });
         }
+      } else if (type === 'group' && choices.desktop?.type === 'layout') {
+        const details = el(box,'details','j-variant');
+        el(details,'summary','',__('ویرایش طرح ویژه برگه‌ها','jaamstore'));
+        details.addEventListener('toggle',() => {
+          if (details.open && !details.querySelector('.j-fields')) { fields(details,choices,value,sync); sync(); }
+        });
       } else if (type === 'group') fields(box,choices,value,sync);
       else if (['product','post','page','product_cat','category'].includes(type)) lookup(box,type,value,set,label);
       else if (['image','icon'].includes(type)) artwork(box,type,value,set);
@@ -341,6 +357,17 @@
       let ready = false, baseline;
       const sync = () => {
         hidden.value = JSON.stringify(data);
+        if (schema.desktop?.type === 'layout') {
+          for (const wire of body.querySelectorAll('.j-wire')) {
+            const variant = wire.closest('.j-group')?.dataset.field;
+            const settings = variant ? data[variant] : data;
+            wire.style.backgroundColor = settings.background || '';
+            wire.style.color = settings.foreground || '';
+            wire.style.setProperty('--wire-accent',settings.accent || '#f4ca47');
+            wire.style.setProperty('--wire-gap',({tight:3,regular:6,airy:12})[settings.spacing]+'px');
+            wire.style.setProperty('--wire-cols',({two:2,three:3,four:4,five:5})[settings.columns] || 1);
+          }
+        }
         if (ready && root.closest('.jaam-panel')) {
           if (hidden.value === baseline) dirty.delete(key); else dirty.add(key);
           markDirty();
@@ -444,7 +471,8 @@
       } else {
         if (file && file.size > config.maxBytes) throw Error(__('حداکثر حجم فایل یک مگابایت است.','jaamstore'));
         const json = file ? await file.text() : op === 'reset' ? '{}' : editors.get(tab).hidden.value;
-        const open = op === 'save' ? [...panel.querySelectorAll(`[data-tab="${tab}"] details`)].map(row => row.open) : [];
+        const detailSelector = `[data-tab="${tab}"] details:not(.j-variant details)`;
+        const open = op === 'save' ? [...panel.querySelectorAll(detailSelector)].map(row => row.open) : [];
         if (file) {
           try { JSON.parse(json); } catch { throw Error(__('فایل پشتیبان JSON معتبر نیست.','jaamstore')); }
         }
@@ -460,7 +488,7 @@
           throw Error(__('پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید.','jaamstore'));
         config.revision = revision;
         for (const key of op === 'import' ? Object.keys(data) : [tab]) editors.get(key)?.render(data[key]);
-        if (open.length) panel.querySelectorAll(`[data-tab="${tab}"] details`).forEach((row,i) => { row.open = !!open[i]; });
+        if (open.length) panel.querySelectorAll(detailSelector).forEach((row,i) => { row.open = !!open[i]; });
         notify(__('تنظیمات با موفقیت ذخیره شد.','jaamstore'));
       }
     } catch (error) { notify(error.message); }

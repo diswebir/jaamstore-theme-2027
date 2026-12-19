@@ -129,6 +129,18 @@ $assert(str_contains($builder,'Store announcement') && !str_contains($builder,'D
 wp_update_post(['ID'=>$landing,'page_template'=>'default']);
 $styled=$render('page','page_id='.$landing);
 $assert(str_contains($styled,'classic-page') && str_contains($styled,'Builder content') && !str_contains($styled,'class="page-head"'),'switch back without losing content');
+$custom['masthead']['alternate']=['sticky'=>'both','bar'=>false,'nav'=>false,'background'=>'#112233'];
+$custom['footbuilder']['campaign']=['columns'=>'five','foreground'=>'#445566'];
+update_option(OptionsSchema::KEY,$custom);
+update_post_meta($landing,'_jaam_masthead_mode','alternate');
+update_post_meta($landing,'_jaam_footbuilder_mode','campaign');
+$head=$render('header','page_id='.$landing);
+$foot=$render('footer','page_id='.$landing);
+$assert(str_contains($head,'data-sticky="both"') && str_contains($head,'--frame-background:#112233') && !str_contains($head,'class="mobile-bottom"'),'alternate header');
+$assert(substr_count($head,'id="search-results"')===1 && !str_contains($head,'class="desktop-nav"'),'one search and optional navigation');
+$assert(str_contains($foot,'--frame-cols:5') && str_contains($foot,'--frame-foreground:#445566'),'campaign footer');
+update_post_meta($landing,'_jaam_masthead_mode','hidden');
+$assert(!str_contains($render('header','page_id='.$landing),'<header class="site-header"'),'hidden header');
 wp_delete_post($landing,true);
 update_option(OptionsSchema::KEY, $old);
 echo "$n storefront checks passed\n";

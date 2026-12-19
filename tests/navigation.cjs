@@ -48,7 +48,17 @@ w.eval(
     .readFileSync('wp-content/themes/jaamstore/assets/js/main.js', 'utf8')
     .replaceAll('export function', 'function'),
 );
+const flow = d.createElement('div');
+flow.className = 'frame-flow';
+flow.innerHTML = '<button class="frame-item" style="--desktop:0;--mobile:22">A</button><button class="frame-item" style="--desktop:1;--mobile:1">B</button><span class="frame-break"></span>';
+d.body.append(flow);
+const media = {matches:true,addEventListener:(_,fn)=>{media.change=fn;}};
+w.matchMedia=()=>media;
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/navigation.js', 'utf8'));
+assert.equal(flow.textContent,'BA');
+media.matches=false; media.change();
+assert.equal(flow.textContent,'AB');
+flow.remove();
 const selector = 'i[data-count="cart"]';
 const fragments = { [selector]: '<i data-count="cart">۳</i>' };
 w.document.dispatchEvent(new w.CustomEvent('jaam:cart', { detail: { action: 'add', fragments } }));

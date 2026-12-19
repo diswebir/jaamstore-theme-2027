@@ -63,9 +63,11 @@
 .j-field.j-board {grid-column:1/-1;display:block;background:#f6f8fb;border:1px solid var(--edge);border-radius:14px;padding:16px;min-width:0}
 .j-presets,.j-slots,.j-wire>div {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .j-presets {margin:12px 0}
-.j-wire {background:#202939;padding:10px;border-radius:10px;margin-bottom:12px}
-.j-wire>div {justify-content:space-between;margin:5px}
-.j-wire span {flex:auto;text-align:center;color:#fff;background:#364358;padding:6px;border-radius:6px;border-bottom:2px solid #f4ca47}
+.j-wire {background:#fff;color:#202939;border:1px solid var(--edge);padding:10px;border-radius:10px;margin-bottom:12px}
+.j-variant>summary {cursor:pointer;color:#185384;font-weight:600;padding:8px 0}
+.j-wire>.j-wire-columns {display:grid;grid-template-columns:repeat(var(--wire-cols,4),minmax(0,1fr));overflow-wrap:anywhere}
+.j-wire>div {gap:var(--wire-gap,6px);justify-content:space-between;margin:5px}
+.j-wire span {flex:auto;text-align:center;background:#8993a722;padding:6px;border-radius:6px;border-bottom:2px solid var(--wire-accent,#f4ca47)}
 .j-lane {margin-top:8px}
 .j-slots {border:1px dashed #a7b2c2;padding:8px;min-height:48px;border-radius:10px}
 .j-lane:last-child .j-slots {background:#e7ebf2}
