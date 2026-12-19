@@ -114,6 +114,7 @@ namespace {
     function get_the_ID() { return (int) ($GLOBALS['the_id'] ?? 1); }
     function get_the_title($id = null)
     {
+        $id = $id instanceof \WP_Post ? $id->ID : $id;
         if ($id) {
             $post = get_post((int) $id);
             return $post ? (string) $post->post_title : '';
@@ -125,9 +126,14 @@ namespace {
         $title = get_the_title($post ?: null);
         echo $display ? $before . esc_html($title) . $after : $before . $title . $after;
     }
-    function get_permalink($id = null) { return '/?p=' . (int) ($id ?? get_the_ID()); }
+    function get_permalink($id = null)
+    {
+        $id = $id instanceof \WP_Post ? $id->ID : $id;
+        return '/?p=' . (int) ($id ?? get_the_ID());
+    }
     function get_the_date($format = '', $id = null)
     {
+        $id = $id instanceof \WP_Post ? $id->ID : $id;
         $post = get_post((int) ($id ?? get_the_ID()));
         $date = $post->post_date ?? '2026-12-10 10:00:00';
         if ($format === 'c') {
@@ -137,6 +143,7 @@ namespace {
     }
     function get_post_time($format = '', $id = null)
     {
+        $id = $id instanceof \WP_Post ? $id->ID : $id;
         $post = get_post((int) ($id ?? get_the_ID()));
         return strtotime($post->post_date ?? '2026-12-10 10:00:00');
     }

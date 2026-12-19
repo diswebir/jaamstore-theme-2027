@@ -174,8 +174,8 @@ final class Session
             if ($id === null || isset($seen[$id]) || count($lines) >= self::LIMITS['cart']) {
                 continue;
             }
-            $quantity = $entry['quantity'] ?? $entry[1] ?? 1;
-            $quantity = is_scalar($quantity) ? (int) $quantity : 1;
+            // Bare ids carry no quantity; $entry[1] on a string reads a character ("15" → 5).
+            $quantity = is_array($entry) && is_scalar($entry['quantity'] ?? null) ? (int) $entry['quantity'] : 1;
             if (!$orderable($id)) {
                 continue;
             }

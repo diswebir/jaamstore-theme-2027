@@ -42,8 +42,9 @@ final class Rest
     /** Wire-format product: the same shape the reference API serves. */
     public static function shape(array $data, bool $full): array
     {
-        $price = (int) ($data['price'] ?? 0);
-        $regular = (int) ($data['regular'] ?? 0);
+        // Session, compare, search and checkout speak toman; the catalog index stores store currency.
+        $price = (int) round(Normalizer::toman((float) ($data['price'] ?? 0)));
+        $regular = (int) round(Normalizer::toman((float) ($data['regular'] ?? 0)));
         $out = [
             'id' => (int) ($data['id'] ?? 0),
             'name' => (string) ($data['name'] ?? ''),
@@ -88,8 +89,8 @@ final class Rest
 
     public static function catalog(\WP_REST_Request $request)
     {
-        $page = self::int($request, 'page', 1, 1);
-        $per = self::int($request, 'per_page', 12, self::MAX_PAGE);
+        $page = self::int($request, 'page', 1, 1, 10000);
+        $per = self::int($request, 'per_page', 12, 1, self::MAX_PAGE);
         // The search bar documents `limit`; keep it as an alias of per_page.
         $limit = self::arg($request, 'limit');
         if ($limit !== '') {
@@ -261,10 +262,12 @@ final class Rest
         return is_scalar($value) ? trim(sanitize_text_field((string) $value)) : '';
     }
 
-    private static function int(\WP_REST_Request $request, string $key, int $min, int $max): int
+    /** $default applies when the parameter is absent or invalid; $min is only a floor (page must reach 2+). */
+    private static function int(\WP_REST_Request $request, string $key, int $default, int $min, int $max): int
     {
         $value = self::arg($request, $key);
-        $number = $value === '' ? $min : (int) Normalizer::digits($value);
+        $digits = Normalizer::digits($value);
+        $number = $value === '' || !preg_match('/^\d+$/D', $digits) ? $default : (int) $digits;
         return max($min, min($max, $number));
     }
 
