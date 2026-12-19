@@ -67,6 +67,15 @@ assert.ok($('.filter-sheet .filter-form'));
 media.matches = false;
 media.change();
 assert.ok($('.filter-side .filter-form'));
+const submit = new w.Event('formdata');
+submit.formData = new w.FormData();
+for (const [name,value] of [['min',''],['max',''],['brand',''],['brand','A'],['page_id','12']]) {
+  submit.formData.append(name,value);
+}
+$('[data-catalog]').dispatchEvent(submit);
+assert.ok(!submit.formData.has('min') && !submit.formData.has('max'));
+assert.deepEqual([...submit.formData.getAll('brand')], ['A']);
+assert.equal(submit.formData.get('page_id'), '12');
 // Exercise the actual native AJAX path without a jQuery shim.
 const buy = $('.ajax_add_to_cart');
 const fragments = { 'i[data-count="cart"]': '<i data-count="cart">۱</i>' };
@@ -74,6 +83,10 @@ const changes = [];
 d.addEventListener('jaam:cart', event => changes.push(event.detail));
 w.jaam = { toast: assert.fail };
 w.fetch = async () => ({ ok: true, json: async () => ({ fragments }) });
+const cancelled = new w.MouseEvent('click', { bubbles: true, cancelable: true });
+cancelled.preventDefault();
+buy.dispatchEvent(cancelled);
+assert.notEqual(buy.ariaBusy, 'true', 'respect earlier click cancellation');
 buy.click();
 setImmediate(() => {
   assert.equal(changes.length, 1);

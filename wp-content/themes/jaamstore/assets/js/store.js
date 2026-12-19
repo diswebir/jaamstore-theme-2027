@@ -86,6 +86,7 @@ for (const section of all('.rail-section')) {
   all('.rail-arrows button', section).forEach(
     (btn, i) =>
       (btn.onclick = () => {
+        if (!rail || rail.children.length < 2) return;
         const max = rail.scrollWidth - rail.clientWidth,
           x = Math.abs(rail.scrollLeft),
           step = Math.abs(rail.children[1].offsetLeft - rail.children[0].offsetLeft) * 2;
@@ -151,13 +152,20 @@ if (form) {
     true,
   );
   form.addEventListener('formdata', (e) => {
-    for (const [k, v] of e.formData) if (v === '') e.formData.delete(k);
+    // FormData iterators are live: deleting a key can skip the next input.
+    for (const key of new Set(e.formData.keys())) {
+      const values = e.formData.getAll(key);
+      if (!values.includes('')) continue;
+      e.formData.delete(key);
+      for (const value of values) if (value !== '') e.formData.append(key, value);
+    }
   });
 }
 // Native Woo endpoint increments quantity atomically relative to the server cart.
 document.addEventListener('click', async event => {
   const a = event.target.closest('.ajax_add_to_cart[data-cart-api]');
-  if (!a || !window.jaam || window.wc_add_to_cart_params || event.ctrlKey || event.metaKey) return;
+  if (!a || !window.jaam || window.wc_add_to_cart_params || event.defaultPrevented ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
   event.preventDefault();
   if (a.ariaBusy === 'true') return;
   a.ariaBusy = 'true';

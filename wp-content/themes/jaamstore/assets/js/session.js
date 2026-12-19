@@ -203,6 +203,7 @@ if (config) {
           const next = JSON.parse(e.newValue);
           if (!validState(next)) return;
           data = next;
+          window.dispatchEvent(new Event('jaam:store'));
           render();
         }
       } catch {}

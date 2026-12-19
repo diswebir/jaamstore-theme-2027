@@ -42,6 +42,13 @@ w.fetch = async (_, options) => {
     w.dispatchEvent(new w.StorageEvent('storage', { key, newValue }));
     assert.equal(J.data.favorites.length, 4, 'invalid storage event ignored');
   }
+  let refreshes = 0;
+  w.addEventListener('jaam:store', () => refreshes++);
+  const newValue = JSON.stringify(snapshot([5]));
+  w.localStorage.setItem(key, newValue);
+  w.dispatchEvent(new w.StorageEvent('storage', { key, newValue }));
+  assert.equal(refreshes, 1, 'notify cards after accepting a valid cross-tab update');
+  assert.equal(J.data.favorites[0].id, 5);
   assert.equal(J.link({ title: 'x', url: 'http://[' }).hasAttribute('href'), false);
   console.log('Session hydration, delayed recovery, malformed storage and links OK');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());
