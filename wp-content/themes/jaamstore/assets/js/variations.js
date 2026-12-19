@@ -4,7 +4,10 @@ for (const form of document.querySelectorAll('.variations_form')) {
   let variants;
   try { variants = JSON.parse(form.dataset.product_variations || 'false'); }
   catch { variants = false; }
-  if (!Array.isArray(variants)) variants = false;
+  const validVariant = v => Number.isSafeInteger(v?.variation_id) && v.variation_id > 0 &&
+    v.attributes && typeof v.attributes === 'object';
+  if (Array.isArray(variants)) variants = variants.filter(validVariant);
+  else variants = false;
   const summary = form.closest('.summary');
   const price = summary?.querySelector('.price');
   const original = price?.innerHTML;
@@ -21,8 +24,14 @@ for (const form of document.querySelectorAll('.variations_form')) {
     const group = document.createElement('div');
     group.className = 'color-options';
     group.setAttribute('role', 'group');
-    group.ariaLabel = select.labels[0]?.textContent || select.name;
-    const colors = select.name === palette?.dataset.key ? JSON.parse(palette.dataset.colors || '[]') : [];
+    group.setAttribute('aria-label', select.labels?.[0]?.textContent || select.name);
+    let colors = [];
+    if (select.name === palette?.dataset.key) {
+      try {
+        const entries = JSON.parse(palette.dataset.colors);
+        if (Array.isArray(entries)) colors = entries.filter(entry => typeof entry?.title === 'string');
+      } catch { /* Color decoration is optional; keep the native choices usable. */ }
+    }
     for (const option of select.options) {
       if (!option.value) continue;
       const button = document.createElement('button');
@@ -76,7 +85,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
     if (selects.some((s) => !s.value)) return;
     try {
       let v;
-      if (variants) v = variants.find((row) => matches(row));
+      if (variants) v = variants.find(row => row.variation_is_active && matches(row));
       else {
         const body = new FormData(form);
         body.delete('add-to-cart');
@@ -89,7 +98,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
         v = await response.json();
       }
       if (controller.signal.aborted) return;
-      if (!v || !v.variation_is_active) {
+      if (!validVariant(v) || !v.variation_is_active || !matches(v)) {
         status.textContent = 'این انتخاب موجود نیست';
         return;
       }

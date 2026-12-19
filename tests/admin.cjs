@@ -48,5 +48,21 @@ assert.equal(all('dialog .j-choice').length, 33);
 assert.ok(one('dialog[aria-label]'));
 one('dialog .j-choice').click();
 assert.match(one('[data-tab=brand] .jaam-fields > input').value, /store\//);
-w.close();
-console.log('Seven tabs, serialized home order and reference gallery OK');
+(async () => {
+  w.location.hash = 'brand';
+  w.dispatchEvent(new w.Event('hashchange'));
+  const hidden = one('[data-tab=brand] .jaam-fields > input');
+  const original = hidden.value;
+  w.JaamAdmin.revision = 'original';
+  for (const ok of [false, true]) {
+    w.fetch = async () => ({ ok, json: async () => ({ success: true, data: {
+      revision: 'unexpected', settings: ok ? {} : { brand: JSON.parse(original) },
+    } }) });
+    await one('[data-tab=brand] [data-tool=save]').onclick();
+    assert.equal(w.JaamAdmin.revision, 'original');
+    assert.equal(hidden.value, original);
+    assert.equal(one('.j-layout').inert, false);
+    assert.equal(one('.j-status').hidden, false);
+  }
+  console.log('Seven tabs, serialized home order, gallery and failed saves OK');
+})().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());

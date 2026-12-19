@@ -466,11 +466,11 @@ msgstr ""
 msgid "تنظیمات"
 msgstr ""
 
-#: assets/js/admin-panel.js:367
+#: assets/js/admin-panel.js:370
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:138
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:142
 msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 msgstr ""
 
@@ -590,7 +590,7 @@ msgstr ""
 msgid "حافظه و رم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:94
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:98
 msgid "حجم تنظیمات بیش از حد مجاز است."
 msgstr ""
 
@@ -606,7 +606,7 @@ msgstr ""
 msgid "حداکثر حجم فایل یک مگابایت است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:59
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:63
 msgid "حداکثر حجم یک مگابایت است."
 msgstr ""
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "درخواست ناموفق بود. صفحه را تازه کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:70
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:74
 msgid "درخواست یا فایل نامعتبر است."
 msgstr ""
 
@@ -728,7 +728,7 @@ msgstr ""
 msgid "دسترسی سریع"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:35 inc/Setup/Permalinks.php:142
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:142
 msgid "دسترسی غیرمجاز"
 msgstr ""
 
@@ -792,11 +792,11 @@ msgstr ""
 msgid "دیدگاه‌ها"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:378
+#: inc/Commerce/Sessions.php:385
 msgid "ذخیره انجام نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:141
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:145
 msgid "ذخیره انجام نشد."
 msgstr ""
 
@@ -804,7 +804,7 @@ msgstr ""
 msgid "ذخیره تغییرات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:114
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:118
 msgid "ذخیره دیگری در جریان است."
 msgstr ""
 
@@ -908,7 +908,7 @@ msgstr ""
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:74
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:78
 msgid "ساختار داده‌ها معتبر نیست."
 msgstr ""
 
@@ -1620,7 +1620,7 @@ msgstr ""
 msgid "نقره‌ای"
 msgstr ""
 
-#: inc/Admin/Fields.php:140
+#: inc/Admin/Fields.php:147
 msgid "نقشه فروشگاه"
 msgstr ""
 
@@ -1736,7 +1736,7 @@ msgstr ""
 msgid "پاسخ"
 msgstr ""
 
-#: assets/js/admin-panel.js:24
+#: assets/js/admin-panel.js:24 assets/js/admin-panel.js:366
 msgid "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 msgstr ""
 
@@ -1796,7 +1796,7 @@ msgstr ""
 msgid "پس‌زمینه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:65
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:69
 msgid "پشتیبان ناقص است."
 msgstr ""
 

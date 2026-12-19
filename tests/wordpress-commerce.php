@@ -60,6 +60,13 @@ $expect(count($read['favorites']) === 1 && count($read['compare']) === 2, 'round
 global $wpdb;
 $table = $wpdb->prefix.'jaam_sessions';
 $accountKey = Sessions::key();
+$wpdb->update($table, ['payload'=>wp_json_encode([
+    'favorites'=>[null,$fixture,-1,$fixture], 'compare'=>array_slice($ids,0,2),
+])], ['session_key'=>$accountKey]);
+$recovered = $call('state');
+$expect($recovered->get_status() === 200 && array_column($recovered->get_data()['favorites'],'id') === [$fixture] &&
+    count($recovered->get_data()['compare']) === 2, 'repair one damaged list without losing its sibling');
+$expect($call('state',['favorites'=>[null,$fixture]])->get_status() === 400, 'repair never relaxes incoming validation');
 $originalCookie = $_COOKIE['jaam_session'];
 $_COOKIE['jaam_session'] = bin2hex(random_bytes(32));
 $expect(Sessions::key() === $accountKey && count($call('state')->get_data()['compare']) === 2, 'account follows user, not device');

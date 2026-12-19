@@ -17,13 +17,16 @@ const variant = {
   max_qty: 2,
 };
 $('form').dataset.product_variations = JSON.stringify([
+  null, {}, { ...variant, attributes: {}, variation_is_active: false },
   variant,
   { ...variant, attributes: { attribute_color: 'blue' }, variation_id: 13, is_in_stock: false },
 ]);
+$('.summary').insertAdjacentHTML('afterbegin', '<div class="jaam-color-data" data-key="attribute_color" data-colors="bad"></div>');
 $('main').insertAdjacentHTML('afterbegin', '<form class="variations_form" data-product_variations="broken"></form>');
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/variations.js', 'utf8'));
 const buy = $('.single_add_to_cart_button');
 assert.ok(buy.disabled);
+assert.equal($('.color-options').getAttribute('aria-label'), 'attribute_color');
 $('.color-options button').click();
 assert.equal($('[name=variation_id]').value, '12');
 assert.equal($('.price').textContent, 'red price');

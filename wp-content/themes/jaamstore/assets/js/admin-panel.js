@@ -22,7 +22,7 @@
     if (response.status === 403) throw Error(__('مجوز یا نشست معتبر نیست. صفحه را تازه کنید.','jaamstore'));
     const result = await response.json().catch(() => null);
     if (!result || typeof result !== 'object') throw Error(__('پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید.','jaamstore'));
-    if (!result.success) throw Error(result.data || __('درخواست ناموفق بود. صفحه را تازه کنید.','jaamstore'));
+    if (response.ok === false || result.success !== true) throw Error(typeof result.data === 'string' && result.data || __('درخواست ناموفق بود. صفحه را تازه کنید.','jaamstore'));
     return result.data;
   }
   function el(parent, tag, cls = '', text = '') {
@@ -361,6 +361,9 @@
           try { JSON.parse(json); } catch { throw Error(__('فایل پشتیبان JSON معتبر نیست.','jaamstore')); }
         }
         const {settings:data,revision} = await request(op,{tab,json});
+        const keys = op === 'import' ? [...editors.keys()] : [tab];
+        if (!revision || typeof revision !== 'string' || keys.some(key => !data?.[key] || typeof data[key] !== 'object'))
+          throw Error(__('پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید.','jaamstore'));
         config.revision = revision;
         for (const key of op === 'import' ? Object.keys(data) : [tab]) editors.get(key)?.render(data[key]);
         if (open.length) panel.querySelectorAll(`[data-tab="${tab}"] details`).forEach((row,i) => { row.open = !!open[i]; });

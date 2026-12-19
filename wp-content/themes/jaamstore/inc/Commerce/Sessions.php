@@ -321,7 +321,14 @@ final class Sessions {
 			'favorites' => 100,
 			'compare'   => 4,
 		) as $name => $max ) {
-			$ids = array_key_exists( $name, $input ) ? $input[ $name ] : $saved[ $name ] ?? array();
+			if ( array_key_exists( $name, $input ) ) {
+				$ids = $input[ $name ];
+			} else {
+				// Repair only persisted lists; keep the REST write contract strict.
+				$stored = $saved[ $name ] ?? array();
+				$ids    = is_array( $stored ) ? array_filter( $stored, static fn( $id ) => is_int( $id ) && $id > 0 ) : array();
+				$ids    = array_slice( array_values( array_unique( $ids ) ), 0, $max );
+			}
 			if ( ! is_array( $ids ) || ! array_is_list( $ids ) || count( $ids ) > $max ) {
 				return self::error();
 			}

@@ -29,7 +29,11 @@ final class AjaxHandlers {
 				&& ! ( 'image' === sanitize_key( $_POST['kind'] ?? '' ) && current_user_can( 'upload_files' ) ) ) {
 				wp_send_json_error( __( 'دسترسی غیرمجاز', 'jaamstore' ), 403 );
 			}
-			self::lookup( sanitize_key( $_POST['kind'] ?? '' ), absint( $_POST['id'] ?? 0 ), sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) ) );
+			$id = filter_var( wp_unslash( $_POST['id'] ?? 0 ), FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 0 ) ) );
+			if ( false === $id ) {
+				wp_send_json_success( array() );
+			}
+			self::lookup( sanitize_key( $_POST['kind'] ?? '' ), $id, sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) ) );
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( __( 'دسترسی غیرمجاز', 'jaamstore' ), 403 );

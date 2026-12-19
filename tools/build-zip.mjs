@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { rmSync, readdirSync } from 'node:fs';
+import { mkdtempSync, renameSync, rmSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -11,10 +11,24 @@ function files(directory) {
     if (/^(\.|tests?$|tools$|node_modules$|vendor$|src$)|\.(map|log|bak|zip)$/i.test(entry.name)) return [];
     const name = join(directory, entry.name);
     if (entry.isDirectory()) return files(name);
-    return entry.isFile() ? [name] : [];
+    // Only shipped runtime files and license notices belong in the distribution.
+    const runtime = /\.(php|css|js|pot|po|mo|woff2|webp|png|jpe?g|svg)$/i.test(entry.name);
+    const license = /^LICENSE(?:-[a-z]+)?$/i.test(entry.name);
+    return entry.isFile() && (runtime || license) ? [name] : [];
   });
 }
-rmSync(output, { force: true });
-execFileSync('zip', ['-Xq9', output, ...files('jaamstore').sort()], { cwd });
-execFileSync('unzip', ['-tq', output]);
+const entries = files('jaamstore').sort();
+for (const required of ['style.css', 'index.php', 'functions.php', 'languages/jaamstore.pot']) {
+  if (!entries.includes(join('jaamstore', required))) throw Error(`Missing theme file: ${required}`);
+}
+// Stage on the same filesystem so a failed build cannot replace the last good package.
+const stage = mkdtempSync(join(root, '.jaam-zip-'));
+try {
+  const archive = join(stage, 'jaamstore.zip');
+  execFileSync('zip', ['-Xq9', archive, ...entries], { cwd });
+  execFileSync('unzip', ['-tq', archive]);
+  renameSync(archive, output);
+} finally {
+  rmSync(stage, { recursive: true, force: true });
+}
 console.log(output);

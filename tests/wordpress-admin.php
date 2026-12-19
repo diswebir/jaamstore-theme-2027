@@ -96,6 +96,15 @@ foreach (['post','page','product','category','product_cat'] as $kind) {
     }
     $expect(Fields::valid($schema,['id'=>'۱۲']), 'localized numeric reference '.$kind);
 }
+foreach (['number','product','page','category'] as $kind) {
+    $schema = ['id'=>['type'=>$kind]];
+    $expect(!Fields::valid($schema,['id'=>PHP_INT_MAX.'0']), 'reject numeric overflow '.$kind);
+    $expect(Fields::valid($schema,['id'=>'۰۰۱۲']), 'allow localized leading zeroes '.$kind);
+}
+foreach ([-1,'12oops',[1]] as $invalidId) {
+    [, $lookup] = $send('lookup', [], '', 'brand', ['kind'=>'page','id'=>$invalidId]);
+    $expect($lookup['success'] && $lookup['data'] === [], 'malformed lookup cannot resolve to another page');
+}
 $initial = AjaxHandlers::revision();
 $brand = jaam_settings('brand');
 $brand['name'] = 'تست ذخیره';

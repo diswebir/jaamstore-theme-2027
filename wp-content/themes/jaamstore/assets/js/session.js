@@ -231,7 +231,10 @@ if (config) {
     if (!previous && cached && config.user === '0') {
       migrate = {};
       for (const name of ['favorites', 'compare'])
-        if (cached[name]?.length) migrate[name] = cached[name].map((p) => p.id);
+        if (Array.isArray(cached[name])) {
+          const ids = cached[name].map(p => p?.id).filter(id => Number.isSafeInteger(id) && id > 0);
+          if (ids.length) migrate[name] = [...new Set(ids)].slice(0, name === 'compare' ? 4 : 100);
+        }
     }
     if (previous !== config.user) localStorage.removeItem(key);
   } catch {}

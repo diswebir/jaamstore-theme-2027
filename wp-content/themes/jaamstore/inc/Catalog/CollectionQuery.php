@@ -122,7 +122,8 @@ final class CollectionQuery {
 		}
 		$params['q'] = Normalizer::search( wp_html_excerpt( $params['q'], 120, '' ) );
 		foreach ( array( 'min', 'max', 'limit', 'page' ) as $key ) {
-			$params[ $key ] = max( 0, (int) str_replace( array( ',', '٬' ), '', Normalizer::latin( $params[ $key ] ) ) );
+			$digits         = str_replace( array( ',', '٬' ), '', Normalizer::latin( $params[ $key ] ) );
+			$params[ $key ] = ctype_digit( $digits ) ? (int) $digits : 0;
 		}
 		foreach ( array( 'storage', 'ram' ) as $key ) {
 			$params[ $key ] = Normalizer::capacities( $params[ $key ] )[0] ?? 0;
@@ -146,11 +147,12 @@ final class CollectionQuery {
 	 * @return array<string,mixed>
 	 */
 	private static function category( string $category ): array {
-		$by_id = ctype_digit( $category );
+		$digits = Normalizer::latin( $category );
+		$by_id  = ctype_digit( $digits );
 		return array(
 			'taxonomy'         => 'product_cat',
 			'field'            => $by_id ? 'term_id' : 'slug',
-			'terms'            => array( $by_id ? (int) $category : sanitize_title( $category ) ),
+			'terms'            => array( $by_id ? (int) $digits : sanitize_title( $category ) ),
 			'include_children' => true,
 		);
 	}

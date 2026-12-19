@@ -92,6 +92,13 @@ final class Fields {
 			if ( is_string( $value ) && in_array( $type, array( 'count', 'number', 'product', 'post', 'page', 'product_cat', 'category' ), true ) ) {
 				$value = Normalizer::latin( $value );
 			}
+			// Reject overflow before PHP silently clamps the submitted value to PHP_INT_MAX.
+			if ( in_array( $type, array( 'number', 'product', 'post', 'page', 'product_cat', 'category' ), true ) && is_string( $value ) ) {
+				$digits = ltrim( $value, '0' );
+				if ( '' !== $digits && (string) (int) $digits !== $digits ) {
+					return false;
+				}
+			}
 			if ( 'rows' === $type || 'multi' === $type ) {
 				if ( ! is_array( $value ) || ! array_is_list( $value ) ) {
 					return false;

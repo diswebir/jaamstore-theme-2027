@@ -50,5 +50,15 @@ w.fetch = async (_, options) => {
   assert.equal(refreshes, 1, 'notify cards after accepting a valid cross-tab update');
   assert.equal(J.data.favorites[0].id, 5);
   assert.equal(J.link({ title: 'x', url: 'http://[' }).hasAttribute('href'), false);
+  const { window: guest } = new JSDOM('<div id="jaam-api" data-user="0" data-api="/api/"></div>', {
+    url: 'https://store.test/', runScripts: 'outside-only',
+  });
+  guest.localStorage.setItem(key, JSON.stringify({ compare: [null, {}, ...snapshot([1,1,2,3,4,5]).favorites] }));
+  let migrated;
+  guest.fetch = async (_, options) => { migrated = JSON.parse(options.body); return response([]); };
+  guest.eval(source);
+  await tick();
+  assert.deepEqual(migrated, { compare: [1,2,3,4] });
+  guest.close();
   console.log('Session hydration, delayed recovery, malformed storage and links OK');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());
