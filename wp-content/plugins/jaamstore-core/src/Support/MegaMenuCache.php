@@ -293,9 +293,26 @@ final class MegaMenuCache
         }
         add_action('update_option_' . OptionsSchema::OPTION_NAME,
             static fn () => $bump('options'));
+        // Referenced manual links can point at ANY public
+        // taxonomy archive (fix round 3, WP audit 1), so term
+        // slug edit/delete/create bumps for every public
+        // taxonomy — judged at fire time (register() runs on
+        // before_woocommerce_init, before custom taxonomies
+        // register on init). Unknown taxonomy (already
+        // unregistered) bumps too: invalidation fails safe.
+        $publicTaxonomy = static function ($taxonomy): bool {
+            if (!is_string($taxonomy) || '' === $taxonomy) {
+                return false;
+            }
+            if (!function_exists('get_taxonomy')) {
+                return true;
+            }
+            $obj = get_taxonomy($taxonomy);
+            return !is_object($obj) || !empty($obj->public);
+        };
         foreach (['created_term', 'edited_term', 'delete_term'] as $hook) {
-            add_action($hook, static function ($termId, $ttId, $taxonomy) use ($bump): void {
-                if (in_array($taxonomy, ['product_cat', 'category'], true)) {
+            add_action($hook, static function ($termId, $ttId, $taxonomy) use ($bump, $publicTaxonomy): void {
+                if ($publicTaxonomy($taxonomy)) {
                     $bump('term_' . $taxonomy);
                 }
             }, 10, 3);
@@ -304,8 +321,8 @@ final class MegaMenuCache
         // WP audit 2): counts + magazine columns change without
         // any status transition or term edit.
         add_action('set_object_terms',
-            static function ($objectId, $terms, $ttIds, $taxonomy) use ($bump): void {
-                if (in_array($taxonomy, ['product_cat', 'category'], true)) {
+            static function ($objectId, $terms, $ttIds, $taxonomy) use ($bump, $publicTaxonomy): void {
+                if ($publicTaxonomy($taxonomy)) {
                     $bump('set_object_terms');
                 }
             }, 10, 4);
@@ -316,30 +333,69 @@ final class MegaMenuCache
                     $bump('promo_alt');
                 }
             }, 10, 3);
+        // URL-shape options (fix round 3, WP audit 1): rewrite
+        // bases + Woo permalinks + account page and every
+        // account-endpoint slug reshape referenced manual
+        // links. add_option_ too: the first-ever set of e.g.
+        // category_base/woocommerce_permalinks is an add, and
+        // update_option_{$option} never fires for it.
         foreach (['permalink_structure', 'home', 'siteurl',
-            'page_for_posts', 'woocommerce_shop_page_id'] as $option) {
+            'page_for_posts', 'category_base', 'tag_base',
+            'woocommerce_permalinks', 'woocommerce_shop_page_id',
+            'woocommerce_myaccount_page_id',
+            'woocommerce_myaccount_orders_endpoint',
+            'woocommerce_myaccount_view_order_endpoint',
+            'woocommerce_myaccount_downloads_endpoint',
+            'woocommerce_myaccount_edit_address_endpoint',
+            'woocommerce_myaccount_edit_account_endpoint',
+            'woocommerce_myaccount_payment_methods_endpoint',
+            'woocommerce_myaccount_add_payment_method_endpoint',
+            'woocommerce_myaccount_delete_payment_method_endpoint',
+            'woocommerce_myaccount_set_default_payment_method_endpoint',
+            'woocommerce_myaccount_lost_password_endpoint',
+            'woocommerce_logout_endpoint'] as $option) {
             add_action('update_option_' . $option,
                 static fn () => $bump('option_' . $option));
+            add_action('add_option_' . $option,
+                static fn () => $bump('option_' . $option));
         }
-        // Product/article/page publish-state changes + slug edits.
-        // Page included (fix round 2, security): a referenced page
-        // moved publish->draft/private must not keep its permalink
-        // in the cached DTO for anonymous visitors (12h TTL).
+        // Publish-state changes + slug edits of anything a
+        // manual link can reference: product/article/page
+        // (page: fix round 2, security — publish->draft/private
+        // must not keep its permalink in the cached DTO) and
+        // any public CPT (fix round 3). Product slug edits
+        // were missing from post_updated (WP audit 1).
+        $publicType = static function ($post): bool {
+            if (!is_object($post) || !is_string($post->post_type ?? null)) {
+                return false;
+            }
+            if (in_array($post->post_type, ['product', 'post', 'page'], true)) {
+                return true;
+            }
+            if (!function_exists('get_post_type_object')) {
+                return false;
+            }
+            $obj = get_post_type_object($post->post_type);
+            return is_object($obj) && !empty($obj->public);
+        };
         add_action('transition_post_status',
-            static function ($new, $old, $post) use ($bump): void {
-                if (is_object($post)
-                    && in_array($post->post_type, ['product', 'post', 'page'], true)
+            static function ($new, $old, $post) use ($bump, $publicType): void {
+                if ($publicType($post)
                     && ('publish' === $new) !== ('publish' === $old)) {
                     $bump('post_status');
                 }
             }, 10, 3);
         add_action('post_updated',
-            static function ($id, $after, $before) use ($bump): void {
+            static function ($id, $after, $before) use ($bump, $publicType): void {
                 if (is_object($after) && 'publish' === $after->post_status
-                    && in_array($after->post_type, ['post', 'page'], true)) {
+                    && $publicType($after)) {
                     $bump('post_updated');
                 }
             }, 10, 3);
         add_action('deleted_post', static fn () => $bump('deleted_post'));
+        // Author-archive manual links (fix round 3): the target
+        // vanishes on user deletion and moves on nicename edit.
+        add_action('deleted_user', static fn () => $bump('deleted_user'));
+        add_action('profile_update', static fn () => $bump('profile_update'));
     }
 }

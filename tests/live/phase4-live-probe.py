@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Phase 4 live probe (in-repo; fix round 2, QA audit 2).
+"""Phase 4 live probe (in-repo; fix round 3, wp-woo audit 3).
 
 Serial protocol, all inside this script: atomic marker
 /tmp/jaam-live-owner (refuses to run if held), DB backup with
 mariadb-dump, theme/core symlinks swapped to this repo, fixture
 configured (megamenu auto+manual+magazine, classic menus with
-submenu/target/class), 20 named checks, then FULL restore
+submenu/target/class, account/CPT/author subpath links, tag/
+product slug + URL-option invalidation), 28 named checks, then FULL restore
 (DB + symlinks + restart) and home-200/6-products verification.
 Every check prints [PASS]/[FAIL] with its name — no unnamed
 failures. Output is also written to
-plan/phase4-execution/fix-round-2/live-probe-output.txt.
+plan/phase4-execution/fix-round-3/live-probe-output.txt.
 
 Env: JAAM_WP_TEST (default ~/workspace/wordpress-test),
 JAAM_LIVE_BASE (default http://127.0.0.1:8080).
@@ -30,8 +31,8 @@ WP_TEST = Path(os.environ.get(
     "JAAM_WP_TEST", Path.home() / "workspace/wordpress-test"))
 BASE = os.environ.get("JAAM_LIVE_BASE", "http://127.0.0.1:8080").rstrip("/")
 MARKER = Path("/tmp/jaam-live-owner")
-BACKUP = WP_TEST / "jaam-phase4-fix2-backup.sql"
-OUTPUT = REPO / "plan/phase4-execution/fix-round-2/live-probe-output.txt"
+BACKUP = WP_TEST / "jaam-phase4-fix3-backup.sql"
+OUTPUT = REPO / "plan/phase4-execution/fix-round-3/live-probe-output.txt"
 PHP = WP_TEST / "runtime/php/php"
 LINES = []
 RESULTS = []
@@ -114,6 +115,24 @@ if ($accountId <= 0) {
 $childLink = wp_make_link_relative((string) get_term_link($childId, 'product_cat'));
 $magLink = wp_make_link_relative((string) get_term_link($magId, 'category'));
 $accountPath = wp_make_link_relative((string) get_permalink($accountId));
+// Fix round 3: public-taxonomy tags, a real product, author +
+// account-endpoint subpaths, product (CPT) archive pagination.
+$tag = wp_insert_term('برچسب پروب', 'post_tag', ['slug' => 'probe-tag']);
+$tagId = is_array($tag) ? (int) $tag['term_id'] : 0;
+$delTag = wp_insert_term('برچسب حذف پروب', 'post_tag', ['slug' => 'probe-del-tag']);
+$delTagId = is_array($delTag) ? (int) $delTag['term_id'] : 0;
+$tagLink = wp_make_link_relative((string) get_term_link($tagId, 'post_tag'));
+$delTagLink = wp_make_link_relative((string) get_term_link($delTagId, 'post_tag'));
+$products = get_posts(['post_type' => 'product', 'post_status' => 'publish',
+    'posts_per_page' => 1, 'fields' => 'ids']);
+$productId = $products ? (int) $products[0] : 0;
+$productLink = wp_make_link_relative((string) get_permalink($productId));
+$admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
+$authorPath = $admins
+    ? wp_make_link_relative((string) get_author_posts_url((int) $admins[0])) : '';
+$shopPath = wp_make_link_relative((string) wc_get_page_permalink('shop'));
+$addrSlug = (string) (get_option('woocommerce_myaccount_edit_address_endpoint')
+    ?: 'edit-address');
 // Classic menus with submenu + grandchild + target/class, all locations.
 $mkMenu = static function (string $name, string $prefix): int {
     $menuId = wp_create_nav_menu($name);
@@ -148,6 +167,15 @@ $values['megamenu_groups'] = [
             ['label' => 'پروب‌سفارش‌ها', 'url' => rtrim($accountPath, '/') . '/orders/'],
             ['label' => 'پروب‌مجله‌آرشیو', 'url' => $magLink],
             ['label' => 'پروب‌حذف‌شده', 'url' => '/gone-probe/'],
+        ]], [
+        'title' => 'ستون زیرمسیر', 'links' => [
+            ['label' => 'پروب‌سفارش۲', 'url' => rtrim($accountPath, '/') . '/orders/2/'],
+            ['label' => 'پروب‌آدرس', 'url' => rtrim($accountPath, '/') . '/' . $addrSlug . '/billing/'],
+            ['label' => 'پروب‌نویسنده', 'url' => $authorPath],
+            ['label' => 'پروب‌آرشیو-CPT', 'url' => rtrim($shopPath, '/') . '/page/2/'],
+            ['label' => 'برچسب‌اسلاگ', 'url' => $tagLink],
+            ['label' => 'برچسب‌حذف', 'url' => $delTagLink],
+            ['label' => 'محصول‌اسلاگ', 'url' => $productLink],
         ]]]],
     ['title' => 'پروب‌مجله', 'mode' => 'manual', 'columns' => [],
      'magazine_category_id' => $magId],
@@ -166,7 +194,10 @@ $warnings = \JaamStoreCore\Catalog\MegaMenuResolver::configWarnings(
         $values['megamenu_groups'], home_url()));
 $out = ['parent' => $parentId, 'child' => $childId, 'mag' => $magId,
     'compare' => $compareId, 'child_link' => $childLink, 'mag_link' => $magLink,
-    'account_path' => $accountPath,
+    'account_path' => $accountPath, 'tag' => $tagId, 'del_tag' => $delTagId,
+    'product' => $productId, 'account' => $accountId,
+    'author_path' => $authorPath, 'shop_path' => $shopPath,
+    'addr_slug' => $addrSlug,
     'picker_magazine' => str_contains($picker, 'data-jaam-item-search="magazine"'),
     'picker_title' => str_contains($picker, 'مجله پروب'),
     'search_has_mag' => in_array($magId, array_column($found, 'id'), true),
@@ -186,6 +217,57 @@ wp_update_post(['ID' => $compareId, 'post_status' => 'publish']);
 echo wp_json_encode(['before' => $before, 'after' => $after]);
 """
 
+INVALIDATION_PHP = r"""
+$dtoJson = static fn (): string => (string) wp_json_encode(
+    \JaamStoreCore\Support\MegaMenuCache::make()->dto(),
+    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+$gen = static fn (): int => (int) get_transient('jaam_megamenu_generation');
+$before = $dtoJson();
+$out = ['before_all' => str_contains($before, '"برچسب‌اسلاگ"')
+    && str_contains($before, '"برچسب‌حذف"')
+    && str_contains($before, '"محصول‌اسلاگ"')];
+// Public-taxonomy (post_tag) slug edit drops the stale link.
+wp_update_term((int) $GLOBALS['probe_tag_id'], 'post_tag',
+    ['slug' => 'probe-tag-renamed']);
+$out['tag_slug_dropped'] = !str_contains($dtoJson(), '"برچسب‌اسلاگ"');
+// Public-taxonomy term delete drops the stale link.
+wp_delete_term((int) $GLOBALS['probe_del_tag_id'], 'post_tag');
+$out['tag_delete_dropped'] = !str_contains($dtoJson(), '"برچسب‌حذف"');
+// Published product slug edit drops the stale link.
+wp_update_post(['ID' => (int) $GLOBALS['probe_product_id'],
+    'post_name' => 'probe-renamed-product']);
+$out['product_slug_dropped'] = !str_contains($dtoJson(), '"محصول‌اسلاگ"');
+// URL-shape options bump the generation (add + update paths).
+$bump = static function (callable $change) use ($gen): bool {
+    $g = $gen();
+    $change();
+    return $gen() > $g;
+};
+$out['category_base'] = $bump(static function (): void {
+    delete_option('category_base');
+    add_option('category_base', 'probe-cat-base');
+});
+$out['tag_base'] = $bump(static function (): void {
+    delete_option('tag_base');
+    add_option('tag_base', 'probe-tag-base');
+});
+$out['woocommerce_permalinks'] = $bump(static function (): void {
+    $old = get_option('woocommerce_permalinks');
+    update_option('woocommerce_permalinks', array_merge(
+        is_array($old) ? $old : [], ['category_base' => 'probe-wc-cat']));
+});
+$out['endpoint_option'] = $bump(static function (): void {
+    update_option('woocommerce_myaccount_orders_endpoint', 'probe-orders');
+});
+$out['account_page_option'] = $bump(static function (): void {
+    update_option('woocommerce_myaccount_page_id',
+        (int) $GLOBALS['probe_compare_id']);
+    update_option('woocommerce_myaccount_page_id',
+        (int) $GLOBALS['probe_account_id']);
+});
+echo wp_json_encode($out);
+"""
+
 
 def main():
     try:
@@ -193,7 +275,7 @@ def main():
     except FileExistsError:
         log(f"marker {MARKER} held — another live probe owns WP; abort")
         return 2
-    os.write(fd, f"phase4-fix2 pid={os.getpid()}\n".encode())
+    os.write(fd, f"phase4-fix3 pid={os.getpid()}\n".encode())
     os.close(fd)
     theme_link = WP_TEST / "wordpress/wp-content/themes/jaamstore"
     core_link = WP_TEST / "wordpress/wp-content/plugins/jaamstore-core"
@@ -278,6 +360,33 @@ def main():
         check("page-transition-invalidates-dto",
               trans["before"] and not trans["after"],
               json.dumps(trans))
+        check("manual-account-orders-page2",
+              "پروب‌سفارش۲" in home and "/orders/2" in home)
+        check("manual-account-edit-address-billing",
+              "پروب‌آدرس" in home and "/billing" in home)
+        check("manual-author-archive",
+              "پروب‌نویسنده" in home and bool(fx["author_path"])
+              and fx["author_path"].strip("/") in home)
+        check("manual-cpt-archive-pagination",
+              "پروب‌آرشیو-CPT" in home and "/page/2" in home)
+        inv = json.loads(wp_eval(
+            f"$GLOBALS['probe_tag_id'] = {int(fx['tag'])};"
+            f"$GLOBALS['probe_del_tag_id'] = {int(fx['del_tag'])};"
+            f"$GLOBALS['probe_product_id'] = {int(fx['product'])};"
+            f"$GLOBALS['probe_compare_id'] = {int(fx['compare'])};"
+            f"$GLOBALS['probe_account_id'] = {int(fx['account'])};"
+            + INVALIDATION_PHP).splitlines()[-1])
+        check("tag-slug-edit-invalidates-dto",
+              inv["before_all"] and inv["tag_slug_dropped"],
+              json.dumps(inv))
+        check("tag-delete-invalidates-dto", inv["tag_delete_dropped"])
+        check("product-slug-edit-invalidates-dto",
+              inv["product_slug_dropped"])
+        check("url-shape-options-invalidate",
+              inv["category_base"] and inv["tag_base"]
+              and inv["woocommerce_permalinks"]
+              and inv["endpoint_option"] and inv["account_page_option"],
+              json.dumps(inv))
     finally:
         # Full restore: DB, symlinks, restart, verify.
         try:
@@ -316,7 +425,7 @@ def main():
            + ", ".join(n for n, ok in RESULTS if not ok)))
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text("\n".join(LINES) + "\n")
-    return 0 if passed == len(RESULTS) == 20 and restore_ok else 1
+    return 0 if passed == len(RESULTS) == 28 and restore_ok else 1
 
 
 if __name__ == "__main__":

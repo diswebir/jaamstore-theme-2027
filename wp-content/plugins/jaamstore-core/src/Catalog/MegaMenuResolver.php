@@ -258,31 +258,64 @@ final class MegaMenuResolver
             return $home . '/';
         }
         $segments = array_values(array_filter(explode('/', trim($path, '/'))));
-        // WooCommerce account endpoint (/my-account/orders/):
-        // url_to_postid resolves it to the account page, so the
-        // endpoint shape is judged first, against the real
-        // account page + configured endpoint slugs.
+        // WooCommerce account endpoint + valid subpath
+        // (/my-account/orders/, /my-account/orders/2/,
+        // /my-account/edit-address/billing/,
+        // /my-account/view-order/42/): url_to_postid resolves
+        // these to the account page, so the endpoint shape is
+        // judged first, against the real account page +
+        // configured endpoint slugs (fix round 3, WP audit 2).
+        // A configured slug REPLACES the default, and Woo
+        // option names use underscores (…_edit_address_…).
         if (count($segments) >= 2 && function_exists('url_to_postid')) {
-            $endpoint = rawurldecode((string) end($segments));
-            $known = ['orders', 'downloads', 'edit-address', 'edit-account',
-                'customer-logout', 'lost-password', 'payment-methods',
-                'add-payment-method'];
-            foreach (['orders', 'downloads', 'edit-address', 'edit-account',
-                      'customer-logout', 'lost-password', 'payment-methods',
-                      'add-payment-method'] as $key) {
-                $opt = function_exists('get_option')
-                    ? get_option('woocommerce_myaccount_' . $key . '_endpoint') : false;
-                if (is_string($opt) && '' !== $opt) {
-                    $known[] = $opt;
-                }
+            // key => [default slug, option, allowed tail shape]
+            $endpoints = [
+                'orders' => ['orders', 'woocommerce_myaccount_orders_endpoint', 'page'],
+                'view-order' => ['view-order', 'woocommerce_myaccount_view_order_endpoint', 'id'],
+                'downloads' => ['downloads', 'woocommerce_myaccount_downloads_endpoint', 'none'],
+                'edit-address' => ['edit-address', 'woocommerce_myaccount_edit_address_endpoint', 'address'],
+                'edit-account' => ['edit-account', 'woocommerce_myaccount_edit_account_endpoint', 'none'],
+                'payment-methods' => ['payment-methods', 'woocommerce_myaccount_payment_methods_endpoint', 'none'],
+                'add-payment-method' => ['add-payment-method', 'woocommerce_myaccount_add_payment_method_endpoint', 'none'],
+                'delete-payment-method' => ['delete-payment-method', 'woocommerce_myaccount_delete_payment_method_endpoint', 'opt-id'],
+                'set-default-payment-method' => ['set-default-payment-method', 'woocommerce_myaccount_set_default_payment_method_endpoint', 'opt-id'],
+                'lost-password' => ['lost-password', 'woocommerce_myaccount_lost_password_endpoint', 'none'],
+                'customer-logout' => ['customer-logout', 'woocommerce_logout_endpoint', 'none'],
+            ];
+            $slugs = [];
+            foreach ($endpoints as $key => [$default, $option, $tail]) {
+                $opt = function_exists('get_option') ? get_option($option) : false;
+                $slug = is_string($opt) && '' !== trim($opt, '/')
+                    ? trim($opt, '/') : $default;
+                $slugs[$slug] = $tail;
             }
-            if (in_array($endpoint, $known, true)) {
-                $parent = '/' . implode('/', array_slice($segments, 0, -1)) . '/';
+            // Split parent/endpoint/tail at every depth so a
+            // nested account page works too.
+            for ($i = count($segments) - 1; $i >= 1; $i--) {
+                $endpoint = rawurldecode((string) $segments[$i]);
+                if (!isset($slugs[$endpoint])) {
+                    continue;
+                }
+                $rest = array_map('rawurldecode',
+                    array_slice($segments, $i + 1));
+                $tailOk = match ($slugs[$endpoint]) {
+                    'page', 'opt-id' => [] === $rest
+                        || (1 === count($rest) && ctype_digit($rest[0])),
+                    'id' => 1 === count($rest) && ctype_digit($rest[0]),
+                    'address' => [] === $rest
+                        || (1 === count($rest)
+                            && in_array($rest[0], ['billing', 'shipping'], true)),
+                    default => [] === $rest,
+                };
+                if (!$tailOk) {
+                    continue;
+                }
+                $parent = '/' . implode('/', array_slice($segments, 0, $i)) . '/';
                 $parentId = (int) url_to_postid($home . $parent);
                 $accountId = function_exists('wc_get_page_id')
                     ? (int) wc_get_page_id('myaccount') : 0;
                 $isAccount = $accountId > 0 ? $parentId === $accountId
-                    : in_array(rawurldecode((string) $segments[count($segments) - 2]),
+                    : in_array(rawurldecode((string) $segments[$i - 1]),
                         ['my-account', 'my_account'], true);
                 if ($isAccount && $parentId > 0 && function_exists('get_post_status')
                     && 'publish' === get_post_status($parentId)) {
@@ -302,16 +335,69 @@ final class MegaMenuResolver
                         : ('product_cat' === $taxonomy ? 'product-category' : (string) $taxonomy);
                 }
                 $slugSegs = array_values(array_filter(explode('/', trim($slug, '/'))));
-                if (count($segments) <= count($slugSegs)
-                    || array_map('rawurldecode', array_slice($segments, 0, count($slugSegs)))
+                // Archive pagination (/…/phones/page/2/) is the
+                // same live archive (fix round 3).
+                $termSegs = $segments;
+                $paginated = count($segments) >= 3
+                    && 'page' === rawurldecode((string) $segments[count($segments) - 2])
+                    && ctype_digit(rawurldecode((string) end($segments)));
+                if ($paginated) {
+                    $termSegs = array_slice($segments, 0, -2);
+                }
+                if (count($termSegs) <= count($slugSegs)
+                    || array_map('rawurldecode', array_slice($termSegs, 0, count($slugSegs)))
                         !== $slugSegs) {
                     continue;
                 }
                 $term = get_term_by('slug',
-                    rawurldecode((string) end($segments)), (string) $taxonomy);
+                    rawurldecode((string) end($termSegs)), (string) $taxonomy);
                 if (is_object($term)) {
+                    if ($paginated) {
+                        return $home . $path;
+                    }
                     $link = function_exists('get_term_link') ? get_term_link($term) : '';
                     return is_string($link) && '' !== $link ? $link : $home . $path;
+                }
+            }
+        }
+        // Author archive (/author/<nicename>/[/page/N/]) and
+        // public CPT archive (/books/[/page/N/], has_archive
+        // string = its slug) — fix round 3, WP audit 2.
+        $decoded = array_map('rawurldecode', $segments);
+        $pageTail = static fn (array $segs): bool => [] === $segs
+            || (2 === count($segs) && 'page' === $segs[0]
+                && ctype_digit((string) $segs[1]));
+        $authorBase = isset($GLOBALS['wp_rewrite'])
+            && is_object($GLOBALS['wp_rewrite'])
+            && is_string($GLOBALS['wp_rewrite']->author_base ?? null)
+            && '' !== $GLOBALS['wp_rewrite']->author_base
+            ? trim($GLOBALS['wp_rewrite']->author_base, '/') : 'author';
+        $authorSegs = array_values(array_filter(explode('/', $authorBase)));
+        if (function_exists('get_user_by')
+            && count($decoded) > count($authorSegs)
+            && array_slice($decoded, 0, count($authorSegs)) === $authorSegs
+            && $pageTail(array_slice($decoded, count($authorSegs) + 1))
+            && is_object(get_user_by('slug', $decoded[count($authorSegs)]))) {
+            return $home . $path;
+        }
+        if (function_exists('get_post_types')) {
+            $types = get_post_types(
+                ['public' => true, 'has_archive' => true], 'objects');
+            foreach (is_array($types) ? $types : [] as $type => $obj) {
+                if (!is_object($obj) || empty($obj->public)
+                    || empty($obj->has_archive) || false === ($obj->rewrite ?? null)) {
+                    continue;
+                }
+                $slug = is_string($obj->has_archive) && '' !== $obj->has_archive
+                    ? $obj->has_archive
+                    : (is_array($obj->rewrite ?? null)
+                        && '' !== (string) ($obj->rewrite['slug'] ?? '')
+                        ? (string) $obj->rewrite['slug'] : (string) $type);
+                $slugSegs = array_values(array_filter(explode('/', trim($slug, '/'))));
+                if ([] !== $slugSegs
+                    && array_slice($decoded, 0, count($slugSegs)) === $slugSegs
+                    && $pageTail(array_slice($decoded, count($slugSegs)))) {
+                    return $home . $path;
                 }
             }
         }
