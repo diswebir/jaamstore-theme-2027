@@ -285,3 +285,4 @@
 - PHASE5 fix2 done: all 8 audit2 items closed per fix-round-2/STATUS.md; PHP 1113/1113 JS 47/47 624/624 coverage green daily-price 97.65%, live 19/19 nested grouped leak zero raw in repo, restore home200/6. Carry C1-C9 explicit, G5 red. Audit round3 next.
 - PHASE5 audit3 avg 9.5625 >9.5 BUT proven defects (sec Store/SQL nested leak, arch C8 baseline, UX hidden focus) NOT complete. Synthesis audit-round-3/synthesis.md. Lean fix3 then confirm sec/arch/UX.
 - PHASE5 fix3 done: recursive Store/SQL/cart/on-sale + ancestor reindex, growth baseline 3 files, hidden-focus skip; PHP 1119/1119 JS 48/48 629/629 coverage green, live 26/26 nested Store sentinel zero restore home200/6. Confirm audit sec/arch/UX next.
+- PHASE5 COMPLETE (code): audit3 avg9.5625, confirm sec/arch/UX 9.7 yes no proven defects, PHP1119/1119 JS629/629 live26/26. Carry C1-C9 not PASS, G5 red. Phase6 starts.
