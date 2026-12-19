@@ -19,11 +19,6 @@ final class Panel {
 		if ( count( $ids ) > 20 || array_filter( $ids, static fn( $id )=> ! preg_match( '/^-?[1-9][0-9]{0,19}$/D', $id ) ) || ( $token && ! preg_match( '/^[A-Za-z0-9:_-]{10,200}$/D', $token ) ) ) {
 			wp_die( esc_html__( 'توکن یا شناسه گفت‌وگو معتبر نیست.', 'jaamstore' ) );
 		}
-		if ( ! empty( $_POST['remove_secret'] ) ) {
-			delete_option( 'jaam_bale_secret' );
-		} elseif ( $token && ! defined( 'JAAM_BALE_TOKEN' ) ) {
-			update_option( 'jaam_bale_secret', $token, false );
-		}
 		$days = absint( $_POST['days'] ?? 90 );
 		$s    = array(
 			'ids'  => $ids,
@@ -32,6 +27,26 @@ final class Panel {
 		);
 		foreach ( array( 'daily', 'purchase', 'pending' ) as $key ) {
 			$s[ $key ] = isset( $_POST[ $key ] );
+		}
+		$old     = Bale::settings();
+		$remove  = ! empty( $_POST['remove_secret'] ) && ! defined( 'JAAM_BALE_TOKEN' );
+		$replace = '' !== $token && ! defined( 'JAAM_BALE_TOKEN' ) && Bale::token() !== $token;
+		$changed = array();
+		foreach ( $s as $key => $value ) {
+			if ( $old[ $key ] !== $value ) {
+				$changed[] = $key;
+			}
+		}
+		if ( $remove || $replace ) {
+			$changed[] = $remove ? 'حذف توکن' : 'تعویض توکن';
+		}
+		if ( $changed ) {
+			Guard::require_notice( 'تنظیمات بله: ' . implode( '، ', $changed ) );
+		}
+		if ( $remove ) {
+			delete_option( 'jaam_bale_secret' );
+		} elseif ( $token && ! defined( 'JAAM_BALE_TOKEN' ) ) {
+			update_option( 'jaam_bale_secret', $token, false );
 		}
 		update_option( 'jaam_staff_settings', $s, false );
 		Audit::log( 'تنظیم اتصال بله', 'settings' );
@@ -75,6 +90,7 @@ final class Panel {
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<?php wp_nonce_field( 'jaam_staff' ); ?>
 		<input type="hidden" name="action" value="jaam_staff">
+		<p>با ثبت توکن و گیرندگان، تغییر رمز مدیر، اعطای نقش مدیریتی و تغییر تنظیمات بله به ارسال موفق هشدار برای همه گیرندگان قبلی وابسته می‌شود. قبل از فعال‌سازی، دسترسی سرور برای بازیابی را بررسی کنید.</p>
 		<p>برای امنیت بیشتر، توکن را با ثابت <code>JAAM_BALE_TOKEN</code> در wp-config.php تعریف کنید. در غیر این صورت توکن در پایگاه داده ذخیره می‌شود و در خروجی تنظیمات قالب قرار نمی‌گیرد.</p>
 		<p>توکن: <?php echo Bale::token() ? 'ثبت شده' : 'ثبت نشده'; ?></p>
 		<?php

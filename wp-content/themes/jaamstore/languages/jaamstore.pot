@@ -562,6 +562,10 @@ msgstr ""
 msgid "تغییر ذخیره‌نشده‌ای ندارید"
 msgstr ""
 
+#: inc/Staff/Guard.php:91
+msgid "تغییر متوقف شد؛ ارسال هشدار به همه مدیران قبلی بله تأیید نشد."
+msgstr ""
+
 #: assets/js/admin-panel.js:417
 msgid "تغییرات ذخیره‌نشده این بخش لغو شوند؟"
 msgstr ""

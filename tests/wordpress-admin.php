@@ -457,6 +457,34 @@ $offline=false;
 $wpdb->query("UPDATE {$wpdb->prefix}jaam_delivery SET due=1 WHERE sent=0");
 JaamStore\Staff\Bale::flush();
 $expect(count($messages)===6,'failed chats delivered on retry');
+$messages=[];
+$priv=wp_insert_user(['user_login'=>'guard-probe','role'=>'administrator','user_pass'=>wp_generate_password()]);
+$expect(!is_wp_error($priv) && count($messages)===2,'one admin creation alert per chat');
+$messages=[];
+$probePassword=wp_generate_password();
+wp_update_user(['ID'=>$priv,'user_pass'=>$probePassword]);
+$expect(count($messages)===2 && !str_contains(wp_json_encode($messages),$probePassword),'privileged password preflight without password');
+$offline=true;
+$abortGuard=static fn()=>static function(){throw new RuntimeException('guard-stopped');};
+add_filter('wp_die_handler',$abortGuard,PHP_INT_MAX);
+$blocked=static function($callback) use ($expect){
+    try { $callback(); $expect(false,'expected failed security notification to stop write'); }
+    catch(RuntimeException $e){$expect($e->getMessage()==='guard-stopped','blocked before write');}
+};
+$beforeHash=get_userdata($priv)->user_pass;
+$blocked(static fn()=>wp_update_user(['ID'=>$priv,'user_pass'=>wp_generate_password()]));
+$blocked(static fn()=>reset_password(get_userdata($priv),wp_generate_password()));
+$expect(get_userdata($priv)->user_pass===$beforeHash,'old password retained');
+$blocked(static fn()=>wp_insert_user(['user_login'=>'guard-blocked','role'=>'administrator','user_pass'=>wp_generate_password()]));
+$expect(!username_exists('guard-blocked'),'no partial admin creation');
+$blocked(static fn()=>get_userdata($editor)->set_role('administrator'));
+$expect(!user_can($editor,'manage_options'),'promotion denied');
+$_POST=$_REQUEST=['_wpnonce'=>wp_create_nonce('jaam_staff'),'ids'=>'333','token'=>'replacement:offline'];
+$blocked(static fn()=>JaamStore\Staff\Panel::save());
+$expect(JaamStore\Staff\Bale::token()==='fixture:offlinetest' && JaamStore\Staff\Bale::settings()['ids']===['111','222'],'old token and recipients retained');
+$_POST=$_REQUEST=[];
+remove_filter('wp_die_handler',$abortGuard,PHP_INT_MAX);
+wp_delete_user($priv);
 remove_filter('pre_http_request',$mock,10);
 delete_option('jaam_staff_settings');
 delete_option('jaam_bale_secret');
