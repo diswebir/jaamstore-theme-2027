@@ -10,7 +10,9 @@ get_header(); ?>
 while ( have_posts() ) :
 	the_post();
 	get_template_part( 'template-parts/ui/crumbs' );
-	get_template_part( 'template-parts/ui/page-head' );
+	if ( jaam_settings( 'appearance' )['page_title'] ) {
+		get_template_part( 'template-parts/ui/page-head' );
+	}
 	?>
 	<article class="jaam-entry classic-page">
 	<?php

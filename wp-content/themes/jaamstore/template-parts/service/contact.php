@@ -15,7 +15,7 @@ $contact = jaam_settings( 'contact' ); ?>
 		<?php
 		if ( $contact['map'] ) :
 			?>
-			<a class="button yellow" href="<?php echo esc_url( $contact['map'] ); ?>"><?php esc_html_e( 'مسیریابی روی نقشه', 'jaamstore' ); ?></a><?php endif; ?>
+			<a class="button yellow" href="<?php echo esc_url( $contact['map'] ); ?>"><?php echo esc_html( jaam_label( 'customer', 'map' ) ); ?></a><?php endif; ?>
 	</div>
 	<?php
 	if ( $art ) :
@@ -68,5 +68,5 @@ foreach ( array(
 	<?php
 	if ( $channel['url'] ) :
 		?>
-		<a href="<?php echo esc_url( $channel['url'] ); ?>"><?php esc_html_e( 'ارتباط با شعبه', 'jaamstore' ); ?></a><?php endif; ?>
+		<a href="<?php echo esc_url( $channel['url'] ); ?>"><?php echo esc_html( jaam_label( 'customer', 'branch' ) ); ?></a><?php endif; ?>
 <?php endforeach; ?>

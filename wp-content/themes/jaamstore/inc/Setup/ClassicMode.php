@@ -55,6 +55,7 @@ final class ClassicMode {
 			static function () {
 				// Leave dependencies registered for gateways and third-party integrations.
 				if (
+					( defined( 'ELEMENTOR_VERSION' ) && is_page() && ( is_page_template( 'page-templates/template-builder.php' ) || 'builder' === get_post_meta( get_queried_object_id(), '_elementor_edit_mode', true ) ) ) ||
 					( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) ||
 					( function_exists( 'is_checkout' ) && is_checkout() && 'online' === jaam_settings( 'orders' )['mode'] )
 				) {

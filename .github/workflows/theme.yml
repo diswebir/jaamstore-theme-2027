@@ -152,6 +152,18 @@ jobs:
           wait "$writer" || failed=1
           wait "$contender" || failed=1
           test "$failed" = 0
+          if [[ '${{ matrix.wp }}' == '7.2' ]]; then
+            wp plugin install elementor --activate --user=fixture
+            wp eval-file "$root/tests/wordpress-elementor.php" --user=fixture
+            php -S 127.0.0.1:8898 "$root/tests/clean-router.php" >"$RUNNER_TEMP/elementor.log" 2>&1 &
+            server=$!
+            curl --retry 4 --retry-connrefused -fsS http://127.0.0.1:8898/ >"$RUNNER_TEMP/builder.html"
+            for marker in jaam-builder elementor-heading-title JaamElementorHeading site-header; do
+              grep -Fq "$marker" "$RUNNER_TEMP/builder.html" || { echo "::error::Missing Elementor front page marker $marker"; exit 1; }
+            done
+            kill "$server"
+            echo '::notice::Elementor heading and JaamStore header rendered on static front page'
+          fi
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML"

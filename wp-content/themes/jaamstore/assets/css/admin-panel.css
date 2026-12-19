@@ -50,3 +50,7 @@
 .j-layout nav a[data-unsaved]::after { content:' • ذخیره نشده';font-size:11px; }
 .j-field .wp-picker-container { max-width:100%; }
 .j-field .wp-picker-container .wp-color-result { max-width:100%;white-space:normal;height:auto; }
+
+@media(min-width:961px){.j-layout nav{max-height:calc(100vh - 72px);overflow:auto}}
+.jaam-panel .j-group>strong{display:block;margin-bottom:12px;font-size:15px}
+.jaam-panel .j-group{padding:14px;border-radius:12px;background:#f7f8fa}

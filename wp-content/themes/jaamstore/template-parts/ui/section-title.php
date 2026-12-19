@@ -9,7 +9,7 @@
 		?>
 		<?php if ( ! empty( $args['url'] ) ) : ?>
 			<a class="all-link" href="<?php echo esc_url( $args['url'] ); ?>">
-				<?php echo esc_html( $args['label'] ?? __( 'مشاهده همه', 'jaamstore' ) ), wp_kses( Icons::get( 'arrow-left', 18 ), \JaamStore\UI\Icons::allowed() ); ?>
+				<?php echo esc_html( $args['label'] ?? jaam_label( 'general', 'all' ) ), wp_kses( Icons::get( 'arrow-left', 18 ), \JaamStore\UI\Icons::allowed() ); ?>
 			</a>
 		<?php endif; ?>
 	</div>

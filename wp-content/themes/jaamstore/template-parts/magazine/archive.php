@@ -40,7 +40,7 @@ if ( $home ) {
 	echo 'aria-current="page"';
 }
 ?>
-><?php esc_html_e( 'همه مقاله‌ها', 'jaamstore' ); ?></a>
+><?php echo esc_html( jaam_label( 'journal', 'all_posts' ) ); ?></a>
 <?php foreach ( get_categories( array( 'hide_empty' => false ) ) as $topic ) : ?>
 <a href="<?php echo esc_url( get_category_link( $topic ) ); ?>"
 	<?php

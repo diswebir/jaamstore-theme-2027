@@ -97,6 +97,6 @@ foreach ( $items as $row ) :
 	<?php
 endforeach; if ( $orbs ) :
 	?>
-	<a href="<?php echo esc_url( MegaMenuResolver::route( 'categories' ) ); ?>"><span class="category-orb all-cats"><?php echo wp_kses( Icons::get( 'layout-grid' ), \JaamStore\UI\Icons::allowed() ); ?></span><b><?php esc_html_e( 'همه دسته‌ها', 'jaamstore' ); ?></b></a><?php endif; ?></div>
+	<a href="<?php echo esc_url( MegaMenuResolver::route( 'categories' ) ); ?>"><span class="category-orb all-cats"><?php echo wp_kses( Icons::get( 'layout-grid' ), \JaamStore\UI\Icons::allowed() ); ?></span><b><?php echo esc_html( jaam_label( 'general', 'categories' ) ); ?></b></a><?php endif; ?></div>
 <?php if ( ! $orbs ) {
 	echo '</section>';} ?>

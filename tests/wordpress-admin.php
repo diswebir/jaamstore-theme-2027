@@ -48,7 +48,7 @@ if (getenv('JAAM_NAV_HTML')) {
         'images'=>JaamStore\Admin\ThemeOptions\StudioPresets::all(),
     ]));
 }
-$expect(substr_count($panel,'data-tab=') === 7,'rendered tab count');
+$expect(substr_count($panel,'data-tab=') === 10,'rendered tab count');
 // Exercise WordPress upload handling and attachment cleanup without remote media.
 $tmp = wp_tempnam('jaam.png');
 copy(get_theme_file_path('assets/images/fallbacks/product-xiaomi.png'), $tmp);
@@ -156,6 +156,11 @@ foreach (['contact','header','home','shop','orders'] as $section) {
     [, $result] = $send('save',$values,AjaxHandlers::revision(),$section);
     $expect($result['success'] && jaam_settings($section) === $values && jaam_settings('brand')['name'] === $brand['name'], 'round trip: '.$section);
 }
+$legacy=$backup;
+$legacy['version']=1;
+unset($legacy['settings']['labels'],$legacy['settings']['appearance'],$legacy['settings']['placements']);
+[, $result]=$send('import',$legacy,AjaxHandlers::revision());
+$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===2,'legacy import retains current design');
 $before = AjaxHandlers::revision();
 $incomplete = $backup;
 unset($incomplete['settings']['orders']);

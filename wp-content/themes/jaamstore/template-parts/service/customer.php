@@ -16,14 +16,14 @@ get_header(); ?>
 	foreach ( array(
 		'wishlist' => array( 'heart', esc_html__( 'علاقه‌مندی‌ها', 'jaamstore' ) ),
 		'compare'  => array( 'arrow-right-left', esc_html__( 'مقایسه', 'jaamstore' ) ),
-		'cart'     => array( 'shopping-cart', esc_html__( 'سبد خرید', 'jaamstore' ) ),
-		'tracing'  => array( 'package-check', esc_html__( 'پیگیری سفارش', 'jaamstore' ) ),
+		'cart'     => array( 'shopping-cart', esc_html( jaam_label( 'customer', 'cart' ) ) ),
+		'tracing'  => array( 'package-check', esc_html( jaam_label( 'customer', 'track' ) ) ),
 	) as $key => [$icon, $title] ) :
 		?>
 <a href="<?php echo esc_url( Nav::route( $key ) ); ?>"><?php echo wp_kses( Icons::get( $icon ), \JaamStore\UI\Icons::allowed() ); ?><strong><?php echo esc_html( $title ); ?></strong><i hidden data-count="<?php echo esc_attr( $key ); ?>"></i></a>
 	<?php endforeach; ?></div>
 	<?php if ( is_user_logged_in() && ! is_wc_endpoint_url() ) : ?>
-<h2><?php esc_html_e( 'سفارش‌های من', 'jaamstore' ); ?></h2>
+<h2><?php echo esc_html( jaam_label( 'customer', 'orders' ) ); ?></h2>
 		<?php
 		$history = wc_get_orders(
 			array(
@@ -45,13 +45,13 @@ endif;
 	<?php echo do_shortcode( '[woocommerce_my_account]' ); ?></section>
 <?php elseif ( 'tracing' === $page ) : ?>
 <section class="tracking-area"><p><?php echo esc_html( $config['tracking'] ); ?></p>
-<form class="form-panel" id="tracking"><label><?php esc_html_e( 'کد پیگیری یا شماره سفارش', 'jaamstore' ); ?><input required name="code" dir="ltr" maxlength="32"></label>
-<label><?php esc_html_e( 'موبایل', 'jaamstore' ); ?><input required name="mobile" type="tel" dir="ltr" maxlength="13"></label><button class="button yellow"><?php esc_html_e( 'پیگیری سفارش', 'jaamstore' ); ?></button></form>
+<form class="form-panel" id="tracking"><label><?php echo esc_html( jaam_label( 'customer', 'tracking_code' ) ); ?><input required name="code" dir="ltr" maxlength="32"></label>
+<label><?php esc_html_e( 'موبایل', 'jaamstore' ); ?><input required name="mobile" type="tel" dir="ltr" maxlength="13"></label><button class="button yellow"><?php echo esc_html( jaam_label( 'customer', 'track' ) ); ?></button></form>
 <div class="tracking-result" aria-live="polite"></div></section>
 <?php else : ?>
 <ol class="order-steps">
 	<?php
-	foreach ( array( esc_html__( 'سبد خرید', 'jaamstore' ), esc_html__( 'مشخصات تحویل', 'jaamstore' ), esc_html__( 'ثبت درخواست', 'jaamstore' ) ) as $i => $label ) :
+	foreach ( array( esc_html( jaam_label( 'customer', 'cart' ) ), esc_html( jaam_label( 'customer', 'delivery' ) ), esc_html__( 'ثبت درخواست', 'jaamstore' ) ) as $i => $label ) :
 		?>
 	<li
 		<?php
@@ -74,9 +74,9 @@ endif;
 				null,
 				array(
 					'icon'        => 'shopping-cart',
-					'title'       => esc_html__( 'سبد خرید خالی است', 'jaamstore' ),
-					'description' => esc_html__( 'برای افزودن کالا به فروشگاه بروید.', 'jaamstore' ),
-					'label'       => esc_html__( 'مشاهده فروشگاه', 'jaamstore' ),
+					'title'       => esc_html( jaam_label( 'customer', 'empty' ) ),
+					'description' => esc_html( jaam_label( 'customer', 'empty_hint' ) ),
+					'label'       => esc_html( jaam_label( 'customer', 'store' ) ),
 					'url'         => Nav::route( 'shop' ),
 				)
 			);
@@ -89,22 +89,22 @@ endif;
 			?>
 			<section class="cart-items" aria-live="polite"></section>
 	<?php else : ?>
-<form id="inquiry" class="form-panel"><h2><?php esc_html_e( 'مشخصات تحویل', 'jaamstore' ); ?></h2>
+<form id="inquiry" class="form-panel"><h2><?php echo esc_html( jaam_label( 'customer', 'delivery' ) ); ?></h2>
 <label><?php esc_html_e( 'نام و نام خانوادگی', 'jaamstore' ); ?><input required autocomplete="name" minlength="3" maxlength="100" name="name"></label>
 <label><?php esc_html_e( 'شماره موبایل', 'jaamstore' ); ?><input required type="tel" autocomplete="tel" dir="ltr" name="mobile" maxlength="13"></label>
 <label><?php esc_html_e( 'نشانی کامل', 'jaamstore' ); ?><textarea required autocomplete="street-address" name="address" minlength="10" maxlength="500"></textarea></label>
-<button class="button yellow" disabled><?php esc_html_e( 'ثبت درخواست سفارش', 'jaamstore' ); ?></button></form>
+<button class="button yellow" disabled><?php echo esc_html( jaam_label( 'customer', 'submit' ) ); ?></button></form>
 	<?php endif; ?>
-<aside class="summary-wrap"><div class="summary-box"><h2><?php esc_html_e( 'خلاصه سفارش', 'jaamstore' ); ?></h2><div data-total></div><p><?php echo esc_html( $config['shipping'] ); ?></p><p><?php echo esc_html( $config['guide'] ); ?></p>
+<aside class="summary-wrap"><div class="summary-box"><h2><?php echo esc_html( jaam_label( 'customer', 'summary' ) ); ?></h2><div data-total></div><p><?php echo esc_html( $config['shipping'] ); ?></p><p><?php echo esc_html( $config['guide'] ); ?></p>
 		<?php
 		if ( 'cart' === $page ) :
 			?>
-			<a hidden class="button yellow" data-next href="<?php echo esc_url( Nav::route( 'checkout' ) ); ?>"><?php esc_html_e( 'ادامه خرید و تسویه', 'jaamstore' ); ?></a>
+			<a hidden class="button yellow" data-next href="<?php echo esc_url( Nav::route( 'checkout' ) ); ?>"><?php echo esc_html( jaam_label( 'customer', 'checkout' ) ); ?></a>
 			<?php
 	else :
 		?>
-		<a class="back-cart" href="<?php echo esc_url( Nav::route( 'cart' ) ); ?>"><?php esc_html_e( 'بازگشت به سبد خرید', 'jaamstore' ); ?></a><?php endif; ?></div></aside></div>
-<div class="success-box" hidden><h2><?php echo esc_html( $config['success'] ); ?></h2><div class="code-box"><bdi dir="ltr"></bdi><button><?php esc_html_e( 'کپی کد پیگیری', 'jaamstore' ); ?></button></div><a href="<?php echo esc_url( Nav::route( 'tracing' ) ); ?>"><?php esc_html_e( 'پیگیری سفارش', 'jaamstore' ); ?></a></div>
+		<a class="back-cart" href="<?php echo esc_url( Nav::route( 'cart' ) ); ?>"><?php echo esc_html( jaam_label( 'customer', 'return_cart' ) ); ?></a><?php endif; ?></div></aside></div>
+<div class="success-box" hidden><h2><?php echo esc_html( $config['success'] ); ?></h2><div class="code-box"><bdi dir="ltr"></bdi><button><?php echo esc_html( jaam_label( 'customer', 'copy' ) ); ?></button></div><a href="<?php echo esc_url( Nav::route( 'tracing' ) ); ?>"><?php echo esc_html( jaam_label( 'customer', 'track' ) ); ?></a></div>
 		<?php
 	endif;
 endif;

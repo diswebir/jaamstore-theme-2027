@@ -8,9 +8,9 @@ get_template_part(
 	'template-parts/ui/empty-state',
 	null,
 	array(
-		'title' => esc_html__( 'هنوز محصولی نشان نکرده‌اید', 'jaamstore' ),
+		'title' => esc_html( jaam_label( 'catalog', 'wishlist' ) ),
 		'icon'  => 'heart',
-		'label' => esc_html__( 'مشاهده فروشگاه', 'jaamstore' ),
+		'label' => esc_html( jaam_label( 'customer', 'store' ) ),
 		'url'   => JaamStore\Navigation\MegaMenuResolver::route( 'shop' ),
 	)
 );
@@ -21,7 +21,7 @@ get_template_part(
 	'template-parts/catalog/product-rail',
 	null,
 	array(
-		'title'    => esc_html__( 'محصولات پیشنهادی', 'jaamstore' ),
+		'title'    => esc_html( jaam_label( 'catalog', 'recommended' ) ),
 		'source'   => 'latest',
 		'count'    => 8,
 		'category' => 0,

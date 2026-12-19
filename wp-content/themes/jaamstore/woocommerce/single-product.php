@@ -42,7 +42,7 @@ while ( have_posts() ) :
 <button class="detail-zoom" data-modal-open="image-viewer"><img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><span><?php echo wp_kses( Icons::get( 'expand' ), \JaamStore\UI\Icons::allowed() ); ?></span></button></div>
 	<?php $render_thumbnails(); ?></div>
 <dialog class="modal image-viewer" id="image-viewer" aria-label="<?php esc_attr_e( 'نمایش تصویر محصول', 'jaamstore' ); ?>"><div class="modal-inside"><button data-modal-close aria-label="<?php esc_attr_e( 'بستن', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'x' ), \JaamStore\UI\Icons::allowed() ); ?></button><img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><?php $render_thumbnails(); ?></div></dialog>
-<section class="detail-main"><div class="detail-brand"><a href="<?php echo esc_url( add_query_arg( 'brand', rawurlencode( $product_card['brand'] ), Nav::route( 'shop' ) ) ); ?>"><?php echo esc_html( $product_card['brand'] ); ?></a><i></i><?php esc_html_e( 'کد کالا:', 'jaamstore' ); ?> <?php echo esc_html( \JaamStore\Meta::populated( $product->get_sku() ) ?? Normalizer::fa( (string) $product_card['id'] ) ); ?></div>
+<section class="detail-main"><div class="detail-brand"><a href="<?php echo esc_url( add_query_arg( 'brand', rawurlencode( $product_card['brand'] ), Nav::route( 'shop' ) ) ); ?>"><?php echo esc_html( $product_card['brand'] ); ?></a><i></i><?php echo esc_html( jaam_label( 'catalog', 'sku' ) ); ?> <?php echo esc_html( \JaamStore\Meta::populated( $product->get_sku() ) ?? Normalizer::fa( (string) $product_card['id'] ) ); ?></div>
 <h1><?php the_title(); ?></h1><p class="detail-caption"><?php echo esc_html( $product_card['caption'] ); ?></p>
 	<?php
 	if ( ! $product->is_type( 'variable' ) ) :
@@ -53,29 +53,33 @@ while ( have_posts() ) :
 			?>
 		<span><i style="background:<?php echo esc_attr( sanitize_hex_color( $color['color'] ) ); ?>"></i><?php echo esc_html( $color['title'] ); ?></span><?php endforeach; ?></div><?php endif; ?>
 	<?php
-	if ( $product_card['summary'] ) :
+	if ( $product_card['summary'] && jaam_dimension( 'features' ) ) :
 		?>
-		<h2><?php esc_html_e( 'ویژگی‌های اصلی', 'jaamstore' ); ?></h2><dl class="summary-features">
+		<h2><?php echo esc_html( jaam_label( 'catalog', 'features' ) ); ?></h2><dl class="summary-features">
 		<?php
-		foreach ( array_slice( $product_card['summary'], 0, 6, true ) as $key => $value ) :
+		foreach ( array_slice( $product_card['summary'], 0, jaam_dimension( 'features' ), true ) as $key => $value ) :
 			?>
 		<div><dt><?php echo esc_html( $key ); ?></dt><dd><bdi><?php echo esc_html( $value ); ?></bdi></dd></div><?php endforeach; ?></dl><?php endif; ?>
-<a class="text-action" href="#specs"><?php esc_html_e( 'مشاهده مشخصات کامل', 'jaamstore' ); ?></a></section>
-<aside class="summary buy-box"><div class="seller-line"><?php echo wp_kses( Icons::get( 'badge-check' ), \JaamStore\UI\Icons::allowed() ), esc_html( jaam_settings( 'brand' )['name'] ); ?></div><p><?php esc_html_e( 'تضمین اصالت کالا · ارسال به سراسر ایران', 'jaamstore' ); ?></p>
-	<?php Shell::support(); ?><div class="price detail-price"><?php Shop::money( $product_card ); ?></div>
+<a class="text-action" href="#specs"><?php echo esc_html( jaam_label( 'catalog', 'spec_link' ) ); ?></a></section>
+<aside class="summary buy-box"><div class="seller-line"><?php echo wp_kses( Icons::get( 'badge-check' ), \JaamStore\UI\Icons::allowed() ), esc_html( jaam_settings( 'brand' )['name'] ); ?></div><p><?php echo esc_html( jaam_label( 'catalog', 'promise' ) ); ?></p>
+	<?php
+	jaam_placement( 'buy' );
+	Shell::support();
+	?>
+	<div class="price detail-price"><?php Shop::money( $product_card ); ?></div>
 <div class="jaam-color-data" hidden data-key="<?php echo esc_attr( $product_card['color_key'] ); ?>" data-colors="<?php echo esc_attr( wp_json_encode( $product_card['colors'] ) ); ?>"></div>
 	<?php
 	if ( $product_card['canOrder'] ) :
 		woocommerce_template_single_add_to_cart();
 	elseif ( 'inquiry' === $product_card['mode'] ) :
 		?>
-		<a class="button yellow" href="<?php echo esc_url( Nav::route( 'contact' ) ); ?>"><?php esc_html_e( 'استعلام از فروشگاه', 'jaamstore' ); ?></a>
+		<a class="button yellow" href="<?php echo esc_url( Nav::route( 'contact' ) ); ?>"><?php echo esc_html( jaam_label( 'catalog', 'inquiry' ) ); ?></a>
 			<?php
 endif;
 		Shop::actions( $product_card, true );
 	?>
 	</aside></div>
-<section class="specs-panel" id="specs"><div class="segmented-tabs"><button aria-pressed="true"><?php esc_html_e( 'مشخصات فنی', 'jaamstore' ); ?></button><button aria-pressed="false"><?php esc_html_e( 'درباره محصول', 'jaamstore' ); ?></button></div>
+<section class="specs-panel" id="specs"><div class="segmented-tabs"><button aria-pressed="true"><?php echo esc_html( jaam_label( 'catalog', 'specs' ) ); ?></button><button aria-pressed="false"><?php echo esc_html( jaam_label( 'catalog', 'about' ) ); ?></button></div>
 <div data-pane>
 	<?php
 	foreach ( $product_card['groups'] as $name => $rows ) :
@@ -106,13 +110,13 @@ endforeach;
 	?>
 </div></section>
 	<?php
-	if ( $product->get_category_ids() ) {
+	if ( $product->get_category_ids() && jaam_dimension( 'related_products' ) ) {
 		get_template_part(
 			'template-parts/catalog/product-rail',
 			null,
 			array(
-				'title'    => esc_html__( 'محصولات مشابه', 'jaamstore' ),
-				'count'    => 8,
+				'title'    => esc_html( jaam_label( 'catalog', 'similar' ) ),
+				'count'    => jaam_dimension( 'related_products' ),
 				'category' => $product->get_category_ids(),
 				'source'   => 'latest',
 				'exclude'  => $product_card['id'],

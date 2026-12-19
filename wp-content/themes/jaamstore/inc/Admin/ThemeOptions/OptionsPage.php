@@ -81,6 +81,9 @@ final class OptionsPage {
 								<label class="button"><?php esc_html_e( 'درون‌ریزی JSON', 'jaamstore' ); ?><input type="file" accept=".json" hidden></label>
 								<button type="button" class="button" data-tool="index"><?php esc_html_e( 'پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی', 'jaamstore' ); ?></button>
 							</div>
+							<h3><?php esc_html_e( 'طراحی برگه با المنتور', 'jaamstore' ); ?></h3>
+							<p><?php esc_html_e( 'برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و تسویه را تغییر ندهید.', 'jaamstore' ); ?></p>
+							<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><?php esc_html_e( 'مدیریت برگه‌ها', 'jaamstore' ); ?></a>
 							<?php Permalinks::tools(); ?>
 						<?php else : ?>
 							<?php Fields::render( $key, $schema[ $key ], jaam_settings( $key ) ); ?>

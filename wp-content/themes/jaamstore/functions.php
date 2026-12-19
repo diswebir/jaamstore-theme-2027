@@ -38,3 +38,37 @@ function jaam_settings( string $section ): array {
 	$sections[ $key ] = JaamStore\Admin\Fields::clean( $schema[ $section ] ?? array(), $raw );
 	return $sections[ $key ];
 }
+
+/** Keep action labels accessible when an editor clears a text field. */
+function jaam_label( string $group, string $key ): string {
+	$value = trim( jaam_settings( 'labels' )[ $group ][ $key ] );
+	return '' !== $value ? $value : JaamStore\Admin\ThemeOptions\OptionsSchema::fields()['labels'][ $group ]['rules'][ $key ]['initial'];
+}
+
+/** Numeric choices are restricted to the options exposed by the classic editor. */
+function jaam_dimension( string $key ): int {
+	return (int) substr( jaam_settings( 'appearance' )[ $key ], 1 );
+}
+
+/** Render optional editor blocks without issuing queries for empty locations. */
+function jaam_placement( string $position ): void {
+	foreach ( jaam_settings( 'placements' )['items'] as $item ) {
+		if ( ! $item['enabled'] || $position !== $item['position'] || ( $item['page'] && ! is_page( $item['page'] ) ) ) {
+			continue;
+		}
+		$visible = match ( $item['scope'] ) {
+			'all' => true,
+			'home' => is_front_page(),
+			'shop' => is_post_type_archive( 'product' ) || is_tax( array( 'product_cat', 'product_tag' ) ),
+			'product' => is_singular( 'product' ),
+			'blog' => is_singular( 'post' ) || ( is_home() && ! is_front_page() ) || is_category() || is_tag() || ( get_option( 'page_for_posts' ) && is_page( (int) get_option( 'page_for_posts' ) ) ),
+			'search' => is_search(),
+			'pages' => is_page(),
+			'missing' => is_404(),
+			default => false,
+		};
+		if ( $visible ) {
+			get_template_part( 'template-parts/ui/placement', null, $item );
+		}
+	}
+}

@@ -2,6 +2,11 @@
 use JaamStore\Navigation\MegaMenuResolver as Nav;
 use JaamStore\UI\Icons;
 use JaamStore\Admin\ThemeOptions\StudioPresets as Art;
+// WordPress prioritizes front-page.php over the selected page template.
+if ( is_page_template( 'page-templates/template-builder.php' ) ) {
+	get_template_part( 'page-templates/template-builder' );
+	return;
+}
 get_header();
 $home          = jaam_settings( 'home' );
 $brand         = jaam_settings( 'brand' );

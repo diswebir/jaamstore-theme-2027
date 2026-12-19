@@ -7,13 +7,16 @@ final class OptionsSchema {
 
 	public const KEY  = 'jaamstore_options';
 	public const TABS = array(
-		'brand'   => 'هویت و تنظیمات عمومی',
-		'contact' => 'تماس و شبکه‌ها',
-		'header'  => 'هدر و مگامنو',
-		'home'    => 'صفحه اصلی',
-		'shop'    => 'فروشگاه و ویژگی‌ها',
-		'orders'  => 'ثبت و پیگیری سفارش',
-		'tools'   => 'ابزارها و پشتیبان‌گیری',
+		'brand'      => 'هویت و تنظیمات عمومی',
+		'contact'    => 'تماس و شبکه‌ها',
+		'header'     => 'هدر و مگامنو',
+		'home'       => 'صفحه اصلی',
+		'shop'       => 'فروشگاه و ویژگی‌ها',
+		'orders'     => 'ثبت و پیگیری سفارش',
+		'appearance' => 'ظاهر و چیدمان',
+		'labels'     => 'متن‌های فروشگاه',
+		'placements' => 'بنرها و محتوای سفارشی',
+		'tools'      => 'ابزارها و پشتیبان‌گیری',
 	);
 	/**
 	 * Return dashboard tabs in display order.
@@ -22,13 +25,16 @@ final class OptionsSchema {
 	 */
 	public static function tabs(): array {
 		return array(
-			'brand'   => __( 'هویت و تنظیمات عمومی', 'jaamstore' ),
-			'contact' => __( 'تماس و شبکه‌ها', 'jaamstore' ),
-			'header'  => __( 'هدر و مگامنو', 'jaamstore' ),
-			'home'    => __( 'صفحه اصلی', 'jaamstore' ),
-			'shop'    => __( 'فروشگاه و ویژگی‌ها', 'jaamstore' ),
-			'orders'  => __( 'ثبت و پیگیری سفارش', 'jaamstore' ),
-			'tools'   => __( 'ابزارها و پشتیبان‌گیری', 'jaamstore' ),
+			'brand'      => __( 'هویت و تنظیمات عمومی', 'jaamstore' ),
+			'contact'    => __( 'تماس و شبکه‌ها', 'jaamstore' ),
+			'header'     => __( 'هدر و مگامنو', 'jaamstore' ),
+			'home'       => __( 'صفحه اصلی', 'jaamstore' ),
+			'shop'       => __( 'فروشگاه و ویژگی‌ها', 'jaamstore' ),
+			'orders'     => __( 'ثبت و پیگیری سفارش', 'jaamstore' ),
+			'appearance' => __( 'ظاهر و چیدمان', 'jaamstore' ),
+			'labels'     => __( 'متن‌های فروشگاه', 'jaamstore' ),
+			'placements' => __( 'بنرها و محتوای سفارشی', 'jaamstore' ),
+			'tools'      => __( 'ابزارها و پشتیبان‌گیری', 'jaamstore' ),
 		);
 	}
 	public const ORBS = array(
@@ -325,6 +331,7 @@ final class OptionsSchema {
 				),
 			),
 		);
+		$schema += Customization::fields();
 		return $schema;
 	}
 

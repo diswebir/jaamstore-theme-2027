@@ -784,3 +784,10 @@ html:has(dialog.modal[open]), body:has(dialog.modal[open]) { overflow: hidden; }
 .jaam-entry table { display: block; overflow-x: auto; }
 .jaam-entry :is(th,td) { padding: .6em; border: 1px solid var(--line); }
 .jaam-entry :is(img,figure) { max-width: 100%; height: auto; }
+
+.jaam-placement { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; text-align:center; gap:12px; padding:16px; overflow-wrap:anywhere; }
+.jaam-placement > * { min-width:0; max-width:100%; }
+.jaam-placement img { height:auto; border-radius:var(--radius); }
+.jaam-placement-notice { background:var(--notice,var(--ink)); color:var(--notice_text,#fff); padding:8px 4vw; }
+.jaam-placement-notice a:not(.button) { text-decoration:underline; }
+.jaam-placement-header,.jaam-placement-footer { width:var(--wrap); margin-inline:auto; }

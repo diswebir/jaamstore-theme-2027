@@ -258,7 +258,7 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
         JSON.parse(fs.readFileSync(fixture + '.choices', 'utf8')),
       );
       await p.addScriptTag({ path: path.join(root, 'js/admin-panel.js') });
-      for (const id of ['brand', 'contact', 'header', 'shop', 'orders', 'tools', 'home']) {
+      for (const id of ['brand', 'contact', 'header', 'shop', 'orders', 'tools', 'appearance', 'labels', 'placements', 'home']) {
         await click(`nav a[href="#${id}"]`);
         await visible(`[data-tab="${id}"]`);
       }
@@ -359,7 +359,7 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       assert.equal((await values('licenses')).license_icon, icon);
       assert.deepEqual(errors, []);
       console.log('Browser: product, category, article and service metaboxes OK');
-      console.log('Browser: seven admin tabs, WP jQuery UI drag and gallery selection OK');
+      console.log('Browser: ten admin tabs, WP jQuery UI drag and gallery selection OK');
     }
   } finally {
     await browser.close();

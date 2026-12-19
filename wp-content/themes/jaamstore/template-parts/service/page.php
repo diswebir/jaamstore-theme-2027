@@ -10,10 +10,10 @@ get_header(); ?>
 		?>
 	<div class="service-layout">
 		<aside class="service-navigation">
-			<h2><?php esc_html_e( 'خدمات مشتریان', 'jaamstore' ); ?></h2>
+			<h2><?php echo esc_html( jaam_label( 'general', 'services' ) ); ?></h2>
 			<?php
 			foreach ( array(
-				'tracing'  => esc_html__( 'پیگیری سفارش', 'jaamstore' ),
+				'tracing'  => esc_html( jaam_label( 'customer', 'track' ) ),
 				'faq'      => esc_html__( 'سوالات متداول', 'jaamstore' ),
 				'terms'    => esc_html__( 'قوانین و مقررات', 'jaamstore' ),
 				'licenses' => esc_html__( 'مجوزهای فروشگاه', 'jaamstore' ),

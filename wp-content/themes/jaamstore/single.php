@@ -29,12 +29,12 @@ while ( have_posts() ) :
 	?>
 <div class="read-layout">
 	<aside class="read-sidebar">
-		<div class="type-size"><?php esc_html_e( 'اندازه متن', 'jaamstore' ); ?><div>
+		<div class="type-size"><?php echo esc_html( jaam_label( 'journal', 'size' ) ); ?><div>
 			<button data-delta="-1" aria-label="<?php esc_attr_e( 'کوچک‌تر', 'jaamstore' ); ?>">−</button><b aria-live="polite">۱۷</b>
 			<button data-delta="1" aria-label="<?php esc_attr_e( 'بزرگ‌تر', 'jaamstore' ); ?>">+</button>
 		</div></div>
 		<?php
-		if ( $parsed['toc'] ) :
+		if ( $parsed['toc'] && jaam_settings( 'appearance' )['toc'] ) :
 			ob_start();
 			?>
 		<nav aria-label="<?php esc_attr_e( 'فهرست مطالب', 'jaamstore' ); ?>">
@@ -43,8 +43,8 @@ while ( have_posts() ) :
 		<?php endforeach; ?>
 		</nav>
 			<?php $toc = ob_get_clean(); ?>
-		<div class="toc"><h3><?php esc_html_e( 'فهرست مطالب', 'jaamstore' ); ?></h3><?php echo wp_kses_post( $toc ); ?></div>
-		<details class="toc-mobile"><summary><?php esc_html_e( 'فهرست مطالب', 'jaamstore' ); ?></summary><?php echo wp_kses_post( $toc ); ?></details>
+		<div class="toc"><h3><?php echo esc_html( jaam_label( 'journal', 'toc' ) ); ?></h3><?php echo wp_kses_post( $toc ); ?></div>
+		<details class="toc-mobile"><summary><?php echo esc_html( jaam_label( 'journal', 'toc' ) ); ?></summary><?php echo wp_kses_post( $toc ); ?></details>
 		<?php endif; ?>
 	</aside>
 	<article class="article-detail">
@@ -66,26 +66,27 @@ while ( have_posts() ) :
 		wp_link_pages();
 		?>
 		</div>
-		<div class="article-end"><a href="<?php echo esc_url( Nav::route( 'blog' ) ); ?>"><?php esc_html_e( 'همه مقاله‌ها', 'jaamstore' ); ?></a><a href="#jaam-top"><?php esc_html_e( 'بازگشت به بالا', 'jaamstore' ); ?></a></div>
+		<div class="article-end"><a href="<?php echo esc_url( Nav::route( 'blog' ) ); ?>"><?php echo esc_html( jaam_label( 'journal', 'all_posts' ) ); ?></a><a href="#jaam-top"><?php echo esc_html( jaam_label( 'general', 'back' ) ); ?></a></div>
 		<?php
-		if ( comments_open() || get_comments_number() ) {
+		jaam_placement( 'article' );
+		if ( jaam_settings( 'appearance' )['comments'] && ( comments_open() || get_comments_number() ) ) {
 			comments_template();
 		}
 		?>
 	</article>
 </div>
 	<?php
-	$related = $topics ? get_posts(
+	$related = $topics && jaam_dimension( 'related_posts' ) ? get_posts(
 		array(
 			'category__in' => wp_list_pluck( $topics, 'term_id' ),
 			'exclude'      => array( get_the_ID() ),
-			'numberposts'  => 3,
+			'numberposts'  => jaam_dimension( 'related_posts' ),
 			'has_password' => false,
 		)
 	) : array();
 	if ( $related ) :
 		?>
-<section class="related-posts"><h2><?php esc_html_e( 'مطالب مرتبط', 'jaamstore' ); ?></h2><div class="article-grid">
+<section class="related-posts"><h2><?php echo esc_html( jaam_label( 'journal', 'related' ) ); ?></h2><div class="article-grid">
 		<?php
 		foreach ( $related as $item ) {
 			get_template_part( 'template-parts/magazine/card', null, array( 'item' => $item ) );

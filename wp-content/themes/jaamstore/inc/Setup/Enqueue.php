@@ -4,6 +4,22 @@ namespace JaamStore\Setup;
 
 /** Load only the assets needed by the current view. */
 final class Enqueue {
+	/** Only validated colors and enumerated dimensions enter the inline stylesheet. */
+	public static function design(): string {
+		$vars = '';
+		foreach ( jaam_settings( 'appearance' )['palette'] as $name => $color ) {
+			if ( $color ) {
+				$vars .= "--$name:$color;";
+			}
+		}
+		foreach ( array( 'gap', 'radius' ) as $key ) {
+			$vars .= "--$key:" . jaam_dimension( $key ) . 'px;';
+		}
+		return ':root{' . $vars . '}body{background-color:var(--background,white);font-size:' . jaam_dimension( 'size' ) . 'px}' .
+			'@media(min-width:1281px){:root{--wrap:min(91.3vw,' . jaam_dimension( 'width' ) . 'px)}' .
+			'body .product-grid.shop-product-grid:not(.as-list){grid-template-columns:repeat(' . jaam_dimension( 'columns' ) . ',minmax(0,1fr))}}';
+	}
+
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {
 		add_action(
@@ -58,6 +74,7 @@ final class Enqueue {
 					$file = "assets/css/$name.min.css";
 					wp_enqueue_style( "jaam-$name", get_theme_file_uri( $file ), array(), filemtime( get_theme_file_path( $file ) ) );
 				}
+				wp_add_inline_style( 'jaam-base', self::design() );
 			}
 		);
 	}

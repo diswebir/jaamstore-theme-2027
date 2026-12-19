@@ -101,8 +101,8 @@ foreach ( $routing + array(
 }
 ?>
 <aside class="filter-side"><div class="filter-form">
-<div class="filter-top"><strong><?php esc_html_e( 'فیلترها', 'jaamstore' ); ?></strong><a href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( 'حذف همه', 'jaamstore' ); ?></a><button type="button" data-modal-close><?php esc_html_e( 'بستن', 'jaamstore' ); ?></button></div>
-<label class="toggle-line"><input type="checkbox" role="switch" name="available" value="1" <?php checked( Shop::input( 'available' ), '1' ); ?>> <?php esc_html_e( 'فقط محصولات موجود', 'jaamstore' ); ?></label>
+<div class="filter-top"><strong><?php echo esc_html( jaam_label( 'catalog', 'filters' ) ); ?></strong><a href="<?php echo esc_url( $base ); ?>"><?php echo esc_html( jaam_label( 'catalog', 'clear' ) ); ?></a><button type="button" data-modal-close><?php esc_html_e( 'بستن', 'jaamstore' ); ?></button></div>
+<label class="toggle-line"><input type="checkbox" role="switch" name="available" value="1" <?php checked( Shop::input( 'available' ), '1' ); ?>> <?php echo esc_html( jaam_label( 'catalog', 'available' ) ); ?></label>
 <details open class="filter-group"><summary><?php esc_html_e( 'قیمت (تومان)', 'jaamstore' ); ?></summary><div class="amount-inputs">
 <?php
 foreach ( array(
@@ -117,9 +117,9 @@ foreach ( array(
 	foreach ( $values as $value => $text ) :
 		?>
 		<label><input type="radio" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( (string) $value ); ?>" <?php checked( Shop::input( $key ), (string) $value ); ?>><?php echo esc_html( Normalizer::fa( (string) $text ) ); ?></label><?php endforeach; ?></div></details>
-<?php endforeach; ?><button class="button yellow" name="sort" value="<?php echo esc_attr( \JaamStore\Meta::populated( Shop::input( 'sort' ) ) ?? 'default' ); ?>"><?php esc_html_e( 'اعمال فیلترها', 'jaamstore' ); ?></button></div></aside>
+<?php endforeach; ?><button class="button yellow" name="sort" value="<?php echo esc_attr( \JaamStore\Meta::populated( Shop::input( 'sort' ) ) ?? 'default' ); ?>"><?php echo esc_html( jaam_label( 'catalog', 'apply' ) ); ?></button></div></aside>
 <div class="listing-main">
-<div class="results-toolbar"><button type="button" class="filter-toggle" data-modal-open="filters"><?php esc_html_e( 'فیلترها', 'jaamstore' ); ?></button>
+<div class="results-toolbar"><button type="button" class="filter-toggle" data-modal-open="filters"><?php echo esc_html( jaam_label( 'catalog', 'filters' ) ); ?></button>
 <?php get_template_part( 'template-parts/catalog/sort' ); ?>
 <div class="view-modes">
 <?php

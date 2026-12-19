@@ -1,6 +1,9 @@
 <?php
 use JaamStore\UI\Icons;
 
+if ( ! jaam_settings( 'appearance' )['crumbs'] ) {
+	return;
+}
 $items = $args['items'] ?? array();
 if ( ! $items ) {
 	$object = get_queried_object();

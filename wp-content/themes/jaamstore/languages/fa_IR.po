@@ -19,12 +19,12 @@ msgstr "+ افزودن"
 msgid "آبان"
 msgstr "آبان"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:60
-#: inc/Admin/ThemeOptions/OptionsSchema.php:98
+#: inc/Admin/ThemeOptions/OptionsSchema.php:66
+#: inc/Admin/ThemeOptions/OptionsSchema.php:104
 msgid "آبی"
 msgstr "آبی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:54
+#: inc/Admin/ThemeOptions/OptionsSchema.php:60
 msgid "آبی مک‌بوک"
 msgstr "آبی مک‌بوک"
 
@@ -32,18 +32,18 @@ msgstr "آبی مک‌بوک"
 msgid "آذر"
 msgstr "آذر"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:408
+#: inc/Admin/ThemeOptions/OptionsSchema.php:415
 msgid "آیفون ۱۷"
 msgstr "آیفون ۱۷"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:614
+#: inc/Admin/ThemeOptions/OptionsSchema.php:621
 msgid "آیفون ۱۷ پرو مکس"
 msgstr "آیفون ۱۷ پرو مکس"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:448
-#: inc/Admin/ThemeOptions/OptionsSchema.php:556
-#: inc/Admin/ThemeOptions/OptionsSchema.php:643
-#: inc/Admin/ThemeOptions/OptionsSchema.php:820
+#: inc/Admin/ThemeOptions/OptionsSchema.php:455
+#: inc/Admin/ThemeOptions/OptionsSchema.php:563
+#: inc/Admin/ThemeOptions/OptionsSchema.php:650
+#: inc/Admin/ThemeOptions/OptionsSchema.php:827
 msgid "آیکون"
 msgstr "آیکون"
 
@@ -51,19 +51,19 @@ msgstr "آیکون"
 msgid "آیکون کارت"
 msgstr "آیکون کارت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:31
+#: inc/Admin/ThemeOptions/OptionsSchema.php:37
 msgid "ابزارها و پشتیبان‌گیری"
 msgstr "ابزارها و پشتیبان‌گیری"
 
-#: template-parts/service/customer.php:102
+#: inc/Admin/ThemeOptions/Customization.php:239
 msgid "ادامه خرید و تسویه"
 msgstr "ادامه خرید و تسویه"
 
-#: template-parts/service/contact.php:71
+#: inc/Admin/ThemeOptions/Customization.php:243
 msgid "ارتباط با شعبه"
 msgstr "ارتباط با شعبه"
 
-#: footer.php:12 inc/Navigation/Shell.php:71 inc/Setup/Permalinks.php:25
+#: footer.php:16 inc/Navigation/Shell.php:71 inc/Setup/Permalinks.php:25
 #: page-templates/template-contact.php:2 template-parts/service/page.php:20
 msgid "ارتباط با ما"
 msgstr "ارتباط با ما"
@@ -72,7 +72,7 @@ msgstr "ارتباط با ما"
 msgid "ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور"
 msgstr "ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+#: inc/Admin/ThemeOptions/OptionsSchema.php:144
 msgid "ارتباطات و امکانات"
 msgstr "ارتباطات و امکانات"
 
@@ -88,7 +88,7 @@ msgstr "ارزان‌ترین"
 msgid "ارسال"
 msgstr "ارسال"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:798
+#: inc/Admin/ThemeOptions/OptionsSchema.php:805
 msgid "ارسال به سراسر ایران"
 msgstr "ارسال به سراسر ایران"
 
@@ -104,15 +104,15 @@ msgstr "از"
 msgid "از درگاه فروشگاه استفاده کنید"
 msgstr "از درگاه فروشگاه استفاده کنید"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:461
+#: inc/Admin/ThemeOptions/OptionsSchema.php:468
 msgid "از زیردسته‌ها"
 msgstr "از زیردسته‌ها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:629
+#: inc/Admin/ThemeOptions/OptionsSchema.php:636
 msgid "از سری اقتصادی تا پرچم‌داران گلکسی"
 msgstr "از سری اقتصادی تا پرچم‌داران گلکسی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:702
+#: inc/Admin/ThemeOptions/OptionsSchema.php:709
 msgid "استایل"
 msgstr "استایل"
 
@@ -120,7 +120,8 @@ msgstr "استایل"
 msgid "استایل گوی"
 msgstr "استایل گوی"
 
-#: template-parts/ui/product-summary.php:3 woocommerce/single-product.php:72
+#: inc/Admin/ThemeOptions/Customization.php:217
+#: template-parts/ui/product-summary.php:3
 msgid "استعلام از فروشگاه"
 msgstr "استعلام از فروشگاه"
 
@@ -132,15 +133,15 @@ msgstr "استعلام قیمت"
 msgid "اسفند"
 msgstr "اسفند"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:607
+#: inc/Admin/ThemeOptions/OptionsSchema.php:614
 msgid "اسلایدر اصلی"
 msgstr "اسلایدر اصلی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:610
+#: inc/Admin/ThemeOptions/OptionsSchema.php:617
 msgid "اسلایدها"
 msgstr "اسلایدها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:57
+#: inc/Admin/ThemeOptions/OptionsSchema.php:63
 msgid "اسپیکر"
 msgstr "اسپیکر"
 
@@ -152,7 +153,7 @@ msgstr "اطلاعات"
 msgid "اطلاعات نامعتبر است"
 msgstr "اطلاعات نامعتبر است"
 
-#: woocommerce/archive-product.php:120
+#: inc/Admin/ThemeOptions/Customization.php:212
 msgid "اعمال فیلترها"
 msgstr "اعمال فیلترها"
 
@@ -160,11 +161,11 @@ msgstr "اعمال فیلترها"
 msgid "افزایش"
 msgstr "افزایش"
 
-#: template-parts/catalog/product-card.php:33
+#: template-parts/catalog/product-card.php:38
 msgid "افزودن به سبد خرید"
 msgstr "افزودن به سبد خرید"
 
-#: template-parts/ui/specs.php:3 woocommerce/single-product.php:100
+#: template-parts/ui/specs.php:3 woocommerce/single-product.php:104
 msgid "اقلام همراه"
 msgstr "اقلام همراه"
 
@@ -180,7 +181,7 @@ msgstr "انتخاب آیکون"
 msgid "انتخاب تصویر"
 msgstr "انتخاب تصویر"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:574
+#: inc/Admin/ThemeOptions/OptionsSchema.php:581
 msgid "انتخاب دستی"
 msgstr "انتخاب دستی"
 
@@ -188,7 +189,7 @@ msgstr "انتخاب دستی"
 msgid "انتخاب محصول"
 msgstr "انتخاب محصول"
 
-#: single.php:32
+#: inc/Admin/ThemeOptions/Customization.php:249
 msgid "اندازه متن"
 msgstr "اندازه متن"
 
@@ -196,18 +197,18 @@ msgstr "اندازه متن"
 msgid "اپل"
 msgstr "اپل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:221
+#: inc/Admin/ThemeOptions/OptionsSchema.php:227
 #: template-parts/service/channels.php:25
 #: template-parts/service/contact.php:47
 msgid "ایتا"
 msgstr "ایتا"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:412
-#: inc/Admin/ThemeOptions/OptionsSchema.php:663
+#: inc/Admin/ThemeOptions/OptionsSchema.php:419
+#: inc/Admin/ThemeOptions/OptionsSchema.php:670
 msgid "ایرپاد"
 msgstr "ایرپاد"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:193 inc/UI/paths.php:37
+#: inc/Admin/ThemeOptions/OptionsSchema.php:199 inc/UI/paths.php:37
 #: template-parts/service/contact.php:43
 msgid "ایمیل"
 msgstr "ایمیل"
@@ -216,7 +217,7 @@ msgstr "ایمیل"
 msgid "این مورد حذف شود؟"
 msgstr "این مورد حذف شود؟"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:209
+#: inc/Admin/ThemeOptions/OptionsSchema.php:215
 #: template-parts/service/channels.php:22
 #: template-parts/service/contact.php:44
 msgid "اینستاگرام"
@@ -226,7 +227,7 @@ msgstr "اینستاگرام"
 msgid "اینماد، ساماندهی و اتحادیه"
 msgstr "اینماد، ساماندهی و اتحادیه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+#: inc/Admin/ThemeOptions/OptionsSchema.php:144
 msgid "باتری و شارژ"
 msgstr "باتری و شارژ"
 
@@ -234,19 +235,20 @@ msgstr "باتری و شارژ"
 msgid "بارگذاری"
 msgstr "بارگذاری"
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:89
+#: inc/Admin/ThemeOptions/OptionsPage.php:92
 msgid "بازنشانی این بخش"
 msgstr "بازنشانی این بخش"
 
-#: footer.php:9 inc/Admin/ThemeOptions/OptionsSchema.php:168 single.php:69
+#: inc/Admin/ThemeOptions/Customization.php:193
+#: inc/Admin/ThemeOptions/OptionsSchema.php:174
 msgid "بازگشت به بالا"
 msgstr "بازگشت به بالا"
 
-#: 404.php:13
+#: inc/Admin/ThemeOptions/Customization.php:202
 msgid "بازگشت به خانه"
 msgstr "بازگشت به خانه"
 
-#: template-parts/service/customer.php:106
+#: inc/Admin/ThemeOptions/Customization.php:240
 msgid "بازگشت به سبد خرید"
 msgstr "بازگشت به سبد خرید"
 
@@ -279,15 +281,15 @@ msgstr "بدون محصول"
 msgid "بدون‌نتیجه"
 msgstr "بدون‌نتیجه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:180
+#: inc/Admin/ThemeOptions/OptionsSchema.php:186
 msgid "برای اطلاع از قیمت روز و موجودی کالا با فروشگاه تماس بگیرید."
 msgstr "برای اطلاع از قیمت روز و موجودی کالا با فروشگاه تماس بگیرید."
 
-#: template-parts/service/customer.php:78
+#: inc/Admin/ThemeOptions/Customization.php:236
 msgid "برای افزودن کالا به فروشگاه بروید."
 msgstr "برای افزودن کالا به فروشگاه بروید."
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:814
+#: inc/Admin/ThemeOptions/OptionsSchema.php:821
 msgid "بررسی وضعیت درخواست"
 msgstr "بررسی وضعیت درخواست"
 
@@ -295,7 +297,7 @@ msgstr "بررسی وضعیت درخواست"
 msgid "برق"
 msgstr "برق"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:244
+#: inc/Admin/ThemeOptions/OptionsSchema.php:250
 #: page-templates/template-daily-price.php:31
 #: woocommerce/archive-product.php:24
 msgid "برند"
@@ -305,7 +307,7 @@ msgstr "برند"
 msgid "برند دستی"
 msgstr "برند دستی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:758
+#: inc/Admin/ThemeOptions/OptionsSchema.php:765
 msgid "برندها"
 msgstr "برندها"
 
@@ -313,15 +315,15 @@ msgstr "برندها"
 msgid "بروزرسانی"
 msgstr "بروزرسانی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:437
+#: inc/Admin/ThemeOptions/OptionsSchema.php:444
 msgid "برچسب بدون محصول"
 msgstr "برچسب بدون محصول"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:488
+#: inc/Admin/ThemeOptions/OptionsSchema.php:495
 msgid "برچسب پرومو"
 msgstr "برچسب پرومو"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:346
+#: inc/Admin/ThemeOptions/OptionsSchema.php:353
 msgid "برگه"
 msgstr "برگه"
 
@@ -366,27 +368,27 @@ msgstr "بعدی"
 msgid "بندهای قوانین • خالی برای استفاده از تیترهای متن برگه"
 msgstr "بندهای قوانین • خالی برای استفاده از تیترهای متن برگه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:659
+#: inc/Admin/ThemeOptions/OptionsSchema.php:666
 msgid "بنر بالا"
 msgstr "بنر بالا"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:291
+#: inc/Admin/ThemeOptions/OptionsSchema.php:297
 msgid "بنر لیست قیمت"
 msgstr "بنر لیست قیمت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:669
+#: inc/Admin/ThemeOptions/OptionsSchema.php:676
 msgid "بنر پایین"
 msgstr "بنر پایین"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:717
+#: inc/Admin/ThemeOptions/OptionsSchema.php:724
 msgid "بنرهای تصمیم‌گیری"
 msgstr "بنرهای تصمیم‌گیری"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:656
+#: inc/Admin/ThemeOptions/OptionsSchema.php:663
 msgid "بنرهای کناری"
 msgstr "بنرهای کناری"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:104
+#: inc/Admin/ThemeOptions/OptionsSchema.php:110
 msgid "بنفش"
 msgstr "بنفش"
 
@@ -402,7 +404,7 @@ msgstr "تأیید"
 msgid "تا"
 msgstr "تا"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:577
+#: inc/Admin/ThemeOptions/OptionsSchema.php:584
 msgid "تازه‌ترین موجودی دسته"
 msgstr "تازه‌ترین موجودی دسته"
 
@@ -410,16 +412,16 @@ msgstr "تازه‌ترین موجودی دسته"
 msgid "تازه‌سازی"
 msgstr "تازه‌سازی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:463
+#: inc/Admin/ThemeOptions/OptionsSchema.php:470
 #: inc/Navigation/MegaMenuResolver.php:163
 msgid "تازه‌های مجله"
 msgstr "تازه‌های مجله"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:777
+#: inc/Admin/ThemeOptions/OptionsSchema.php:784
 msgid "تازه‌های مجله جم"
 msgstr "تازه‌های مجله جم"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:576
+#: inc/Admin/ThemeOptions/OptionsSchema.php:583
 msgid "تخفیف‌دار"
 msgstr "تخفیف‌دار"
 
@@ -427,18 +429,19 @@ msgstr "تخفیف‌دار"
 msgid "ترتیب نمایش"
 msgstr "ترتیب نمایش"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:137
+#: inc/Admin/ThemeOptions/OptionsSchema.php:143
 msgid "تشخیص خودکار"
 msgstr "تشخیص خودکار"
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:85
-#: inc/Admin/ThemeOptions/OptionsSchema.php:523
-#: inc/Admin/ThemeOptions/OptionsSchema.php:541
-#: inc/Admin/ThemeOptions/OptionsSchema.php:698
+#: inc/Admin/ThemeOptions/Customization.php:303
+#: inc/Admin/ThemeOptions/OptionsSchema.php:530
+#: inc/Admin/ThemeOptions/OptionsSchema.php:548
+#: inc/Admin/ThemeOptions/OptionsSchema.php:705
 msgid "تصویر"
 msgstr "تصویر"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:730
+#: inc/Admin/ThemeOptions/OptionsSchema.php:737
 msgid "تصویر دوم"
 msgstr "تصویر دوم"
 
@@ -454,7 +457,7 @@ msgstr "تصویر محصولات بدون عکس"
 msgid "تصویر نمایشی است"
 msgstr "تصویر نمایشی است"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:491
+#: inc/Admin/ThemeOptions/OptionsSchema.php:498
 msgid "تصویر پرومو"
 msgstr "تصویر پرومو"
 
@@ -462,12 +465,12 @@ msgstr "تصویر پرومو"
 msgid "تصویر گوی"
 msgstr "تصویر گوی"
 
-#: woocommerce/single-product.php:64
+#: inc/Admin/ThemeOptions/Customization.php:216
 msgid "تضمین اصالت کالا · ارسال به سراسر ایران"
 msgstr "تضمین اصالت کالا · ارسال به سراسر ایران"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:565
-#: inc/Admin/ThemeOptions/OptionsSchema.php:780
+#: inc/Admin/ThemeOptions/OptionsSchema.php:572
+#: inc/Admin/ThemeOptions/OptionsSchema.php:787
 msgid "تعداد"
 msgstr "تعداد"
 
@@ -479,21 +482,21 @@ msgstr "تقویم"
 msgid "تلفن"
 msgstr "تلفن"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:189
+#: inc/Admin/ThemeOptions/OptionsSchema.php:195
 msgid "تلفن دفتر فروش"
 msgstr "تلفن دفتر فروش"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:213
+#: inc/Admin/ThemeOptions/OptionsSchema.php:219
 #: template-parts/service/channels.php:23
 #: template-parts/service/contact.php:45
 msgid "تلگرام"
 msgstr "تلگرام"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:26
+#: inc/Admin/ThemeOptions/OptionsSchema.php:29
 msgid "تماس و شبکه‌ها"
 msgstr "تماس و شبکه‌ها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:165
+#: inc/Admin/ThemeOptions/OptionsSchema.php:171
 msgid "تمامی حقوق برای جم استور محفوظ است."
 msgstr "تمامی حقوق برای جم استور محفوظ است."
 
@@ -505,7 +508,7 @@ msgstr "تنظیمات"
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr "تنظیمات با موفقیت ذخیره شد."
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:142
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:147
 msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 msgstr "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 
@@ -526,7 +529,7 @@ msgstr "تنظیمات مقاله جم استور"
 msgid "تنظیمات نمایشی و مشخصات جم استور"
 msgstr "تنظیمات نمایشی و مشخصات جم استور"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:824
+#: inc/Admin/ThemeOptions/OptionsSchema.php:831
 msgid "توضیح"
 msgstr "توضیح"
 
@@ -538,7 +541,7 @@ msgstr "توضیحات"
 msgid "تومان"
 msgstr "تومان"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:114
+#: inc/Admin/ThemeOptions/OptionsSchema.php:120
 msgid "تیتانیوم"
 msgstr "تیتانیوم"
 
@@ -546,11 +549,11 @@ msgstr "تیتانیوم"
 msgid "تیر"
 msgstr "تیر"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:97
+#: inc/Admin/ThemeOptions/OptionsSchema.php:103
 msgid "تیره"
 msgstr "تیره"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:55
+#: inc/Admin/ThemeOptions/OptionsSchema.php:61
 msgid "تیره ساعت"
 msgstr "تیره ساعت"
 
@@ -562,7 +565,7 @@ msgstr "تیک"
 msgid "ثبت درخواست"
 msgstr "ثبت درخواست"
 
-#: template-parts/service/customer.php:96
+#: inc/Admin/ThemeOptions/Customization.php:234
 msgid "ثبت درخواست سفارش"
 msgstr "ثبت درخواست سفارش"
 
@@ -570,7 +573,7 @@ msgstr "ثبت درخواست سفارش"
 msgid "ثبت سفارش جم استور"
 msgstr "ثبت سفارش جم استور"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:30
+#: inc/Admin/ThemeOptions/OptionsSchema.php:33
 msgid "ثبت و پیگیری سفارش"
 msgstr "ثبت و پیگیری سفارش"
 
@@ -578,7 +581,8 @@ msgstr "ثبت و پیگیری سفارش"
 msgid "جدیدترین"
 msgstr "جدیدترین"
 
-#: inc/UI/paths.php:45 page-templates/template-daily-price.php:36
+#: inc/Admin/ThemeOptions/Customization.php:288 inc/UI/paths.php:45
+#: page-templates/template-daily-price.php:36
 #: template-parts/navigation/search-bar.php:8
 #: template-parts/navigation/search-bar.php:9
 #: woocommerce/archive-product.php:138
@@ -594,7 +598,7 @@ msgstr "جستجو در سوالات"
 msgid "جستجو در مجله"
 msgstr "جستجو در مجله"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:397
+#: inc/Admin/ThemeOptions/OptionsSchema.php:404
 msgid "جستجو در محصولات، برندها و دسته‌بندی‌ها…"
 msgstr "جستجو در محصولات، برندها و دسته‌بندی‌ها…"
 
@@ -602,7 +606,7 @@ msgstr "جستجو در محصولات، برندها و دسته‌بندی‌�
 msgid "جستجو یا #شناسه…"
 msgstr "جستجو یا #شناسه…"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:400
+#: inc/Admin/ThemeOptions/OptionsSchema.php:407
 #: template-parts/navigation/search-bar.php:16
 msgid "جستجوهای پیشنهادی"
 msgstr "جست‌وجوهای پیشنهادی"
@@ -616,7 +620,7 @@ msgid "جستجوی مدل"
 msgstr "جستجوی مدل"
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:17
-#: inc/Admin/ThemeOptions/OptionsSchema.php:148
+#: inc/Admin/ThemeOptions/OptionsSchema.php:154
 msgid "جم استور"
 msgstr "جم استور"
 
@@ -624,7 +628,7 @@ msgstr "جم استور"
 msgid "جم‌استور"
 msgstr "جم‌استور"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:250
+#: inc/Admin/ThemeOptions/OptionsSchema.php:256
 #: woocommerce/archive-product.php:25
 msgid "حافظه داخلی"
 msgstr "حافظه داخلی"
@@ -633,7 +637,7 @@ msgstr "حافظه داخلی"
 msgid "حافظه و رم"
 msgstr "حافظه و رم"
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:98
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:103
 msgid "حجم تنظیمات بیش از حد مجاز است."
 msgstr "حجم تنظیمات بیش از حد مجاز است."
 
@@ -658,7 +662,7 @@ msgstr "حداکثر حجم یک مگابایت است."
 msgid "حذف"
 msgstr "حذف"
 
-#: woocommerce/archive-product.php:104
+#: inc/Admin/ThemeOptions/Customization.php:210
 msgid "حذف همه"
 msgstr "حذف همه"
 
@@ -666,24 +670,24 @@ msgstr "حذف همه"
 msgid "حساب من"
 msgstr "حساب من"
 
-#: header.php:34 inc/Setup/Permalinks.php:20
+#: inc/Admin/ThemeOptions/Customization.php:192 inc/Setup/Permalinks.php:20
 #: page-templates/template-account.php:2
 msgid "حساب کاربری"
 msgstr "حساب کاربری"
 
 #: inc/Setup/Seo.php:67 inc/UI/paths.php:30
 #: template-parts/navigation/mobile-drawer.php:18
-#: template-parts/ui/crumbs.php:39
+#: template-parts/ui/crumbs.php:42
 msgid "خانه"
 msgstr "خانه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:101
+#: inc/Admin/ThemeOptions/Customization.php:37
+#: inc/Admin/ThemeOptions/OptionsSchema.php:107
 msgid "خاکستری"
 msgstr "خاکستری"
 
-#: footer.php:16 inc/Setup/ThemeSetup.php:18
+#: inc/Admin/ThemeOptions/Customization.php:195 inc/Setup/ThemeSetup.php:18
 #: template-parts/navigation/mobile-drawer.php:13
-#: template-parts/service/page.php:13
 msgid "خدمات مشتریان"
 msgstr "خدمات مشتریان"
 
@@ -691,12 +695,12 @@ msgstr "خدمات مشتریان"
 msgid "خرداد"
 msgstr "خرداد"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:746
+#: inc/Admin/ThemeOptions/OptionsSchema.php:753
 #: template-parts/catalog/choices.php:64
 msgid "خرید بر اساس برند"
 msgstr "خرید بر اساس برند"
 
-#: template-parts/service/customer.php:98
+#: inc/Admin/ThemeOptions/Customization.php:238
 msgid "خلاصه سفارش"
 msgstr "خلاصه سفارش"
 
@@ -704,7 +708,7 @@ msgstr "خلاصه سفارش"
 msgid "خواندن مقاله"
 msgstr "خواندن مقاله"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:601
+#: inc/Admin/ThemeOptions/OptionsSchema.php:608
 msgid "خودکار"
 msgstr "خودکار"
 
@@ -739,11 +743,11 @@ msgstr "در حال حاضر محتوایی برای نمایش وجود ندا�
 msgid "در دسترس نیست"
 msgstr "در دسترس نیست"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:159
+#: inc/Admin/ThemeOptions/OptionsSchema.php:165
 msgid "درباره فروشگاه"
 msgstr "درباره فروشگاه"
 
-#: woocommerce/single-product.php:78
+#: inc/Admin/ThemeOptions/Customization.php:219
 msgid "درباره محصول"
 msgstr "درباره محصول"
 
@@ -751,7 +755,7 @@ msgstr "درباره محصول"
 msgid "درخشش"
 msgstr "درخشش"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:302
+#: inc/Admin/ThemeOptions/OptionsSchema.php:308
 msgid "درخواست استعلام و تأیید تلفنی"
 msgstr "درخواست استعلام و تأیید تلفنی"
 
@@ -759,7 +763,7 @@ msgstr "درخواست استعلام و تأیید تلفنی"
 msgid "درخواست تکراری است"
 msgstr "درخواست تکراری است"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:319
+#: inc/Admin/ThemeOptions/OptionsSchema.php:325
 msgid "درخواست شما با موفقیت ثبت شد."
 msgstr "درخواست شما با موفقیت ثبت شد."
 
@@ -767,7 +771,7 @@ msgstr "درخواست شما با موفقیت ثبت شد."
 msgid "درخواست ناموفق بود. صفحه را تازه کنید."
 msgstr "درخواست ناموفق بود. صفحه را تازه کنید."
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:74
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:79
 msgid "درخواست یا فایل نامعتبر است."
 msgstr "درخواست یا فایل نامعتبر است."
 
@@ -775,7 +779,7 @@ msgstr "درخواست یا فایل نامعتبر است."
 msgid "درون‌ریزی JSON"
 msgstr "درون‌ریزی JSON"
 
-#: footer.php:15 inc/Setup/ThemeSetup.php:17
+#: inc/Admin/ThemeOptions/Customization.php:194 inc/Setup/ThemeSetup.php:17
 msgid "دسترسی سریع"
 msgstr "دسترسی سریع"
 
@@ -784,24 +788,24 @@ msgstr "دسترسی سریع"
 msgid "دسترسی غیرمجاز"
 msgstr "دسترسی غیرمجاز"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:342
-#: inc/Admin/ThemeOptions/OptionsSchema.php:581
-#: inc/Admin/ThemeOptions/OptionsSchema.php:690
-#: inc/Admin/ThemeOptions/OptionsSchema.php:763
+#: inc/Admin/ThemeOptions/OptionsSchema.php:349
+#: inc/Admin/ThemeOptions/OptionsSchema.php:588
+#: inc/Admin/ThemeOptions/OptionsSchema.php:697
+#: inc/Admin/ThemeOptions/OptionsSchema.php:770
 #: page-templates/template-compare.php:7
 msgid "دسته"
 msgstr "دسته"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:282
+#: inc/Admin/ThemeOptions/OptionsSchema.php:288
 msgid "دسته لیست قیمت"
 msgstr "دسته لیست قیمت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:471
-#: inc/Admin/ThemeOptions/OptionsSchema.php:754
+#: inc/Admin/ThemeOptions/OptionsSchema.php:478
+#: inc/Admin/ThemeOptions/OptionsSchema.php:761
 msgid "دسته مادر"
 msgstr "دسته مادر"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:785
+#: inc/Admin/ThemeOptions/OptionsSchema.php:792
 msgid "دسته نوشته‌ها"
 msgstr "دسته نوشته‌ها"
 
@@ -809,21 +813,21 @@ msgstr "دسته نوشته‌ها"
 msgid "دسته‌بندی"
 msgstr "دسته‌بندی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:368 inc/Navigation/Shell.php:48
+#: inc/Admin/ThemeOptions/OptionsSchema.php:375 inc/Navigation/Shell.php:48
 #: template-parts/navigation/desktop-megamenu.php:9
 #: template-parts/navigation/desktop-megamenu.php:13
 msgid "دسته‌بندی کالاها"
 msgstr "دسته‌بندی کالاها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:460
+#: inc/Admin/ThemeOptions/OptionsSchema.php:467
 msgid "دسته‌های اصلی"
 msgstr "دسته‌های اصلی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:680
+#: inc/Admin/ThemeOptions/OptionsSchema.php:687
 msgid "دسته‌های سریع"
 msgstr "دسته‌های سریع"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:602
+#: inc/Admin/ThemeOptions/OptionsSchema.php:609
 msgid "دستی"
 msgstr "دستی"
 
@@ -831,11 +835,11 @@ msgstr "دستی"
 msgid "دقیقه مطالعه"
 msgstr "دقیقه مطالعه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+#: inc/Admin/ThemeOptions/OptionsSchema.php:144
 msgid "دوربین"
 msgstr "دوربین"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:615
+#: inc/Admin/ThemeOptions/OptionsSchema.php:622
 msgid "دوربین ۴۸ مگاپیکسلی، نمایشگر ۶٫۹ اینچی"
 msgstr "دوربین ۴۸ مگاپیکسلی، نمایشگر ۶٫۹ اینچی"
 
@@ -855,15 +859,15 @@ msgstr "دیدگاه‌ها"
 msgid "ذخیره انجام نشد"
 msgstr "ذخیره انجام نشد"
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:145
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:150
 msgid "ذخیره انجام نشد."
 msgstr "ذخیره انجام نشد."
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:88
+#: inc/Admin/ThemeOptions/OptionsPage.php:91
 msgid "ذخیره تغییرات"
 msgstr "ذخیره تغییرات"
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:118
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:123
 msgid "ذخیره دیگری در جریان است."
 msgstr "ذخیره دیگری در جریان است."
 
@@ -871,23 +875,23 @@ msgstr "ذخیره دیگری در جریان است."
 msgid "راست"
 msgstr "راست"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:307
+#: inc/Admin/ThemeOptions/OptionsSchema.php:313
 msgid "راهنمای خرید"
 msgstr "راهنمای خرید"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:322
+#: inc/Admin/ThemeOptions/OptionsSchema.php:328
 msgid "راهنمای پیگیری"
 msgstr "راهنمای پیگیری"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:809
+#: inc/Admin/ThemeOptions/OptionsSchema.php:816
 msgid "راهنمایی قبل از خرید"
 msgstr "راهنمایی قبل از خرید"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:410
+#: inc/Admin/ThemeOptions/OptionsSchema.php:417
 msgid "ردمی نوت"
 msgstr "ردمی نوت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:286
+#: inc/Admin/ThemeOptions/OptionsSchema.php:292
 msgid "ردیف در صفحه"
 msgstr "ردیف در صفحه"
 
@@ -895,16 +899,16 @@ msgstr "ردیف در صفحه"
 msgid "رسانه وردپرس"
 msgstr "رسانه وردپرس"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:256
+#: inc/Admin/ThemeOptions/OptionsSchema.php:262
 #: woocommerce/archive-product.php:26
 msgid "رم"
 msgstr "رم"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:495
+#: inc/Admin/ThemeOptions/OptionsSchema.php:502
 msgid "رنگ پرومو"
 msgstr "رنگ پرومو"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:262
+#: inc/Admin/ThemeOptions/OptionsSchema.php:268
 msgid "رنگ‌بندی"
 msgstr "رنگ‌بندی"
 
@@ -912,13 +916,13 @@ msgstr "رنگ‌بندی"
 msgid "رنگ‌ها • در صورت خالی بودن از ویژگی رنگ"
 msgstr "رنگ‌ها • در صورت خالی بودن از ویژگی رنگ"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:225
+#: inc/Admin/ThemeOptions/OptionsSchema.php:231
 #: template-parts/service/channels.php:26
 #: template-parts/service/contact.php:48
 msgid "روبیکا"
 msgstr "روبیکا"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:298
+#: inc/Admin/ThemeOptions/OptionsSchema.php:304
 msgid "روش ثبت سفارش"
 msgstr "روش ثبت سفارش"
 
@@ -926,7 +930,7 @@ msgstr "روش ثبت سفارش"
 msgid "روش فروش"
 msgstr "روش فروش"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:597
+#: inc/Admin/ThemeOptions/OptionsSchema.php:604
 msgid "روش نمایش"
 msgstr "روش نمایش"
 
@@ -934,15 +938,15 @@ msgstr "روش نمایش"
 msgid "روند"
 msgstr "روند"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:715
+#: inc/Admin/ThemeOptions/OptionsSchema.php:722
 msgid "ریل اول"
 msgstr "ریل اول"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:770
+#: inc/Admin/ThemeOptions/OptionsSchema.php:777
 msgid "ریل دوم"
 msgstr "ریل دوم"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:112
+#: inc/Admin/ThemeOptions/OptionsSchema.php:118
 msgid "زرد"
 msgstr "زرد"
 
@@ -950,15 +954,15 @@ msgstr "زرد"
 msgid "زمان مطالعه (دقیقه) • خالی برای محاسبه خودکار"
 msgstr "زمان مطالعه (دقیقه) • خالی برای محاسبه خودکار"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:108
+#: inc/Admin/ThemeOptions/OptionsSchema.php:114
 msgid "زیتونی"
 msgstr "زیتونی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:538
+#: inc/Admin/ThemeOptions/OptionsSchema.php:545
 msgid "زیرعنوان"
 msgstr "زیرعنوان"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:142
+#: inc/Admin/ThemeOptions/OptionsSchema.php:148
 msgid "زیرعنوان مجله"
 msgstr "زیرعنوان مجله"
 
@@ -970,7 +974,7 @@ msgstr "زیرعنوان • پیش‌فرض از حافظه و رم"
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr "ساخت/تکمیل برگه‌های سیستمی قالب"
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:78
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:83
 msgid "ساختار داده‌ها معتبر نیست."
 msgstr "ساختار داده‌ها معتبر نیست."
 
@@ -982,17 +986,16 @@ msgstr "ساعات کار و نشانی"
 msgid "ساعت"
 msgstr "ساعت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:672
+#: inc/Admin/ThemeOptions/OptionsSchema.php:679
 msgid "ساعت هوشمند"
 msgstr "ساعت هوشمند"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:409
+#: inc/Admin/ThemeOptions/OptionsSchema.php:416
 msgid "سامسونگ A56"
 msgstr "سامسونگ A56"
 
-#: header.php:41 template-parts/navigation/mobile-drawer.php:21
-#: template-parts/service/customer.php:19
-#: template-parts/service/customer.php:54
+#: inc/Admin/ThemeOptions/Customization.php:232
+#: template-parts/navigation/mobile-drawer.php:21
 msgid "سبد خرید"
 msgstr "سبد خرید"
 
@@ -1000,7 +1003,7 @@ msgstr "سبد خرید"
 msgid "سبد خرید جم استور"
 msgstr "سبد خرید جم استور"
 
-#: inc/Commerce/Orders.php:198 template-parts/service/customer.php:77
+#: inc/Admin/ThemeOptions/Customization.php:235 inc/Commerce/Orders.php:198
 msgid "سبد خرید خالی است"
 msgstr "سبد خرید خالی است"
 
@@ -1008,17 +1011,17 @@ msgstr "سبد خرید خالی است"
 msgid "سبدخرید"
 msgstr "سبدخرید"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:61
-#: inc/Admin/ThemeOptions/OptionsSchema.php:107
+#: inc/Admin/ThemeOptions/OptionsSchema.php:67
+#: inc/Admin/ThemeOptions/OptionsSchema.php:113
 msgid "سبز"
 msgstr "سبز"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:462
-#: inc/Admin/ThemeOptions/OptionsSchema.php:475
+#: inc/Admin/ThemeOptions/OptionsSchema.php:469
+#: inc/Admin/ThemeOptions/OptionsSchema.php:482
 msgid "ستون‌های دستی"
 msgstr "ستون‌های دستی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+#: inc/Admin/ThemeOptions/OptionsSchema.php:144
 msgid "سخت‌افزار و حافظه"
 msgstr "سخت‌افزار و حافظه"
 
@@ -1026,7 +1029,7 @@ msgstr "سخت‌افزار و حافظه"
 msgid "سرفصل"
 msgstr "سرفصل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:96
+#: inc/Admin/ThemeOptions/OptionsSchema.php:102
 msgid "سرمه‌ای"
 msgstr "سرمه‌ای"
 
@@ -1038,15 +1041,15 @@ msgstr "سفارش ثبت نشد"
 msgid "سفارش یافت نشد"
 msgstr "سفارش یافت نشد"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:390
+#: inc/Admin/ThemeOptions/OptionsSchema.php:397
 msgid "سفارشی"
 msgstr "سفارشی"
 
-#: template-parts/service/customer.php:26
+#: inc/Admin/ThemeOptions/Customization.php:229
 msgid "سفارش‌های من"
 msgstr "سفارش‌های من"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:113
+#: inc/Admin/ThemeOptions/OptionsSchema.php:119
 msgid "سفید"
 msgstr "سفید"
 
@@ -1060,7 +1063,7 @@ msgstr "سؤالات متداول"
 msgid "سیم مکمل شارژر"
 msgstr "سیم مکمل شارژر"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:59
+#: inc/Admin/ThemeOptions/OptionsSchema.php:65
 msgid "شارژر"
 msgstr "شارژر"
 
@@ -1068,11 +1071,11 @@ msgstr "شارژر"
 msgid "شبکه"
 msgstr "شبکه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:804
+#: inc/Admin/ThemeOptions/OptionsSchema.php:811
 msgid "شرایط گارانتی و بازگشت"
 msgstr "شرایط گارانتی و بازگشت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:636
+#: inc/Admin/ThemeOptions/OptionsSchema.php:643
 msgid "شروع مقایسه"
 msgstr "شروع مقایسه"
 
@@ -1096,19 +1099,20 @@ msgstr "شناسه"
 msgid "شهریور"
 msgstr "شهریور"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:28
+#: inc/Admin/ThemeOptions/Customization.php:284
+#: inc/Admin/ThemeOptions/OptionsSchema.php:31
 msgid "صفحه اصلی"
 msgstr "صفحه اصلی"
 
-#: 404.php:12
+#: inc/Admin/ThemeOptions/Customization.php:201
 msgid "صفحه پیدا نشد"
 msgstr "صفحه پیدا نشد"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+#: inc/Admin/ThemeOptions/OptionsSchema.php:144
 msgid "صفحه‌نمایش و طراحی"
 msgstr "صفحه‌نمایش و طراحی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:106
+#: inc/Admin/ThemeOptions/OptionsSchema.php:112
 msgid "صورتی"
 msgstr "صورتی"
 
@@ -1116,19 +1120,19 @@ msgstr "صورتی"
 msgid "ضمانت"
 msgstr "ضمانت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:803
+#: inc/Admin/ThemeOptions/OptionsSchema.php:810
 msgid "ضمانت اصالت کالا"
 msgstr "ضمانت اصالت کالا"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:109
+#: inc/Admin/ThemeOptions/OptionsSchema.php:115
 msgid "طلایی"
 msgstr "طلایی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:100
+#: inc/Admin/ThemeOptions/OptionsSchema.php:106
 msgid "طوسی"
 msgstr "طوسی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:417
+#: inc/Admin/ThemeOptions/OptionsSchema.php:424
 msgid "عبارت جستجو"
 msgstr "عبارت جستجو"
 
@@ -1140,29 +1144,30 @@ msgstr "عدد صحیح بین ۱ تا ۵۰۰ وارد کنید."
 msgid "علاقه‌مندی"
 msgstr "علاقه‌مندی"
 
-#: header.php:40 inc/Setup/Permalinks.php:16
+#: header.php:41 inc/Setup/Permalinks.php:16
 #: page-templates/template-wishlist.php:2
 #: template-parts/service/customer.php:17
 msgid "علاقه‌مندی‌ها"
 msgstr "علاقه‌مندی‌ها"
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:117
-#: inc/Admin/ThemeOptions/OptionsSchema.php:340
-#: inc/Admin/ThemeOptions/OptionsSchema.php:416
-#: inc/Admin/ThemeOptions/OptionsSchema.php:520
-#: inc/Admin/ThemeOptions/OptionsSchema.php:537
-#: inc/Admin/ThemeOptions/OptionsSchema.php:551
-#: inc/Admin/ThemeOptions/OptionsSchema.php:688
-#: inc/Admin/ThemeOptions/OptionsSchema.php:775
-#: inc/Admin/ThemeOptions/OptionsSchema.php:823
+#: inc/Admin/ThemeOptions/Customization.php:297
+#: inc/Admin/ThemeOptions/OptionsSchema.php:347
+#: inc/Admin/ThemeOptions/OptionsSchema.php:423
+#: inc/Admin/ThemeOptions/OptionsSchema.php:527
+#: inc/Admin/ThemeOptions/OptionsSchema.php:544
+#: inc/Admin/ThemeOptions/OptionsSchema.php:558
+#: inc/Admin/ThemeOptions/OptionsSchema.php:695
+#: inc/Admin/ThemeOptions/OptionsSchema.php:782
+#: inc/Admin/ThemeOptions/OptionsSchema.php:830
 msgid "عنوان"
 msgstr "عنوان"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:479
+#: inc/Admin/ThemeOptions/OptionsSchema.php:486
 msgid "عنوان ستون"
 msgstr "عنوان ستون"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:521
+#: inc/Admin/ThemeOptions/OptionsSchema.php:528
 msgid "عنوان موبایل"
 msgstr "عنوان موبایل"
 
@@ -1170,7 +1175,7 @@ msgstr "عنوان موبایل"
 msgid "عنوان مکان"
 msgstr "عنوان مکان"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:489
+#: inc/Admin/ThemeOptions/OptionsSchema.php:496
 msgid "عنوان پرومو"
 msgstr "عنوان پرومو"
 
@@ -1186,8 +1191,8 @@ msgstr "عنوان کوتاه در مگامنو"
 msgid "عنوان کوتاه • پیش‌فرض بدون پیشوند گوشی"
 msgstr "عنوان کوتاه • پیش‌فرض بدون پیشوند گوشی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:272
-#: inc/Admin/ThemeOptions/OptionsSchema.php:446
+#: inc/Admin/ThemeOptions/OptionsSchema.php:278
+#: inc/Admin/ThemeOptions/OptionsSchema.php:453
 msgid "عنوان گروه"
 msgstr "عنوان گروه"
 
@@ -1199,7 +1204,7 @@ msgstr "فایل پشتیبان JSON معتبر نیست."
 msgid "فروردین"
 msgstr "فروردین"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:369 inc/Navigation/Shell.php:49
+#: inc/Admin/ThemeOptions/OptionsSchema.php:376 inc/Navigation/Shell.php:49
 #: inc/Setup/Permalinks.php:12
 msgid "فروشگاه"
 msgstr "فروشگاه"
@@ -1208,11 +1213,11 @@ msgstr "فروشگاه"
 msgid "فروشگاه در دسترس نیست."
 msgstr "فروشگاه در دسترس نیست."
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:29
+#: inc/Admin/ThemeOptions/OptionsSchema.php:32
 msgid "فروشگاه و ویژگی‌ها"
 msgstr "فروشگاه و ویژگی‌ها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:843
+#: inc/Admin/ThemeOptions/OptionsSchema.php:850
 msgid "فعال"
 msgstr "فعال"
 
@@ -1224,7 +1229,7 @@ msgstr "فقط استعلام تلفنی"
 msgid "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
 msgstr "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
 
-#: woocommerce/archive-product.php:105
+#: inc/Admin/ThemeOptions/Customization.php:211
 msgid "فقط محصولات موجود"
 msgstr "فقط محصولات موجود"
 
@@ -1232,7 +1237,7 @@ msgstr "فقط محصولات موجود"
 msgid "فهرست"
 msgstr "فهرست"
 
-#: single.php:40 single.php:46 single.php:47
+#: inc/Admin/ThemeOptions/Customization.php:250 single.php:40
 msgid "فهرست مطالب"
 msgstr "فهرست مطالب"
 
@@ -1244,7 +1249,7 @@ msgstr "فهرست مطالب خودکار"
 msgid "فیلتر"
 msgstr "فیلتر"
 
-#: woocommerce/archive-product.php:104 woocommerce/archive-product.php:122
+#: inc/Admin/ThemeOptions/Customization.php:209
 msgid "فیلترها"
 msgstr "فیلترها"
 
@@ -1252,11 +1257,11 @@ msgstr "فیلترها"
 msgid "فیلترهای فروشگاه"
 msgstr "فیلترهای فروشگاه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:238
+#: inc/Admin/ThemeOptions/OptionsSchema.php:244
 msgid "فیلترهای ویژگی"
 msgstr "فیلترهای ویژگی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:309
+#: inc/Admin/ThemeOptions/OptionsSchema.php:315
 msgid "قبل از ثبت سفارش قیمت و موجودی را استعلام کنید."
 msgstr "قبل از ثبت سفارش قیمت و موجودی را استعلام کنید."
 
@@ -1265,7 +1270,7 @@ msgstr "قبل از ثبت سفارش قیمت و موجودی را استعلا
 msgid "قبلی"
 msgstr "قبلی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:111
+#: inc/Admin/ThemeOptions/OptionsSchema.php:117
 msgid "قرمز"
 msgstr "قرمز"
 
@@ -1284,11 +1289,11 @@ msgstr "قوانین و مقررات"
 msgid "قیمت (تومان)"
 msgstr "قیمت (تومان)"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:735
+#: inc/Admin/ThemeOptions/OptionsSchema.php:742
 msgid "قیمت روز"
 msgstr "قیمت روز"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:635
+#: inc/Admin/ThemeOptions/OptionsSchema.php:642
 msgid "قیمت و مشخصات چهار محصول در یک نگاه"
 msgstr "قیمت و مشخصات چهار محصول در یک نگاه"
 
@@ -1296,15 +1301,15 @@ msgstr "قیمت و مشخصات چهار محصول در یک نگاه"
 msgid "لایه‌ها"
 msgstr "لایه‌ها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:500
+#: inc/Admin/ThemeOptions/OptionsSchema.php:507
 msgid "لوازم جانبی"
 msgstr "لوازم جانبی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:770
+#: inc/Admin/ThemeOptions/OptionsSchema.php:777
 msgid "لوازم جانبی منتخب"
 msgstr "لوازم جانبی منتخب"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:151
+#: inc/Admin/ThemeOptions/OptionsSchema.php:157
 msgid "لوگو • خالی برای لوگوی پیش‌فرض"
 msgstr "لوگو • خالی برای لوگوی پیش‌فرض"
 
@@ -1312,30 +1317,30 @@ msgstr "لوگو • خالی برای لوگوی پیش‌فرض"
 msgid "لپ‌تاپ"
 msgstr "لپ‌تاپ"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:370 inc/Navigation/Shell.php:50
+#: inc/Admin/ThemeOptions/OptionsSchema.php:377 inc/Navigation/Shell.php:50
 msgid "لیست قیمت"
 msgstr "لیست قیمت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:293
+#: inc/Admin/ThemeOptions/OptionsSchema.php:299
 msgid "لیست قیمت روز موبایل"
 msgstr "لیست قیمت روز موبایل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:738 inc/Setup/Permalinks.php:14
+#: inc/Admin/ThemeOptions/OptionsSchema.php:745 inc/Setup/Permalinks.php:14
 #: page-templates/template-daily-price.php:2
 msgid "لیست قیمت موبایل"
 msgstr "لیست قیمت موبایل"
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:123
-#: inc/Admin/ThemeOptions/OptionsSchema.php:694
-#: inc/Admin/ThemeOptions/OptionsSchema.php:826
+#: inc/Admin/ThemeOptions/OptionsSchema.php:701
+#: inc/Admin/ThemeOptions/OptionsSchema.php:833
 msgid "لینک"
 msgstr "لینک"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:419
+#: inc/Admin/ThemeOptions/OptionsSchema.php:426
 msgid "لینک جایگزین"
 msgstr "لینک جایگزین"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:350
+#: inc/Admin/ThemeOptions/OptionsSchema.php:357
 msgid "لینک یا فیلتر سفارشی"
 msgstr "لینک یا فیلتر سفارشی"
 
@@ -1343,21 +1348,22 @@ msgstr "لینک یا فیلتر سفارشی"
 msgid "متن بند"
 msgstr "متن بند"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:395
+#: inc/Admin/ThemeOptions/OptionsSchema.php:402
 msgid "متن جستجو"
 msgstr "متن جستجو"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:539
+#: inc/Admin/ThemeOptions/OptionsSchema.php:546
 msgid "متن لینک"
 msgstr "متن لینک"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:503
+#: inc/Admin/ThemeOptions/Customization.php:247
+#: inc/Admin/ThemeOptions/OptionsSchema.php:510
 msgid "مجله"
 msgstr "مجله"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:361
-#: inc/Admin/ThemeOptions/OptionsSchema.php:372
-#: inc/Admin/ThemeOptions/OptionsSchema.php:772 inc/Navigation/Shell.php:52
+#: inc/Admin/ThemeOptions/OptionsSchema.php:368
+#: inc/Admin/ThemeOptions/OptionsSchema.php:379
+#: inc/Admin/ThemeOptions/OptionsSchema.php:779 inc/Navigation/Shell.php:52
 #: inc/Setup/Permalinks.php:21 template-parts/magazine/archive.php:20
 msgid "مجله جم"
 msgstr "مجله جم"
@@ -1377,7 +1383,8 @@ msgstr "مجوزها"
 msgid "مجوزهای فروشگاه"
 msgstr "مجوزهای فروشگاه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:590
+#: inc/Admin/ThemeOptions/Customization.php:286
+#: inc/Admin/ThemeOptions/OptionsSchema.php:597
 #: page-templates/template-categories.php:25
 #: woocommerce/archive-product.php:68
 msgid "محصول"
@@ -1387,23 +1394,24 @@ msgstr "محصول"
 msgid "محصول قابل خرید نیست"
 msgstr "محصول قابل خرید نیست"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:356 search.php:64
+#: inc/Admin/ThemeOptions/Customization.php:199
+#: inc/Admin/ThemeOptions/OptionsSchema.php:363
 msgid "محصولات"
 msgstr "محصولات"
 
-#: woocommerce/single-product.php:114
+#: inc/Admin/ThemeOptions/Customization.php:220
 msgid "محصولات مشابه"
 msgstr "محصولات مشابه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:233
+#: inc/Admin/ThemeOptions/OptionsSchema.php:239
 msgid "محصولات هر صفحه"
 msgstr "محصولات هر صفحه"
 
-#: page-templates/template-wishlist.php:24
+#: inc/Admin/ThemeOptions/Customization.php:223
 msgid "محصولات پیشنهادی"
 msgstr "محصولات پیشنهادی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:103
+#: inc/Admin/ThemeOptions/OptionsSchema.php:109
 msgid "مدادی"
 msgstr "مدادی"
 
@@ -1411,7 +1419,7 @@ msgstr "مدادی"
 msgid "مدل"
 msgstr "مدل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:622
+#: inc/Admin/ThemeOptions/OptionsSchema.php:629
 msgid "مدل‌ها را بر اساس حافظه و تراشه بررسی کنید"
 msgstr "مدل‌ها را بر اساس حافظه و تراشه بررسی کنید"
 
@@ -1423,19 +1431,19 @@ msgstr "مرتب‌سازی"
 msgid "مرداد"
 msgstr "مرداد"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:794
+#: inc/Admin/ThemeOptions/OptionsSchema.php:801
 msgid "مزایا"
 msgstr "مزایا"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:791
+#: inc/Admin/ThemeOptions/OptionsSchema.php:798
 msgid "مزایای فروشگاه"
 msgstr "مزایای فروشگاه"
 
-#: template-parts/ui/crumbs.php:38
+#: template-parts/ui/crumbs.php:41
 msgid "مسیر صفحه"
 msgstr "مسیر صفحه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:387
+#: inc/Admin/ThemeOptions/OptionsSchema.php:394
 msgid "مسیر پیش‌فرض"
 msgstr "مسیر پیش‌فرض"
 
@@ -1443,54 +1451,53 @@ msgstr "مسیر پیش‌فرض"
 msgid "مسیریابی"
 msgstr "مسیریابی"
 
-#: template-parts/service/contact.php:18
+#: inc/Admin/ThemeOptions/Customization.php:242
 msgid "مسیریابی روی نقشه"
 msgstr "مسیریابی روی نقشه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:205
+#: inc/Admin/ThemeOptions/OptionsSchema.php:211
 msgid "مسیریابی گوگل"
 msgstr "مسیریابی گوگل"
 
-#: front-page.php:42 page-templates/template-categories.php:25
+#: front-page.php:47 page-templates/template-categories.php:25
 #: template-parts/catalog/showcase.php:37
 #: template-parts/navigation/desktop-megamenu.php:36
 msgid "مشاهده"
 msgstr "مشاهده"
 
-#: page-templates/template-wishlist.php:13
-#: template-parts/service/customer.php:79
+#: inc/Admin/ThemeOptions/Customization.php:237
 msgid "مشاهده فروشگاه"
 msgstr "مشاهده فروشگاه"
 
-#: template-parts/catalog/product-card.php:33
+#: template-parts/catalog/product-card.php:38
 msgid "مشاهده محصول"
 msgstr "مشاهده محصول"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:616
+#: inc/Admin/ThemeOptions/OptionsSchema.php:623
 msgid "مشاهده مدل‌ها"
 msgstr "مشاهده مدل‌ها"
 
-#: woocommerce/single-product.php:63
+#: inc/Admin/ThemeOptions/Customization.php:215
 msgid "مشاهده مشخصات کامل"
 msgstr "مشاهده مشخصات کامل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:623
+#: inc/Admin/ThemeOptions/OptionsSchema.php:630
 msgid "مشاهده مک‌بوک‌ها"
 msgstr "مشاهده مک‌بوک‌ها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:452
-#: inc/Admin/ThemeOptions/OptionsSchema.php:561
+#: inc/Admin/ThemeOptions/Customization.php:197
+#: inc/Admin/ThemeOptions/OptionsSchema.php:459
+#: inc/Admin/ThemeOptions/OptionsSchema.php:568
 #: template-parts/navigation/desktop-megamenu.php:29
 #: template-parts/navigation/mobile-drawer.php:10
-#: template-parts/ui/section-title.php:12
 msgid "مشاهده همه"
 msgstr "مشاهده همه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:630
+#: inc/Admin/ThemeOptions/OptionsSchema.php:637
 msgid "مشاهده گوشی‌ها"
 msgstr "مشاهده گوشی‌ها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:808
+#: inc/Admin/ThemeOptions/OptionsSchema.php:815
 msgid "مشاوره تخصصی"
 msgstr "مشاوره تخصصی"
 
@@ -1498,25 +1505,25 @@ msgstr "مشاوره تخصصی"
 msgid "مشاوره خرید"
 msgstr "مشاوره خرید"
 
-#: template-parts/service/customer.php:54
-#: template-parts/service/customer.php:92
+#: inc/Admin/ThemeOptions/Customization.php:233
 msgid "مشخصات تحویل"
 msgstr "مشخصات تحویل"
 
 #: inc/Admin/MetaBoxes/ProductMetaBox.php:43
-#: inc/Catalog/ProductAdapter.php:149 woocommerce/single-product.php:78
+#: inc/Admin/ThemeOptions/Customization.php:218
+#: inc/Catalog/ProductAdapter.php:149
 msgid "مشخصات فنی"
 msgstr "مشخصات فنی"
 
-#: woocommerce/single-product.php:91
+#: woocommerce/single-product.php:95
 msgid "مشخصاتی ثبت نشده است."
 msgstr "مشخصاتی ثبت نشده است."
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:95
+#: inc/Admin/ThemeOptions/OptionsSchema.php:101
 msgid "مشکی"
 msgstr "مشکی"
 
-#: single.php:88
+#: inc/Admin/ThemeOptions/Customization.php:252
 msgid "مطالب مرتبط"
 msgstr "مطالب مرتبط"
 
@@ -1524,11 +1531,11 @@ msgstr "مطالب مرتبط"
 msgid "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
 msgstr "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
 
-#: search.php:75
+#: inc/Admin/ThemeOptions/Customization.php:200
 msgid "مقالات مجله"
 msgstr "مقالات مجله"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:337
+#: inc/Admin/ThemeOptions/OptionsSchema.php:344
 msgid "مقاله"
 msgstr "مقاله"
 
@@ -1540,7 +1547,7 @@ msgstr "مقاله ویژه مجله"
 msgid "مقاله‌ای پیدا نشد"
 msgstr "مقاله‌ای پیدا نشد"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:720 inc/Catalog/Storefront.php:108
+#: inc/Admin/ThemeOptions/OptionsSchema.php:727 inc/Catalog/Storefront.php:108
 #: inc/Catalog/Storefront.php:122 inc/UI/paths.php:7
 #: page-templates/template-daily-price.php:37
 #: template-parts/navigation/mobile-drawer.php:20
@@ -1548,13 +1555,13 @@ msgstr "مقاله‌ای پیدا نشد"
 msgid "مقایسه"
 msgstr "مقایسه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:371
-#: inc/Admin/ThemeOptions/OptionsSchema.php:723 inc/Navigation/Shell.php:51
+#: inc/Admin/ThemeOptions/OptionsSchema.php:378
+#: inc/Admin/ThemeOptions/OptionsSchema.php:730 inc/Navigation/Shell.php:51
 #: template-parts/navigation/compare-tray.php:7
 msgid "مقایسه محصولات"
 msgstr "مقایسه محصولات"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:634
+#: inc/Admin/ThemeOptions/OptionsSchema.php:641
 msgid "مقایسه هوشمند"
 msgstr "مقایسه هوشمند"
 
@@ -1566,16 +1573,16 @@ msgstr "مقایسه پیشرفته محصولات"
 msgid "مقدار"
 msgstr "مقدار"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:532
-#: inc/Admin/ThemeOptions/OptionsSchema.php:545
+#: inc/Admin/ThemeOptions/OptionsSchema.php:539
+#: inc/Admin/ThemeOptions/OptionsSchema.php:552
 msgid "مقصد"
 msgstr "مقصد"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:507
+#: inc/Admin/ThemeOptions/OptionsSchema.php:514
 msgid "مقصد پرومو"
 msgstr "مقصد پرومو"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:570
+#: inc/Admin/ThemeOptions/OptionsSchema.php:577
 msgid "منبع محصولات"
 msgstr "منبع محصولات"
 
@@ -1583,7 +1590,7 @@ msgstr "منبع محصولات"
 msgid "منتشر نشده"
 msgstr "منتشر نشده"
 
-#: header.php:25 inc/UI/paths.php:39
+#: header.php:26 inc/UI/paths.php:39
 msgid "منو"
 msgstr "منو"
 
@@ -1595,7 +1602,7 @@ msgstr "منوی"
 msgid "منوی اصلی"
 msgstr "منوی اصلی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:425
+#: inc/Admin/ThemeOptions/OptionsSchema.php:432
 msgid "منوی دسکتاپ"
 msgstr "منوی دسکتاپ"
 
@@ -1603,12 +1610,12 @@ msgstr "منوی دسکتاپ"
 msgid "مهر"
 msgstr "مهر"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:499 inc/UI/paths.php:51
+#: inc/Admin/ThemeOptions/OptionsSchema.php:506 inc/UI/paths.php:51
 #: template-parts/service/customer.php:49
 msgid "موبایل"
 msgstr "موبایل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:185
+#: inc/Admin/ThemeOptions/OptionsSchema.php:191
 msgid "موبایل مشاوره"
 msgstr "موبایل مشاوره"
 
@@ -1636,8 +1643,8 @@ msgstr "موردی پیدا نشد"
 msgid "موضوع"
 msgstr "موضوع"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:467
-#: inc/Admin/ThemeOptions/OptionsSchema.php:750
+#: inc/Admin/ThemeOptions/OptionsSchema.php:474
+#: inc/Admin/ThemeOptions/OptionsSchema.php:757
 msgid "موضوع مقالات"
 msgstr "موضوع مقالات"
 
@@ -1645,7 +1652,7 @@ msgstr "موضوع مقالات"
 msgid "موفق"
 msgstr "موفق"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:501
+#: inc/Admin/ThemeOptions/OptionsSchema.php:508
 msgid "مک"
 msgstr "مک"
 
@@ -1653,8 +1660,8 @@ msgstr "مک"
 msgid "مکان"
 msgstr "مکان"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:411
-#: inc/Admin/ThemeOptions/OptionsSchema.php:621
+#: inc/Admin/ThemeOptions/OptionsSchema.php:418
+#: inc/Admin/ThemeOptions/OptionsSchema.php:628
 msgid "مک‌بوک ایر"
 msgstr "مک‌بوک ایر"
 
@@ -1662,19 +1669,19 @@ msgstr "مک‌بوک ایر"
 msgid "میانبرهای موبایل"
 msgstr "میانبرهای موبایل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:431
+#: inc/Admin/ThemeOptions/OptionsSchema.php:438
 msgid "میانبرهای موبایل • چهار مقصد فعال نخست"
 msgstr "میانبرهای موبایل • چهار مقصد فعال نخست"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:110
+#: inc/Admin/ThemeOptions/OptionsSchema.php:116
 msgid "نارنجی"
 msgstr "نارنجی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:53
+#: inc/Admin/ThemeOptions/OptionsSchema.php:59
 msgid "نارنجی موبایل"
 msgstr "نارنجی موبایل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:146
+#: inc/Admin/ThemeOptions/OptionsSchema.php:152
 msgid "نام برند"
 msgstr "نام برند"
 
@@ -1702,7 +1709,8 @@ msgstr "نام کوتاه کارت • پیش‌فرض از عنوان محصو�
 msgid "ناموجود"
 msgstr "ناموجود"
 
-#: search.php:46 template-parts/navigation/search-bar.php:12
+#: inc/Admin/ThemeOptions/Customization.php:198
+#: template-parts/navigation/search-bar.php:12
 msgid "نتایج جستجو"
 msgstr "نتایج جست‌وجو"
 
@@ -1718,7 +1726,7 @@ msgstr "نتیجه‌ای پیدا نشد"
 msgid "نتیجه‌ای یافت نشد"
 msgstr "نتیجه‌ای یافت نشد"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:197
+#: inc/Admin/ThemeOptions/OptionsSchema.php:203
 msgid "نشانی"
 msgstr "نشانی"
 
@@ -1731,7 +1739,7 @@ msgstr "نشانی فروشگاه"
 msgid "نشانی کامل"
 msgstr "نشانی کامل"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:99
+#: inc/Admin/ThemeOptions/OptionsSchema.php:105
 msgid "نقره‌ای"
 msgstr "نقره‌ای"
 
@@ -1739,11 +1747,12 @@ msgstr "نقره‌ای"
 msgid "نقشه فروشگاه"
 msgstr "نقشه فروشگاه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:155
+#: inc/Admin/ThemeOptions/OptionsSchema.php:161
 msgid "نماد سایت"
 msgstr "نماد سایت"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:382
+#: inc/Admin/ThemeOptions/Customization.php:262
+#: inc/Admin/ThemeOptions/OptionsSchema.php:389
 msgid "نمایش"
 msgstr "نمایش"
 
@@ -1755,7 +1764,7 @@ msgstr "نمایش تصویر محصول"
 msgid "نمایش در گوی‌های صفحه اصلی"
 msgstr "نمایش در گوی‌های صفحه اصلی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:173
+#: inc/Admin/ThemeOptions/OptionsSchema.php:179
 msgid "نمایش یادداشت کاتالوگ"
 msgstr "نمایش یادداشت کاتالوگ"
 
@@ -1763,7 +1772,7 @@ msgstr "نمایش یادداشت کاتالوگ"
 msgid "نیاز به راهنمایی دارید؟ ارتباط با پشتیبانی"
 msgstr "نیاز به راهنمایی دارید؟ ارتباط با پشتیبانی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:27
+#: inc/Admin/ThemeOptions/OptionsSchema.php:30
 msgid "هدر و مگامنو"
 msgstr "هدر و مگامنو"
 
@@ -1771,15 +1780,15 @@ msgstr "هدر و مگامنو"
 msgid "هدفون"
 msgstr "هدفون"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:662
+#: inc/Admin/ThemeOptions/OptionsSchema.php:669
 msgid "هدفون و هندزفری"
 msgstr "هدفون و هندزفری"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:312
+#: inc/Admin/ThemeOptions/OptionsSchema.php:318
 msgid "هزینه ارسال"
 msgstr "هزینه ارسال"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:314
+#: inc/Admin/ThemeOptions/OptionsSchema.php:320
 msgid "هزینه ارسال هنگام تأیید سفارش اعلام می‌شود."
 msgstr "هزینه ارسال هنگام تأیید سفارش اعلام می‌شود."
 
@@ -1796,8 +1805,7 @@ msgstr "همه برندها"
 msgid "همه دسته‌بندی‌ها"
 msgstr "همه دسته‌بندی‌ها"
 
-#: page-templates/template-compare.php:7
-#: template-parts/catalog/choices.php:100
+#: inc/Admin/ThemeOptions/Customization.php:203
 msgid "همه دسته‌ها"
 msgstr "همه دسته‌ها"
 
@@ -1805,19 +1813,19 @@ msgstr "همه دسته‌ها"
 msgid "همه محصولات فروشگاه"
 msgstr "همه محصولات فروشگاه"
 
-#: single.php:69 template-parts/magazine/archive.php:43
+#: inc/Admin/ThemeOptions/Customization.php:251
 msgid "همه مقاله‌ها"
 msgstr "همه مقاله‌ها"
 
-#: page-templates/template-wishlist.php:11
+#: inc/Admin/ThemeOptions/Customization.php:222
 msgid "هنوز محصولی نشان نکرده‌اید"
 msgstr "هنوز محصولی نشان نکرده‌اید"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:25
+#: inc/Admin/ThemeOptions/OptionsSchema.php:28
 msgid "هویت و تنظیمات عمومی"
 msgstr "هویت و تنظیمات عمومی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:217
+#: inc/Admin/ThemeOptions/OptionsSchema.php:223
 #: template-parts/service/channels.php:24
 #: template-parts/service/contact.php:46
 msgid "واتساپ"
@@ -1831,7 +1839,7 @@ msgstr "ورود"
 msgid "ویترین"
 msgstr "ویترین"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:575
+#: inc/Admin/ThemeOptions/OptionsSchema.php:582
 msgid "ویژه"
 msgstr "ویژه"
 
@@ -1839,11 +1847,11 @@ msgstr "ویژه"
 msgid "ویژگی"
 msgstr "ویژگی"
 
-#: woocommerce/single-product.php:58
+#: inc/Admin/ThemeOptions/Customization.php:214
 msgid "ویژگی‌های اصلی"
 msgstr "ویژگی‌های اصلی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:274
+#: inc/Admin/ThemeOptions/OptionsSchema.php:280
 msgid "ویژگی‌های گروه"
 msgstr "ویژگی‌های گروه"
 
@@ -1859,7 +1867,7 @@ msgstr "پاسخ"
 msgid "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 msgstr "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:58
+#: inc/Admin/ThemeOptions/OptionsSchema.php:64
 msgid "پاوربانک"
 msgstr "پاوربانک"
 
@@ -1879,7 +1887,7 @@ msgstr "پاک‌سازی شمارنده‌ها و بازسازی ایندکس �
 msgid "پایین"
 msgstr "پایین"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:303
+#: inc/Admin/ThemeOptions/OptionsSchema.php:309
 msgid "پرداخت آنلاین ووکامرس"
 msgstr "پرداخت آنلاین ووکامرس"
 
@@ -1907,16 +1915,16 @@ msgstr "پرش به محتوا"
 msgid "پروتکل لینک مجاز نیست."
 msgstr "پروتکل لینک مجاز نیست."
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:799
+#: inc/Admin/ThemeOptions/OptionsSchema.php:806
 msgid "پست یا تیپاکس"
 msgstr "پست یا تیپاکس"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:527
-#: inc/Admin/ThemeOptions/OptionsSchema.php:647
+#: inc/Admin/ThemeOptions/OptionsSchema.php:534
+#: inc/Admin/ThemeOptions/OptionsSchema.php:654
 msgid "پس‌زمینه"
 msgstr "پس‌زمینه"
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:69
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:74
 msgid "پشتیبان ناقص است."
 msgstr "پشتیبان ناقص است."
 
@@ -1924,7 +1932,7 @@ msgstr "پشتیبان ناقص است."
 msgid "پشتیبانی"
 msgstr "پشتیبانی"
 
-#: footer.php:24
+#: inc/Admin/ThemeOptions/Customization.php:196
 msgid "پشتیبانی و مشاوره"
 msgstr "پشتیبانی و مشاوره"
 
@@ -1932,15 +1940,15 @@ msgstr "پشتیبانی و مشاوره"
 msgid "پنجره"
 msgstr "پنجره"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:317
+#: inc/Admin/ThemeOptions/OptionsSchema.php:323
 msgid "پیام موفقیت"
 msgstr "پیام موفقیت"
 
-#: page-templates/template-compare.php:31
+#: inc/Admin/ThemeOptions/Customization.php:221
 msgid "پیشنهادهای مقایسه"
 msgstr "پیشنهادهای مقایسه"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:715
+#: inc/Admin/ThemeOptions/OptionsSchema.php:722
 msgid "پیشنهادهای ویژه جم"
 msgstr "پیشنهادهای ویژه جم"
 
@@ -1952,7 +1960,7 @@ msgstr "پیشنهادی"
 msgid "پیوندخارجی"
 msgstr "پیوندخارجی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:481
+#: inc/Admin/ThemeOptions/OptionsSchema.php:488
 msgid "پیوندها"
 msgstr "پیوندها"
 
@@ -1964,11 +1972,9 @@ msgstr "پیکان‌راست"
 msgid "پیکان‌چپ"
 msgstr "پیکان‌چپ"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:813 inc/Navigation/Shell.php:67
+#: inc/Admin/ThemeOptions/Customization.php:231
+#: inc/Admin/ThemeOptions/OptionsSchema.php:820 inc/Navigation/Shell.php:67
 #: inc/Setup/Permalinks.php:19 page-templates/template-tracing.php:2
-#: template-parts/service/customer.php:20
-#: template-parts/service/customer.php:49
-#: template-parts/service/customer.php:107 template-parts/service/page.php:16
 msgid "پیگیری سفارش"
 msgstr "پیگیری سفارش"
 
@@ -1976,11 +1982,11 @@ msgstr "پیگیری سفارش"
 msgid "چپ"
 msgstr "چپ"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:456 inc/UI/paths.php:33
+#: inc/Admin/ThemeOptions/OptionsSchema.php:463 inc/UI/paths.php:33
 msgid "چیدمان"
 msgstr "چیدمان"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:708
+#: inc/Admin/ThemeOptions/OptionsSchema.php:715
 msgid "کابل مکمل"
 msgstr "کابل مکمل"
 
@@ -1988,7 +1994,7 @@ msgstr "کابل مکمل"
 msgid "کاربر"
 msgstr "کاربر"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:502
+#: inc/Admin/ThemeOptions/OptionsSchema.php:509
 msgid "کارکرده"
 msgstr "کارکرده"
 
@@ -1996,7 +2002,7 @@ msgstr "کارکرده"
 msgid "کالا قابل سفارش نیست"
 msgstr "کالا قابل سفارش نیست"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:585
+#: inc/Admin/ThemeOptions/OptionsSchema.php:592
 msgid "کالاهای منتخب"
 msgstr "کالاهای منتخب"
 
@@ -2020,7 +2026,7 @@ msgstr "کد رنگ"
 msgid "کد نماد (پیوند و تصویر امن)"
 msgstr "کد نماد (پیوند و تصویر امن)"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:201
+#: inc/Admin/ThemeOptions/OptionsSchema.php:207
 msgid "کد پستی"
 msgstr "کد پستی"
 
@@ -2032,11 +2038,11 @@ msgstr "کد پستی:"
 msgid "کد پیگیری جم استور"
 msgstr "کد پیگیری جم استور"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:324
+#: inc/Admin/ThemeOptions/OptionsSchema.php:330
 msgid "کد پیگیری و شماره موبایل خود را وارد کنید."
 msgstr "کد پیگیری و شماره موبایل خود را وارد کنید."
 
-#: template-parts/service/customer.php:48
+#: inc/Admin/ThemeOptions/Customization.php:230
 msgid "کد پیگیری یا شماره سفارش"
 msgstr "کد پیگیری یا شماره سفارش"
 
@@ -2044,11 +2050,11 @@ msgstr "کد پیگیری یا شماره سفارش"
 msgid "کد پیگیری:"
 msgstr "کد پیگیری:"
 
-#: woocommerce/single-product.php:45
+#: inc/Admin/ThemeOptions/Customization.php:213
 msgid "کد کالا:"
 msgstr "کد کالا:"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:56
+#: inc/Admin/ThemeOptions/OptionsSchema.php:62
 msgid "کرم هندزفری"
 msgstr "کرم هندزفری"
 
@@ -2068,11 +2074,11 @@ msgstr "کوچک‌سازی"
 msgid "کپی"
 msgstr "کپی"
 
-#: template-parts/service/customer.php:107
+#: inc/Admin/ThemeOptions/Customization.php:241
 msgid "کپی کد پیگیری"
 msgstr "کپی کد پیگیری"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:163
+#: inc/Admin/ThemeOptions/OptionsSchema.php:169
 msgid "کپی‌رایت"
 msgstr "کپی‌رایت"
 
@@ -2085,7 +2091,7 @@ msgid "کیف‌پول"
 msgstr "کیف‌پول"
 
 #: inc/Admin/MetaBoxes/ProductMetaBox.php:40 template-parts/ui/specs.php:2
-#: woocommerce/single-product.php:99
+#: woocommerce/single-product.php:103
 msgid "گارانتی"
 msgstr "گارانتی"
 
@@ -2093,7 +2099,7 @@ msgstr "گارانتی"
 msgid "گالری استودیویی"
 msgstr "گالری استودیویی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:102
+#: inc/Admin/ThemeOptions/OptionsSchema.php:108
 msgid "گرافیت"
 msgstr "گرافیت"
 
@@ -2105,11 +2111,11 @@ msgstr "گران‌ترین"
 msgid "گروه مشخصات"
 msgstr "گروه مشخصات"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:268
+#: inc/Admin/ThemeOptions/OptionsSchema.php:274
 msgid "گروه‌های مشخصات فنی"
 msgstr "گروه‌های مشخصات فنی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:442
+#: inc/Admin/ThemeOptions/OptionsSchema.php:449
 msgid "گروه‌های مگامنو"
 msgstr "گروه‌های مگامنو"
 
@@ -2121,23 +2127,259 @@ msgstr "گسترش‌افقی"
 msgid "گواهی"
 msgstr "گواهی"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:628
+#: inc/Admin/ThemeOptions/OptionsSchema.php:635
 msgid "گوشی‌های سامسونگ"
 msgstr "گوشی‌های سامسونگ"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:684
+#: inc/Admin/ThemeOptions/OptionsSchema.php:691
 msgid "گوی‌ها"
 msgstr "گوی‌ها"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:178
+#: inc/Admin/ThemeOptions/OptionsSchema.php:184
 msgid "یادداشت کاتالوگ"
 msgstr "یادداشت کاتالوگ"
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:62
-#: inc/Admin/ThemeOptions/OptionsSchema.php:105
+#: inc/Admin/ThemeOptions/OptionsSchema.php:68
+#: inc/Admin/ThemeOptions/OptionsSchema.php:111
 msgid "یاسی"
 msgstr "یاسی"
 
 #: inc/Setup/Permalinks.php:217
 msgid "این نامک متعلق به برگه دیگری است"
 msgstr "این نامک متعلق به برگه دیگری است"
+
+#: inc/Admin/ThemeOptions/Customization.php:258
+msgid "افزودن محتوای مرتب‌شونده • عنوان، متن یا تصویر را وارد کنید"
+msgstr "افزودن محتوای مرتب‌شونده • عنوان، متن یا تصویر را وارد کنید"
+
+#: inc/Admin/ThemeOptions/Customization.php:71
+msgid "اندازه پایه متن"
+msgstr "اندازه پایه متن"
+
+#: inc/Admin/ThemeOptions/Customization.php:273
+msgid "بالای پابرگ"
+msgstr "بالای پابرگ"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:85
+msgid ""
+"برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از "
+"ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش "
+"کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و "
+"تسویه را تغییر ندهید."
+msgstr ""
+"برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از "
+"ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش "
+"کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و "
+"تسویه را تغییر ندهید."
+
+#: inc/Admin/ThemeOptions/Customization.php:289
+msgid "برگه‌ها"
+msgstr "برگه‌ها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:36
+msgid "بنرها و محتوای سفارشی"
+msgstr "بنرها و محتوای سفارشی"
+
+#: inc/Admin/ThemeOptions/Customization.php:33
+msgid "تأکید روشن"
+msgstr "تأکید روشن"
+
+#: inc/Admin/ThemeOptions/Customization.php:129
+msgid "تعداد محصولات مشابه"
+msgstr "تعداد محصولات مشابه"
+
+#: inc/Admin/ThemeOptions/Customization.php:117
+msgid "تعداد مطالب مرتبط"
+msgstr "تعداد مطالب مرتبط"
+
+#: inc/Admin/ThemeOptions/Customization.php:142
+msgid "تعداد ویژگی‌های اصلی"
+msgstr "تعداد ویژگی‌های اصلی"
+
+#: page-templates/template-builder.php:2
+msgid "تمام عرض المنتور با هدر و فوتر جم استور"
+msgstr "تمام عرض المنتور با هدر و فوتر جم استور"
+
+#: inc/Admin/ThemeOptions/Customization.php:267
+msgid "جایگاه"
+msgstr "جایگاه"
+
+#: inc/Admin/ThemeOptions/Customization.php:38
+msgid "حاشیه‌ها"
+msgstr "حاشیه‌ها"
+
+#: inc/Admin/ThemeOptions/Customization.php:59
+msgid "حداکثر عرض سایت"
+msgstr "حداکثر عرض سایت"
+
+#: inc/Admin/ThemeOptions/Customization.php:227
+msgid "حساب، سبد، سفارش و ارتباط"
+msgstr "حساب، سبد، سفارش و ارتباط"
+
+#: inc/Admin/ThemeOptions/Customization.php:41
+msgid "خطا"
+msgstr "خطا"
+
+#: inc/Admin/ThemeOptions/Customization.php:290
+msgid "خطای ۴۰۴"
+msgstr "خطای ۴۰۴"
+
+#: inc/Admin/ThemeOptions/Customization.php:274
+msgid "داخل جعبه خرید محصول"
+msgstr "داخل جعبه خرید محصول"
+
+#: inc/Admin/ThemeOptions/Customization.php:178
+msgid "دیدگاه‌های مقاله"
+msgstr "دیدگاه‌های مقاله"
+
+#: inc/Admin/ThemeOptions/Customization.php:30
+msgid "رنگ اصلی"
+msgstr "رنگ اصلی"
+
+#: inc/Admin/ThemeOptions/Customization.php:31
+msgid "رنگ اصلی هنگام اشاره"
+msgstr "رنگ اصلی هنگام اشاره"
+
+#: inc/Admin/ThemeOptions/Customization.php:54
+msgid "رنگ‌ها • خالی برای پیش‌فرض قالب"
+msgstr "رنگ‌ها • خالی برای پیش‌فرض قالب"
+
+#: inc/Admin/ThemeOptions/Customization.php:272
+msgid "زیر هدر"
+msgstr "زیر هدر"
+
+#: inc/Admin/ThemeOptions/Customization.php:173
+msgid "زیرعنوان کارت محصول"
+msgstr "زیرعنوان کارت محصول"
+
+#: inc/Admin/ThemeOptions/Customization.php:107
+msgid "ستون محصولات دسکتاپ"
+msgstr "ستون محصولات دسکتاپ"
+
+#: inc/Admin/ThemeOptions/Customization.php:190
+msgid "سربرگ، پابرگ و جستجو"
+msgstr "سربرگ، پابرگ و جستجو"
+
+#: inc/Admin/ThemeOptions/Customization.php:39
+msgid "سطوح روشن"
+msgstr "سطوح روشن"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:84
+msgid "طراحی برگه با المنتور"
+msgstr "طراحی برگه با المنتور"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:34
+msgid "ظاهر و چیدمان"
+msgstr "ظاهر و چیدمان"
+
+#: inc/Admin/ThemeOptions/Customization.php:158
+msgid "عنوان برگه‌های معمولی"
+msgstr "عنوان برگه‌های معمولی"
+
+#: inc/Admin/ThemeOptions/Customization.php:34
+msgid "عنوان‌ها"
+msgstr "عنوان‌ها"
+
+#: inc/Admin/ThemeOptions/Customization.php:95
+msgid "فاصله بخش‌ها"
+msgstr "فاصله بخش‌ها"
+
+#: inc/Admin/ThemeOptions/Customization.php:285
+msgid "فروشگاه و دسته محصولات"
+msgstr "فروشگاه و دسته محصولات"
+
+#: inc/Admin/ThemeOptions/Customization.php:294
+msgid "فقط در این برگه • اختیاری"
+msgstr "فقط در این برگه • اختیاری"
+
+#: inc/Admin/ThemeOptions/Customization.php:183
+msgid "فهرست مطالب مقاله"
+msgstr "فهرست مطالب مقاله"
+
+#: inc/Admin/ThemeOptions/Customization.php:35
+msgid "متن اصلی"
+msgstr "متن اصلی"
+
+#: inc/Admin/ThemeOptions/Customization.php:306
+msgid "متن دکمه"
+msgstr "متن دکمه"
+
+#: inc/Admin/ThemeOptions/Customization.php:36
+msgid "متن فرعی"
+msgstr "متن فرعی"
+
+#: inc/Admin/ThemeOptions/Customization.php:44
+msgid "متن نوار اعلان"
+msgstr "متن نوار اعلان"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:35
+msgid "متن‌های فروشگاه"
+msgstr "متن‌های فروشگاه"
+
+#: inc/Admin/ThemeOptions/Customization.php:287
+msgid "مجله و مقاله"
+msgstr "مجله و مقاله"
+
+#: inc/Admin/ThemeOptions/Customization.php:299
+msgid "محتوا"
+msgstr "محتوا"
+
+#: inc/Admin/ThemeOptions/Customization.php:279
+msgid "محدوده نمایش"
+msgstr "محدوده نمایش"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:86
+msgid "مدیریت برگه‌ها"
+msgstr "مدیریت برگه‌ها"
+
+#: inc/Admin/ThemeOptions/Customization.php:40
+msgid "موفقیت"
+msgstr "موفقیت"
+
+#: inc/Admin/ThemeOptions/Customization.php:308
+msgid "نشانی دکمه"
+msgstr "نشانی دکمه"
+
+#: inc/Admin/ThemeOptions/Customization.php:168
+msgid "نمایش رنگ‌ها روی کارت محصول"
+msgstr "نمایش رنگ‌ها روی کارت محصول"
+
+#: inc/Admin/ThemeOptions/Customization.php:153
+msgid "نمایش مسیر راهنما"
+msgstr "نمایش مسیر راهنما"
+
+#: inc/Admin/ThemeOptions/Customization.php:163
+msgid "نمایش پابرگ"
+msgstr "نمایش پابرگ"
+
+#: inc/Admin/ThemeOptions/Customization.php:271
+msgid "نوار اعلان بالای هدر"
+msgstr "نوار اعلان بالای هدر"
+
+#: inc/Admin/ThemeOptions/Customization.php:283
+msgid "همه سایت"
+msgstr "همه سایت"
+
+#: inc/Admin/ThemeOptions/Customization.php:275
+msgid "پایان مقاله"
+msgstr "پایان مقاله"
+
+#: inc/Admin/ThemeOptions/Customization.php:42
+msgid "پس‌زمینه سایت"
+msgstr "پس‌زمینه سایت"
+
+#: inc/Admin/ThemeOptions/Customization.php:32
+msgid "پس‌زمینه ملایم"
+msgstr "پس‌زمینه ملایم"
+
+#: inc/Admin/ThemeOptions/Customization.php:43
+msgid "پس‌زمینه نوار اعلان"
+msgstr "پس‌زمینه نوار اعلان"
+
+#: inc/Admin/ThemeOptions/Customization.php:207
+msgid "کاتالوگ و محصول"
+msgstr "کاتالوگ و محصول"
+
+#: inc/Admin/ThemeOptions/Customization.php:83
+msgid "گردی گوشه‌ها"
+msgstr "گردی گوشه‌ها"

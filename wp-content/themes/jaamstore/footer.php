@@ -1,4 +1,8 @@
-<?php $brand = jaam_settings( 'brand' ); ?>
+<?php
+$brand = jaam_settings( 'brand' );
+jaam_placement( 'footer' );
+if ( jaam_settings( 'appearance' )['footer'] ) :
+	?>
 <footer class="footer">
 	<div class="wrap">
 		<div class="footer-head">
@@ -6,14 +10,14 @@
 			<?php
 			if ( $brand['back_top'] ) :
 				?>
-				<a class="back-top" href="#jaam-top"><?php esc_html_e( 'بازگشت به بالا', 'jaamstore' ); ?></a><?php endif; ?>
+				<a class="back-top" href="#jaam-top"><?php echo esc_html( jaam_label( 'general', 'back' ) ); ?></a><?php endif; ?>
 		</div>
 		<div class="footer-grid">
 			<div><p><?php echo nl2br( esc_html( $brand['about'] ) ); ?></p><a class="foot-address" href="<?php echo esc_url( JaamStore\Navigation\MegaMenuResolver::route( 'contact' ) ); ?>"><?php echo esc_html( \JaamStore\Meta::populated( trim( jaam_settings( 'contact' )['address'] ) ) ?? __( 'ارتباط با ما', 'jaamstore' ) ); ?></a></div>
 			<?php
 			foreach ( array(
-				'footer_quick'   => __( 'دسترسی سریع', 'jaamstore' ),
-				'footer_service' => __( 'خدمات مشتریان', 'jaamstore' ),
+				'footer_quick'   => jaam_label( 'general', 'quick' ),
+				'footer_service' => jaam_label( 'general', 'services' ),
 			) as $location => $title ) :
 				?>
 				<div>
@@ -21,11 +25,12 @@
 						<?php JaamStore\Navigation\Shell::menu( $location ); ?>
 				</div>
 			<?php endforeach; ?>
-			<div><h3><?php esc_html_e( 'پشتیبانی و مشاوره', 'jaamstore' ); ?></h3><?php get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) ); ?></div>
+			<div><h3><?php echo esc_html( jaam_label( 'general', 'support' ) ); ?></h3><?php get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) ); ?></div>
 		</div>
 		<p class="footer-end"><?php echo esc_html( $brand['copyright'] ); ?></p>
 	</div>
 </footer>
+<?php endif; ?>
 <div class="toast" id="jaam-toast" role="status" aria-live="polite" hidden>
 	<?php echo wp_kses( JaamStore\UI\Icons::get( 'circle-check-big' ), \JaamStore\UI\Icons::allowed() ); ?><span></span>
 </div>

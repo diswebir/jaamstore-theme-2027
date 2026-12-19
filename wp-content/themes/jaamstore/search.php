@@ -43,7 +43,7 @@ $paginate = static function ( string $key, int $total, int $current ): void {
 		);
 	}
 };
-$title    = __( 'نتایج جستجو', 'jaamstore' );
+$title    = jaam_label( 'general', 'search' );
 get_header();
 ?>
 <main id="main" class="wrap inner-page">
@@ -61,7 +61,7 @@ get_header();
 	if ( $catalog['products'] ) :
 		?>
 		<section>
-			<h2><?php esc_html_e( 'محصولات', 'jaamstore' ); ?></h2>
+			<h2><?php echo esc_html( jaam_label( 'general', 'products' ) ); ?></h2>
 			<div class="product-grid shop-product-grid">
 				<?php foreach ( $catalog['products'] as $card ) : ?>
 					<?php get_template_part( 'template-parts/catalog/product-card', null, array( 'id' => $card['id'] ) ); ?>
@@ -72,7 +72,7 @@ get_header();
 	<?php endif; ?>
 	<?php if ( $articles->posts ) : ?>
 		<section>
-			<h2><?php esc_html_e( 'مقالات مجله', 'jaamstore' ); ?></h2>
+			<h2><?php echo esc_html( jaam_label( 'general', 'articles' ) ); ?></h2>
 			<div class="article-grid">
 				<?php foreach ( $articles->posts as $article ) : ?>
 					<?php get_template_part( 'template-parts/magazine/card', null, array( 'item' => $article ) ); ?>

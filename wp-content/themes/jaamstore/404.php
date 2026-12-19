@@ -9,8 +9,8 @@ get_template_part(
 	null,
 	array(
 		'icon'  => 'search-x',
-		'title' => __( 'صفحه پیدا نشد', 'jaamstore' ),
-		'label' => __( 'بازگشت به خانه', 'jaamstore' ),
+		'title' => jaam_label( 'general', 'missing' ),
+		'label' => jaam_label( 'general', 'home' ),
 		'url'   => home_url( '/' ),
 	)
 );
