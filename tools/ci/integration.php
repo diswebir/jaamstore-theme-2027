@@ -131,43 +131,6 @@ switch ( $phase ) {
 		jaam_ci_ok( 'seeded product + post, catalog index backfilled' );
 		break;
 
-	case 'catalogprobe':
-		$pid    = (int) ( getenv( 'JAAM_CI_PRODUCT_ID' ) ?: 0 );
-		$norm   = \JaamStore\Catalog\CollectionQuery::normalize_params( array() );
-		$ref    = new \ReflectionMethod( \JaamStore\Catalog\CollectionQuery::class, 'cache_key' );
-		$ref->setAccessible( true );
-		$ckey   = $ref->invoke( null, $norm, 'groups2', null );
-		$cached = get_transient( $ckey );
-		$ann    = static function ( string $label, string $value ): void {
-			echo "::warning title=catalogprobe-{$label}::" . str_replace( array( '%', "\n", "\r" ), array( '%25', '|', '%0D' ), $value ) . "\n";
-		};
-		$ann( 'template-opt', (string) get_template() . '|' . (string) get_stylesheet() . '|desc=' . (string) get_bloginfo( 'description' ) );
-		global $wpdb;
-		$horizon_posts = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_type, post_status, post_title FROM {$wpdb->posts} WHERE post_title LIKE %s OR post_content LIKE %s LIMIT 5", '%' . $wpdb->esc_like( 'horizon' ) . '%', '%' . $wpdb->esc_like( 'horizon' ) . '%' ), ARRAY_A );
-		$ann( 'horizon-posts', wp_json_encode( $horizon_posts ) );
-		$horizon_opts = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_value LIKE %s LIMIT 10", '%' . $wpdb->esc_like( 'horizon' ) . '%' ) );
-		$ann( 'horizon-options', implode( ',', (array) $horizon_opts ) );
-		$ann( 'cache-version', (string) get_option( 'jaamstore_coll_ver', 1 ) );
-		$ann( 'cache-key', (string) $ckey );
-		$ann( 'cached-total', is_array( $cached ) ? (string) ( $cached['total'] ?? '?' ) : 'miss' );
-		foreach ( array( '_jaam_can_order', '_jaam_price', '_jaam_search_index', '_stock_status', '_visibility' ) as $meta_key ) {
-			$ann( 'meta-' . $meta_key, substr( (string) get_post_meta( $pid, $meta_key, true ), 0, 80 ) );
-		}
-		$ann( 'post-status', (string) get_post_status( $pid ) );
-		$shop_page = get_page_by_path( 'shop' );
-		$ann( 'shop-page', $shop_page ? ( 'id=' . $shop_page->ID . ' title=' . $shop_page->post_title . ' tplmeta=' . (string) get_post_meta( $shop_page->ID, '_wp_page_template', true ) . ' contentlen=' . strlen( (string) $shop_page->post_content ) . ' contenthead=' . substr( (string) $shop_page->post_content, 0, 60 ) ) : 'none' );
-		$ann( 'wc-shop-page-id', (string) get_option( 'woocommerce_shop_page_id', 0 ) );
-		$ann( 'stylesheet', (string) get_stylesheet() );
-		$ann( 'locate-archive', (string) locate_template( array( 'woocommerce/archive-product.php', 'archive-product.php' ) ) );
-		$ann( 'locate-page', (string) locate_template( 'page.php' ) );
-		$result = \JaamStore\Catalog\CollectionQuery::query( array() );
-		$ann( 'query-total', (string) ( $result['total'] ?? -1 ) . ' ids=' . implode( ',', array_map( static fn ( $d ) => (string) ( $d['id'] ?? '' ), (array) ( $result['products'] ?? array() ) ) ) );
-		delete_transient( $ckey );
-		$result2 = \JaamStore\Catalog\CollectionQuery::query( array() );
-		$ann( 'query-after-purge-total', (string) ( $result2['total'] ?? -1 ) );
-		jaam_ci_ok( 'catalog probe dumped' );
-		break;
-
 	case 'order':
 		$code = (string) ( getenv( 'JAAM_CI_CODE' ) ?: '' );
 		if ( '' === $code ) {
