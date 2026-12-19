@@ -98,7 +98,7 @@ jobs:
                   per_rule[rule] += 1
                   per_fr[(f, rule)] += 1
                   samples.setdefault(rule, f'{f}:{m.get("line")}:{m.get("column")} {msg}')
-                  if emitted < 12:
+                  if emitted < 40:
                       lvl = 'error' if m.get('type') == 'error' else 'warning'
                       print(f"::{lvl} file={f},line={m.get('line')},col={m.get('column')},title={rule}::{msg}")
                       emitted += 1
