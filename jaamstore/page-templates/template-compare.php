@@ -26,8 +26,8 @@ if ( '' === $shop_url ) {
 
 $suggestions_result = CollectionQuery::query( array(
 	'source' => 'featured',
-	'limit' => 10,
-	'page' => 1,
+	'limit'  => 10,
+	'page'   => 1,
 ) );
 $suggestions        = isset( $suggestions_result['products'] ) && is_array( $suggestions_result['products'] )
 	? $suggestions_result['products']

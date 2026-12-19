@@ -88,7 +88,7 @@ $first_art = $slides ? (string) $slides[0]['art'] : '';
 				type="button"
 				data-jaam-hero-dot="<?php echo esc_attr( $i ); ?>"
 				<?php echo 0 === $i ? 'aria-current="true"' : ''; ?>
-				aria-label="<?php echo esc_attr( sprintf( __( 'اسلاید %1$s: %2$s', 'jaamstore' ), Normalizer::fa( (string) ( $i + 1 ) ), $slide['title'] ) ); ?>"
+				aria-label="<?php /* translators: %1$s, %2$s: مقدار جای‌گذاری‌شده در رشته ترجمه */  echo esc_attr( sprintf( __( 'اسلاید %1$s: %2$s', 'jaamstore' ), Normalizer::fa( (string) ( $i + 1 ) ), $slide['title'] ) ); ?>"
 			><span></span></button>
 			<?php endforeach; ?>
 		</div>
@@ -99,7 +99,9 @@ $first_art = $slides ? (string) $slides[0]['art'] : '';
 	<?php if ( $banners ) : ?>
 	<div class="side-banners">
 		<?php foreach ( $banners as $banner ) : ?>
-			<?php if ( '' === $banner['title'] && '' === $banner['image_url'] ) { continue; } ?>
+			<?php if ( '' === $banner['title'] && '' === $banner['image_url'] ) { ?>
+				<?php continue; ?>
+			<?php } ?>
 		<a class="ad <?php echo esc_attr( $banner['class'] ); ?>" href="<?php echo esc_url( $banner['url'] ); ?>">
 			<?php if ( '' !== $banner['image_url'] ) : ?>
 			<div class="ad-image">

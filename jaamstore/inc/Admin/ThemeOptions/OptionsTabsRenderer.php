@@ -57,8 +57,8 @@ trait OptionsTabsRenderer {
 	 */
 	private static function render_contact_tab( array $o ): void {
 		self::open_form( 'contact', __( 'اطلاعات تماس، مشاوره و شبکه‌های اجتماعی', 'jaamstore' ), __( 'این اطلاعات در نوار منو، باکس خرید محصول، سبد خرید، دراور موبایل، فوتر و صفحه «ارتباط با ما» نمایش داده می‌شود.', 'jaamstore' ) );
-		$p = 'jaam_options[contact]';
-		$i = self::instance();
+		$p         = 'jaam_options[contact]';
+		$i         = self::instance();
 		$jaam_html = $i->field_text(
 			$p . '[mobile]',
 			__( 'شماره موبایل مشاوره خرید', 'jaamstore' ),
@@ -397,9 +397,9 @@ trait OptionsTabsRenderer {
 
 		echo $i->subsection( __( 'ریل اول محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail1]', (array) ( $o['rail1'] ?? array() ), 'jaam-home-rail1-manual' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 
-		$dec     = isset( $o['decision'] ) && is_array( $o['decision'] ) ? $o['decision'] : array();
-		$compare = isset( $dec['compare'] ) && is_array( $dec['compare'] ) ? $dec['compare'] : array();
-		$price   = isset( $dec['price'] ) && is_array( $dec['price'] ) ? $dec['price'] : array();
+		$dec       = isset( $o['decision'] ) && is_array( $o['decision'] ) ? $o['decision'] : array();
+		$compare   = isset( $dec['compare'] ) && is_array( $dec['compare'] ) ? $dec['compare'] : array();
+		$price     = isset( $dec['price'] ) && is_array( $dec['price'] ) ? $dec['price'] : array();
 		$jaam_html = $i->subsection(
 			__( 'بنرهای دوگانه تصمیم‌گیری', 'jaamstore' ),
 			$i->field_toggle( $p . '[decision][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $dec['enabled'] ) )
@@ -453,7 +453,7 @@ trait OptionsTabsRenderer {
 
 		echo $i->subsection( __( 'ریل دوم محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail2]', (array) ( $o['rail2'] ?? array() ), 'jaam-home-rail2-manual' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 
-		$mag = isset( $o['magazine'] ) && is_array( $o['magazine'] ) ? $o['magazine'] : array();
+		$mag       = isset( $o['magazine'] ) && is_array( $o['magazine'] ) ? $o['magazine'] : array();
 		$jaam_html = $i->subsection(
 			__( 'تازه‌های مجله جم', 'jaamstore' ),
 			$i->field_toggle( $p . '[magazine][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $mag['enabled'] ) )
@@ -585,8 +585,8 @@ trait OptionsTabsRenderer {
 	 */
 	private static function render_orders_tab( array $o ): void {
 		self::open_form( 'orders', __( 'تنظیمات سبد خرید، ثبت سفارش و پیگیری', 'jaamstore' ), __( 'حالت پیش‌فرض دقیقاً مثل رفرنس است: ثبت درخواست بدون پرداخت آنلاین با کد پیگیری JM… و ثبت سفارش واقعی در ووکامرس با وضعیت «در انتظار تماس و تأیید».', 'jaamstore' ) );
-		$p = 'jaam_options[orders]';
-		$i = self::instance();
+		$p         = 'jaam_options[orders]';
+		$i         = self::instance();
 		$jaam_html = $i->field_select(
 			$p . '[mode]',
 			__( 'حالت عملکرد سفارش در سایت', 'jaamstore' ),

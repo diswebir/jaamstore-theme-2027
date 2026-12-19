@@ -39,7 +39,7 @@ ob_start();
 						<?php echo Icons::get( 'chevron-down', 19 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</summary>
 					<?php
-					$paragraphs = preg_split( '/\n\s*\n/u', (string) ( $item['body'] ?? '' ) ) ?: array();
+					$paragraphs = preg_split( '/\n\s*\n/u', (string) ( $item['body'] ?? '' ) ) ? preg_split( '/\n\s*\n/u', (string) ( $item['body'] ?? '' ) ) : array();
 					foreach ( $paragraphs as $paragraph ) :
 						if ( '' === trim( $paragraph ) ) {
 							continue;

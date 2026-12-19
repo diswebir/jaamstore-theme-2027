@@ -12,13 +12,17 @@ $menu_columns = isset( $args['columns'] ) && is_array( $args['columns'] ) ? $arg
 ?>
 <div class="menu-cols">
 	<?php foreach ( $menu_columns as $column ) : ?>
-		<?php if ( ! is_array( $column ) ) { continue; } ?>
+		<?php if ( ! is_array( $column ) ) { ?>
+			<?php continue; ?>
+		<?php } ?>
 		<div class="menu-column">
 			<?php if ( '' !== (string) ( $column['title'] ?? '' ) ) : ?>
 				<h3><?php echo esc_html( (string) $column['title'] ); ?></h3>
 			<?php endif; ?>
 			<?php foreach ( (array) ( $column['links'] ?? array() ) as $link ) : ?>
-				<?php if ( ! is_array( $link ) ) { continue; } ?>
+				<?php if ( ! is_array( $link ) ) { ?>
+					<?php continue; ?>
+				<?php } ?>
 				<a href="<?php echo esc_url( (string) ( $link['url'] ?? '#' ) ); ?>">
 					<?php echo esc_html( (string) ( $link['label'] ?? '' ) ); ?>
 					<?php if ( ! empty( $link['empty'] ) ) : ?>

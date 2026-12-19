@@ -87,7 +87,7 @@ $colors     = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] :
 				?>
 			<span style="background-color: <?php echo esc_attr( $hex ); ?>" title="<?php echo esc_attr( $cname ); ?>"></span>
 				<?php
-				$shown++;
+				++$shown;
 			}
 			?>
 			<?php if ( count( $colors ) > 4 ) : ?>

@@ -22,7 +22,7 @@ get_header();
 $whitelist = array( 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'sort', 'page', 'view' );
 $raw       = array();
 foreach ( $whitelist as $key ) {
-	if ( isset( $_GET[ $key ] ) ) {
+	if ( isset( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- فرم GET فقط‌خواندنی (جستجو/فیلتر)؛ تغییر وضعیت ندارد.
 		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
 	}
 }
@@ -176,13 +176,13 @@ if ( $term ) {
 	}
 	if ( 'apple-macbook' === (string) $term->slug ) {
 		$strip_links[] = array(
-			'label' => __( 'مک‌بوک ایر', 'jaamstore' ),
-			'url' => $build_url( array( 'q' => 'مک‌بوک ایر' ) ),
+			'label'   => __( 'مک‌بوک ایر', 'jaamstore' ),
+			'url'     => $build_url( array( 'q' => 'مک‌بوک ایر' ) ),
 			'current' => false,
 		);
 		$strip_links[] = array(
-			'label' => __( 'مک‌بوک پرو', 'jaamstore' ),
-			'url' => $build_url( array( 'q' => 'مک‌بوک پرو' ) ),
+			'label'   => __( 'مک‌بوک پرو', 'jaamstore' ),
+			'url'     => $build_url( array( 'q' => 'مک‌بوک پرو' ) ),
 			'current' => false,
 		);
 	}
@@ -193,8 +193,8 @@ if ( $term ) {
 			continue;
 		}
 		$strip_links[] = array(
-			'label' => (string) $top->name,
-			'url' => $link,
+			'label'   => (string) $top->name,
+			'url'     => $link,
 			'current' => false,
 		);
 	}
@@ -202,7 +202,7 @@ if ( $term ) {
 
 ob_start();
 ?>
-<span class="count"><?php echo esc_html( sprintf( __( '%s محصول', 'jaamstore' ), Normalizer::format_price( (float) $total ) ) ); ?></span>
+<span class="count"><?php /* translators: %s: مقدار جای‌گذاری‌شده در رشته ترجمه */  echo esc_html( sprintf( __( '%s محصول', 'jaamstore' ), Normalizer::format_price( (float) $total ) ) ); ?></span>
 <?php
 $count_html = (string) ob_get_clean();
 ?>

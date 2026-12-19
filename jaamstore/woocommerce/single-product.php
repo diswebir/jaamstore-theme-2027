@@ -63,8 +63,8 @@ if ( method_exists( $product, 'get_gallery_image_ids' ) ) {
 		$thumb = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'thumbnail' ) : '';
 		if ( $full ) {
 			$gallery[] = array(
-				'full' => (string) $full,
-				'thumb' => (string) ( $thumb ?: $full ),
+				'full'  => (string) $full,
+				'thumb' => (string) ( $thumb ? $thumb : $full ),
 			);
 		}
 	}
@@ -72,7 +72,7 @@ if ( method_exists( $product, 'get_gallery_image_ids' ) ) {
 $all_images = array();
 if ( '' !== $main_image ) {
 	$all_images[] = array(
-		'full' => $main_image,
+		'full'  => $main_image,
 		'thumb' => $main_image,
 	);
 }
@@ -161,7 +161,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 	<div class="wrap inner-page product-page">
 		<?php get_template_part( 'template-parts/ui/crumbs', null, array(
 			'items' => $crumbs,
-			'auto' => false,
+			'auto'  => false,
 		) ); ?>
 
 		<div class="detail-layout">
@@ -220,7 +220,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 						data-jaam-alt="<?php echo esc_attr( $title ); ?>"
 						class="<?php echo 0 === $img_index ? 'active' : ''; ?>"
 						aria-pressed="<?php echo 0 === $img_index ? 'true' : 'false'; ?>"
-						aria-label="<?php echo esc_attr( sprintf( __( 'تصویر %s محصول', 'jaamstore' ), Normalizer::fa( (string) ( $img_index + 1 ) ) ) ); ?>"
+						aria-label="<?php /* translators: %s: مقدار جای‌گذاری‌شده در رشته ترجمه */  echo esc_attr( sprintf( __( 'تصویر %s محصول', 'jaamstore' ), Normalizer::fa( (string) ( $img_index + 1 ) ) ) ); ?>"
 					>
 						<img src="<?php echo esc_url( $img['thumb'] ); ?>" alt="" loading="lazy">
 					</button>
@@ -281,7 +281,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 						<?php echo esc_html( $color_name ); ?>
 					</button>
 						<?php
-						$color_index++;
+						++$color_index;
 					}
 					?>
 					<small data-jaam-color-name-display></small>
@@ -515,7 +515,7 @@ if ( $all_images ) {
 			data-jaam-alt="<?php echo esc_attr( $title ); ?>"
 			class="<?php echo 0 === $img_index ? 'active' : ''; ?>"
 			aria-pressed="<?php echo 0 === $img_index ? 'true' : 'false'; ?>"
-			aria-label="<?php echo esc_attr( sprintf( __( 'تصویر %s محصول', 'jaamstore' ), Normalizer::fa( (string) ( $img_index + 1 ) ) ) ); ?>"
+			aria-label="<?php /* translators: %s: مقدار جای‌گذاری‌شده در رشته ترجمه */  echo esc_attr( sprintf( __( 'تصویر %s محصول', 'jaamstore' ), Normalizer::fa( (string) ( $img_index + 1 ) ) ) ); ?>"
 		>
 			<img src="<?php echo esc_url( $img['thumb'] ); ?>" alt="" loading="lazy">
 		</button>

@@ -19,29 +19,29 @@ $content_html = isset( $args['content_html'] ) ? (string) $args['content_html'] 
 
 $links = array(
 	array(
-		'kind' => 'tracing',
+		'kind'  => 'tracing',
 		'label' => __( 'پیگیری سفارش', 'jaamstore' ),
-		'url' => jaam_page_url( 'tracing', '/tracing' ),
+		'url'   => jaam_page_url( 'tracing', '/tracing' ),
 	),
 	array(
-		'kind' => 'faq',
+		'kind'  => 'faq',
 		'label' => __( 'سوالات متداول', 'jaamstore' ),
-		'url' => jaam_page_url( 'faq', '/faq' ),
+		'url'   => jaam_page_url( 'faq', '/faq' ),
 	),
 	array(
-		'kind' => 'terms',
+		'kind'  => 'terms',
 		'label' => __( 'قوانین و مقررات', 'jaamstore' ),
-		'url' => jaam_page_url( 'terms', '/terms' ),
+		'url'   => jaam_page_url( 'terms', '/terms' ),
 	),
 	array(
-		'kind' => 'licenses',
+		'kind'  => 'licenses',
 		'label' => __( 'مجوزهای فروشگاه', 'jaamstore' ),
-		'url' => jaam_page_url( 'licenses', '/licenses' ),
+		'url'   => jaam_page_url( 'licenses', '/licenses' ),
 	),
 	array(
-		'kind' => 'contact',
+		'kind'  => 'contact',
 		'label' => __( 'ارتباط با ما', 'jaamstore' ),
-		'url' => jaam_page_url( 'contact', '/contact' ),
+		'url'   => jaam_page_url( 'contact', '/contact' ),
 	),
 );
 ?>

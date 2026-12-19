@@ -79,7 +79,9 @@ $support_href  = MegaMenuResolver::tel_href( $support_raw );
 					<?php echo Icons::get( 'chevron-down', 15 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 				</button>
 				<?php foreach ( $bar_items as $item ) : ?>
-					<?php if ( ! is_array( $item ) ) { continue; } ?>
+					<?php if ( ! is_array( $item ) ) { ?>
+						<?php continue; ?>
+					<?php } ?>
 					<?php if ( 'group' === ( $item['type'] ?? '' ) ) : ?>
 						<button class="nav-choice" type="button" data-mega-trigger="<?php echo esc_attr( (string) $item['group_id'] ); ?>" aria-expanded="false" aria-controls="mega-menu">
 							<?php echo esc_html( (string) $item['label'] ); ?>

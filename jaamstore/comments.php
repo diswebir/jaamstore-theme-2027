@@ -60,6 +60,7 @@ if ( post_password_required() ) {
 	comment_form(
 		array(
 			'title_reply'       => __( 'دیدگاهتان را بنویسید', 'jaamstore' ),
+			/* translators: %s: مقدار جای‌گذاری‌شده در رشته ترجمه */
 			'title_reply_to'    => __( 'پاسخ به دیدگاه %s', 'jaamstore' ),
 			'cancel_reply_link' => __( 'لغو پاسخ', 'jaamstore' ),
 			'label_submit'      => __( 'ثبت دیدگاه', 'jaamstore' ),

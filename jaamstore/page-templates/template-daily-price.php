@@ -29,11 +29,11 @@ $banner_text = trim( (string) ( $daily['banner_text'] ?? '' ) );
 // available=1 + دسته انتخابی تب ۵؛ پیش‌فرض رفرنس دسته موبایل بود که این‌جا
 // با category_id تنظیمات قابل تغییر است — ممیزی BUG-7).
 $raw = array(
-	'limit' => $per_page,
+	'limit'     => $per_page,
 	'available' => '1',
 );
 foreach ( array( 'q', 'brand', 'sort', 'page' ) as $key ) {
-	if ( isset( $_GET[ $key ] ) ) {
+	if ( isset( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- فرم GET فقط‌خواندنی (جستجو/فیلتر)؛ تغییر وضعیت ندارد.
 		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
 	}
 }

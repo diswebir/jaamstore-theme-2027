@@ -34,8 +34,8 @@ if ( isset( $wpdb ) && is_object( $wpdb ) ) {
 	$prefix = isset( $wpdb->prefix ) ? (string) $wpdb->prefix : 'wp_';
 
 	// جدول‌های اختصاصی تایپ‌دار.
-	$wpdb->query( 'DROP TABLE IF EXISTS ' . $prefix . 'jaam_catalog_index' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( 'DROP TABLE IF EXISTS ' . $prefix . 'jaam_sessions' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $prefix . 'jaam_catalog_index' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $prefix . 'jaam_sessions' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 
 	// آپشن‌ها و ترنزینت‌ها (ترنزینت در جدول options با پیشوند _transient_ ذخیره می‌شود).
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'jaamstore_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -50,7 +50,11 @@ if ( isset( $wpdb ) && is_object( $wpdb ) ) {
 if ( function_exists( 'wp_unschedule_hook' ) ) {
 	wp_unschedule_hook( 'jaam_sessions_prune' );
 } elseif ( function_exists( 'wp_clear_scheduled_hook' ) ) {
-	while ( false !== ( $timestamp = wp_next_scheduled( 'jaam_sessions_prune' ) ) ) { // phpcs:ignore WordPress.WP.DeprecatedFunctions
+	while ( true ) {
+		$timestamp = wp_next_scheduled( 'jaam_sessions_prune' );
+		if ( false === $timestamp ) {
+			break;
+		}
 		wp_unschedule_event( $timestamp, 'jaam_sessions_prune' );
 	}
 }
