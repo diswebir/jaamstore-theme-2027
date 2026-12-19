@@ -1,0 +1,13 @@
+parameters:
+    level: 6
+    bootstrapFiles:
+        - tools/phpstan-bootstrap.php
+    phpVersion: 80200
+    dynamicConstantNames:
+        - ABSPATH
+    paths:
+        - wp-content/themes/jaamstore/inc
+        - wp-content/themes/jaamstore/functions.php
+    scanFiles:
+        - .cache/jaam/wordpress-stubs.php
+        - .cache/jaam/woocommerce-stubs.php

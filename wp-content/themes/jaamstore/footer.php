@@ -1,0 +1,39 @@
+<?php $brand = jaam_settings( 'brand' ); ?>
+<footer class="footer">
+	<div class="wrap">
+		<div class="footer-head">
+			<?php get_template_part( 'template-parts/ui/brand' ); ?>
+			<?php
+			if ( $brand['back_top'] ) :
+				?>
+				<a class="back-top" href="#jaam-top"><?php esc_html_e( 'بازگشت به بالا', 'jaamstore' ); ?></a><?php endif; ?>
+		</div>
+		<div class="footer-grid">
+			<div><p><?php echo nl2br( esc_html( $brand['about'] ) ); ?></p><a class="foot-address" href="<?php echo esc_url( JaamStore\Navigation\MegaMenuResolver::route( 'contact' ) ); ?>"><?php echo esc_html( \JaamStore\Meta::populated( trim( jaam_settings( 'contact' )['address'] ) ) ?? __( 'ارتباط با ما', 'jaamstore' ) ); ?></a></div>
+			<?php
+			foreach ( array(
+				'footer_quick'   => __( 'دسترسی سریع', 'jaamstore' ),
+				'footer_service' => __( 'خدمات مشتریان', 'jaamstore' ),
+			) as $location => $title ) :
+				?>
+				<div>
+					<h3><?php echo esc_html( $title ); ?></h3>
+						<?php JaamStore\Navigation\Shell::menu( $location ); ?>
+				</div>
+			<?php endforeach; ?>
+			<div><h3><?php esc_html_e( 'پشتیبانی و مشاوره', 'jaamstore' ); ?></h3><?php get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) ); ?></div>
+		</div>
+		<p class="footer-end"><?php echo esc_html( $brand['copyright'] ); ?></p>
+	</div>
+</footer>
+<div class="toast" id="jaam-toast" role="status" aria-live="polite" hidden>
+	<?php echo wp_kses( JaamStore\UI\Icons::get( 'circle-check-big' ), \JaamStore\UI\Icons::allowed() ); ?><span></span>
+</div>
+<?php
+if ( function_exists( 'WC' ) ) {
+	get_template_part( 'template-parts/navigation/compare-tray' );
+}
+?>
+<?php wp_footer(); ?>
+</body>
+</html>

@@ -1,0 +1,2143 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: JaamStore 1.1.0\n"
+"Last-Translator: JaamStore\n"
+"Language-Team: Persian\n"
+"Language: fa_IR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: jaamstore\n"
+
+#: assets/js/admin-panel.js:212
+msgid "+ افزودن"
+msgstr "+ افزودن"
+
+#: inc/Magazine/Journal.php:145
+msgid "آبان"
+msgstr "آبان"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:60
+#: inc/Admin/ThemeOptions/OptionsSchema.php:98
+msgid "آبی"
+msgstr "آبی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:54
+msgid "آبی مک‌بوک"
+msgstr "آبی مک‌بوک"
+
+#: inc/Magazine/Journal.php:146
+msgid "آذر"
+msgstr "آذر"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:408
+msgid "آیفون ۱۷"
+msgstr "آیفون ۱۷"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:614
+msgid "آیفون ۱۷ پرو مکس"
+msgstr "آیفون ۱۷ پرو مکس"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:448
+#: inc/Admin/ThemeOptions/OptionsSchema.php:556
+#: inc/Admin/ThemeOptions/OptionsSchema.php:643
+#: inc/Admin/ThemeOptions/OptionsSchema.php:820
+msgid "آیکون"
+msgstr "آیکون"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:65
+msgid "آیکون کارت"
+msgstr "آیکون کارت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:31
+msgid "ابزارها و پشتیبان‌گیری"
+msgstr "ابزارها و پشتیبان‌گیری"
+
+#: template-parts/service/customer.php:102
+msgid "ادامه خرید و تسویه"
+msgstr "ادامه خرید و تسویه"
+
+#: template-parts/service/contact.php:71
+msgid "ارتباط با شعبه"
+msgstr "ارتباط با شعبه"
+
+#: footer.php:12 inc/Navigation/Shell.php:71 inc/Setup/Permalinks.php:25
+#: page-templates/template-contact.php:2 template-parts/service/page.php:20
+msgid "ارتباط با ما"
+msgstr "ارتباط با ما"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:97
+msgid "ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور"
+msgstr "ارتباط با ما • اطلاعات اصلی از تنظیمات تماس جم استور"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+msgid "ارتباطات و امکانات"
+msgstr "ارتباطات و امکانات"
+
+#: inc/Magazine/Journal.php:139
+msgid "اردیبهشت"
+msgstr "اردیبهشت"
+
+#: template-parts/catalog/sort.php:8
+msgid "ارزان‌ترین"
+msgstr "ارزان‌ترین"
+
+#: inc/UI/paths.php:55
+msgid "ارسال"
+msgstr "ارسال"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:798
+msgid "ارسال به سراسر ایران"
+msgstr "ارسال به سراسر ایران"
+
+#: comments.php:24
+msgid "ارسال دیدگاه"
+msgstr "ارسال دیدگاه"
+
+#: woocommerce/archive-product.php:109 woocommerce/archive-product.php:136
+msgid "از"
+msgstr "از"
+
+#: inc/Commerce/Orders.php:183
+msgid "از درگاه فروشگاه استفاده کنید"
+msgstr "از درگاه فروشگاه استفاده کنید"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:461
+msgid "از زیردسته‌ها"
+msgstr "از زیردسته‌ها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:629
+msgid "از سری اقتصادی تا پرچم‌داران گلکسی"
+msgstr "از سری اقتصادی تا پرچم‌داران گلکسی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:702
+msgid "استایل"
+msgstr "استایل"
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:21
+msgid "استایل گوی"
+msgstr "استایل گوی"
+
+#: template-parts/ui/product-summary.php:3 woocommerce/single-product.php:72
+msgid "استعلام از فروشگاه"
+msgstr "استعلام از فروشگاه"
+
+#: inc/Catalog/ProductAdapter.php:214 inc/Catalog/Storefront.php:134
+msgid "استعلام قیمت"
+msgstr "استعلام قیمت"
+
+#: inc/Magazine/Journal.php:149
+msgid "اسفند"
+msgstr "اسفند"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:607
+msgid "اسلایدر اصلی"
+msgstr "اسلایدر اصلی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:610
+msgid "اسلایدها"
+msgstr "اسلایدها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:57
+msgid "اسپیکر"
+msgstr "اسپیکر"
+
+#: inc/UI/paths.php:31
+msgid "اطلاعات"
+msgstr "اطلاعات"
+
+#: inc/Commerce/Sessions.php:192
+msgid "اطلاعات نامعتبر است"
+msgstr "اطلاعات نامعتبر است"
+
+#: woocommerce/archive-product.php:120
+msgid "اعمال فیلترها"
+msgstr "اعمال فیلترها"
+
+#: inc/UI/paths.php:43
+msgid "افزایش"
+msgstr "افزایش"
+
+#: template-parts/catalog/product-card.php:33
+msgid "افزودن به سبد خرید"
+msgstr "افزودن به سبد خرید"
+
+#: template-parts/ui/specs.php:3 woocommerce/single-product.php:100
+msgid "اقلام همراه"
+msgstr "اقلام همراه"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:41
+msgid "اقلام همراه کالا"
+msgstr "اقلام همراه کالا"
+
+#: assets/js/admin-panel.js:85
+msgid "انتخاب آیکون"
+msgstr "انتخاب آیکون"
+
+#: assets/js/admin-panel.js:75 woocommerce/single-product.php:35
+msgid "انتخاب تصویر"
+msgstr "انتخاب تصویر"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:574
+msgid "انتخاب دستی"
+msgstr "انتخاب دستی"
+
+#: page-templates/template-compare.php:6 page-templates/template-compare.php:6
+msgid "انتخاب محصول"
+msgstr "انتخاب محصول"
+
+#: single.php:32
+msgid "اندازه متن"
+msgstr "اندازه متن"
+
+#: inc/UI/paths.php:65
+msgid "اپل"
+msgstr "اپل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:221
+#: template-parts/service/channels.php:25
+#: template-parts/service/contact.php:47
+msgid "ایتا"
+msgstr "ایتا"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:412
+#: inc/Admin/ThemeOptions/OptionsSchema.php:663
+msgid "ایرپاد"
+msgstr "ایرپاد"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:193 inc/UI/paths.php:37
+#: template-parts/service/contact.php:43
+msgid "ایمیل"
+msgstr "ایمیل"
+
+#: assets/js/admin-panel.js:172
+msgid "این مورد حذف شود؟"
+msgstr "این مورد حذف شود؟"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:209
+#: template-parts/service/channels.php:22
+#: template-parts/service/contact.php:44
+msgid "اینستاگرام"
+msgstr "اینستاگرام"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:79
+msgid "اینماد، ساماندهی و اتحادیه"
+msgstr "اینماد، ساماندهی و اتحادیه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+msgid "باتری و شارژ"
+msgstr "باتری و شارژ"
+
+#: inc/UI/paths.php:36
+msgid "بارگذاری"
+msgstr "بارگذاری"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:89
+msgid "بازنشانی این بخش"
+msgstr "بازنشانی این بخش"
+
+#: footer.php:9 inc/Admin/ThemeOptions/OptionsSchema.php:168 single.php:69
+msgid "بازگشت به بالا"
+msgstr "بازگشت به بالا"
+
+#: 404.php:13
+msgid "بازگشت به خانه"
+msgstr "بازگشت به خانه"
+
+#: template-parts/service/customer.php:106
+msgid "بازگشت به سبد خرید"
+msgstr "بازگشت به سبد خرید"
+
+#: search.php:90
+msgid "بازگشت به فروشگاه"
+msgstr "بازگشت به فروشگاه"
+
+#: inc/UI/paths.php:8
+msgid "بالا"
+msgstr "بالا"
+
+#: inc/UI/paths.php:18
+msgid "بالابر"
+msgstr "بالابر"
+
+#: inc/UI/paths.php:10
+msgid "بالاچپ"
+msgstr "بالاچپ"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:19
+msgid "بخش‌های پرسش و پاسخ"
+msgstr "بخش‌های پرسش و پاسخ"
+
+#: page-templates/template-categories.php:38
+#: template-parts/navigation/columns.php:16
+msgid "بدون محصول"
+msgstr "بدون محصول"
+
+#: inc/UI/paths.php:46
+msgid "بدون‌نتیجه"
+msgstr "بدون‌نتیجه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:180
+msgid "برای اطلاع از قیمت روز و موجودی کالا با فروشگاه تماس بگیرید."
+msgstr "برای اطلاع از قیمت روز و موجودی کالا با فروشگاه تماس بگیرید."
+
+#: template-parts/service/customer.php:78
+msgid "برای افزودن کالا به فروشگاه بروید."
+msgstr "برای افزودن کالا به فروشگاه بروید."
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:814
+msgid "بررسی وضعیت درخواست"
+msgstr "بررسی وضعیت درخواست"
+
+#: inc/UI/paths.php:60
+msgid "برق"
+msgstr "برق"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:244
+#: page-templates/template-daily-price.php:31
+#: woocommerce/archive-product.php:24
+msgid "برند"
+msgstr "برند"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:16
+msgid "برند دستی"
+msgstr "برند دستی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:758
+msgid "برندها"
+msgstr "برندها"
+
+#: inc/UI/paths.php:63
+msgid "بروزرسانی"
+msgstr "بروزرسانی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:437
+msgid "برچسب بدون محصول"
+msgstr "برچسب بدون محصول"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:488
+msgid "برچسب پرومو"
+msgstr "برچسب پرومو"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:346
+msgid "برگه"
+msgstr "برگه"
+
+#: inc/Setup/Permalinks.php:158
+msgid "برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند."
+msgstr "برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند."
+
+#: inc/Setup/Permalinks.php:157
+msgid "برگه‌های سیستمی"
+msgstr "برگه‌های سیستمی"
+
+#: inc/UI/paths.php:24
+msgid "بزرگنمایی"
+msgstr "بزرگنمایی"
+
+#: single.php:34
+msgid "بزرگ‌تر"
+msgstr "بزرگ‌تر"
+
+#: assets/js/admin-panel.js:45 inc/UI/paths.php:59
+#: page-templates/template-compare.php:6
+#: template-parts/navigation/desktop-megamenu.php:30
+#: template-parts/navigation/mobile-drawer.php:6
+#: woocommerce/archive-product.php:104 woocommerce/single-product.php:44
+msgid "بستن"
+msgstr "بستن"
+
+#: template-parts/ui/modal.php:7
+msgid "بستن پنجره"
+msgstr "بستن پنجره"
+
+#: inc/UI/paths.php:41
+msgid "بسته"
+msgstr "بسته"
+
+#: template-parts/catalog/product-rail.php:10
+#: template-parts/catalog/showcase.php:27
+msgid "بعدی"
+msgstr "بعدی"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:48
+msgid "بندهای قوانین • خالی برای استفاده از تیترهای متن برگه"
+msgstr "بندهای قوانین • خالی برای استفاده از تیترهای متن برگه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:659
+msgid "بنر بالا"
+msgstr "بنر بالا"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:291
+msgid "بنر لیست قیمت"
+msgstr "بنر لیست قیمت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:669
+msgid "بنر پایین"
+msgstr "بنر پایین"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:717
+msgid "بنرهای تصمیم‌گیری"
+msgstr "بنرهای تصمیم‌گیری"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:656
+msgid "بنرهای کناری"
+msgstr "بنرهای کناری"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:104
+msgid "بنفش"
+msgstr "بنفش"
+
+#: inc/Magazine/Journal.php:148
+msgid "بهمن"
+msgstr "بهمن"
+
+#: inc/UI/paths.php:11
+msgid "تأیید"
+msgstr "تأیید"
+
+#: woocommerce/archive-product.php:110 woocommerce/archive-product.php:137
+msgid "تا"
+msgstr "تا"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:577
+msgid "تازه‌ترین موجودی دسته"
+msgstr "تازه‌ترین موجودی دسته"
+
+#: inc/UI/paths.php:44
+msgid "تازه‌سازی"
+msgstr "تازه‌سازی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:463
+#: inc/Navigation/MegaMenuResolver.php:163
+msgid "تازه‌های مجله"
+msgstr "تازه‌های مجله"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:777
+msgid "تازه‌های مجله جم"
+msgstr "تازه‌های مجله جم"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:576
+msgid "تخفیف‌دار"
+msgstr "تخفیف‌دار"
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:40
+msgid "ترتیب نمایش"
+msgstr "ترتیب نمایش"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:137
+msgid "تشخیص خودکار"
+msgstr "تشخیص خودکار"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:85
+#: inc/Admin/ThemeOptions/OptionsSchema.php:523
+#: inc/Admin/ThemeOptions/OptionsSchema.php:541
+#: inc/Admin/ThemeOptions/OptionsSchema.php:698
+msgid "تصویر"
+msgstr "تصویر"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:730
+msgid "تصویر دوم"
+msgstr "تصویر دوم"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:104
+msgid "تصویر فروشگاه"
+msgstr "تصویر فروشگاه"
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:31
+msgid "تصویر محصولات بدون عکس"
+msgstr "تصویر محصولات بدون عکس"
+
+#: inc/Catalog/ProductImages.php:134
+msgid "تصویر نمایشی است"
+msgstr "تصویر نمایشی است"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:491
+msgid "تصویر پرومو"
+msgstr "تصویر پرومو"
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:17
+msgid "تصویر گوی"
+msgstr "تصویر گوی"
+
+#: woocommerce/single-product.php:64
+msgid "تضمین اصالت کالا · ارسال به سراسر ایران"
+msgstr "تضمین اصالت کالا · ارسال به سراسر ایران"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:565
+#: inc/Admin/ThemeOptions/OptionsSchema.php:780
+msgid "تعداد"
+msgstr "تعداد"
+
+#: inc/UI/paths.php:13
+msgid "تقویم"
+msgstr "تقویم"
+
+#: inc/UI/paths.php:42 template-parts/service/contact.php:41
+msgid "تلفن"
+msgstr "تلفن"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:189
+msgid "تلفن دفتر فروش"
+msgstr "تلفن دفتر فروش"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:213
+#: template-parts/service/channels.php:23
+#: template-parts/service/contact.php:45
+msgid "تلگرام"
+msgstr "تلگرام"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:26
+msgid "تماس و شبکه‌ها"
+msgstr "تماس و شبکه‌ها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:165
+msgid "تمامی حقوق برای جم استور محفوظ است."
+msgstr "تمامی حقوق برای جم استور محفوظ است."
+
+#: inc/UI/paths.php:50
+msgid "تنظیمات"
+msgstr "تنظیمات"
+
+#: assets/js/admin-panel.js:376
+msgid "تنظیمات با موفقیت ذخیره شد."
+msgstr "تنظیمات با موفقیت ذخیره شد."
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:142
+msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
+msgstr "تنظیمات تغییر کرده است. صفحه را تازه کنید."
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:69
+msgid "تنظیمات جم استور"
+msgstr "تنظیمات جم استور"
+
+#: inc/Admin/MetaBoxes/Manager.php:16 inc/Admin/MetaBoxes/Manager.php:58
+#: inc/Admin/MetaBoxes/Manager.php:66
+msgid "تنظیمات دسته جم استور"
+msgstr "تنظیمات دسته جم استور"
+
+#: inc/Admin/MetaBoxes/Manager.php:14
+msgid "تنظیمات مقاله جم استور"
+msgstr "تنظیمات مقاله جم استور"
+
+#: inc/Admin/MetaBoxes/Manager.php:13
+msgid "تنظیمات نمایشی و مشخصات جم استور"
+msgstr "تنظیمات نمایشی و مشخصات جم استور"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:824
+msgid "توضیح"
+msgstr "توضیح"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:75
+msgid "توضیحات"
+msgstr "توضیحات"
+
+#: inc/Catalog/ProductAdapter.php:219 template-parts/ui/money.php:9
+msgid "تومان"
+msgstr "تومان"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:114
+msgid "تیتانیوم"
+msgstr "تیتانیوم"
+
+#: inc/Magazine/Journal.php:141
+msgid "تیر"
+msgstr "تیر"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:97
+msgid "تیره"
+msgstr "تیره"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:55
+msgid "تیره ساعت"
+msgstr "تیره ساعت"
+
+#: inc/UI/paths.php:14
+msgid "تیک"
+msgstr "تیک"
+
+#: template-parts/service/customer.php:54
+msgid "ثبت درخواست"
+msgstr "ثبت درخواست"
+
+#: template-parts/service/customer.php:96
+msgid "ثبت درخواست سفارش"
+msgstr "ثبت درخواست سفارش"
+
+#: inc/Setup/Permalinks.php:18 page-templates/template-checkout.php:2
+msgid "ثبت سفارش جم استور"
+msgstr "ثبت سفارش جم استور"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:30
+msgid "ثبت و پیگیری سفارش"
+msgstr "ثبت و پیگیری سفارش"
+
+#: template-parts/catalog/sort.php:7
+msgid "جدیدترین"
+msgstr "جدیدترین"
+
+#: inc/UI/paths.php:45 page-templates/template-daily-price.php:36
+#: template-parts/navigation/search-bar.php:8
+#: template-parts/navigation/search-bar.php:9
+#: woocommerce/archive-product.php:138
+msgid "جستجو"
+msgstr "جست‌وجو"
+
+#: template-parts/service/faq.php:12 template-parts/service/faq.php:12
+msgid "جستجو در سوالات"
+msgstr "جستجو در سوالات"
+
+#: template-parts/magazine/archive.php:35
+#: template-parts/magazine/archive.php:35
+msgid "جستجو در مجله"
+msgstr "جستجو در مجله"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:397
+msgid "جستجو در محصولات، برندها و دسته‌بندی‌ها…"
+msgstr "جستجو در محصولات، برندها و دسته‌بندی‌ها…"
+
+#: assets/js/admin-panel.js:98
+msgid "جستجو یا #شناسه…"
+msgstr "جستجو یا #شناسه…"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:400
+#: template-parts/navigation/search-bar.php:16
+msgid "جستجوهای پیشنهادی"
+msgstr "جست‌وجوهای پیشنهادی"
+
+#: page-templates/template-compare.php:7 page-templates/template-compare.php:7
+msgid "جستجوی محصول"
+msgstr "جست‌وجوی محصول"
+
+#: page-templates/template-daily-price.php:30
+msgid "جستجوی مدل"
+msgstr "جستجوی مدل"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:17
+#: inc/Admin/ThemeOptions/OptionsSchema.php:148
+msgid "جم استور"
+msgstr "جم استور"
+
+#: inc/UI/paths.php:64
+msgid "جم‌استور"
+msgstr "جم‌استور"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:250
+#: woocommerce/archive-product.php:25
+msgid "حافظه داخلی"
+msgstr "حافظه داخلی"
+
+#: page-templates/template-daily-price.php:37
+msgid "حافظه و رم"
+msgstr "حافظه و رم"
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:98
+msgid "حجم تنظیمات بیش از حد مجاز است."
+msgstr "حجم تنظیمات بیش از حد مجاز است."
+
+#: assets/js/admin-panel.js:21
+msgid "حجم تنظیمات بیشتر از حد مجاز است."
+msgstr "حجم تنظیمات بیشتر از حد مجاز است."
+
+#: inc/Commerce/Sessions.php:32
+msgid "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
+msgstr "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
+
+#: assets/js/admin-panel.js:357
+msgid "حداکثر حجم فایل یک مگابایت است."
+msgstr "حداکثر حجم فایل یک مگابایت است."
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:63
+msgid "حداکثر حجم یک مگابایت است."
+msgstr "حداکثر حجم یک مگابایت است."
+
+#: assets/js/admin-panel.js:91 assets/js/admin-panel.js:110
+#: assets/js/admin-panel.js:170 inc/UI/paths.php:53
+msgid "حذف"
+msgstr "حذف"
+
+#: woocommerce/archive-product.php:104
+msgid "حذف همه"
+msgstr "حذف همه"
+
+#: template-parts/navigation/mobile-drawer.php:22
+msgid "حساب من"
+msgstr "حساب من"
+
+#: header.php:34 inc/Setup/Permalinks.php:20
+#: page-templates/template-account.php:2
+msgid "حساب کاربری"
+msgstr "حساب کاربری"
+
+#: inc/Setup/Seo.php:67 inc/UI/paths.php:30
+#: template-parts/navigation/mobile-drawer.php:18
+#: template-parts/ui/crumbs.php:39
+msgid "خانه"
+msgstr "خانه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:101
+msgid "خاکستری"
+msgstr "خاکستری"
+
+#: footer.php:16 inc/Setup/ThemeSetup.php:18
+#: template-parts/navigation/mobile-drawer.php:13
+#: template-parts/service/page.php:13
+msgid "خدمات مشتریان"
+msgstr "خدمات مشتریان"
+
+#: inc/Magazine/Journal.php:140
+msgid "خرداد"
+msgstr "خرداد"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:746
+#: template-parts/catalog/choices.php:64
+msgid "خرید بر اساس برند"
+msgstr "خرید بر اساس برند"
+
+#: template-parts/service/customer.php:98
+msgid "خلاصه سفارش"
+msgstr "خلاصه سفارش"
+
+#: template-parts/magazine/card.php:22
+msgid "خواندن مقاله"
+msgstr "خواندن مقاله"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:601
+msgid "خودکار"
+msgstr "خودکار"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:23
+msgid "خودکار بر اساس قیمت و موجودی"
+msgstr "خودکار بر اساس قیمت و موجودی"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:17
+#: inc/Admin/ThemeOptions/OptionsPage.php:67
+msgid "داشبورد جم استور"
+msgstr "داشبورد جم استور"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:80
+msgid "دانلود پشتیبان JSON"
+msgstr "دانلود پشتیبان JSON"
+
+#: inc/Commerce/Orders.php:24
+msgid "در انتظار تماس (%s)"
+msgid_plural "در انتظار تماس (%s)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/Commerce/Orders.php:19 inc/Commerce/Orders.php:31
+msgid "در انتظار تماس و تأیید"
+msgstr "در انتظار تماس و تأیید"
+
+#: template-parts/ui/empty-state.php:4
+msgid "در حال حاضر محتوایی برای نمایش وجود ندارد."
+msgstr "در حال حاضر محتوایی برای نمایش وجود ندارد."
+
+#: assets/js/admin-panel.js:117
+msgid "در دسترس نیست"
+msgstr "در دسترس نیست"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:159
+msgid "درباره فروشگاه"
+msgstr "درباره فروشگاه"
+
+#: woocommerce/single-product.php:78
+msgid "درباره محصول"
+msgstr "درباره محصول"
+
+#: inc/UI/paths.php:52
+msgid "درخشش"
+msgstr "درخشش"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:302
+msgid "درخواست استعلام و تأیید تلفنی"
+msgstr "درخواست استعلام و تأیید تلفنی"
+
+#: inc/Commerce/Orders.php:218
+msgid "درخواست تکراری است"
+msgstr "درخواست تکراری است"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:319
+msgid "درخواست شما با موفقیت ثبت شد."
+msgstr "درخواست شما با موفقیت ثبت شد."
+
+#: assets/js/admin-panel.js:25
+msgid "درخواست ناموفق بود. صفحه را تازه کنید."
+msgstr "درخواست ناموفق بود. صفحه را تازه کنید."
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:74
+msgid "درخواست یا فایل نامعتبر است."
+msgstr "درخواست یا فایل نامعتبر است."
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:81
+msgid "درون‌ریزی JSON"
+msgstr "درون‌ریزی JSON"
+
+#: footer.php:15 inc/Setup/ThemeSetup.php:17
+msgid "دسترسی سریع"
+msgstr "دسترسی سریع"
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:30
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:175
+msgid "دسترسی غیرمجاز"
+msgstr "دسترسی غیرمجاز"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:342
+#: inc/Admin/ThemeOptions/OptionsSchema.php:581
+#: inc/Admin/ThemeOptions/OptionsSchema.php:690
+#: inc/Admin/ThemeOptions/OptionsSchema.php:763
+#: page-templates/template-compare.php:7
+msgid "دسته"
+msgstr "دسته"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:282
+msgid "دسته لیست قیمت"
+msgstr "دسته لیست قیمت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:471
+#: inc/Admin/ThemeOptions/OptionsSchema.php:754
+msgid "دسته مادر"
+msgstr "دسته مادر"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:785
+msgid "دسته نوشته‌ها"
+msgstr "دسته نوشته‌ها"
+
+#: template-parts/navigation/mobile-drawer.php:19
+msgid "دسته‌بندی"
+msgstr "دسته‌بندی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:368 inc/Navigation/Shell.php:48
+#: template-parts/navigation/desktop-megamenu.php:9
+#: template-parts/navigation/desktop-megamenu.php:13
+msgid "دسته‌بندی کالاها"
+msgstr "دسته‌بندی کالاها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:460
+msgid "دسته‌های اصلی"
+msgstr "دسته‌های اصلی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:680
+msgid "دسته‌های سریع"
+msgstr "دسته‌های سریع"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:602
+msgid "دستی"
+msgstr "دستی"
+
+#: single.php:57
+msgid "دقیقه مطالعه"
+msgstr "دقیقه مطالعه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+msgid "دوربین"
+msgstr "دوربین"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:615
+msgid "دوربین ۴۸ مگاپیکسلی، نمایشگر ۶٫۹ اینچی"
+msgstr "دوربین ۴۸ مگاپیکسلی، نمایشگر ۶٫۹ اینچی"
+
+#: inc/Magazine/Journal.php:147
+msgid "دی"
+msgstr "دی"
+
+#: comments.php:23
+msgid "دیدگاه شما"
+msgstr "دیدگاه شما"
+
+#: comments.php:5
+msgid "دیدگاه‌ها"
+msgstr "دیدگاه‌ها"
+
+#: inc/Commerce/Sessions.php:385
+msgid "ذخیره انجام نشد"
+msgstr "ذخیره انجام نشد"
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:145
+msgid "ذخیره انجام نشد."
+msgstr "ذخیره انجام نشد."
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:88
+msgid "ذخیره تغییرات"
+msgstr "ذخیره تغییرات"
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:118
+msgid "ذخیره دیگری در جریان است."
+msgstr "ذخیره دیگری در جریان است."
+
+#: inc/UI/paths.php:17
+msgid "راست"
+msgstr "راست"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:307
+msgid "راهنمای خرید"
+msgstr "راهنمای خرید"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:322
+msgid "راهنمای پیگیری"
+msgstr "راهنمای پیگیری"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:809
+msgid "راهنمایی قبل از خرید"
+msgstr "راهنمایی قبل از خرید"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:410
+msgid "ردمی نوت"
+msgstr "ردمی نوت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:286
+msgid "ردیف در صفحه"
+msgstr "ردیف در صفحه"
+
+#: assets/js/admin-panel.js:74
+msgid "رسانه وردپرس"
+msgstr "رسانه وردپرس"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:256
+#: woocommerce/archive-product.php:26
+msgid "رم"
+msgstr "رم"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:495
+msgid "رنگ پرومو"
+msgstr "رنگ پرومو"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:262
+msgid "رنگ‌بندی"
+msgstr "رنگ‌بندی"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:28
+msgid "رنگ‌ها • در صورت خالی بودن از ویژگی رنگ"
+msgstr "رنگ‌ها • در صورت خالی بودن از ویژگی رنگ"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:225
+#: template-parts/service/channels.php:26
+#: template-parts/service/contact.php:48
+msgid "روبیکا"
+msgstr "روبیکا"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:298
+msgid "روش ثبت سفارش"
+msgstr "روش ثبت سفارش"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:19
+msgid "روش فروش"
+msgstr "روش فروش"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:597
+msgid "روش نمایش"
+msgstr "روش نمایش"
+
+#: inc/UI/paths.php:54
+msgid "روند"
+msgstr "روند"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:715
+msgid "ریل اول"
+msgstr "ریل اول"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:770
+msgid "ریل دوم"
+msgstr "ریل دوم"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:112
+msgid "زرد"
+msgstr "زرد"
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:21
+msgid "زمان مطالعه (دقیقه) • خالی برای محاسبه خودکار"
+msgstr "زمان مطالعه (دقیقه) • خالی برای محاسبه خودکار"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:108
+msgid "زیتونی"
+msgstr "زیتونی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:538
+msgid "زیرعنوان"
+msgstr "زیرعنوان"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:142
+msgid "زیرعنوان مجله"
+msgstr "زیرعنوان مجله"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:17
+msgid "زیرعنوان • پیش‌فرض از حافظه و رم"
+msgstr "زیرعنوان • پیش‌فرض از حافظه و رم"
+
+#: inc/Setup/Permalinks.php:163
+msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
+msgstr "ساخت/تکمیل برگه‌های سیستمی قالب"
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:78
+msgid "ساختار داده‌ها معتبر نیست."
+msgstr "ساختار داده‌ها معتبر نیست."
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:119
+msgid "ساعات کار و نشانی"
+msgstr "ساعات کار و نشانی"
+
+#: inc/UI/paths.php:22
+msgid "ساعت"
+msgstr "ساعت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:672
+msgid "ساعت هوشمند"
+msgstr "ساعت هوشمند"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:409
+msgid "سامسونگ A56"
+msgstr "سامسونگ A56"
+
+#: header.php:41 template-parts/navigation/mobile-drawer.php:21
+#: template-parts/service/customer.php:19
+#: template-parts/service/customer.php:54
+msgid "سبد خرید"
+msgstr "سبد خرید"
+
+#: inc/Setup/Permalinks.php:17 page-templates/template-cart.php:2
+msgid "سبد خرید جم استور"
+msgstr "سبد خرید جم استور"
+
+#: inc/Commerce/Orders.php:198 template-parts/service/customer.php:77
+msgid "سبد خرید خالی است"
+msgstr "سبد خرید خالی است"
+
+#: inc/UI/paths.php:49
+msgid "سبدخرید"
+msgstr "سبدخرید"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:61
+#: inc/Admin/ThemeOptions/OptionsSchema.php:107
+msgid "سبز"
+msgstr "سبز"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:462
+#: inc/Admin/ThemeOptions/OptionsSchema.php:475
+msgid "ستون‌های دستی"
+msgstr "ستون‌های دستی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+msgid "سخت‌افزار و حافظه"
+msgstr "سخت‌افزار و حافظه"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:52
+msgid "سرفصل"
+msgstr "سرفصل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:96
+msgid "سرمه‌ای"
+msgstr "سرمه‌ای"
+
+#: inc/Commerce/Orders.php:266
+msgid "سفارش ثبت نشد"
+msgstr "سفارش ثبت نشد"
+
+#: inc/Commerce/Orders.php:172
+msgid "سفارش یافت نشد"
+msgstr "سفارش یافت نشد"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:390
+msgid "سفارشی"
+msgstr "سفارشی"
+
+#: template-parts/service/customer.php:26
+msgid "سفارش‌های من"
+msgstr "سفارش‌های من"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:113
+msgid "سفید"
+msgstr "سفید"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:16 inc/Navigation/Shell.php:68
+#: inc/Setup/Permalinks.php:22 page-templates/template-faq.php:2
+#: template-parts/service/page.php:17
+msgid "سوالات متداول"
+msgstr "سؤالات متداول"
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:27
+msgid "سیم مکمل شارژر"
+msgstr "سیم مکمل شارژر"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:59
+msgid "شارژر"
+msgstr "شارژر"
+
+#: inc/UI/paths.php:27 woocommerce/archive-product.php:131
+msgid "شبکه"
+msgstr "شبکه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:804
+msgid "شرایط گارانتی و بازگشت"
+msgstr "شرایط گارانتی و بازگشت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:636
+msgid "شروع مقایسه"
+msgstr "شروع مقایسه"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:113
+msgid "شعب و راه‌های ارتباطی"
+msgstr "شعب و راه‌های ارتباطی"
+
+#: template-parts/service/customer.php:94
+msgid "شماره موبایل"
+msgstr "شماره موبایل"
+
+#: inc/Commerce/Orders.php:157
+msgid "شماره موبایل معتبر نیست"
+msgstr "شماره موبایل معتبر نیست"
+
+#: assets/js/admin-panel.js:114
+msgid "شناسه"
+msgstr "شناسه"
+
+#: inc/Magazine/Journal.php:143
+msgid "شهریور"
+msgstr "شهریور"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:28
+msgid "صفحه اصلی"
+msgstr "صفحه اصلی"
+
+#: 404.php:12
+msgid "صفحه پیدا نشد"
+msgstr "صفحه پیدا نشد"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:138
+msgid "صفحه‌نمایش و طراحی"
+msgstr "صفحه‌نمایش و طراحی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:106
+msgid "صورتی"
+msgstr "صورتی"
+
+#: inc/UI/paths.php:47
+msgid "ضمانت"
+msgstr "ضمانت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:803
+msgid "ضمانت اصالت کالا"
+msgstr "ضمانت اصالت کالا"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:109
+msgid "طلایی"
+msgstr "طلایی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:100
+msgid "طوسی"
+msgstr "طوسی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:417
+msgid "عبارت جستجو"
+msgstr "عبارت جستجو"
+
+#: assets/js/admin-panel.js:246
+msgid "عدد صحیح بین ۱ تا ۵۰۰ وارد کنید."
+msgstr "عدد صحیح بین ۱ تا ۵۰۰ وارد کنید."
+
+#: inc/Catalog/Storefront.php:107 inc/UI/paths.php:29
+msgid "علاقه‌مندی"
+msgstr "علاقه‌مندی"
+
+#: header.php:40 inc/Setup/Permalinks.php:16
+#: page-templates/template-wishlist.php:2
+#: template-parts/service/customer.php:17
+msgid "علاقه‌مندی‌ها"
+msgstr "علاقه‌مندی‌ها"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:117
+#: inc/Admin/ThemeOptions/OptionsSchema.php:340
+#: inc/Admin/ThemeOptions/OptionsSchema.php:416
+#: inc/Admin/ThemeOptions/OptionsSchema.php:520
+#: inc/Admin/ThemeOptions/OptionsSchema.php:537
+#: inc/Admin/ThemeOptions/OptionsSchema.php:551
+#: inc/Admin/ThemeOptions/OptionsSchema.php:688
+#: inc/Admin/ThemeOptions/OptionsSchema.php:775
+#: inc/Admin/ThemeOptions/OptionsSchema.php:823
+msgid "عنوان"
+msgstr "عنوان"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:479
+msgid "عنوان ستون"
+msgstr "عنوان ستون"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:521
+msgid "عنوان موبایل"
+msgstr "عنوان موبایل"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:100
+msgid "عنوان مکان"
+msgstr "عنوان مکان"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:489
+msgid "عنوان پرومو"
+msgstr "عنوان پرومو"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:70
+msgid "عنوان کارت"
+msgstr "عنوان کارت"
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:19
+msgid "عنوان کوتاه در مگامنو"
+msgstr "عنوان کوتاه در مگامنو"
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:34
+msgid "عنوان کوتاه • پیش‌فرض بدون پیشوند گوشی"
+msgstr "عنوان کوتاه • پیش‌فرض بدون پیشوند گوشی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:272
+#: inc/Admin/ThemeOptions/OptionsSchema.php:446
+msgid "عنوان گروه"
+msgstr "عنوان گروه"
+
+#: assets/js/admin-panel.js:361
+msgid "فایل پشتیبان JSON معتبر نیست."
+msgstr "فایل پشتیبان JSON معتبر نیست."
+
+#: inc/Magazine/Journal.php:138
+msgid "فروردین"
+msgstr "فروردین"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:369 inc/Navigation/Shell.php:49
+#: inc/Setup/Permalinks.php:12
+msgid "فروشگاه"
+msgstr "فروشگاه"
+
+#: template-parts/service/customer.php:12
+msgid "فروشگاه در دسترس نیست."
+msgstr "فروشگاه در دسترس نیست."
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:29
+msgid "فروشگاه و ویژگی‌ها"
+msgstr "فروشگاه و ویژگی‌ها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:843
+msgid "فعال"
+msgstr "فعال"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:24
+msgid "فقط استعلام تلفنی"
+msgstr "فقط استعلام تلفنی"
+
+#: assets/js/admin-panel.js:330
+msgid "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
+msgstr "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
+
+#: woocommerce/archive-product.php:105
+msgid "فقط محصولات موجود"
+msgstr "فقط محصولات موجود"
+
+#: inc/UI/paths.php:34 woocommerce/archive-product.php:131
+msgid "فهرست"
+msgstr "فهرست"
+
+#: single.php:40 single.php:46 single.php:47
+msgid "فهرست مطالب"
+msgstr "فهرست مطالب"
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:25
+msgid "فهرست مطالب خودکار"
+msgstr "فهرست مطالب خودکار"
+
+#: inc/UI/paths.php:35
+msgid "فیلتر"
+msgstr "فیلتر"
+
+#: woocommerce/archive-product.php:104 woocommerce/archive-product.php:122
+msgid "فیلترها"
+msgstr "فیلترها"
+
+#: woocommerce/archive-product.php:166
+msgid "فیلترهای فروشگاه"
+msgstr "فیلترهای فروشگاه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:238
+msgid "فیلترهای ویژگی"
+msgstr "فیلترهای ویژگی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:309
+msgid "قبل از ثبت سفارش قیمت و موجودی را استعلام کنید."
+msgstr "قبل از ثبت سفارش قیمت و موجودی را استعلام کنید."
+
+#: template-parts/catalog/product-rail.php:10
+#: template-parts/catalog/showcase.php:27
+msgid "قبلی"
+msgstr "قبلی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:111
+msgid "قرمز"
+msgstr "قرمز"
+
+#: inc/UI/paths.php:56
+msgid "قلم"
+msgstr "قلم"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:41 inc/Navigation/Shell.php:69
+#: inc/Setup/Permalinks.php:23 page-templates/template-terms.php:2
+#: template-parts/service/page.php:18
+msgid "قوانین و مقررات"
+msgstr "قوانین و مقررات"
+
+#: page-templates/template-daily-price.php:37
+#: woocommerce/archive-product.php:106
+msgid "قیمت (تومان)"
+msgstr "قیمت (تومان)"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:735
+msgid "قیمت روز"
+msgstr "قیمت روز"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:635
+msgid "قیمت و مشخصات چهار محصول در یک نگاه"
+msgstr "قیمت و مشخصات چهار محصول در یک نگاه"
+
+#: inc/UI/paths.php:32
+msgid "لایه‌ها"
+msgstr "لایه‌ها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:500
+msgid "لوازم جانبی"
+msgstr "لوازم جانبی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:770
+msgid "لوازم جانبی منتخب"
+msgstr "لوازم جانبی منتخب"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:151
+msgid "لوگو • خالی برای لوگوی پیش‌فرض"
+msgstr "لوگو • خالی برای لوگوی پیش‌فرض"
+
+#: inc/UI/paths.php:61
+msgid "لپ‌تاپ"
+msgstr "لپ‌تاپ"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:370 inc/Navigation/Shell.php:50
+msgid "لیست قیمت"
+msgstr "لیست قیمت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:293
+msgid "لیست قیمت روز موبایل"
+msgstr "لیست قیمت روز موبایل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:738 inc/Setup/Permalinks.php:14
+#: page-templates/template-daily-price.php:2
+msgid "لیست قیمت موبایل"
+msgstr "لیست قیمت موبایل"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:123
+#: inc/Admin/ThemeOptions/OptionsSchema.php:694
+#: inc/Admin/ThemeOptions/OptionsSchema.php:826
+msgid "لینک"
+msgstr "لینک"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:419
+msgid "لینک جایگزین"
+msgstr "لینک جایگزین"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:350
+msgid "لینک یا فیلتر سفارشی"
+msgstr "لینک یا فیلتر سفارشی"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:54
+msgid "متن بند"
+msgstr "متن بند"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:395
+msgid "متن جستجو"
+msgstr "متن جستجو"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:539
+msgid "متن لینک"
+msgstr "متن لینک"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:503
+msgid "مجله"
+msgstr "مجله"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:361
+#: inc/Admin/ThemeOptions/OptionsSchema.php:372
+#: inc/Admin/ThemeOptions/OptionsSchema.php:772 inc/Navigation/Shell.php:52
+#: inc/Setup/Permalinks.php:21 template-parts/magazine/archive.php:20
+msgid "مجله جم"
+msgstr "مجله جم"
+
+#: assets/js/admin-panel.js:22
+msgid "مجوز یا نشست معتبر نیست. صفحه را تازه کنید."
+msgstr "مجوز یا نشست معتبر نیست. صفحه را تازه کنید."
+
+#: inc/Navigation/Shell.php:70
+msgid "مجوزها"
+msgstr "مجوزها"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:62
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:72 inc/Setup/Permalinks.php:24
+#: page-templates/template-licenses.php:2
+#: template-parts/service/licenses.php:6 template-parts/service/page.php:19
+msgid "مجوزهای فروشگاه"
+msgstr "مجوزهای فروشگاه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:590
+#: page-templates/template-categories.php:25
+#: woocommerce/archive-product.php:68
+msgid "محصول"
+msgstr "محصول"
+
+#: inc/Commerce/Sessions.php:271
+msgid "محصول قابل خرید نیست"
+msgstr "محصول قابل خرید نیست"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:356 search.php:64
+msgid "محصولات"
+msgstr "محصولات"
+
+#: woocommerce/single-product.php:114
+msgid "محصولات مشابه"
+msgstr "محصولات مشابه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:233
+msgid "محصولات هر صفحه"
+msgstr "محصولات هر صفحه"
+
+#: page-templates/template-wishlist.php:24
+msgid "محصولات پیشنهادی"
+msgstr "محصولات پیشنهادی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:103
+msgid "مدادی"
+msgstr "مدادی"
+
+#: page-templates/template-daily-price.php:37
+msgid "مدل"
+msgstr "مدل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:622
+msgid "مدل‌ها را بر اساس حافظه و تراشه بررسی کنید"
+msgstr "مدل‌ها را بر اساس حافظه و تراشه بررسی کنید"
+
+#: inc/UI/paths.php:9
+msgid "مرتب‌سازی"
+msgstr "مرتب‌سازی"
+
+#: inc/Magazine/Journal.php:142
+msgid "مرداد"
+msgstr "مرداد"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:794
+msgid "مزایا"
+msgstr "مزایا"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:791
+msgid "مزایای فروشگاه"
+msgstr "مزایای فروشگاه"
+
+#: template-parts/ui/crumbs.php:38
+msgid "مسیر صفحه"
+msgstr "مسیر صفحه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:387
+msgid "مسیر پیش‌فرض"
+msgstr "مسیر پیش‌فرض"
+
+#: template-parts/service/channels.php:21
+msgid "مسیریابی"
+msgstr "مسیریابی"
+
+#: template-parts/service/contact.php:18
+msgid "مسیریابی روی نقشه"
+msgstr "مسیریابی روی نقشه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:205
+msgid "مسیریابی گوگل"
+msgstr "مسیریابی گوگل"
+
+#: front-page.php:42 page-templates/template-categories.php:25
+#: template-parts/catalog/showcase.php:37
+#: template-parts/navigation/desktop-megamenu.php:36
+msgid "مشاهده"
+msgstr "مشاهده"
+
+#: page-templates/template-wishlist.php:13
+#: template-parts/service/customer.php:79
+msgid "مشاهده فروشگاه"
+msgstr "مشاهده فروشگاه"
+
+#: template-parts/catalog/product-card.php:33
+msgid "مشاهده محصول"
+msgstr "مشاهده محصول"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:616
+msgid "مشاهده مدل‌ها"
+msgstr "مشاهده مدل‌ها"
+
+#: woocommerce/single-product.php:63
+msgid "مشاهده مشخصات کامل"
+msgstr "مشاهده مشخصات کامل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:623
+msgid "مشاهده مک‌بوک‌ها"
+msgstr "مشاهده مک‌بوک‌ها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:452
+#: inc/Admin/ThemeOptions/OptionsSchema.php:561
+#: template-parts/navigation/desktop-megamenu.php:29
+#: template-parts/navigation/mobile-drawer.php:10
+#: template-parts/ui/section-title.php:12
+msgid "مشاهده همه"
+msgstr "مشاهده همه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:630
+msgid "مشاهده گوشی‌ها"
+msgstr "مشاهده گوشی‌ها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:808
+msgid "مشاوره تخصصی"
+msgstr "مشاوره تخصصی"
+
+#: inc/Navigation/Shell.php:144
+msgid "مشاوره خرید"
+msgstr "مشاوره خرید"
+
+#: template-parts/service/customer.php:54
+#: template-parts/service/customer.php:92
+msgid "مشخصات تحویل"
+msgstr "مشخصات تحویل"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:43
+#: inc/Catalog/ProductAdapter.php:149 woocommerce/single-product.php:78
+msgid "مشخصات فنی"
+msgstr "مشخصات فنی"
+
+#: woocommerce/single-product.php:91
+msgid "مشخصاتی ثبت نشده است."
+msgstr "مشخصاتی ثبت نشده است."
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:95
+msgid "مشکی"
+msgstr "مشکی"
+
+#: single.php:88
+msgid "مطالب مرتبط"
+msgstr "مطالب مرتبط"
+
+#: assets/js/admin-panel.js:332
+msgid "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
+msgstr "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
+
+#: search.php:75
+msgid "مقالات مجله"
+msgstr "مقالات مجله"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:337
+msgid "مقاله"
+msgstr "مقاله"
+
+#: inc/Admin/MetaBoxes/ArticleMetaBox.php:16
+msgid "مقاله ویژه مجله"
+msgstr "مقاله ویژه مجله"
+
+#: template-parts/magazine/archive.php:75
+msgid "مقاله‌ای پیدا نشد"
+msgstr "مقاله‌ای پیدا نشد"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:720 inc/Catalog/Storefront.php:108
+#: inc/Catalog/Storefront.php:122 inc/UI/paths.php:7
+#: page-templates/template-daily-price.php:37
+#: template-parts/navigation/mobile-drawer.php:20
+#: template-parts/service/customer.php:18
+msgid "مقایسه"
+msgstr "مقایسه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:371
+#: inc/Admin/ThemeOptions/OptionsSchema.php:723 inc/Navigation/Shell.php:51
+#: template-parts/navigation/compare-tray.php:7
+msgid "مقایسه محصولات"
+msgstr "مقایسه محصولات"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:634
+msgid "مقایسه هوشمند"
+msgstr "مقایسه هوشمند"
+
+#: inc/Setup/Permalinks.php:15 page-templates/template-compare.php:2
+msgid "مقایسه پیشرفته محصولات"
+msgstr "مقایسه پیشرفته محصولات"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:52
+msgid "مقدار"
+msgstr "مقدار"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:532
+#: inc/Admin/ThemeOptions/OptionsSchema.php:545
+msgid "مقصد"
+msgstr "مقصد"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:507
+msgid "مقصد پرومو"
+msgstr "مقصد پرومو"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:570
+msgid "منبع محصولات"
+msgstr "منبع محصولات"
+
+#: inc/Setup/Permalinks.php:167
+msgid "منتشر نشده"
+msgstr "منتشر نشده"
+
+#: header.php:25 inc/UI/paths.php:39
+msgid "منو"
+msgstr "منو"
+
+#: template-parts/navigation/mobile-drawer.php:6
+msgid "منوی"
+msgstr "منوی"
+
+#: inc/Setup/ThemeSetup.php:16
+msgid "منوی اصلی"
+msgstr "منوی اصلی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:425
+msgid "منوی دسکتاپ"
+msgstr "منوی دسکتاپ"
+
+#: inc/Magazine/Journal.php:144
+msgid "مهر"
+msgstr "مهر"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:499 inc/UI/paths.php:51
+#: template-parts/service/customer.php:49
+msgid "موبایل"
+msgstr "موبایل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:185
+msgid "موبایل مشاوره"
+msgstr "موبایل مشاوره"
+
+#: inc/Admin/MetaBoxes/OrderAdminColumns.php:15
+msgid "موبایل مشتری"
+msgstr "موبایل مشتری"
+
+#: woocommerce/archive-product.php:135
+msgid "موجود"
+msgstr "موجود"
+
+#: inc/Commerce/Orders.php:211 inc/Commerce/Sessions.php:276
+msgid "موجودی کافی نیست"
+msgstr "موجودی کافی نیست"
+
+#: assets/js/admin-panel.js:258
+msgid "مورب"
+msgstr "مورب"
+
+#: template-parts/ui/empty-state.php:3
+msgid "موردی پیدا نشد"
+msgstr "موردی پیدا نشد"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:23
+msgid "موضوع"
+msgstr "موضوع"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:467
+#: inc/Admin/ThemeOptions/OptionsSchema.php:750
+msgid "موضوع مقالات"
+msgstr "موضوع مقالات"
+
+#: inc/UI/paths.php:20
+msgid "موفق"
+msgstr "موفق"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:501
+msgid "مک"
+msgstr "مک"
+
+#: inc/UI/paths.php:38
+msgid "مکان"
+msgstr "مکان"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:411
+#: inc/Admin/ThemeOptions/OptionsSchema.php:621
+msgid "مک‌بوک ایر"
+msgstr "مک‌بوک ایر"
+
+#: inc/Setup/ThemeSetup.php:19
+msgid "میانبرهای موبایل"
+msgstr "میانبرهای موبایل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:431
+msgid "میانبرهای موبایل • چهار مقصد فعال نخست"
+msgstr "میانبرهای موبایل • چهار مقصد فعال نخست"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:110
+msgid "نارنجی"
+msgstr "نارنجی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:53
+msgid "نارنجی موبایل"
+msgstr "نارنجی موبایل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:146
+msgid "نام برند"
+msgstr "نام برند"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:32
+msgid "نام رنگ"
+msgstr "نام رنگ"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:83
+msgid "نام مجوز"
+msgstr "نام مجوز"
+
+#: template-parts/service/customer.php:93
+msgid "نام و نام خانوادگی"
+msgstr "نام و نام خانوادگی"
+
+#: inc/Commerce/Orders.php:191
+msgid "نام و نشانی کامل را وارد کنید"
+msgstr "نام و نشانی کامل را وارد کنید"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:15
+msgid "نام کوتاه کارت • پیش‌فرض از عنوان محصول"
+msgstr "نام کوتاه کارت • پیش‌فرض از عنوان محصول"
+
+#: inc/Catalog/ProductAdapter.php:211 inc/Catalog/Storefront.php:134
+msgid "ناموجود"
+msgstr "ناموجود"
+
+#: search.php:46 template-parts/navigation/search-bar.php:12
+msgid "نتایج جستجو"
+msgstr "نتایج جست‌وجو"
+
+#: woocommerce/archive-product.php:60
+msgid "نتایج جستجو برای «"
+msgstr "نتایج جستجو برای «"
+
+#: search.php:89
+msgid "نتیجه‌ای پیدا نشد"
+msgstr "نتیجه‌ای پیدا نشد"
+
+#: assets/js/admin-panel.js:133
+msgid "نتیجه‌ای یافت نشد"
+msgstr "نتیجه‌ای یافت نشد"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:197
+msgid "نشانی"
+msgstr "نشانی"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:101
+#: template-parts/service/contact.php:9
+msgid "نشانی فروشگاه"
+msgstr "نشانی فروشگاه"
+
+#: template-parts/service/customer.php:95
+msgid "نشانی کامل"
+msgstr "نشانی کامل"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:99
+msgid "نقره‌ای"
+msgstr "نقره‌ای"
+
+#: inc/Admin/Fields.php:147
+msgid "نقشه فروشگاه"
+msgstr "نقشه فروشگاه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:155
+msgid "نماد سایت"
+msgstr "نماد سایت"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:382
+msgid "نمایش"
+msgstr "نمایش"
+
+#: woocommerce/single-product.php:44
+msgid "نمایش تصویر محصول"
+msgstr "نمایش تصویر محصول"
+
+#: inc/Admin/MetaBoxes/CategoryTermMeta.php:36
+msgid "نمایش در گوی‌های صفحه اصلی"
+msgstr "نمایش در گوی‌های صفحه اصلی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:173
+msgid "نمایش یادداشت کاتالوگ"
+msgstr "نمایش یادداشت کاتالوگ"
+
+#: template-parts/service/page.php:49
+msgid "نیاز به راهنمایی دارید؟ ارتباط با پشتیبانی"
+msgstr "نیاز به راهنمایی دارید؟ ارتباط با پشتیبانی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:27
+msgid "هدر و مگامنو"
+msgstr "هدر و مگامنو"
+
+#: inc/UI/paths.php:62
+msgid "هدفون"
+msgstr "هدفون"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:662
+msgid "هدفون و هندزفری"
+msgstr "هدفون و هندزفری"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:312
+msgid "هزینه ارسال"
+msgstr "هزینه ارسال"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:314
+msgid "هزینه ارسال هنگام تأیید سفارش اعلام می‌شود."
+msgstr "هزینه ارسال هنگام تأیید سفارش اعلام می‌شود."
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:44
+msgid "هشدار بالای صفحه"
+msgstr "هشدار بالای صفحه"
+
+#: page-templates/template-daily-price.php:31
+msgid "همه برندها"
+msgstr "همه برندها"
+
+#: inc/Setup/Permalinks.php:13 page-templates/template-categories.php:2
+#: template-parts/navigation/desktop-megamenu.php:26
+msgid "همه دسته‌بندی‌ها"
+msgstr "همه دسته‌بندی‌ها"
+
+#: page-templates/template-compare.php:7
+#: template-parts/catalog/choices.php:100
+msgid "همه دسته‌ها"
+msgstr "همه دسته‌ها"
+
+#: template-parts/navigation/search-bar.php:23
+msgid "همه محصولات فروشگاه"
+msgstr "همه محصولات فروشگاه"
+
+#: single.php:69 template-parts/magazine/archive.php:43
+msgid "همه مقاله‌ها"
+msgstr "همه مقاله‌ها"
+
+#: page-templates/template-wishlist.php:11
+msgid "هنوز محصولی نشان نکرده‌اید"
+msgstr "هنوز محصولی نشان نکرده‌اید"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:25
+msgid "هویت و تنظیمات عمومی"
+msgstr "هویت و تنظیمات عمومی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:217
+#: template-parts/service/channels.php:24
+#: template-parts/service/contact.php:46
+msgid "واتساپ"
+msgstr "واتساپ"
+
+#: inc/UI/paths.php:23
+msgid "ورود"
+msgstr "ورود"
+
+#: template-parts/catalog/showcase.php:12
+msgid "ویترین"
+msgstr "ویترین"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:575
+msgid "ویژه"
+msgstr "ویژه"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:51
+msgid "ویژگی"
+msgstr "ویژگی"
+
+#: woocommerce/single-product.php:58
+msgid "ویژگی‌های اصلی"
+msgstr "ویژگی‌های اصلی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:274
+msgid "ویژگی‌های گروه"
+msgstr "ویژگی‌های گروه"
+
+#: assets/js/admin-panel.js:258
+msgid "پاراگراف"
+msgstr "پاراگراف"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:31
+msgid "پاسخ"
+msgstr "پاسخ"
+
+#: assets/js/admin-panel.js:24 assets/js/admin-panel.js:372
+msgid "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
+msgstr "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:58
+msgid "پاوربانک"
+msgstr "پاوربانک"
+
+#: template-parts/navigation/compare-tray.php:7
+msgid "پاک کردن"
+msgstr "پاک کردن"
+
+#: template-parts/navigation/search-bar.php:10
+msgid "پاک کردن و بستن"
+msgstr "پاک کردن و بستن"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:82
+msgid "پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی"
+msgstr "پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی"
+
+#: inc/UI/paths.php:15
+msgid "پایین"
+msgstr "پایین"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:303
+msgid "پرداخت آنلاین ووکامرس"
+msgstr "پرداخت آنلاین ووکامرس"
+
+#: assets/js/admin-panel.js:258
+msgid "پررنگ"
+msgstr "پررنگ"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:29
+msgid "پرسش"
+msgstr "پرسش"
+
+#: template-parts/service/faq.php:39
+msgid "پرسشی پیدا نشد."
+msgstr "پرسشی پیدا نشد."
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:25
+msgid "پرسش‌ها"
+msgstr "پرسش‌ها"
+
+#: header.php:16
+msgid "پرش به محتوا"
+msgstr "پرش به محتوا"
+
+#: assets/js/admin-panel.js:247
+msgid "پروتکل لینک مجاز نیست."
+msgstr "پروتکل لینک مجاز نیست."
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:799
+msgid "پست یا تیپاکس"
+msgstr "پست یا تیپاکس"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:527
+#: inc/Admin/ThemeOptions/OptionsSchema.php:647
+msgid "پس‌زمینه"
+msgstr "پس‌زمینه"
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:69
+msgid "پشتیبان ناقص است."
+msgstr "پشتیبان ناقص است."
+
+#: inc/UI/paths.php:28 template-parts/service/contact.php:42
+msgid "پشتیبانی"
+msgstr "پشتیبانی"
+
+#: footer.php:24
+msgid "پشتیبانی و مشاوره"
+msgstr "پشتیبانی و مشاوره"
+
+#: template-parts/ui/modal.php:3
+msgid "پنجره"
+msgstr "پنجره"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:317
+msgid "پیام موفقیت"
+msgstr "پیام موفقیت"
+
+#: page-templates/template-compare.php:31
+msgid "پیشنهادهای مقایسه"
+msgstr "پیشنهادهای مقایسه"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:715
+msgid "پیشنهادهای ویژه جم"
+msgstr "پیشنهادهای ویژه جم"
+
+#: template-parts/catalog/sort.php:6
+msgid "پیشنهادی"
+msgstr "پیشنهادی"
+
+#: inc/UI/paths.php:25
+msgid "پیوندخارجی"
+msgstr "پیوندخارجی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:481
+msgid "پیوندها"
+msgstr "پیوندها"
+
+#: inc/UI/paths.php:6
+msgid "پیکان‌راست"
+msgstr "پیکان‌راست"
+
+#: inc/UI/paths.php:5
+msgid "پیکان‌چپ"
+msgstr "پیکان‌چپ"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:813 inc/Navigation/Shell.php:67
+#: inc/Setup/Permalinks.php:19 page-templates/template-tracing.php:2
+#: template-parts/service/customer.php:20
+#: template-parts/service/customer.php:49
+#: template-parts/service/customer.php:107 template-parts/service/page.php:16
+msgid "پیگیری سفارش"
+msgstr "پیگیری سفارش"
+
+#: inc/UI/paths.php:16
+msgid "چپ"
+msgstr "چپ"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:456 inc/UI/paths.php:33
+msgid "چیدمان"
+msgstr "چیدمان"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:708
+msgid "کابل مکمل"
+msgstr "کابل مکمل"
+
+#: inc/UI/paths.php:57
+msgid "کاربر"
+msgstr "کاربر"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:502
+msgid "کارکرده"
+msgstr "کارکرده"
+
+#: inc/Commerce/Orders.php:206
+msgid "کالا قابل سفارش نیست"
+msgstr "کالا قابل سفارش نیست"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:585
+msgid "کالاهای منتخب"
+msgstr "کالاهای منتخب"
+
+#: inc/UI/paths.php:40
+msgid "کاهش"
+msgstr "کاهش"
+
+#: inc/UI/paths.php:12
+msgid "کتاب"
+msgstr "کتاب"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:109
+msgid "کد iframe گوگل، نشان یا بلد"
+msgstr "کد iframe گوگل، نشان یا بلد"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:34
+msgid "کد رنگ"
+msgstr "کد رنگ"
+
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:89
+msgid "کد نماد (پیوند و تصویر امن)"
+msgstr "کد نماد (پیوند و تصویر امن)"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:201
+msgid "کد پستی"
+msgstr "کد پستی"
+
+#: template-parts/service/contact.php:14
+msgid "کد پستی:"
+msgstr "کد پستی:"
+
+#: inc/Admin/MetaBoxes/OrderAdminColumns.php:14
+msgid "کد پیگیری جم استور"
+msgstr "کد پیگیری جم استور"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:324
+msgid "کد پیگیری و شماره موبایل خود را وارد کنید."
+msgstr "کد پیگیری و شماره موبایل خود را وارد کنید."
+
+#: template-parts/service/customer.php:48
+msgid "کد پیگیری یا شماره سفارش"
+msgstr "کد پیگیری یا شماره سفارش"
+
+#: inc/Commerce/Orders.php:62
+msgid "کد پیگیری:"
+msgstr "کد پیگیری:"
+
+#: woocommerce/single-product.php:45
+msgid "کد کالا:"
+msgstr "کد کالا:"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:56
+msgid "کرم هندزفری"
+msgstr "کرم هندزفری"
+
+#: inc/Commerce/Orders.php:149
+msgid "کمی بعد دوباره تلاش کنید"
+msgstr "کمی بعد دوباره تلاش کنید"
+
+#: single.php:33
+msgid "کوچک‌تر"
+msgstr "کوچک‌تر"
+
+#: template-parts/navigation/compare-tray.php:6
+msgid "کوچک‌سازی"
+msgstr "کوچک‌سازی"
+
+#: inc/UI/paths.php:21
+msgid "کپی"
+msgstr "کپی"
+
+#: template-parts/service/customer.php:107
+msgid "کپی کد پیگیری"
+msgstr "کپی کد پیگیری"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:163
+msgid "کپی‌رایت"
+msgstr "کپی‌رایت"
+
+#: inc/UI/paths.php:48
+msgid "کیف‌خرید"
+msgstr "کیف‌خرید"
+
+#: inc/UI/paths.php:58
+msgid "کیف‌پول"
+msgstr "کیف‌پول"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:40 template-parts/ui/specs.php:2
+#: woocommerce/single-product.php:99
+msgid "گارانتی"
+msgstr "گارانتی"
+
+#: assets/js/admin-panel.js:85
+msgid "گالری استودیویی"
+msgstr "گالری استودیویی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:102
+msgid "گرافیت"
+msgstr "گرافیت"
+
+#: template-parts/catalog/sort.php:9
+msgid "گران‌ترین"
+msgstr "گران‌ترین"
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:48
+msgid "گروه مشخصات"
+msgstr "گروه مشخصات"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:268
+msgid "گروه‌های مشخصات فنی"
+msgstr "گروه‌های مشخصات فنی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:442
+msgid "گروه‌های مگامنو"
+msgstr "گروه‌های مگامنو"
+
+#: inc/UI/paths.php:19
+msgid "گسترش‌افقی"
+msgstr "گسترش‌افقی"
+
+#: inc/UI/paths.php:26
+msgid "گواهی"
+msgstr "گواهی"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:628
+msgid "گوشی‌های سامسونگ"
+msgstr "گوشی‌های سامسونگ"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:684
+msgid "گوی‌ها"
+msgstr "گوی‌ها"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:178
+msgid "یادداشت کاتالوگ"
+msgstr "یادداشت کاتالوگ"
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:62
+#: inc/Admin/ThemeOptions/OptionsSchema.php:105
+msgid "یاسی"
+msgstr "یاسی"
+
+#: inc/Setup/Permalinks.php:217
+msgid "این نامک متعلق به برگه دیگری است"
+msgstr "این نامک متعلق به برگه دیگری است"

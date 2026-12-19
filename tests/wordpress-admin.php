@@ -1,0 +1,304 @@
+<?php
+/** Run only after wordpress-integration.php on the same disposable site. */
+use JaamStore\Admin\Fields;
+use JaamStore\Admin\MetaBoxes\{Manager, ProductMetaBox, CategoryTermMeta, ArticleMetaBox, ServicePagesMetaBox};
+use JaamStore\Admin\ThemeOptions\AjaxHandlers;
+use JaamStore\Admin\ThemeOptions\OptionsSchema;
+
+if (!defined('ABSPATH') || getenv('JAAM_DISPOSABLE') !== '1' || !current_user_can('manage_options')) {
+    throw new RuntimeException('Expected a disposable site and administrator');
+}
+require_once ABSPATH . "wp-admin/includes/admin.php";
+$checks = 0;
+$expect = static function ($condition,$name) use (&$checks) {
+    if (!$condition) { throw new RuntimeException($name); }
+    $checks++;
+};
+$send = static function ($op,$data,$revision,$tab='brand',$extra=[]) {
+    $_POST = $_REQUEST = $extra + ['op'=>$op,'nonce'=>wp_create_nonce('jaam_admin'),'tab'=>$tab,
+        'revision'=>$revision,'json'=>wp_slash(wp_json_encode($data))];
+    $status = 200;
+    $capture = static function ($line,$code) use (&$status) { $status = $code; return $line; };
+    $stop = static fn()=>static function () { throw new UnexpectedValueException('end-json'); };
+    add_filter('wp_doing_ajax','__return_true');
+    add_filter('wp_die_ajax_handler',$stop,1000);
+    add_filter('status_header',$capture,10,2);
+    ob_start();
+    try {
+        AjaxHandlers::handle();
+    } catch (UnexpectedValueException $e) {
+        if ($e->getMessage() !== 'end-json') { throw $e; }
+    } finally {
+        $raw = ob_get_clean();
+        remove_filter('status_header',$capture,10);
+        remove_filter('wp_die_ajax_handler',$stop,1000);
+        remove_filter('wp_doing_ajax','__return_true');
+        $_POST = $_REQUEST = $extra + [];
+    }
+    return [$status,json_decode($raw,true,32,JSON_THROW_ON_ERROR)];
+};
+ob_start();
+JaamStore\Admin\ThemeOptions\OptionsPage::render();
+$panel = ob_get_clean();
+if (getenv('JAAM_NAV_HTML')) {
+    file_put_contents(getenv('JAAM_NAV_HTML').'.admin', $panel);
+    file_put_contents(getenv('JAAM_NAV_HTML').'.choices', wp_json_encode([
+        'colors'=>OptionsSchema::COLORS,
+        'icons'=>JaamStore\UI\Icons::all_choices(),
+        'images'=>JaamStore\Admin\ThemeOptions\StudioPresets::all(),
+    ]));
+}
+$expect(substr_count($panel,'data-tab=') === 7,'rendered tab count');
+// Exercise WordPress upload handling and attachment cleanup without remote media.
+$tmp = wp_tempnam('jaam.png');
+copy(get_theme_file_path('assets/images/fallbacks/product-xiaomi.png'), $tmp);
+$attachment = media_handle_sideload(['name'=>'jaam.png','tmp_name'=>$tmp],0);
+$expect(!is_wp_error($attachment) && wp_attachment_is_image($attachment), 'media library sideload');
+$brandWithMedia = jaam_settings('brand');
+$brandWithMedia['logo'] = (string)$attachment;
+[, $result] = $send('save', $brandWithMedia, AjaxHandlers::revision());
+$expect($result['success'] && JaamStore\Admin\ThemeOptions\StudioPresets::url(jaam_settings('brand')['logo']) === wp_get_attachment_url($attachment), 'attachment survives AJAX save');
+$owner=get_current_user_id();
+$author=wp_insert_user(['user_login'=>'jaam-media-author','role'=>'author','user_pass'=>wp_generate_password()]);
+wp_set_current_user($author);
+[, $result]=$send('lookup',[],'','brand',['kind'=>'image','id'=>$attachment]);
+$expect($result['success'] && isset($result['data'][$attachment]),'media preview for uploader without store access');
+wp_set_current_user($owner);
+wp_delete_attachment($attachment,true);
+$expect(jaam_settings('brand')['logo']==='', 'deleted attachment does not produce broken URL');
+$send('reset',[],AjaxHandlers::revision());
+if (getenv('JAAM_NAV_HTML')) {
+    ob_start();
+    $boxes = ['product'=>ProductMetaBox::fields(),'category'=>CategoryTermMeta::fields(),'article'=>ArticleMetaBox::fields()];
+    echo '<select id="page_template">';
+    foreach (ServicePagesMetaBox::fields() as $name => [$title,$fields]) {
+        $boxes[$name]=$fields;
+        printf('<option value="page-templates/template-%s.php">%s</option>',esc_attr($name),esc_html($title));
+    }
+    echo '</select>';
+    foreach ($boxes as $name=>$fields) {
+        printf('<section id="jaam-%s">',esc_attr($name));
+        Fields::render($name,$fields,Fields::clean($fields));
+        echo '</section>';
+    }
+    file_put_contents(getenv('JAAM_NAV_HTML').'.boxes',ob_get_clean());
+}
+ob_start();
+Fields::render('probe',[],['text'=>'&quot; &amp; &#34;']);
+$probe = new WP_HTML_Tag_Processor(ob_get_clean());
+$probe->next_tag('input');
+$expect(json_decode($probe->get_attribute('value'),true)['text']==='&quot; &amp; &#34;', 'HTML entity round trip');
+foreach (['post','page','product','category','product_cat'] as $kind) {
+    $schema = ['id'=>['type'=>$kind]];
+    foreach (['-12','12oops','1.5'] as $badId) {
+        $expect(!Fields::valid($schema,['id'=>$badId]) && Fields::clean($schema,['id'=>$badId])['id'] === 0,
+            'never coerce malformed '.$kind.' reference '.$badId);
+    }
+    $expect(Fields::valid($schema,['id'=>'۱۲']), 'localized numeric reference '.$kind);
+}
+foreach (['number','product','page','category'] as $kind) {
+    $schema = ['id'=>['type'=>$kind]];
+    $expect(!Fields::valid($schema,['id'=>PHP_INT_MAX.'0']), 'reject numeric overflow '.$kind);
+    $expect(Fields::valid($schema,['id'=>'۰۰۱۲']), 'allow localized leading zeroes '.$kind);
+}
+foreach ([-1,'12oops',[1]] as $invalidId) {
+    [, $lookup] = $send('lookup', [], '', 'brand', ['kind'=>'page','id'=>$invalidId]);
+    $expect($lookup['success'] && $lookup['data'] === [], 'malformed lookup cannot resolve to another page');
+}
+$initial = AjaxHandlers::revision();
+$brand = jaam_settings('brand');
+$brand['name'] = 'تست ذخیره';
+[$status,$result] = $send('save',$brand,$initial);
+$expect($result['success'] && jaam_settings('brand')['name'] === $brand['name'],'settings write');
+$revision = $result['data']['revision'];
+$expect($revision !== $initial,'revision did not advance');
+$expect($revision === hash('sha256', serialize($result['data']['settings'])), 'revision matches returned snapshot');
+$lockName = 'jaam_options_write_lock';
+$lease = time().':'.wp_generate_uuid4();
+add_option($lockName, $lease, '', false);
+try {
+    [$status,$busy] = $send('reset', [], $revision);
+    $expect(!$busy['success'] && AjaxHandlers::revision() === $revision && get_option($lockName) === $lease,
+        'busy editor cannot overwrite or release another editor lease');
+} finally {
+    delete_option($lockName);
+}
+// The first read sees a stale option; the read under lock sees the current database state.
+$reads = 0;
+$staleRead = static function ($value) use (&$reads) {
+    return ++$reads === 1 ? ['shop'=>['page_size'=>7]] : $value;
+};
+add_filter('pre_option_'.OptionsSchema::KEY, $staleRead);
+try {
+    [, $conflict] = $send('reset', [], $revision);
+} finally {
+    remove_filter('pre_option_'.OptionsSchema::KEY, $staleRead);
+}
+$expect(!$conflict['success'] && AjaxHandlers::revision() === $revision, 'stale base rejected even with current client revision');
+add_option($lockName, (time()-120).':'.wp_generate_uuid4(), '', false);
+[, $repeat] = $send('save', $brand, $revision);
+$expect($repeat['success'] && $repeat['data']['revision'] === $revision, 'expired lease recovered for idempotent save');
+[$status,$result] = $send('reset',[],$initial);
+$expect(!$result['success'] && AjaxHandlers::revision() === $revision,'stale revision');
+[, $result] = $send('import',str_repeat('x',AjaxHandlers::MAX_BYTES+1),$revision);
+$expect(!$result['success'] && AjaxHandlers::revision() === $revision,'oversized JSON');
+[, $result] = $send('export',[],$revision);
+$backup = $result['data'];
+$expect(count($backup['settings']) === count(OptionsSchema::TABS)-1,'export sections');
+[, $result] = $send('reset',[],$revision);
+$expect($result['success'],'reset');
+[, $result] = $send('import',$backup,$result['data']['revision']);
+$expect($result['success'] && jaam_settings('brand')['name'] === $brand['name'],'import');
+$badge = Fields::clean(['html'=>['type'=>'badge']],['html'=>'<a id="tag"><img id="picture" alt="test"></a>']);
+$expect(!str_contains($badge['html'],'id='),'badge IDs');
+foreach (['contact','header','home','shop','orders'] as $section) {
+    $values = jaam_settings($section);
+    [, $result] = $send('save',$values,AjaxHandlers::revision(),$section);
+    $expect($result['success'] && jaam_settings($section) === $values && jaam_settings('brand')['name'] === $brand['name'], 'round trip: '.$section);
+}
+$before = AjaxHandlers::revision();
+$incomplete = $backup;
+unset($incomplete['settings']['orders']);
+[, $result] = $send('import',$incomplete,$before);
+$expect(!$result['success'] && AjaxHandlers::revision() === $before,'incomplete import');
+foreach ([['shop','page_size',0],['shop','page_size',501],['shop','page_size','2.5'],
+    ['contact','email','not-an-email'],['contact','instagram','javascript:bad'],
+    ['brand','name',false],['shop','filters',['unknown_tax']],['shop','color','missing']] as [$tab,$field,$bad]) {
+    $invalid=$backup;
+    $invalid['settings'][$tab][$field]=$bad;
+    [, $result]=$send('import',$invalid,$before);
+    $expect(!$result['success'] && AjaxHandlers::revision()===$before, 'atomic invalid import: '.$field);
+}
+$localized = $backup['settings']['shop'];
+$localized['page_size']='۲٤';
+[, $result]=$send('save',$localized,$before,'shop');
+$expect($result['success'] && jaam_settings('shop')['page_size']===24,'mixed digit page size');
+$localized = $backup['settings']['contact'];
+$localized['mobile']='۰۹۱۲٣٤٥٦٧٨٩';
+[, $result]=$send('save',$localized,AjaxHandlers::revision(),'contact');
+$expect($result['success'] && jaam_settings('contact')['mobile']==='09123456789','localized phone keeps leading zero');
+$links=$backup['settings']['header'];
+$links['desktop']=[array_replace($links['desktop'][0],['title'=>'مقصد آزمایش','route'=>'compare'])];
+[, $result]=$send('save',$links,AjaxHandlers::revision(),'header');
+ob_start();
+JaamStore\Navigation\Shell::menu('desktop_bar');
+$menu=ob_get_clean();
+$expect($result['success'] && str_contains($menu,'مقصد آزمایش') && str_contains($menu,esc_url(jaam_page_url('compare'))),'panel route reaches front end');
+$links['desktop'][0]['route']='';
+$links['desktop'][0]['url']='/new-destination';
+[, $result]=$send('save',$links,AjaxHandlers::revision(),'header');
+ob_start();
+JaamStore\Navigation\Shell::menu('desktop_bar');
+$menu=ob_get_clean();
+$expect($result['success'] && str_contains($menu,'href="/new-destination"') && !str_contains($menu,'compare-nav'),'custom destination replaces route');
+// Exercise every schema path, including repeaters with no default rows.
+$exercise = static function (array $schema,array $values,string $path) use (&$exercise,$expect) {
+    foreach ($schema as $key=>$field) {
+        $type=$field['type'] ?? 'text';
+        $rules=$field['rules'] ?? [];
+        $name=$path.'.'.$key;
+        $value=match ($type) {
+            'rows'=>[$exercise($rules,Fields::clean($rules),$name)],
+            'group','section'=>$exercise($rules,$values[$key],$name),
+            'toggle'=>!$values[$key],
+            'count'=>37,
+            'select'=>array_key_last($rules),
+            'multi'=>array_keys($rules),
+            'color'=>'#abcdef',
+            'url'=>'https://example.org/?a=1&b=2',
+            'email'=>'panel@example.org',
+            'tel'=>'09123456789',
+            'image'=>'store/studio.webp',
+            'icon'=>'file-badge',
+            'text','area'=>'آزمون '.$key,
+            default=>$values[$key],
+        };
+        $expect(Fields::clean([$key=>$field],[$key=>$value])[$key]===$value,'clean path '.$name);
+        $values[$key]=$value;
+    }
+    return $values;
+};
+foreach (OptionsSchema::fields() as $tab=>$schema) {
+    $edited=$exercise($schema,jaam_settings($tab),$tab);
+    if ($tab==='home') $edited=array_reverse($edited,true);
+    [, $result]=$send('save',$edited,AjaxHandlers::revision(),$tab);
+    $expect($result['success'] && jaam_settings($tab)===$edited,'edited AJAX round trip '.$tab);
+    [, $result]=$send('export',[],AjaxHandlers::revision());
+    $expect($result['data']['settings'][$tab]===$edited,'edited export '.$tab);
+}
+[, $result]=$send('import',$backup,AjaxHandlers::revision());
+$expect($result['success'] && AjaxHandlers::revision()===$before,'restore original settings after path sweep');
+// CLI boots the front end; attach the actual editor hooks for these isolated submissions.
+if (!is_admin()) Manager::register();
+$submit = static function ($key, $fields, $data, $valid = true) {
+    $_POST = [
+        'jaam_nonce_'.$key => $valid ? wp_create_nonce('jaam_'.$key) : 'expired',
+        'jaam'=>[$key=>wp_slash(wp_json_encode(Fields::clean($fields, $data)))],
+        'page_template'=>"page-templates/template-$key.php",
+    ];
+};
+$draft = wp_insert_post(['post_title'=>'Editor check','post_type'=>'product']);
+$submit('product',ProductMetaBox::fields(),['price_mode'=>'inquiry'],false);
+wp_update_post(['ID'=>$draft,'post_title'=>'Rejected']);
+$expect(!metadata_exists('post',$draft,'_jaam_price_mode'),'reject invalid product nonce');
+$submit('product',ProductMetaBox::fields(),['price_mode'=>'inquiry','colors'=>[['title'=>'آبی','color'=>'#0066aa']]]);
+wp_update_post(['ID'=>$draft,'post_title'=>'Accepted']);
+$expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry' && get_post_meta($draft,'_jaam_colors',true)[0]['color']==='#0066aa','product fields');
+$submit('product',ProductMetaBox::fields(),['price_mode'=>'auto']);
+$_POST['post_ID']=$draft+1;
+wp_update_post(['ID'=>$draft,'post_title'=>'Secondary save']);
+$expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry','ignore secondary product update');
+foreach ([-$draft, $draft.'oops', [$draft]] as $badTarget) {
+    $_POST['post_ID'] = $badTarget;
+    wp_update_post(['ID'=>$draft,'post_title'=>'Malformed target']);
+    $expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry','invalid target cannot match current product');
+}
+unset($_POST['post_ID']);
+$broken=Fields::clean(ProductMetaBox::fields());
+$broken['colors']=[['title'=>'partial']];
+$_POST['jaam']['product']=wp_slash(wp_json_encode($broken));
+wp_update_post(['ID'=>$draft,'post_title'=>'Partial']);
+$expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry','reject partial nested product data');
+$_POST=[];
+wp_delete_post($draft,true);
+$submit('category',CategoryTermMeta::fields(),['show_orb'=>true,'orb_order'=>8]);
+$categoryId=wp_insert_term('Editor category','product_cat')['term_id'];
+$expect(get_term_meta($categoryId,'_jaam_show_orb',true)==='1','category create');
+$submit('category',CategoryTermMeta::fields(),['orb_order'=>9]);
+wp_update_term($categoryId,'product_cat',['name'=>'Updated category']);
+$expect(get_term_meta($categoryId,'_jaam_orb_order',true)==='9','category edit');
+$_POST=[];
+wp_delete_term($categoryId,'product_cat');
+$submit('article',ArticleMetaBox::fields(),['enable_toc'=>false]);
+$draft=wp_insert_post(['post_title'=>'Editor article']);
+$expect(get_post_meta($draft,'_jaam_enable_toc',true)==='0','unchecked TOC persists');
+$_POST=[];
+wp_delete_post($draft,true);
+$draft=wp_insert_post(['post_title'=>'Editor page','post_type'=>'page']);
+$services=ServicePagesMetaBox::fields();
+$submit('licenses',$services['licenses'][1],['license_icon'=>'file-badge']);
+wp_update_post(['ID'=>$draft,'post_title'=>'License']);
+$submit('terms',$services['terms'][1],['terms_notice'=>'Notice']);
+wp_update_post(['ID'=>$draft,'post_title'=>'Terms']);
+$expect(get_post_meta($draft,'_jaam_license_icon',true)==='file-badge' && get_post_meta($draft,'_jaam_terms_notice',true)==='Notice','service template switch');
+$_POST=[];
+wp_delete_post($draft,true);
+set_current_screen('dashboard');
+JaamStore\Admin\ThemeOptions\OptionsPage::assets('index.php');
+$expect(!wp_script_is('jaam-panel','enqueued'),'dashboard assets isolated');
+set_current_screen('page');
+JaamStore\Admin\ThemeOptions\OptionsPage::assets('post.php');
+$scriptData = wp_scripts()->get_data('jaam-panel','data');
+$expect(is_string($scriptData) && str_contains($scriptData,'file-badge'),'license icon choices on page editor');
+$locale = static fn() => 'fa_IR';
+add_filter('determine_locale',$locale);
+$jed = json_decode(load_script_textdomain('jaam-panel','jaamstore',get_template_directory().'/languages'),true);
+remove_filter('determine_locale',$locale);
+$expect(($jed['source']??'')==='assets/js/admin-panel.js' && !empty($jed['locale_data']['messages']['+ افزودن'][0]),'WordPress loads Persian admin JS translations');
+$admin = get_current_user_id();
+$editor = wp_insert_user(['user_login'=>'jaam-fixture-editor','role'=>'editor','user_pass'=>wp_generate_password()]);
+wp_set_current_user($editor);
+[, $result] = $send('lookup',[],'');
+$expect(!$result['success'],'editor catalog lookup');
+wp_set_current_user($admin);
+echo "$checks admin checks passed\n";
