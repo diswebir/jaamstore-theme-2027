@@ -242,6 +242,7 @@ class Icons {
 
 	/**
 	 * نرمال‌سازی نام آیکون: ArrowLeft، arrowLeft و arrow-left هر سه پذیرفته می‌شوند.
+	 *
 	 * @param string $name Name.
 	 * @return string
 	 */
@@ -329,6 +330,7 @@ class Icons {
 
 	/**
 	 * نشان چندضلعی زردرنگ لوگوی جم استور (قابل جایگزینی با لوگوی آپلودشده در پنل).
+	 *
 	 * @param int          $width Width.
 	 * @param array<mixed> $attrs Attrs.
 	 * @return string
@@ -355,6 +357,7 @@ class Icons {
 
 	/**
 	 * نشان سیب اپل (AppleMark رفرنس).
+	 *
 	 * @param int          $size Size.
 	 * @param array<mixed> $attrs Attrs.
 	 * @return string
@@ -377,6 +380,7 @@ class Icons {
 
 	/**
 	 * همه نام‌های ثبت‌شده آیکون‌ها.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function names(): array {
@@ -385,6 +389,7 @@ class Icons {
 
 	/**
 	 * لیست انتخابی برای انتخابگر آیکون پنل کلاسیک: نام => [label، svg].
+	 *
 	 * @return array<mixed>
 	 */
 	public static function all_choices(): array {

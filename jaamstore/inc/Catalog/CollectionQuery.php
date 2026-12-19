@@ -16,6 +16,7 @@
  *   (در نسخه WP دسته‌ها از روی درخت واقعی سایت پیدا می‌شوند، نه اسلاگ هاردکد)
  *
  * @package JaamStore
+ *
  * @subpackage Catalog
  *
  * این کلاس سازندهٔ کوئری کاتالوگ است و فیلترهای متا/تکسونومی ذاتِ آن‌اند؛
@@ -41,7 +42,9 @@ class CollectionQuery {
 
 	/**
 	 * نرمال‌سازی و اعتبارسنجی پارامترهای خام ورودی (قابل تست بدون وردپرس).
+	 *
 	 * @param array<mixed> $raw Raw.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function normalize_params( array $raw ): array {
@@ -148,6 +151,7 @@ class CollectionQuery {
 
 	/**
 	 * مدت کش کاتالوگ (ثانیه).
+	 *
 	 * @return int
 	 */
 	private static function cache_ttl(): int {
@@ -160,6 +164,7 @@ class CollectionQuery {
 
 	/**
 	 * نسخه ایندکس برای کلیدهای کش؛ با ذخیره محصول بالا می‌رود.
+	 *
 	 * @return int
 	 */
 	public static function cache_version(): int {
@@ -170,7 +175,9 @@ class CollectionQuery {
 	/**
 	 * بالا بردن نسخه کش کاتالوگ (ذخیره/ایندکس محصول و بازسازی ایندکس).
 	 * در بازسازی گروهی حداکثر هر ۱۰ ثانیه یک بار (بقیه با $force در پایان بازسازی).
+	 *
 	 * @param bool $force Force.
+	 *
 	 * @return void
 	 */
 	public static function bump_cache_version( bool $force = false ): void {
@@ -188,6 +195,7 @@ class CollectionQuery {
 	 * Cache get.
 	 *
 	 * @param string $key Key.
+	 *
 	 * @return mixed
 	 */
 	private static function cache_get( string $key ) {
@@ -198,8 +206,11 @@ class CollectionQuery {
 	 * Cache set.
 	 *
 	 * @param string $key Key.
+	 *
 	 * @param mixed  $value Value.
+	 *
 	 * @param int    $ttl Ttl.
+	 *
 	 * @return void
 	 */
 	private static function cache_set( string $key, $value, int $ttl ): void {
@@ -212,8 +223,11 @@ class CollectionQuery {
 	 * Cache key.
 	 *
 	 * @param array<mixed> $params Params.
+	 *
 	 * @param string       $kind Kind.
+	 *
 	 * @param mixed        $extra_category_ids Extra category ids.
+	 *
 	 * @return string
 	 */
 	private static function cache_key( array $params, string $kind, $extra_category_ids ): string {
@@ -239,6 +253,7 @@ class CollectionQuery {
 
 	/**
 	 * شناسه محصولات دسته هندزفری (حذف از نتایج iphone) — کش‌شده با نسخه ایندکس.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function headphone_ids_cached(): array {
@@ -279,7 +294,9 @@ class CollectionQuery {
 	 * واکشی شناسه‌ها در تکه‌های ۵۰۰تایی (صفحه‌بندی SQL) — جایگزین واکشی نامحدود.
 	 * فقط روی miss کش برای facets/هندزفری استفاده می‌شود؛ صفحه محصول همیشه با
 	 * posts_per_page محدود واکشی می‌شود.
+	 *
 	 * @param array<mixed> $args Args.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function fetch_ids_chunked( array $args ): array {
@@ -305,9 +322,13 @@ class CollectionQuery {
 	/**
 	 * آرگومان‌های یک گروه مرتب‌سازی: a=قابل‌خرید، b=ایندکس‌شده غیرقابل‌خرید،
 	 * c=هنوز ایندکس نشده (بدون متای _jaam_can_order، بر اساس تاریخ در انتها).
+	 *
 	 * @param array<mixed> $base_args Base args.
+	 *
 	 * @param array<mixed> $params Params.
+	 *
 	 * @param string       $group Group.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function group_args( array $base_args, array $params, string $group ): array {
@@ -336,13 +357,15 @@ class CollectionQuery {
 				);
 		}
 		$args['meta_query']   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array( 'relation' => 'AND' );
-		$args['meta_query'][] = $clause;
+		$args['meta_query'][] = $clause; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 		return $args;
 	}
 
 	/**
 	 * شمارش مطابق‌ها با یک کوئری سبک (found_posts) — بدون واکشی همه ردیف‌ها.
+	 *
 	 * @param array<mixed> $args Args.
+	 *
 	 * @return int
 	 */
 	private static function count_query( array $args ): int {
@@ -358,12 +381,19 @@ class CollectionQuery {
 
 	/**
 	 * برش صفحه جاری از روی شمارنده گروه‌ها؛ هر کوئری حداکثر به اندازه سهم همان صفحه.
+	 *
 	 * @param array<mixed> $base_args Base args.
+	 *
 	 * @param array<mixed> $params Params.
+	 *
 	 * @param bool         $is_new Is new.
+	 *
 	 * @param array<mixed> $counts Counts.
+	 *
 	 * @param int          $page Page.
+	 *
 	 * @param int          $limit Limit.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function fetch_page_ids( array $base_args, array $params, bool $is_new, array $counts, int $page, int $limit ): array {
@@ -416,10 +446,15 @@ class CollectionQuery {
 	 * شناسه‌های صفحه در هر درخواست با کوئری محدود SQL واکشی می‌شوند، نه از کش.
 	 * facets در مسیر دوگروهی از اجتماع گروه‌ها (همان مجموعه «جستجو+دسته» پس از
 	 * فیلترهای فرعی، رفتار فعلی) و در مسیر slug/new از کوئری facets جدا می‌آید.
+	 *
 	 * @param array<mixed> $base_args Base args.
+	 *
 	 * @param array<mixed> $params Params.
+	 *
 	 * @param array<mixed> $q_terms Q terms.
+	 *
 	 * @param bool         $is_new Is new.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function build_payload( array $base_args, array $params, array $q_terms, bool $is_new ): array {
@@ -457,9 +492,13 @@ class CollectionQuery {
 
 	/**
 	 * کوئری مجموعه facets («جستجو+دسته» بدون فیلترهای فرعی) — مسیرهای slug و new؛ واکشی تکه‌ای.
+	 *
 	 * @param array<mixed> $base_args Base args.
+	 *
 	 * @param array<mixed> $params Params.
+	 *
 	 * @param array<mixed> $q_terms Q terms.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function query_facet_ids( array $base_args, array $params, array $q_terms ): array {
@@ -506,7 +545,9 @@ class CollectionQuery {
 
 	/**
 	 * محاسبه فهرست‌های facets از شناسه‌ها با یک بار prime کش متا.
+	 *
 	 * @param array<mixed> $facet_ids Facet ids.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function compute_facet_lists( array $facet_ids ): array {
@@ -553,8 +594,11 @@ class CollectionQuery {
 	 * مرتب‌سازی لیست DTO در حافظه  /**
 	 * مرتب‌سازی لیست DTO در حافظه (معادل products.sort در رفرنس) — برای ریل‌ها
 	 * و لیست‌های دستی؛ کوئری WP با meta ordering همین منطق را روی دیتابیس اجرا می‌کند.
+	 *
 	 * @param array<mixed> $dtos Dtos.
+	 *
 	 * @param string       $sort Sort.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function sort_dtos( array $dtos, string $sort = 'default' ): array {
@@ -597,7 +641,9 @@ class CollectionQuery {
 
 	/**
 	 * یافتن شناسه دسته‌های منطبق با کلیدواژه (برای حالت‌های خاص جستجو) — memo درون‌درخواستی + کش ترنزینت با نسخه ایندکس.
+	 *
 	 * @param array<mixed> $keywords Keywords.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function find_category_ids_by_keywords( array $keywords ): array {
@@ -644,7 +690,9 @@ class CollectionQuery {
 	 * Build meta query.
 	 *
 	 * @param array<mixed> $params Params.
+	 *
 	 * @param bool         $with_facets With facets.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function build_meta_query( array $params, bool $with_facets ): array {
@@ -743,6 +791,7 @@ class CollectionQuery {
 	 * عین products.sort رفرنس؛ مرتب‌سازی قیمتی ناموجودها را به انتها می‌برد).
 	 *
 	 * @return array{0:array<mixed>,1:string} [orderby، meta_key]
+	 *
 	 * @param string $sort Sort.
 	 */
 	private static function group_order( string $sort ): array {
@@ -778,6 +827,7 @@ class CollectionQuery {
 	 * اجرای کوئری روی ووکامرس.
 	 *
 	 * @return array{products:array<mixed>,total:int,page:int,pages:int,brands:string[],storage:string[],ram:string[]}
+	 *
 	 * @param array<mixed> $raw_params Raw params.
 	 */
 	public static function query( array $raw_params ): array {

@@ -55,6 +55,7 @@ final class RateLimiter {
 
 	/**
 	 * پاک‌کردن شمارنده یک bucket/IP (برای تست و ابزارهای ادمین).
+	 *
 	 * @param string $bucket Bucket.
 	 * @param string $ip Value.
 	 * @return void
@@ -67,6 +68,7 @@ final class RateLimiter {
 
 	/**
 	 * آی‌پی کلاینت از هدرهای استاندارد (قابل override در تست).
+	 *
 	 * @return string
 	 */
 	public static function client_ip(): string {
@@ -79,6 +81,7 @@ final class RateLimiter {
 
 	/**
 	 * کلید ترنزینت هش‌شده (حداکثر ۱۷۲ نویسه مجاز وردپرس).
+	 *
 	 * @param string $bucket Bucket.
 	 * @param string $ip Value.
 	 * @return string

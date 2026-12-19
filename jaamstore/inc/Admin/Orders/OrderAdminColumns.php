@@ -30,6 +30,7 @@ class OrderAdminColumns {
 
 	/**
 	 * ثبت هوک‌ها.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -102,6 +103,7 @@ class OrderAdminColumns {
 
 	/**
 	 * چاپ مقدار سلول (بدون سفارش هم خالی می‌ماند).
+	 *
 	 * @param string $column Column.
 	 * @param mixed  $order Order.
 	 * @return void

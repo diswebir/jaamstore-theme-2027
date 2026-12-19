@@ -38,6 +38,7 @@ final class JalaliDate {
 
 	/**
 	 * تقسیم صحیح رو به صفر (~~ در JS).
+	 *
 	 * @param int $a Value.
 	 * @param int $b Value.
 	 * @return int
@@ -48,6 +49,7 @@ final class JalaliDate {
 
 	/**
 	 * باقی‌مانده متناسب با div بالا.
+	 *
 	 * @param int $a Value.
 	 * @param int $b Value.
 	 * @return int
@@ -106,6 +108,7 @@ final class JalaliDate {
 
 	/**
 	 * روز ژولیانی تاریخ میلادی.
+	 *
 	 * @param int $gy Value.
 	 * @param int $gm Value.
 	 * @param int $gd Value.
@@ -121,6 +124,7 @@ final class JalaliDate {
 
 	/**
 	 * سال میلادی از روز ژولیانی.
+	 *
 	 * @param int $jdn Jdn.
 	 * @return int
 	 */
@@ -167,6 +171,7 @@ final class JalaliDate {
 	/**
 	 * قالب نمایشی از تاریخ میلادی «Y-m-d» (مثلاً 2024-12-02 ← «۱۲ آذر ۱۴۰۳»).
 	 * ورودی نامعتبر ← رشته خالی.
+	 *
 	 * @param string $ymd Ymd.
 	 * @return string
 	 */

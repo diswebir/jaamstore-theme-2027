@@ -21,6 +21,7 @@ final class ArticlePresenter {
 
 	/**
 	 * پاک‌سازی چکیده عین رفرنس: حذف ایموجی‌های نمایشی، یک‌دست‌سازی فاصله‌ها و ارقام فارسی.
+	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -32,6 +33,7 @@ final class ArticlePresenter {
 
 	/**
 	 * چکیده مقاله (حداکثر $words واژه)؛ بدون نقطه‌چین انتهایی (کارت خودش اضافه می‌کند).
+	 *
 	 * @param int $post_id Post id.
 	 * @param int $words Words.
 	 * @return string
@@ -56,6 +58,7 @@ final class ArticlePresenter {
 
 	/**
 	 * برش واژه‌ای ساده (وقتی wp_trim_words در دسترس نیست).
+	 *
 	 * @param string $text Text.
 	 * @param int    $words Words.
 	 * @return string
@@ -111,6 +114,7 @@ final class ArticlePresenter {
 
 	/**
 	 * برچسب تاریخ شمسی انتشار مقاله (رشته خالی اگر تاریخ نباشد).
+	 *
 	 * @param int $post_id Post id.
 	 * @return string
 	 */

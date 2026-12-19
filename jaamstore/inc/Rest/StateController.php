@@ -37,6 +37,7 @@ class StateController {
 
 	/**
 	 * ثبت هوک rest_api_init.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -45,6 +46,7 @@ class StateController {
 
 	/**
 	 * ثبت روت‌های state و products.
+	 *
 	 * @return void
 	 */
 	public static function register_routes(): void {
@@ -175,6 +177,7 @@ class StateController {
 
 	/**
 	 * تبدیل رفرنس‌های نرمال‌شده به DTOهای زنده (خروجی GET شبیه رفرنس).
+	 *
 	 * @param array<mixed> $normalized Normalized.
 	 * @return array<mixed>
 	 */
@@ -210,6 +213,7 @@ class StateController {
 
 	/**
 	 * وجود محصول منتشرشده (برای normalize).
+	 *
 	 * @param int $id Value.
 	 * @return bool
 	 */
@@ -228,6 +232,7 @@ class StateController {
 
 	/**
 	 * قابل سفارش بودن محصول (همان منطق DTO/اینکود فاز ۳).
+	 *
 	 * @param int $id Value.
 	 * @return bool
 	 */
@@ -238,6 +243,7 @@ class StateController {
 
 	/**
 	 * DTO محصول با کش درون‌درخواستی؛ null اگر محصول نباشد.
+	 *
 	 * @param int $id Value.
 	 * @return array<mixed>|null
 	 */
@@ -258,6 +264,7 @@ class StateController {
 
 	/**
 	 * هدرهای پاسخ نشست: Cache-Control خصوصی + کوکی تازه.
+	 *
 	 * @param string $session_id Session id.
 	 * @return void
 	 */

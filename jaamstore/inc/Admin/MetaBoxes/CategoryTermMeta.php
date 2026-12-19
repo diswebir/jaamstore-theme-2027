@@ -26,6 +26,7 @@ class CategoryTermMeta {
 
 	/**
 	 * استایل‌های orb پشتیبانی‌شده توسط storefront.css => برچسب فارسی.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function orb_styles(): array {
@@ -108,6 +109,7 @@ class CategoryTermMeta {
 
 	/**
 	 * در فرم ویرایش هسته، خروجی داخل یک ردیف جدول قرار می‌گیرد.
+	 *
 	 * @param mixed $term Term.
 	 * @return void
 	 */
@@ -226,6 +228,7 @@ class CategoryTermMeta {
 
 	/**
 	 * عنوان کوتاه دسته: متای دستی ← نام دسته بدون پیشوند «گوشی ».
+	 *
 	 * @param int    $term_id Term id.
 	 * @param string $category_name Category name.
 	 * @return string

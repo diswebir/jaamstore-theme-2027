@@ -32,6 +32,7 @@ final class ArchivePresenter {
 
 	/**
 	 * برچسب ظرفیت حافظه: مقدار 1024 (و معادل رفرنس «1») یعنی یک ترابایت.
+	 *
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -48,6 +49,7 @@ final class ArchivePresenter {
 
 	/**
 	 * برچسب رم (گیگابایت با ارقام فارسی).
+	 *
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -61,6 +63,7 @@ final class ArchivePresenter {
 
 	/**
 	 * آیا با این وضعیت دست‌کم یک فیلتر فعال است؟ (مبنای حالت خالی دوحالته رفرنس).
+	 *
 	 * @param array<mixed> $state State.
 	 * @return bool
 	 */
@@ -70,6 +73,7 @@ final class ArchivePresenter {
 
 	/**
 	 * شمار فیلترهای فعال برای دکمه فیلتر موبایل (هر گروه یک فیلتر).
+	 *
 	 * @param array<mixed> $state State.
 	 * @return int
 	 */
@@ -237,6 +241,7 @@ final class ArchivePresenter {
 
 	/**
 	 * پارامتر پول برای URL: عدد صحیح بدون اعشار اضافی.
+	 *
 	 * @param float $value Value.
 	 * @return string
 	 */

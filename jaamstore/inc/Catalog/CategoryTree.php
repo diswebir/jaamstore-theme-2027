@@ -87,6 +87,7 @@ final class CategoryTree {
 
 	/**
 	 * خانواده‌های دسته‌های محصول از وردپرس (فیلتر taxonomy در PHP هم اعمال می‌شود).
+	 *
 	 * @return array<mixed>
 	 */
 	public static function families(): array {
@@ -101,6 +102,7 @@ final class CategoryTree {
 
 	/**
 	 * نسخه بدون کش خانواده‌ها (برای تولیدکننده کش و تست).
+	 *
 	 * @return array<mixed>
 	 */
 	public static function families_uncached(): array {

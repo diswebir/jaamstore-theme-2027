@@ -42,6 +42,7 @@ class CatalogController {
 
 	/**
 	 * ثبت هوک rest_api_init.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -50,6 +51,7 @@ class CatalogController {
 
 	/**
 	 * ثبت روت کاتالوگ.
+	 *
 	 * @return void
 	 */
 	public static function register_routes(): void {
@@ -136,6 +138,7 @@ class CatalogController {
 
 	/**
 	 * Clamp مقدار limit بین ۱ و سقف مجاز؛ نامعتبر یعنی پیش‌فرض.
+	 *
 	 * @param mixed $raw Raw.
 	 * @return int
 	 */
@@ -232,6 +235,7 @@ class CatalogController {
 
 	/**
 	 * جستجوی زیررشته با strpos آگاه از UTF-8.
+	 *
 	 * @param string $haystack Haystack.
 	 * @param string $needle Needle.
 	 * @return bool

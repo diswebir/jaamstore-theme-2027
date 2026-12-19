@@ -233,6 +233,7 @@ class StudioPresets {
 	/**
 	 * تبدیل مقدار ذخیره‌شده تصویر به URL نهایی.
 	 * ورودی: 'store:slug' | 'fallback:file' | شناسه عددی رسانه | URL | ''.
+	 *
 	 * @param mixed $value Value.
 	 * @return string
 	 */
@@ -273,6 +274,7 @@ class StudioPresets {
 
 	/**
 	 * همه presetها برای رندر شبکه انتخابگر: [['value','url','label']...]
+	 *
 	 * @return array<mixed>
 	 */
 	public static function picker_items(): array {

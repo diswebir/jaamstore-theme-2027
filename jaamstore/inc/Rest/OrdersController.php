@@ -24,6 +24,7 @@ class OrdersController {
 
 	/**
 	 * ثبت هوک rest_api_init.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -32,6 +33,7 @@ class OrdersController {
 
 	/**
 	 * ثبت روت سفارش‌ها.
+	 *
 	 * @return void
 	 */
 	public static function register_routes(): void {
@@ -164,6 +166,7 @@ class OrdersController {
 
 	/**
 	 * برش متن با سقف نویسه (mb-aware وقتی در دسترس است).
+	 *
 	 * @param string $value Value.
 	 * @param int    $limit Limit.
 	 * @return string

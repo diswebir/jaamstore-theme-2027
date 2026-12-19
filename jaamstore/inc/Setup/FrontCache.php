@@ -37,6 +37,7 @@ final class FrontCache {
 
 	/**
 	 * ثبت هوک‌های باطل‌سازی.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -83,6 +84,7 @@ final class FrontCache {
 
 	/**
 	 * پاک‌کردن همه باکت‌های کش (ترنزینت و memo).
+	 *
 	 * @return void
 	 */
 	public static function flush_all(): void {
@@ -96,6 +98,7 @@ final class FrontCache {
 
 	/**
 	 * باطل‌سازی هنگام تغییر آپشن تنظیمات قالب.
+	 *
 	 * @param mixed $option_name Option name.
 	 * @return void
 	 */

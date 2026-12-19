@@ -35,6 +35,7 @@ final class SessionStore {
 
 	/**
 	 * ثبت هوک نصب جدول هنگام فعال‌سازی قالب + کرون روزانه هرس نشست‌های منقضی.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -45,6 +46,7 @@ final class SessionStore {
 
 	/**
 	 * ساخت (یا به‌روزرسانی) جدول نشست‌ها و هرس فوری نشست‌های منقضی.
+	 *
 	 * @return void
 	 */
 	public static function install(): void {
@@ -54,6 +56,7 @@ final class SessionStore {
 
 	/**
 	 * زمان‌بندی رویداد روزانه هرس (اگر کرون وردپرس در دسترس باشد).
+	 *
 	 * @return void
 	 */
 	public static function schedule_prune(): void {
@@ -103,7 +106,9 @@ final class SessionStore {
 
 	/**
 	 * اطمینان از وجود جدول (تنبل در اولین استفاده؛ جدول روی سایت‌های فعال هم ساخته می‌شود).
+	 *
 	 * @param bool $force Force.
+	 *
 	 * @return void
 	 */
 	public static function ensure_table( bool $force = false ): void {
@@ -142,7 +147,9 @@ final class SessionStore {
 
 	/**
 	 * اعتبارسنجی شناسه نشست (UUID خط‌تیره‌دار ۳۶ نویسه‌ای مثل رفرنس).
+	 *
 	 * @param string $id Value.
+	 *
 	 * @return bool
 	 */
 	public static function is_valid_id( string $id ): bool {
@@ -151,6 +158,7 @@ final class SessionStore {
 
 	/**
 	 * ساخت UUID تازه (از وردپرس اگر بود، وگرنه تصادفی استاندارد).
+	 *
 	 * @return string
 	 */
 	public static function new_id(): string {
@@ -165,6 +173,7 @@ final class SessionStore {
 
 	/**
 	 * شناسه نشست درخواست جاری: کوکی معتبر یا UUID تازه.
+	 *
 	 * @return string
 	 */
 	public static function current_id(): string {
@@ -177,7 +186,9 @@ final class SessionStore {
 
 	/**
 	 * ارسال کوکی نشست (HttpOnly، SameSite=Lax، نود روز).
+	 *
 	 * @param string $id Value.
+	 *
 	 * @return void
 	 */
 	public static function send_cookie( string $id ): void {
@@ -240,9 +251,13 @@ final class SessionStore {
 
 	/**
 	 * ذخیره (replace) داده نشست؛ user_id جاری هم مهر می‌شود.
+	 *
 	 * @param string       $id Value.
+	 *
 	 * @param array<mixed> $data Data.
+	 *
 	 * @param int          $user_id User id.
+	 *
 	 * @return bool
 	 */
 	public static function save( string $id, array $data, int $user_id = 0 ): bool {
@@ -256,7 +271,7 @@ final class SessionStore {
 		}
 		$now    = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
 		$json   = wp_json_encode( $data );
-		$result = $wpdb->replace(
+		$result = $wpdb->replace( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول اختصاصی نشست‌ها؛ نوشتن اتمیک با replace (رجوع به داک‌بلاک فایل).
 			self::table_name(),
 			array(
 				'id'         => $id,
@@ -276,8 +291,11 @@ final class SessionStore {
 	 * کالاهای موجود و قابل سفارش را نگه می‌دارد و تعداد را در ۱..۲۰ کلمپ می‌کند.
 	 *
 	 * @param callable(int):bool $exists محصول منتشرشده وجود دارد؟
+	 *
 	 * @param callable(int):bool $can_order محصول قابل سفارش است؟
+	 *
 	 * @return array{favorites:int[],compare:int[],cart:array<int,array{id:int,quantity:int}>}
+	 *
 	 * @param array<mixed> $data Data.
 	 */
 	public static function normalize_refs( array $data, callable $exists, callable $can_order ): array {
@@ -326,7 +344,9 @@ final class SessionStore {
 
 	/**
 	 * استخراج شناسه محصول از هر شکل مرجع پذیرفته‌شده (عدد، رشته عددی، آرایه).
+	 *
 	 * @param mixed $ref Ref.
+	 *
 	 * @return int
 	 */
 	public static function ref_id( $ref ): int {
@@ -351,6 +371,7 @@ final class SessionStore {
 	 * Fetch.
 	 *
 	 * @param string $id Value.
+	 *
 	 * @return array<mixed>|null
 	 */
 	private static function fetch( string $id ): ?array {
@@ -367,6 +388,7 @@ final class SessionStore {
 	 * Fetch by user.
 	 *
 	 * @param int $user_id User id.
+	 *
 	 * @return array<mixed>|null
 	 */
 	private static function fetch_by_user( int $user_id ): ?array {

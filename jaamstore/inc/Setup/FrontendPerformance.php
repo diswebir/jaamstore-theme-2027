@@ -22,6 +22,7 @@ final class FrontendPerformance {
 
 	/**
 	 * ثبت هوک‌های هرس و defer.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -31,6 +32,7 @@ final class FrontendPerformance {
 
 	/**
 	 * آیا بافت فروشگاهی ووکامرس است؟ (محصول/آرشیو/سبد/تسویه/حساب)
+	 *
 	 * @return bool
 	 */
 	public static function is_shop_context(): bool {
@@ -44,6 +46,7 @@ final class FrontendPerformance {
 
 	/**
 	 * آیا بافت سبد/تسویه/حساب است؟ (نیازمند قطعات سبد و select2 ووکامرس)
+	 *
 	 * @return bool
 	 */
 	public static function is_transactional_context(): bool {
@@ -57,6 +60,7 @@ final class FrontendPerformance {
 
 	/**
 	 * حذف اسکریپت‌های اضافی بر اساس بافت جاری.
+	 *
 	 * @return void
 	 */
 	public static function prune_scripts(): void {

@@ -36,6 +36,7 @@ final class OptionsStorage {
 
 	/**
 	 * Revision فعلی تنظیمات؛ با هر ذخیره موفق بالا می‌رود.
+	 *
 	 * @return int
 	 */
 	public static function revision(): int {
@@ -45,6 +46,7 @@ final class OptionsStorage {
 
 	/**
 	 * بالا بردن revision؛ مقدار تازه برمی‌گردد.
+	 *
 	 * @return int
 	 */
 	public static function bump_revision(): int {
@@ -89,6 +91,7 @@ final class OptionsStorage {
 
 	/**
 	 * ادغام عمیق: آرایه‌های انجمنی بازگشتی، لیست‌ها (تکرارگرها) جایگزین می‌شوند.
+	 *
 	 * @param array<mixed> $defaults Defaults.
 	 * @param array<mixed> $saved Saved.
 	 * @return array<mixed>
@@ -123,6 +126,7 @@ final class OptionsStorage {
 
 	/**
 	 * ذخیره یک تب (خروجی sanitize_section با $from_form=true).
+	 *
 	 * @param string       $section Section.
 	 * @param array<mixed> $sanitized Sanitized.
 	 * @return bool

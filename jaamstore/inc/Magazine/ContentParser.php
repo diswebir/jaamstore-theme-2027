@@ -23,6 +23,7 @@ class ContentParser {
 
 	/**
 	 * زمان مطالعه: متای دستی ← محاسبه از متن.
+	 *
 	 * @param int    $post_id Post id.
 	 * @param string $content Content.
 	 * @return int
@@ -98,6 +99,7 @@ class ContentParser {
 
 	/**
 	 * اسلاگ یکتای لاتین از متن تیتر (فارسی: transliteration نمی‌شود؛ fallback شمارنده در فراخواننده).
+	 *
 	 * @param string $text Text.
 	 * @return string
 	 */
@@ -171,6 +173,7 @@ class ContentParser {
 
 	/**
 	 * افزودن id به تیترهای H2/H3 محتوا بر اساس TOC (برای anchorهای TOC).
+	 *
 	 * @param string       $content Content.
 	 * @param array<mixed> $toc Toc.
 	 * @return string

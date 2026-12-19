@@ -31,6 +31,7 @@ class Bootstrap {
 
 	/**
 	 * نسخه قالب (از هدر style.css در صورت فعال بودن وردپرس).
+	 *
 	 * @return string
 	 */
 	public static function version(): string {
@@ -143,6 +144,7 @@ class Bootstrap {
 
 	/**
 	 * هشدار نبود ووکامرس (فال‌بک خالی قالب کار می‌کند ولی فروشگاه خالی است).
+	 *
 	 * @return void
 	 */
 	private static function woocommerce_notice(): void {

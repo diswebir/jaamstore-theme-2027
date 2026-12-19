@@ -30,6 +30,7 @@ final class OrderService {
 
 	/**
 	 * ثبت وضعیت سفارشی در ووکامرس.
+	 *
 	 * @return void
 	 */
 	public static function register_status(): void {
@@ -71,6 +72,7 @@ final class OrderService {
 	 * سفارش‌های مسیر استاندارد ووکامرس متای `_jaam_tracking_code` ندارند؛
 	 * روی رویداد ثبت سفارش اگر خالی بود کد JM صادر می‌شود تا در صفحه
 	 * order-received و پیگیری قابل استفاده باشد.
+	 *
 	 * @return void
 	 */
 	public static function register_tracking_code_hook(): void {
@@ -86,6 +88,7 @@ final class OrderService {
 
 	/**
 	 * اگر سفارش کد پیگیری نداشت، کد تازه بچسبان (خالصِ نداشتن: فقط وقتی خالی است).
+	 *
 	 * @param int $order_id Order id.
 	 * @return void
 	 */
@@ -108,6 +111,7 @@ final class OrderService {
 
 	/**
 	 * نرمال‌سازی موبایل: ارقام لاتین بدون فاصله و خط تیره (عین normalizePhone رفرنس).
+	 *
 	 * @param mixed $raw Raw.
 	 * @return string
 	 */
@@ -128,6 +132,7 @@ final class OrderService {
 
 	/**
 	 * کد پیگیری یکتا به فرمول رفرنس: JM + هفت رقم پایانی زمان + چهار هگز.
+	 *
 	 * @return string
 	 */
 	public static function generate_code(): string {
@@ -137,6 +142,7 @@ final class OrderService {
 	/**
 	 * اعتبارسنجی فیلدهای مشتری (خالص). پیام خطا یا null.
 	 * ترتیب و متن‌ها عین api/orders رفرنس است.
+	 *
 	 * @param string $name Name.
 	 * @param string $phone Phone.
 	 * @param string $address Address.

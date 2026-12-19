@@ -81,6 +81,7 @@ class ThemeSetup {
 	 * سایدبارها: قالب طبق پلن از فهرست‌های کلاسیک و تنظیمات پنل تغذیه می‌شود
 	 * و ابزارک‌های بلوکی حذف‌اند؛ با این حال دو ناحیه کلاسیک برای نیازهای
 	 * جانبی مدیر (مثلاً فرم نماد اعتماد) ثبت می‌شود.
+	 *
 	 * @return void
 	 */
 	public static function register_sidebars(): void {
@@ -108,6 +109,7 @@ class ThemeSetup {
 
 	/**
 	 * الگوی «عنوان صفحه | جم استور» — نام سایت از تنظیم نام برند قالب خوانده می‌شود.
+	 *
 	 * @param array<mixed> $parts Parts.
 	 * @return array<mixed>
 	 */
@@ -166,6 +168,7 @@ class ThemeSetup {
 
 	/**
 	 * پاک‌سازی هد: حذف ایموجی و generator برای کاهش حجم و عدم تداخل با استایل قالب.
+	 *
 	 * @return void
 	 */
 	public static function clean_head(): void {

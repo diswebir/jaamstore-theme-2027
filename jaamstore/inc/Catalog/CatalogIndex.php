@@ -65,6 +65,7 @@ final class CatalogIndex {
 
 	/**
 	 * ثبت هوک‌ها: نصب هنگام فعال‌سازی + بررسی نسخه در هر init.
+	 *
 	 * @return void
 	 */
 	public static function register_hooks(): void {
@@ -99,6 +100,7 @@ final class CatalogIndex {
 	/**
 	 * ساخت/به‌روزرسانی جدول با dbDelta (همان الگوی SessionStore).
 	 * اگر dbDelta در دسترس نباشد (مثلاً محیط تست بدون WP) بی‌صدا رد می‌شود.
+	 *
 	 * @return bool
 	 */
 	public static function install(): bool {
@@ -146,6 +148,7 @@ final class CatalogIndex {
 
 	/**
 	 * فعال‌سازی قالب: نصب جدول + بک‌فیل کامل (بدون اقدام دستی ادمین).
+	 *
 	 * @return void
 	 */
 	public static function on_activation(): void {
@@ -156,6 +159,7 @@ final class CatalogIndex {
 
 	/**
 	 * بررسی نسخه در init: پس از ارتقای نسخه قالب، جدول تازه و بک‌فیل می‌شود.
+	 *
 	 * @return void
 	 */
 	public static function maybe_install(): void {
@@ -220,6 +224,7 @@ final class CatalogIndex {
 	 * اطمینان از آماده‌بودن جدول برای کوئری — خودترمیم در هر درخواست:
 	 * جدول حذف/خالی/قدیمی باشد، همان درخواست آن را می‌سازد و پر می‌کند.
 	 * نتیجه در سطح درخواست کش می‌شود (یک بار بررسی).
+	 *
 	 * @return bool
 	 */
 	public static function ensure_ready(): bool {
@@ -250,6 +255,7 @@ final class CatalogIndex {
 	/**
 	 * بک‌فیل کامل جدول از روی DTO محصولات (همان مسیر rebuild_all_index
 	 * که متاها را هم می‌نویسد و از آن طریق upsert می‌شود).
+	 *
 	 * @param int $max Max.
 	 * @return int
 	 */
@@ -274,6 +280,7 @@ final class CatalogIndex {
 
 	/**
 	 * کلید نرمال‌شده برند برای مقایسه تایپ‌دار (اپل ← apple، موبو ← موبو).
+	 *
 	 * @param string $brand Brand.
 	 * @return string
 	 */
@@ -285,6 +292,7 @@ final class CatalogIndex {
 	 * درج/به‌روزرسانی یک ردیف محصول از روی DTO (همان DTOای که متاها را پر می‌کند).
 	 * dedupe رویدادهای ووکامرس در ProductAdapter انجام می‌شود؛ اینجا هر فراخوانی
 	 * یک replace است.
+	 *
 	 * @param int          $id Value.
 	 * @param array<mixed> $dto Dto.
 	 * @return bool
@@ -319,6 +327,7 @@ final class CatalogIndex {
 
 	/**
 	 * حذف ردیف محصول (زباله/حذف) — هوک در ProductAdapter ثبت می‌شود.
+	 *
 	 * @param mixed $id Value.
 	 * @return void
 	 */
@@ -454,6 +463,7 @@ final class CatalogIndex {
 
 	/**
 	 * حذف کامل جدول (uninstall opt-in، بند G).
+	 *
 	 * @return void
 	 */
 	public static function drop_table(): void {
@@ -465,6 +475,7 @@ final class CatalogIndex {
 
 	/**
 	 * فقط برای تست: بازنشانی پرچم‌های سطح درخواست.
+	 *
 	 * @return void
 	 */
 	public static function reset_request_cache_for_tests(): void {

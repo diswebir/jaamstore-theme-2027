@@ -13,6 +13,7 @@
  * phpcs:ignore خطی دارد.
  *
  * @package JaamStore
+ *
  * @subpackage Admin\ThemeOptions
  */
 
@@ -28,6 +29,7 @@ trait OptionsTabsRenderer {
 	 * Render general tab.
 	 *
 	 * @param array<mixed> $o Array value.
+	 *
 	 * @return void
 	 */
 	private static function render_general_tab( array $o ): void {
@@ -50,6 +52,7 @@ trait OptionsTabsRenderer {
 	 * Render contact tab.
 	 *
 	 * @param array<mixed> $o Array value.
+	 *
 	 * @return void
 	 */
 	private static function render_contact_tab( array $o ): void {
@@ -103,6 +106,7 @@ trait OptionsTabsRenderer {
 	 * Render header tab.
 	 *
 	 * @param array<mixed> $o Array value.
+	 *
 	 * @return void
 	 */
 	private static function render_header_tab( array $o ): void {
@@ -225,9 +229,13 @@ trait OptionsTabsRenderer {
 	 * Rail fields.
 	 *
 	 * @param mixed        $i Value.
+	 *
 	 * @param string       $base Base.
+	 *
 	 * @param array<mixed> $rail Rail.
+	 *
 	 * @param string       $repeater_id Repeater id.
+	 *
 	 * @return string
 	 */
 	private static function rail_fields( $i, string $base, array $rail, string $repeater_id ): string {
@@ -282,6 +290,7 @@ trait OptionsTabsRenderer {
 	 * Render homepage tab.
 	 *
 	 * @param array<mixed> $o Array value.
+	 *
 	 * @return void
 	 */
 	private static function render_homepage_tab( array $o ): void {
@@ -477,6 +486,7 @@ trait OptionsTabsRenderer {
 	 * Render shop tab.
 	 *
 	 * @param array<mixed> $o Array value.
+	 *
 	 * @return void
 	 */
 	private static function render_shop_tab( array $o ): void {
@@ -555,6 +565,7 @@ trait OptionsTabsRenderer {
 	 * Render orders tab.
 	 *
 	 * @param array<mixed> $o Array value.
+	 *
 	 * @return void
 	 */
 	private static function render_orders_tab( array $o ): void {
@@ -631,5 +642,4 @@ trait OptionsTabsRenderer {
 		</div>
 		<?php
 	}
-
 }

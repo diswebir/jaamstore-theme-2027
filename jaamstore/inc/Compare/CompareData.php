@@ -192,6 +192,7 @@ final class CompareData {
 
 	/**
 	 * مقدار خانه جدول برای یک محصول/کلید (عین `value` رفرنس + فال‌بک «—»).
+	 *
 	 * @param string       $key Key.
 	 * @param array<mixed> $product Product.
 	 * @param array<mixed> $dto Dto.

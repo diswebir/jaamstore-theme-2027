@@ -77,6 +77,7 @@ class Permalinks {
 
 	/**
 	 * فعال‌سازی قالب: ساخت برگه‌ها + flush قوانین بازنویسی (aliasهای فارسی).
+	 *
 	 * @return void
 	 */
 	public static function on_theme_activation(): void {
@@ -93,6 +94,7 @@ class Permalinks {
 	 * after_switch_theme برگه‌ها را نساخت، اینجا ساخته و flush می‌شوند.
 	 * پس از ثبت نشانگر دیگر هرگز خودکار اجرا نمی‌شود (حذف عمدی برگه توسط
 	 * ادمین محترم است؛ دکمه پنل همچنان قابل استفاده است).
+	 *
 	 * @return void
 	 */
 	public static function ensure_pages_after_activation(): void {
@@ -158,6 +160,7 @@ class Permalinks {
 	 *
 	 * اولویت: برگه واقعی با همان نامک در پیشخوان ← برگه ووکامرس (shop/cart/...)
 	 * ← مسیر پیش‌فرض رفرنس. $fallback_path مسیر مطلق پیش‌فرض است (مثل '/compare').
+	 *
 	 * @param string $key Key.
 	 * @param string $fallback_path Fallback path.
 	 * @return string
@@ -196,6 +199,7 @@ class Permalinks {
 
 	/**
 	 * پیدا کردن برگه منتشرشده با نامک مشخص (پشتیبانی هم‌زمان از نامک فارسی).
+	 *
 	 * @param string $slug Slug.
 	 * @return \WP_Post|null
 	 */

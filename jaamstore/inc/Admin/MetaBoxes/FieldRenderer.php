@@ -27,6 +27,7 @@ trait FieldRenderer {
 	/**
 	 * رشته امن از مقدار احتمالاً خراب دیتابیس: آرایه/آبجکت هرگز cast نمی‌شود
 	 * (هشدار «Array to string conversion» و نمایش "Array" در فرم ادمین).
+	 *
 	 * @param mixed  $value Value.
 	 * @param string $default_value Default value.
 	 * @return string
@@ -162,6 +163,7 @@ trait FieldRenderer {
 	/**
 	 * فیلد تصویر یکپارچه: پیش‌نمایش + رسانه وردپرس + گالری استودیویی.
 	 * مقدار hidden می‌تواند store:slug، fallback:file، شناسه رسانه یا URL باشد.
+	 *
 	 * @param string $name Name.
 	 * @param string $label Label.
 	 * @param string $value Value.
@@ -200,6 +202,7 @@ trait FieldRenderer {
 
 	/**
 	 * انتخابگر بصری آیکون Lucide (شبکه دکمه‌ای + hidden).
+	 *
 	 * @param string $name Name.
 	 * @param string $label Label.
 	 * @param string $value Value.
@@ -222,6 +225,7 @@ trait FieldRenderer {
 
 	/**
 	 * انتخاب محصول/دسته با جستجوی AJAX (hidden شناسه + ورودی جستجو + چیپ انتخاب).
+	 *
 	 * @param string $name Name.
 	 * @param string $label Label.
 	 * @param string $type Type.
@@ -303,6 +307,7 @@ trait FieldRenderer {
 
 	/**
 	 * فیلد متنی داخل ردیف تکرارگر با data-jaam-item-title-source روی اولین فیلد مهم.
+	 *
 	 * @param string $name Name.
 	 * @param string $label Label.
 	 * @param string $value Value.

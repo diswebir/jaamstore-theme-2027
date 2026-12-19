@@ -53,6 +53,7 @@ class AttributeMapper {
 
 	/**
 	 * گروه‌های پیش‌فرض مشخصات فنی (specGroups در رفرنس).
+	 *
 	 * @return array<mixed>
 	 */
 	public static function default_spec_groups(): array {
@@ -133,6 +134,7 @@ class AttributeMapper {
 
 	/**
 	 * پالت ۲۰ رنگه رفرنس: [واژه کلیدی فارسی/لاتین => کد هگز] (colors در catalog.ts).
+	 *
 	 * @return array<mixed>
 	 */
 	public static function color_palette(): array {
@@ -162,6 +164,7 @@ class AttributeMapper {
 
 	/**
 	 * تبدیل نام رنگ فارسی (مثل «تیتانیوم»، «سرمه‌ای»، «یاسی») به کد پالت؛ خالی اگر یافت نشد.
+	 *
 	 * @param string $name Name.
 	 * @return string
 	 */
@@ -217,6 +220,7 @@ class AttributeMapper {
 	/**
 	 * نرمال‌سازی مقدار حافظه داخلی به گیگابایت استاندارد فیلتر.
 	 * «۲۵۶ گیگابایت»←256، «1TB/۱ ترابایت»←1024، «512GB»←512؛ ناموفق ← ''.
+	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -233,6 +237,7 @@ class AttributeMapper {
 
 	/**
 	 * نرمال‌سازی رم به عدد گیگابایت ('رم 8 گیگابایت'←'8').
+	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -248,6 +253,7 @@ class AttributeMapper {
 	 * استخراج حافظه استاندارد (گیگابایت) از مشخصات و عنوان؛ به ترتیب:
 	 * ویژگی نگاشت‌شده ← مشخصات «حافظه داخلی» ← عنوان (capacity رفرنس).
 	 * برای TB عنوانی («۱ ترابایت») هم درست تبدیل می‌شود.
+	 *
 	 * @param array<mixed> $specs Specs.
 	 * @param string       $name Name.
 	 * @param string       $mapped_value Mapped value.
@@ -292,6 +298,7 @@ class AttributeMapper {
 
 	/**
 	 * استخراج رم استاندارد؛ به ترتیب ویژگی نگاشت‌شده ← «حافظه رم» ← عنوان.
+	 *
 	 * @param array<mixed> $specs Specs.
 	 * @param string       $name Name.
 	 * @param string       $mapped_value Mapped value.
@@ -360,6 +367,7 @@ class AttributeMapper {
 
 	/**
 	 * مقدار نمایشی یک ویژگی نرمال‌شده (ترم‌هایش با «،» چسبیده‌اند).
+	 *
 	 * @param mixed $attribute Attribute.
 	 * @return string
 	 */
@@ -382,6 +390,7 @@ class AttributeMapper {
 
 	/**
 	 * تشخیص برند از عنوان/دسته (brandOf در source-catalog.ts + برندهای تکمیلی پلن).
+	 *
 	 * @param string $name Name.
 	 * @return string
 	 */

@@ -175,6 +175,7 @@ class ProductMetaBox {
 
 	/**
 	 * Sanitize رنگ‌ها: ردیف معتبر [name, hex]؛ hex نامعتبر از روی نام پالت حدس زده می‌شود.
+	 *
 	 * @param mixed $rows Rows.
 	 * @return array<mixed>
 	 */
@@ -218,6 +219,7 @@ class ProductMetaBox {
 
 	/**
 	 * Sanitize مشخصات سریع: ردیف‌های [group, key, value] غیرخالی.
+	 *
 	 * @param mixed $rows Rows.
 	 * @return array<mixed>
 	 */

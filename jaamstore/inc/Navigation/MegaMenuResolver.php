@@ -229,6 +229,7 @@ class MegaMenuResolver {
 
 	/**
 	 * متن لینک هدر پنل گروه.
+	 *
 	 * @param string            $title Title.
 	 * @param array<mixed>|null $promo Promo.
 	 * @return string
@@ -246,6 +247,7 @@ class MegaMenuResolver {
 
 	/**
 	 * متن لینک اول آکاردئون دراور برای گروه.
+	 *
 	 * @param array<mixed>|null $promo Promo.
 	 * @return string
 	 */
@@ -326,6 +328,7 @@ class MegaMenuResolver {
 
 	/**
 	 * کلاس اختصاصی آیتم نوار بر اساس مسیر URL (مثل رفرنس).
+	 *
 	 * @param string $url Url.
 	 * @return string
 	 */
@@ -345,6 +348,7 @@ class MegaMenuResolver {
 
 	/**
 	 * کلید مقایسه مسیر URL: مسیر بدون اسلش ابتدا/انتها (برای تطبیق href گروه با آیتم نوار).
+	 *
 	 * @param string $url Url.
 	 * @return string
 	 */
@@ -441,6 +445,7 @@ class MegaMenuResolver {
 
 	/**
 	 * استخراج اسلاگ دسته محصول از URL لینک (بخش بعد از product-category).
+	 *
 	 * @param string $url Url.
 	 * @return string|null
 	 */
@@ -509,6 +514,7 @@ class MegaMenuResolver {
 
 	/**
 	 * URL یک دسته محصول؛ با get_term_link و فال‌بک مسیر استاندارد ووکامرس.
+	 *
 	 * @param mixed $term Term.
 	 * @return string
 	 */
@@ -531,6 +537,7 @@ class MegaMenuResolver {
 
 	/**
 	 * URL صفحه فروشگاه (فال‌بک لینک‌های خالی گروه).
+	 *
 	 * @return string
 	 */
 	private static function shop_url(): string {
@@ -541,6 +548,7 @@ class MegaMenuResolver {
 	 * قالب نمایشی شماره تماس با ارقام فارسی: موبایل (شروع با ۰۹) = «۰۹۱۳ ۸۰۰ ۸۷۶۳»
 	 * (گروه‌های ۴-۳-۴) و ثابت (پیش‌شماره سه‌رقمی) = «۰۳۱ ۳۲۲۴ ۵۵۰۰» (۳-۴-۴).
 	 * ورودی غیراستاندارد عیناً (trim‌شده) برمی‌گردد.
+	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -557,6 +565,7 @@ class MegaMenuResolver {
 
 	/**
 	 * لینک tel: فقط رقم و + در href می‌ماند.
+	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -566,6 +575,7 @@ class MegaMenuResolver {
 
 	/**
 	 * تبدیل ارقام لاتین به فارسی.
+	 *
 	 * @param string $text Text.
 	 * @return string
 	 */

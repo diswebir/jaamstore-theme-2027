@@ -355,6 +355,7 @@ class ServicePagesMetaBox {
 
 	/**
 	 * HTML_trusted نمادها/iframe: فقط برای manage_options و با allowlist محدود.
+	 *
 	 * @param mixed $value Value.
 	 * @param bool  $can_manage Can manage.
 	 * @return string

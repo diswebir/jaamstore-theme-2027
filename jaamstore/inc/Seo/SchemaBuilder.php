@@ -23,6 +23,7 @@ final class SchemaBuilder {
 
 	/**
 	 * ثبت هوک رندر.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -31,6 +32,7 @@ final class SchemaBuilder {
 
 	/**
 	 * چاپ همه اسکیماهای مرتبط با بافت جاری.
+	 *
 	 * @return void
 	 */
 	public static function render_all(): void {
@@ -77,6 +79,7 @@ final class SchemaBuilder {
 
 	/**
 	 * اسکیمای فروشگاه از تنظیمات تماس/هویت.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function store(): array {
@@ -170,6 +173,7 @@ final class SchemaBuilder {
 
 	/**
 	 * آیتم‌های بردکرامب بافت جاری، هم‌خوان با خروجی بصری `Crumbs::render()`.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function breadcrumb_items(): array {
@@ -288,6 +292,7 @@ final class SchemaBuilder {
 
 	/**
 	 * اسکیمای مقاله جاری (نوشته) از داده وردپرس.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function article(): array {
@@ -373,6 +378,7 @@ final class SchemaBuilder {
 
 	/**
 	 * تبدیل تاریخ MySQL (GMT) به ISO8601؛ خالی در صورت نامعتبر بودن.
+	 *
 	 * @param string $mysql_gmt Mysql gmt.
 	 * @return string
 	 */

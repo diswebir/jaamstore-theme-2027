@@ -24,6 +24,7 @@ final class MetaTags {
 
 	/**
 	 * آیا افزونه سئوی شناخته‌شده‌ای فعال است؟
+	 *
 	 * @return bool
 	 */
 	public static function seo_plugin_active(): bool {
@@ -33,6 +34,7 @@ final class MetaTags {
 
 	/**
 	 * ثبت هوک خروجی در هد.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -149,6 +151,7 @@ final class MetaTags {
 
 	/**
 	 * برش و پاک‌سازی توضیح (حداکثر ۱۶۰ نویسه، بدون تگ و فاصله اضافه).
+	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -169,6 +172,7 @@ final class MetaTags {
 
 	/**
 	 * بافت جاری وردپرس به ctx نرمال‌شده.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function current_context(): array {
@@ -279,6 +283,7 @@ final class MetaTags {
 
 	/**
 	 * URL متعارف جاری (هسته وردپرس اگر بود، وگرنه permalink).
+	 *
 	 * @return string
 	 */
 	private static function canonical_url(): string {
@@ -296,6 +301,7 @@ final class MetaTags {
 
 	/**
 	 * تصویر شاخص پست (سایز بزرگ) یا رشته خالی.
+	 *
 	 * @param mixed $post_id Post id.
 	 * @return string
 	 */
@@ -308,6 +314,7 @@ final class MetaTags {
 
 	/**
 	 * تصویر پیش‌فرض سایت از لوگوی تنظیمات (حل‌شده از استودیو) — برای OG خانه.
+	 *
 	 * @return string
 	 */
 	private static function default_image(): string {
@@ -327,6 +334,7 @@ final class MetaTags {
 
 	/**
 	 * رندر در wp_head (خروجی فقط اگر افزونه سئو نباشد).
+	 *
 	 * @return void
 	 */
 	public static function render(): void {

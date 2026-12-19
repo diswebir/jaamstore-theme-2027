@@ -28,6 +28,7 @@ class CompareController {
 
 	/**
 	 * ثبت هوک rest_api_init.
+	 *
 	 * @return void
 	 */
 	public static function register(): void {
@@ -36,6 +37,7 @@ class CompareController {
 
 	/**
 	 * ثبت روت مقایسه.
+	 *
 	 * @return void
 	 */
 	public static function register_routes(): void {

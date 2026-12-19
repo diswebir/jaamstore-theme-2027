@@ -24,6 +24,7 @@ class Normalizer {
 
 	/**
 	 * تبدیل ارقام لاتین به فارسی (fa در رفرنس).
+	 *
 	 * @param mixed $value Value.
 	 * @return string
 	 */
@@ -47,6 +48,7 @@ class Normalizer {
 
 	/**
 	 * تبدیل ارقام فارسی و عربی به لاتین (latin در رفرنس).
+	 *
 	 * @param mixed $value Value.
 	 * @return string
 	 */
@@ -81,6 +83,7 @@ class Normalizer {
 	/**
 	 * نرمال‌سازی برچسب ویژگی برای مقایسه نام‌ها (بدون دیکشنری جستجو):
 	 * یکسان‌سازی ي/ك/آ، حذف نیم‌فاصله و علائم، ارقام لاتین، فاصله‌های تکراری.
+	 *
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -106,6 +109,7 @@ class Normalizer {
 
 	/**
 	 * دیکشنری هم‌ارزی جستجو — ترتیب و الگوها عین searchWords در رفرنس.
+	 *
 	 * @return array<mixed>
 	 */
 	private static function search_replacements(): array {
@@ -147,6 +151,7 @@ class Normalizer {
 
 	/**
 	 * نرمال‌سازی متن جستجو/ایندکس (normalizeSearch در رفرنس).
+	 *
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -189,6 +194,7 @@ class Normalizer {
 
 	/**
 	 * تطابق جستجو (matchesSearch در رفرنس): همه ترم‌های کوئری در متن باشند.
+	 *
 	 * @param string $text Text.
 	 * @param string $query Query.
 	 * @return bool
@@ -209,6 +215,7 @@ class Normalizer {
 
 	/**
 	 * تبدیل مدل لاتین به فارسی روان (faModel در رفرنس).
+	 *
 	 * @param string $title Title.
 	 * @return string
 	 */
@@ -304,6 +311,7 @@ class Normalizer {
 
 	/**
 	 * استخراج ظرفیت از عنوان/مشخصات (capacity در رفرنس). خروجی '' یا رشته عدد لاتین.
+	 *
 	 * @param string       $name Name.
 	 * @param array<mixed> $specs Specs.
 	 * @param string       $field Field.
@@ -402,6 +410,7 @@ class Normalizer {
 
 	/**
 	 * قالب‌بندی قیمت با جداکننده سه‌رقمی فارسی (formatPrice در رفرنس).
+	 *
 	 * @param mixed $amount Amount.
 	 * @return string
 	 */
@@ -415,6 +424,7 @@ class Normalizer {
 	 * مارکاپ قیمت (Money در رفرنس + تبدیل ریال به تومان).
 	 * اگر $in_toman=true باشد مبلغ تومان فرض می‌شود و تبدیل انجام نمی‌شود
 	 * (خروجی ProductAdapter همین حالت را دارد).
+	 *
 	 * @param mixed  $amount Amount.
 	 * @param bool   $in_toman In toman.
 	 * @param string $currency Currency.
@@ -433,6 +443,7 @@ class Normalizer {
 
 	/**
 	 * برچسب وضعیت خرید روی کارت (priceLabel در رفرنس).
+	 *
 	 * @param bool  $can_order Can order.
 	 * @param bool  $in_stock In stock.
 	 * @param mixed $price Price.

@@ -24,6 +24,7 @@ class OptionsSchema {
 
 	/**
 	 * ترتیب تب‌ها: کلید => عنوان فارسی.
+	 *
 	 * @return array<mixed>
 	 */
 	public static function sections(): array {
@@ -40,6 +41,7 @@ class OptionsSchema {
 
 	/**
 	 * پیش‌فرض‌های همه تب‌ها (OptionsDefaults).
+	 *
 	 * @return array<mixed>
 	 */
 	public static function defaults(): array {
@@ -48,6 +50,7 @@ class OptionsSchema {
 
 	/**
 	 * خواندن تنظیمات ادغام‌شده با پیش‌فرض‌ها (OptionsStorage).
+	 *
 	 * @return array<mixed>
 	 */
 	public static function get_options(): array {
@@ -88,6 +91,7 @@ class OptionsSchema {
 
 	/**
 	 * Revision فعلی تنظیمات برای کنترل هم‌زمانی ذخیره (OptionsStorage).
+	 *
 	 * @return int
 	 */
 	public static function revision(): int {
