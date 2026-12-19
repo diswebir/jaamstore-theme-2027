@@ -244,7 +244,7 @@ $head_actions = (string) ob_get_clean();
 								?>
 					<a
 						href="<?php echo esc_url( $build_url( array( 'page' => (string) $item ) ) ); ?>"
-							<?php echo (int) $item === $daily_page ? 'aria-current="page"' : ''; ?>
+								<?php echo (int) $item === $daily_page ? 'aria-current="page"' : ''; ?>
 					><?php echo esc_html( Normalizer::fa( (string) $item ) ); ?></a>
 								<?php
 							}
