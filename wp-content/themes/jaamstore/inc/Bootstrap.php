@@ -21,6 +21,7 @@ final class Bootstrap {
 		add_action( 'before_woocommerce_init', array( self::class, 'declare_compatibility' ) );
 		add_action( 'after_setup_theme', array( Setup\ThemeSetup::class, 'register' ) );
 		Setup\ClassicMode::register();
+		add_action( 'after_switch_theme', array( Setup\Permalinks::class, 'activate' ) );
 		Setup\Seo::register();
 		Navigation\MegaMenuResolver::register();
 		Magazine\Journal::register();

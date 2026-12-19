@@ -152,13 +152,23 @@ final class Permalinks {
 		if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'publish_pages' ) ) {
 			return;
 		}
+		self::provision( false );
+	}
+
+	/** WordPress can finish switching on a logged-out request. */
+	public static function activate(): void {
+		self::provision( true );
+	}
+
+	private static function provision( bool $activation ): void {
 		$ids = (array) get_option( 'jaam_pages', array() );
 		foreach ( self::pages() as $key => $title ) {
-			$id = \JaamStore\Meta::populated( self::find( $key ) ) ?? wp_insert_post(
+			$existing = self::find( $key );
+			$id       = \JaamStore\Meta::populated( $existing ) ?? wp_insert_post(
 				array(
 					'post_type'   => 'page',
 					'post_title'  => $title,
-					'post_name'   => $key,
+					'post_name'   => in_array( $key, array( 'compare', 'blog', 'faq', 'contact' ), true ) ? self::ALIASES[ $key ] : $key,
 					'post_status' => 'publish',
 				),
 				true
@@ -166,12 +176,12 @@ final class Permalinks {
 			if ( is_wp_error( $id ) ) {
 				wp_die( esc_html( $id->get_error_message() ) );
 			}
-			if ( ! current_user_can( 'edit_post', $id ) ) {
+			if ( ! $activation && ! current_user_can( 'edit_post', $id ) ) {
 				continue;
 			}
 			$ids[ $key ] = $id;
 			$template    = self::template( $key );
-			if ( $template && ! get_page_template_slug( $id ) ) {
+			if ( $template && ! get_page_template_slug( $id ) && ( ! $activation || ! $existing || '' === get_post_field( 'post_content', $id ) ) ) {
 				update_post_meta( $id, '_wp_page_template', $template );
 			}
 			if ( isset( self::OPTIONS[ $key ] ) && get_post_status( $id ) === 'publish' ) {

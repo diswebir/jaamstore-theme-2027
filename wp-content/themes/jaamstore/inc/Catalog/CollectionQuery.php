@@ -15,6 +15,10 @@ final class CollectionQuery {
 				if ( is_admin() || ! $query->is_main_query() ) {
 					return;
 				}
+				if ( ! IndexStore::ready() ) {
+					$query->set( 'post__in', array( 0 ) );
+					return;
+				}
 				$params = self::params( \JaamStore\PublicQuery::values() );
 				$query->set( 'jaam_filters', $params );
 				$query->set( 'posts_per_page', jaam_settings( 'shop' )['page_size'] );
@@ -328,7 +332,7 @@ final class CollectionQuery {
 			'storage'  => array(),
 			'ram'      => array(),
 		);
-		if ( ! function_exists( 'wc_get_product' ) ) {
+		if ( ! function_exists( 'wc_get_product' ) || ! IndexStore::ready() ) {
 			return $empty;
 		}
 		$visibility = wc_get_product_visibility_term_ids();
@@ -405,6 +409,10 @@ final class CollectionQuery {
 					)
 				),
 			);
+		}
+		if ( ! $products && $total ) {
+			IndexStore::invalidate();
+			return $empty;
 		}
 		return array(
 			'products' => $products,

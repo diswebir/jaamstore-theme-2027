@@ -21,13 +21,13 @@ jobs:
         ports: ['3306:3306']
         options: --health-cmd="mysqladmin ping" --health-interval=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           extensions: mysqli, sqlite3, mbstring, xml
           tools: wp-cli, phpstan:2.1.32
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Lint and rebuild CSS
@@ -90,7 +90,23 @@ jobs:
           wp plugin is-active woocommerce
           wp eval 'switch_theme("jaamstore");' --user=fixture
           wp eval 'if (get_stylesheet() !== "jaamstore" || !class_exists("JaamStore\\Setup\\Permalinks")) WP_CLI::error("Theme not loaded: ".get_stylesheet()." / ".get_template_directory()." / ".PHP_VERSION);' --user=fixture
+          if grep -Ei 'dbDelta|WordPress database error' "$RUNNER_TEMP/wp-cli-main.log"; then exit 1; fi
+          wp eval 'if (count(get_option("jaam_pages", []))!==14) WP_CLI::error("Activation incomplete"); echo "WP ".get_bloginfo("version")." / WC ".WC_VERSION."; 14 pages on activation\n";'
+          wp eval 'unload_textdomain("jaamstore",true); add_filter("locale",static fn()=>"fa_IR"); if (!load_textdomain("jaamstore",get_template_directory()."/languages/fa_IR.mo","fa_IR") || __("جستجو","jaamstore")!=="جست‌وجو") WP_CLI::error("Persian MO not loaded"); echo "fa_IR gettext OK\n";'
           wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
+          if [[ '${{ matrix.wp }}' == '7.2' ]]; then
+            export JAAM_SHOTS="$RUNNER_TEMP/shots"
+            mkdir -p "$JAAM_SHOTS"
+            npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts playwright-core@1.55.0
+            previous=$(command wp option get permalink_structure)
+            wp rewrite structure '/%postname%/'
+            php -S 127.0.0.1:8898 "$root/tests/clean-router.php" >"$RUNNER_TEMP/server.log" 2>&1 &
+            server=$!
+            NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "$root/tests/clean-browser.cjs" || { tail -50 "$RUNNER_TEMP/server.log"; exit 1; }
+            kill "$server"
+            wp option update permalink_structure "$previous"
+            wp rewrite flush
+          fi
           export JAAM_NAV_HTML="$RUNNER_TEMP/navigation.html"
           wp eval-file "$root/tests/wordpress-admin.php" --user=fixture
           wp eval-file "$root/tests/wordpress-smoke.php"
@@ -128,3 +144,9 @@ jobs:
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML"
+      - uses: actions/upload-artifact@v4
+        if: matrix.wp == '7.2'
+        with:
+          name: clean-storefront
+          path: ${{ runner.temp }}/shots/*.jpg
+          if-no-files-found: error

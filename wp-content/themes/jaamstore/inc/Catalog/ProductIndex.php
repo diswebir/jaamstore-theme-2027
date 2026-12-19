@@ -228,6 +228,7 @@ final class ProductIndex {
 			serialize(
 				array(
 					IndexStore::VERSION,
+					get_option( 'jaam_projection_generation' ),
 					$index,
 					$data['inStock'],
 					$product->get_status(),

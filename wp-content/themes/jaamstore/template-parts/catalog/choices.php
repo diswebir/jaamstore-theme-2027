@@ -22,6 +22,24 @@ if ( 'auto' === $args['mode'] ) {
 		return;
 	}
 	$terms = get_terms( $query );
+	if ( $orbs && array() === $terms ) {
+		$terms = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => true,
+				'exclude'    => array( (int) get_option( 'default_product_cat' ) ),
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+				'number'     => 10,
+				'meta_query' => array(
+					array(
+						'key'     => '_jaam_show_orb',
+						'compare' => 'NOT EXISTS',
+					),
+				),
+			)
+		);
+	}
 	if ( ! is_array( $terms ) ) {
 		return;
 	}
@@ -32,7 +50,7 @@ if ( 'auto' === $args['mode'] ) {
 			'category' => $id,
 			'cord'     => get_term_meta( $id, '_jaam_cord', true ) === '1',
 			'order'    => (int) Meta::text( get_term_meta( $id, '_jaam_orb_order', true ) ),
-			'style'    => Meta::text( get_term_meta( $id, '_jaam_orb_style', true ) ),
+			'style'    => Meta::populated( Meta::text( get_term_meta( $id, '_jaam_orb_style', true ) ) ) ?? 'orange',
 		);
 	}
 	if ( $orbs ) {
@@ -71,6 +89,8 @@ foreach ( $items as $row ) :
 			?>
 	<img loading="lazy" src="<?php echo esc_url( $image ); ?>" alt="">
 			<?php
+		else :
+			echo wp_kses( Icons::get( 'layout-grid', 32 ), Icons::allowed() );
 		endif; if ( ! empty( $row['cord'] ) ) :
 			?>
 	<img class="cord" src="<?php echo esc_url( StudioPresets::url( 'store/cord.webp' ) ); ?>" alt=""><?php endif; ?></span><?php endif; ?><b><?php echo esc_html( $title ); ?></b></a>

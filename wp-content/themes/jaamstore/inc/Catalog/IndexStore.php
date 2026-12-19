@@ -6,14 +6,14 @@ namespace JaamStore\Catalog;
 /** Store searchable catalog projections and invalidate their caches. */
 final class IndexStore {
 
-	public const VERSION     = '2';
+	public const VERSION     = '3';
 	public const VERSION_KEY = 'jaam_catalog_index_version';
 	private const STAMP      = 'jaam_catalog_stamp';
 
 	/** Create or migrate the required database tables. */
-	public static function install(): void {
+	public static function install( bool $repair = false ): void {
 		global $wpdb;
-		if ( ! function_exists( 'wc_get_product' ) || get_option( self::VERSION_KEY ) === self::VERSION ) {
+		if ( ! function_exists( 'wc_get_product' ) || ( ! $repair && get_option( self::VERSION_KEY ) === self::VERSION ) ) {
 			return;
 		}
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -49,16 +49,51 @@ final class IndexStore {
 		);
 		foreach ( $tables as $name => $definition ) {
 			$table = $prefix . 'jaam_' . $name;
-			dbDelta( "CREATE TABLE $table (\n$definition\n) $collate;" );
+			if ( $repair && $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
+				continue;
+			}
+			dbDelta( "CREATE TABLE $table (\n$definition) $collate;" );
 			if ( ! $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
 				return;
 			}
 		}
 		// Warm the first page immediately; no manual action even on a theme upgrade.
 		update_option( self::VERSION_KEY, self::VERSION );
+		update_option( 'jaam_projection_generation', wp_generate_uuid4() );
 		self::invalidate();
 		ProductIndex::schedule();
 		ProductIndex::batch( 1 );
+	}
+
+	/** Check physical tables before reading cached totals, even when the schema version matches. */
+	public static function ready(): bool {
+		global $wpdb;
+		$prefix = $wpdb->prefix . 'jaam_';
+		$count  = $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (%s,%s,%s)',
+				$prefix . 'catalog',
+				$prefix . 'tokens',
+				$prefix . 'capacities'
+			)
+		);
+		if ( '3' !== (string) $count ) {
+			delete_option( self::VERSION_KEY );
+			self::install( true );
+			return self::VERSION === get_option( self::VERSION_KEY );
+		}
+		$empty = $wpdb->get_var(
+			"SELECT (NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}jaam_catalog)
+			OR NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}jaam_tokens)
+			OR (NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}jaam_capacities)
+			AND (EXISTS (SELECT 1 FROM {$wpdb->prefix}jaam_catalog WHERE storage > 0)
+			OR EXISTS (SELECT 1 FROM {$wpdb->prefix}jaam_catalog WHERE ram > 0))))
+			AND EXISTS (SELECT 1 FROM {$wpdb->posts} WHERE post_type='product' AND post_status='publish')"
+		);
+		if ( $empty ) {
+			self::install( true );
+		}
+		return null !== $empty;
 	}
 
 	/** Invalidate cached results after their source data changes. */

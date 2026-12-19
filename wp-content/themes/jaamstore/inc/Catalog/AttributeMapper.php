@@ -48,30 +48,23 @@ final class AttributeMapper {
 		return null;
 	}
 
-	private static function brand( \WC_Product $product, string $method ): string {
-		$id = $product->get_id();
-		if ( 'auto' === $method && taxonomy_exists( 'product_brand' ) ) {
-			$brands = get_the_terms( $id, 'product_brand' );
+	private static function brand( \WC_Product $product, string $attribute ): string {
+		$manual = trim( Meta::text( $product->get_meta( '_jaam_manual_brand' ) ) );
+		if ( '' !== $manual ) {
+			return $manual;
+		}
+		if ( taxonomy_exists( 'product_brand' ) ) {
+			$brands = get_the_terms( $product->get_id(), 'product_brand' );
 			if ( is_array( $brands ) && $brands ) {
 				return $brands[0]->name;
 			}
 		}
-		$terms  = get_the_terms( $id, 'product_cat' );
-		$labels = array();
-		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-			$label =
-				\JaamStore\Meta::populated( Meta::text( get_term_meta( $term->term_id, '_jaam_short_label', true ) ) ) ??
-				preg_replace( '/^گوشی\s+/u', '', $term->name );
-			if ( $term->parent ) {
-				array_unshift( $labels, $label );
-			} else {
-				$labels[] = $label;
-			}
-		}
-		if ( 'category' === $method ) {
-			return $labels[0] ?? '';
+		if ( '' !== trim( $attribute ) ) {
+			return trim( $attribute );
 		}
 		$dictionary = array(
+			'mobo'     => 'موبو',
+			'موبو'     => 'موبو',
 			'apple'    => 'اپل',
 			'iphone'   => 'اپل',
 			'macbook'  => 'اپل',
@@ -86,14 +79,14 @@ final class AttributeMapper {
 			'huawei'   => 'هواوی',
 		);
 		foreach (
-			explode( ' ', Normalizer::search( implode( ' ', $labels ) . ' ' . $product->get_name() ) )
+			explode( ' ', Normalizer::search( $product->get_name() ) )
 			as $token
 		) {
 			if ( isset( $dictionary[ $token ] ) ) {
 				return $dictionary[ $token ];
 			}
 		}
-		return is_array( $terms ) && ! empty( $terms[0]->parent ) ? $labels[0] : '';
+		return '';
 	}
 
 	/**
@@ -163,9 +156,7 @@ final class AttributeMapper {
 				$roles[ $role ] = $spec['value'];
 			}
 		}
-		if ( ! $roles['brand'] && in_array( $settings['brand'], array( 'auto', 'category' ), true ) ) {
-			$roles['brand'] = self::brand( $product, $settings['brand'] );
-		}
+		$roles['brand'] = self::brand( $product, $roles['brand'] );
 		foreach ( array(
 			'storage' => 'حافظه(?: داخلی)?|ظرفیت',
 			'ram'     => 'رم|ram',

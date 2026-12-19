@@ -69,8 +69,7 @@ final class Sessions {
                 payload longtext NOT NULL,
                 expires bigint unsigned NOT NULL,
                 PRIMARY KEY  (session_key),
-                KEY expires (expires)
-            ) " .
+                KEY expires (expires)) " .
 					$wpdb->get_charset_collate() .
 					';',
 			);

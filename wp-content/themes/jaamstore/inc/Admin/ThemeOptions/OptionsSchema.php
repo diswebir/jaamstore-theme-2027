@@ -244,7 +244,7 @@ final class OptionsSchema {
 					'label'   => __( 'برند', 'jaamstore' ),
 					'type'    => 'select',
 					'initial' => 'auto',
-					'rules'   => $mapping + array( 'category' => __( 'دسته‌بندی', 'jaamstore' ) ),
+					'rules'   => $mapping,
 				),
 				'storage'        => array(
 					'label'   => __( 'حافظه داخلی', 'jaamstore' ),

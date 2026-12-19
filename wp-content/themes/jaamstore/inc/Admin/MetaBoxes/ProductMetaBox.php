@@ -13,6 +13,7 @@ final class ProductMetaBox {
 	public static function fields(): array {
 		return array(
 			'short_name'   => array( 'label' => __( 'نام کوتاه کارت • پیش‌فرض از عنوان محصول', 'jaamstore' ) ),
+			'manual_brand' => array( 'label' => __( 'برند دستی', 'jaamstore' ) ),
 			'caption'      => array( 'label' => __( 'زیرعنوان • پیش‌فرض از حافظه و رم', 'jaamstore' ) ),
 			'price_mode'   => array(
 				'label'   => __( 'روش فروش', 'jaamstore' ),

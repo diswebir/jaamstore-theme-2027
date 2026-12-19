@@ -138,7 +138,7 @@ msgstr ""
 msgid "اطلاعات"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:192
+#: inc/Commerce/Sessions.php:191
 msgid "اطلاعات نامعتبر است"
 msgstr ""
 
@@ -158,7 +158,7 @@ msgstr ""
 msgid "اقلام همراه"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:40
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:41
 msgid "اقلام همراه کالا"
 msgstr ""
 
@@ -280,6 +280,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:244 page-templates/template-daily-price.php:31 woocommerce/archive-product.php:24
 msgid "برند"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:16
+msgid "برند دستی"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:758
@@ -642,7 +646,7 @@ msgstr ""
 msgid "خرداد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:746 template-parts/catalog/choices.php:46
+#: inc/Admin/ThemeOptions/OptionsSchema.php:746 template-parts/catalog/choices.php:64
 msgid "خرید بر اساس برند"
 msgstr ""
 
@@ -658,7 +662,7 @@ msgstr ""
 msgid "خودکار"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:22
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:23
 msgid "خودکار بر اساس قیمت و موجودی"
 msgstr ""
 
@@ -748,7 +752,7 @@ msgstr ""
 msgid "دسته نوشته‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:247 template-parts/navigation/mobile-drawer.php:19
+#: template-parts/navigation/mobile-drawer.php:19
 msgid "دسته‌بندی"
 msgstr ""
 
@@ -792,7 +796,7 @@ msgstr ""
 msgid "دیدگاه‌ها"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:385
+#: inc/Commerce/Sessions.php:384
 msgid "ذخیره انجام نشد"
 msgstr ""
 
@@ -848,7 +852,7 @@ msgstr ""
 msgid "رنگ‌بندی"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:27
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:28
 msgid "رنگ‌ها • در صورت خالی بودن از ویژگی رنگ"
 msgstr ""
 
@@ -860,7 +864,7 @@ msgstr ""
 msgid "روش ثبت سفارش"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:18
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:19
 msgid "روش فروش"
 msgstr ""
 
@@ -900,7 +904,7 @@ msgstr ""
 msgid "زیرعنوان مجله"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:16
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:17
 msgid "زیرعنوان • پیش‌فرض از حافظه و رم"
 msgstr ""
 
@@ -1136,7 +1140,7 @@ msgstr ""
 msgid "فعال"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:23
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:24
 msgid "فقط استعلام تلفنی"
 msgstr ""
 
@@ -1288,7 +1292,7 @@ msgstr ""
 msgid "محصول"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:271
+#: inc/Commerce/Sessions.php:270
 msgid "محصول قابل خرید نیست"
 msgstr ""
 
@@ -1400,7 +1404,7 @@ msgstr ""
 msgid "مشخصات تحویل"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:42 inc/Catalog/ProductAdapter.php:149 woocommerce/single-product.php:78
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:43 inc/Catalog/ProductAdapter.php:149 woocommerce/single-product.php:78
 msgid "مشخصات فنی"
 msgstr ""
 
@@ -1452,7 +1456,7 @@ msgstr ""
 msgid "مقایسه پیشرفته محصولات"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:51
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:52
 msgid "مقدار"
 msgstr ""
 
@@ -1508,7 +1512,7 @@ msgstr ""
 msgid "موجود"
 msgstr ""
 
-#: inc/Commerce/Orders.php:211 inc/Commerce/Sessions.php:276
+#: inc/Commerce/Orders.php:211 inc/Commerce/Sessions.php:275
 msgid "موجودی کافی نیست"
 msgstr ""
 
@@ -1564,7 +1568,7 @@ msgstr ""
 msgid "نام برند"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:31
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:32
 msgid "نام رنگ"
 msgstr ""
 
@@ -1680,7 +1684,7 @@ msgstr ""
 msgid "همه دسته‌بندی‌ها"
 msgstr ""
 
-#: page-templates/template-compare.php:7 template-parts/catalog/choices.php:80
+#: page-templates/template-compare.php:7 template-parts/catalog/choices.php:100
 msgid "همه دسته‌ها"
 msgstr ""
 
@@ -1716,7 +1720,7 @@ msgstr ""
 msgid "ویژه"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:50
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:51
 msgid "ویژگی"
 msgstr ""
 
@@ -1888,7 +1892,7 @@ msgstr ""
 msgid "کد iframe گوگل، نشان یا بلد"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:33
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:34
 msgid "کد رنگ"
 msgstr ""
 
@@ -1960,7 +1964,7 @@ msgstr ""
 msgid "کیف‌پول"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:39 template-parts/ui/specs.php:2 woocommerce/single-product.php:99
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:40 template-parts/ui/specs.php:2 woocommerce/single-product.php:99
 msgid "گارانتی"
 msgstr ""
 
@@ -1976,7 +1980,7 @@ msgstr ""
 msgid "گران‌ترین"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:47
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:48
 msgid "گروه مشخصات"
 msgstr ""
 

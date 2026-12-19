@@ -53,6 +53,7 @@ class WC_Product {
     public function get_slug(){ return 'test'; }
     public function get_permalink(){ return '/test'; }
 }
+function get_option($key){return false;}
 function jaam_settings($s){ return ['brand'=>'auto','storage'=>'pa_disk','ram'=>'auto','color'=>'auto','groups'=>[
     ['title'=>'حافظه','attributes'=>['pa_disk']],['title'=>'خالی','attributes'=>[]]]]; }
 function get_woocommerce_currency(){ return $GLOBALS['currency']; }
@@ -61,8 +62,8 @@ function update_post_meta($id,$key,$value){ $GLOBALS['meta'][$id][$key] = $value
 function wc_get_product($id){ return $GLOBALS['products'][$id]; }
 function wc_attribute_label($name,$product){ return $name; }
 function get_post_status($id){ return 'publish'; }
-function get_the_terms($id,$name){ return false; }
-function taxonomy_exists($name){ return false; }
+function get_the_terms($id,$name){ return $GLOBALS['terms'][$name] ?? false; }
+function taxonomy_exists($name){ return isset($GLOBALS['terms'][$name]); }
 function wp_get_attachment_image_url($id,$size){ return '/image.jpg'; }
 function wp_strip_all_tags($s){ return strip_tags($s); }
 function wp_slash($s){ return $s; }
@@ -84,6 +85,14 @@ check(ProductAdapter::offer($products[1])['price'],0);
 $meta[1]['_jaam_price_mode'] = 'auto';
 $card = ProductAdapter::card($products[1]);
 check($card['brand'],'اپل');
+$brandFixture = clone $products[1];
+$brandFixture->values['برند']='Attribute';
+check(ProductAdapter::card($brandFixture)['brand'],'Attribute');
+$terms['product_brand']=[(object)['name'=>'Taxonomy']];
+check(ProductAdapter::card($brandFixture)['brand'],'Taxonomy');
+$brandFixture->metadata['_jaam_manual_brand']='Manual';
+check(ProductAdapter::card($brandFixture)['brand'],'Manual');
+unset($terms);
 check($card['storage_gb'],[256]);
 check($card['ram_gb'],[8]);
 check(count($card['colors']),2);

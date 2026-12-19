@@ -2,7 +2,9 @@
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 use JaamStore\UI\Icons;
 $brand = jaam_settings( 'brand' );
-$logo  = StudioPresets::url( \JaamStore\Meta::populated( $brand['logo'] ) ?? (string) get_theme_mod( 'custom_logo' ) );
+$logo  = \JaamStore\Meta::populated( StudioPresets::url( $brand['logo'] ) ) ??
+	\JaamStore\Meta::populated( StudioPresets::url( (string) get_theme_mod( 'custom_logo' ) ) ) ??
+	(string) get_site_icon_url( 96 );
 ?>
 <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 	<?php if ( $logo ) : ?>

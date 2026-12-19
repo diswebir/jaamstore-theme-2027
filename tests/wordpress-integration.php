@@ -18,8 +18,14 @@ foreach (['woocommerce_shop_order_search_fields','woocommerce_order_table_search
     $keys = apply_filters($filter, [$tracking]);
     $expect(count(array_keys($keys, $tracking, true)) === 1, 'theme preserves existing tracking key: '.$filter);
 }
-Permalinks::ensure_pages();
-$pages = get_option('jaam_pages');
+$pages = get_option('jaam_pages', []);
+$expect(count($pages)===14, 'activation did not provision pages');
+$expect(CollectionQuery::run([])['products']===[], 'empty catalog');
+$before = wp_count_posts('page')->publish;
+wp_update_post(['ID'=>$pages['faq'],'post_content'=>'Customer copy']);
+Permalinks::activate();
+$expect(get_post_field('post_content',$pages['faq'])==='Customer copy' && wp_count_posts('page')->publish===$before, 'activation overwrote customer page');
+wp_update_post(['ID'=>$pages['faq'],'post_content'=>'']);
 Permalinks::ensure_pages();
 $expect(count(array_unique($pages)) === 14 && $pages === get_option('jaam_pages'),'page creation not idempotent');
 foreach (['مقایسه'=>'compare','وبلاگ'=>'blog','لیست-علاقه-مندی'=>'wishlist','سوالات-متداول'=>'faq',
@@ -31,13 +37,21 @@ foreach (['page','post','product'] as $type) { $expect(!use_block_editor_for_pos
 $expect(!wp_use_widgets_block_editor(),'widget editor');
 update_option('woocommerce_currency','IRR');
 $ids = [];
-foreach (['Apple iPhone17 Pro','Samsung Galaxy S26','Poco X6','MacBook Air','ساعت هوشمند اپل'] as $i=>$name) {
+foreach (['Apple iPhone17 Pro','Samsung Galaxy S26','Poco X6','MacBook Air','ساعت هوشمند موبو'] as $i=>$name) {
     $p = new WC_Product_Simple();
     $p->set_name($name);
     $p->set_status('publish');
     $p->set_regular_price((string)(($i+1)*100));
     $ids[] = $p->save();
 }
+foreach ([0=>'موبایل',2=>'گوشی‌های اقتصادی',3=>'لپ‌تاپ',4=>'ساعت هوشمند'] as $i=>$label) {
+    $termId = wp_insert_term($label, 'product_cat')['term_id'];
+    wp_set_object_terms($ids[$i], [$termId], 'product_cat');
+}
+$wrong = wp_insert_term('آیفون | Apple','product_cat')['term_id'];
+wp_set_object_terms($ids[3], [$wrong], 'product_cat', true);
+$expect(ProductAdapter::card(wc_get_product($ids[3]))['brand']==='اپل', 'category is not a brand');
+wp_delete_term($wrong,'product_cat');
 $bad = ['legacy',null,['value'=>'wrong'],['title'=>['bad'],'value'=>'1','group'=>'A'],
     ['group'=>'حافظه','title'=>'حافظه داخلی','value'=>'۲۵۶ گیگابایت']];
 update_post_meta($ids[0],'_jaam_custom_specs',$bad);
@@ -78,8 +92,19 @@ $find = static fn($params)=>array_column(CollectionQuery::run($params)['products
 foreach (['iphone17'=>0,'ایفون ۱۷'=>0,'گلکسی'=>1,'samsung'=>1,'پوکو'=>2,'مک بوک'=>3,'ساعت هوشمند'=>4,'watch'=>4] as $q=>$i) {
     $expect($find(['q'=>$q]) === [$ids[$i]],'search: '.$q);
 }
+foreach (['DROP','TRUNCATE'] as $operation) {
+    foreach (['catalog','tokens','capacities'] as $suffix) {
+        $expect($wpdb->query("$operation TABLE {$wpdb->prefix}jaam_$suffix")!==false,'damage fixture');
+        foreach (['iphone17'=>0,'ایفون ۱۷'=>0,'گلکسی'=>1,'samsung'=>1,'پوکو'=>2,'مک بوک'=>3] as $q=>$i) {
+            $result = CollectionQuery::run(['q'=>$q]);
+            $expect($result['total']===1 && array_column($result['products'],'id')===[$ids[$i]],"$operation $suffix $q");
+        }
+        $expect($find(['storage'=>512])===[$variable], 'capacity restored');
+        echo "$operation $suffix: 6/6 exact matches and capacity OK\n";
+    }
+}
 $expect($find(['q'=>'phone']) === [],'substring must not match');
-foreach (['اپل','سامسونگ','پوکو','اپل','اپل'] as $i=>$brand) {
+foreach (['اپل','سامسونگ','پوکو','اپل','موبو'] as $i=>$brand) {
     $expect(get_post_meta($ids[$i],'_jaam_brand',true) === $brand,'brand: '.$i);
 }
 $expect($find(['storage'=>256]) === [$ids[0]],'valid spec after malformed rows');
