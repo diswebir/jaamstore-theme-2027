@@ -137,10 +137,15 @@ while ( have_posts() ) :
 					<h1><?php echo esc_html( Normalizer::fa( $title ) ); ?></h1>
 
 					<?php if ( has_post_thumbnail() ) : ?>
-						<?php the_post_thumbnail( 'jaam-article-cover', array(
-							'class' => 'article-cover',
-							'alt' => esc_attr( $title ),
-						) ); ?>
+						<?php
+						the_post_thumbnail(
+							'jaam-article-cover',
+							array(
+								'class' => 'article-cover',
+								'alt'   => esc_attr( $title ),
+							)
+						);
+						?>
 					<?php endif; ?>
 
 					<div class="article-body" data-jaam-article-body>
