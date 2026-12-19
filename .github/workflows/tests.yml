@@ -110,6 +110,13 @@ jobs:
               print(f'::error title=phpcs-byfile-rule::{fr[:6500]}')
           PY
           exit $code
+      - name: Upload PHPCS report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpcs-report
+          path: /tmp/phpcs.json
+          retention-days: 3
 
   phpstan:
     name: PHPStan
