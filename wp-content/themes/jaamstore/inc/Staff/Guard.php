@@ -36,9 +36,13 @@ final class Guard {
 		foreach ( array( 'add_user_metadata', 'update_user_metadata' ) as $hook ) {
 			add_filter(
 				$hook,
-				static function ( $check, $id, $key, $value ) {
+				static function ( $check, $id, $key, $value ) use ( $hook ) {
 					global $wpdb;
 					if ( null !== $check || $key !== $wpdb->prefix . 'capabilities' || ! is_array( $value ) || ! self::privileged( $value ) ) {
+						return $check;
+					}
+					// WordPress delegates first-time updates to add_metadata; guard the actual insert once.
+					if ( 'update_user_metadata' === $hook && ! metadata_exists( 'user', $id, $key ) ) {
 						return $check;
 					}
 					$user = get_userdata( $id );

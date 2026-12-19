@@ -562,7 +562,7 @@ msgstr ""
 msgid "تغییر ذخیره‌نشده‌ای ندارید"
 msgstr ""
 
-#: inc/Staff/Guard.php:91
+#: inc/Staff/Guard.php:95
 msgid "تغییر متوقف شد؛ ارسال هشدار به همه مدیران قبلی بله تأیید نشد."
 msgstr ""
 
