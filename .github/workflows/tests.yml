@@ -77,13 +77,16 @@ jobs:
           code=0
           vendor/bin/phpcs --standard=phpcs.xml.dist --report=emacs > /tmp/phpcs.txt || code=$?
           python3 - <<'PY'
-          import re
+          import os, re
           pat = re.compile(r'^(.+):(\d+):(\d+): (error|warning) - (.+) \(([^)]+)\)$')
+          prefix = os.getcwd() + '/'
           for raw in open('/tmp/phpcs.txt', encoding='utf-8', errors='replace'):
               m = pat.match(raw.strip())
               if not m:
                   continue
               f, ln, col, sev, msg, rule = m.groups()
+              if f.startswith(prefix):
+                  f = f[len(prefix):]
               lvl = 'error' if sev == 'error' else 'warning'
               print(f"::{lvl} file={f},line={ln},col={col},title={rule}::{msg.replace('%', '%25')}")
           PY

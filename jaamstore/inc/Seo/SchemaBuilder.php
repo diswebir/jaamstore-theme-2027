@@ -277,7 +277,7 @@ final class SchemaBuilder {
 			'description' => is_string( $details_text ) ? $details_text : (string) ( $dto['caption'] ?? '' ),
 			'url'         => $url,
 		);
-		$image  = trim( (string) ( $dto['image'] ?? '' ) );
+		$image        = trim( (string) ( $dto['image'] ?? '' ) );
 		if ( '' !== $image ) {
 			$schema['image'] = array( $image );
 		}

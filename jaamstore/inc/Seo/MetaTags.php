@@ -231,9 +231,9 @@ final class MetaTags {
 			$dto     = $product ? ProductAdapter::to_dto( $product ) : null;
 			if ( is_array( $dto ) ) {
 				// og:title محصول با نام کوتاه عین متادیتای رفرنس (BUG-6).
+				// details در DTO آرایه ردیف‌های مشخصات است؛ توضیح متا از caption (رشته) می‌آید.
 				$ctx['title']       = (string) ( $dto['short_name'] ?? $dto['name'] ?? '' );
 				$excerpt            = function_exists( 'get_the_excerpt' ) ? (string) get_the_excerpt( get_the_ID() ) : '';
-				// details در DTO آرایه ردیف‌های مشخصات است؛ توضیح متا از caption (رشته) می‌آید.
 				$details_text       = $dto['details'] ?? '';
 				$ctx['description'] = '' !== trim( $excerpt )
 					? $excerpt
