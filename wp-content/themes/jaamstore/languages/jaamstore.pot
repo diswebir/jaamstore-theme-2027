@@ -646,6 +646,10 @@ msgstr ""
 msgid "تومان"
 msgstr ""
 
+#: inc/Staff/Panel.php:20
+msgid "توکن یا شناسه گفت‌وگو معتبر نیست."
+msgstr ""
+
 #: inc/Admin/ThemeOptions/OptionsSchema.php:128
 msgid "تیتانیوم"
 msgstr ""
@@ -944,7 +948,7 @@ msgstr ""
 msgid "دسترسی سریع"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:175
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:175 inc/Staff/Panel.php:14
 msgid "دسترسی غیرمجاز"
 msgstr ""
 
@@ -1834,6 +1838,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:108
 msgid "مدیریت ویژگی‌های ووکامرس"
+msgstr ""
+
+#: inc/Staff/Panel.php:8
+msgid "مدیریت کارمندان"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Swatches.php:59
