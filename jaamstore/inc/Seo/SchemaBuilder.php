@@ -152,8 +152,8 @@ final class SchemaBuilder {
 				'@type'    => 'ListItem',
 				'position' => $pos++,
 			);
-			$name = trim( (string) ( $item['name'] ?? '' ) );
-			$url  = trim( (string) ( $item['url'] ?? '' ) );
+			$name = trim( (string) $item['name'] );
+			$url  = trim( (string) $item['url'] );
 			if ( '' !== $name ) {
 				$el['name'] = $name;
 			}
