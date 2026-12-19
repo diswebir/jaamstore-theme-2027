@@ -1212,3 +1212,41 @@ body:has(.compare-tray) .footer {
 .mega-groups:not(:has(.menu-promo)) { grid-template-columns:1fr; }
 .nav-row { overflow-x:auto; min-width:0; }
 .nav-row > * { flex-shrink:0; }
+/* Responsive frame builder: shared controls, independent row order. */
+.js-frame { --gap:18px;background:var(--frame-background,#fff);color:var(--frame-foreground,#252730) }
+.frame-tight { --gap:10px }
+.frame-airy { --gap:26px }
+.frame-flow { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--gap) }
+.frame-break { flex:0 0 100%;order:19;height:0 }
+.frame-break:last-child { order:39 }
+.frame-item { order:var(--desktop);max-width:100%;min-width:0;padding-block:calc(var(--gap)*.65);overflow-wrap:anywhere }
+.frame-item:not(:has(>*)):is(.frame-links,.frame-badges,.frame-cta,.frame-phone) { display:none }
+.frame-search { flex:1 1 min(320px,100%) }
+.frame-search .header-search { width:100% }
+.frame-item :is(.account-link,.support,.mobile-menu-button) { display:flex }
+.frame-item :is(.brand strong,.account-link,.support,.icon-button,.back-top,a:not(.button)) { color:inherit;white-space:normal }
+.frame-links,.frame-badges,.frame-links a { display:flex;gap:10px;align-items:center;flex-wrap:wrap }
+.frame-cta .button { background:var(--frame-accent,var(--yellow,#ffda47)) }
+.frame-badges img { width:88px;height:88px;object-fit:contain }
+.frame-content img { max-height:160px;object-fit:contain }
+.footer.frame-footer { padding:0 }
+.frame-foot .frame-item { line-height:2.1 }
+.frame-foot h3 { margin-bottom:12px;font-size:16px }
+.frame-foot :is(.frame-quick,.frame-service,.frame-channels,.frame-about)>a { display:block;font-size:14px }
+.frame-column { align-self:stretch;flex:0 0 calc((100% + var(--gap))/var(--frame-cols) - var(--gap)) }
+.site-header[data-sticky] {top:var(--wp-admin--admin-bar--height,0px)}
+.site-header[data-sticky=both] {position:sticky}
+@media(min-width:960px){
+  .frame-mobile-only {display:none}
+  .site-header[data-sticky=desktop] {position:sticky}
+}
+@media(max-width:959px){
+  .frame-item {order:var(--mobile)}
+  .frame-desktop-only {display:none}
+  .frame-column {flex:auto}
+  .frame-mobile-column {flex:1 1 min(220px,100%)}
+  .site-header[data-sticky=mobile] {position:sticky}
+  .frame-head {--gap:10px}
+  body:not(:has(.mobile-bottom)) {--nav-height:0px}
+}
+@media(max-width:600px){.site-header[data-sticky]{top:0}}

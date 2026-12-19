@@ -29,7 +29,19 @@ w.HTMLDialogElement.prototype.close = function () {
   this.onclose();
 };
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/admin-panel.js', 'utf8'));
-assert.equal(all('[data-tab]').length, 10);
+assert.equal(all('[data-tab]').length, 12);
+for (const key of ['masthead','footbuilder']) {
+  const panel = one(`[data-tab="${key}"]`);
+  const read = () => JSON.parse(panel.querySelector('.jaam-fields > input').value);
+  const before = read();
+  const board = panel.querySelector('[data-field=desktop]');
+  const select = board.querySelector('[data-id=brand] select');
+  select.value = 'off'; select.onchange();
+  assert.ok(read().desktop.off.includes('brand'));
+  assert.deepEqual(read().mobile,before.mobile);
+  board.querySelector('.j-presets button').click();
+  assert.deepEqual(read(),before);
+}
 for (const tab of all('[data-tab]')) {
   w.location.hash = tab.dataset.tab;
   w.dispatchEvent(new w.Event('hashchange'));
@@ -72,5 +84,5 @@ assert.match(one('[data-tab=brand] .jaam-fields > input').value, /store\//);
   w.fetch = async () => ({ok:true, json:async () => ({success:true, data:{revision:"saved", settings:{brand:JSON.parse(original)}}})});
   await one("[data-tab=brand] [data-tool=save]").onclick();
   assert.equal(w.JaamAdmin.revision, "saved");
-  console.log('Ten tabs, serialized home order, gallery and failed saves OK');
+  console.log('Twelve tabs, serialized home order, gallery and failed saves OK');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());

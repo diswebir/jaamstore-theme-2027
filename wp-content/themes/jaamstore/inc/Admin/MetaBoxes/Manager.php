@@ -12,7 +12,7 @@ final class Manager {
 		return match ( $type ) {
 			'product'=>array( 'product' => array( __( 'تنظیمات نمایشی و مشخصات جم استور', 'jaamstore' ), ProductMetaBox::fields() ) ),
 			'post'=>array( 'article' => array( __( 'تنظیمات مقاله جم استور', 'jaamstore' ), ArticleMetaBox::fields() ) ),
-			'page'=>ServicePagesMetaBox::fields(),
+			'page'=>ServicePagesMetaBox::fields() + array( 'frame' => array( __( 'هدر و فوتر این برگه', 'jaamstore' ), \JaamStore\Admin\ThemeOptions\FrameSchema::overrides() ) ),
 			'product_cat'=>array( 'category' => array( __( 'تنظیمات دسته جم استور', 'jaamstore' ), CategoryTermMeta::fields() ) ),
 			default=>array(),
 		};
@@ -96,7 +96,7 @@ final class Manager {
 
 	private static function save( string $kind, int $id, string $type ): void {
 		foreach ( self::boxes( $type ) as $key => [, $fields] ) {
-			if ( 'page' === $type && sanitize_text_field( wp_unslash( $_POST['page_template'] ?? '' ) ) !== "page-templates/template-$key.php" ) {
+			if ( 'page' === $type && 'frame' !== $key && sanitize_text_field( wp_unslash( $_POST['page_template'] ?? '' ) ) !== "page-templates/template-$key.php" ) {
 				continue;
 			}
 			if ( 'licenses' === $key && ! current_user_can( 'manage_options' ) ) {

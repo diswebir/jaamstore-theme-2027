@@ -114,6 +114,7 @@ function search(box) {
   document.addEventListener('keydown', (e) => {
     if (
       e.key === '/' &&
+      ( !box.closest('.frame-item') || input.getClientRects().length ) &&
       !e.ctrlKey &&
       !e.metaKey &&
       !e.altKey &&

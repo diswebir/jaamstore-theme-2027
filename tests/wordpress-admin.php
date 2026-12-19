@@ -48,7 +48,7 @@ if (getenv('JAAM_NAV_HTML')) {
         'images'=>JaamStore\Admin\ThemeOptions\StudioPresets::all(),
     ]));
 }
-$expect(substr_count($panel,'data-tab=') === 10,'rendered tab count');
+$expect(substr_count($panel,'data-tab=') === 12,'rendered tab count');
 // Exercise WordPress upload handling and attachment cleanup without remote media.
 $tmp = wp_tempnam('jaam.png');
 copy(get_theme_file_path('assets/images/fallbacks/product-xiaomi.png'), $tmp);
@@ -160,7 +160,31 @@ $legacy=$backup;
 $legacy['version']=1;
 unset($legacy['settings']['labels'],$legacy['settings']['appearance'],$legacy['settings']['placements']);
 [, $result]=$send('import',$legacy,AjaxHandlers::revision());
-$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===2,'legacy import retains current design');
+$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===3,'legacy import retains current design');
+$older=$backup;
+$older['version']=2;
+unset($older['settings']['masthead'],$older['settings']['footbuilder']);
+[, $result]=$send('import',$older,AjaxHandlers::revision());
+$expect($result['success'] && !jaam_settings('masthead')['enabled'],'version two import');
+foreach (['masthead','footbuilder'] as $section) {
+    $config=jaam_settings($section);
+    $invalid=$config;
+    $invalid['mobile']['off'][]='brand';
+    [, $result]=$send('save',$invalid,AjaxHandlers::revision(),$section);
+    $expect(!$result['success'],'reject duplicate component '.$section);
+    $config['desktop']=OptionsSchema::fields()[$section]['desktop']['extended'];
+    $config['enabled']=true;
+    $config['cta_text']='FrameAction';
+    $config['cta_url']='/frame/';
+    [, $result]=$send('save',$config,AjaxHandlers::revision(),$section);
+    $expect($result['success'] && jaam_settings($section)===$config,'custom board save '.$section);
+    ob_start();
+    JaamStore\Navigation\Frame::render($config,$section==='masthead');
+    $html=ob_get_clean();
+    $expect(substr_count($html,'FrameAction')===1 && str_contains($html,'frame-desktop-only'),'responsive component '.$section);
+    $expect($section==='masthead' ? substr_count($html,'id="search-results"')===1 : str_contains($html,'frame-column'),'builder markup '.$section);
+}
+[, $result]=$send('import',$backup,AjaxHandlers::revision());
 $before = AjaxHandlers::revision();
 $incomplete = $backup;
 unset($incomplete['settings']['orders']);
@@ -280,6 +304,10 @@ $expect(get_post_meta($draft,'_jaam_enable_toc',true)==='0','unchecked TOC persi
 $_POST=[];
 wp_delete_post($draft,true);
 $draft=wp_insert_post(['post_title'=>'Editor page','post_type'=>'page']);
+$submit('frame',JaamStore\Admin\ThemeOptions\FrameSchema::overrides(),['masthead_mode'=>'hidden','footbuilder_mode'=>'builder']);
+$_POST['page_template']='default';
+wp_update_post(['ID'=>$draft,'post_title'=>'Frame']);
+$expect(get_post_meta($draft,'_jaam_masthead_mode',true)==='hidden' && get_post_meta($draft,'_jaam_footbuilder_mode',true)==='builder','page frame overrides');
 $services=ServicePagesMetaBox::fields();
 $submit('licenses',$services['licenses'][1],['license_icon'=>'file-badge']);
 wp_update_post(['ID'=>$draft,'post_title'=>'License']);

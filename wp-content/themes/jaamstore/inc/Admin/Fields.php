@@ -32,6 +32,7 @@ final class Fields {
 			}
 			$list           = is_array( $value ) ? $value : array();
 			$result[ $key ] = match ( $type ) {
+				'layout' => ThemeOptions\FrameSchema::valid( $value, $rules ) ? $value : $field['initial'],
 				'section', 'group' => self::clean( $rules, $list ),
 				'rows' => array_map(
 					fn( $row ) => self::clean( $rules, $row ),
@@ -99,7 +100,11 @@ final class Fields {
 					return false;
 				}
 			}
-			if ( 'rows' === $type || 'multi' === $type ) {
+			if ( 'layout' === $type ) {
+				if ( ! ThemeOptions\FrameSchema::valid( $value, $field['rules'] ) ) {
+					return false;
+				}
+			} elseif ( 'rows' === $type || 'multi' === $type ) {
 				if ( ! is_array( $value ) || ! array_is_list( $value ) ) {
 					return false;
 				}

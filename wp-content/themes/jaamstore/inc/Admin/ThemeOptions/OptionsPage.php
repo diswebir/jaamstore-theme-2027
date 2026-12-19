@@ -91,6 +91,10 @@ final class OptionsPage {
 							<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><?php esc_html_e( 'مدیریت برگه‌ها', 'jaamstore' ); ?></a>
 							<?php Permalinks::tools(); ?>
 						<?php else : ?>
+							<?php if ( isset( $schema[ $key ]['desktop']['compact'] ) ) : ?>
+								<p><?php esc_html_e( 'برای جابه‌جایی، نام هر جزء را بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید. پیش‌نمایش، ترتیب اجزا را نشان می‌دهد؛ محتوای خالی نمایش داده نمی‌شود. تغییرات پس از ذخیره اعمال می‌شوند.', 'jaamstore' ); ?></p>
+								<p><?php esc_html_e( 'منوها، اطلاعات تماس و برند از تنظیمات مشترک خوانده می‌شوند. برای فوتر، نمایش را در بخش ظاهر نیز فعال کنید. در ویرایش هر برگه می‌توانید انتخاب عمومی را تغییر دهید.', 'jaamstore' ); ?></p>
+							<?php endif; ?>
 							<?php Fields::render( $key, $schema[ $key ], jaam_settings( $key ) ); ?>
 							<div class="j-bar">
 								<button type="button" data-tool="save"><?php esc_html_e( 'ذخیره تغییرات', 'jaamstore' ); ?></button>

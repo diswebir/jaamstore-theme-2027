@@ -1,7 +1,14 @@
 <?php
 $brand = jaam_settings( 'brand' );
-jaam_placement( 'footer' );
-if ( jaam_settings( 'appearance' )['footer'] ) :
+$frame = JaamStore\Navigation\Frame::settings( 'footbuilder' );
+if ( 'hidden' !== $frame['mode'] ) {
+	jaam_placement( 'footer' );
+}
+if ( 'builder' === $frame['mode'] ) :
+	?>
+<footer class="footer frame-footer"><?php JaamStore\Navigation\Frame::render( $frame, false ); ?></footer>
+	<?php
+elseif ( 'classic' === $frame['mode'] ) :
 	?>
 <footer class="footer">
 	<div class="wrap">

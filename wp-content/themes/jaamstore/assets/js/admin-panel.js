@@ -173,6 +173,66 @@
     },'button-link-delete');
     return details;
   }
+  function board(box,key,schema,data,set) {
+    const spec = schema[key], lanes = {
+      top:__('ردیف بالا','jaamstore'), main:__('ردیف اصلی','jaamstore'),
+      bottom:__('ردیف پایین','jaamstore'), off:__('غیرفعال','jaamstore'),
+    };
+    const other = key === 'desktop' ? 'mobile' : 'desktop';
+    const toolbar = el(box,'div','j-presets');
+    const preview = el(box,'div','j-wire');
+    const canvas = el(box,'div','j-canvas');
+    const history = [];
+    const undo = button(toolbar,__('برگردان','jaamstore'),() => apply(history.pop(),false));
+    function apply(next,remember = true) {
+      if (remember) history.push(structuredClone(data[key]));
+      set(structuredClone(next)); draw();
+    }
+    for (const [name,label] of Object.entries({initial:__('پایه','jaamstore'), compact:__('مینیمال','jaamstore'), extended:__('کامل','jaamstore')})) {
+      button(toolbar,label,() => apply(spec[name]));
+    }
+    button(toolbar,__('کپی از','jaamstore')+' '+schema[other].label,() => apply(data[other]));
+    function draw() {
+      undo.disabled = !history.length;
+      preview.replaceChildren(); canvas.replaceChildren();
+      const lists = {};
+      for (const [lane,title] of Object.entries(lanes)) {
+        const row = el(canvas,'div','j-lane');
+        el(row,'b','',title);
+        const list = lists[lane] = el(row,'div','j-slots');
+        const wire = lane !== 'off' && data[key][lane].length && el(preview,'div');
+        for (const [index,id] of data[key][lane].entries()) {
+          const label = spec.rules[id];
+          if (wire) el(wire,'span','',label);
+          const chip = el(list,'div','j-chip'); chip.dataset.id = id;
+          el(chip,'span','j-handle','⠿ '+label);
+          function move(target,pos) {
+            const next = structuredClone(data[key]);
+            next[lane].splice(index,1); next[target].splice(pos,0,id);
+            apply(next); canvas.querySelector(`[data-id="${id}"] select`).focus();
+          }
+          for (const delta of [-1,1]) {
+            const b = button(chip,delta < 0 ? '→' : '←',() => move(lane,index+delta),'j-step');
+            b.disabled = !data[key][lane][index+delta];
+            b.setAttribute('aria-label',label+' '+(delta < 0 ? __('قبلی','jaamstore') : __('بعدی','jaamstore')));
+          }
+          const target = el(chip,'select'); target.setAttribute('aria-label',label);
+          for (const [k,v] of Object.entries(lanes)) el(target,'option','',v).value = k;
+          target.value = lane; target.onchange = () => move(target.value,data[key][target.value].length);
+        }
+      }
+      for (const list of Object.values(lists)) $(list).sortable({
+        connectWith:`[data-tab="${box.closest('[data-tab]').dataset.tab}"] [data-field="${key}"] .j-slots`,
+        handle:'.j-handle',items:'> .j-chip',placeholder:'j-placeholder',
+        stop:() => {
+          const next = {};
+          for (const [lane,node] of Object.entries(lists)) next[lane] = [...node.children].map(c => c.dataset.id);
+          apply(next);
+        },
+      });
+    }
+    draw();
+  }
   function fields(parent,schema,data,sync) {
     const grid = el(parent,'div','j-fields');
     // Desktop/mobile links and manual mega links have one effective destination.
@@ -196,10 +256,11 @@
         if (key === 'title' && parent.matches('.j-row')) parent.querySelector('.j-caption').textContent = next || label;
         sync();
       };
-      const box = el(grid,'div',`j-field j-${type}`);
+      const box = el(grid,'div',`j-field j-${type === "layout" ? "board" : type}`);
       box.dataset.field = key;
       el(box,'strong','',label);
-      if (type === 'rows') {
+      if (type === 'layout') board(box,key,schema,data,set);
+      else if (type === 'rows') {
         const list = el(box,'div','j-list');
         function add(item,open = false) {
           const details = row(list,item.title || label,item,() => {
