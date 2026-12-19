@@ -24,11 +24,13 @@ if ( '' === $shop_url ) {
 	$shop_url = home_url( '/shop' );
 }
 
-$suggestions_result = CollectionQuery::query( array(
-	'source' => 'featured',
-	'limit'  => 10,
-	'page'   => 1,
-) );
+$suggestions_result = CollectionQuery::query(
+	array(
+		'source' => 'featured',
+		'limit'  => 10,
+		'page'   => 1,
+	)
+);
 $suggestions        = isset( $suggestions_result['products'] ) && is_array( $suggestions_result['products'] )
 	? $suggestions_result['products']
 	: array();

@@ -19,13 +19,13 @@ $menu_columns = isset( $args['columns'] ) && is_array( $args['columns'] ) ? $arg
 			<?php if ( '' !== (string) ( $column['title'] ?? '' ) ) : ?>
 				<h3><?php echo esc_html( (string) $column['title'] ); ?></h3>
 			<?php endif; ?>
-			<?php foreach ( (array) ( $column['links'] ?? array() ) as $link ) : ?>
-				<?php if ( ! is_array( $link ) ) { ?>
+			<?php foreach ( (array) ( $column['links'] ?? array() ) as $column_link ) : ?>
+				<?php if ( ! is_array( $column_link ) ) { ?>
 					<?php continue; ?>
 				<?php } ?>
-				<a href="<?php echo esc_url( (string) ( $link['url'] ?? '#' ) ); ?>">
-					<?php echo esc_html( (string) ( $link['label'] ?? '' ) ); ?>
-					<?php if ( ! empty( $link['empty'] ) ) : ?>
+				<a href="<?php echo esc_url( (string) ( $column_link['url'] ?? '#' ) ); ?>">
+					<?php echo esc_html( (string) ( $column_link['label'] ?? '' ) ); ?>
+					<?php if ( ! empty( $column_link['empty'] ) ) : ?>
 						<small><?php esc_html_e( 'بدون محصول', 'jaamstore' ); ?></small>
 					<?php endif; ?>
 				</a>

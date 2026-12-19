@@ -281,7 +281,9 @@ $count_html = (string) ob_get_clean();
 					<button type="button" class="filter-toggle" data-jaam-open="jaam-filter-sheet">
 						<?php echo Icons::get( 'sliders-horizontal', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 						<?php esc_html_e( 'فیلترها', 'jaamstore' ); ?>
-						<?php if ( $chips ) : ?><?php echo esc_html( Normalizer::fa( (string) count( $chips ) ) ); ?><?php endif; ?>
+						<?php if ( $chips ) : ?>
+							<?php echo esc_html( Normalizer::fa( (string) count( $chips ) ) ); ?>
+						<?php endif; ?>
 					</button>
 
 					<div class="sort-choices">
@@ -328,7 +330,7 @@ $count_html = (string) ob_get_clean();
 						</a>
 						<a
 							class="icon-button"
-							href="<?php echo esc_url( $build_url( [ 'view' => 'list' ] ) ); ?>"
+							href="<?php echo esc_url( $build_url( array( 'view' => 'list' ) ) ); ?>"
 							aria-label="<?php esc_attr_e( 'نمای فهرستی', 'jaamstore' ); ?>"
 							aria-pressed="<?php echo $is_list ? 'true' : 'false'; ?>"
 						>
@@ -396,34 +398,32 @@ $count_html = (string) ob_get_clean();
 					<?php esc_html_e( 'قیمت‌ها آرشیوی‌اند و پیش از سفارش نیاز به تأیید دارند. برخی تصاویر، نمایشی‌اند.', 'jaamstore' ); ?>
 				</p>
 				<?php
+				elseif ( $has_filters ) :
+					get_template_part(
+						'template-parts/ui/empty-state',
+						null,
+						array(
+							'icon'   => 'search-x',
+							'title'  => __( 'نتیجه‌ای پیدا نشد', 'jaamstore' ),
+							'text'   => __( 'عبارت جستجو را کوتاه‌تر کنید یا یکی از فیلترها را بردارید.', 'jaamstore' ),
+							'href'   => $base,
+							'action' => __( 'پاک کردن جستجو و فیلترها', 'jaamstore' ),
+						)
+					);
 				else :
-					if ( $has_filters ) {
-						get_template_part(
-							'template-parts/ui/empty-state',
-							null,
-							array(
-								'icon'   => 'search-x',
-								'title'  => __( 'نتیجه‌ای پیدا نشد', 'jaamstore' ),
-								'text'   => __( 'عبارت جستجو را کوتاه‌تر کنید یا یکی از فیلترها را بردارید.', 'jaamstore' ),
-								'href'   => $base,
-								'action' => __( 'پاک کردن جستجو و فیلترها', 'jaamstore' ),
-							)
-						);
-					} else {
-						$categories_page = function_exists( 'get_page_by_path' ) ? get_page_by_path( 'categories' ) : null;
-						$categories_url  = $categories_page ? (string) get_permalink( $categories_page ) : home_url( '/categories' );
-						get_template_part(
-							'template-parts/ui/empty-state',
-							null,
-							array(
-								'icon'   => 'search-x',
-								'title'  => __( 'در این دسته هنوز محصولی نیست', 'jaamstore' ),
-								'text'   => __( 'می‌توانید محصولات گروه‌های دیگر را بررسی کنید.', 'jaamstore' ),
-								'href'   => $categories_url,
-								'action' => __( 'همه دسته‌بندی‌ها', 'jaamstore' ),
-							)
-						);
-					}
+					$categories_page = function_exists( 'get_page_by_path' ) ? get_page_by_path( 'categories' ) : null;
+					$categories_url  = $categories_page ? (string) get_permalink( $categories_page ) : home_url( '/categories' );
+					get_template_part(
+						'template-parts/ui/empty-state',
+						null,
+						array(
+							'icon'   => 'search-x',
+							'title'  => __( 'در این دسته هنوز محصولی نیست', 'jaamstore' ),
+							'text'   => __( 'می‌توانید محصولات گروه‌های دیگر را بررسی کنید.', 'jaamstore' ),
+							'href'   => $categories_url,
+							'action' => __( 'همه دسته‌بندی‌ها', 'jaamstore' ),
+						)
+					);
 				endif;
 				?>
 

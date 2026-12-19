@@ -88,6 +88,7 @@ jobs:
           per_rule = collections.Counter()
           per_fr = collections.Counter()
           samples = {}
+          ref_lines = collections.defaultdict(list)
           emitted = 0
           for path, fdata in (data.get('files') or {}).items():
               f = path[len(prefix):] if path.startswith(prefix) else path
@@ -98,6 +99,8 @@ jobs:
                   per_rule[rule] += 1
                   per_fr[(f, rule)] += 1
                   samples.setdefault(rule, f'{f}:{m.get("line")}:{m.get("column")} {msg}')
+                  if 'ScopeIndent' in rule or 'FunctionCallSignature' in rule or 'EscapeOutput' in rule or 'MultipleStatementAlignment' in rule or 'GlobalVariablesOverride' in rule:
+                      ref_lines[rule].append(f'{f}:{m.get("line")}')
                   if emitted < 40:
                     lvl = 'error' if m.get('type') == 'error' else 'warning'
                     print(f"::{lvl} file={f},line={m.get('line')},col={m.get('column')},title={rule}::{msg}")
@@ -108,6 +111,8 @@ jobs:
               print(f'::error title=phpcs-summary::total={total} files={len(per_file)} per_rule=[{all_rules}]')
               fr = '; '.join(f'{f}#{r}={c}' for (f, r), c in sorted(per_fr.items()))
               print(f'::error title=phpcs-byfile-rule::{fr[:6500]}')
+              for r, refs in ref_lines.items():
+                  print(f'::error title=phpcs-lines::{r} :: {"; ".join(refs)[:6000]}')
           PY
           exit $code
       - name: Upload PHPCS report

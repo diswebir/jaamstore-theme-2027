@@ -25,7 +25,7 @@ $facets      = isset( $args['facets'] ) && is_array( $args['facets'] ) ? $args['
 $form_action = isset( $args['action'] ) ? (string) $args['action'] : home_url( '/shop' );
 $clear_url   = isset( $args['clear_url'] ) ? (string) $args['clear_url'] : $form_action;
 $keep        = isset( $args['keep'] ) && is_array( $args['keep'] ) ? $args['keep'] : array();
-$is_mobile = ! empty( $args['mobile'] );
+$is_mobile   = ! empty( $args['mobile'] );
 
 $brands         = isset( $facets['brands'] ) && is_array( $facets['brands'] ) ? $facets['brands'] : array();
 $storage_values = isset( $facets['storage'] ) && is_array( $facets['storage'] ) ? $facets['storage'] : array();

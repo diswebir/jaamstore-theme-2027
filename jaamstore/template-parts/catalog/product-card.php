@@ -26,12 +26,12 @@ $url             = isset( $p['url'] ) ? (string) $p['url'] : '#';
 $card_product_id = isset( $p['id'] ) ? (int) $p['id'] : 0;
 $name            = isset( $p['name'] ) ? (string) $p['name'] : '';
 $short_name      = isset( $p['short_name'] ) && '' !== (string) $p['short_name'] ? (string) $p['short_name'] : $name;
-$caption    = isset( $p['caption'] ) ? (string) $p['caption'] : '';
-$image      = isset( $p['image'] ) ? (string) $p['image'] : '';
-$fallback   = isset( $p['fallback_image'] ) ? (string) $p['fallback_image'] : '';
-$can_order  = ! empty( $p['can_order'] );
-$in_stock   = ! empty( $p['in_stock'] );
-$colors     = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : array();
+$caption         = isset( $p['caption'] ) ? (string) $p['caption'] : '';
+$image           = isset( $p['image'] ) ? (string) $p['image'] : '';
+$fallback        = isset( $p['fallback_image'] ) ? (string) $p['fallback_image'] : '';
+$can_order       = ! empty( $p['can_order'] );
+$in_stock        = ! empty( $p['in_stock'] );
+$colors          = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : array();
 ?>
 <article class="product-card" data-jaam-product-id="<?php echo esc_attr( $card_product_id ); ?>">
 	<div class="card-visual">

@@ -48,9 +48,9 @@ $links = array(
 <div class="service-layout">
 	<aside class="service-navigation">
 		<h2><?php esc_html_e( 'خدمات مشتریان', 'jaamstore' ); ?></h2>
-		<?php foreach ( $links as $link ) : ?>
-			<a href="<?php echo esc_url( $link['url'] ); ?>"<?php echo $link['kind'] === $kind ? ' aria-current="page"' : ''; ?>>
-				<?php echo esc_html( $link['label'] ); ?>
+		<?php foreach ( $links as $service_link ) : ?>
+			<a href="<?php echo esc_url( $service_link['url'] ); ?>"<?php echo $service_link['kind'] === $kind ? ' aria-current="page"' : ''; ?>>
+				<?php echo esc_html( $service_link['label'] ); ?>
 				<?php echo Icons::get( 'chevron-left', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 			</a>
 		<?php endforeach; ?>
@@ -58,7 +58,7 @@ $links = array(
 
 	<div class="service-main">
 		<?php if ( '' !== $content_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- HTML تولیدشده توسط قالب فراخواننده. ?>
-			<?php echo $content_html; ?>
+			<?php echo $content_html; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML تولیدشده توسط قالب فراخواننده. ?>
 		<?php endif; ?>
 
 		<?php if ( 'contact' !== $kind ) : ?>

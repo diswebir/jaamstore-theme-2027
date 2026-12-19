@@ -20,10 +20,10 @@ $has_term   = '' !== trim( $query_text );
 
 // صفحه‌ی مستقل هر بخش از پارامتر جدا خوانده می‌شود (پیش‌فرض ۱).
 $raw_page = static function ( string $key ): int {
-	if ( ! isset( $_GET[ $key ] ) ) {
+	if ( ! isset( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- پارامترهای جست‌وجوی عمومی (فقط خواندن).
 		return 1;
 	}
-	$value = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
+	$value = sanitize_text_field( wp_unslash( $_GET[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- پارامترهای جست‌وجوی عمومی (فقط خواندن).
 	return max( 1, (int) Normalizer::latin_digits( $value ) );
 };
 
