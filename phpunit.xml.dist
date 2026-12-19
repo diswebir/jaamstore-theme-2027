@@ -4,7 +4,11 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (189 of 202 production PHP files, recount
+     template-parts/ (190 of 203 production PHP files, recount
+     at phase-4 fix round 1: +1 denominator file
+     (PriceGuardHookManifest seam extracted from
+     StoreApiPriceGuard for the ADR-027 growth cap); was
+     189 of 202, recount
      at phase-4 integration: +10 denominator files (MegaMenuResolver,
      MegaMenuCache, ShellNav, PageUrl, 6 navigation template-parts)
      and +2 shells header.php/footer.php; was 179 of 190, recount

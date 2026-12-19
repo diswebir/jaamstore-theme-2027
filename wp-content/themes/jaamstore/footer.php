@@ -52,6 +52,7 @@ $jaam_has_grid = $jaam_cols > 0;
                 )); ?>">
                 <?php if ('' !== (string) ($jaam_ctx['logo_url'] ?? '')) : ?>
                     <img src="<?php echo esc_url((string) $jaam_ctx['logo_url']); ?>"
+                        <?php if ('' !== (string) ($jaam_ctx['logo_srcset'] ?? '')) : ?>srcset="<?php echo esc_attr((string) $jaam_ctx['logo_srcset']); ?>" sizes="42px"<?php endif; ?>
                         alt="<?php echo esc_attr((string) ($jaam_ctx['logo_alt'] ?? '')); ?>"
                         width="42" height="42" loading="lazy" decoding="async">
                 <?php else : ?>
@@ -74,13 +75,13 @@ $jaam_has_grid = $jaam_cols > 0;
             <div class="footer-grid" data-cols="<?php echo (int) $jaam_cols; ?>">
                 <?php if ('' !== $jaam_about || '' !== $jaam_address) : ?>
                     <div>
-                        <h3><?php
+                        <p class="shell-title"><?php
                             echo esc_html(sprintf(
                                 /* translators: %s: brand name from the panel. */
                                 __('درباره %s', 'jaamstore'),
                                 '' !== $jaam_brand ? $jaam_brand : __('فروشگاه', 'jaamstore')
                             ));
-                        ?></h3>
+                        ?></p>
                         <?php if ('' !== $jaam_about) : ?>
                             <p><?php echo esc_html($jaam_about); ?></p>
                         <?php endif; ?>
@@ -96,7 +97,7 @@ $jaam_has_grid = $jaam_cols > 0;
 
                 <?php if ([] !== $jaam_quick) : ?>
                     <nav aria-label="<?php esc_attr_e('دسترسی سریع', 'jaamstore'); ?>">
-                        <h3><?php esc_html_e('دسترسی سریع', 'jaamstore'); ?></h3>
+                        <p class="shell-title"><?php esc_html_e('دسترسی سریع', 'jaamstore'); ?></p>
                         <?php foreach ($jaam_quick as $jaam_link) : ?>
                             <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"><?php echo esc_html((string) $jaam_link['label']); ?></a>
                         <?php endforeach; ?>
@@ -105,7 +106,7 @@ $jaam_has_grid = $jaam_cols > 0;
 
                 <?php if ([] !== $jaam_service) : ?>
                     <nav aria-label="<?php esc_attr_e('خدمات مشتریان', 'jaamstore'); ?>">
-                        <h3><?php esc_html_e('خدمات مشتریان', 'jaamstore'); ?></h3>
+                        <p class="shell-title"><?php esc_html_e('خدمات مشتریان', 'jaamstore'); ?></p>
                         <?php foreach ($jaam_service as $jaam_link) : ?>
                             <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"><?php echo esc_html((string) $jaam_link['label']); ?></a>
                         <?php endforeach; ?>
@@ -114,7 +115,7 @@ $jaam_has_grid = $jaam_cols > 0;
 
                 <?php if ($jaam_has_contact) : ?>
                     <div>
-                        <h3><?php esc_html_e('پشتیبانی و مشاوره', 'jaamstore'); ?></h3>
+                        <p class="shell-title"><?php esc_html_e('پشتیبانی و مشاوره', 'jaamstore'); ?></p>
                         <?php if ('' !== $jaam_mobile && '' !== ShellNav::telHref($jaam_mobile)) : ?>
                             <a href="<?php echo esc_url(ShellNav::telHref($jaam_mobile)); ?>">
                                 <?php echo Icons::get('smartphone', 18); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG. ?>

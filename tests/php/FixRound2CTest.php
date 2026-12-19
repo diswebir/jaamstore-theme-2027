@@ -537,12 +537,13 @@ final class FixRound2CTest extends TestCase
             ['فاوآیکون', [160], ['favicon_image']],
             ['کلیدهای بولی پنل', [], [
                 'back_to_top_enabled', 'catalog_note_enabled',
-                'show_inquiry_filter']],
+                'show_inquiry_filter', 'megamenu_empty_badge_enabled']],
             ['آیکون زیرفیلدها', [64], [
                 'mobile_shortcuts.icon', 'megamenu_groups.icon',
                 'hero_slides.icon', 'benefits.icon']],
             ['حالت تولید و شناسه دسته', [0], [
                 'megamenu_groups.mode', 'megamenu_groups.category_id',
+                'megamenu_groups.magazine_category_id',
                 'megamenu_groups.promo_style', 'category_orbs.category_id',
                 'category_orbs.cable_complement', 'home_rails.mode',
                 'home_rails.category_id']],

@@ -28,7 +28,8 @@ export function initMegaMenu(root, options = {}) {
 	const shade = root.querySelector('.mega-shade');
 	const railButtons = [...root.querySelectorAll('[data-mega-group]')];
 	const contents = [...root.querySelectorAll('[data-mega-content]')];
-	const closeBtn = root.querySelector('[data-mega-close]');
+	const closeBtns = [...root.querySelectorAll('[data-mega-close]')];
+	const allLink = root.querySelector('.mega-all');
 	if (!trigger || !panel) return { isOpen: () => false, open() {}, close() {}, destroy() {} };
 
 	let openState = false;
@@ -115,7 +116,8 @@ export function initMegaMenu(root, options = {}) {
 	panel.addEventListener('pointerenter', onPanelEnter);
 	panel.addEventListener('pointerleave', onLeave);
 	shade?.addEventListener('click', onShadeClick);
-	closeBtn?.addEventListener('click', () => close({ refocus: true }));
+	const onCloseClick = () => close({ refocus: true });
+	closeBtns.forEach((btn) => btn.addEventListener('click', onCloseClick));
 	win?.addEventListener?.('scroll', onScroll, { passive: true });
 	doc?.addEventListener?.('jaam:search-open', onSearchOpen);
 	root.querySelectorAll('.nav-row > a').forEach((a) =>
@@ -130,9 +132,14 @@ export function initMegaMenu(root, options = {}) {
 		btn.addEventListener('focus', () => setGroup(i));
 	});
 
+	// Every focusable in the open panel, in DOM order: rail,
+	// all-categories, active section links AND its close
+	// button (phase-4 fix round 1, UX audit 2 — close/all
+	// were missing, so Tab could strand focus).
 	const focusables = () => [
 		...railButtons,
-		...(contents[active]?.querySelectorAll('a') ?? []),
+		allLink,
+		...(contents[active]?.querySelectorAll('a, button') ?? []),
 	].filter(Boolean);
 
 	const onKeydown = (e) => {
@@ -147,7 +154,16 @@ export function initMegaMenu(root, options = {}) {
 		const items = focusables();
 		const idx = items.indexOf(target);
 		if (e.key === 'Tab' && idx === items.length - 1 && !e.shiftKey) {
-			close();
+			// Deterministic focus hand-off: never hide the panel
+			// under the focused element (focus would drop to
+			// the document start).
+			e.preventDefault();
+			close({ refocus: true });
+			return;
+		}
+		if (e.key === 'Tab' && e.shiftKey && idx === 0) {
+			e.preventDefault();
+			close({ refocus: true });
 			return;
 		}
 		if (idx < 0) return;
@@ -160,8 +176,9 @@ export function initMegaMenu(root, options = {}) {
 			e.preventDefault(); railButtons[active]?.focus();
 		}
 	};
+	// One keydown listener (root): trigger events bubble here;
+	// the old second trigger listener ran every key twice.
 	root.addEventListener('keydown', onKeydown);
-	trigger.addEventListener('keydown', onKeydown);
 	setGroup(0);
 
 	return {
@@ -174,7 +191,7 @@ export function initMegaMenu(root, options = {}) {
 			trigger.removeEventListener?.('pointerenter', onTriggerEnter);
 			trigger.removeEventListener?.('pointerleave', onLeave);
 			trigger.removeEventListener?.('click', onTriggerClick);
-			trigger.removeEventListener?.('keydown', onKeydown);
+			closeBtns.forEach((btn) => btn.removeEventListener?.('click', onCloseClick));
 			panel.removeEventListener?.('pointerenter', onPanelEnter);
 			panel.removeEventListener?.('pointerleave', onLeave);
 			shade?.removeEventListener?.('click', onShadeClick);

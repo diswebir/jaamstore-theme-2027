@@ -47,7 +47,8 @@ $jaam_mobile = trim((string) ($jaam_ctx['consult_mobile'] ?? ''));
             <?php if ([] !== $jaam_shortcuts) : ?>
                 <nav class="drawer-shortcuts" aria-label="<?php esc_attr_e('میانبرهای سریع', 'jaamstore'); ?>">
                     <?php foreach ($jaam_shortcuts as $jaam_link) : ?>
-                        <a href="<?php echo esc_url((string) $jaam_link['url']); ?>">
+                        <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"
+                            <?php if ('_blank' === ($jaam_link['target'] ?? '')) : ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>>
                             <?php if ('' !== (string) ($jaam_link['icon'] ?? '')) : ?>
                                 <?php echo Icons::get((string) $jaam_link['icon'], 18); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG; unknown name renders empty. ?>
                             <?php endif; ?>
@@ -58,7 +59,7 @@ $jaam_mobile = trim((string) ($jaam_ctx['consult_mobile'] ?? ''));
             <?php endif; ?>
 
             <?php if ([] !== $jaam_groups) : ?>
-                <h3><?php esc_html_e('دسته‌بندی‌ها', 'jaamstore'); ?></h3>
+                <p class="shell-title"><?php esc_html_e('دسته‌بندی‌ها', 'jaamstore'); ?></p>
                 <?php foreach ($jaam_groups as $jaam_i => $jaam_group) : ?>
                     <div class="drawer-group">
                         <button type="button" data-drawer-accordion
@@ -90,15 +91,25 @@ $jaam_mobile = trim((string) ($jaam_ctx['consult_mobile'] ?? ''));
                                     <?php endif; ?>
                                 </a>
                             <?php endforeach; ?>
+                            <?php if (is_array($jaam_group['featured'] ?? null)) : ?>
+                                <a href="<?php echo esc_url((string) $jaam_group['featured']['url']); ?>">
+                                    <span><?php echo esc_html((string) $jaam_group['featured']['title']); ?></span>
+                                </a>
+                            <?php endif; ?>
                             <?php if ([] !== (array) ($jaam_group['columns'] ?? [])) : ?>
                                 <div class="menu-cols">
                                     <?php foreach ((array) $jaam_group['columns'] as $jaam_column) : ?>
                                         <div class="menu-column">
                                             <?php if ('' !== (string) ($jaam_column['title'] ?? '')) : ?>
-                                                <h3><?php echo esc_html((string) $jaam_column['title']); ?></h3>
+                                                <p class="shell-title"><?php echo esc_html((string) $jaam_column['title']); ?></p>
                                             <?php endif; ?>
                                             <?php foreach ((array) $jaam_column['links'] as $jaam_link) : ?>
-                                                <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"><?php echo esc_html((string) $jaam_link['label']); ?></a>
+                                                <a href="<?php echo esc_url((string) $jaam_link['url']); ?>">
+                                                    <span><?php echo esc_html((string) $jaam_link['label']); ?></span>
+                                                    <?php if ('' !== (string) ($jaam_link['badge'] ?? '')) : ?>
+                                                        <small><?php echo esc_html((string) $jaam_link['badge']); ?></small>
+                                                    <?php endif; ?>
+                                                </a>
                                             <?php endforeach; ?>
                                         </div>
                                     <?php endforeach; ?>
@@ -110,7 +121,7 @@ $jaam_mobile = trim((string) ($jaam_ctx['consult_mobile'] ?? ''));
             <?php endif; ?>
 
             <?php if ([] !== $jaam_service) : ?>
-                <h3><?php esc_html_e('خدمات مشتریان', 'jaamstore'); ?></h3>
+                <p class="shell-title"><?php esc_html_e('خدمات مشتریان', 'jaamstore'); ?></p>
                 <nav aria-label="<?php esc_attr_e('خدمات مشتریان', 'jaamstore'); ?>">
                     <?php foreach ($jaam_service as $jaam_link) : ?>
                         <a class="drawer-info" href="<?php echo esc_url((string) $jaam_link['url']); ?>">

@@ -160,7 +160,26 @@ final class Icons
 		$label    = $str($args['aria_label'] ?? null);
 
 		if ('' !== $logo_url) {
-			$mark = '<img class="brand-logo" src="' . self::esc($logo_url) . '" alt="" width="52" height="47">';
+			// srcset candidates pass the SAME logo-path policy
+			// per candidate (phase-4 fix round 1, SEO audit 5:
+			// thumbnail + srcset instead of a 300px medium for
+			// a 52x47 slot; fetchpriority for the LCP-adjacent
+			// header mark).
+			$srcset = '';
+			foreach (explode(',', $str($args['logo_srcset'] ?? null)) as $candidate) {
+				$parts = preg_split('/\s+/', trim($candidate)) ?: [];
+				$candidateUrl = self::safe_logo_url((string) ($parts[0] ?? ''), $home_url);
+				$descriptor = (string) ($parts[1] ?? '');
+				if ('' !== $candidateUrl
+					&& 1 === preg_match('/^[0-9]+[wx]$/', $descriptor)) {
+					$srcset .= ('' !== $srcset ? ', ' : '')
+						. $candidateUrl . ' ' . $descriptor;
+				}
+			}
+			$mark = '<img class="brand-logo" src="' . self::esc($logo_url) . '"'
+				. ('' !== $srcset
+					? ' srcset="' . self::esc($srcset) . '" sizes="52px"' : '')
+				. ' alt="" width="52" height="47" fetchpriority="high" decoding="async">';
 		} else {
 			$mark = self::brand_mark(52);
 		}

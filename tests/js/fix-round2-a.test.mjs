@@ -521,10 +521,14 @@ describe('JS budget: complete graph, route entries, panel JS', () => {
     // Fix round 4: entry preload percent-encodes '+' like WP src.
     expect(preload).toContain("'/assets/js/main.js?ver=' . rawurlencode(self::ASSET_VERSION)");
     expect(preload).toContain('rel="modulepreload" fetchpriority="low"');
-    // Preload list = main graph minus entry (query-stripped).
+    // Preload list = main STATIC graph minus entry
+    // (query-stripped). megamenu.js is dynamic-import only
+    // (phase-4 fix round 1 lazy desktop load): in the full
+    // graph, never preloaded.
+    expect(main).toContain("import('./megamenu.js?ver=");
     const listed = [...enqueuePhp.matchAll(/'(assets\/js\/[^']+)'/g)]
       .map((m) => m[1]).filter((p) => p !== 'assets/js/main.js').sort();
-    const graphRel = importGraph(`${theme}/assets/js/main.js`)
+    const graphRel = importGraph(`${theme}/assets/js/main.js`, false)
       .map((f) => f.slice(root.length + 1).replace(`${theme}/`, ''))
       .filter((p) => p !== 'assets/js/main.js').sort();
     expect(listed).toEqual(graphRel);

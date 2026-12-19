@@ -47,16 +47,19 @@ describe('fix round 5 E: GW9 growth-cap gate', () => {
     // (85 Catalog/Security/Migration; StoreApiPriceGuard split
     // 2880 -> 530 + 7 seams 240-472; deltas in the integration
     // report, remaining seam splits priced in the ledger).
-    expect(Object.keys(baseline.files)).toHaveLength(104);
+    // +1 PriceGuardClassicArchive capped at fix round 5,
+    // +1 PriceGuardHookManifest capped at phase-4 fix round 1
+    // (guard 582 -> 406 by extraction, baseline NOT raised).
+    expect(Object.keys(baseline.files)).toHaveLength(106);
     expect(baseline.files[
       'wp-content/plugins/jaamstore-core/src/Security/StoreApiPriceGuard.php'
     ]).toBe(530);
     expect(Object.keys(baseline.files).filter((f) => f.includes(
       '/src/Catalog/') || f.includes('/src/Security/')
-      || f.includes('/src/Migration/'))).toHaveLength(85);
+      || f.includes('/src/Migration/'))).toHaveLength(87);
     const { rows, failures } = checkGrowthCap(root);
     expect(failures).toEqual([]);
-    expect(rows).toHaveLength(104);
+    expect(rows).toHaveLength(106);
     for (const row of rows) expect(row.delta).toBeLessThanOrEqual(50);
   });
 

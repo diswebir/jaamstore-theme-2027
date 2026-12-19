@@ -453,6 +453,13 @@ final class Panel
                 && self::canViewTab('shop', $caps)
                 && class_exists(PriceEditor::class)
                 && PriceEditor::hasPendingResult(),
+            // Megamenu health (phase-4 fix round 1, merchant m3):
+            // groups that silently never render are named here.
+            'megamenu_warnings' => $fullPage
+                && class_exists('JaamStoreCore\\Catalog\\MegaMenuResolver')
+                ? \JaamStoreCore\Catalog\MegaMenuResolver::configWarnings(
+                    (array) ($values['values']['megamenu_groups'] ?? []))
+                : [],
             'lazy_tabs' => $fullPage,
             // Lazy tab 5 (fix round 2, seo-perf §3): the price
             // editor (rowsPage + category terms) renders on first
@@ -510,6 +517,17 @@ final class Panel
         if (!$available) {
             $html .= '<div class="notice notice-warning jaam-degrade" role="alert"><p>'
                 . esc_html(CoreOptions::degradeMessage()) . '</p></div>';
+        }
+        $megamenuWarnings = array_values(array_filter(
+            (array) ($ctx['megamenu_warnings'] ?? []), 'is_string'));
+        if ([] !== $megamenuWarnings) {
+            $html .= '<div class="notice notice-warning jaam-megamenu-health" role="alert"><p>'
+                . 'بعضی گروه‌های مگامنو در سایت نشان داده نمی‌شوند:</p><ul>';
+            foreach ($megamenuWarnings as $warning) {
+                $html .= '<li>' . esc_html($warning) . '</li>';
+            }
+            $html .= '</ul><p><a class="jaam-touch" href="#jaam-tab-header">'
+                . 'رفتن به تب هدر و مگامنو</a></p></div>';
         }
         $corrupt = is_array($ctx['corrupt'] ?? null) ? $ctx['corrupt'] : [];
         if ([] !== $corrupt) {

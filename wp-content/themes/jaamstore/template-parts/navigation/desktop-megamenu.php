@@ -55,15 +55,17 @@ $jaam_phone = trim((string) ($jaam_consult['phone'] ?? ''));
             <?php foreach ($jaam_nav as $jaam_link) : ?>
                 <?php if (is_array($jaam_link) && '' !== trim((string) ($jaam_link['label'] ?? ''))
                     && '' !== trim((string) ($jaam_link['url'] ?? ''))) : ?>
-            <a href="<?php echo $jaam_u((string) $jaam_link['url']); ?>"><?php
+            <a href="<?php echo $jaam_u((string) $jaam_link['url']); ?>"
+                <?php if ('_blank' === ($jaam_link['target'] ?? '')) : ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>
+                <?php if ('' !== (string) ($jaam_link['class'] ?? '')) : ?>class="<?php echo $jaam_e((string) $jaam_link['class']); ?>"<?php endif; ?>><?php
                 echo $jaam_e((string) $jaam_link['label']); ?></a>
                 <?php endif; ?>
             <?php endforeach; ?>
             <?php if ('' !== trim((string) ($jaam_compare['url'] ?? ''))) : ?>
             <a class="compare-nav" href="<?php echo $jaam_u((string) $jaam_compare['url']); ?>">
                 <span><?php echo $jaam_e((string) ($jaam_compare['label'] ?? $jaam_t('مقایسه'))); ?></span>
-                <?php if (isset($jaam_compare['count'])) : ?>
-                <b data-jaam-compare-count><?php echo $jaam_e((string) (int) $jaam_compare['count']); ?></b>
+                <?php if ((int) ($jaam_compare['count'] ?? 0) > 0) : ?>
+                <b data-jaam-compare-count><?php echo $jaam_e(strtr((string) (int) $jaam_compare['count'], ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹'])); ?></b>
                 <?php endif; ?>
             </a>
             <?php endif; ?>
@@ -91,7 +93,7 @@ $jaam_phone = trim((string) ($jaam_consult['phone'] ?? ''));
                 </button>
                 <?php endforeach; ?>
                 <?php if ('' !== $jaam_all_url) : ?>
-                <a href="<?php echo $jaam_u($jaam_all_url); ?>"><?php
+                <a class="mega-all" href="<?php echo $jaam_u($jaam_all_url); ?>"><?php
                     echo $jaam_e($jaam_t('همه دسته‌بندی‌ها')); ?></a>
                 <?php endif; ?>
             </div>
@@ -102,17 +104,15 @@ $jaam_phone = trim((string) ($jaam_consult['phone'] ?? ''));
                 <div class="mega-heading">
                     <a href="<?php echo $jaam_u((string) $jaam_section['url']); ?>"><?php
                         echo $jaam_e(sprintf($jaam_t('مشاهده همه %s'), (string) $jaam_section['label'])); ?></a>
-                    <?php if (0 === $jaam_i) : ?>
                     <button type="button" data-mega-close
                         aria-label="<?php echo $jaam_e($jaam_t('بستن منو')); ?>"><?php
                         echo $jaam_icon('x', 20); // phpcs:ignore ?></button>
-                    <?php endif; ?>
                 </div>
                 <div class="menu-cols">
                     <?php foreach ((array) $jaam_section['columns'] as $jaam_col) : ?>
                     <div class="menu-column">
-                        <h3><a href="<?php echo $jaam_u((string) $jaam_col['url']); ?>"><?php
-                            echo $jaam_e((string) $jaam_col['title']); ?></a></h3>
+                        <p class="shell-title"><a href="<?php echo $jaam_u((string) $jaam_col['url']); ?>"><?php
+                            echo $jaam_e((string) $jaam_col['title']); ?></a></p>
                         <?php foreach ((array) $jaam_col['links'] as $jaam_link) : ?>
                         <a href="<?php echo $jaam_u((string) $jaam_link['url']); ?>"><?php
                             echo $jaam_e((string) $jaam_link['label']);

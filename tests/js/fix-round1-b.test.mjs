@@ -130,12 +130,16 @@ describe('JS budget + modulepreload waterfall (README §7)', () => {
   it.each(Object.keys(JS_CAPS))('%s route JS graph gzip <= cap', (route) => {
     expect(total).toBeLessThanOrEqual(JS_CAPS[route]);
   });
-  it('modulepreload list = import graph minus entry, printed in head', () => {
+  it('modulepreload list = STATIC import graph minus entry, printed in head', () => {
     const listed = [...enqueuePhp.matchAll(/'(assets\/js\/[^']+)'/g)]
       .map((m) => m[1]).filter((p) => p !== 'assets/js/main.js');
+    // megamenu.js is dynamic-import only (phase-4 fix round 1
+    // lazy desktop load): budgeted in the complete graph
+    // above, deliberately NOT modulepreloaded for mobile.
     const graphRel = graph.map((f) => f.slice(root.length + 1)
       .replace('wp-content/themes/jaamstore/', ''))
-      .filter((p) => p !== 'assets/js/main.js').sort();
+      .filter((p) => p !== 'assets/js/main.js'
+        && p !== 'assets/js/megamenu.js').sort();
     expect([...listed].sort()).toEqual(graphRel);
     expect(enqueuePhp).toContain("add_action('wp_head', [self::class, 'modulePreload'], 2)");
     expect(enqueuePhp).toContain('rel="modulepreload"');

@@ -119,16 +119,52 @@ final class ShellNav
             $icon = is_array($item) ? (string) ($item['icon'] ?? '') : '';
             $label = trim($label);
             $url = trim($url);
-            if ('' === $label || '' === $url) {
+            if ('' === $label || '' === $url || !self::safeLinkUrl($url)) {
                 continue;
             }
-            $links[] = [
+            $link = [
                 'label' => $label,
                 'url' => self::canonicalize($url, $aliases, $homeHost),
                 'icon' => trim($icon),
             ];
+            // Classic-menu settings the admin chose must survive
+            // (phase-4 fix round 1, WP audit 5): target + classes.
+            $target = is_object($item) ? (string) ($item->target ?? '')
+                : (string) ($item['target'] ?? '');
+            if ('_blank' === $target) {
+                $link['target'] = '_blank';
+            }
+            $classes = is_object($item) ? (array) ($item->classes ?? [])
+                : (array) ($item['classes'] ?? ($item['class'] ?? []));
+            $classes = array_values(array_filter(array_map(
+                static fn ($c): string => preg_match('/^[A-Za-z0-9_-]+$/', (string) $c)
+                    ? (string) $c : '', $classes)));
+            if ([] !== $classes) {
+                $link['class'] = implode(' ', array_slice($classes, 0, 4));
+            }
+            $badge = is_array($item) ? trim((string) ($item['badge'] ?? '')) : '';
+            if ('' !== $badge) {
+                $link['badge'] = $badge;
+            }
+            $links[] = $link;
         }
         return $links;
+    }
+
+    /** Link URL safe to render: no javascript:/data:/backslash tricks. */
+    public static function safeLinkUrl(string $url): bool
+    {
+        $url = trim($url);
+        if ('' === $url || preg_match('/[\x00-\x20\x7f\\\\]/', $url)) {
+            return false;
+        }
+        if (str_starts_with($url, '#') || preg_match('/^(tel|mailto|sms):/i', $url)) {
+            return true;
+        }
+        if (str_starts_with($url, '/')) {
+            return !str_starts_with($url, '//');
+        }
+        return 1 === preg_match('#^https?://#i', $url);
     }
 
     /**
@@ -169,10 +205,21 @@ final class ShellNav
      *   children:list<array{label:string,url:string,count:?int}>,
      *   columns:list<array{title:string,links:list<array{label:string,url:string,icon:string}>}>}>
      */
-    public static function normalizeGroups(array $groups, array $aliases, string $homeHost): array
+    public static function normalizeGroups(array $groups, array $aliases, string $homeHost, bool $rawPanel = false): array
     {
+        // Caps from the phase-2 schema canon when core is live;
+        // the literals only mirror it for degrade mode.
+        $caps = ['groups' => 8, 'columns' => 6, 'links' => 12];
+        if (class_exists('JaamStoreCore\\Options\\OptionsSchema')) {
+            $def = \JaamStoreCore\Options\OptionsSchema::fields()['megamenu_groups'] ?? [];
+            $caps['groups'] = (int) ($def['max_items'] ?? $caps['groups']);
+            $caps['columns'] = (int) ($def['item']['columns']['max_items'] ?? $caps['columns']);
+            $caps['links'] = (int) ($def['item']['columns']['item']['links']['max_items'] ?? $caps['links']);
+        }
+        $iconAllow = class_exists('JaamStore\\UI\\Icons')
+            ? array_keys(\JaamStore\UI\Icons::all_choices()) : [];
         $out = [];
-        foreach ($groups as $group) {
+        foreach (array_slice($groups, 0, max(0, $caps['groups'])) as $group) {
             if (!is_array($group)) {
                 continue;
             }
@@ -181,6 +228,9 @@ final class ShellNav
                 continue;
             }
             $icon = trim((string) ($group['icon'] ?? ''));
+            if ($rawPanel && [] !== $iconAllow && !in_array($icon, $iconAllow, true)) {
+                $icon = ''; // raw fallback never invents an icon
+            }
             $children = [];
             foreach ((array) ($group['children'] ?? []) as $child) {
                 if (!is_array($child)) {
@@ -191,18 +241,27 @@ final class ShellNav
                 if ('' === $label || '' === $url) {
                     continue;
                 }
-                $children[] = [
+                if (!self::safeLinkUrl($url)) {
+                    continue;
+                }
+                $childOut = [
                     'label' => $label,
                     'url' => self::canonicalize($url, $aliases, $homeHost),
                     'count' => isset($child['count']) ? (int) $child['count'] : null,
                 ];
+                if ('' !== trim((string) ($child['badge'] ?? ''))) {
+                    $childOut['badge'] = trim((string) $child['badge']);
+                }
+                $children[] = $childOut;
             }
             $columns = [];
-            foreach ((array) ($group['columns'] ?? []) as $column) {
+            foreach (array_slice((array) ($group['columns'] ?? []), 0, max(0, $caps['columns'])) as $column) {
                 if (!is_array($column)) {
                     continue;
                 }
-                $links = self::menuLinks((array) ($column['links'] ?? []), $aliases, $homeHost);
+                $links = array_slice(self::menuLinks(
+                    (array) ($column['links'] ?? []), $aliases, $homeHost),
+                    0, max(0, $caps['links']));
                 if ([] === $links) {
                     continue;
                 }
@@ -211,17 +270,27 @@ final class ShellNav
                     'links' => $links,
                 ];
             }
+            $groupUrl = trim((string) ($group['url'] ?? $group['view_all_url'] ?? ''));
+            $featured = null;
+            $rawFeatured = is_array($group['featured'] ?? null) ? $group['featured'] : null;
+            if (null !== $rawFeatured
+                && '' !== trim((string) ($rawFeatured['title'] ?? ''))
+                && self::safeLinkUrl((string) ($rawFeatured['url'] ?? ''))) {
+                $featured = [
+                    'title' => trim((string) $rawFeatured['title']),
+                    'url' => self::canonicalize((string) $rawFeatured['url'], $aliases, $homeHost),
+                    'image' => (string) ($rawFeatured['image']['src'] ?? ''),
+                ];
+            }
             $out[] = [
                 'title' => $title,
                 'icon' => '' !== $icon ? $icon : null,
-                'url' => self::canonicalize(
-                    trim((string) ($group['url'] ?? $group['view_all_url'] ?? '')),
-                    $aliases,
-                    $homeHost
-                ),
+                'url' => self::safeLinkUrl($groupUrl)
+                    ? self::canonicalize($groupUrl, $aliases, $homeHost) : '',
                 'count' => isset($group['count']) ? (int) $group['count'] : null,
                 'children' => $children,
                 'columns' => $columns,
+                'featured' => $featured,
             ];
         }
         return $out;
@@ -250,7 +319,23 @@ final class ShellNav
      * wins when present; else WooCommerce permalinks, else the live
      * page with the canonical slug, else home + canonical slug.
      */
+    /** @var array<string,string> per-request memo (SEO audit 1) */
+    private static array $pageUrlMemo = [];
+
+    public static function resetMemo(): void
+    {
+        self::$pageUrlMemo = [];
+    }
+
     public static function pageUrl(string $key): string
+    {
+        if (array_key_exists($key, self::$pageUrlMemo)) {
+            return self::$pageUrlMemo[$key];
+        }
+        return self::$pageUrlMemo[$key] = self::resolvePageUrl($key);
+    }
+
+    private static function resolvePageUrl(string $key): string
     {
         if (function_exists('jaam_page_url')) {
             $url = jaam_page_url($key);
@@ -260,9 +345,17 @@ final class ShellNav
         }
         $woo = ['shop' => 'shop', 'cart' => 'cart', 'my_account' => 'myaccount'];
         if (isset($woo[$key]) && function_exists('wc_get_page_permalink')) {
-            $url = wc_get_page_permalink($woo[$key]);
-            if (is_string($url) && '' !== $url) {
-                return $url;
+            $wooId = function_exists('wc_get_page_id')
+                ? (int) wc_get_page_id($woo[$key]) : 0;
+            $wooPage = $wooId > 0 && function_exists('get_post')
+                ? get_post($wooId) : null;
+            if ($wooId <= 0 || (is_object($wooPage)
+                && 'publish' === (string) ($wooPage->post_status ?? '')
+                && 'page' === (string) ($wooPage->post_type ?? 'page'))) {
+                $url = wc_get_page_permalink($woo[$key]);
+                if (is_string($url) && '' !== $url) {
+                    return $url;
+                }
             }
         }
         $slug = $key;
@@ -272,7 +365,9 @@ final class ShellNav
         }
         if (function_exists('get_page_by_path') && function_exists('get_permalink')) {
             $page = get_page_by_path($slug);
-            if (is_object($page)) {
+            if (is_object($page)
+                && 'publish' === (string) ($page->post_status ?? '')
+                && 'page' === (string) ($page->post_type ?? 'page')) {
                 $url = get_permalink($page);
                 if (is_string($url) && '' !== $url) {
                     return $url;
@@ -312,12 +407,23 @@ final class ShellNav
         return is_array($items) ? array_values($items) : [];
     }
 
-    /** Desktop nav-bar links: classic desktop_bar menu, alias-canonicalised. */
+    /**
+     * Desktop nav-bar links: classic desktop_bar menu first;
+     * when it is empty the panel tab-3 desktop_nav repeater is
+     * consumed (phase-4 fix round 1, merchant m1 — the field
+     * was dead). Priority is stated in the field hint.
+     */
     public static function desktopNavLinks(): array
     {
         $home = function_exists('home_url') ? home_url('/') : '/';
         $host = (string) parse_url($home, PHP_URL_HOST);
-        return self::menuLinks(self::menuItems('desktop_bar'), self::aliasMap(), $host);
+        $links = self::menuLinks(self::menuItems('desktop_bar'), self::aliasMap(), $host);
+        if ([] === $links) {
+            $values = self::options();
+            $links = self::menuLinks(
+                (array) ($values['desktop_nav'] ?? []), self::aliasMap(), $host);
+        }
+        return array_slice($links, 0, 8);
     }
 
     /**
@@ -342,8 +448,11 @@ final class ShellNav
         }
         $logo = is_array($values['logo_image'] ?? null) ? $values['logo_image'] : [];
         $logoUrl = '';
+        $logoSrcset = '';
         if ((int) ($logo['id'] ?? 0) > 0 && function_exists('wp_get_attachment_image_url')) {
-            $logoUrl = (string) (wp_get_attachment_image_url((int) $logo['id'], 'medium') ?: '');
+            $logoUrl = (string) (wp_get_attachment_image_url((int) $logo['id'], 'thumbnail') ?: '');
+            $logoSrcset = function_exists('wp_get_attachment_image_srcset')
+                ? (string) (wp_get_attachment_image_srcset((int) $logo['id'], 'thumbnail') ?: '') : '';
         }
 
         $fallback = static fn (array $defs): array => self::menuLinks(
@@ -393,10 +502,17 @@ final class ShellNav
             ]);
         }
 
+        // DTO filter registered (core live) => its result is
+        // authoritative EVEN when empty: an over-cap/rejected
+        // group must not resurrect via the raw panel rows
+        // (phase-4 fix round 1, architect 2). Raw fallback only
+        // when core is absent, and then capped+validated.
         $groups = function_exists('apply_filters')
             ? apply_filters('jaamstore_megamenu_groups', null) : null;
-        if (!is_array($groups) || [] === $groups) {
+        $rawPanel = false;
+        if (!is_array($groups)) {
             $groups = (array) ($values['megamenu_groups'] ?? []);
+            $rawPanel = true;
         }
 
         $socials = [];
@@ -438,6 +554,7 @@ final class ShellNav
         return [
             'brand_name' => $brand,
             'logo_url' => $logoUrl,
+            'logo_srcset' => $logoSrcset,
             'logo_alt' => trim((string) ($logo['alt'] ?? '')),
             'home_url' => $home,
             'about_text' => $str('about_text'),
@@ -453,7 +570,7 @@ final class ShellNav
             'back_to_top' => !isset($values['back_to_top_enabled'])
                 || true === $values['back_to_top_enabled'],
             'shortcuts' => array_slice($shortcuts, 0, 4),
-            'groups' => self::normalizeGroups((array) $groups, $aliases, $host),
+            'groups' => self::normalizeGroups((array) $groups, $aliases, $host, $rawPanel),
             'tabs' => [
                 ['key' => 'home', 'label' => __('خانه', 'jaamstore'), 'url' => $tabUrls['home'],
                     'icon' => 'home', 'active' => 'home' === $active, 'badge' => 0],

@@ -213,7 +213,7 @@ final class Phase2PartialsClosureATest extends TestCase
         self::assertStringContainsString('کارت ویژه', $mega['promo_style']['description']);
         self::assertStringContainsString('مگامنو', $mega['icon']['description']);
         $shortcutIcon = $fields['mobile_shortcuts']['item']['icon'];
-        self::assertStringContainsString('نوار پایین موبایل', $shortcutIcon['description']);
+        self::assertStringContainsString('دراور موبایل', $shortcutIcon['description']); // phase-4 fix round 1: hint was lying (drawer, not bottom bar)
         // The guide reaches the rendered panel UI as field hints.
         $normalized = CoreOptions::normalizeField($fields['megamenu_groups']);
         self::assertNotNull($normalized);

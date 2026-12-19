@@ -206,11 +206,58 @@ final class MegaMenuResolver
 
     private function catLink(array $cat): array
     {
+        $badgeOn = false !== ($this->source['empty_badge_enabled'] ?? true);
         return [
             'label' => (string) $cat['name'],
             'url' => (string) $cat['url'],
-            'badge' => 0 === (int) ($cat['count'] ?? 0) ? 'بدون محصول' : null,
+            'badge' => $badgeOn && 0 === (int) ($cat['count'] ?? 0)
+                ? 'بدون محصول' : null,
         ];
+    }
+
+    /**
+     * Merchant-facing config health (fix round 1, merchant m3):
+     * groups that silently never render because nothing feeds
+     * them, named in Persian for the panel notice. Pure config
+     * check — no WP query, safe on every panel load.
+     *
+     * @param list<mixed> $groups tab-3 megamenu_groups
+     * @return list<string>
+     */
+    public static function configWarnings(array $groups): array
+    {
+        $caps = self::caps();
+        $out = [];
+        foreach ($groups as $i => $group) {
+            if (!is_array($group)) {
+                continue;
+            }
+            $title = trim((string) ($group['title'] ?? ''));
+            if ('' === $title) {
+                continue;
+            }
+            if ($i >= $caps['groups']) {
+                $out[] = sprintf('گروه «%s» بیش از سقف %d گروه است و در سایت نشان داده نمی‌شود.',
+                    $title, $caps['groups']);
+                continue;
+            }
+            $magazine = (int) ($group['magazine_category_id'] ?? 0) > 0
+                || [] !== (array) ($group['article_category_ids'] ?? []);
+            if ('manual' === ($group['mode'] ?? 'auto')) {
+                $hasLinks = false;
+                foreach ((array) ($group['columns'] ?? []) as $col) {
+                    if (is_array($col) && [] !== (array) ($col['links'] ?? [])) {
+                        $hasLinks = true;
+                    }
+                }
+                if (!$hasLinks && !$magazine) {
+                    $out[] = sprintf('گروه «%s» دستی است ولی ستون/لینک یا دسته مجله ندارد و در سایت نشان داده نمی‌شود.', $title);
+                }
+            } elseif ((int) ($group['category_id'] ?? 0) <= 0 && !$magazine) {
+                $out[] = sprintf('گروه «%s» دسته مادر انتخاب نشده و در سایت نشان داده نمی‌شود؛ در تب هدر برایش دسته مادر برگزینید.', $title);
+            }
+        }
+        return $out;
     }
 
     /** @return list<array>|null null = over-cap, group rejected */
@@ -265,6 +312,9 @@ final class MegaMenuResolver
     {
         $topicIds = array_map('intval', (array) ($group['article_category_ids']
             ?? $group['magazine_category_ids'] ?? []));
+        if ([] === $topicIds && (int) ($group['magazine_category_id'] ?? 0) > 0) {
+            $topicIds = [(int) $group['magazine_category_id']];
+        }
         if ([] === $topicIds) {
             return $columns;
         }
@@ -345,7 +395,7 @@ final class MegaMenuResolver
     public function safeUrl(string $url): ?string
     {
         $url = trim($url);
-        if ('' === $url || preg_match('/[\x00-\x20\x7f]/', $url)) {
+        if ('' === $url || preg_match('/[\x00-\x20\x7f\\\\]/', $url)) {
             return null;
         }
         $home = rtrim((string) ($this->source['home_url'] ?? ''), '/');
@@ -460,7 +510,12 @@ final class MegaMenuResolver
             return ['src' => (string) $row['src'], 'srcset' => (string) ($row['srcset'] ?? ''),
                 'alt' => '' !== $alt ? $alt : (string) ($row['alt'] ?? ''), 'is_fallback' => false];
         }
-        $preset = trim((string) ($img['preset'] ?? ($group['promo_style'] ?? '')));
+        $preset = trim((string) ($img['preset'] ?? ''));
+        if ('' === $preset) {
+            // Stored image rows always carry preset='' — the
+            // style preset is the fallback (live-probe find).
+            $preset = trim((string) ($group['promo_style'] ?? ''));
+        }
         $src = $this->source['presets'][$preset] ?? null;
         if (!is_string($src) || '' === $src) {
             return null;
@@ -469,15 +524,22 @@ final class MegaMenuResolver
     }
 
     /**
-     * WP source: 1 term query + 1 visible+catalog count aggregate
-     * (index facets carry ancestors) + 1 published-article query +
-     * brand keys from the index. No per-group/column/link query.
+     * WP source, bounded by the CONFIG (fix round 1, WP audit
+     * 4 + SEO 7): only configured category subtrees, only the
+     * chosen magazine categories (links-cap newest each), only
+     * typed article ids, and live-URL checks resolve only the
+     * URLs the config actually references (url_to_postid) —
+     * never "latest 50 posts / 200 pages / every term", which
+     * silently dropped older manual targets. Article category
+     * ids come from ONE wp_get_object_terms call (no N+1).
      */
     public static function fromWordPress(array $options): self
     {
         $groups = (array) ($options['megamenu_groups'] ?? []);
+        $caps = self::caps();
         $source = ['categories' => [], 'brands' => [], 'articles' => [],
             'live_urls' => [], 'images' => [], 'presets' => [], 'icons' => [],
+            'empty_badge_enabled' => false !== ($options['megamenu_empty_badge_enabled'] ?? true),
             'home_url' => function_exists('home_url') ? home_url() : '',
             'shop_url' => function_exists('wc_get_page_permalink')
                 ? (string) wc_get_page_permalink('shop') : '',
@@ -487,10 +549,96 @@ final class MegaMenuResolver
         if (class_exists('JaamStore\\UI\\Icons')) {
             $source['icons'] = array_keys(\JaamStore\UI\Icons::all_choices());
         }
-        if (function_exists('get_terms')) {
-            $terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false]);
-            $counts = self::categoryCounts();
-            foreach (is_array($terms) ? $terms : [] as $term) {
+        // Promo style presets (fix round 1 live probe: the
+        // preset map was never populated in WP, so a promo
+        // without an attachment image silently vanished).
+        // Only presets whose file actually ships are offered.
+        if (function_exists('get_template_directory')
+            && function_exists('get_template_directory_uri')) {
+            $presetFiles = [
+                'promo-phones' => 'store/phones.webp',
+                'promo-gear' => 'store/gear.webp',
+                'promo-mac' => 'store/air.webp',
+                'promo-used' => 'studio-640.webp',
+                'promo-journal' => 'store/note.webp',
+            ];
+            foreach ($presetFiles as $style => $rel) {
+                if (is_readable(get_template_directory() . '/assets/images/' . $rel)) {
+                    $source['presets'][$style] =
+                        get_template_directory_uri() . '/assets/images/' . $rel;
+                }
+            }
+            // Merchant-chosen studio preset on the image field.
+            foreach ($groups as $group) {
+                $preset = trim((string) ($group['promo_image']['preset'] ?? ''));
+                if ('' !== $preset && !isset($source['presets'][$preset])
+                    && 1 === preg_match('#^(store|fallbacks)/[A-Za-z0-9._-]+\.webp$#', $preset)
+                    && is_readable(get_template_directory() . '/assets/images/' . $preset)) {
+                    $source['presets'][$preset] =
+                        get_template_directory_uri() . '/assets/images/' . $preset;
+                }
+            }
+        }
+        // What the config references — the only things fetched.
+        $roots = $autoParents = $magazineCats = $articleIds = $refUrls = [];
+        foreach ($groups as $group) {
+            if (!is_array($group)) {
+                continue;
+            }
+            $parent = (int) ($group['category_id'] ?? 0);
+            if ($parent > 0) {
+                $roots[$parent] = $parent;
+                if ('manual' !== ($group['mode'] ?? 'auto')) {
+                    $autoParents[$parent] = $parent;
+                }
+            }
+            $mag = (int) ($group['magazine_category_id'] ?? 0);
+            if ($mag > 0) {
+                $magazineCats[$mag] = $mag;
+            }
+            foreach ((array) ($group['article_category_ids'] ?? []) as $cid) {
+                if ((int) $cid > 0) {
+                    $magazineCats[(int) $cid] = (int) $cid;
+                }
+            }
+            foreach (['view_all_url', 'promo_url'] as $k) {
+                if ('' !== trim((string) ($group[$k] ?? ''))) {
+                    $refUrls[] = (string) $group[$k];
+                }
+            }
+            foreach ((array) ($group['columns'] ?? []) as $col) {
+                foreach ((array) ($col['links'] ?? []) as $link) {
+                    if (!is_array($link)) {
+                        continue;
+                    }
+                    if ((int) ($link['category_id'] ?? 0) > 0) {
+                        $roots[(int) $link['category_id']] = (int) $link['category_id'];
+                    }
+                    if ((int) ($link['article_id'] ?? 0) > 0) {
+                        $articleIds[(int) $link['article_id']] = (int) $link['article_id'];
+                    }
+                    if ('' !== trim((string) ($link['url'] ?? ''))) {
+                        $refUrls[] = (string) $link['url'];
+                    }
+                }
+            }
+        }
+        if (function_exists('get_terms') && [] !== $roots) {
+            $terms = [];
+            $found = get_terms(['taxonomy' => 'product_cat',
+                'hide_empty' => false, 'include' => array_values($roots)]);
+            foreach (is_array($found) ? $found : [] as $term) {
+                $terms[(int) $term->term_id] = $term;
+            }
+            foreach ($autoParents as $parent) {
+                $kids = get_terms(['taxonomy' => 'product_cat',
+                    'hide_empty' => false, 'child_of' => $parent]);
+                foreach (is_array($kids) ? $kids : [] as $term) {
+                    $terms[(int) $term->term_id] = $term;
+                }
+            }
+            $counts = self::categoryCounts(array_keys($terms));
+            foreach ($terms as $term) {
                 $link = function_exists('get_term_link') ? get_term_link($term) : '';
                 $source['categories'][] = ['id' => (int) $term->term_id,
                     'parent' => (int) $term->parent, 'name' => (string) $term->name,
@@ -501,19 +649,53 @@ final class MegaMenuResolver
             }
         }
         $source['brands'] = self::brandKeys();
+        $posts = [];
         if (function_exists('get_posts')) {
-            foreach (get_posts(['post_type' => 'post', 'post_status' => 'publish',
-                'posts_per_page' => 50, 'orderby' => 'date', 'order' => 'DESC']) as $post) {
-                $source['articles'][] = ['id' => (int) $post->ID,
-                    'title' => (string) $post->post_title,
-                    'url' => (string) get_permalink($post), 'status' => 'publish',
-                    'category_ids' => array_map('intval', (array) wp_get_post_categories($post->ID)),
-                    'date' => (string) $post->post_date];
-                $source['live_urls'][] = (string) get_permalink($post);
+            foreach ($magazineCats as $cid) {
+                foreach (get_posts(['post_type' => 'post', 'post_status' => 'publish',
+                    'category' => $cid, 'posts_per_page' => max(1, $caps['links']),
+                    'orderby' => 'date', 'order' => 'DESC']) as $post) {
+                    $posts[(int) $post->ID] = $post;
+                }
             }
-            foreach (get_posts(['post_type' => 'page', 'post_status' => 'publish',
-                'posts_per_page' => 200]) as $page) {
-                $source['live_urls'][] = (string) get_permalink($page);
+            if ([] !== $articleIds) {
+                foreach (get_posts(['post_type' => 'post', 'post_status' => 'publish',
+                    'post__in' => array_slice(array_values($articleIds), 0, 96),
+                    'posts_per_page' => 96]) as $post) {
+                    $posts[(int) $post->ID] = $post;
+                }
+            }
+        }
+        $catMap = [];
+        if ([] !== $posts && function_exists('wp_get_object_terms')) {
+            $rels = wp_get_object_terms(array_keys($posts), 'category',
+                ['fields' => 'all_with_object_id']);
+            foreach (is_array($rels) ? $rels : [] as $rel) {
+                if (is_object($rel) && isset($rel->object_id, $rel->term_id)) {
+                    $catMap[(int) $rel->object_id][] = (int) $rel->term_id;
+                }
+            }
+        }
+        foreach ($posts as $post) {
+            $url = (string) get_permalink($post);
+            $source['articles'][] = ['id' => (int) $post->ID,
+                'title' => (string) $post->post_title, 'url' => $url,
+                'status' => 'publish',
+                'category_ids' => $catMap[(int) $post->ID] ?? [],
+                'date' => (string) $post->post_date];
+            $source['live_urls'][] = $url;
+        }
+        // Referenced internal URLs: live only if they resolve to
+        // a published post/page/product right now.
+        foreach (array_unique($refUrls) as $ref) {
+            $path = (string) parse_url(trim($ref), PHP_URL_PATH);
+            if ('' === $path || '/' === $path || !function_exists('url_to_postid')) {
+                continue;
+            }
+            $id = (int) url_to_postid($source['home_url'] . $path);
+            if ($id > 0 && function_exists('get_post_status')
+                && 'publish' === get_post_status($id)) {
+                $source['live_urls'][] = (string) get_permalink($id);
             }
         }
         $source['live_urls'][] = $source['home_url'] . '/';
@@ -523,7 +705,9 @@ final class MegaMenuResolver
             if ($id > 0 && function_exists('wp_get_attachment_image_src')) {
                 $src = wp_get_attachment_image_src($id, 'medium');
                 if (is_array($src) && '' !== (string) $src[0]) {
-                    $source['images'][$id] = ['src' => (string) $src[0], 'srcset' => '',
+                    $source['images'][$id] = ['src' => (string) $src[0],
+                        'srcset' => function_exists('wp_get_attachment_image_srcset')
+                            ? (string) (wp_get_attachment_image_srcset($id, 'medium') ?: '') : '',
                         'alt' => (string) get_post_meta($id, '_wp_attachment_image_alt', true)];
                 }
             }
@@ -532,7 +716,7 @@ final class MegaMenuResolver
     }
 
     /** @return array<int,int> term id => visible+catalog count */
-    private static function categoryCounts(): array
+    private static function categoryCounts(array $termIds = []): array
     {
         $wpdb = $GLOBALS['wpdb'] ?? null;
         if (!is_object($wpdb) || !method_exists($wpdb, 'get_results')) {
@@ -544,7 +728,12 @@ final class MegaMenuResolver
             . " FROM `{$prefix}jaam_catalog_facets` f"
             . " JOIN `{$prefix}jaam_catalog_index` c ON c.product_id = f.product_id"
             . " WHERE f.facet_key = 'category'"
-            . " AND c.visibility IN ('visible','catalog') GROUP BY f.facet_value",
+            . " AND c.visibility IN ('visible','catalog')"
+            . ([] !== $termIds
+                ? ' AND CAST(f.facet_value AS UNSIGNED) IN ('
+                    . implode(',', array_map('intval', $termIds)) . ')'
+                : '')
+            . ' GROUP BY f.facet_value',
             defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
         $out = [];
         foreach ($rows as $row) {

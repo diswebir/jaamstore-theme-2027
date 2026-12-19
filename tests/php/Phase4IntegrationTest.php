@@ -75,9 +75,12 @@ final class Phase4IntegrationTest extends TestCase
     public function testMainJsAndPreloadWireDesktopNavigation(): void
     {
         $main = (string) file_get_contents($this->theme . '/assets/js/main.js');
-        self::assertStringContainsString("from './megamenu.js?ver=", $main);
+        // Lazy desktop load (fix round 1, SEO audit 2): dynamic
+        // import gated on matchMedia, no eager import/preload.
+        self::assertStringContainsString("import('./megamenu.js?ver=", $main);
         self::assertStringContainsString('initDesktopNavigation()', $main);
+        self::assertStringContainsString("matchMedia('(min-width: 960px)')", $main);
         $enqueue = (string) file_get_contents($this->theme . '/inc/Setup/Enqueue.php');
-        self::assertStringContainsString("'assets/js/megamenu.js'", $enqueue);
+        self::assertStringNotContainsString("'assets/js/megamenu.js',", $enqueue);
     }
 }

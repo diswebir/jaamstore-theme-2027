@@ -34,12 +34,17 @@ if ('' === $jaam_name && function_exists('get_bloginfo')) {
 }
 
 $jaam_logo_url = is_string($args['logo_url'] ?? null) ? trim($args['logo_url']) : '';
+$jaam_logo_srcset = is_string($args['logo_srcset'] ?? null) ? trim($args['logo_srcset']) : '';
 if ('' === $jaam_logo_url) {
 	$jaam_logo = is_array($jaam_values['logo_image'] ?? null)
 		? $jaam_values['logo_image'] : [];
 	$jaam_logo_id = (int) ($jaam_logo['id'] ?? 0);
 	if ($jaam_logo_id > 0 && function_exists('wp_get_attachment_image_url')) {
-		$jaam_logo_url = (string) (wp_get_attachment_image_url($jaam_logo_id, 'medium') ?: '');
+		// 52x47 slot: thumbnail + srcset, never the 300px
+		// medium on every page (phase-4 fix round 1, SEO 5).
+		$jaam_logo_url = (string) (wp_get_attachment_image_url($jaam_logo_id, 'thumbnail') ?: '');
+		$jaam_logo_srcset = function_exists('wp_get_attachment_image_srcset')
+			? (string) (wp_get_attachment_image_srcset($jaam_logo_id, 'thumbnail') ?: '') : '';
 	}
 }
 
@@ -50,6 +55,7 @@ $jaam_home = is_string($args['home_url'] ?? null) && '' !== trim($args['home_url
 // Icons::brand() owns logo-URL origin checks + fixed dimensions.
 echo Icons::brand([ // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside Icons::brand().
 	'logo_url'   => $jaam_logo_url,
+	'logo_srcset' => $jaam_logo_srcset,
 	'name'       => $jaam_name,
 	'home_url'   => $jaam_home,
 	'aria_label' => '' !== $jaam_name

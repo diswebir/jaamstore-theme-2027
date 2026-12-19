@@ -150,7 +150,7 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
-.search-panel h3 {
+.search-panel .shell-title {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -309,7 +309,8 @@
   color: var(--c-0c0e10);
 }
 .nav-row .category-trigger {
-  height: 42px;
+  height: 44px;
+  min-height: 44px;
   border-radius: 11px;
   background: var(--yellow);
   color: var(--c-191a1d);
@@ -336,6 +337,9 @@
 }
 .support {
   gap: 12px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 .support > span {
   color: var(--c-626670);
@@ -481,7 +485,7 @@
   align-items: flex-start;
   min-width: 0;
 }
-.menu-column h3 {
+.menu-column .shell-title {
   font-size: 15px;
   display: flex;
   align-items: center;
@@ -489,7 +493,7 @@
   color: var(--ink);
   margin-bottom: 6px;
 }
-.menu-column h3:before {
+.menu-column .shell-title:before {
   content: '';
   width: 4px;
   height: 16px;
@@ -622,7 +626,7 @@
 .drawer-shortcuts a:first-child {
   background: var(--yellow);
 }
-.drawer-body > h3 {
+.drawer-body > .shell-title {
   font-size: 13px;
   color: var(--secondary);
   margin: 26px 0 7px;
@@ -663,7 +667,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 2px 12px;
 }
-.drawer-child .menu-column h3 {
+.drawer-child .menu-column .shell-title {
   grid-column: 1/-1;
   margin: 2px 0;
   font-size: 14px;
@@ -733,10 +737,13 @@
   gap: 6%;
   padding: 33px 0 34px;
 }
-.footer-grid h3 {
+.footer-grid .shell-title {
   font-size: 16px;
   margin-bottom: 13px;
   font-weight: 800;
+  color: var(--ink);
+  line-height: 1.6;
+  padding: 0;
 }
 .footer-grid a {
   min-height: 44px;
@@ -936,7 +943,7 @@ body:has(.compare-tray) .footer {
   .menu-column a {
     font-size: 13px;
   }
-  .menu-column h3 {
+  .menu-column .shell-title {
     font-size: 14px;
   }
   .tray-products span {
@@ -1079,7 +1086,7 @@ body:has(.compare-tray) .footer {
     flex-wrap: wrap;
     gap: 4px 20px;
   }
-  .footer-grid > div:last-child h3 {
+  .footer-grid > div:last-child .shell-title {
     width: 100%;
     margin-bottom: 4px;
   }
@@ -1158,7 +1165,7 @@ body:has(.compare-tray) .footer {
     padding-top: 20px;
     padding-bottom: 20px;
   }
-  .footer-grid h3 {
+  .footer-grid .shell-title {
     font-size: 15px;
     margin-bottom: 8px;
   }

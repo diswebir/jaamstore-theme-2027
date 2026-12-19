@@ -69,7 +69,11 @@ final class MegaMenuCache
         if (is_array($hit) && isset($hit['sections'])) {
             return $hit;
         }
-        $lock = $key . '_lock';
+        // Lock/slot/rate keys use the phase-3 atomic store
+        // naming (jaam_lock_*/jaam_deg_*) so CacheWpStore's
+        // INSERT IGNORE option-row lock decides races when
+        // there is no persistent object cache (fix round 1).
+        $lock = 'jaam_lock_' . hash('sha256', $key);
         $token = bin2hex(random_bytes(8));
         if ($this->store->add($lock, $token, self::LOCK_TTL)) {
             try {
@@ -92,53 +96,109 @@ final class MegaMenuCache
         }
         // Degrade: direct uncached build under the §3.4 caps; over
         // the caps serve an empty (never stale-generation) menu.
-        if (!$this->degradeSlot($key)) {
+        $slot = $this->degradeSlot($key);
+        if (null === $slot) {
             return ['sections' => []];
         }
         try {
             return ($this->builder)();
         } finally {
-            $this->store->delete($key . '_degrade_' . getmypid());
+            $this->store->delete($slot);
         }
     }
 
-    private function degradeSlot(string $key): bool
+    /**
+     * Atomic degrade admission (fix round 1, security/WP audit):
+     * the slot keys CHECKED are the slot keys WRITTEN, claimed
+     * with atomic add() (the old code counted _degrade_slot_i
+     * but wrote _degrade_<pid>, so the 4-concurrent cap never
+     * tripped), and the per-minute rate is an atomic incr()
+     * when the store offers it. Slot first, rate second: a
+     * request with no slot must not burn the minute budget.
+     * Returns the claimed slot key, or null when capped.
+     */
+    private function degradeSlot(string $key): ?string
     {
-        $minute = $key . '_degrade_minute_' . intdiv(time(), 60);
-        $count = (int) ($this->store->get($minute) ?? 0);
-        if ($count >= self::DEGRADE_PER_MINUTE) {
-            return false;
-        }
-        $slots = 0;
+        $hash = hash('sha256', $key);
+        $slot = null;
+        $token = bin2hex(random_bytes(8));
         for ($i = 0; $i < self::DEGRADE_CONCURRENT; $i++) {
-            if (null !== $this->store->get($key . '_degrade_slot_' . $i)) {
-                $slots++;
+            $candidate = 'jaam_deg_' . $hash . '_' . $i;
+            if (null === $this->store->get($candidate)
+                && $this->store->add($candidate, $token, self::LOCK_TTL)) {
+                $slot = $candidate;
+                break;
             }
         }
-        if ($slots >= self::DEGRADE_CONCURRENT) {
-            return false;
+        if (null === $slot) {
+            return null;
         }
-        $this->store->set($minute, $count + 1, 120);
-        $this->store->add($key . '_degrade_' . getmypid(), 1, self::LOCK_TTL);
-        return true;
+        $minute = 'jaam_deg_rate_' . $hash . '_' . intdiv(time(), 60);
+        if (method_exists($this->store, 'incr')) {
+            $rate = $this->store->incr($minute, 120);
+            if (null === $rate || $rate > self::DEGRADE_PER_MINUTE) {
+                $this->store->delete($slot);
+                return null;
+            }
+        } else {
+            $count = (int) ($this->store->get($minute) ?? 0);
+            if ($count >= self::DEGRADE_PER_MINUTE) {
+                $this->store->delete($slot);
+                return null;
+            }
+            $this->store->set($minute, $count + 1, 120);
+        }
+        return $slot;
     }
 
     /** Event invalidation: bump generation (old key orphaned, TTL'd). */
     public function invalidate(string $reason = ''): void
     {
-        $current = (int) ($this->store->get(self::GENERATION_KEY) ?? 0);
-        $this->store->set(self::GENERATION_KEY, $current + 1, 0);
+        // Coalesce concurrent bumps under the atomic lock: the
+        // loser skips because the winner's bump already orphans
+        // the old key (generation only needs to move, not count).
+        $lock = 'jaam_lock_megamenu_generation';
+        $token = bin2hex(random_bytes(8));
+        if ($this->store->add($lock, $token, self::LOCK_TTL)) {
+            try {
+                $current = (int) ($this->store->get(self::GENERATION_KEY) ?? 0);
+                $this->store->set(self::GENERATION_KEY, $current + 1, 0);
+            } finally {
+                if ($this->store->get($lock) === $token) {
+                    $this->store->delete($lock);
+                }
+            }
+        }
         if (function_exists('do_action')) {
             do_action('jaam_megamenu_invalidated', $reason);
         }
     }
 
-    /** WP wiring: store = object cache when persistent, else transient. */
+    /**
+     * WP wiring: DTO value = object cache when persistent, else
+     * transient; lock/slot/rate keys (jaam_lock_ / jaam_deg_)
+     * go through the phase-3 CacheWpStore atomic option-row
+     * lock (INSERT IGNORE) + atomic incr, so single-flight and
+     * degrade caps hold without a persistent object cache.
+     */
     public static function make(): self
     {
-        $store = new class {
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        $atomic = is_object($wpdb)
+            && class_exists('JaamStoreCore\\Catalog\\CacheWpStore')
+            ? new \JaamStoreCore\Catalog\CacheWpStore($wpdb) : null;
+        $store = new class($atomic) {
+            public function __construct(private readonly ?object $atomic) {}
+            private function isLockKey(string $k): bool
+            {
+                return str_starts_with($k, 'jaam_lock_')
+                    || str_starts_with($k, 'jaam_deg_');
+            }
             public function get(string $k): mixed
             {
+                if ($this->isLockKey($k) && null !== $this->atomic) {
+                    return $this->atomic->get($k);
+                }
                 if (function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache()) {
                     $found = false;
                     $v = wp_cache_get($k, 'jaamstore', false, $found);
@@ -156,19 +216,28 @@ final class MegaMenuCache
             }
             public function add(string $k, mixed $v, int $ttl): bool
             {
+                if (null !== $this->atomic) {
+                    return $this->atomic->add($k, $v, $ttl);
+                }
                 if (function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache()) {
                     return (bool) wp_cache_add($k, $v, 'jaamstore', $ttl);
                 }
-                // Transient fallback atomicity is best-effort here; the
-                // governing atomic INSERT IGNORE lock is CacheCatalog's
-                // phase-3 seam — see B.md open item for integration.
                 if (false !== get_transient($k)) {
                     return false;
                 }
                 return (bool) set_transient($k, $v, $ttl);
             }
+            public function incr(string $k, int $ttl): ?int
+            {
+                return null !== $this->atomic
+                    ? $this->atomic->incr($k, $ttl) : null;
+            }
             public function delete(string $k): bool
             {
+                if ($this->isLockKey($k) && null !== $this->atomic) {
+                    $this->atomic->delete($k);
+                    return true;
+                }
                 if (function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache()) {
                     return (bool) wp_cache_delete($k, 'jaamstore');
                 }
@@ -184,6 +253,7 @@ final class MegaMenuCache
                 return hash('sha256', (string) json_encode([
                     $v['megamenu_groups'] ?? [], $v['consult_mobile'] ?? '',
                     $v['landline_phone'] ?? '', $v['filter_attributes'] ?? [],
+                    $v['megamenu_empty_badge_enabled'] ?? true,
                 ]));
             }
         );
@@ -209,10 +279,31 @@ final class MegaMenuCache
             static fn () => $bump('options'));
         foreach (['created_term', 'edited_term', 'delete_term'] as $hook) {
             add_action($hook, static function ($termId, $ttId, $taxonomy) use ($bump): void {
-                if ('product_cat' === $taxonomy) {
-                    $bump('product_cat');
+                if (in_array($taxonomy, ['product_cat', 'category'], true)) {
+                    $bump('term_' . $taxonomy);
                 }
             }, 10, 3);
+        }
+        // Product/article category reassignment (fix round 1,
+        // WP audit 2): counts + magazine columns change without
+        // any status transition or term edit.
+        add_action('set_object_terms',
+            static function ($objectId, $terms, $ttIds, $taxonomy) use ($bump): void {
+                if (in_array($taxonomy, ['product_cat', 'category'], true)) {
+                    $bump('set_object_terms');
+                }
+            }, 10, 4);
+        // Promo image alt + URL-shape options.
+        add_action('updated_post_meta',
+            static function ($metaId, $objectId, $metaKey) use ($bump): void {
+                if ('_wp_attachment_image_alt' === $metaKey) {
+                    $bump('promo_alt');
+                }
+            }, 10, 3);
+        foreach (['permalink_structure', 'home', 'siteurl',
+            'page_for_posts', 'woocommerce_shop_page_id'] as $option) {
+            add_action('update_option_' . $option,
+                static fn () => $bump('option_' . $option));
         }
         // Product/article publish-state changes + page slug edits.
         add_action('transition_post_status',

@@ -87,13 +87,13 @@ $jaam_query = is_string($args['query'] ?? null) ? $args['query'] : '';
 	<div id="jaam-search-panel" class="search-panel" hidden>
 		<div data-search-suggestions>
 			<?php if ([] !== $jaam_capsules) : ?>
-				<h3>
+				<p class="shell-title">
 					<?php echo Icons::get('trending-up', 18); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG. ?>
 					<?php esc_html_e('جستجوهای پیشنهادی', 'jaamstore'); ?>
-				</h3>
+				</p>
 				<div class="search-pills">
 					<?php foreach ($jaam_capsules as $jaam_capsule_label) : ?>
-						<a class="search-capsule" href="<?php echo esc_url(add_query_arg('s', $jaam_capsule_label, $jaam_shop_url)); ?>"><?php echo esc_html($jaam_capsule_label); ?></a>
+						<a class="search-capsule" rel="nofollow" href="<?php echo esc_url(add_query_arg('s', $jaam_capsule_label, $jaam_shop_url)); ?>"><?php echo esc_html($jaam_capsule_label); ?></a>
 					<?php endforeach; ?>
 				</div>
 			<?php endif; ?>

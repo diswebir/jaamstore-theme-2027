@@ -43,12 +43,19 @@ export function shouldFocusSearch(event) {
 	return !['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-function safeUrl(url) {
+/** Exported for the fix-round-1 security test (backslash redirect). */
+export function safeSearchUrl(url) {
 	const raw = String(url || '').trim();
+	// Backslash/control shapes: '/\\evil.example' resolves
+	// cross-host in browsers (security audit 1); Icons.php S-4
+	// already rejects them server-side — JS must match.
+	if (/[\x00-\x20\x7f\\]/.test(raw)) return '';
 	if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
 	if (/^https?:\/\//i.test(raw)) return raw;
 	return '';
 }
+
+const safeUrl = safeSearchUrl;
 
 function queryLength(query) {
 	return [...query].length;

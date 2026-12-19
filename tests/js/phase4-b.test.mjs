@@ -115,7 +115,10 @@ describe('desktop megamenu', () => {
 	it('keyboard: Enter opens+focuses, Escape closes+refocuses, arrows move', () => {
 		const f = fixture();
 		const api = initMegaMenu(f.root, { document: f.doc, window: { innerWidth: 1280, addEventListener: vi.fn(), removeEventListener: vi.fn() } });
-		f.trigger.dispatch('keydown', { key: 'Enter' });
+		// Keydown bubbles trigger -> root in a real browser; the
+		// single root listener handles it (fix round 1 removed
+		// the duplicate trigger listener).
+		f.root.dispatch('keydown', { key: 'Enter', target: f.trigger });
 		expect(api.isOpen()).toBe(true);
 		expect(f.doc.activeElement).toBe(f.contents[0].children[0]);
 		f.doc.activeElement.dispatch('keydown', { key: 'Escape' });
