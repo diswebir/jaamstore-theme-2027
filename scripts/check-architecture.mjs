@@ -49,25 +49,30 @@ function walk(dir, out = []) {
 // as written in PHP source). Comments stripped.
 export function phpModuleEdges(coreSrc) {
   const edges = new Map();
-  for (const mod of readdirSync(coreSrc, { withFileTypes: true })
-    .filter((e) => e.isDirectory()).map((e) => e.name)) {
+  const dirs = readdirSync(coreSrc, { withFileTypes: true })
+    .filter((e) => e.isDirectory()).map((e) => e.name);
+  // PHP class/namespace names are case-insensitive (fix4 #5):
+  // canonicalize the module segment against the real dirs.
+  const canon = new Map(dirs.map((d) => [d.toLowerCase(), d]));
+  for (const mod of dirs) {
     edges.set(mod, new Set());
     for (const file of walk(join(coreSrc, mod))) {
       const text = readFileSync(file, 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/^\s*\/\/.*$/gm, '');
       const add = (dep) => {
-        if (dep && dep !== mod) edges.get(mod).add(dep);
+        const c = dep && canon.get(dep.toLowerCase());
+        if (c && c !== mod) edges.get(mod).add(c);
       };
       for (const m of text.matchAll(
-        /JaamStoreCore\\{1,2}([A-Za-z]+)(?:\\{1,2}|[;,\s)'"])/g)) {
+        /JaamStoreCore\\{1,2}([A-Za-z]+)(?:\\{1,2}|[;,\s)'"])/gi)) {
         add(m[1]);
       }
       for (const m of text.matchAll(
-        /\buse\s+(?:function\s+|const\s+)?JaamStoreCore\\\{([^}]+)\}/g)) {
+        /\buse\s+(?:function\s+|const\s+)?JaamStoreCore\\\{([^}]+)\}/gi)) {
         for (const entry of m[1].split(',')) {
           const dep = entry.trim()
-            .replace(/^(?:function|const)\s+/, '')
+            .replace(/^(?:function|const)\s+/i, '')
             .match(/^([A-Za-z]+)(?:\\|\s|$)/);
           if (dep) add(dep[1]);
         }
@@ -97,6 +102,14 @@ export function moduleCycles(edges, subset) {
   };
   for (const node of subset) dfs(node, []);
   return cycles;
+}
+
+// Relative JS import specifiers, every quote style (fix4 #6:
+// double-quote/backtick imports escaped the cycle guard).
+export function jsImportSpecs(text) {
+  const clean = text.replace(/\/\*[\s\S]*?\*\//g, '');
+  const re = /(?:from\s*|import\s*\(\s*|import\s+)['"`](\.[^'"`)\s]+)['"`]/g;
+  return [...clean.matchAll(re)].map((m) => m[1]);
 }
 
 export function checkArchitecture(baseDir = root) {
@@ -163,12 +176,9 @@ export function checkArchitecture(baseDir = root) {
   const edges = new Map();
   for (const abs of jsFiles) {
     const relPath = relative(theme, abs).split(sep).join('/');
-    const text = readFileSync(abs, 'utf8')
-      .replace(/\/\*[\s\S]*?\*\//g, '');
     const deps = [];
-    const re = /(?:from\s*|import\s*\(\s*|import\s+)'?(\.[^'")\s]+)'?/g;
-    for (const m of text.matchAll(re)) {
-      const spec = m[1].split(/[?#]/)[0];
+    for (const raw of jsImportSpecs(readFileSync(abs, 'utf8'))) {
+      const spec = raw.split(/[?#]/)[0];
       if (!spec.endsWith('.js')) continue;
       deps.push(posix.normalize(
         posix.join(posix.dirname(relPath), spec)));

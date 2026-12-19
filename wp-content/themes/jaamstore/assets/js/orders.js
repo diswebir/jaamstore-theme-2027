@@ -760,10 +760,30 @@
           .then(function (result) {
             btn.setAttribute('aria-pressed', 'true');
             btn.textContent = 'به علاقه‌مندی‌ها اضافه شد';
-            getCards(result.ids).then(function () {
+            // Catalog failure after toggle: render Store
+            // truth + revive button + retry via load (fix4 #3);
+            // focus only if it never left the rail.
+            return getCards(result.ids).then(function () {
+              var a = document.activeElement;
               render(result.ids);
-              var next = grid.querySelector('[data-wish-remove]');
-              if (next) next.focus();
+              if (!a || a === document.body || rail.contains(a)) {
+                var next = grid.querySelector('[data-wish-remove]');
+                if (next) next.focus();
+              }
+            }).catch(function (err) {
+              var a = document.activeElement;
+              render(result.ids);
+              setBusy(btn, false);
+              wError.innerHTML = esc(errText(err))
+                + ' <button type="button" data-wish-retry>'
+                + 'تلاش دوباره</button>';
+              var retry = wError.querySelector('[data-wish-retry]');
+              if (retry) {
+                retry.addEventListener('click', load);
+                if (!a || a === document.body || rail.contains(a)) {
+                  retry.focus();
+                }
+              }
             });
           })
           .catch(function (err) {

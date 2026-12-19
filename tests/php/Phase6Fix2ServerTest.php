@@ -803,6 +803,39 @@ final class Phase6Fix2ServerTest extends TestCase
             $this->db->idem['user:88|' . $key]['status']);
     }
 
+    // ---- fix4 #1 '+' in any position keeps mobile identity ----
+    public function testMidPlusMobilesNormalizeAndCount(): void
+    {
+        foreach (['0912+3456789', '+09123456789', '09123456789+',
+                  '++989123456789', '+98+9123456789',
+                  '0098+9123456789', '0912+345+6789'] as $form) {
+            self::assertSame('09123456789',
+                OrderInput::normalizeMobile($form), $form);
+            self::assertContains($form,
+                CouponUsageGuard::mobileForms('09123456789'), $form);
+        }
+        // Legacy mid-plus row: counted, and a repeat with the
+        // mid-plus form + fresh email (mode-2 guest) is blocked;
+        // trace compares normalized on both sides.
+        $legacy = new Phase6Fix2Order(2, 'completed',
+            '0912+3456789', 'old@example.test', ['once']);
+        $this->ordersHandler([$legacy]);
+        self::assertSame(1, CouponUsageGuard::countGuestUsage(
+            $this->db, 'once', 'mobile:09123456789', true, 1));
+        $coupon = new Phase6Fix2Coupon(perUser: 1, usedBy: []);
+        self::assertTrue(CouponUsageGuard::usageExceeded(
+            $this->db, $coupon, 0, '0912+3456789',
+            'fresh@example.test'));
+        $order = new Phase6Fix2Order(3, 'pending', '0912+3456789');
+        CouponUsageGuard::normalizeOrderPhone($order);
+        self::assertSame('09123456789', $order->phone);
+        self::assertSame(
+            OrderInput::normalizeMobile('0912+3456789'),
+            OrderInput::normalizeMobile($legacy->phone));
+        self::assertSame(['mobile:09123456789', 'email:a@b.ir'],
+            CouponUsageGuard::guestIdentities('0912+3456789', 'a@b.ir'));
+    }
+
     // ---- fix3 #7 transfer race: completed between copy/delete ----
     public function testTransferRaceCompletedRowNotDeleted(): void
     {

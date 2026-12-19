@@ -2,7 +2,7 @@
   "files": {
     "assets/js/archive-filters.js": {
       "bytes": 22633,
-      "sha256": "a010df737b4f179fdc4fb829d019ab40eb67fad009ef5145154ae74de25234c0",
+      "sha256": "b4db8e248a8bfae6280a74f62e0c599bca524af11ed8b31084316ab03e503863",
       "gzip": 5343
     },
     "assets/js/archive-render.js": {
@@ -17,27 +17,27 @@
     },
     "assets/js/compare-picker.js": {
       "bytes": 11975,
-      "sha256": "47b882ebb4dfd1814c0fee9c56371ff4846b406b3940b35c11400fcc671a8eaf",
+      "sha256": "42889542b224626fc0830d60c1caec6c37f92735de7a4912c082507d1b529ce6",
       "gzip": 2926
     },
     "assets/js/compare-store.js": {
       "bytes": 6873,
-      "sha256": "adb9eee29b5e7e192aa742d84abf54185ec36bc4f290ab669c2414f277ca9016",
+      "sha256": "20042778aa05f87b0184448de53abe0dab8c9afb124f732fe31d3f9b1815c653",
       "gzip": 1388
     },
     "assets/js/compare-tray.js": {
-      "bytes": 6842,
-      "sha256": "2b0a0ec99ea8a904bce9695eefe6308cf761a4a9bcfb30bf12a315a7a5e5d552",
-      "gzip": 1827
+      "bytes": 7056,
+      "sha256": "2d57dada6da98f5fa7baba9ddeda32e74b9cf8ce235717e4dec0e0ba2a2a90e6",
+      "gzip": 1852
     },
     "assets/js/compare.js": {
-      "bytes": 12736,
-      "sha256": "70484f50d77df84258a772c9df6b038d8029108f0c30a3fa19719dd991a8fa60",
-      "gzip": 3194
+      "bytes": 13322,
+      "sha256": "39f6eb4a45e1ad4c8a83b8d1aadd8bb693f478ae67075b39812741e2c0c941f1",
+      "gzip": 3277
     },
     "assets/js/daily-price.js": {
       "bytes": 8843,
-      "sha256": "bfb98d524c034590e223b5a962b9e3a8539d7e67860c393a50ecd322411f63df",
+      "sha256": "75e6c84a878a7e84e002bb778d1188c37e8934a4b3e21c1d775a747f4f798a8b",
       "gzip": 2661
     },
     "assets/js/gallery.js": {
@@ -52,28 +52,28 @@
     },
     "assets/js/hero-slider.js": {
       "bytes": 3481,
-      "sha256": "27440cc6a0e5be457ac2e5aad64cf1762c32a454b3f118b6a1be7a70385140cc",
-      "gzip": 1012
+      "sha256": "a9d616fdb0a8597638128c3ef97f8fd910b37ab4e71cd706a4e456064cc64993",
+      "gzip": 1013
     },
     "assets/js/main.js": {
-      "bytes": 10885,
-      "sha256": "cceba83b970b0f94199d3ebac75663e378168a5abae93b857fd54611b041fe43",
-      "gzip": 2417
+      "bytes": 10740,
+      "sha256": "c17bf18f08bd43472f5a73a863b88154e86ddc9b57a8a28962e253f5a380adac",
+      "gzip": 2395
     },
     "assets/js/megamenu.js": {
       "bytes": 8070,
-      "sha256": "abeb58f35908e6b05a063a0880c2857bbda785146480b08a0de76cc942f8a9ab",
+      "sha256": "082d59f844d81edb76e7fc6644e56ae28408c2a561d82ad5fe9e51a52ae69fe7",
       "gzip": 1807
     },
     "assets/js/navigation.js": {
-      "bytes": 4504,
-      "sha256": "fcddc0238e01badd124076fc618fd93b61a374cc7ccf6b242281409ded8bfa31",
-      "gzip": 1209
+      "bytes": 4458,
+      "sha256": "891310fb5cc48aba78c5e8148c3f879cb1679fbae6adb00ef54b9ede784ad97f",
+      "gzip": 1198
     },
     "assets/js/orders.js": {
-      "bytes": 30884,
-      "sha256": "e8906c4ea2da9044fc054fd61987707705bd1895bfb4943e1ecb75a69ee12189",
-      "gzip": 5903
+      "bytes": 31803,
+      "sha256": "db6319bd5a39552258bd3fe5048bf7dc7d5c8fb27a33175bb49a59354d82e45d",
+      "gzip": 5954
     },
     "assets/js/product-card.js": {
       "bytes": 11127,
@@ -92,13 +92,13 @@
     },
     "assets/js/sticky-buy.js": {
       "bytes": 2392,
-      "sha256": "eee4f44c6d1e246521d0cb2cf24df0caff83828435b53bb785e1e5efbb28fec1",
-      "gzip": 688
+      "sha256": "f3d9984329a3878a71cc76762148c0536fb47852bcf1ad8a2afe3d1b8eb20055",
+      "gzip": 687
     },
     "assets/js/store.js": {
-      "bytes": 25744,
-      "sha256": "04b7fb72244b31b92b2b0aacde90247b7d58f0c872e09ba24937e90040362a67",
-      "gzip": 5091
+      "bytes": 25623,
+      "sha256": "4e8ae27bcdcd9ba9fa5dd93acc7881c24e3ab7a1da17b57d841be17b29bae02b",
+      "gzip": 5049
     },
     "assets/js/timings.js": {
       "bytes": 1617,

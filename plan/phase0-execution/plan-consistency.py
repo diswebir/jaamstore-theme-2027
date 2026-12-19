@@ -424,6 +424,9 @@ ALLOW8 = {
     ('plan/phase6-execution/audit-round-3/synthesis.md', 'per_page-cap'): ('سنتز ممیزی دور ۳ فاز ۶: شرح نقص تاریخی مقدار درخواستی ریل wishlist، قرارداد حاکم نیست (اصلاح دور ۳ فاز ۶)', 'historical per_page=8'),
     ('plan/phase6-execution/audit-round-3/seo-perf.md', 'budget'): ('گزارش ممیزی دور ۳ فاز ۶ (SEO/پرف): اندازه‌گیری شاهدی JS وو مسیر سفارش در برابر ردیف حاکم README §7، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۳ فاز ۶)', '76,886 بایت gzip'),
     ('plan/phase6-execution/audit-round-3/wp-woo.md', 'budget'): ('گزارش ممیزی دور ۳ فاز ۶ (WP/Woo): نقل ردیف حاکم README §7 و اندازه‌گیری شاهدی JS وو مسیر سفارش، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۳ فاز ۶)', ('«≤۲۰KB قالب (+JS وو جدا گزارش)»', 'JS قالب 11880 زیر سقف ۲۰KB', 'JS وو مسیر سفارش 76886 بایت gzip')),
+    ('plan/phase6-execution/audit-round-4/pm.md', 'budget'): ('گزارش ممیزی دور ۴ فاز ۶ (PM): اندازه‌گیری شاهدی JS وو مسیر سفارش در برابر ردیف حاکم README §7، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۴ فاز ۶)', 'معافیت JS وو/jQuery مسیر سفارش (76886 بایت gzip سبد/تسویه)'),
+    ('plan/phase6-execution/audit-round-4/seo-perf.md', 'budget'): ('گزارش ممیزی دور ۴ فاز ۶ (SEO/پرف): اندازه‌گیری شاهدی JS وو مسیر سفارش در برابر ردیف حاکم README §7، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۴ فاز ۶)', '76,886 بایت gzip'),
+    ('plan/phase6-execution/audit-round-4/wp-woo.md', 'budget'): ('گزارش ممیزی دور ۴ فاز ۶ (WP/Woo): اندازه‌گیری شاهدی JS وو مسیر سفارش در برابر ردیف حاکم README §7، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۴ فاز ۶)', 'JS وو+jQuery مسیر سفارش 76886 بایت gzip'),
 }
 # BEGIN allowlist-line-hashes (scripts/refresh-allowlist-hashes.py)
 # اثرانگشت = sha256 خط کامل (strip)؛ زیررشته به‌تنهایی معاف نمی‌کند.
@@ -536,6 +539,9 @@ ALLOW8_LINE_HASHES = {
     ('plan/phase6-execution/audit-round-3/synthesis.md', 'per_page-cap'): ("83b991b1a1f827b4bd4ad66d9f20720d8d2f4a37b8e602982522bd1e1fc843a9",),
     ('plan/phase6-execution/audit-round-3/seo-perf.md', 'budget'): ("96122e2d2e6c9bac41141422a02fc31720df1d8b29d72e62ce162c8194586928",),
     ('plan/phase6-execution/audit-round-3/wp-woo.md', 'budget'): ("cc8fa5345e82103880071c21d9ab82332723125f3bae7e83b955b2614327a98a", "44090ec141c2ed82feec9ae0476bdb07f828e601d22640e20bbd733d5c8a9428", "2dd003ec32407ab8ec29a87266a0647976c227aa8013c5c33dd9707d2ddab086"),
+    ('plan/phase6-execution/audit-round-4/pm.md', 'budget'): ("dddbf5d422f6db2562db39307e506f15dfc68819bc5d514db4cda650d89840b6",),
+    ('plan/phase6-execution/audit-round-4/seo-perf.md', 'budget'): ("37ada8725f32a50d6c05bfacbab1dc561b7eebe0ded08ebb874ac53c1a1edcb4",),
+    ('plan/phase6-execution/audit-round-4/wp-woo.md', 'budget'): ("f75de6fddda055cf5614049a9978b85a40bb28c18bbd45b90bcbde7ebebd8f2a",),
 }
 ALLOW_NEGATION_LINE_HASHES = {
     'plan/00-discovery-and-architecture/04-contracts-and-data-model.md': ("9a35e6c3f71240966b74e56adaefd931708d83c66e9436188e5e92930e08d894", "ebdb238021201a9d18e951ae2a533b3544bfd1c9df1c1c43ba8bd04417d8bbd7", "e7a8aa5170def558b58f50d6965a04a0db5c6586621fbdeff8654f6add13c6ec", "b4e0a0d8fb67024508703dfaebb1a28e67ccbdf75f5a96962955bd86f4ce1aca", "15c2dba653935ad90b00199c676b1f08fbf639db623e02b5ea7c3e3e2844f334", "01a72b3b21b01e2eae6f1a6719d9a16fa3a3773250571f0a3791dee3d6fa7414", "478527940ab5d00615277a176be3d7c49e5747849450335e5323d8a6b62e979f", "c468ae2f82298d157e8b91affc8d0fce8bd560b3fbe1de86ec84ed15bf33a5a6", "80bbcd60b1f5895bb51b4c01bb0222199c5a71f47bea662472b87db2d5bbf67c", "80ac4e069fa161a3af1d76f076fae53c13037408c52ded2f5eac3da930b63505"),

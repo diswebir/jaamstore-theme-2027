@@ -13,7 +13,7 @@
 import {
 	readCompareIds, removeFromCompare, resolveStore, showToast,
 	subscribeStore,
-} from './compare-store.js?ver=1.0.0+1d7844d3';
+} from './compare-store.js?ver=1.0.0+8c5a9042';
 
 /** Persian search normalization (ی/ي، ک/ك، ZWNJ, digits, case). */
 export function normalizeFa(text) {
@@ -217,7 +217,7 @@ export function initComparePage(root, options = {}) {
 	// rail approaches the viewport, not in first load.
 	let pickerPromise = null;
 	const loadPicker = () => {
-		pickerPromise ??= import('./compare-picker.js?ver=1.0.0+1d7844d3')
+		pickerPromise ??= import('./compare-picker.js?ver=1.0.0+8c5a9042')
 			.then(({ initComparePicker }) => initComparePicker(
 				doc.querySelector('[data-compare-picker]'),
 				{ ...options, store }))
@@ -320,16 +320,33 @@ export function initComparePage(root, options = {}) {
 		} catch { return []; }
 	})();
 	let baseline = null; // visitor ids at first loaded snapshot
+	let preLoadAdded = []; // picker adds settled before load
 	const onStoreIds = (ids, state) => {
 		const loaded = state?.loaded
 			?? store?.getState?.()?.loaded ?? ids.length > 0;
-		if (!loaded) return;
+		if (!loaded) {
+			// Add-before-load (fix4 #4): remember ids the visitor
+			// added to a shared board; first snapshot equality
+			// must not swallow them (remove had sharedTouched).
+			if (sharedIds.length && baseline === null) {
+				preLoadAdded = ids.filter((id) => !sharedIds.includes(id));
+			}
+			return;
+		}
 		if (baseline === null) {
 			baseline = ids.join(',');
-			if (sharedIds.length
-				&& (sharedTouched
-					|| renderedIds().join(',') === sharedIds.join(','))) {
-				return; // shared board (as left by visitor) stands
+			if (sharedIds.length) {
+				const added = preLoadAdded.filter((id) => ids.includes(id)
+					&& !renderedIds().includes(id));
+				preLoadAdded = [];
+				if (added.length) {
+					rebuild([...renderedIds(), ...added].slice(0, 4));
+					return;
+				}
+				if (sharedTouched
+					|| renderedIds().join(',') === sharedIds.join(',')) {
+					return; // shared board (as left by visitor) stands
+				}
 			}
 		}
 		syncFromStore(ids);

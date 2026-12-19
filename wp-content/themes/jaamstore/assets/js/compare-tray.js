@@ -27,9 +27,10 @@ export function initCompareTray(root, options = {}) {
 		|| el.dataset.restBase || '';
 	const fetch = options.fetch || globalThis.fetch;
 	const storage = options.sessionStorage || globalThis.sessionStorage;
-	const list = el.querySelector('[data-tray-products]');
-	const counter = el.querySelector('[data-tray-counter]');
-	const toggle = el.querySelector('[data-tray-toggle]');
+	const q = (s) => el.querySelector(s);
+	const list = q('[data-tray-products]');
+	const counter = q('[data-tray-counter]');
+	const toggle = q('[data-tray-toggle]');
 	let capsule = false;
 	try { capsule = storage?.getItem(PREF_KEY) === '1'; } catch { /* private mode */ }
 	let lastKey = '';
@@ -40,15 +41,15 @@ export function initCompareTray(root, options = {}) {
 
 	const readIds = () => {
 		const ids = store?.getState?.()?.compare?.ids
-			?? store?.state?.compare?.ids ?? [];
+			?? store?.state?.compare?.ids;
 		return Array.isArray(ids) ? ids.slice(0, 4) : [];
 	};
 
 	function applyCap() {
 		el.classList.toggle('is-user-capsule', capsule);
-		toggle?.setAttribute('aria-expanded', String(!capsule));
+		toggle?.setAttribute('aria-expanded', !capsule);
 		toggle?.setAttribute('aria-label',
-			capsule ? 'باز کردن نوار مقایسه' : 'کوچک کردن نوار مقایسه');
+			`${capsule ? 'باز' : 'کوچک'} کردن نوار مقایسه`);
 		bars()?.setTrayPreferred?.(!capsule);
 	}
 
@@ -64,13 +65,10 @@ export function initCompareTray(root, options = {}) {
 			const item = doc.createElement('div');
 			item.dataset.trayItem = String(id);
 			if (card?.image?.src) {
-				const img = doc.createElement('img');
-				img.src = card.image.src;
-				img.alt = '';
-				img.width = 37;
-				img.height = 37;
-				img.loading = 'lazy';
-				item.append(img);
+				item.append(Object.assign(doc.createElement('img'), {
+					src: card.image.src, alt: '', width: 37,
+					height: 37, loading: 'lazy',
+				}));
 			}
 			const name = doc.createElement('span');
 			// Never an empty label: before the catalog answers
@@ -95,17 +93,26 @@ export function initCompareTray(root, options = {}) {
 			return item;
 		}));
 		if (focusId) {
-			(el.querySelector(`[data-tray-remove="${focusId}"]`)
-				|| el.querySelector('[data-tray-remove]')
-				|| toggle)?.focus?.();
+			(q(`[data-tray-remove="${focusId}"]`)
+				|| q('[data-tray-remove]') || toggle)?.focus?.();
 		}
 	}
 
 	async function render(ids) {
-		el.hidden = ids.length === 0;
-		if (counter) {
-			counter.textContent = `${faNum(ids.length)} از ۴ محصول`;
+		// Rescue BEFORE hiding (fix4 #2): optimistic emit and
+		// external emptying (auth-loss) land here too; only when
+		// focus is still inside the tray, so a user who already
+		// tabbed away during the pending request keeps focus.
+		// Wishlist has no compare trigger: h1/#main is target.
+		const hadFocus = !ids.length && el.contains?.(doc.activeElement);
+		el.hidden = !ids.length;
+		if (hadFocus) {
+			const t = doc.querySelector('[data-jaam-compare],'
+				+ '[data-jaam-card-action="compare"],h1,[id="main"]');
+			t?.setAttribute?.('tabindex', '-1');
+			t?.focus?.();
 		}
+		if (counter) counter.textContent = `${faNum(ids.length)} از ۴ محصول`;
 		applyCap();
 		bars()?.update?.();
 		const key = ids.join(',');
@@ -117,11 +124,9 @@ export function initCompareTray(root, options = {}) {
 		draw(ids); // names fill in when the catalog answers
 		if (!base || !fetch) return;
 		try {
-			const res = await fetch(
-				`${base.replace(/\/$/, '')}/catalog`
-				+ `?context=catalog&ids=${encodeURIComponent(ids.join(','))}`,
-				{ headers: { Accept: 'application/json' },
-					credentials: 'same-origin' });
+			// Same-origin credentials are the fetch default.
+			const res = await fetch(`${base.replace(/\/$/, '')}/catalog`
+				+ `?context=catalog&ids=${encodeURIComponent(ids.join(','))}`);
 			if (!res.ok) throw new Error('catalog failed');
 			const payload = await res.json();
 			if (key !== lastKey) return; // stale response
@@ -141,13 +146,13 @@ export function initCompareTray(root, options = {}) {
 	// EVERY tray action shows aria-disabled (item 1: the
 	// global busy guard must not silently swallow a click on
 	// an enabled-looking second remove).
-	const mark = (on) => el
-		.querySelectorAll('button')
+	const mark = (on) => el.querySelectorAll('button')
 		.forEach((b) => b.setAttribute('aria-disabled', on));
 	el.addEventListener('click', async (event) => {
-		const remove = event.target.closest?.('[data-tray-remove]');
-		const clear = event.target.closest?.('[data-tray-clear]');
-		if (remove || clear) {
+		const btn = event.target.closest?.(
+			'[data-tray-remove],[data-tray-clear]');
+		const remove = btn?.dataset.trayRemove ? btn : null;
+		if (btn) {
 			if (busy) return;
 			busy = true;
 			mark(true);
@@ -158,15 +163,10 @@ export function initCompareTray(root, options = {}) {
 					: store?.clearCompare?.());
 			} catch { /* Store toasted + rolled back */ }
 			busy = false;
+			// Focus rescue already ran in render() at hide time
+			// (fix4 #2); no unconditional post-settle focus steal.
 			render(readIds());
 			mark(false);
-			// Tray emptied (clear OR last remove): the clicked
-			// button is now hidden — land focus on a compare
-			// trigger, never body (item 1).
-			if (el.hidden) {
-				doc.querySelector('[data-jaam-compare],'
-					+ '[data-jaam-card-action="compare"]')?.focus?.();
-			}
 			return;
 		}
 		if (!busy && event.target.closest?.('[data-tray-toggle]')) {
@@ -177,10 +177,8 @@ export function initCompareTray(root, options = {}) {
 		}
 	});
 
-	const off = store?.subscribe
-		? store.subscribe((snap) => render(
-			(snap?.compare?.ids || []).slice(0, 4)))
-		: () => {};
+	const off = store?.subscribe?.((snap) => render(
+		(snap?.compare?.ids || []).slice(0, 4))) || (() => {});
 	render(readIds());
 	return {
 		render,

@@ -32,10 +32,10 @@ const COMPARE_CAP = 4;
 const WISHLIST_CAP = 100;
 const LEGACY_KEYS = ['jaam_cart', 'cart', 'jaamstore_cart'];
 const MIGRATED_FLAG = 'jaam_cart_migrated_v1';
-const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
 export function faNumber(value) {
-	return String(value).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+	return String(value).replace(/[0-9]/g, (d) => FA_DIGITS[d]);
 }
 
 function uuid(random = globalThis.crypto) {
@@ -45,8 +45,7 @@ function uuid(random = globalThis.crypto) {
 	bytes[6] = (bytes[6] & 0x0f) | 0x40;
 	bytes[8] = (bytes[8] & 0x3f) | 0x80;
 	const hex = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
-	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}`
-		+ `-${hex.slice(16, 20)}-${hex.slice(20)}`;
+	return hex.replace(/(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 }
 
 const emptyCart = () => ({
@@ -56,14 +55,14 @@ const emptyCart = () => ({
 
 function deepFreeze(value) {
 	if (value && typeof value === 'object') {
-		for (const child of Object.values(value)) deepFreeze(child);
+		Object.values(value).forEach(deepFreeze);
 		Object.freeze(value);
 	}
 	return value;
 }
 
 export function createStore(deps = {}) {
-	const fetchImpl = deps.fetch || ((...args) => fetch(...args));
+	const fetchImpl = deps.fetch || ((...a) => fetch(...a));
 	const toast = deps.toast || null;
 	const storage = deps.storage
 		|| (typeof localStorage !== 'undefined' ? localStorage : null);
@@ -102,7 +101,7 @@ export function createStore(deps = {}) {
 	}
 	function emit() {
 		const snap = snapshot();
-		for (const listener of listeners) listener(snap);
+		listeners.forEach((listener) => listener(snap));
 	}
 	function subscribe(listener) {
 		listeners.add(listener);
@@ -513,10 +512,9 @@ export function createStore(deps = {}) {
 		let legacyKey = null;
 		for (const keyName of LEGACY_KEYS) {
 			const raw = storage.getItem(keyName);
-			if (raw) {
-				try { legacy = JSON.parse(raw); legacyKey = keyName; } catch { /* drop */ }
-				break;
-			}
+			if (!raw) continue;
+			try { legacy = JSON.parse(raw); legacyKey = keyName; } catch { /* drop */ }
+			break;
 		}
 		if (!legacy) {
 			storage.setItem(MIGRATED_FLAG, '1');

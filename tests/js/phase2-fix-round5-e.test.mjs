@@ -50,16 +50,16 @@ describe('fix round 5 E: GW9 growth-cap gate', () => {
     // +1 PriceGuardClassicArchive capped at fix round 5,
     // +1 PriceGuardHookManifest capped at phase-4 fix round 1
     // (guard 582 -> 406 by extraction, baseline NOT raised).
-    expect(Object.keys(baseline.files)).toHaveLength(167); // +8 phase-5 core (E), +4 fix3, +2 phase-6 fix1 seams (OrderRoutes, ClientConfig), +41 phase-6 fix2 birth caps (item 19), +6 phase-6 fix3 hub caps (item 12)
+    expect(Object.keys(baseline.files)).toHaveLength(189); // +8 phase-5 core (E), +4 fix3, +2 phase-6 fix1 seams (OrderRoutes, ClientConfig), +41 phase-6 fix2 birth caps (item 19), +6 phase-6 fix3 hub caps (item 12), +22 phase-6 fix4 remaining phase-6 files (audit r4 E3)
     expect(baseline.files[
       'wp-content/plugins/jaamstore-core/src/Security/StoreApiPriceGuard.php'
     ]).toBe(530);
     expect(Object.keys(baseline.files).filter((f) => f.includes(
       '/src/Catalog/') || f.includes('/src/Security/')
-      || f.includes('/src/Migration/'))).toHaveLength(97); // +6 phase-5 Catalog (E), +1 fix3 Security seam, +3 phase-6 fix2 Security birth caps
+      || f.includes('/src/Migration/'))).toHaveLength(99); // +6 phase-5 Catalog (E), +1 fix3 Security seam, +3 phase-6 fix2 Security birth caps, +2 phase-6 fix4 Catalog caps (ComparisonBoard, SpecCanonicalizer)
     const { rows, failures } = checkGrowthCap(root);
     expect(failures).toEqual([]);
-    expect(rows).toHaveLength(167);
+    expect(rows).toHaveLength(189);
     for (const row of rows) expect(row.delta).toBeLessThanOrEqual(50);
   });
 

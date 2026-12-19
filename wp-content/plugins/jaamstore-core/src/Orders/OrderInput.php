@@ -31,9 +31,11 @@ final class OrderInput
     /**
      * Normalize an Iranian mobile to 09xxxxxxxxx: Persian/Arabic
      * digits to Latin, every WooCommerce-allowed phone separator
-     * dropped (whitespace incl. tab, . / _ # - parentheses;
-     * WC_Validation::is_phone_format, phase6 fix3 #6 — a dotted
-     * form must not zero the guest identity), +98/0098/98 prefix
+     * dropped (whitespace incl. tab, . / _ # - parentheses and
+     * '+' in ANY position; WC_Validation::is_phone_format allows
+     * it anywhere, phase6 fix3 #6 + fix4 #1 — a dotted or
+     * mid-plus form must not zero the guest identity),
+     * 0098/98 prefix
      * folded. Returns '' when the result is not a valid mobile.
      * The one normalizer for order, trace and coupon identity.
      */
@@ -45,10 +47,8 @@ final class OrderInput
             '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
             '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
         ]);
-        $digits = preg_replace('/[\s.\/_#()\-]/', '', $digits) ?? '';
-        if (str_starts_with($digits, '+98')) {
-            $digits = '0' . substr($digits, 3);
-        } elseif (str_starts_with($digits, '0098')) {
+        $digits = preg_replace('/[\s.\/_#()\-+]/', '', $digits) ?? '';
+        if (str_starts_with($digits, '0098')) {
             $digits = '0' . substr($digits, 4);
         } elseif (preg_match('/^98(9\d{9})$/', $digits, $m)) {
             $digits = '0' . $m[1];

@@ -9,7 +9,7 @@
  * button without a valid variation). Timing constant is owned by
  * timings.js (§4.4); no number is reprinted here.
  */
-import { STICKY_BUY_DELAY_MS } from './timings.js?ver=1.0.0+1d7844d3';
+import { STICKY_BUY_DELAY_MS } from './timings.js?ver=1.0.0+8c5a9042';
 
 export function shouldShowSticky({ buyBoxVisible, footerVisible }) {
 	return !buyBoxVisible && !footerVisible;

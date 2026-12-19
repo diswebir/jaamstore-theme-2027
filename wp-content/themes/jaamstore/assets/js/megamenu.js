@@ -15,7 +15,7 @@ import {
 	MEGAMENU_EXIT_MS,
 	MEGAMENU_GROUP_SWITCH_MS,
 	MEGAMENU_SWITCH_MS,
-} from './timings.js?ver=1.0.0+1d7844d3';
+} from './timings.js?ver=1.0.0+8c5a9042';
 
 const DESKTOP_MIN = 960;
 

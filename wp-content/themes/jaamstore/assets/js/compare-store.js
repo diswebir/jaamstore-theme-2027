@@ -20,7 +20,7 @@
  */
 
 import { fetchCatalog as fetchCatalogAdapter } from
-	'./catalog-client.js?ver=1.0.0+1d7844d3';
+	'./catalog-client.js?ver=1.0.0+8c5a9042';
 
 export const COMPARE_MAX = 4;
 

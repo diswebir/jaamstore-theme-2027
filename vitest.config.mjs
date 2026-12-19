@@ -155,13 +155,18 @@ export default defineConfig({
         // Fix round 2 integration full-suite re-measure: all
         // above equal subset bounds except archive-render
         // 94.04/77.08, floor ratcheted 86/66 -> 92/75.
-        'wp-content/themes/jaamstore/assets/js/store.js': { lines: 88, branches: 70 },
+        // Fix round 4 re-ratchet (audit r4 QA): full-suite
+        // measured store 91.08/72.37, compare 96.92/75.84,
+        // tray 99.00/80.64, picker 97.23/81.21,
+        // compare-store 100/91.39, orders 94.03/72.59;
+        // floors ~2 points under, never lowered.
+        'wp-content/themes/jaamstore/assets/js/store.js': { lines: 89, branches: 71 },
         'wp-content/themes/jaamstore/assets/js/catalog-client.js': { lines: 78, branches: 66 },
-        'wp-content/themes/jaamstore/assets/js/compare.js': { lines: 93, branches: 69 },
-        'wp-content/themes/jaamstore/assets/js/compare-tray.js': { lines: 96, branches: 71 },
-        'wp-content/themes/jaamstore/assets/js/compare-picker.js': { lines: 94, branches: 78 },
-        'wp-content/themes/jaamstore/assets/js/compare-store.js': { lines: 97, branches: 88 },
-        'wp-content/themes/jaamstore/assets/js/orders.js': { lines: 88, branches: 65 },
+        'wp-content/themes/jaamstore/assets/js/compare.js': { lines: 95, branches: 74 },
+        'wp-content/themes/jaamstore/assets/js/compare-tray.js': { lines: 97, branches: 78 },
+        'wp-content/themes/jaamstore/assets/js/compare-picker.js': { lines: 95, branches: 79 },
+        'wp-content/themes/jaamstore/assets/js/compare-store.js': { lines: 98, branches: 89 },
+        'wp-content/themes/jaamstore/assets/js/orders.js': { lines: 92, branches: 70 },
         'wp-content/themes/jaamstore/assets/js/archive-render.js': { lines: 92, branches: 75 },
         'scripts/check-coverage.mjs': { lines: 80, branches: 65 },
         // Phase-2 fix round 4 (QA thin margin 75.75/75):

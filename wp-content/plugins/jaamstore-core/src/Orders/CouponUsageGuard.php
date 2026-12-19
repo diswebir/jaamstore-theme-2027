@@ -152,9 +152,9 @@ final class CouponUsageGuard
             . '%s' . substr($national, 6);
         $forms = [$mobile, '+98' . $national, '0098' . $national,
                   '98' . $national];
-        // Woo-allowed separators (fix3 #6): legacy rows stored
-        // dotted/slashed/etc. count too, not only space/dash.
-        foreach ([' ', '-', '.', '/', '_', '#', "\t"] as $sep) {
+        // Woo-allowed separators (fix3 #6, '+' fix4 #1): legacy
+        // rows stored dotted/slashed/mid-plus count too.
+        foreach ([' ', '-', '.', '/', '_', '#', "\t", '+'] as $sep) {
             $forms[] = sprintf($g434, $sep, $sep);
             $forms[] = substr($mobile, 0, 4) . $sep
                 . substr($mobile, 4, 2) . $sep
@@ -166,6 +166,10 @@ final class CouponUsageGuard
                 $forms[] = $prefix . $sep . $national;
             }
         }
+        // Non-prefix '+' legacy rows (fix4 #1).
+        array_push($forms, '+' . $mobile, $mobile . '+',
+            '++98' . $national, '+98+' . $national,
+            '0098+' . $national);
         $forms[] = '(' . substr($mobile, 0, 4) . ') '
             . substr($mobile, 4, 3) . '-' . substr($mobile, 7);
         $forms[] = '(' . substr($mobile, 0, 4) . ') '

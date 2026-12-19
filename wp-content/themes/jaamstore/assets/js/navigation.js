@@ -13,10 +13,10 @@
  * - back-to-top, smooth unless prefers-reduced-motion.
  */
 
-const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
 export function faDigits(value) {
-	return String(value).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
+	return String(value).replace(/[0-9]/g, (d) => FA_DIGITS[d]);
 }
 
 /** Keyboard is open when the visual viewport lost >120px of height. */

@@ -1,7 +1,7 @@
 /**
  * Front entry (JS-P1-T36/T37/T42; phase-6 fix rounds 1-2).
  * Served as type="module" (Enqueue MODULE_ENTRIES); imports
- * carry ?ver=1.0.0+1d7844d3 and Enqueue::modulePreload
+ * carry ?ver=1.0.0+8c5a9042 and Enqueue::modulePreload
  * prints the identical versioned URLs for the static graph.
  * Budget honesty (fix round 2 item 8): only toast/bars/
  * timings/navigation are static. Everything else is either
@@ -12,10 +12,10 @@
  * user intent, and the first intent is replayed, never lost.
  */
 
-import { createToast } from './ui/toast.js?ver=1.0.0+1d7844d3';
-import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+1d7844d3';
-import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+1d7844d3';
-import { initNavigation } from './navigation.js?ver=1.0.0+1d7844d3';
+import { createToast } from './ui/toast.js?ver=1.0.0+8c5a9042';
+import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+8c5a9042';
+import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+8c5a9042';
+import { initNavigation } from './navigation.js?ver=1.0.0+8c5a9042';
 
 const toast = createToast({ timings: TOAST_TIMINGS });
 const bars = createBarsCoordinator({
@@ -36,7 +36,7 @@ const navigation = initNavigation();
 let realModals = null;
 let modalsPromise = null;
 const loadModals = () => (modalsPromise ??=
-	import('./ui/modal.js?ver=1.0.0+1d7844d3')
+	import('./ui/modal.js?ver=1.0.0+8c5a9042')
 		.then(({ initModals }) => (realModals = initModals()))
 		.catch(() => { modalsPromise = null; return null; }));
 const modals = {
@@ -95,7 +95,7 @@ const startStore = () => {
 		storePromise.catch(() => {});
 		return storePromise;
 	}
-	storePromise = import('./store.js?ver=1.0.0+1d7844d3')
+	storePromise = import('./store.js?ver=1.0.0+8c5a9042')
 		.then(({ createStore, bindStoreDom, unifyStore }) => {
 			const store = createStore({
 				toast,
@@ -176,16 +176,12 @@ window.jaamStore = {
 	// load() joins the initial load (no second GET /state);
 	// refreshState() is the explicit fresh re-read.
 	load: () => ensureLoaded().then(() => window.jaamStore.getState()),
-	refreshState: queued('refreshState'),
-	api: queued('api'),
-	toggleWishlist: queued('toggleWishlist'),
-	toggleFavorite: queued('toggleFavorite'),
-	toggleCompare: queued('toggleCompare'),
-	clearWishlist: queued('clearWishlist'),
-	clearCompare: queued('clearCompare'),
-	addToCart: queued('addToCart'),
-	updateCartItem: queued('updateCartItem'),
 };
+for (const m of ['refreshState', 'api', 'toggleWishlist',
+	'toggleFavorite', 'toggleCompare', 'clearWishlist',
+	'clearCompare', 'addToCart', 'updateCartItem']) {
+	window.jaamStore[m] = queued(m);
+}
 window.jaamUi.store = window.jaamStore;
 if (jaamConfig.stateRoute) ensureLoaded().catch(() => {});
 const STATE_CONTROLS = '[data-jaam-card-action],[data-jaam-favorite],'
@@ -203,7 +199,7 @@ const searchForm = document.querySelector('[data-jaam-search]');
 if (searchForm) {
 	let searchLoading = null;
 	const loadHeaderSearch = () => {
-		searchLoading ??= import('./header-search.js?ver=1.0.0+1d7844d3')
+		searchLoading ??= import('./header-search.js?ver=1.0.0+8c5a9042')
 			.then(({ initHeaderSearch }) => {
 				window.jaamUi.headerSearch = initHeaderSearch(document, {
 					debounceMs: HEADER_SEARCH_DEBOUNCE_MS,
@@ -230,7 +226,7 @@ if (megaTrigger) {
 	let megaLoading = null;
 	const loadDesktopNav = (replay) => {
 		if (window.jaamUi.desktopNav) return replay?.(window.jaamUi.desktopNav);
-		megaLoading ??= import('./megamenu.js?ver=1.0.0+1d7844d3')
+		megaLoading ??= import('./megamenu.js?ver=1.0.0+8c5a9042')
 			.then(({ initDesktopNavigation }) =>
 				(window.jaamUi.desktopNav = initDesktopNavigation()))
 			.catch(() => { megaLoading = null; return null; });
@@ -268,7 +264,7 @@ const trayShell = document.querySelector('[data-compare-tray]');
 if (trayShell) {
 	let trayLoading = null;
 	const loadTray = () => {
-		trayLoading ??= import('./compare-tray.js?ver=1.0.0+1d7844d3')
+		trayLoading ??= import('./compare-tray.js?ver=1.0.0+8c5a9042')
 			.catch(() => { trayLoading = null; });
 	};
 	window.jaamStore.subscribe((snap) => {

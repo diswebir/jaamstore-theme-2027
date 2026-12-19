@@ -7,7 +7,7 @@
  * prefers-reduced-motion (instant switch there). Without JS the
  * server-rendered first slide stays visible.
  */
-import { heroDwellMs } from './timings.js?ver=1.0.0+1d7844d3';
+import { heroDwellMs } from './timings.js?ver=1.0.0+8c5a9042';
 
 export function initHeroSlider(root = document) {
   const slider = root.querySelector('[data-hero-slider]');

@@ -30,8 +30,8 @@ WP_TEST = Path(os.environ.get(
     "JAAM_WP_TEST", Path.home() / "workspace/wordpress-test"))
 BASE = os.environ.get("JAAM_LIVE_BASE", "http://127.0.0.1:8080").rstrip("/")
 MARKER = Path("/tmp/jaam-live-owner")
-BACKUP = WP_TEST / "jaam-phase6-fix3-backup.sql"
-OUTPUT = REPO / "plan/phase6-execution/fix-round-3/live-probe.txt"
+BACKUP = WP_TEST / "jaam-phase6-fix4-backup.sql"
+OUTPUT = REPO / "plan/phase6-execution/fix-round-4/live-probe.txt"
 PHP = WP_TEST / "runtime/php/php"
 SENTINEL = "987654321"
 LEAKS = [SENTINEL, "987,654,321", "۹۸۷٬۶۵۴٬۳۲۱", "۹۸۷۶۵۴۳۲۱"]
@@ -63,6 +63,18 @@ def robots_noindex(html):
                 "noindex" in attrs.get("content", "").lower():
             return True
     return False
+
+
+def _robots_parser_selftest():
+    """Durable parser asserts (fix4 #8): both quote styles,
+    meta-only (body text / description never counts)."""
+    assert robots_noindex("<meta name='robots' content='noindex'>")
+    assert robots_noindex('<meta name="robots" content="noindex, nofollow">')
+    assert robots_noindex('<META NAME="ROBOTS" CONTENT="NOINDEX">')
+    assert not robots_noindex('<p>noindex</p>')
+    assert not robots_noindex(
+        '<meta name="description" content="noindex">')
+    assert not robots_noindex('<meta name="robots" content="index">')
 
 
 def run(cmd, env=None, **kw):
@@ -235,6 +247,7 @@ echo json_encode([
 
 
 def main():
+    _robots_parser_selftest()
     try:
         fd = os.open(MARKER, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
@@ -411,6 +424,9 @@ def main():
             "honeypot": "", "form_token": form_token,
         }
         key = str(uuid.uuid4())
+        mail_before = int(wp("eval",
+            "echo count((array) get_option('jaam_probe_mail', []));"
+        ).stdout.strip() or 0)
         status, text, _ = http("POST", f"{rest}/orders", body,
                                {**auth, "Idempotency-Key": key})
         order = jload(text).get("data") or {}
@@ -428,7 +444,7 @@ def main():
               f"status={status} body={text[:200]}")
         count = wp("eval",
                    "echo count(wc_get_orders(['limit' => -1,"
-                   " 'billing_phone' => '" + mobile + "',"
+                   " 'billing_phone' => '" + mobile + "', 'orderby' => 'date', 'order' => 'DESC',"
                    " 'return' => 'ids']));").stdout.strip()
         check("order-single-row", count == "1", f"orders={count}")
 
@@ -473,6 +489,25 @@ def main():
         check("dotted-mobile-trace-and-coupon-identity",
               status_d == 200 and coupon_dotted == "1",
               f"trace={status_d} coupon_exceeded={coupon_dotted}")
+        # Mid-plus mobile (fix4 #1): Woo allows '+' anywhere;
+        # trace answers and mode-2 coupon guard sees prior use
+        # under a fresh email; legacy form is in mobileForms.
+        plus = mobile[:4] + "+" + mobile[4:]
+        status_p, _tp, _hp = http(
+            "POST", f"{rest}/orders/trace",
+            {"code": code, "mobile": plus}, auth)
+        coupon_plus = wp("eval",
+            "global $wpdb; $c = new WC_Coupon('probe6once');"
+            " echo \\JaamStoreCore\\Orders\\CouponUsageGuard"
+            "::usageExceeded($wpdb, $c, 0, '" + plus + "',"
+            " 'fresh-plus@example.test') ? '1' : '0';"
+            " echo ':' . (in_array('" + plus + "',"
+            " \\JaamStoreCore\\Orders\\CouponUsageGuard"
+            "::mobileForms('" + mobile + "'), true) ? '1' : '0');"
+        ).stdout.strip()
+        check("mid-plus-mobile-trace-and-coupon-identity",
+              status_p == 200 and coupon_plus == "1:1",
+              f"trace={status_p} coupon_exceeded/forms={coupon_plus}")
         # Session-create cap: cookieless invalid orders mint
         # no jaam_sessions rows (fix1 #8).
         def session_count():
@@ -515,14 +550,18 @@ def main():
         # Email end-to-end: seller mail captured for the order
         # (recipients may be empty in fixture; then claim row
         # must be failed/no_recipients, never silent).
+        # Order-scoped mail (fix4 #8): only entries captured
+        # since this order was placed, never the global log.
         mail_log = wp("eval",
-            "echo json_encode(get_option('jaam_probe_mail', []));"
+            "echo json_encode(array_slice((array) "
+            "get_option('jaam_probe_mail', []), "
+            + str(mail_before) + "));"
         ).stdout.strip()
         # Order-scoped claims (fix3 #13): this order's seller
         # AND customer claim rows, never the latest row.
         claim_state = wp("eval",
             "global $wpdb; $ids = wc_get_orders(['limit' => 1,"
-            " 'billing_phone' => '" + mobile + "',"
+            " 'billing_phone' => '" + mobile + "', 'orderby' => 'date', 'order' => 'DESC',"
             " 'return' => 'ids']); $oid = $ids ? (int) $ids[0] : 0;"
             " $rows = $wpdb->get_results($wpdb->prepare("
             "'SELECT channel, status FROM ' . $wpdb->prefix"
@@ -632,7 +671,11 @@ def main():
               and cart_now.get("total_toman", 0) < 100000000,
               f"total={cart_now.get('total_toman')}")
         # Trace gate: no nonce / bad Origin rejected, recovery
-        # via fresh /state nonce then trace succeeds.
+        # via fresh /state nonce then trace succeeds. Rate rows
+        # cleared first (fix4: dotted+mid-plus traces consumed
+        # the trace budget; gate recovery is not a rate check).
+        wp("eval", "global $wpdb; $wpdb->query('DELETE FROM '"
+           " . $wpdb->prefix . 'jaam_rate_limits');")
         status, text, _ = http("POST", f"{rest}/orders/trace",
                                {"code": code, "mobile": mobile}, {})
         gate1 = status == 403
@@ -765,7 +808,7 @@ def main():
         # product-wide count was satisfied by earlier orders.
         reserved = wp("eval",
             "global $wpdb; $ids = wc_get_orders(['limit' => 1,"
-            " 'billing_phone' => '" + mobile3 + "', 'return' => 'ids']);"
+            " 'billing_phone' => '" + mobile3 + "', 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids']);"
             " $oid = $ids ? (int) $ids[0] : 0;"
             " echo $oid . ':' . (int) $wpdb->get_var($wpdb->prepare("
             "'SELECT COUNT(*) FROM ' . $wpdb->prefix"
@@ -809,7 +852,7 @@ def main():
             # and coupon counting works there (fix2 #20).
             storage_probe = wp("eval",
                 "global $wpdb; $ids = wc_get_orders(['limit' => 1,"
-                " 'billing_phone' => '" + mobile4 + "',"
+                " 'billing_phone' => '" + mobile4 + "', 'orderby' => 'date', 'order' => 'DESC',"
                 " 'return' => 'ids']); $oid = $ids ? (int) $ids[0] : 0;"
                 " $posts = (int) $wpdb->get_var($wpdb->prepare("
                 "'SELECT COUNT(*) FROM ' . $wpdb->posts"

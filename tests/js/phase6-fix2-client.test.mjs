@@ -727,6 +727,13 @@ describe('item 8/10: JS budget honesty', () => {
 	// imports always; dynamic import() only when walking a
 	// lazy/auto chunk itself (its sub-chunks are session cost),
 	// never from a first-load entry (that is the lazy boundary).
+	// Every quote style (fix4 #6): double/backtick imports
+	// must not escape the budget graph or the cycle guard.
+	const importRes = (dynamic = false) => {
+		const res = [/(?:^|\n)\s*(?:import|export)\s+(?:[^'";]*?\sfrom\s*)?['"`](\.[^'"`]+)['"`]/g];
+		if (dynamic) res.push(/\bimport\(\s*['"`](\.[^'"`]+)['"`]/g);
+		return res;
+	};
 	const graph = (entry, dynamic = false) => {
 		const seen = new Set(); const queue = [entry];
 		while (queue.length) {
@@ -734,9 +741,7 @@ describe('item 8/10: JS budget honesty', () => {
 			if (seen.has(file)) continue;
 			seen.add(file);
 			const src = read(`${theme}/${file}`).replace(/\/\*[\s\S]*?\*\//g, '');
-			const res = [/(?:^|\n)\s*(?:import|export)\s+(?:[^'";]*?\sfrom\s*)?'(\.[^']+)'/g];
-			if (dynamic) res.push(/\bimport\(\s*'(\.[^']+)'/g);
-			for (const re of res) {
+			for (const re of importRes(dynamic)) {
 				for (const m of src.matchAll(re)) {
 					queue.push(posix.normalize(posix.join(posix.dirname(file), m[1].split('?')[0])));
 				}
@@ -797,6 +802,16 @@ describe('item 8/10: JS budget honesty', () => {
 				.toBeLessThanOrEqual(cfg.ceiling);
 		}
 	});
+	it('fix4: budget graph sees double-quote/backtick imports', () => {
+		const src = 'import a from "./heavy.js";\n'
+			+ "import './side.js';\n"
+			+ 'const b = import(`./lazy.js`);\n'
+			+ 'const c = import("./dyn.js");';
+		const specs = importRes(true)
+			.flatMap((re) => [...src.matchAll(re)].map((m) => m[1]));
+		expect(specs.sort()).toEqual(
+			['./dyn.js', './heavy.js', './lazy.js', './side.js']);
+	});
 	it('megamenu/modal/search are intent-lazy, never auto', () => {
 		const main = js('main.js');
 		expect(main).not.toMatch(/^import .*megamenu\.js/m);
@@ -830,5 +845,143 @@ expect(enqueue).toContain('ClientConfig::storePreloadPath($route)');
 		expect(sum(picker)).toBeGreaterThan(size('assets/js/compare-picker.js'));
 		expect(graph('assets/js/main.js')).not.toContain('assets/js/ui/modal.js');
 		expect(graph('assets/js/main.js', true)).toContain('assets/js/ui/modal.js');
+	});
+});
+
+/* ---------- Fix round 4 items 2/3/4 ---------- */
+describe('fix4: tray rescue, rail catalog failure, pre-load add', () => {
+	it('tray: wishlist h1 target, external empty, no post-Tab steal', async () => {
+		const list = el('div', { 'data-tray-products': '' });
+		const trayEl = el('section', { 'data-compare-tray': '', 'data-rest-base': '/r' }, [
+			el('strong', { 'data-tray-counter': '' }), list,
+			el('button', { 'data-tray-clear': '' }),
+			el('button', { 'data-tray-toggle': '' }),
+		]);
+		// Wishlist page shape: h1/#main, NO compare trigger.
+		const h1 = el('h1', { text: 'علاقه‌مندی‌ها' });
+		const other = el('button', { text: 'دیگر' });
+		const doc = makeDoc(el('main', { id: 'main' }, [h1, other, trayEl]));
+		let ids = [1]; const subs = []; const pending = [];
+		const store = {
+			getState: () => ({ compare: { ids: [...ids] } }),
+			subscribe: (fn) => { subs.push(fn); return () => {}; },
+			toggleCompare: vi.fn((id) => {
+				const d = deferred(); pending.push(d); return d.promise;
+			}),
+			clearCompare: vi.fn(async () => { ids = []; }),
+		};
+		initCompareTray(trayEl, {
+			document: doc, store,
+			fetch: vi.fn(async () => ({ ok: true, json: async () => ({ data: { items: [] } }) })),
+			sessionStorage: { getItem: () => null, setItem: () => {} },
+		});
+		await flush();
+		// External emptying (auth-loss) while focus inside tray.
+		list.querySelector('[data-tray-remove="1"]').focus();
+		ids = []; subs.forEach((f) => f({ compare: { ids } }));
+		expect(trayEl.hidden).toBe(true);
+		expect(doc.activeElement).toBe(h1);
+		// Optimistic hide rescues at once; user tabs away during
+		// the pending request; settle must not steal focus back.
+		ids = [1]; subs.forEach((f) => f({ compare: { ids } }));
+		await flush();
+		const remove = list.querySelector('[data-tray-remove="1"]');
+		remove.focus(); remove.dispatch('click');
+		ids = []; subs.forEach((f) => f({ compare: { ids } }));
+		expect(doc.activeElement).toBe(h1);
+		other.focus();
+		pending[0].resolve({ ids });
+		await flush();
+		expect(doc.activeElement).toBe(other);
+	});
+	it('rail: getCards failure renders truth, revives button, retry works', async () => {
+		const grid = el('div', { 'data-wishlist-grid': '' });
+		const railGrid = el('div', { 'data-wishlist-suggestion-grid': '' });
+		const rail = el('section', { 'data-wishlist-suggestions': '', hidden: true }, [railGrid]);
+		const wishlist = el('div', { id: 'jaam-wishlist' }, [
+			grid, el('p', { 'data-wishlist-empty': '', hidden: true }),
+			el('p', { 'data-wishlist-error': '' }), rail,
+		]);
+		const counter = el('span', { 'data-wishlist-count': '' });
+		const rootEl = el('div', {}, [wishlist, counter]);
+		let ids = []; let catalogFails = true;
+		const card9 = { id: 9, title: 'پیشنهادی', url: '/p/9', type: 'simple',
+			purchasable: true, price: { is_inquiry: false, price_toman: 100 } };
+		const store = {
+			load: vi.fn(async () => ({ wishlist: { ids: [...ids] } })),
+			refreshState: vi.fn(async () => ({ wishlist: { ids: [...ids] } })),
+			getState: () => ({ wishlist: { ids: [...ids] } }),
+			api: vi.fn(async (path) => {
+				if (String(path).includes('in_stock=1')) return { items: [card9] };
+				if (catalogFails) throw Object.assign(new Error('x'), { messageFa: 'کاتالوگ نیامد' });
+				return { items: [card9] };
+			}),
+			toggleWishlist: vi.fn(async (id) => { ids = [id]; return { ids: [...ids] }; }),
+			addToCart: vi.fn(async () => ({})),
+		};
+		const doc = makeDoc(rootEl);
+		vi.stubGlobal('document', doc);
+		vi.stubGlobal('window', { jaamStore: store, crypto: { randomUUID: () => 'u' } });
+		vi.stubGlobal('navigator', { onLine: true });
+		vi.resetModules();
+		await import('../../wp-content/themes/jaamstore/assets/js/orders.js');
+		await flush();
+		const suggest = railGrid.querySelector('[data-wish-suggest="9"]');
+		suggest.focus(); suggest.dispatch('click');
+		await flush();
+		// Toggle succeeded, catalog failed: counter/grid truth,
+		// button not dead, retry offered and focused.
+		expect(counter.textContent).toBe('۱');
+		expect(grid.querySelector('[data-wish-remove="9"]')).not.toBeNull();
+		expect(suggest.getAttribute('aria-disabled')).toBeNull();
+		const retry = wishlist.querySelector('[data-wish-retry]');
+		expect(retry).not.toBeNull();
+		expect(doc.activeElement).toBe(retry);
+		catalogFails = false;
+		retry.dispatch('click');
+		await flush();
+		expect(counter.textContent).toBe('۱');
+		expect(grid.children[0].innerHTML).toContain('پیشنهادی');
+	});
+	it('?ids=: add before initial Store load lands on board', async () => {
+		const mkDynamic = (boardIds) => el('div', { 'data-compare-dynamic': '' }, [
+			el('div', { 'data-board-ids': boardIds }),
+			...boardIds.split(',').filter(Boolean).map((id) =>
+				el('button', { 'data-compare-remove': id })),
+		]);
+		const page = el('main', { 'data-compare-page': '', 'data-compare-url': 'http://x/compare/?ids=5,9' },
+			[mkDynamic('5,9')]);
+		const doc = makeDoc(page);
+		const subs = [];
+		const store = {
+			getState: () => ({ compare: { ids: [] }, loaded: false }),
+			subscribe: (fn) => { subs.push(fn); return () => {}; },
+			toggleCompare: vi.fn(async () => ({ ids: [7] })),
+			addToCart: vi.fn(async () => ({})),
+		};
+		const urls = [];
+		const fetchFn = vi.fn(async (url) => {
+			urls.push(String(url));
+			return { ok: true, text: async () => String(url) };
+		});
+		class P {
+			parseFromString(html) {
+				const ids = new URL(html).searchParams.get('ids') || '';
+				return { querySelector: () => mkDynamic(ids) };
+			}
+		}
+		vi.stubGlobal('window', { addEventListener: vi.fn() });
+		vi.stubGlobal('location', { href: 'http://x/compare/?ids=5,9' });
+		vi.stubGlobal('history', { replaceState: vi.fn() });
+		vi.stubGlobal('navigator', { onLine: true });
+		initComparePage(page, { document: doc, store, toast: { show: vi.fn() }, fetch: fetchFn, DOMParser: P });
+		await flush();
+		// Picker add settles before initial load; then load lands.
+		subs.forEach((f) => f({ compare: { ids: [7] }, loaded: false }));
+		subs.forEach((f) => f({ compare: { ids: [7] }, loaded: true }));
+		await flush();
+		expect(urls).toHaveLength(1);
+		expect(decodeURIComponent(urls[0])).toContain('ids=5,9,7');
+		expect(page.querySelector('[data-board-ids]').dataset.boardIds).toBe('5,9,7');
 	});
 });

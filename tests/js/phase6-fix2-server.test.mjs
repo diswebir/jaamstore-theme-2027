@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkArchitecture,
+  jsImportSpecs,
   moduleCycles,
   phpModuleEdges,
 } from '../../scripts/check-architecture.mjs';
@@ -59,6 +60,42 @@ describe('php module direction guard', () => {
           ['Api', new Set(['Session'])]]),
         ['Session', 'Api']).length).toBeGreaterThan(0);
     }
+  });
+
+  // fix4 #5: PHP names are case-insensitive; lowercase/upper
+  // module segments must still produce the canonical edge.
+  it('parser canonicalizes module case (fix4)', () => {
+    const forms = [
+      'use jaamstorecore\\api\\restguard;',
+      'use JaamStoreCore\\API\\RestGuard;',
+      'use JaamStoreCore\\{api\\RestGuard};',
+      "class_exists('jaamstorecore\\\\api\\\\restguard')",
+      'USE JAAMSTORECORE\\Api;',
+    ];
+    for (const form of forms) {
+      const src = mkdtempSync(join(tmpdir(), 'jaam-arch-'));
+      mkdirSync(join(src, 'Session'));
+      mkdirSync(join(src, 'Api'));
+      writeFileSync(join(src, 'Session', 'Bad.php'),
+        `<?php\nnamespace JaamStoreCore\\Session;\n${form}\n`);
+      const edges = phpModuleEdges(src);
+      expect(edges.get('Session').has('Api'), form).toBe(true);
+      expect(moduleCycles(
+        new Map([['Session', edges.get('Session')],
+          ['Api', new Set(['Session'])]]),
+        ['Session', 'Api']).length).toBeGreaterThan(0);
+    }
+  });
+
+  // fix4 #6: JS cycle guard sees every quote style.
+  it('jsImportSpecs sees double-quote/backtick imports (fix4)', () => {
+    const src = 'import a from "./heavy.js";\n'
+      + "import './side.js';\n"
+      + 'const b = import(`./lazy.js`);\n'
+      + 'const c = import("./dyn.js");\n'
+      + 'export { x } from "./re.js";';
+    expect(jsImportSpecs(src).sort()).toEqual(
+      ['./dyn.js', './heavy.js', './lazy.js', './re.js', './side.js']);
   });
 
   it('architecture gate is clean on the real tree', () => {
