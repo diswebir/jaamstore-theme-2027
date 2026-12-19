@@ -17,10 +17,10 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$suggestions_result = CollectionQuery::query( [ 'source' => 'featured', 'limit' => 10, 'page' => 1 ] );
+$suggestions_result = CollectionQuery::query( array( 'source' => 'featured', 'limit' => 10, 'page' => 1 ) );
 $suggestions = isset( $suggestions_result['products'] ) && is_array( $suggestions_result['products'] )
 	? $suggestions_result['products']
-	: [];
+	: array();
 
 ob_start();
 ?>
@@ -34,19 +34,19 @@ $head_actions = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'علاقه‌مندی‌ها', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'علاقه‌مندی‌ها', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[
+			array(
 				'title'        => __( 'علاقه‌مندی‌ها', 'jaamstore' ),
 				'actions_html' => $head_actions,
-			]
+			)
 		);
 		?>
 
@@ -62,20 +62,20 @@ $head_actions = (string) ob_get_clean();
 			get_template_part(
 				'template-parts/ui/empty-state',
 				null,
-				[
+				array(
 					'icon'  => 'heart',
 					'title' => __( 'لیست علاقه‌مندی‌ها خالی است', 'jaamstore' ),
 					'text'  => __( 'با انتخاب قلب روی کارت هر محصول، آن را اینجا نگه دارید.', 'jaamstore' ),
-				]
+				)
 			);
 
 			get_template_part(
 				'template-parts/catalog/product-rail',
 				null,
-				[
+				array(
 					'title'    => __( 'پیشنهادهای جم', 'jaamstore' ),
 					'products' => $suggestions,
-				]
+				)
 			);
 			?>
 		</div>

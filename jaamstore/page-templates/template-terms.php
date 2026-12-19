@@ -39,7 +39,7 @@ ob_start();
 						<?php echo Icons::get( 'chevron-down', 19 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</summary>
 					<?php
-					$paragraphs = preg_split( '/\n\s*\n/u', (string) ( $item['body'] ?? '' ) ) ?: [];
+					$paragraphs = preg_split( '/\n\s*\n/u', (string) ( $item['body'] ?? '' ) ) ?: array();
 					foreach ( $paragraphs as $paragraph ) :
 						if ( '' === trim( $paragraph ) ) {
 							continue;
@@ -56,7 +56,7 @@ ob_start();
 		$editor_content = get_the_content();
 		$groups = '' !== trim( $editor_content )
 			? ContentParser::accordion_groups_from_content( (string) apply_filters( 'the_content', $editor_content ) )
-			: [];
+			: array();
 
 		if ( 1 === count( $groups ) && '' === $groups[0]['title'] ) :
 			?>
@@ -97,25 +97,25 @@ $service_content = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'قوانین و مقررات', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'قوانین و مقررات', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[ 'title' => __( 'قوانین و مقررات', 'jaamstore' ) ]
+			array( 'title' => __( 'قوانین و مقررات', 'jaamstore' ) )
 		);
 
 		get_template_part(
 			'template-parts/services/service-layout',
 			null,
-			[
+			array(
 				'kind'         => 'terms',
 				'content_html' => $service_content,
-			]
+			)
 		);
 		?>
 	</div>

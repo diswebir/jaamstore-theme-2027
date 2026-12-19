@@ -15,8 +15,8 @@
 use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
-$slides = isset( $args['slides'] ) && is_array( $args['slides'] ) ? $args['slides'] : [];
-$banners = isset( $args['side_banners'] ) && is_array( $args['side_banners'] ) ? $args['side_banners'] : [];
+$slides = isset( $args['slides'] ) && is_array( $args['slides'] ) ? $args['slides'] : array();
+$banners = isset( $args['side_banners'] ) && is_array( $args['side_banners'] ) ? $args['side_banners'] : array();
 if ( ! $slides && ! $banners ) {
 	return;
 }
@@ -52,7 +52,7 @@ $first_art = $slides ? (string) $slides[0]['art'] : '';
 			<?php echo $i > 0 ? 'hidden' : ''; ?>
 		>
 			<?php if ( ! empty( $slide['icon'] ) ) : ?>
-				<?php echo Icons::get( (string) $slide['icon'], 34, [ 'class' => 'apple-mark' ] ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
+				<?php echo Icons::get( (string) $slide['icon'], 34, array( 'class' => 'apple-mark' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 			<?php endif; ?>
 			<?php if ( '' !== $slide['title'] ) : ?>
 			<?php if ( 0 === $i ) : ?>

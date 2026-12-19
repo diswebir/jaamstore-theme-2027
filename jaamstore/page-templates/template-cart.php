@@ -42,38 +42,38 @@ $head_actions = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'سبد خرید', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'سبد خرید', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		if ( null !== $online_cart ) :
 			$cart_items = $online_cart->get_cart();
 			?>
 			<?php if ( $cart_items ) : ?>
-				<?php get_template_part( 'template-parts/orders/order-steps', null, [ 'step' => 0 ] ); ?>
+				<?php get_template_part( 'template-parts/orders/order-steps', null, array( 'step' => 0 ) ); ?>
 			<?php endif; ?>
 
 			<?php
 			get_template_part(
 				'template-parts/ui/page-head',
 				null,
-				[
+				array(
 					'title'        => __( 'سبد خرید شما', 'jaamstore' ),
 					'actions_html' => $head_actions,
-				]
+				)
 			);
 
 			if ( ! $cart_items ) :
 				get_template_part(
 					'template-parts/ui/empty-state',
 					null,
-					[
+					array(
 						'icon'  => 'shopping-bag',
 						'title' => __( 'سبد خرید شما خالی است', 'jaamstore' ),
 						'text'  => __( 'برای ثبت درخواست، ابتدا محصولی به سبد اضافه کنید.', 'jaamstore' ),
-					]
+					)
 				);
 			else :
 				?>
@@ -93,7 +93,7 @@ $head_actions = (string) ob_get_clean();
 								?>
 								<article class="cart-item">
 									<a class="cart-thumb" href="<?php echo esc_url( $product_url ); ?>">
-										<?php echo wp_kses_post( $product->get_image( [ 120, 120 ] ) ); ?>
+										<?php echo wp_kses_post( $product->get_image( array( 120, 120 ) ) ); ?>
 									</a>
 									<div class="cart-description">
 										<a href="<?php echo esc_url( $product_url ); ?>"><?php echo esc_html( $product->get_name() ); ?></a>
@@ -124,7 +124,7 @@ $head_actions = (string) ob_get_clean();
 									get_template_part(
 										'template-parts/ui/money',
 										null,
-										[ 'amount' => $line_amount ]
+										array( 'amount' => $line_amount )
 									);
 									?>
 								</article>
@@ -140,7 +140,7 @@ $head_actions = (string) ob_get_clean();
 									get_template_part(
 										'template-parts/ui/money',
 										null,
-										[ 'amount' => (float) $online_cart->get_displayed_subtotal() ]
+										array( 'amount' => (float) $online_cart->get_displayed_subtotal() )
 									);
 									?>
 								</div>
@@ -165,17 +165,17 @@ $head_actions = (string) ob_get_clean();
 
 		<?php else : ?>
 			<div data-jaam-cart-steps hidden>
-				<?php get_template_part( 'template-parts/orders/order-steps', null, [ 'step' => 0 ] ); ?>
+				<?php get_template_part( 'template-parts/orders/order-steps', null, array( 'step' => 0 ) ); ?>
 			</div>
 
 			<?php
 			get_template_part(
 				'template-parts/ui/page-head',
 				null,
-				[
+				array(
 					'title'        => __( 'سبد خرید شما', 'jaamstore' ),
 					'actions_html' => $head_actions,
-				]
+				)
 			);
 			?>
 
@@ -190,11 +190,11 @@ $head_actions = (string) ob_get_clean();
 				get_template_part(
 					'template-parts/orders/order-summary',
 					null,
-					[
+					array(
 						'checkout'     => false,
 						'cart_url'     => $cart_url,
 						'checkout_url' => jaam_page_url( 'checkout', '/checkout' ),
-					]
+					)
 				);
 				?>
 			</div>
@@ -204,24 +204,24 @@ $head_actions = (string) ob_get_clean();
 				get_template_part(
 					'template-parts/ui/empty-state',
 					null,
-					[
+					array(
 						'icon'  => 'shopping-bag',
 						'title' => __( 'سبد خرید شما خالی است', 'jaamstore' ),
 						'text'  => __( 'برای ثبت درخواست، ابتدا محصولی به سبد اضافه کنید.', 'jaamstore' ),
-					]
+					)
 				);
 
-				$suggestions_result = CollectionQuery::query( [ 'source' => 'featured', 'limit' => 10, 'page' => 1 ] );
+				$suggestions_result = CollectionQuery::query( array( 'source' => 'featured', 'limit' => 10, 'page' => 1 ) );
 				$suggestions = isset( $suggestions_result['products'] ) && is_array( $suggestions_result['products'] )
 					? $suggestions_result['products']
-					: [];
+					: array();
 				get_template_part(
 					'template-parts/catalog/product-rail',
 					null,
-					[
+					array(
 						'title'    => __( 'محصولات پیشنهادی', 'jaamstore' ),
 						'products' => $suggestions,
-					]
+					)
 				);
 				?>
 			</div>

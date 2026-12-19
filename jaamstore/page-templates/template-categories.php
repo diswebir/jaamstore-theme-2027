@@ -37,19 +37,19 @@ $head_actions = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'دسته‌بندی کالاها', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'دسته‌بندی کالاها', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[
+			array(
 				'title'        => __( 'همه دسته‌بندی‌ها', 'jaamstore' ),
 				'actions_html' => $head_actions,
-			]
+			)
 		);
 
 		if ( $families ) :
@@ -101,7 +101,7 @@ $head_actions = (string) ob_get_clean();
 
 					// میان‌بُرهای مدل‌محور رفرنس برای دو خانواده پرتردد.
 					if ( 'apple-macbook' === (string) $term->slug ) {
-						foreach ( [ __( 'مک‌بوک ایر', 'jaamstore' ), __( 'مک‌بوک پرو', 'jaamstore' ) ] as $model_label ) {
+						foreach ( array( __( 'مک‌بوک ایر', 'jaamstore' ), __( 'مک‌بوک پرو', 'jaamstore' ) ) as $model_label ) {
 							?>
 					<a href="<?php echo esc_url( add_query_arg( 'q', $model_label, (string) $term_url ) ); ?>">
 						<?php echo esc_html( $model_label ); ?>
@@ -127,11 +127,11 @@ $head_actions = (string) ob_get_clean();
 			get_template_part(
 				'template-parts/ui/empty-state',
 				null,
-				[
+				array(
 					'icon'  => 'layout-grid',
 					'title' => __( 'هنوز دسته‌بندی‌ای ثبت نشده است', 'jaamstore' ),
 					'text'  => __( 'پس از ساخت دسته‌های محصول در پیشخوان، اینجا نمایش داده می‌شوند.', 'jaamstore' ),
-				]
+				)
 			);
 		endif;
 		?>

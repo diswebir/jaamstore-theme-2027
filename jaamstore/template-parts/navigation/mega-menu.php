@@ -12,7 +12,7 @@ use JaamStore\Navigation\MegaMenuResolver;
 use JaamStore\UI\Icons;
 
 $mega   = isset( $args['mega'] ) && is_array( $args['mega'] ) ? $args['mega'] : MegaMenuResolver::resolve();
-$groups = isset( $mega['groups'] ) && is_array( $mega['groups'] ) ? $mega['groups'] : [];
+$groups = isset( $mega['groups'] ) && is_array( $mega['groups'] ) ? $mega['groups'] : array();
 if ( ! $groups ) {
 	return;
 }
@@ -51,7 +51,7 @@ $first_id       = (string) ( $groups[0]['id'] ?? '' );
 					</button>
 				</div>
 				<div class="mega-groups">
-					<?php get_template_part( 'template-parts/navigation/menu-columns', null, [ 'columns' => $group['columns'] ] ); ?>
+					<?php get_template_part( 'template-parts/navigation/menu-columns', null, array( 'columns' => $group['columns'] ) ); ?>
 					<?php if ( ! empty( $group['promo'] ) && is_array( $group['promo'] ) ) : ?>
 						<?php $promo = $group['promo']; ?>
 						<a class="menu-promo <?php echo esc_attr( (string) $promo['style'] ); ?>" href="<?php echo esc_url( (string) $promo['href'] ); ?>">

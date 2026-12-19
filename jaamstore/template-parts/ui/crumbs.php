@@ -19,7 +19,7 @@
 
 use JaamStore\UI\Icons;
 
-$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : [];
+$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array();
 $current = isset( $args['current'] ) ? (string) $args['current'] : '';
 $auto = ! isset( $args['auto'] ) || (bool) $args['auto'];
 $home_label = isset( $args['home_label'] ) ? (string) $args['home_label'] : __( 'خانه', 'jaamstore' );
@@ -28,7 +28,7 @@ $home_url = isset( $args['home_url'] ) ? (string) $args['home_url'] : home_url( 
 if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 	// زنجیره [label, url] از ریشه تا نزدیک‌ترین والد (بدون آیتم جاری).
 	$chain = static function ( array $term_ids, string $taxonomy ) use ( &$chain ): array {
-		$pairs = [];
+		$pairs = array();
 		foreach ( $term_ids as $term_id ) {
 			$term = function_exists( 'get_term' ) ? get_term( (int) $term_id, $taxonomy ) : null;
 			if ( ! $term || ( function_exists( 'is_wp_error' ) && is_wp_error( $term ) ) ) {
@@ -38,7 +38,7 @@ if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 			if ( function_exists( 'is_wp_error' ) && is_wp_error( $link ) ) {
 				$link = '';
 			}
-			$pairs[] = '' !== (string) $link ? [ (string) $term->name, (string) $link ] : (string) $term->name;
+			$pairs[] = '' !== (string) $link ? array( (string) $term->name, (string) $link ) : (string) $term->name;
 		}
 		return $pairs;
 	};
@@ -58,7 +58,7 @@ if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 			$items = $ancestor_pairs( (int) $term->term_id, 'product_cat' );
 			$link = function_exists( 'get_term_link' ) ? get_term_link( $term ) : '';
 			if ( '' !== (string) $link && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $link ) ) ) {
-				$items[] = [ (string) $term->name, (string) $link ];
+				$items[] = array( (string) $term->name, (string) $link );
 			} else {
 				$items[] = (string) $term->name;
 			}
@@ -78,7 +78,7 @@ if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 				$items = $ancestor_pairs( (int) $term->term_id, 'category' );
 				$link = function_exists( 'get_term_link' ) ? get_term_link( $term ) : '';
 				if ( '' !== (string) $link && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $link ) ) ) {
-					$items[] = [ (string) $term->name, (string) $link ];
+					$items[] = array( (string) $term->name, (string) $link );
 				} else {
 					$items[] = (string) $term->name;
 				}
@@ -92,7 +92,7 @@ if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 			$ancestor_title = function_exists( 'get_the_title' ) ? (string) get_the_title( $ancestor_id ) : '';
 			$ancestor_url = function_exists( 'get_permalink' ) ? (string) get_permalink( $ancestor_id ) : '';
 			if ( '' !== $ancestor_title ) {
-				$items[] = '' !== $ancestor_url ? [ $ancestor_title, $ancestor_url ] : $ancestor_title;
+				$items[] = '' !== $ancestor_url ? array( $ancestor_title, $ancestor_url ) : $ancestor_title;
 			}
 		}
 		$items[] = '' !== $current ? $current : ( function_exists( 'get_the_title' ) ? (string) get_the_title() : '' );

@@ -27,10 +27,10 @@ if ( isset( $_GET['code'] ) ) { // phpcs:ignore WordPress.Security.NonceVerifica
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'پیگیری سفارش', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'پیگیری سفارش', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 		?>
 		<div class="tracking-area">

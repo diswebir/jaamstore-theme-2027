@@ -24,36 +24,36 @@ if ( '' === $external_url ) {
 	$external_url = 'https://jaamstore.ir/my_account/';
 }
 
-$cards = [
-	[
+$cards = array(
+	array(
 		'title'  => __( 'علاقه‌مندی‌ها', 'jaamstore' ),
 		'href'   => $wishlist_url,
 		'icon'   => 'heart',
 		'count'  => 'favorites',
 		'suffix' => __( 'محصول', 'jaamstore' ),
-	],
-	[
+	),
+	array(
 		'title'  => __( 'لیست مقایسه', 'jaamstore' ),
 		'href'   => $compare_url,
 		'icon'   => 'arrow-right-left',
 		'count'  => 'compare',
 		'suffix' => __( 'محصول', 'jaamstore' ),
-	],
-	[
+	),
+	array(
 		'title'  => __( 'سبد خرید', 'jaamstore' ),
 		'href'   => $cart_url,
 		'icon'   => 'shopping-cart',
 		'count'  => 'cartQty',
 		'suffix' => __( 'کالا', 'jaamstore' ),
-	],
-	[
+	),
+	array(
 		'title'  => __( 'پیگیری سفارش', 'jaamstore' ),
 		'href'   => $tracing_url,
 		'icon'   => 'package-check',
 		'count'  => '',
 		'suffix' => __( 'با کد پیگیری', 'jaamstore' ),
-	],
-];
+	),
+);
 ?>
 <main id="main-content">
 	<div class="wrap inner-page">
@@ -61,10 +61,10 @@ $cards = [
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'حساب کاربری', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'حساب کاربری', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 		?>
 		<div class="account-area">

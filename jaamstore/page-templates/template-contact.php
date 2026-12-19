@@ -25,7 +25,7 @@ $store_image = StudioPresets::resolve_image_value( ServicePagesMetaBox::contact_
 $map_iframe = ServicePagesMetaBox::contact_map_iframe( $post_id );
 
 // کانال‌ها: متاباکس در اولویت؛ وگرنه تب تماس (عین کارت‌های رفرنس).
-$channels = [];
+$channels = array();
 foreach ( ServicePagesMetaBox::contact_channels( $post_id ) as $channel ) {
 	$url = (string) ( $channel['url'] ?? '' );
 	$icon = 'headset';
@@ -34,12 +34,12 @@ foreach ( ServicePagesMetaBox::contact_channels( $post_id ) as $channel ) {
 	} elseif ( 0 === strpos( $url, 'mailto:' ) ) {
 		$icon = 'mail';
 	}
-	$channels[] = [
+	$channels[] = array(
 		'label' => (string) ( $channel['label'] ?? '' ),
 		'value' => (string) ( $channel['value'] ?? '' ),
 		'url'   => $url,
 		'icon'  => $icon,
-	];
+	);
 }
 
 if ( ! $channels ) {
@@ -48,48 +48,48 @@ if ( ! $channels ) {
 	$email = (string) jaam_option( 'contact', 'email', '' );
 
 	if ( '' !== MegaMenuResolver::tel_href( $landline_raw ) ) {
-		$channels[] = [
+		$channels[] = array(
 			'label' => __( 'دفتر فروش', 'jaamstore' ),
 			'value' => MegaMenuResolver::phone_label( $landline_raw ),
 			'url'   => MegaMenuResolver::tel_href( $landline_raw ),
 			'icon'  => 'phone',
-		];
+		);
 	}
 	if ( '' !== MegaMenuResolver::tel_href( $mobile_raw ) ) {
-		$channels[] = [
+		$channels[] = array(
 			'label' => __( 'پشتیبانی فروش', 'jaamstore' ),
 			'value' => MegaMenuResolver::phone_label( $mobile_raw ),
 			'url'   => MegaMenuResolver::tel_href( $mobile_raw ),
 			'icon'  => 'headset',
-		];
+		);
 	}
 	if ( '' !== $email ) {
-		$channels[] = [
+		$channels[] = array(
 			'label' => __( 'ایمیل فروشگاه', 'jaamstore' ),
 			'value' => $email,
 			'url'   => 'mailto:' . $email,
 			'icon'  => 'mail',
-		];
+		);
 	}
 
-	$socials = [
+	$socials = array(
 		'social_instagram' => __( 'اینستاگرام', 'jaamstore' ),
 		'social_telegram'  => __( 'تلگرام', 'jaamstore' ),
 		'social_whatsapp'  => __( 'واتس‌اپ', 'jaamstore' ),
 		'social_eita'      => __( 'ایتا', 'jaamstore' ),
 		'social_rubika'    => __( 'روبیکا', 'jaamstore' ),
-	];
+	);
 	foreach ( $socials as $key => $label ) {
 		$social_url = (string) jaam_option( 'contact', $key, '' );
 		if ( '' === trim( $social_url ) ) {
 			continue;
 		}
-		$channels[] = [
+		$channels[] = array(
 			'label' => $label,
 			'value' => (string) preg_replace( '#^https?://#i', '', trim( $social_url ) ),
 			'url'   => $social_url,
 			'icon'  => 'share-2',
-		];
+		);
 	}
 }
 
@@ -167,25 +167,25 @@ $service_content = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'ارتباط با ما', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'ارتباط با ما', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[ 'title' => __( 'ارتباط با ما', 'jaamstore' ) ]
+			array( 'title' => __( 'ارتباط با ما', 'jaamstore' ) )
 		);
 
 		get_template_part(
 			'template-parts/services/service-layout',
 			null,
-			[
+			array(
 				'kind'         => 'contact',
 				'content_html' => $service_content,
-			]
+			)
 		);
 		?>
 	</div>

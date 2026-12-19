@@ -13,7 +13,7 @@ use JaamStore\UI\Icons;
 $is_home       = is_front_page();
 $is_browse     = ( function_exists( 'is_shop' ) && is_shop() ) || is_tax( 'product_cat' );
 $is_compare    = is_page( 'compare' );
-$is_cart       = is_page( [ 'cart', 'checkout' ] );
+$is_cart       = is_page( array( 'cart', 'checkout' ) );
 $is_account    = is_page( 'my_account' );
 ?>
 <nav class="mobile-bottom" aria-label="<?php esc_attr_e( 'دسترسی سریع', 'jaamstore' ); ?>">

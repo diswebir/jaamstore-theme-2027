@@ -16,7 +16,7 @@
 use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
-$p = isset( $args['product'] ) && is_array( $args['product'] ) ? $args['product'] : [];
+$p = isset( $args['product'] ) && is_array( $args['product'] ) ? $args['product'] : array();
 if ( ! $p ) {
 	return;
 }
@@ -31,7 +31,7 @@ $image = isset( $p['image'] ) ? (string) $p['image'] : '';
 $fallback = isset( $p['fallback_image'] ) ? (string) $p['fallback_image'] : '';
 $can_order = ! empty( $p['can_order'] );
 $in_stock = ! empty( $p['in_stock'] );
-$colors = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : [];
+$colors = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : array();
 ?>
 <article class="product-card" data-jaam-product-id="<?php echo esc_attr( $id ); ?>">
 	<div class="card-visual">

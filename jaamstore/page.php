@@ -18,16 +18,16 @@ get_header();
 			get_template_part(
 				'template-parts/ui/crumbs',
 				null,
-				[ 'items' => [ get_the_title() ] ]
+				array( 'items' => array( get_the_title() ) )
 			);
 			get_template_part(
 				'template-parts/ui/page-head',
 				null,
-				[ 'title' => get_the_title() ]
+				array( 'title' => get_the_title() )
 			);
 			?>
 			<?php if ( has_post_thumbnail() ) : ?>
-				<?php the_post_thumbnail( 'jaam-article-cover', [ 'class' => 'article-cover', 'alt' => esc_attr( get_the_title() ) ] ); ?>
+				<?php the_post_thumbnail( 'jaam-article-cover', array( 'class' => 'article-cover', 'alt' => esc_attr( get_the_title() ) ) ); ?>
 			<?php endif; ?>
 			<div class="article-body">
 				<?php the_content(); ?>

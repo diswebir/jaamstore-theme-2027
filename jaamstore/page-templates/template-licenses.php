@@ -75,25 +75,25 @@ $service_content = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'مجوزهای فروشگاه', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'مجوزهای فروشگاه', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[ 'title' => __( 'مجوزهای فروشگاه', 'jaamstore' ) ]
+			array( 'title' => __( 'مجوزهای فروشگاه', 'jaamstore' ) )
 		);
 
 		get_template_part(
 			'template-parts/services/service-layout',
 			null,
-			[
+			array(
 				'kind'         => 'licenses',
 				'content_html' => $service_content,
-			]
+			)
 		);
 		?>
 	</div>

@@ -24,25 +24,25 @@ if ( '' === $shop_url ) {
 	$shop_url = home_url( '/shop' );
 }
 
-$suggestions_result = CollectionQuery::query( [ 'source' => 'featured', 'limit' => 10, 'page' => 1 ] );
+$suggestions_result = CollectionQuery::query( array( 'source' => 'featured', 'limit' => 10, 'page' => 1 ) );
 $suggestions = isset( $suggestions_result['products'] ) && is_array( $suggestions_result['products'] )
 	? $suggestions_result['products']
-	: [];
+	: array();
 
 // دسته‌های سطح اول برای select پیکر (عین رفرنس: همه دسته‌ها + خانواده‌ها).
-$picker_categories = [];
+$picker_categories = array();
 if ( function_exists( 'get_terms' ) ) {
 	$terms = get_terms(
-		[
+		array(
 			'taxonomy'   => 'product_cat',
 			'parent'     => 0,
 			'hide_empty' => false,
 			'orderby'    => 'term_order',
-		]
+		)
 	);
 	if ( is_array( $terms ) && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $terms ) ) ) {
 		foreach ( $terms as $term ) {
-			$picker_categories[] = [ 'slug' => (string) $term->slug, 'name' => (string) $term->name ];
+			$picker_categories[] = array( 'slug' => (string) $term->slug, 'name' => (string) $term->name );
 		}
 	}
 }
@@ -103,20 +103,20 @@ $picker_content = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'مقایسه محصولات', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'مقایسه محصولات', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[
+			array(
 				'title'        => __( 'مقایسه پیشرفته محصولات', 'jaamstore' ),
 				'description'  => __( 'حداکثر ۴ محصول را انتخاب کنید و مشخصات آن‌ها را کنار هم ببینید.', 'jaamstore' ),
 				'actions_html' => $head_actions,
-			]
+			)
 		);
 		?>
 
@@ -141,10 +141,10 @@ $picker_content = (string) ob_get_clean();
 			get_template_part(
 				'template-parts/catalog/product-rail',
 				null,
-				[
+				array(
 					'title'    => __( 'پیشنهادهای مقایسه', 'jaamstore' ),
 					'products' => $suggestions,
-				]
+				)
 			);
 			?>
 		</div>
@@ -155,12 +155,12 @@ $picker_content = (string) ob_get_clean();
 get_template_part(
 	'template-parts/ui/modal',
 	null,
-	[
+	array(
 		'id'           => 'jaam-compare-picker',
 		'title'        => __( 'انتخاب محصول برای مقایسه', 'jaamstore' ),
 		'class'        => 'picker',
 		'content_html' => $picker_content,
-	]
+	)
 );
 
 get_footer();

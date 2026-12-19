@@ -15,11 +15,11 @@ use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
 $step = isset( $args['step'] ) ? max( 0, min( 2, (int) $args['step'] ) ) : 0;
-$labels = [
+$labels = array(
 	__( 'سبد خرید', 'jaamstore' ),
 	__( 'مشخصات تحویل', 'jaamstore' ),
 	__( 'ثبت درخواست', 'jaamstore' ),
-];
+);
 ?>
 <ol class="order-steps" data-jaam-order-steps data-step="<?php echo esc_attr( $step ); ?>">
 	<?php foreach ( $labels as $index => $label ) : ?>

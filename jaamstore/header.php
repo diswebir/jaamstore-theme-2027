@@ -17,17 +17,17 @@ if ( '' === $favicon_url ) {
 // نوع MIME بر اساس پسوند واقعی فایل (پنل ممکن است PNG/JPG بگیرد، نه فقط SVG).
 $favicon_path = parse_url( $favicon_url, PHP_URL_PATH );
 $favicon_ext  = is_string( $favicon_path ) ? strtolower( pathinfo( $favicon_path, PATHINFO_EXTENSION ) ) : '';
-$favicon_type = [
+$favicon_type = array(
 	'svg'  => 'image/svg+xml',
 	'png'  => 'image/png',
 	'jpg'  => 'image/jpeg',
 	'jpeg' => 'image/jpeg',
 	'webp' => 'image/webp',
 	'ico'  => 'image/x-icon',
-][ $favicon_ext ] ?? '';
+)[ $favicon_ext ] ?? '';
 
 $mega           = MegaMenuResolver::resolve();
-$bar_items      = isset( $mega['bar'] ) && is_array( $mega['bar'] ) ? $mega['bar'] : [];
+$bar_items      = isset( $mega['bar'] ) && is_array( $mega['bar'] ) ? $mega['bar'] : array();
 $account_url    = jaam_page_url( 'account', '/my-account' );
 $wishlist_url   = jaam_page_url( 'wishlist', '/wishlist' );
 $cart_url       = jaam_page_url( 'cart', '/cart' );
@@ -106,9 +106,9 @@ $support_href   = MegaMenuResolver::tel_href( $support_raw );
 					<?php echo Icons::get( 'headset', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 				</a>
 			<?php endif; ?>
-			<?php get_template_part( 'template-parts/navigation/mega-menu', null, [ 'mega' => $mega ] ); ?>
+			<?php get_template_part( 'template-parts/navigation/mega-menu', null, array( 'mega' => $mega ) ); ?>
 		</div>
 	</nav>
 </header>
-<?php get_template_part( 'template-parts/navigation/mobile-drawer', null, [ 'mega' => $mega ] ); ?>
+<?php get_template_part( 'template-parts/navigation/mobile-drawer', null, array( 'mega' => $mega ) ); ?>
 <?php get_template_part( 'template-parts/navigation/mobile-bottom' ); ?>

@@ -19,8 +19,8 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$whitelist = [ 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'sort', 'page', 'view' ];
-$raw = [];
+$whitelist = array( 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'sort', 'page', 'view' );
+$raw = array();
 foreach ( $whitelist as $key ) {
 	if ( isset( $_GET[ $key ] ) ) {
 		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
@@ -49,15 +49,15 @@ $raw['limit'] = $per_page;
 
 $result = CollectionQuery::query( $raw );
 $state = CollectionQuery::normalize_params( $raw );
-$products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : [];
+$products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : array();
 $total = isset( $result['total'] ) ? (int) $result['total'] : 0;
 $page = isset( $result['page'] ) ? (int) $result['page'] : 1;
 $pages = isset( $result['pages'] ) ? (int) $result['pages'] : 1;
-$facets = [
-	'brands'  => isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : [],
-	'storage' => isset( $result['storage'] ) && is_array( $result['storage'] ) ? $result['storage'] : [],
-	'ram'     => isset( $result['ram'] ) && is_array( $result['ram'] ) ? $result['ram'] : [],
-];
+$facets = array(
+	'brands'  => isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : array(),
+	'storage' => isset( $result['storage'] ) && is_array( $result['storage'] ) ? $result['storage'] : array(),
+	'ram'     => isset( $result['ram'] ) && is_array( $result['ram'] ) ? $result['ram'] : array(),
+);
 
 $shop_url = function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'shop' ) : home_url( '/shop' );
 if ( '' === $shop_url ) {
@@ -73,8 +73,8 @@ if ( $term ) {
 
 // ساخت URL با حفظ پارامترهای فعلی (+ حذف page مثل رفتار رفرنس).
 $build_url = static function ( array $changes ) use ( $base, $raw ): string {
-	$params = [];
-	foreach ( [ 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'sort', 'view' ] as $key ) {
+	$params = array();
+	foreach ( array( 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'sort', 'view' ) as $key ) {
 		if ( isset( $raw[ $key ] ) && '' !== (string) $raw[ $key ] ) {
 			$params[ $key ] = (string) $raw[ $key ];
 		}
@@ -107,36 +107,36 @@ if ( '' !== $q ) {
 
 // لینک پاک‌کردن فیلترها (حفظ جستجو/مرتب‌سازی/نما مثل رفرنس).
 $clear_url = $build_url(
-	[
+	array(
 		'brand'     => '',
 		'available' => '',
 		'ram'       => '',
 		'storage'   => '',
 		'min'       => '',
 		'max'       => '',
-	]
+	)
 );
 
-$chips = ArchivePresenter::chips( $state, $base, $is_list ? [ 'view' => 'list' ] : [] );
+$chips = ArchivePresenter::chips( $state, $base, $is_list ? array( 'view' => 'list' ) : array() );
 $has_filters = ArchivePresenter::has_active_filters( $state );
 
 // نوار دسته: زیردسته‌های جاری؛ در آخرین سطح هم‌سطح‌ها (خواهرها) با aria-current.
-$strip_links = [];
+$strip_links = array();
 $child_terms = static function ( int $parent_id ): array {
 	if ( ! function_exists( 'get_terms' ) ) {
 		return [];
 	}
 	$terms = get_terms(
-		[
+		array(
 			'taxonomy'   => 'product_cat',
 			'hide_empty' => false,
 			'parent'     => $parent_id,
-		]
+		)
 	);
 	if ( ! is_array( $terms ) ) {
 		return [];
 	}
-	$out = [];
+	$out = array();
 	foreach ( $terms as $t ) {
 		if ( is_object( $t ) && isset( $t->taxonomy ) && 'product_cat' === $t->taxonomy && (int) $t->parent === $parent_id ) {
 			$out[] = $t;
@@ -155,11 +155,11 @@ if ( $term ) {
 			if ( ! is_string( $link ) ) {
 				continue;
 			}
-			$strip_links[] = [
+			$strip_links[] = array(
 				'label'   => $shorten ? CategoryTermMeta::short_label( (int) $child->term_id, (string) $child->name ) : (string) $child->name,
 				'url'     => $link,
 				'current' => false,
-			];
+			);
 		}
 	} else {
 		foreach ( $child_terms( (int) $term->parent ) as $sibling ) {
@@ -167,16 +167,16 @@ if ( $term ) {
 			if ( ! is_string( $link ) ) {
 				continue;
 			}
-			$strip_links[] = [
+			$strip_links[] = array(
 				'label'   => $shorten ? CategoryTermMeta::short_label( (int) $sibling->term_id, (string) $sibling->name ) : (string) $sibling->name,
 				'url'     => $link,
 				'current' => (int) $sibling->term_id === (int) $term->term_id,
-			];
+			);
 		}
 	}
 	if ( 'apple-macbook' === (string) $term->slug ) {
-		$strip_links[] = [ 'label' => __( 'مک‌بوک ایر', 'jaamstore' ), 'url' => $build_url( [ 'q' => 'مک‌بوک ایر' ] ), 'current' => false ];
-		$strip_links[] = [ 'label' => __( 'مک‌بوک پرو', 'jaamstore' ), 'url' => $build_url( [ 'q' => 'مک‌بوک پرو' ] ), 'current' => false ];
+		$strip_links[] = array( 'label' => __( 'مک‌بوک ایر', 'jaamstore' ), 'url' => $build_url( array( 'q' => 'مک‌بوک ایر' ) ), 'current' => false );
+		$strip_links[] = array( 'label' => __( 'مک‌بوک پرو', 'jaamstore' ), 'url' => $build_url( array( 'q' => 'مک‌بوک پرو' ) ), 'current' => false );
 	}
 } else {
 	foreach ( $child_terms( 0 ) as $top ) {
@@ -184,7 +184,7 @@ if ( $term ) {
 		if ( ! is_string( $link ) ) {
 			continue;
 		}
-		$strip_links[] = [ 'label' => (string) $top->name, 'url' => $link, 'current' => false ];
+		$strip_links[] = array( 'label' => (string) $top->name, 'url' => $link, 'current' => false );
 	}
 }
 
@@ -201,10 +201,10 @@ $count_html = (string) ob_get_clean();
 			get_template_part(
 				'template-parts/ui/crumbs',
 				null,
-				[
-					'items' => [ [ __( 'فروشگاه', 'jaamstore' ), $shop_url ], __( 'جستجو', 'jaamstore' ) ],
+				array(
+					'items' => array( array( __( 'فروشگاه', 'jaamstore' ), $shop_url ), __( 'جستجو', 'jaamstore' ) ),
 					'auto'  => false,
-				]
+				)
 			);
 		} else {
 			get_template_part( 'template-parts/ui/crumbs' );
@@ -213,10 +213,10 @@ $count_html = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[
+			array(
 				'title'        => $title,
 				'actions_html' => $count_html,
-			]
+			)
 		);
 		?>
 
@@ -248,18 +248,18 @@ $count_html = (string) ob_get_clean();
 				get_template_part(
 					'template-parts/catalog/filter-form',
 					null,
-					[
+					array(
 						'state'     => $state,
 						'facets'    => $facets,
 						'action'    => $base,
 						'clear_url' => $clear_url,
-						'keep'      => [
+						'keep'      => array(
 							'q'    => $q,
 							'sort' => 'default' === $sort ? '' : $sort,
 							'view' => $is_list ? 'list' : '',
-						],
+						),
 						'mobile'    => false,
-					]
+					)
 				);
 				?>
 			</aside>
@@ -281,14 +281,14 @@ $count_html = (string) ob_get_clean();
 						foreach ( ArchivePresenter::sort_options() as $key => $label ) {
 							?>
 						<a
-							href="<?php echo esc_url( $build_url( [ 'sort' => 'default' === $key ? '' : $key ] ) ); ?>"
+							href="<?php echo esc_url( $build_url( array( 'sort' => 'default' === $key ? '' : $key ) ) ); ?>"
 							aria-pressed="<?php echo $sort === $key ? 'true' : 'false'; ?>"
 						><?php echo esc_html( $label ); ?></a>
 						<?php } ?>
 					</div>
 
 					<form class="mobile-sort-form" method="get" action="<?php echo esc_url( $base ); ?>">
-						<?php foreach ( [ 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'view' ] as $hidden_key ) : ?>
+						<?php foreach ( array( 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'view' ) as $hidden_key ) : ?>
 							<?php if ( isset( $raw[ $hidden_key ] ) && '' !== (string) $raw[ $hidden_key ] ) : ?>
 						<input type="hidden" name="<?php echo esc_attr( $hidden_key ); ?>" value="<?php echo esc_attr( $raw[ $hidden_key ] ); ?>">
 							<?php endif; ?>
@@ -308,7 +308,7 @@ $count_html = (string) ob_get_clean();
 					<div class="view-modes">
 						<a
 							class="icon-button"
-							href="<?php echo esc_url( $build_url( [ 'view' => '' ] ) ); ?>"
+							href="<?php echo esc_url( $build_url( array( 'view' => '' ) ) ); ?>"
 							aria-label="<?php esc_attr_e( 'نمای شبکه‌ای', 'jaamstore' ); ?>"
 							aria-pressed="<?php echo $is_list ? 'false' : 'true'; ?>"
 						>
@@ -344,7 +344,7 @@ $count_html = (string) ob_get_clean();
 				<div class="product-grid shop-product-grid<?php echo $is_list ? ' as-list' : ''; ?>">
 					<?php
 					foreach ( $products as $product ) {
-						get_template_part( 'template-parts/catalog/product-card', null, [ 'product' => $product ] );
+						get_template_part( 'template-parts/catalog/product-card', null, array( 'product' => $product ) );
 					}
 					?>
 				</div>
@@ -352,7 +352,7 @@ $count_html = (string) ob_get_clean();
 				<?php if ( $pages > 1 ) : ?>
 				<nav class="pages-links" aria-label="<?php esc_attr_e( 'صفحه‌بندی', 'jaamstore' ); ?>">
 					<?php if ( $page > 1 ) : ?>
-					<a href="<?php echo esc_url( $build_url( [ 'page' => (string) ( $page - 1 ) ] ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه قبل', 'jaamstore' ); ?>">
+					<a href="<?php echo esc_url( $build_url( array( 'page' => (string) ( $page - 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه قبل', 'jaamstore' ); ?>">
 						<?php echo Icons::get( 'chevron-right', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 					<?php endif; ?>
@@ -365,7 +365,7 @@ $count_html = (string) ob_get_clean();
 						} else {
 							?>
 					<a
-						href="<?php echo esc_url( $build_url( [ 'page' => (string) $item ] ) ); ?>"
+						href="<?php echo esc_url( $build_url( array( 'page' => (string) $item ) ) ); ?>"
 						<?php echo (int) $item === $page ? 'aria-current="page"' : ''; ?>
 					><?php echo esc_html( Normalizer::fa( (string) $item ) ); ?></a>
 							<?php
@@ -373,7 +373,7 @@ $count_html = (string) ob_get_clean();
 					}
 					?>
 					<?php if ( $page < $pages ) : ?>
-					<a href="<?php echo esc_url( $build_url( [ 'page' => (string) ( $page + 1 ) ] ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه بعد', 'jaamstore' ); ?>">
+					<a href="<?php echo esc_url( $build_url( array( 'page' => (string) ( $page + 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه بعد', 'jaamstore' ); ?>">
 						<?php echo Icons::get( 'chevron-left', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 					<?php endif; ?>
@@ -389,13 +389,13 @@ $count_html = (string) ob_get_clean();
 						get_template_part(
 							'template-parts/ui/empty-state',
 							null,
-							[
+							array(
 								'icon'   => 'search-x',
 								'title'  => __( 'نتیجه‌ای پیدا نشد', 'jaamstore' ),
 								'text'   => __( 'عبارت جستجو را کوتاه‌تر کنید یا یکی از فیلترها را بردارید.', 'jaamstore' ),
 								'href'   => $base,
 								'action' => __( 'پاک کردن جستجو و فیلترها', 'jaamstore' ),
-							]
+							)
 						);
 					} else {
 						$categories_page = function_exists( 'get_page_by_path' ) ? get_page_by_path( 'categories' ) : null;
@@ -403,13 +403,13 @@ $count_html = (string) ob_get_clean();
 						get_template_part(
 							'template-parts/ui/empty-state',
 							null,
-							[
+							array(
 								'icon'   => 'search-x',
 								'title'  => __( 'در این دسته هنوز محصولی نیست', 'jaamstore' ),
 								'text'   => __( 'می‌توانید محصولات گروه‌های دیگر را بررسی کنید.', 'jaamstore' ),
 								'href'   => $categories_url,
 								'action' => __( 'همه دسته‌بندی‌ها', 'jaamstore' ),
-							]
+							)
 						);
 					}
 				endif;
@@ -438,30 +438,30 @@ ob_start();
 get_template_part(
 	'template-parts/catalog/filter-form',
 	null,
-	[
+	array(
 		'state'     => $state,
 		'facets'    => $facets,
 		'action'    => $base,
 		'clear_url' => $clear_url,
-		'keep'      => [
+		'keep'      => array(
 			'q'    => $q,
 			'sort' => 'default' === $sort ? '' : $sort,
 			'view' => $is_list ? 'list' : '',
-		],
+		),
 		'mobile'    => true,
-	]
+	)
 );
 $filter_sheet_html = (string) ob_get_clean();
 
 get_template_part(
 	'template-parts/ui/modal',
 	null,
-	[
+	array(
 		'id'           => 'jaam-filter-sheet',
 		'title'        => __( 'فیلتر محصولات', 'jaamstore' ),
 		'class'        => 'filter-sheet',
 		'content_html' => $filter_sheet_html,
-	]
+	)
 );
 
 get_footer();

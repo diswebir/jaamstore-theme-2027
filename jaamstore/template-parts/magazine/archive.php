@@ -41,15 +41,15 @@ if ( $is_category_archive && function_exists( 'get_queried_object' ) ) {
 }
 
 // دسته‌های نوار موضوعات: همه دسته‌های نوشته دارای مقاله.
-$strip_terms = [];
+$strip_terms = array();
 if ( function_exists( 'get_categories' ) ) {
 	$fetched = get_categories(
-		[
+		array(
 			'taxonomy'   => 'category',
 			'hide_empty' => true,
 			'orderby'    => 'name',
 			'order'      => 'ASC',
-		]
+		)
 	);
 	if ( is_array( $fetched ) ) {
 		$strip_terms = $fetched;
@@ -60,7 +60,7 @@ if ( function_exists( 'get_categories' ) ) {
 $paged = function_exists( 'get_query_var' ) ? max( 1, (int) get_query_var( 'paged' ) ) : 1;
 $featured_id = 0;
 if ( ! $is_category_archive && 1 === $paged && isset( $wp_query->posts ) && is_array( $wp_query->posts ) ) {
-	$candidate_ids = [];
+	$candidate_ids = array();
 	foreach ( $wp_query->posts as $found_post ) {
 		$candidate_ids[] = is_object( $found_post ) ? (int) ( $found_post->ID ?? 0 ) : (int) $found_post;
 	}
@@ -86,20 +86,20 @@ $head_actions = (string) ob_get_clean();
 	get_template_part(
 		'template-parts/ui/crumbs',
 		null,
-		$is_category_archive ? [] : [
-			'items' => [ __( 'مجله جم', 'jaamstore' ) ],
+		$is_category_archive ? array() : array(
+			'items' => array( __( 'مجله جم', 'jaamstore' ) ),
 			'auto'  => false,
-		]
+		)
 	);
 
 	get_template_part(
 		'template-parts/ui/page-head',
 		null,
-		[
+		array(
 			'title'        => $archive_title,
 			'description'  => $archive_description,
 			'actions_html' => $head_actions,
-		]
+		)
 	);
 	?>
 
@@ -129,10 +129,10 @@ $head_actions = (string) ob_get_clean();
 			get_template_part(
 				'template-parts/magazine/article-card',
 				null,
-				[
+				array(
 					'post_id'  => $featured_id,
 					'featured' => true,
-				]
+				)
 			);
 			?>
 		</div>
@@ -150,7 +150,7 @@ $head_actions = (string) ob_get_clean();
 				get_template_part(
 					'template-parts/magazine/article-card',
 					null,
-					[ 'post_id' => $loop_id ]
+					array( 'post_id' => $loop_id )
 				);
 			endwhile;
 			?>
@@ -198,12 +198,12 @@ $head_actions = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/empty-state',
 			null,
-			[
+			array(
 				'icon'          => 'search-x',
 				'title'         => __( 'مقاله‌ای پیدا نشد', 'jaamstore' ),
 				'text'          => __( 'موضوع یا عبارت جستجو را تغییر دهید.', 'jaamstore' ),
 				'children_html' => $empty_button,
-			]
+			)
 		);
 		?>
 	<?php endif; ?>

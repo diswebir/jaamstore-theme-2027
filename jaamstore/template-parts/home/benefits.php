@@ -10,7 +10,7 @@
 
 use JaamStore\UI\Icons;
 
-$benefits = isset( $args['benefits'] ) && is_array( $args['benefits'] ) ? $args['benefits'] : [];
+$benefits = isset( $args['benefits'] ) && is_array( $args['benefits'] ) ? $args['benefits'] : array();
 if ( ! $benefits ) {
 	return;
 }

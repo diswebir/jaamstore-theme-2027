@@ -19,7 +19,7 @@ use JaamStore\UI\Icons;
 get_header();
 
 $shop_settings = OptionsStorage::get_section( 'shop' );
-$daily = isset( $shop_settings['daily_price'] ) && is_array( $shop_settings['daily_price'] ) ? $shop_settings['daily_price'] : [];
+$daily = isset( $shop_settings['daily_price'] ) && is_array( $shop_settings['daily_price'] ) ? $shop_settings['daily_price'] : array();
 $contact = OptionsStorage::get_section( 'contact' );
 
 $per_page = isset( $daily['per_page'] ) ? max( 1, min( 500, (int) $daily['per_page'] ) ) : 100;
@@ -28,8 +28,8 @@ $banner_text = trim( (string) ( $daily['banner_text'] ?? '' ) );
 // لیست قیمت روز فقط کالاهای قابل سفارش را نشان می‌دهد (عین daily رفرنس:
 // available=1 + دسته انتخابی تب ۵؛ پیش‌فرض رفرنس دسته موبایل بود که این‌جا
 // با category_id تنظیمات قابل تغییر است — ممیزی BUG-7).
-$raw = [ 'limit' => $per_page, 'available' => '1' ];
-foreach ( [ 'q', 'brand', 'sort', 'page' ] as $key ) {
+$raw = array( 'limit' => $per_page, 'available' => '1' );
+foreach ( array( 'q', 'brand', 'sort', 'page' ) as $key ) {
 	if ( isset( $_GET[ $key ] ) ) {
 		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
 	}
@@ -40,10 +40,10 @@ if ( ! empty( $daily['category_id'] ) ) {
 
 $result = CollectionQuery::query( $raw );
 $state = CollectionQuery::normalize_params( $raw );
-$products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : [];
+$products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : array();
 $page = isset( $result['page'] ) ? (int) $result['page'] : 1;
 $pages = isset( $result['pages'] ) ? (int) $result['pages'] : 1;
-$brands = isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : [];
+$brands = isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : array();
 
 $q = isset( $state['q'] ) ? (string) $state['q'] : '';
 $brand_selected = (string) ( $state['brand'] ?? '' );
@@ -56,8 +56,8 @@ if ( ! is_string( $base ) || '' === $base ) {
 }
 
 $build_url = static function ( array $changes ) use ( $base, $raw ): string {
-	$params = [];
-	foreach ( [ 'q', 'brand', 'sort' ] as $key ) {
+	$params = array();
+	foreach ( array( 'q', 'brand', 'sort' ) as $key ) {
 		if ( isset( $raw[ $key ] ) && '' !== (string) $raw[ $key ] ) {
 			$params[ $key ] = (string) $raw[ $key ];
 		}
@@ -89,19 +89,19 @@ $head_actions = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'لیست قیمت', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'لیست قیمت', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[
+			array(
 				'title'        => __( 'لیست قیمت موبایل', 'jaamstore' ),
 				'actions_html' => $head_actions,
-			]
+			)
 		);
 
 		if ( '' !== $banner_text ) :
@@ -148,7 +148,7 @@ $head_actions = (string) ob_get_clean();
 						<select class="daily-brand" name="brand" aria-label="<?php esc_attr_e( 'انتخاب برند', 'jaamstore' ); ?>" data-jaam-mobile-sort>
 							<option value=""><?php esc_html_e( 'همه برندها', 'jaamstore' ); ?></option>
 							<?php
-							$brand_options = array_values( array_unique( array_merge( $brands, '' !== $brand_selected ? [ $brand_selected ] : [] ) ) );
+							$brand_options = array_values( array_unique( array_merge( $brands, '' !== $brand_selected ? array( $brand_selected ) : array() ) ) );
 							foreach ( $brand_options as $brand_option ) {
 								?>
 							<option value="<?php echo esc_attr( $brand_option ); ?>"<?php selected( $brand_selected, (string) $brand_option ); ?>><?php echo esc_html( $brand_option ); ?></option>
@@ -165,7 +165,7 @@ $head_actions = (string) ob_get_clean();
 						foreach ( ArchivePresenter::sort_options() as $key => $label ) {
 							?>
 						<a
-							href="<?php echo esc_url( $build_url( [ 'sort' => 'default' === $key ? '' : $key ] ) ); ?>"
+							href="<?php echo esc_url( $build_url( array( 'sort' => 'default' === $key ? '' : $key ) ) ); ?>"
 							aria-pressed="<?php echo $sort === $key ? 'true' : 'false'; ?>"
 						><?php echo esc_html( $label ); ?></a>
 						<?php } ?>
@@ -227,7 +227,7 @@ $head_actions = (string) ob_get_clean();
 				<?php if ( $pages > 1 ) : ?>
 				<nav class="pages-links" aria-label="<?php esc_attr_e( 'صفحه‌بندی', 'jaamstore' ); ?>">
 					<?php if ( $page > 1 ) : ?>
-					<a href="<?php echo esc_url( $build_url( [ 'page' => (string) ( $page - 1 ) ] ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه قبل', 'jaamstore' ); ?>">
+					<a href="<?php echo esc_url( $build_url( array( 'page' => (string) ( $page - 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه قبل', 'jaamstore' ); ?>">
 						<?php echo Icons::get( 'chevron-right', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 					<?php endif; ?>
@@ -240,7 +240,7 @@ $head_actions = (string) ob_get_clean();
 						} else {
 							?>
 					<a
-						href="<?php echo esc_url( $build_url( [ 'page' => (string) $item ] ) ); ?>"
+						href="<?php echo esc_url( $build_url( array( 'page' => (string) $item ) ) ); ?>"
 						<?php echo (int) $item === $page ? 'aria-current="page"' : ''; ?>
 					><?php echo esc_html( Normalizer::fa( (string) $item ) ); ?></a>
 							<?php
@@ -248,7 +248,7 @@ $head_actions = (string) ob_get_clean();
 					}
 					?>
 					<?php if ( $page < $pages ) : ?>
-					<a href="<?php echo esc_url( $build_url( [ 'page' => (string) ( $page + 1 ) ] ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه بعد', 'jaamstore' ); ?>">
+					<a href="<?php echo esc_url( $build_url( array( 'page' => (string) ( $page + 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه بعد', 'jaamstore' ); ?>">
 						<?php echo Icons::get( 'chevron-left', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 					<?php endif; ?>
@@ -259,13 +259,13 @@ $head_actions = (string) ob_get_clean();
 					get_template_part(
 						'template-parts/ui/empty-state',
 						null,
-						[
+						array(
 							'icon'   => 'search-x',
 							'title'  => __( 'نتیجه‌ای پیدا نشد', 'jaamstore' ),
 							'text'   => __( 'عبارت جستجو را کوتاه‌تر کنید یا برند دیگری را انتخاب کنید.', 'jaamstore' ),
 							'href'   => $base,
 							'action' => __( 'پاک کردن جستجو و فیلترها', 'jaamstore' ),
-						]
+						)
 					);
 				endif;
 				?>

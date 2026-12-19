@@ -24,19 +24,19 @@ $categories_url = $categories_page ? (string) get_permalink( $categories_page ) 
 
 // رندر یک ریل محصول صفحه اصلی (+ راهنمای مدیر وقتی خالی است).
 $render_rail = static function ( array $rail, bool $is_first ) use ( $general ): void {
-	$result = CollectionQuery::query( (array) ( $rail['query'] ?? [] ) );
-	$products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : [];
+	$result = CollectionQuery::query( (array) ( $rail['query'] ?? array() ) );
+	$products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : array();
 
 	if ( $products ) {
 		get_template_part(
 			'template-parts/catalog/product-rail',
 			null,
-			[
+			array(
 				'title'    => (string) ( $rail['title'] ?? '' ),
 				'icon'     => (string) ( $rail['icon'] ?? '' ),
 				'href'     => (string) ( $rail['url'] ?? '' ),
 				'products' => $products,
-			]
+			)
 		);
 	} elseif ( function_exists( 'is_user_logged_in' ) && is_user_logged_in() ) {
 		// راهنمای مدیر: ریل خالی برای بازدیدکننده مخفی است.
@@ -74,10 +74,10 @@ $render_rail = static function ( array $rail, bool $is_first ) use ( $general ):
 					get_template_part(
 						'template-parts/home/hero',
 						null,
-						[
+						array(
 							'slides'       => $data['slides'],
 							'side_banners' => $data['side_banners'],
-						]
+						)
 					);
 					break;
 
@@ -85,10 +85,10 @@ $render_rail = static function ( array $rail, bool $is_first ) use ( $general ):
 					get_template_part(
 						'template-parts/home/category-row',
 						null,
-						[
+						array(
 							'items'          => $data['categories'],
 							'categories_url' => $categories_url,
-						]
+						)
 					);
 					break;
 
@@ -97,11 +97,11 @@ $render_rail = static function ( array $rail, bool $is_first ) use ( $general ):
 					break;
 
 				case 'decision':
-					get_template_part( 'template-parts/home/decision', null, [ 'decision' => $data['decision'] ] );
+					get_template_part( 'template-parts/home/decision', null, array( 'decision' => $data['decision'] ) );
 					break;
 
 				case 'brands':
-					get_template_part( 'template-parts/home/brands', null, [ 'brands' => $data['brands'] ] );
+					get_template_part( 'template-parts/home/brands', null, array( 'brands' => $data['brands'] ) );
 					break;
 
 				case 'rail2':
@@ -109,11 +109,11 @@ $render_rail = static function ( array $rail, bool $is_first ) use ( $general ):
 					break;
 
 				case 'magazine':
-					get_template_part( 'template-parts/home/magazine-tease', null, [ 'magazine' => $data['magazine'] ] );
+					get_template_part( 'template-parts/home/magazine-tease', null, array( 'magazine' => $data['magazine'] ) );
 					break;
 
 				case 'benefits':
-					get_template_part( 'template-parts/home/benefits', null, [ 'benefits' => $data['benefits'] ] );
+					get_template_part( 'template-parts/home/benefits', null, array( 'benefits' => $data['benefits'] ) );
 					break;
 			}
 		}

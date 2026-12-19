@@ -20,16 +20,16 @@ use JaamStore\Catalog\ArchivePresenter;
 use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
-$state = isset( $args['state'] ) && is_array( $args['state'] ) ? $args['state'] : [];
-$facets = isset( $args['facets'] ) && is_array( $args['facets'] ) ? $args['facets'] : [];
+$state = isset( $args['state'] ) && is_array( $args['state'] ) ? $args['state'] : array();
+$facets = isset( $args['facets'] ) && is_array( $args['facets'] ) ? $args['facets'] : array();
 $action = isset( $args['action'] ) ? (string) $args['action'] : home_url( '/shop' );
 $clear_url = isset( $args['clear_url'] ) ? (string) $args['clear_url'] : $action;
-$keep = isset( $args['keep'] ) && is_array( $args['keep'] ) ? $args['keep'] : [];
+$keep = isset( $args['keep'] ) && is_array( $args['keep'] ) ? $args['keep'] : array();
 $is_mobile = ! empty( $args['mobile'] );
 
-$brands = isset( $facets['brands'] ) && is_array( $facets['brands'] ) ? $facets['brands'] : [];
-$storage_values = isset( $facets['storage'] ) && is_array( $facets['storage'] ) ? $facets['storage'] : [];
-$ram_values = isset( $facets['ram'] ) && is_array( $facets['ram'] ) ? $facets['ram'] : [];
+$brands = isset( $facets['brands'] ) && is_array( $facets['brands'] ) ? $facets['brands'] : array();
+$storage_values = isset( $facets['storage'] ) && is_array( $facets['storage'] ) ? $facets['storage'] : array();
+$ram_values = isset( $facets['ram'] ) && is_array( $facets['ram'] ) ? $facets['ram'] : array();
 
 $min_display = ! empty( $state['min'] ) ? Normalizer::format_price( (float) $state['min'] ) : '';
 $max_display = ! empty( $state['max'] ) ? Normalizer::format_price( (float) $state['max'] ) : '';
@@ -114,12 +114,12 @@ $max_display = ! empty( $state['max'] ) ? Normalizer::format_price( (float) $sta
 	</details>
 
 	<?php
-	$facet_groups = [];
+	$facet_groups = array();
 	if ( $storage_values ) {
-		$facet_groups['storage'] = [ __( 'حافظه داخلی', 'jaamstore' ), $storage_values ];
+		$facet_groups['storage'] = array( __( 'حافظه داخلی', 'jaamstore' ), $storage_values );
 	}
 	if ( $ram_values ) {
-		$facet_groups['ram'] = [ __( 'حافظه رم', 'jaamstore' ), $ram_values ];
+		$facet_groups['ram'] = array( __( 'حافظه رم', 'jaamstore' ), $ram_values );
 	}
 	foreach ( $facet_groups as $field => $group ) {
 		list( $group_label, $values ) = $group;

@@ -17,7 +17,7 @@
 
 use JaamStore\UI\Icons;
 
-$products = isset( $args['products'] ) && is_array( $args['products'] ) ? $args['products'] : [];
+$products = isset( $args['products'] ) && is_array( $args['products'] ) ? $args['products'] : array();
 if ( ! $products ) {
 	return;
 }
@@ -49,19 +49,19 @@ if ( count( $products ) > 5 ) {
 	get_template_part(
 		'template-parts/ui/section-title',
 		null,
-		[
+		array(
 			'title'        => $title,
 			'icon'         => $icon,
 			'href'         => $href,
 			'label'        => $label,
 			'actions_html' => $arrows_html,
-		]
+		)
 	);
 	?>
 	<div class="product-rail">
 		<?php
 		foreach ( $products as $product ) {
-			get_template_part( 'template-parts/catalog/product-card', null, [ 'product' => $product ] );
+			get_template_part( 'template-parts/catalog/product-card', null, array( 'product' => $product ) );
 		}
 		?>
 	</div>

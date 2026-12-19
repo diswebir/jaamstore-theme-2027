@@ -50,18 +50,18 @@ if ( 'online' === $mode ) {
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [
-					[ __( 'سبد خرید', 'jaamstore' ), $cart_url ],
+			array(
+				'items' => array(
+					array( __( 'سبد خرید', 'jaamstore' ), $cart_url ),
 					__( 'ثبت درخواست', 'jaamstore' ),
-				],
+				),
 				'auto'  => false,
-			]
+			)
 		);
 
 		if ( 'online' === $mode ) :
 			?>
-			<?php get_template_part( 'template-parts/orders/order-steps', null, [ 'step' => $received_code ? 2 : 1 ] ); ?>
+			<?php get_template_part( 'template-parts/orders/order-steps', null, array( 'step' => $received_code ? 2 : 1 ) ); ?>
 
 			<?php if ( '' !== $received_code ) : ?>
 				<div class="success-box">
@@ -86,7 +86,7 @@ if ( 'online' === $mode ) {
 				get_template_part(
 					'template-parts/ui/page-head',
 					null,
-					[ 'title' => __( 'ثبت سفارش', 'jaamstore' ) ]
+					array( 'title' => __( 'ثبت سفارش', 'jaamstore' ) )
 				);
 				?>
 				<div class="order-layout">
@@ -109,7 +109,7 @@ if ( 'online' === $mode ) {
 								$qty_value = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 1;
 								?>
 								<div class="order-preview">
-									<?php echo wp_kses_post( $wc_product->get_image( [ 80, 80 ] ) ); ?>
+									<?php echo wp_kses_post( $wc_product->get_image( array( 80, 80 ) ) ); ?>
 									<div>
 										<b><?php echo esc_html( $wc_product->get_name() ); ?></b>
 										<p><?php echo esc_html( Normalizer::fa( (string) $qty_value ) ); ?> <?php esc_html_e( 'عدد', 'jaamstore' ); ?></p>
@@ -122,7 +122,7 @@ if ( 'online' === $mode ) {
 								get_template_part(
 									'template-parts/ui/money',
 									null,
-									[ 'amount' => (float) $online_cart->get_displayed_subtotal() ]
+									array( 'amount' => (float) $online_cart->get_displayed_subtotal() )
 								);
 								?>
 							</div>
@@ -140,18 +140,18 @@ if ( 'online' === $mode ) {
 				get_template_part(
 					'template-parts/ui/empty-state',
 					null,
-					[
+					array(
 						'icon'  => 'shopping-bag',
 						'title' => __( 'سبد خرید شما خالی است', 'jaamstore' ),
 						'text'  => __( 'برای ثبت سفارش، ابتدا محصولی به سبد اضافه کنید.', 'jaamstore' ),
-					]
+					)
 				);
 				?>
 			<?php endif; ?>
 
 		<?php else : ?>
 			<div data-jaam-checkout-steps hidden>
-				<?php get_template_part( 'template-parts/orders/order-steps', null, [ 'step' => 1 ] ); ?>
+				<?php get_template_part( 'template-parts/orders/order-steps', null, array( 'step' => 1 ) ); ?>
 			</div>
 
 			<div class="success-box" data-jaam-checkout-success hidden>
@@ -176,11 +176,11 @@ if ( 'online' === $mode ) {
 				get_template_part(
 					'template-parts/ui/empty-state',
 					null,
-					[
+					array(
 						'icon'  => 'shopping-bag',
 						'title' => __( 'سبد خرید شما خالی است', 'jaamstore' ),
 						'text'  => __( 'برای ثبت درخواست، ابتدا محصولی به سبد اضافه کنید.', 'jaamstore' ),
-					]
+					)
 				);
 				?>
 			</div>
@@ -195,7 +195,7 @@ if ( 'online' === $mode ) {
 				get_template_part(
 					'template-parts/ui/page-head',
 					null,
-					[ 'title' => __( 'ثبت درخواست سفارش', 'jaamstore' ) ]
+					array( 'title' => __( 'ثبت درخواست سفارش', 'jaamstore' ) )
 				);
 				?>
 				<div class="order-layout">
@@ -253,11 +253,11 @@ if ( 'online' === $mode ) {
 					get_template_part(
 						'template-parts/orders/order-summary',
 						null,
-						[
+						array(
 							'checkout'     => true,
 							'cart_url'     => $cart_url,
 							'checkout_url' => jaam_page_url( 'checkout', '/checkout' ),
-						]
+						)
 					);
 					?>
 				</div>

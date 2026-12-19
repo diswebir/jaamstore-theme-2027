@@ -18,33 +18,33 @@ $post_id = get_the_ID();
 $address = (string) jaam_option( 'contact', 'address', '' );
 $sections = ServicePagesMetaBox::faq_sections( $post_id );
 
-$help = [
-	[
+$help = array(
+	array(
 		__( 'چطور محصولات را کنار هم مقایسه کنم؟', 'jaamstore' ),
 		__( 'روی نماد دو پیکان روی کارت محصول بزنید. در صفحه مقایسه می‌توانید تا چهار کالا را با نام مدل جستجو و اضافه کنید. گزینه «فقط تفاوت‌ها» ویژگی‌های یکسان را کنار می‌گذارد.', 'jaamstore' ),
-	],
-	[
+	),
+	array(
 		__( 'چگونه درخواست سفارش ثبت کنم؟', 'jaamstore' ),
 		__( 'محصول دارای قیمت را به سبد خرید اضافه کنید. پس از بررسی تعداد، مشخصات تحویل‌گیرنده را وارد کنید. این مرحله پرداخت آنلاین نیست و فقط یک درخواست ثبت می‌شود.', 'jaamstore' ),
-	],
-	[
+	),
+	array(
 		__( 'چطور درخواستم را پیگیری کنم؟', 'jaamstore' ),
 		__( 'کد پیگیری و شماره موبایلی را که هنگام ثبت وارد کرده‌اید در بخش پیگیری سفارش بنویسید. برای سفارش‌های سایت اصلی با پشتیبانی تماس بگیرید.', 'jaamstore' ),
-	],
-	[
+	),
+	array(
 		__( 'قیمت‌ها و موجودی به‌روز هستند؟', 'jaamstore' ),
 		__( 'قیمت‌ها و وضعیت موجودی مربوط به آرشیو فروشگاه‌اند. برای تأیید مبلغ و موجودی با پشتیبانی تماس بگیرید.', 'jaamstore' ),
-	],
-	[
+	),
+	array(
 		__( 'آیا خرید حضوری امکان‌پذیر است؟', 'jaamstore' ),
 		// translators: %s: نشانی فروشگاه از تنظیمات تماس.
 		sprintf( __( 'بله، نشانی فروشگاه: %s.', 'jaamstore' ), $address ),
-	],
-	[
+	),
+	array(
 		__( 'کالا چگونه ارسال می‌شود؟', 'jaamstore' ),
 		__( 'شیوه ارسال با توجه به نشانی شما و هماهنگی فروشگاه انتخاب می‌شود. برای اطلاع از زمان تحویل و هزینه پست یا تیپاکس با فروشگاه تماس بگیرید.', 'jaamstore' ),
-	],
-];
+	),
+);
 
 $faq_details = static function ( string $question, string $answer ): void {
 	?>
@@ -86,7 +86,7 @@ ob_start();
 					<h2><?php echo esc_html( (string) $section['title'] ); ?></h2>
 				<?php endif; ?>
 				<div class="faq-list">
-					<?php foreach ( (array) ( $section['questions'] ?? [] ) as $question ) : ?>
+					<?php foreach ( (array) ( $section['questions'] ?? array() ) as $question ) : ?>
 						<?php $faq_details( (string) ( $question['q'] ?? '' ), (string) ( $question['a'] ?? '' ) ); ?>
 					<?php endforeach; ?>
 				</div>
@@ -117,25 +117,25 @@ $service_content = (string) ob_get_clean();
 		get_template_part(
 			'template-parts/ui/crumbs',
 			null,
-			[
-				'items' => [ __( 'سوالات متداول', 'jaamstore' ) ],
+			array(
+				'items' => array( __( 'سوالات متداول', 'jaamstore' ) ),
 				'auto'  => false,
-			]
+			)
 		);
 
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[ 'title' => __( 'سوالات متداول', 'jaamstore' ) ]
+			array( 'title' => __( 'سوالات متداول', 'jaamstore' ) )
 		);
 
 		get_template_part(
 			'template-parts/services/service-layout',
 			null,
-			[
+			array(
 				'kind'         => 'faq',
 				'content_html' => $service_content,
-			]
+			)
 		);
 		?>
 	</div>

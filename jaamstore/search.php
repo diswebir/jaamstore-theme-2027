@@ -124,14 +124,14 @@ if ( $has_term ) {
 		get_template_part(
 			'template-parts/ui/page-head',
 			null,
-			[
+			array(
 				'title' => __( 'نتایج جستجو', 'jaamstore' ),
 				'description' => sprintf(
 					/* translators: %s: عبارت جستجو */
 					__( 'نتایج برای «%s»', 'jaamstore' ),
 					$query_text
 				),
-			]
+			)
 		);
 		?>
 
@@ -140,11 +140,11 @@ if ( $has_term ) {
 			get_template_part(
 				'template-parts/ui/empty-state',
 				null,
-				[
+				array(
 					'icon'  => 'search-x',
 					'title' => __( 'عبارتی برای جستجو وارد نشده است', 'jaamstore' ),
 					'text'  => __( 'نام کالای موردنظر یا موضوع مقاله را بنویسید تا در فروشگاه و مجله جستجو شود.', 'jaamstore' ),
-				]
+				)
 			);
 			?>
 		<?php else : ?>
@@ -168,7 +168,7 @@ if ( $has_term ) {
 					<div class="product-grid shop-product-grid">
 						<?php
 						foreach ( $catalog_products as $product ) {
-							get_template_part( 'template-parts/catalog/product-card', null, [ 'product' => $product ] );
+							get_template_part( 'template-parts/catalog/product-card', null, array( 'product' => $product ) );
 						}
 						?>
 					</div>
@@ -177,11 +177,11 @@ if ( $has_term ) {
 					get_template_part(
 						'template-parts/ui/empty-state',
 						null,
-						[
+						array(
 							'icon'  => 'search-x',
 							'title' => __( 'محصولی پیدا نشد', 'jaamstore' ),
 							'text'  => __( 'نام دیگری را امتحان کنید یا به فروشگاه بروید.', 'jaamstore' ),
-						]
+						)
 					);
 					?>
 				<?php endif; ?>
@@ -212,7 +212,7 @@ if ( $has_term ) {
 							get_template_part(
 								'template-parts/magazine/article-card',
 								null,
-								[ 'post_id' => $journal_id ]
+								array( 'post_id' => $journal_id )
 							);
 						}
 						?>
@@ -222,11 +222,11 @@ if ( $has_term ) {
 					get_template_part(
 						'template-parts/ui/empty-state',
 						null,
-						[
+						array(
 							'icon'  => 'search-x',
 							'title' => __( 'مقاله‌ای پیدا نشد', 'jaamstore' ),
 							'text'  => __( 'نام دیگری را امتحان کنید یا به مجله بروید.', 'jaamstore' ),
-						]
+						)
 					);
 					?>
 				<?php endif; ?>

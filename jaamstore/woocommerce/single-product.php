@@ -56,19 +56,19 @@ $phone_label = MegaMenuResolver::phone_label( $phone_raw );
 // گالری: تصویر اصلی + بندانگشتی‌های گالری ووکامرس (اگر بیش از یکی باشد).
 $main_image = (string) ( $dto['image'] ?? '' );
 $fallback_image = (string) ( $dto['fallback_image'] ?? '' );
-$gallery = [];
+$gallery = array();
 if ( method_exists( $product, 'get_gallery_image_ids' ) ) {
 	foreach ( (array) $product->get_gallery_image_ids() as $attachment_id ) {
 		$full = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'large' ) : '';
 		$thumb = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'thumbnail' ) : '';
 		if ( $full ) {
-			$gallery[] = [ 'full' => (string) $full, 'thumb' => (string) ( $thumb ?: $full ) ];
+			$gallery[] = array( 'full' => (string) $full, 'thumb' => (string) ( $thumb ?: $full ) );
 		}
 	}
 }
-$all_images = [];
+$all_images = array();
 if ( '' !== $main_image ) {
-	$all_images[] = [ 'full' => $main_image, 'thumb' => $main_image ];
+	$all_images[] = array( 'full' => $main_image, 'thumb' => $main_image );
 }
 foreach ( $gallery as $item ) {
 	if ( $item['full'] !== $main_image ) {
@@ -77,17 +77,17 @@ foreach ( $gallery as $item ) {
 }
 
 // ویژگی‌های کلیدی (حداکثر ۶ ردیف پر از details_summary).
-$summary = [];
-foreach ( (array) ( $dto['details'] ?? [] ) as $row ) {
+$summary = array();
+foreach ( (array) ( $dto['details'] ?? array() ) as $row ) {
 	if ( is_array( $row ) && isset( $row[0], $row[1] ) && '' !== trim( (string) $row[1] ) ) {
-		$summary[] = [ (string) $row[0], (string) $row[1] ];
+		$summary[] = array( (string) $row[0], (string) $row[1] );
 	}
 }
 $summary = array_slice( $summary, 0, 6 );
 
 // گروه‌های مشخصات و مشخصات خام برای تب‌ها.
-$groups = isset( $dto['groups'] ) && is_array( $dto['groups'] ) ? $dto['groups'] : [];
-$specs = isset( $dto['specs'] ) && is_array( $dto['specs'] ) ? $dto['specs'] : [];
+$groups = isset( $dto['groups'] ) && is_array( $dto['groups'] ) ? $dto['groups'] : array();
+$specs = isset( $dto['specs'] ) && is_array( $dto['specs'] ) ? $dto['specs'] : array();
 $warranty = (string) ( $dto['warranty'] ?? '' );
 if ( '' === $warranty && isset( $specs['گارانتی'] ) ) {
 	$warranty = (string) $specs['گارانتی'];
@@ -98,11 +98,11 @@ if ( '' === $in_box && isset( $specs['اقلام همراه'] ) ) {
 }
 
 // رنگ‌ها: [hex => [hex, name]].
-$colors = isset( $dto['colors'] ) && is_array( $dto['colors'] ) ? $dto['colors'] : [];
+$colors = isset( $dto['colors'] ) && is_array( $dto['colors'] ) ? $dto['colors'] : array();
 
 // محصولات مشابه: خانواده دسته (دسته مادر یا خود دسته) عین relatedProducts
 // رفرنس؛ پالایش/مرتب‌سازی/حذف تکراری تصویر در ProductAdapter::related_from.
-$related = [];
+$related = array();
 $primary_cat = (string) ( $dto['category'] ?? '' );
 if ( '' !== $primary_cat ) {
 	$family_param = $primary_cat;
@@ -113,13 +113,13 @@ if ( '' !== $primary_cat ) {
 		}
 	}
 	$related_result = CollectionQuery::query(
-		[
+		array(
 			'category' => $family_param,
 			'limit'    => 40,
-		]
+		)
 	);
 	$related = ProductAdapter::related_from(
-		isset( $related_result['products'] ) && is_array( $related_result['products'] ) ? $related_result['products'] : [],
+		isset( $related_result['products'] ) && is_array( $related_result['products'] ) ? $related_result['products'] : array(),
 		$dto
 	);
 }
@@ -136,12 +136,12 @@ if ( '' === $related_url ) {
 }
 
 // مسیر راهنما: فروشگاه ← دسته اصلی ← نام کوتاه محصول (عین رفرنس).
-$crumbs = [ [ __( 'فروشگاه', 'jaamstore' ), $shop_url ] ];
+$crumbs = array( array( __( 'فروشگاه', 'jaamstore' ), $shop_url ) );
 if ( ! empty( $dto['primary_category_id'] ) ) {
 	$cat_term = function_exists( 'get_term' ) ? get_term( (int) $dto['primary_category_id'], 'product_cat' ) : null;
 	if ( $cat_term && ! is_wp_error( $cat_term ) ) {
 		$link = get_term_link( $cat_term );
-		$crumbs[] = is_string( $link ) ? [ (string) $cat_term->name, $link ] : (string) $cat_term->name;
+		$crumbs[] = is_string( $link ) ? array( (string) $cat_term->name, $link ) : (string) $cat_term->name;
 	}
 }
 $crumbs[] = $title;
@@ -153,7 +153,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 ?>
 <main id="main-content">
 	<div class="wrap inner-page product-page">
-		<?php get_template_part( 'template-parts/ui/crumbs', null, [ 'items' => $crumbs, 'auto' => false ] ); ?>
+		<?php get_template_part( 'template-parts/ui/crumbs', null, array( 'items' => $crumbs, 'auto' => false ) ); ?>
 
 		<div class="detail-layout">
 			<div class="detail-visual">
@@ -407,7 +407,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 				<?php
 				foreach ( $groups as $group ) {
 					$group_name = is_array( $group ) ? (string) ( $group['name'] ?? '' ) : '';
-					$group_keys = is_array( $group ) && isset( $group['keys'] ) && is_array( $group['keys'] ) ? $group['keys'] : [];
+					$group_keys = is_array( $group ) && isset( $group['keys'] ) && is_array( $group['keys'] ) ? $group['keys'] : array();
 					if ( '' === $group_name || ! $group_keys ) {
 						continue;
 					}
@@ -476,11 +476,11 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 			get_template_part(
 				'template-parts/catalog/product-rail',
 				null,
-				[
+				array(
 					'title'    => __( 'محصولات مشابه', 'jaamstore' ),
 					'href'     => $related_url,
 					'products' => $related,
-				]
+				)
 			);
 		}
 		?>
@@ -520,12 +520,12 @@ $viewer_html = (string) ob_get_clean();
 get_template_part(
 	'template-parts/ui/modal',
 	null,
-	[
+	array(
 		'id'           => 'jaam-image-viewer',
 		'title'        => $title,
 		'class'        => 'image-viewer',
 		'content_html' => $viewer_html,
-	]
+	)
 );
 
 get_footer();

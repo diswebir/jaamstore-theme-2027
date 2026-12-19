@@ -24,11 +24,11 @@ get_header();
 			get_template_part(
 				'template-parts/ui/empty-state',
 				null,
-				[
+				array(
 					'icon' => 'search-x',
 					'title' => __( 'محتوایی برای نمایش نیست', 'jaamstore' ),
 					'text' => __( 'هنوز محصول یا مقاله‌ای منتشر نشده است. پس از افزودن محتوا از پیشخوان کلاسیک، قالب به‌صورت خودکار آن را نمایش می‌دهد.', 'jaamstore' ),
-				]
+				)
 			);
 			?>
 		<?php endif; ?>

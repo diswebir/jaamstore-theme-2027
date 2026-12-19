@@ -10,8 +10,8 @@
 
 use JaamStore\UI\Icons;
 
-$brands = isset( $args['brands'] ) && is_array( $args['brands'] ) ? $args['brands'] : [];
-$items = isset( $brands['items'] ) && is_array( $brands['items'] ) ? $brands['items'] : [];
+$brands = isset( $args['brands'] ) && is_array( $args['brands'] ) ? $args['brands'] : array();
+$items = isset( $brands['items'] ) && is_array( $brands['items'] ) ? $brands['items'] : array();
 if ( ! $items ) {
 	return;
 }
@@ -21,10 +21,10 @@ if ( ! $items ) {
 	get_template_part(
 		'template-parts/ui/section-title',
 		null,
-		[
+		array(
 			'title' => isset( $brands['title'] ) ? (string) $brands['title'] : __( 'خرید بر اساس برند', 'jaamstore' ),
 			'href'  => isset( $brands['url'] ) ? (string) $brands['url'] : '',
-		]
+		)
 	);
 	?>
 	<div>

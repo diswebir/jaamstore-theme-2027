@@ -8,7 +8,7 @@
  * @package JaamStore
  */
 
-$menu_columns = isset( $args['columns'] ) && is_array( $args['columns'] ) ? $args['columns'] : [];
+$menu_columns = isset( $args['columns'] ) && is_array( $args['columns'] ) ? $args['columns'] : array();
 ?>
 <div class="menu-cols">
 	<?php foreach ( $menu_columns as $column ) : ?>
@@ -17,7 +17,7 @@ $menu_columns = isset( $args['columns'] ) && is_array( $args['columns'] ) ? $arg
 			<?php if ( '' !== (string) ( $column['title'] ?? '' ) ) : ?>
 				<h3><?php echo esc_html( (string) $column['title'] ); ?></h3>
 			<?php endif; ?>
-			<?php foreach ( (array) ( $column['links'] ?? [] ) as $link ) : ?>
+			<?php foreach ( (array) ( $column['links'] ?? array() ) as $link ) : ?>
 				<?php if ( ! is_array( $link ) ) { continue; } ?>
 				<a href="<?php echo esc_url( (string) ( $link['url'] ?? '#' ) ); ?>">
 					<?php echo esc_html( (string) ( $link['label'] ?? '' ) ); ?>

@@ -35,7 +35,7 @@ while ( have_posts() ) :
 
 	$raw_content = get_the_content();
 	$toc_enabled = ArticleMetaBox::toc_enabled( $post_id );
-	$toc = $toc_enabled ? ContentParser::toc_from_content( $raw_content ) : [];
+	$toc = $toc_enabled ? ContentParser::toc_from_content( $raw_content ) : array();
 	$body_html = $toc
 		? ContentParser::add_heading_ids( $raw_content, $toc )
 		: $raw_content;
@@ -54,13 +54,13 @@ while ( have_posts() ) :
 			get_template_part(
 				'template-parts/ui/crumbs',
 				null,
-				[
-					'items' => [
-						[ __( 'مجله جم', 'jaamstore' ), $blog_url ],
+				array(
+					'items' => array(
+						array( __( 'مجله جم', 'jaamstore' ), $blog_url ),
 						$title,
-					],
+					),
 					'auto'  => false,
-				]
+				)
 			);
 			?>
 
@@ -137,7 +137,7 @@ while ( have_posts() ) :
 					<h1><?php echo esc_html( Normalizer::fa( $title ) ); ?></h1>
 
 					<?php if ( has_post_thumbnail() ) : ?>
-						<?php the_post_thumbnail( 'jaam-article-cover', [ 'class' => 'article-cover', 'alt' => esc_attr( $title ) ] ); ?>
+						<?php the_post_thumbnail( 'jaam-article-cover', array( 'class' => 'article-cover', 'alt' => esc_attr( $title ) ) ); ?>
 					<?php endif; ?>
 
 					<div class="article-body" data-jaam-article-body>
@@ -164,11 +164,11 @@ while ( have_posts() ) :
 				get_template_part(
 					'template-parts/ui/section-title',
 					null,
-					[
+					array(
 						'title' => __( 'مطالب مرتبط', 'jaamstore' ),
 						'href'  => $blog_url,
 						'label' => __( 'همه مقاله‌ها', 'jaamstore' ),
-					]
+					)
 				);
 				?>
 				<div class="article-grid">
@@ -177,7 +177,7 @@ while ( have_posts() ) :
 						get_template_part(
 							'template-parts/magazine/article-card',
 							null,
-							[ 'post_id' => $related_id ]
+							array( 'post_id' => $related_id )
 						);
 						?>
 					<?php endforeach; ?>

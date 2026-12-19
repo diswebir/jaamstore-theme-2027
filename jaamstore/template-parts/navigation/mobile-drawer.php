@@ -14,22 +14,22 @@ use JaamStore\Navigation\MegaMenuResolver;
 use JaamStore\UI\Icons;
 
 $mega   = isset( $args['mega'] ) && is_array( $args['mega'] ) ? $args['mega'] : MegaMenuResolver::resolve();
-$groups = isset( $mega['groups'] ) && is_array( $mega['groups'] ) ? $mega['groups'] : [];
+$groups = isset( $mega['groups'] ) && is_array( $mega['groups'] ) ? $mega['groups'] : array();
 
-$shortcuts = [
-	[ __( 'فروشگاه', 'jaamstore' ), jaam_page_url( 'shop', '/shop' ), 'shopping-bag' ],
-	[ __( 'همه دسته‌بندی‌ها', 'jaamstore' ), jaam_page_url( 'categories', '/categories' ), 'layout-grid' ],
-	[ __( 'لیست قیمت', 'jaamstore' ), jaam_page_url( 'daily-price', '/daily-price' ), 'list-filter' ],
-	[ __( 'مقایسه', 'jaamstore' ), jaam_page_url( 'compare', '/compare' ), 'arrow-right-left' ],
-];
+$shortcuts = array(
+	array( __( 'فروشگاه', 'jaamstore' ), jaam_page_url( 'shop', '/shop' ), 'shopping-bag' ),
+	array( __( 'همه دسته‌بندی‌ها', 'jaamstore' ), jaam_page_url( 'categories', '/categories' ), 'layout-grid' ),
+	array( __( 'لیست قیمت', 'jaamstore' ), jaam_page_url( 'daily-price', '/daily-price' ), 'list-filter' ),
+	array( __( 'مقایسه', 'jaamstore' ), jaam_page_url( 'compare', '/compare' ), 'arrow-right-left' ),
+);
 
-$help_links = [
-	[ __( 'پیگیری سفارش', 'jaamstore' ), jaam_page_url( 'tracing', '/tracing' ) ],
-	[ __( 'سوالات متداول', 'jaamstore' ), jaam_page_url( 'faq', '/faq' ) ],
-	[ __( 'قوانین و مقررات', 'jaamstore' ), jaam_page_url( 'terms', '/terms' ) ],
-	[ __( 'مجوزهای فروشگاه', 'jaamstore' ), jaam_page_url( 'licenses', '/licenses' ) ],
-	[ __( 'ارتباط با ما', 'jaamstore' ), jaam_page_url( 'contact', '/contact' ) ],
-];
+$help_links = array(
+	array( __( 'پیگیری سفارش', 'jaamstore' ), jaam_page_url( 'tracing', '/tracing' ) ),
+	array( __( 'سوالات متداول', 'jaamstore' ), jaam_page_url( 'faq', '/faq' ) ),
+	array( __( 'قوانین و مقررات', 'jaamstore' ), jaam_page_url( 'terms', '/terms' ) ),
+	array( __( 'مجوزهای فروشگاه', 'jaamstore' ), jaam_page_url( 'licenses', '/licenses' ) ),
+	array( __( 'ارتباط با ما', 'jaamstore' ), jaam_page_url( 'contact', '/contact' ) ),
+);
 
 $support_raw   = (string) jaam_option( 'contact', 'mobile', '' );
 $support_label = MegaMenuResolver::phone_label( $support_raw );
@@ -65,7 +65,7 @@ $support_href  = MegaMenuResolver::tel_href( $support_raw );
 							<?php echo esc_html( (string) $group['drawer_first'] ); ?>
 							<?php echo Icons::get( 'arrow-left', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 						</a>
-						<?php get_template_part( 'template-parts/navigation/menu-columns', null, [ 'columns' => $group['columns'] ] ); ?>
+						<?php get_template_part( 'template-parts/navigation/menu-columns', null, array( 'columns' => $group['columns'] ) ); ?>
 					</div>
 				</div>
 			<?php endforeach; ?>

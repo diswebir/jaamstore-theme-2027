@@ -12,7 +12,7 @@
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 use JaamStore\UI\Icons;
 
-$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : [];
+$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array();
 $categories_url = isset( $args['categories_url'] ) ? (string) $args['categories_url'] : home_url( '/categories' );
 if ( ! $items ) {
 	return;

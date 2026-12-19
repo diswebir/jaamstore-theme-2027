@@ -24,40 +24,40 @@ $email         = (string) jaam_option( 'contact', 'email', '' );
 $instagram_url = (string) jaam_option( 'contact', 'social_instagram', '' );
 
 $quick_menu = wp_nav_menu(
-	[
+	array(
 		'theme_location' => 'footer_quick',
 		'container'      => false,
 		'echo'           => false,
 		'items_wrap'     => '<ul>%3$s</ul>',
 		'fallback_cb'    => false,
-	]
+	)
 );
 $service_menu = wp_nav_menu(
-	[
+	array(
 		'theme_location' => 'footer_service',
 		'container'      => false,
 		'echo'           => false,
 		'items_wrap'     => '<ul>%3$s</ul>',
 		'fallback_cb'    => false,
-	]
+	)
 );
 
-$quick_fallback = [
-	[ __( 'فروشگاه', 'jaamstore' ), jaam_page_url( 'shop', '/shop' ) ],
-	[ __( 'همه دسته‌بندی‌ها', 'jaamstore' ), jaam_page_url( 'categories', '/categories' ) ],
-	[ __( 'لیست قیمت', 'jaamstore' ), jaam_page_url( 'daily-price', '/daily-price' ) ],
-	[ __( 'مقایسه محصولات', 'jaamstore' ), jaam_page_url( 'compare', '/compare' ) ],
-	[ __( 'مجله جم', 'jaamstore' ), jaam_page_url( 'blog', '/blog' ) ],
-	[ __( 'حساب کاربری', 'jaamstore' ), jaam_page_url( 'account', '/my-account' ) ],
-];
+$quick_fallback = array(
+	array( __( 'فروشگاه', 'jaamstore' ), jaam_page_url( 'shop', '/shop' ) ),
+	array( __( 'همه دسته‌بندی‌ها', 'jaamstore' ), jaam_page_url( 'categories', '/categories' ) ),
+	array( __( 'لیست قیمت', 'jaamstore' ), jaam_page_url( 'daily-price', '/daily-price' ) ),
+	array( __( 'مقایسه محصولات', 'jaamstore' ), jaam_page_url( 'compare', '/compare' ) ),
+	array( __( 'مجله جم', 'jaamstore' ), jaam_page_url( 'blog', '/blog' ) ),
+	array( __( 'حساب کاربری', 'jaamstore' ), jaam_page_url( 'account', '/my-account' ) ),
+);
 
-$service_fallback = [
-	[ __( 'پیگیری سفارش', 'jaamstore' ), jaam_page_url( 'tracing', '/tracing' ) ],
-	[ __( 'سوالات متداول', 'jaamstore' ), jaam_page_url( 'faq', '/faq' ) ],
-	[ __( 'قوانین و مقررات', 'jaamstore' ), jaam_page_url( 'terms', '/terms' ) ],
-	[ __( 'مجوزهای فروشگاه', 'jaamstore' ), jaam_page_url( 'licenses', '/licenses' ) ],
-	[ __( 'ارتباط با ما', 'jaamstore' ), jaam_page_url( 'contact', '/contact' ) ],
-];
+$service_fallback = array(
+	array( __( 'پیگیری سفارش', 'jaamstore' ), jaam_page_url( 'tracing', '/tracing' ) ),
+	array( __( 'سوالات متداول', 'jaamstore' ), jaam_page_url( 'faq', '/faq' ) ),
+	array( __( 'قوانین و مقررات', 'jaamstore' ), jaam_page_url( 'terms', '/terms' ) ),
+	array( __( 'مجوزهای فروشگاه', 'jaamstore' ), jaam_page_url( 'licenses', '/licenses' ) ),
+	array( __( 'ارتباط با ما', 'jaamstore' ), jaam_page_url( 'contact', '/contact' ) ),
+);
 ?>
 <footer class="footer">
 	<div class="wrap">

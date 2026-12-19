@@ -28,12 +28,12 @@ if ( post_password_required() ) {
 		<ol class="comment-list">
 			<?php
 			wp_list_comments(
-				[
+				array(
 					'style'      => 'ol',
 					'short_ping' => true,
 					'avatar_size' => 48,
 					'format'     => 'html5',
-				]
+				)
 			);
 			?>
 		</ol>
@@ -41,10 +41,10 @@ if ( post_password_required() ) {
 		<?php
 		if ( function_exists( 'paginate_comments_links' ) ) {
 			paginate_comments_links(
-				[
+				array(
 					'prev_text' => __( 'دیدگاه‌های قدیمی‌تر', 'jaamstore' ),
 					'next_text' => __( 'دیدگاه‌های جدیدتر', 'jaamstore' ),
-				]
+				)
 			);
 		}
 		?>
@@ -58,7 +58,7 @@ if ( post_password_required() ) {
 	endif;
 
 	comment_form(
-		[
+		array(
 			'title_reply'          => __( 'دیدگاهتان را بنویسید', 'jaamstore' ),
 			'title_reply_to'       => __( 'پاسخ به دیدگاه %s', 'jaamstore' ),
 			'cancel_reply_link'    => __( 'لغو پاسخ', 'jaamstore' ),
@@ -76,7 +76,7 @@ if ( post_password_required() ) {
 				esc_url( wp_login_url( get_permalink() ) )
 			) . '</p>',
 			'login_required'       => true,
-		]
+		)
 	);
 	?>
 </section>
