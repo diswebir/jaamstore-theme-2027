@@ -8,6 +8,6 @@
 use JaamStore\UI\Icons;
 ?>
 <div class="toast" id="jaam-toast" role="status" aria-live="polite" hidden>
-	<?php echo Icons::get( 'check', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+	<?php echo Icons::get( 'check', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود. ?>
 	<span class="toast-message"></span>
 </div>

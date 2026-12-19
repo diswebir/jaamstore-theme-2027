@@ -115,8 +115,8 @@ class CategoryTermMeta {
 	 */
 	public static function render_edit( $term ): void {
 		$term_id = is_object( $term ) && isset( $term->term_id ) ? (int) $term->term_id : 0;
-		echo '<tr class="form-field jaam-term-fields"><th scope="row">' . esc_html__( 'تنظیمات نمایشی جم استور', 'jaamstore' ) . '</th><td>'; // phpcs:ignore WordPress.Security.EscapeOutput
-		echo self::fields_html( $term_id ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<tr class="form-field jaam-term-fields"><th scope="row">' . esc_html__( 'تنظیمات نمایشی جم استور', 'jaamstore' ) . '</th><td>'; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo self::fields_html( $term_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		echo '</td></tr>';
 	}
 

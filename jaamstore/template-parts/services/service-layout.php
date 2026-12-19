@@ -57,7 +57,7 @@ $links = array(
 	</aside>
 
 	<div class="service-main">
-		<?php if ( '' !== $content_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- HTML تولیدشده توسط قالب فراخواننده. ?>
+		<?php if ( '' !== $content_html ) : ?>
 			<?php echo $content_html; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML تولیدشده توسط قالب فراخواننده. ?>
 		<?php endif; ?>
 

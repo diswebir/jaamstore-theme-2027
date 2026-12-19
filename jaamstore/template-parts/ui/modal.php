@@ -25,7 +25,7 @@ $content_html = isset( $args['content_html'] ) ? (string) $args['content_html'] 
 		<div class="modal-title">
 			<h2><?php echo esc_html( $modal_title ); ?></h2>
 			<button type="button" class="icon-button" data-jaam-close aria-label="<?php esc_attr_e( 'بستن پنجره', 'jaamstore' ); ?>">
-				<?php echo Icons::get( 'x', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php echo Icons::get( 'x', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود. ?>
 			</button>
 		</div>
 		<?php if ( '' !== $content_html ) : ?>

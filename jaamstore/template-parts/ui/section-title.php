@@ -39,7 +39,7 @@ $actions_html = isset( $args['actions_html'] ) ? (string) $args['actions_html'] 
 		<?php if ( '' !== $href ) : ?>
 			<a class="all-link" href="<?php echo esc_url( $href ); ?>">
 				<?php echo esc_html( $label ); ?>
-				<?php echo Icons::get( 'arrow-left', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				<?php echo Icons::get( 'arrow-left', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود. ?>
 			</a>
 		<?php endif; ?>
 	</div>

@@ -131,7 +131,7 @@ class OptionsPage {
 				<nav class="jaam-tabs" role="tablist" aria-label="<?php esc_attr_e( 'تب‌های تنظیمات جم استور', 'jaamstore' ); ?>">
 					<?php foreach ( $sections as $key => $label ) : ?>
 						<a href="#jaam-tab-<?php echo esc_attr( $key ); ?>" data-jaam-tab-link="jaam-tab-<?php echo esc_attr( $key ); ?>" role="tab" aria-selected="<?php echo 'general' === $key ? 'true' : 'false'; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی. ?>"<?php echo 'general' === $key ? ' class="is-active"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی. ?>>
-							<?php echo Icons::get( $tab_icons[ $key ] ?? 'settings', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+							<?php echo Icons::get( $tab_icons[ $key ] ?? 'settings', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود. ?>
 							<?php echo esc_html( $label ); ?>
 						</a>
 					<?php endforeach; ?>

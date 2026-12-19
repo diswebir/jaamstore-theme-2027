@@ -295,10 +295,10 @@ trait FieldRenderer {
 		$html .= '<div class="jaam-repeater-bar">';
 		$html .= '<span data-jaam-drag-handle title="' . esc_attr__( 'برای جابه‌جایی بکشید', 'jaamstore' ) . '" aria-hidden="true">⠿</span>';
 		$html .= '<span class="jaam-item-title"></span>';
-		$html .= '<button type="button" class="jaam-item-move" data-jaam-move-up aria-label="' . esc_attr__( 'جابه‌جایی به بالا', 'jaamstore' ) . '">' . Icons::get( 'chevron-up', 16 ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput
-		$html .= '<button type="button" class="jaam-item-move" data-jaam-move-down aria-label="' . esc_attr__( 'جابه‌جایی به پایین', 'jaamstore' ) . '">' . Icons::get( 'chevron-down', 16 ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput
-		$html .= '<button type="button" class="jaam-item-collapse" aria-label="' . esc_attr__( 'جمع‌کردن / باز کردن', 'jaamstore' ) . '">' . Icons::get( 'chevron-down', 16 ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput
-		$html .= '<button type="button" class="jaam-item-remove" aria-label="' . esc_attr__( 'حذف آیتم', 'jaamstore' ) . '">' . Icons::get( 'trash-2', 16 ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		$html .= '<button type="button" class="jaam-item-move" data-jaam-move-up aria-label="' . esc_attr__( 'جابه‌جایی به بالا', 'jaamstore' ) . '">' . Icons::get( 'chevron-up', 16 ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		$html .= '<button type="button" class="jaam-item-move" data-jaam-move-down aria-label="' . esc_attr__( 'جابه‌جایی به پایین', 'jaamstore' ) . '">' . Icons::get( 'chevron-down', 16 ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		$html .= '<button type="button" class="jaam-item-collapse" aria-label="' . esc_attr__( 'جمع‌کردن / باز کردن', 'jaamstore' ) . '">' . Icons::get( 'chevron-down', 16 ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		$html .= '<button type="button" class="jaam-item-remove" aria-label="' . esc_attr__( 'حذف آیتم', 'jaamstore' ) . '">' . Icons::get( 'trash-2', 16 ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$html .= '</div>';
 		$html .= '<div class="jaam-repeater-body">' . $body_html . '</div>';
 		$html .= '</div>';

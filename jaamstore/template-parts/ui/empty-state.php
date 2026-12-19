@@ -36,7 +36,7 @@ $children_html = isset( $args['children_html'] ) ? (string) $args['children_html
 		<?php if ( '' !== $icon_html ) : ?>
 			<?php echo $icon_html; // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 		<?php else : ?>
-			<?php echo Icons::get( $icon, 33 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php echo Icons::get( $icon, 33 ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود. ?>
 		<?php endif; ?>
 	</div>
 	<h2><?php echo esc_html( $empty_title ); ?></h2>
@@ -48,7 +48,7 @@ $children_html = isset( $args['children_html'] ) ? (string) $args['children_html
 	<?php elseif ( '' !== $empty_action ) : ?>
 		<a href="<?php echo esc_url( $href ); ?>" class="button yellow">
 			<?php echo esc_html( $empty_action ); ?>
-			<?php echo Icons::get( 'arrow-left', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+			<?php echo Icons::get( 'arrow-left', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود. ?>
 		</a>
 	<?php endif; ?>
 </div>

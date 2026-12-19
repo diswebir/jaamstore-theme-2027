@@ -34,16 +34,16 @@ if ( isset( $wpdb ) && is_object( $wpdb ) ) {
 	$prefix = isset( $wpdb->prefix ) ? (string) $wpdb->prefix : 'wp_';
 
 	// جدول‌های اختصاصی تایپ‌دار.
-	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $prefix . 'jaam_catalog_index' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $prefix . 'jaam_sessions' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $prefix . 'jaam_catalog_index' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- حذف داده‌های خود قالب در uninstall با prepare و نام جدول %i.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $prefix . 'jaam_sessions' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- حذف داده‌های خود قالب در uninstall با prepare و نام جدول %i.
 
 	// آپشن‌ها و ترنزینت‌ها (ترنزینت در جدول options با پیشوند _transient_ ذخیره می‌شود).
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'jaamstore_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_jaam_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_jaam_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'jaamstore_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- حذف داده‌های خود قالب در uninstall با prepare و نام جدول %i.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_jaam_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- حذف داده‌های خود قالب در uninstall با prepare و نام جدول %i.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_jaam_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- حذف داده‌های خود قالب در uninstall با prepare و نام جدول %i.
 
 	// متاهای ایندکس روی همه پست‌ها.
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_jaam_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_jaam_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- حذف داده‌های خود قالب در uninstall با prepare و نام جدول %i.
 }
 
 // رویداد کرون هرس نشست‌ها.

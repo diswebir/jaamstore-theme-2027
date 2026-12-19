@@ -181,7 +181,7 @@ class ServicePagesMetaBox {
 			)
 		);
 		$html .= '</div></div>';
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 	}
 
 	/* ---------------- قوانین ---------------- */
@@ -225,7 +225,7 @@ class ServicePagesMetaBox {
 			)
 		);
 		$html .= '</div></div>';
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 	}
 
 	/* ---------------- مجوزها ---------------- */
@@ -272,7 +272,7 @@ class ServicePagesMetaBox {
 			)
 		);
 		$html .= '</div></div>';
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 	}
 
 	/* ---------------- ارتباط با ما ---------------- */
@@ -323,7 +323,7 @@ class ServicePagesMetaBox {
 			)
 		);
 		$html .= '</div></div>';
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 	}
 
 	/* ---------------- sanitize ---------------- */

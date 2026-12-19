@@ -35,14 +35,14 @@ trait OptionsTabsRenderer {
 	private static function render_general_tab( array $o ): void {
 		self::open_form( 'general', __( 'هویت برند و تنظیمات عمومی', 'jaamstore' ), __( 'لوگو، فاوآیکون، متن فوتر و یادداشت زیر کاتالوگ. اگر لوگویی آپلود نکنید، نشان چندضلعی زردرنگ پیش‌فرض جم استور نمایش داده می‌شود.', 'jaamstore' ) );
 		$p = 'jaam_options[general]';
-		echo self::instance()->field_text( $p . '[brand_name]', __( 'نام برند کنار لوگو', 'jaamstore' ), self::safe_str( $o['brand_name'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo self::instance()->field_image( $p . '[logo_url]', __( 'لوگوی سایت', 'jaamstore' ), self::safe_str( $o['logo_url'] ?? '' ), __( 'تصویر یا SVG دلخواه از رسانه وردپرس یا گالری استودیویی؛ خالی یعنی لوگوی پیش‌فرض برداری قالب.', 'jaamstore' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo self::instance()->field_image( $p . '[favicon_url]', __( 'فاوآیکون (Favicon)', 'jaamstore' ), self::safe_str( $o['favicon_url'] ?? '' ), __( 'خالی یعنی فاوآیکون الماس پیش‌فرض قالب.', 'jaamstore' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo self::instance()->field_textarea( $p . '[footer_about]', __( 'متن «درباره فروشگاه» در ستون اول فوتر', 'jaamstore' ), self::safe_str( $o['footer_about'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo self::instance()->field_text( $p . '[copyright_text]', __( 'متن کپی‌رایت پایین فوتر', 'jaamstore' ), self::safe_str( $o['copyright_text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo self::instance()->field_toggle( $p . '[back_to_top]', __( 'نمایش دکمه «بازگشت به بالا» در فوتر', 'jaamstore' ), ! empty( $o['back_to_top'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo self::instance()->field_toggle( $p . '[catalog_note_enabled]', __( 'نمایش یادداشت زیر کاتالوگ (زیر ریل محصولات)', 'jaamstore' ), ! empty( $o['catalog_note_enabled'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo self::instance()->field_text( $p . '[catalog_note_text]', __( 'متن یادداشت زیر کاتالوگ', 'jaamstore' ), self::safe_str( $o['catalog_note_text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo self::instance()->field_text( $p . '[brand_name]', __( 'نام برند کنار لوگو', 'jaamstore' ), self::safe_str( $o['brand_name'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo self::instance()->field_image( $p . '[logo_url]', __( 'لوگوی سایت', 'jaamstore' ), self::safe_str( $o['logo_url'] ?? '' ), __( 'تصویر یا SVG دلخواه از رسانه وردپرس یا گالری استودیویی؛ خالی یعنی لوگوی پیش‌فرض برداری قالب.', 'jaamstore' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo self::instance()->field_image( $p . '[favicon_url]', __( 'فاوآیکون (Favicon)', 'jaamstore' ), self::safe_str( $o['favicon_url'] ?? '' ), __( 'خالی یعنی فاوآیکون الماس پیش‌فرض قالب.', 'jaamstore' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo self::instance()->field_textarea( $p . '[footer_about]', __( 'متن «درباره فروشگاه» در ستون اول فوتر', 'jaamstore' ), self::safe_str( $o['footer_about'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo self::instance()->field_text( $p . '[copyright_text]', __( 'متن کپی‌رایت پایین فوتر', 'jaamstore' ), self::safe_str( $o['copyright_text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo self::instance()->field_toggle( $p . '[back_to_top]', __( 'نمایش دکمه «بازگشت به بالا» در فوتر', 'jaamstore' ), ! empty( $o['back_to_top'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo self::instance()->field_toggle( $p . '[catalog_note_enabled]', __( 'نمایش یادداشت زیر کاتالوگ (زیر ریل محصولات)', 'jaamstore' ), ! empty( $o['catalog_note_enabled'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo self::instance()->field_text( $p . '[catalog_note_text]', __( 'متن یادداشت زیر کاتالوگ', 'jaamstore' ), self::safe_str( $o['catalog_note_text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		self::close_form();
 	}
 
@@ -68,7 +68,7 @@ trait OptionsTabsRenderer {
 				'dir'  => 'ltr',
 			)
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$jaam_html = $i->field_text(
 			$p . '[phone]',
 			__( 'شماره تلفن ثابت دفتر فروش', 'jaamstore' ),
@@ -78,7 +78,7 @@ trait OptionsTabsRenderer {
 				'dir'  => 'ltr',
 			)
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$jaam_html = $i->field_text(
 			$p . '[email]',
 			__( 'آدرس ایمیل فروشگاه', 'jaamstore' ),
@@ -88,10 +88,10 @@ trait OptionsTabsRenderer {
 				'dir'  => 'ltr',
 			)
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_textarea( $p . '[address]', __( 'نشانی فیزیکی فروشگاه', 'jaamstore' ), self::safe_str( $o['address'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_text( $p . '[postal_code]', __( 'کد پستی', 'jaamstore' ), self::safe_str( $o['postal_code'] ?? '' ), array( 'dir' => 'ltr' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_text( $p . '[maps_url]', __( 'لینک مسیریابی (Google Maps)', 'jaamstore' ), self::safe_str( $o['maps_url'] ?? '' ), array( 'type' => 'url' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_textarea( $p . '[address]', __( 'نشانی فیزیکی فروشگاه', 'jaamstore' ), self::safe_str( $o['address'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_text( $p . '[postal_code]', __( 'کد پستی', 'jaamstore' ), self::safe_str( $o['postal_code'] ?? '' ), array( 'dir' => 'ltr' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_text( $p . '[maps_url]', __( 'لینک مسیریابی (Google Maps)', 'jaamstore' ), self::safe_str( $o['maps_url'] ?? '' ), array( 'type' => 'url' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$jaam_html = $i->subsection(
 			__( 'شبکه‌های اجتماعی', 'jaamstore' ),
 			$i->field_text( $p . '[social_instagram]', __( 'اینستاگرام', 'jaamstore' ), self::safe_str( $o['social_instagram'] ?? '' ), array( 'type' => 'url' ) )
@@ -100,7 +100,7 @@ trait OptionsTabsRenderer {
 			. $i->field_text( $p . '[social_eita]', __( 'ایتا', 'jaamstore' ), self::safe_str( $o['social_eita'] ?? '' ), array( 'type' => 'url' ) )
 			. $i->field_text( $p . '[social_rubika]', __( 'روبیکا', 'jaamstore' ), self::safe_str( $o['social_rubika'] ?? '' ), array( 'type' => 'url' ) )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		self::close_form();
 	}
 
@@ -118,7 +118,7 @@ trait OptionsTabsRenderer {
 		$p = 'jaam_options[header]';
 		$i = self::instance();
 
-		echo $i->field_text( $p . '[search_placeholder]', __( 'متن راهنمای باکس جستجوی هدر', 'jaamstore' ), self::safe_str( $o['search_placeholder'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $i->field_text( $p . '[search_placeholder]', __( 'متن راهنمای باکس جستجوی هدر', 'jaamstore' ), self::safe_str( $o['search_placeholder'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$jaam_html = $i->repeater(
 			'jaam-search-suggestions',
@@ -132,7 +132,7 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن پیشنهاد', 'jaamstore' )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$jaam_html = $i->repeater(
 			'jaam-desktop-bar',
@@ -147,9 +147,9 @@ trait OptionsTabsRenderer {
 			__( 'افزودن آیتم منو', 'jaamstore' ),
 			array( 'enabled' => 1 )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
-		echo $i->subsection( __( 'مگامنو ساز کلاسیک', 'jaamstore' ), '' ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $i->subsection( __( 'مگامنو ساز کلاسیک', 'jaamstore' ), '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$jaam_html = $i->repeater(
 			'jaam-megamenu-groups',
 			__( 'گروه‌های مگامنو', 'jaamstore' ),
@@ -225,7 +225,7 @@ trait OptionsTabsRenderer {
 			__( 'افزودن گروه مگامنو', 'jaamstore' ),
 			array( 'enabled' => 1 )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		self::close_form();
 	}
@@ -315,7 +315,7 @@ trait OptionsTabsRenderer {
 			__( 'افزودن بخش', 'jaamstore' ),
 			array( 'enabled' => 1 )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$jaam_html = $i->repeater(
 			'jaam-home-slides',
@@ -334,7 +334,7 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن اسلاید', 'jaamstore' )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$side          = isset( $o['side_banners'] ) && is_array( $o['side_banners'] ) ? $o['side_banners'] : array();
 		$banner_fields = static function ( string $which, string $heading ) use ( $i, $p, $side ): string {
@@ -348,12 +348,12 @@ trait OptionsTabsRenderer {
 				. $i->field_text( $base . '[url]', __( 'لینک مقصد', 'jaamstore' ), self::safe_str( $row['url'] ?? '' ) )
 				. '</div>';
 		};
-		echo $banner_fields( 'top', __( 'بنر تبلیغاتی بالایی کنار اسلایدر', 'jaamstore' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $banner_fields( 'bottom', __( 'بنر تبلیغاتی پایینی کنار اسلایدر', 'jaamstore' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $banner_fields( 'top', __( 'بنر تبلیغاتی بالایی کنار اسلایدر', 'jaamstore' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $banner_fields( 'bottom', __( 'بنر تبلیغاتی پایینی کنار اسلایدر', 'jaamstore' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$cat_row = isset( $o['category_row'] ) && is_array( $o['category_row'] ) ? $o['category_row'] : array();
-		echo $i->subsection( __( 'ردیف گوی‌های دسته‌بندی سریع', 'jaamstore' ), '' ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_toggle( $p . '[category_row][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $cat_row['enabled'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $i->subsection( __( 'ردیف گوی‌های دسته‌بندی سریع', 'jaamstore' ), '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_toggle( $p . '[category_row][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $cat_row['enabled'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$jaam_html = $i->field_select(
 			$p . '[category_row][mode]',
 			__( 'حالت گوی‌ها', 'jaamstore' ),
@@ -364,7 +364,7 @@ trait OptionsTabsRenderer {
 			),
 			__( 'در حالت خودکار، دسته‌هایی نمایش داده می‌شوند که در صفحه ویرایش دسته، تیک «نمایش در گوی‌های صفحه اصلی» خورده باشد.', 'jaamstore' )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$jaam_html = $i->repeater(
 			'jaam-home-catrow',
 			__( 'گوی‌های دستی', 'jaamstore' ),
@@ -393,9 +393,9 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن گوی', 'jaamstore' )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
-		echo $i->subsection( __( 'ریل اول محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail1]', (array) ( $o['rail1'] ?? array() ), 'jaam-home-rail1-manual' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $i->subsection( __( 'ریل اول محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail1]', (array) ( $o['rail1'] ?? array() ), 'jaam-home-rail1-manual' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$dec       = isset( $o['decision'] ) && is_array( $o['decision'] ) ? $o['decision'] : array();
 		$compare   = isset( $dec['compare'] ) && is_array( $dec['compare'] ) ? $dec['compare'] : array();
@@ -415,7 +415,7 @@ trait OptionsTabsRenderer {
 			. $i->field_image( $p . '[decision][price][image]', __( 'تصویر کارت لیست قیمت', 'jaamstore' ), self::safe_str( $price['image'] ?? '' ) )
 			. $i->field_text( $p . '[decision][price][url]', __( 'مقصد کارت لیست قیمت', 'jaamstore' ), self::safe_str( $price['url'] ?? '' ) )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$brands    = isset( $o['brands'] ) && is_array( $o['brands'] ) ? $o['brands'] : array();
 		$parent_id = isset( $brands['parent_category_id'] ) ? (int) $brands['parent_category_id'] : 0;
@@ -435,7 +435,7 @@ trait OptionsTabsRenderer {
 			)
 			. $i->field_ajax_select( $p . '[brands][parent_category_id]', __( 'دسته مادر (حالت خودکار)', 'jaamstore' ), 'categories', $parent_id, self::term_title( $parent_id ) )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$jaam_html = $i->repeater(
 			'jaam-home-brands',
 			__( 'برندهای دستی', 'jaamstore' ),
@@ -449,9 +449,9 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن برند', 'jaamstore' )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
-		echo $i->subsection( __( 'ریل دوم محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail2]', (array) ( $o['rail2'] ?? array() ), 'jaam-home-rail2-manual' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $i->subsection( __( 'ریل دوم محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail2]', (array) ( $o['rail2'] ?? array() ), 'jaam-home-rail2-manual' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$mag       = isset( $o['magazine'] ) && is_array( $o['magazine'] ) ? $o['magazine'] : array();
 		$jaam_html = $i->subsection(
@@ -473,7 +473,7 @@ trait OptionsTabsRenderer {
 			. '</div>'
 			. $i->field_text( $p . '[magazine][url]', __( 'لینک «همه مقاله‌ها»', 'jaamstore' ), self::safe_str( $mag['url'] ?? '' ) )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$jaam_html = $i->repeater(
 			'jaam-home-benefits',
@@ -488,7 +488,7 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن مزیت', 'jaamstore' )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		self::close_form();
 	}
@@ -526,11 +526,11 @@ trait OptionsTabsRenderer {
 			}
 		}
 
-		echo $i->subsection( __( 'نگاشت ویژگی‌های ووکامرس به نقش‌های قالب', 'jaamstore' ), '' ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_select( $p . '[attribute_map][brand]', __( 'ویژگی برند سازنده', 'jaamstore' ), self::safe_str( $map['brand'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_select( $p . '[attribute_map][storage]', __( 'ویژگی حافظه داخلی (برای فیلتر سایدبار و زیرعنوان کارت)', 'jaamstore' ), self::safe_str( $map['storage'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_select( $p . '[attribute_map][ram]', __( 'ویژگی حافظه رم (برای فیلتر سایدبار و زیرعنوان کارت)', 'jaamstore' ), self::safe_str( $map['ram'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_select( $p . '[attribute_map][color]', __( 'ویژگی رنگ‌بندی (برای دایره‌های رنگ کارت و صفحه محصول)', 'jaamstore' ), self::safe_str( $map['color'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $i->subsection( __( 'نگاشت ویژگی‌های ووکامرس به نقش‌های قالب', 'jaamstore' ), '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_select( $p . '[attribute_map][brand]', __( 'ویژگی برند سازنده', 'jaamstore' ), self::safe_str( $map['brand'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_select( $p . '[attribute_map][storage]', __( 'ویژگی حافظه داخلی (برای فیلتر سایدبار و زیرعنوان کارت)', 'jaamstore' ), self::safe_str( $map['storage'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_select( $p . '[attribute_map][ram]', __( 'ویژگی حافظه رم (برای فیلتر سایدبار و زیرعنوان کارت)', 'jaamstore' ), self::safe_str( $map['ram'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_select( $p . '[attribute_map][color]', __( 'ویژگی رنگ‌بندی (برای دایره‌های رنگ کارت و صفحه محصول)', 'jaamstore' ), self::safe_str( $map['color'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		$jaam_html = $i->repeater(
 			'jaam-spec-groups',
@@ -549,7 +549,7 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن گروه مشخصات', 'jaamstore' )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		echo '<p class="description">' . esc_html__( 'هر ویژگی جدیدی که بسازید و در هیچ گروهی نباشد، خودکار در گروه «سایر مشخصات» نمایش داده می‌شود و هرگز گم نمی‌شود.', 'jaamstore' ) . '</p>';
 
 		$daily     = isset( $o['daily_price'] ) && is_array( $o['daily_price'] ) ? $o['daily_price'] : array();
@@ -569,7 +569,7 @@ trait OptionsTabsRenderer {
 			)
 			. $i->field_text( $p . '[daily_price][banner_text]', __( 'متن بنر بالای جدول', 'jaamstore' ), self::safe_str( $daily['banner_text'] ?? '' ) )
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 
 		self::close_form();
 	}
@@ -596,11 +596,11 @@ trait OptionsTabsRenderer {
 				'online'  => 'پرداخت آنلاین با درگاه‌های ووکامرس',
 			)
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_text( $p . '[buy_box_note]', __( 'متن راهنمای باکس خرید محصول', 'jaamstore' ), self::safe_str( $o['buy_box_note'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_text( $p . '[shipping_note]', __( 'متن هزینه / شیوه ارسال', 'jaamstore' ), self::safe_str( $o['shipping_note'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_textarea( $p . '[checkout_notice_text]', __( 'متن هشدار بالای فرم ثبت سفارش', 'jaamstore' ), self::safe_str( $o['checkout_notice_text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_textarea( $p . '[success_message]', __( 'پیام موفقیت ثبت سفارش', 'jaamstore' ), self::safe_str( $o['success_message'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_text( $p . '[buy_box_note]', __( 'متن راهنمای باکس خرید محصول', 'jaamstore' ), self::safe_str( $o['buy_box_note'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_text( $p . '[shipping_note]', __( 'متن هزینه / شیوه ارسال', 'jaamstore' ), self::safe_str( $o['shipping_note'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_textarea( $p . '[checkout_notice_text]', __( 'متن هشدار بالای فرم ثبت سفارش', 'jaamstore' ), self::safe_str( $o['checkout_notice_text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
+		echo $i->field_textarea( $p . '[success_message]', __( 'پیام موفقیت ثبت سفارش', 'jaamstore' ), self::safe_str( $o['success_message'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		$jaam_html = $i->field_text(
 			$p . '[main_store_url]',
 			__( 'نشانی ورود / حساب فروشگاه اصلی', 'jaamstore' ),
@@ -610,7 +610,7 @@ trait OptionsTabsRenderer {
 				'dir'  => 'ltr',
 			)
 		);
-		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 		self::close_form();
 	}
 
@@ -655,7 +655,7 @@ trait OptionsTabsRenderer {
 				. '</div>'
 				. '<span class="jaam-form-status" role="status" aria-live="polite"></span>'
 			);
-			echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+			echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی HTML داخلی قالب که در همان‌جا escape می‌شود.
 			?>
 		</div>
 		<?php
