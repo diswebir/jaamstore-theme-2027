@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JaamStore 1.0.0\n"
 "Report-Msgid-Bugs-To: https://jaamstore.ir\n"
-"POT-Creation-Date: 2026-12-15 00:00+0000\n"
+"POT-Creation-Date: 2026-12-18 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+TZ\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,6 +15,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
 
 #: 404.php:16
 msgid "صفحه یافت نشد"
@@ -37,6 +38,7 @@ msgstr ""
 msgid "%s دیدگاه"
 msgid_plural "%s دیدگاه"
 msgstr[0] ""
+msgstr[1] ""
 
 #: comments.php:45
 msgid "دیدگاه‌های قدیمی‌تر"
@@ -605,11 +607,11 @@ msgstr ""
 msgid "افزودن کانال ارتباطی"
 msgstr ""
 
-#: inc/Admin/Orders/OrderAdminColumns.php:92
+#: inc/Admin/Orders/OrderAdminColumns.php:64
 msgid "کد پیگیری جم"
 msgstr ""
 
-#: inc/Admin/Orders/OrderAdminColumns.php:93
+#: inc/Admin/Orders/OrderAdminColumns.php:65
 msgid "موبایل مشتری"
 msgstr ""
 
@@ -1385,7 +1387,7 @@ msgstr ""
 msgid "درون‌ریزی و ذخیره"
 msgstr ""
 
-#: inc/Bootstrap.php:189
+#: inc/Bootstrap.php:163
 msgid "قالب جم استور برای نمایش فروشگاه به افزونه ووکامرس نیاز دارد. پنل تنظیمات و متاباکس‌ها فعال‌اند، اما کاتالوگ تا نصب ووکامرس خالی نمایش داده می‌شود."
 msgstr ""
 
@@ -1995,25 +1997,27 @@ msgid "افزودن به مقایسه"
 msgstr ""
 
 #: page-templates/template-daily-price.php:228
+#: search.php:52
 #: template-parts/magazine/archive.php:166
 #: woocommerce/archive-product.php:353
 msgid "صفحه‌بندی"
 msgstr ""
 
 #: page-templates/template-daily-price.php:230
+#: search.php:54
 #: template-parts/magazine/archive.php:168
 #: woocommerce/archive-product.php:355
 msgid "صفحه قبل"
 msgstr ""
 
 #: page-templates/template-daily-price.php:251
+#: search.php:68
 #: template-parts/magazine/archive.php:182
 #: woocommerce/archive-product.php:376
 msgid "صفحه بعد"
 msgstr ""
 
 #: page-templates/template-daily-price.php:264
-#: search.php:42
 #: woocommerce/archive-product.php:394
 msgid "نتیجه‌ای پیدا نشد"
 msgstr ""
@@ -2132,16 +2136,50 @@ msgstr ""
 msgid "پیشنهادهای جم"
 msgstr ""
 
-#: search.php:17
+#: search.php:128
 msgid "نتایج جستجو"
 msgstr ""
 
-#: search.php:20
+#: search.php:131
 msgid "نتایج برای «%s»"
 msgstr ""
 
-#: search.php:43
+#: search.php:145
+msgid "عبارتی برای جستجو وارد نشده است"
+msgstr ""
+
+#: search.php:146
+msgid "نام کالای موردنظر یا موضوع مقاله را بنویسید تا در فروشگاه و مجله جستجو شود."
+msgstr ""
+
+#: search.php:153
+msgid "محصولات"
+msgstr ""
+
+#: search.php:159
+#: search.php:200
+msgid "%s نتیجه"
+msgstr ""
+
+#: search.php:182
+msgid "محصولی پیدا نشد"
+msgstr ""
+
+#: search.php:183
 msgid "نام دیگری را امتحان کنید یا به فروشگاه بروید."
+msgstr ""
+
+#: search.php:194
+msgid "مقالات مجله"
+msgstr ""
+
+#: search.php:227
+#: template-parts/magazine/archive.php:203
+msgid "مقاله‌ای پیدا نشد"
+msgstr ""
+
+#: search.php:228
+msgid "نام دیگری را امتحان کنید یا به مجله بروید."
 msgstr ""
 
 #: single.php:71
@@ -2313,10 +2351,6 @@ msgstr ""
 
 #: template-parts/magazine/archive.php:159
 msgid "مقاله‌ای با این عبارت در این صفحه پیدا نشد."
-msgstr ""
-
-#: template-parts/magazine/archive.php:203
-msgid "مقاله‌ای پیدا نشد"
 msgstr ""
 
 #: template-parts/magazine/archive.php:204
