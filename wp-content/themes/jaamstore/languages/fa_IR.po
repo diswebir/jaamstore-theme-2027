@@ -325,11 +325,11 @@ msgstr "برچسب پرومو"
 msgid "برگه"
 msgstr "برگه"
 
-#: inc/Setup/Permalinks.php:125
+#: inc/Setup/Permalinks.php:148
 msgid "برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند."
 msgstr "برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند."
 
-#: inc/Setup/Permalinks.php:124
+#: inc/Setup/Permalinks.php:147
 msgid "برگه‌های سیستمی"
 msgstr "برگه‌های سیستمی"
 
@@ -780,7 +780,7 @@ msgid "دسترسی سریع"
 msgstr "دسترسی سریع"
 
 #: inc/Admin/ThemeOptions/AjaxHandlers.php:30
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:142
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:165
 msgid "دسترسی غیرمجاز"
 msgstr "دسترسی غیرمجاز"
 
@@ -966,7 +966,7 @@ msgstr "زیرعنوان مجله"
 msgid "زیرعنوان • پیش‌فرض از حافظه و رم"
 msgstr "زیرعنوان • پیش‌فرض از حافظه و رم"
 
-#: inc/Setup/Permalinks.php:130
+#: inc/Setup/Permalinks.php:153
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr "ساخت/تکمیل برگه‌های سیستمی قالب"
 
@@ -1579,7 +1579,7 @@ msgstr "مقصد پرومو"
 msgid "منبع محصولات"
 msgstr "منبع محصولات"
 
-#: inc/Setup/Permalinks.php:134
+#: inc/Setup/Permalinks.php:157
 msgid "منتشر نشده"
 msgstr "منتشر نشده"
 

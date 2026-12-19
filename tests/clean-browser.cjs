@@ -33,4 +33,4 @@ const path = require('node:path');
     assert.deepEqual(errors,[]);
     console.log(`::notice::Chrome ${clean?'empty/plain':'six products/pretty'}: 5 direct HTTP 200, zero JS/console errors, no horizontal overflow`);
   } finally { await browser.close(); }
-})().catch(e=>{ console.error(e); process.exitCode=1; });
+})().catch(e=>{ console.error(e); console.error(`::error::Browser: ${e.message.replaceAll("\n"," ").slice(0,450)}`); process.exitCode=1; });

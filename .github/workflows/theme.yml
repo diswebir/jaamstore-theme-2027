@@ -49,6 +49,7 @@ jobs:
           grep -Fq 'X-Domain: jaamstore' "$file"
           python3 tools/theme-pot.py
           git diff --exit-code -- "$file"
+          python3 -c 'import gettext,pathlib; d=pathlib.Path("wp-content/themes/jaamstore/languages"); mo=gettext.GNUTranslations((d/"fa_IR.mo").open("rb")); assert mo.gettext("جستجو")=="جست‌وجو" and mo.info()["language"]=="fa_IR" and (d/"fa_IR.po").is_file()'
       - name: Search parity and installable package
         run: |
           node tests/normalizer-parity.cjs

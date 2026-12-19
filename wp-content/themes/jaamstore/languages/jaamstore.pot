@@ -306,11 +306,11 @@ msgstr ""
 msgid "برگه"
 msgstr ""
 
-#: inc/Setup/Permalinks.php:125
+#: inc/Setup/Permalinks.php:148
 msgid "برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند."
 msgstr ""
 
-#: inc/Setup/Permalinks.php:124
+#: inc/Setup/Permalinks.php:147
 msgid "برگه‌های سیستمی"
 msgstr ""
 
@@ -732,7 +732,7 @@ msgstr ""
 msgid "دسترسی سریع"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:142
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:165
 msgid "دسترسی غیرمجاز"
 msgstr ""
 
@@ -908,7 +908,7 @@ msgstr ""
 msgid "زیرعنوان • پیش‌فرض از حافظه و رم"
 msgstr ""
 
-#: inc/Setup/Permalinks.php:130
+#: inc/Setup/Permalinks.php:153
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr ""
 
@@ -1472,7 +1472,7 @@ msgstr ""
 msgid "منبع محصولات"
 msgstr ""
 
-#: inc/Setup/Permalinks.php:134
+#: inc/Setup/Permalinks.php:157
 msgid "منتشر نشده"
 msgstr ""
 
