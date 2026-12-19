@@ -287,3 +287,4 @@
 - PHASE5 fix3 done: recursive Store/SQL/cart/on-sale + ancestor reindex, growth baseline 3 files, hidden-focus skip; PHP 1119/1119 JS 48/48 629/629 coverage green, live 26/26 nested Store sentinel zero restore home200/6. Confirm audit sec/arch/UX next.
 - PHASE5 COMPLETE (code): audit3 avg9.5625, confirm sec/arch/UX 9.7 yes no proven defects, PHP1119/1119 JS629/629 live26/26. Carry C1-C9 not PASS, G5 red. Phase6 starts.
 - PHASE6 integrated: Store unified card/single/daily/compare/wishlist/cart/checkout, C7 closed; PHP1157 JS659/52 coverage green, live19/19 sentinel zero restore home200/6. Gaps in E-integration (plan-consistency pre-existing red, PHP cov CI, concurrency/visual). Audit round1 next.
+- PHASE6 audit1 avg 8.0875 (arch7.8 WP8.3 UX6.8 SEO8.4 sec7.5 QA8.5 merch8.8 PM8.6) below 9.5 NOT complete. Synthesis audit-round-1/synthesis.md. Fix1 client+server parallel then integrator.
