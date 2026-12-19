@@ -19,23 +19,25 @@ final class OptionsPage {
 		);
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
 		AjaxHandlers::register();
+		Swatches::register();
 	}
 
 	/** Load editor dependencies only on supported admin screens. */
 	public static function assets( string $hook ): void {
 		$screen = get_current_screen();
 		$panel  = 'toplevel_page_jaamstore' === $hook;
-		if ( ! $panel && ! ( 'post' === $screen->base && in_array( $screen->post_type, array( 'product', 'post', 'page' ), true ) )
+		$swatch = str_starts_with( (string) $screen->taxonomy, 'pa_' );
+		if ( ! $swatch && ! $panel && ! ( 'post' === $screen->base && in_array( $screen->post_type, array( 'product', 'post', 'page' ), true ) )
 			&& 'product_cat' !== $screen->taxonomy ) {
 			return;
 		}
 		$product = 'product' === $screen->post_type && 'post' === $screen->base;
-		$media   = $panel || 'product_cat' === $screen->taxonomy || 'page' === $screen->post_type;
+		$media   = $panel || $swatch || $product || 'product_cat' === $screen->taxonomy || 'page' === $screen->post_type;
 		$deps    = array( 'jquery-ui-sortable', 'wp-i18n' );
 		if ( $media ) {
 			wp_enqueue_media();
 		}
-		if ( $panel || $product ) {
+		if ( $panel || $product || $swatch ) {
 			wp_enqueue_style( 'wp-color-picker' );
 			$deps[] = 'wp-color-picker';
 		}
@@ -53,7 +55,7 @@ final class OptionsPage {
 				'images'   => $media ? StudioPresets::all() : array(),
 				'revision' => $panel ? AjaxHandlers::revision() : '',
 				'maxBytes' => AjaxHandlers::MAX_BYTES,
-				'colors'   => $product ? OptionsSchema::colors() : array(),
+				'colors'   => ( $product || $swatch ) ? OptionsSchema::colors() : array(),
 				'groups'   => array_column( $groups, 'title' ),
 			)
 		);
@@ -100,6 +102,10 @@ final class OptionsPage {
 							<?php if ( isset( $schema[ $key ]['desktop']['compact'] ) ) : ?>
 								<p><?php esc_html_e( 'برای جابه‌جایی، نام هر جزء را بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید. پیش‌نمایش، ترتیب اجزا را نشان می‌دهد؛ محتوای خالی نمایش داده نمی‌شود. تغییرات پس از ذخیره اعمال می‌شوند.', 'jaamstore' ); ?></p>
 								<p><?php esc_html_e( 'منوها، اطلاعات تماس و برند از تنظیمات مشترک خوانده می‌شوند. برای فوتر، نمایش را در بخش ظاهر نیز فعال کنید. در ویرایش هر برگه می‌توانید انتخاب عمومی را تغییر دهید.', 'jaamstore' ); ?></p>
+							<?php endif; ?>
+							<?php if ( 'variants' === $key ) : ?>
+								<p><?php esc_html_e( 'در محصولات ← ویژگی‌ها، پیکربندی مقادیر را باز کنید و رنگ یا تصویر هر مقدار را ثبت کنید. برای ویژگی محلی، نمونه‌ها را داخل ویرایش محصول تعریف کنید. قیمت، موجودی و تصویر هر ترکیب از بخش متغیرهای ووکامرس خوانده می‌شود. در حالت استعلام از سرور، موجودی پس از تکمیل انتخاب‌ها بررسی می‌شود.', 'jaamstore' ); ?></p>
+								<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=product_attributes' ) ); ?>"><?php esc_html_e( 'مدیریت ویژگی‌های ووکامرس', 'jaamstore' ); ?></a>
 							<?php endif; ?>
 							<?php if ( 'typography' === $key ) : ?>
 								<p><?php esc_html_e( 'وزیرمتن و دو فونت نوتو از خود قالب بارگذاری می‌شوند. فونت سیستم و تاهوما به دستگاه کاربر بستگی دارند. پیش‌فرض، قواعد واکنش‌گرای قالب را حفظ می‌کند. نسخ تا وزن ۷۰۰ را پشتیبانی می‌کند.', 'jaamstore' ); ?></p>

@@ -29,7 +29,7 @@ w.HTMLDialogElement.prototype.close = function () {
   this.onclose();
 };
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/admin-panel.js', 'utf8'));
-assert.equal(all('[data-tab]').length, 13);
+assert.equal(all('[data-tab]').length, 14);
 const fontRoot = '[data-tab=typography] [data-field=base] ';
 const family = one(fontRoot+'[data-field=family] select');
 family.value='sans'; family.onchange();
@@ -97,5 +97,5 @@ assert.match(one('[data-tab=brand] .jaam-fields > input').value, /store\//);
   w.fetch = async () => ({ok:true, json:async () => ({success:true, data:{revision:"saved", settings:{brand:JSON.parse(original)}}})});
   await one("[data-tab=brand] [data-tool=save]").onclick();
   assert.equal(w.JaamAdmin.revision, "saved");
-  console.log('Thirteen tabs, serialized home order, gallery and failed saves OK');
+  console.log('Fourteen tabs, serialized home order, gallery and failed saves OK');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());

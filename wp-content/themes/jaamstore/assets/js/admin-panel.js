@@ -325,7 +325,7 @@
           if (type === 'count' && input.validity.valid) set(Number(input.value));
           else set(type === 'toggle' ? input.checked : input.value);
         };
-        if (type === 'color') $(input).wpColorPicker({change:(_,ui) => set(ui.color.toString()),clear:() => set('')});
+        if (type === 'color') $(input).wpColorPicker({palettes: Object.values(config.colors || {}).length ? Object.values(config.colors) : true,change:(_,ui) => set(ui.color.toString()),clear:() => set('')});
         if (type === 'spec') {
           const list = el(box,'datalist'); list.id = 'spec-'+Math.random().toString(36).slice(2);
           input.setAttribute('list',list.id);
@@ -451,7 +451,7 @@
     }
     render(structuredClone(initial));
     editors.set(key,{render,hidden,schema});
-    if (key === 'category' && document.querySelector('#addtag')) {
+    if (['category','swatch'].includes(key) && document.querySelector('#addtag')) {
       $(document).ajaxComplete((_,xhr,settings) => {
         if (String(settings.data).includes('action=add-tag') && xhr.responseXML?.querySelector('term_id,term') && !xhr.responseXML.querySelector('wp_error')) render(structuredClone(initial));
       });

@@ -19,15 +19,47 @@ for (const form of document.querySelectorAll('.variations_form')) {
   const status = form.querySelector('.single_variation');
   if (!submit || !id || !status || !selects.length) continue;
   const initialQuantity = quantity && { min: quantity.min, max: quantity.max, value: quantity.value };
+  let config = {};
+  try { config = JSON.parse(palette?.dataset.config || '{}') || {}; } catch { /* Plain controls remain available. */ }
+  const product = form.closest('.detail-layout');
+  const sku = config.sku && product?.querySelector('[data-current-sku]');
+  const baseSku = sku?.textContent;
+  const images = config.gallery && product ? [...product.querySelectorAll('img[data-current]')].map(img => ({img,src:img.getAttribute('src'),alt:img.alt})) : [];
+  function details(v) {
+    if (sku) sku.textContent = v?.sku || baseSku;
+    const src = v?.image?.full_src || v?.image?.src;
+    for (const base of images) {
+      base.img.src = src || base.src;
+      base.img.alt = v?.image?.alt || base.alt;
+    }
+    if (images.length) product.querySelectorAll('[data-photo]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.photo === (src || images[0].src))));
+  }
+  const spec = select => config.attributes?.[select.name] || {};
+  const sample = (select,value) => spec(select).options?.[value] || {};
+  const choices = config.summary ? document.createElement('div') : null;
+  if (choices) { choices.className = 'jaam-choices'; choices.setAttribute('aria-live','polite'); status.before(choices); }
   const buttons = [];
   let pending;
   for (const select of selects) {
+    const {kind,label} = spec(select);
+    if (kind === 'select') {
+      for (const option of select.options) {
+        if (!option.value) continue;
+        const item = sample(select,option.value);
+        if (item.caption) option.text = item.caption;
+        if (item.hint) option.title = item.hint;
+        buttons.push({select,option,button:option,disabled:option.disabled});
+      }
+      continue;
+    }
     const group = document.createElement('div');
+    group.dataset.shape = config.shape || 'round';
+    group.dataset.size = config.size || 'medium';
     group.className = 'color-options';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', select.labels?.[0]?.textContent || select.name);
+    group.setAttribute('aria-label', label || select.labels?.[0]?.textContent || select.name);
     let colors = [];
-    if (select.name === palette?.dataset.key) {
+    if (select.name === palette?.dataset.key || select.name === `attribute_${palette?.dataset.key}`) {
       try {
         const entries = JSON.parse(palette.dataset.colors);
         if (Array.isArray(entries)) colors = entries.filter(entry => typeof entry?.title === 'string');
@@ -38,21 +70,30 @@ for (const form of document.querySelectorAll('.variations_form')) {
       const button = document.createElement('button');
       button.type = 'button';
       const pill = document.createElement('span');
-      pill.textContent = option.text;
-      const color = colors.find((c) => c.title === option.text);
-      if (color) {
+      const item = sample(select,option.value);
+      pill.textContent = item.caption || option.text;
+      button.title = item.hint || option.text;
+      button.setAttribute('aria-label',[item.caption || option.text,item.hint].filter(Boolean).join(' — '));
+      const color = item.color || colors.find(c => c.title === option.text)?.color;
+      if (item.image && (!kind || kind === 'image' || kind === 'auto')) {
+        const img = document.createElement('img');
+        img.src = item.image; img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove();
+        pill.prepend(img);
+      } else if (color && kind !== 'label' && kind !== 'image') {
         const swatch = document.createElement('i');
-        swatch.style.backgroundColor = color.color;
+        swatch.style.backgroundColor = color;
+        if (item.second) swatch.style.backgroundImage = `linear-gradient(135deg,${color} 50%,${item.second} 50%)`;
         pill.prepend(swatch);
       }
       button.append(pill);
       button.onclick = () => {
-        select.value = option.value;
-        update();
+        select.value = config.clear && select.value === option.value ? '' : option.value;
+        select.dispatchEvent(new Event('change',{bubbles:true}));
       };
       group.append(button);
-      buttons.push({ select, button, option });
+      buttons.push({ select, button, option, disabled:option.disabled });
     }
+    if (!group.childElementCount) continue;
     select.after(group);
     select.hidden = true;
   }
@@ -63,17 +104,27 @@ for (const form of document.querySelectorAll('.variations_form')) {
       selects.every(
         (s) => s === except || !s.value || !v.attributes[s.name] || v.attributes[s.name] === s.value,
       );
-    for (const { button, option, select } of buttons) {
-      button.setAttribute('aria-pressed', String(select.value === option.value));
+    details(null);
+    if (choices) {
+      choices.textContent = selects.filter(s => s.value).map(s => {
+        const item = sample(s,s.value);
+        return [spec(s).label,item.caption || s.selectedOptions[0]?.text,item.hint].filter(Boolean).join(' · ');
+      }).join(' / ');
+      choices.hidden = !choices.textContent;
+    }
+    for (const { button, option, select, disabled } of buttons) {
+      if (button !== option) button.setAttribute('aria-pressed', String(select.value === option.value));
       button.disabled =
-        option.disabled ||
+        disabled ||
         (!!variants &&
           !variants.some(
             (v) =>
               v.variation_is_active &&
+              (!['hide','disable'].includes(config.stock) || (v.is_in_stock && v.is_purchasable && v.variation_is_visible)) &&
               matches(v, select) &&
               (!v.attributes[select.name] || v.attributes[select.name] === option.value),
           ));
+      button.hidden = config.stock === 'hide' && button.disabled && select.value !== option.value;
     }
     submit.disabled = true;
     submit.classList.add('disabled');
@@ -107,6 +158,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
         status.textContent = 'این انتخاب موجود نیست';
         return;
       }
+      details(v);
       id.value = v.variation_id;
       status.innerHTML = (v.variation_description || '') + (v.availability_html || '');
       if (price && v.price_html) price.innerHTML = v.price_html;

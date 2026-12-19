@@ -50,7 +50,7 @@ final class AjaxHandlers {
 			}
 			wp_send_json_success(
 				array(
-					'version'  => 5,
+					'version'  => 6,
 					'settings' => $export,
 				)
 			);
@@ -63,7 +63,7 @@ final class AjaxHandlers {
 			wp_send_json_error( __( 'حداکثر حجم یک مگابایت است.', 'jaamstore' ), 413 );
 		}
 		$data = json_decode( $json, true, 32 );
-		if ( 'import' === $op && in_array( $data['version'] ?? null, array( 1, 2, 3, 4, 5 ), true ) && is_array( $data['settings'] ?? null ) ) {
+		if ( 'import' === $op && in_array( $data['version'] ?? null, array( 1, 2, 3, 4, 5, 6 ), true ) && is_array( $data['settings'] ?? null ) ) {
 			$changes = $data['settings'];
 			if ( 1 === $data['version'] ) {
 				foreach ( array( 'appearance', 'labels', 'placements' ) as $section ) {
@@ -84,6 +84,9 @@ final class AjaxHandlers {
 			}
 			if ( $data['version'] < 5 ) {
 				$changes['typography'] = jaam_settings( 'typography' );
+			}
+			if ( $data['version'] < 6 ) {
+				$changes['variants'] = jaam_settings( 'variants' );
 			}
 			if ( array_diff_key( $schema, $changes ) ) {
 				wp_send_json_error( __( 'پشتیبان ناقص است.', 'jaamstore' ) );
@@ -110,7 +113,7 @@ final class AjaxHandlers {
 			strlen(
 				wp_json_encode(
 					array(
-						'version'  => 5,
+						'version'  => 6,
 						'settings' => $complete,
 					),
 					JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS,

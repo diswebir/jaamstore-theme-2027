@@ -42,7 +42,7 @@ while ( have_posts() ) :
 <button class="detail-zoom" data-modal-open="image-viewer"><img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><span><?php echo wp_kses( Icons::get( 'expand' ), \JaamStore\UI\Icons::allowed() ); ?></span></button></div>
 	<?php $render_thumbnails(); ?></div>
 <dialog class="modal image-viewer" id="image-viewer" aria-label="<?php esc_attr_e( 'نمایش تصویر محصول', 'jaamstore' ); ?>"><div class="modal-inside"><button data-modal-close aria-label="<?php esc_attr_e( 'بستن', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'x' ), \JaamStore\UI\Icons::allowed() ); ?></button><img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><?php $render_thumbnails(); ?></div></dialog>
-<section class="detail-main"><div class="detail-brand"><a href="<?php echo esc_url( add_query_arg( 'brand', rawurlencode( $product_card['brand'] ), Nav::route( 'shop' ) ) ); ?>"><?php echo esc_html( $product_card['brand'] ); ?></a><i></i><?php echo esc_html( jaam_label( 'catalog', 'sku' ) ); ?> <?php echo esc_html( \JaamStore\Meta::populated( $product->get_sku() ) ?? Normalizer::fa( (string) $product_card['id'] ) ); ?></div>
+<section class="detail-main"><div class="detail-brand"><a href="<?php echo esc_url( add_query_arg( 'brand', rawurlencode( $product_card['brand'] ), Nav::route( 'shop' ) ) ); ?>"><?php echo esc_html( $product_card['brand'] ); ?></a><i></i><?php echo esc_html( jaam_label( 'catalog', 'sku' ) ); ?> <bdi data-current-sku><?php echo esc_html( \JaamStore\Meta::populated( $product->get_sku() ) ?? Normalizer::fa( (string) $product_card['id'] ) ); ?></bdi></div>
 <h1><?php the_title(); ?></h1><p class="detail-caption"><?php echo esc_html( $product_card['caption'] ); ?></p>
 	<?php
 	if ( ! $product->is_type( 'variable' ) ) :
@@ -67,7 +67,7 @@ while ( have_posts() ) :
 	Shell::support();
 	?>
 	<div class="price detail-price"><?php Shop::money( $product_card ); ?></div>
-<div class="jaam-color-data" hidden data-key="<?php echo esc_attr( $product_card['color_key'] ); ?>" data-colors="<?php echo esc_attr( wp_json_encode( $product_card['colors'] ) ); ?>"></div>
+<div class="jaam-color-data" data-config="<?php echo esc_attr( wp_json_encode( \JaamStore\Catalog\VariationOptions::config( $product ) ) ); ?>" hidden data-key="<?php echo esc_attr( $product_card['color_key'] ); ?>" data-colors="<?php echo esc_attr( wp_json_encode( $product_card['colors'] ) ); ?>"></div>
 	<?php
 	if ( $product_card['canOrder'] ) :
 		woocommerce_template_single_add_to_cart();

@@ -13,6 +13,7 @@ final class OptionsSchema {
 		'masthead'    => 'هدرساز',
 		'footbuilder' => 'فوترساز',
 		'home'        => 'صفحه اصلی',
+		'variants'    => 'تنوع و ویژگی محصولات',
 		'shop'        => 'فروشگاه و ویژگی‌ها',
 		'orders'      => 'ثبت و پیگیری سفارش',
 		'typography'  => 'فونت و تایپوگرافی',
@@ -34,6 +35,7 @@ final class OptionsSchema {
 			'masthead'    => __( 'هدرساز', 'jaamstore' ),
 			'footbuilder' => __( 'فوترساز', 'jaamstore' ),
 			'home'        => __( 'صفحه اصلی', 'jaamstore' ),
+			'variants'    => __( 'تنوع و ویژگی محصولات', 'jaamstore' ),
 			'shop'        => __( 'فروشگاه و ویژگی‌ها', 'jaamstore' ),
 			'orders'      => __( 'ثبت و پیگیری سفارش', 'jaamstore' ),
 			'typography'  => __( 'فونت و تایپوگرافی', 'jaamstore' ),
@@ -341,6 +343,7 @@ final class OptionsSchema {
 		$schema['typography']  = Typography::fields();
 		$schema['masthead']    = FrameSchema::fields( true );
 		$schema['footbuilder'] = FrameSchema::fields( false );
+		$schema['variants']    = Swatches::fields( $attributes );
 		return $schema;
 	}
 

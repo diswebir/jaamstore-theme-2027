@@ -1235,3 +1235,17 @@
 .ad-text h2 .jaam-small{display:none}
 @media(max-width:600px){.ad-text h2 .jaam-wide{display:none}.ad-text h2 .jaam-small{display:block}}
 @media(prefers-reduced-motion:no-preference){html:has(#specs){scroll-behavior:smooth}}
+.variations_form .color-options{--sample:24px;--shape:50%;margin-block:6px;max-width:100%}
+.variations_form .color-options[data-size=small]{--sample:16px}
+.variations_form .color-options[data-size=large]{--sample:38px}
+.variations_form .color-options[data-shape=square]{--shape:0}
+.variations_form .color-options[data-shape=soft]{--shape:6px}
+.variations_form .color-options :is(i,img){width:var(--sample);height:var(--sample);border-radius:var(--shape);object-fit:cover;box-shadow:inset 0 0 0 1px #0002;flex:none}
+.variations_form .color-options button{max-width:100%;overflow-wrap:anywhere}
+.variations_form .color-options button span{min-height:38px}
+.variations_form .color-options button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.variations_form .color-options [aria-pressed=true] span{box-shadow:0 0 0 1px var(--yellow)}
+.variations_form .color-options button:disabled{text-decoration:line-through;cursor:not-allowed}
+.variations_form .color-options [hidden],.variations_form select[hidden]{display:none}
+.variations_form select:not([hidden]){display:block;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}
+.jaam-choices{font-size:13px;line-height:2;padding:10px 0;overflow-wrap:anywhere}

@@ -12,10 +12,10 @@ final class ProductMetaBox {
 	 */
 	public static function fields(): array {
 		return array(
-			'short_name'   => array( 'label' => __( 'نام کوتاه کارت • پیش‌فرض از عنوان محصول', 'jaamstore' ) ),
-			'manual_brand' => array( 'label' => __( 'برند دستی', 'jaamstore' ) ),
-			'caption'      => array( 'label' => __( 'زیرعنوان • پیش‌فرض از حافظه و رم', 'jaamstore' ) ),
-			'price_mode'   => array(
+			'short_name'     => array( 'label' => __( 'نام کوتاه کارت • پیش‌فرض از عنوان محصول', 'jaamstore' ) ),
+			'manual_brand'   => array( 'label' => __( 'برند دستی', 'jaamstore' ) ),
+			'caption'        => array( 'label' => __( 'زیرعنوان • پیش‌فرض از حافظه و رم', 'jaamstore' ) ),
+			'price_mode'     => array(
 				'label'   => __( 'روش فروش', 'jaamstore' ),
 				'type'    => 'select',
 				'initial' => 'auto',
@@ -24,7 +24,15 @@ final class ProductMetaBox {
 					'inquiry' => __( 'فقط استعلام تلفنی', 'jaamstore' ),
 				),
 			),
-			'colors'       => array(
+			'option_samples' => array(
+				'type'  => 'rows',
+				'label' => __( 'نمونه‌های تنوع • جایگزین رنگ یا تصویر سراسری برای این محصول', 'jaamstore' ),
+				'rules' => array(
+					'attribute' => array( 'label' => __( 'نام دقیق ویژگی یا نامک آن', 'jaamstore' ) ),
+					'title'     => array( 'label' => __( 'نام دقیق مقدار یا نامک آن', 'jaamstore' ) ),
+				) + \JaamStore\Admin\ThemeOptions\Swatches::decoration(),
+			),
+			'colors'         => array(
 				'label'   => __( 'رنگ‌ها • در صورت خالی بودن از ویژگی رنگ', 'jaamstore' ),
 				'type'    => 'rows',
 				'initial' => array(),
@@ -37,9 +45,9 @@ final class ProductMetaBox {
 					),
 				),
 			),
-			'warranty'     => array( 'label' => __( 'گارانتی', 'jaamstore' ) ),
-			'in_box'       => array( 'label' => __( 'اقلام همراه کالا', 'jaamstore' ) ),
-			'custom_specs' => array(
+			'warranty'       => array( 'label' => __( 'گارانتی', 'jaamstore' ) ),
+			'in_box'         => array( 'label' => __( 'اقلام همراه کالا', 'jaamstore' ) ),
+			'custom_specs'   => array(
 				'label'   => __( 'مشخصات فنی', 'jaamstore' ),
 				'type'    => 'rows',
 				'initial' => array(),

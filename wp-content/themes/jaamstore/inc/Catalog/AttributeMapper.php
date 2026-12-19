@@ -150,6 +150,19 @@ final class AttributeMapper {
 			}
 			if ( 'color' === $role ) {
 				$color_key = sanitize_title( $name );
+				if ( taxonomy_exists( $name ) ) {
+					$terms = get_the_terms( $product->get_id(), $name );
+					foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+						$sample = get_term_meta( $term->term_id, '_jaam_swatch', true );
+						$hex    = is_array( $sample ) ? sanitize_hex_color( Meta::text( $sample['color'] ?? '' ) ) : '';
+						if ( $hex ) {
+							$colors[ $term->name ] = array(
+								'title' => $term->name,
+								'color' => $hex,
+							);
+						}
+					}
+				}
 			}
 		}
 		foreach ( Meta::rows( $product->get_meta( '_jaam_custom_specs' ), array( 'title', 'value', 'group' ) ) as $spec ) {
@@ -185,7 +198,7 @@ final class AttributeMapper {
 				if (
 					str_contains( self::normalize( $part ), preg_replace( '/ای$/u', '', self::normalize( $title ) ) )
 				) {
-					$colors[ $color ] = array(
+					$colors[ trim( $part ) ] ??= array(
 						'title' => trim( $part ),
 						'color' => $color,
 					);
@@ -195,7 +208,15 @@ final class AttributeMapper {
 		}
 		foreach ( Meta::rows( $product->get_meta( '_jaam_colors' ), array( 'title', 'color' ) ) as $item ) {
 			if ( preg_match( '/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/iD', $item['color'] ) ) {
-				$colors[ $item['color'] ] = $item;
+				$colors[ $item['title'] ] = $item;
+			}
+		}
+		foreach ( Meta::rows( $product->get_meta( '_jaam_option_samples' ), array( 'attribute', 'title', 'color' ) ) as $item ) {
+			if ( $color_key && ( sanitize_title( $item['attribute'] ) === $color_key || 'color' === self::role( $item['attribute'], $item['attribute'], $settings ) ) && $item['title'] && preg_match( '/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/iD', $item['color'] ) ) {
+				$colors[ $item['title'] ] = array(
+					'title' => $item['title'],
+					'color' => $item['color'],
+				);
 			}
 		}
 		return $roles + array(
