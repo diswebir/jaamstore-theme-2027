@@ -155,6 +155,9 @@ final class JsonLd
         }
         $sku = (string) get_post_meta($id, '_sku', true);
         $toman = (int) ($data['price_toman'] ?? 0);
+        // The graph speaks the store's own currency: IRR stores price in rials (toman × 10).
+        $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : 'IRR';
+        $amount = $currency === 'IRR' ? $toman * 10 : $toman;
         $graph = [
             '@context' => 'https://schema.org',
             '@type' => 'Product',
@@ -163,8 +166,8 @@ final class JsonLd
             'description' => Seo::description(),
             'offers' => [
                 '@type' => 'Offer',
-                'price' => (string) ($toman * 10),
-                'priceCurrency' => 'IRR',
+                'price' => (string) $amount,
+                'priceCurrency' => $currency,
                 'availability' => 'https://schema.org/'
                     . (!empty($data['inStock']) ? 'InStock' : 'OutOfStock'),
                 'url' => (string) ($data['url'] ?? ''),

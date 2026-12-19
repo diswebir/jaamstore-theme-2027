@@ -412,7 +412,7 @@ namespace {
     $GLOBALS['query'] = ['singular' => true, 'type' => 'product', 'id' => 3, 'front' => false, 'template' => ''];
     check(JsonLd::product() === null, 'product graph is null while WooCommerce is absent');
     $productSource = file_get_contents(THEME . 'inc/Seo/JsonLd.php');
-    check(str_contains($productSource, "'priceCurrency' => 'IRR'"), 'offers declare IRR');
+    check(str_contains($productSource, "'priceCurrency' => \$currency"), 'offers declare the store currency (IRR by default)');
     check(str_contains($productSource, '$toman * 10'), 'toman prices convert to rial for schema.org');
     check(str_contains($productSource, 'OutOfStock'), 'availability covers out-of-stock products');
 

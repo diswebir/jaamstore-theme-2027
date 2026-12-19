@@ -9,13 +9,20 @@ namespace JaamStore\Store;
  */
 final class RateLimit
 {
-    /** Client identity: REMOTE_ADDR plus the signed session cookie. */
+    /**
+     * Client identity: REMOTE_ADDR plus the existing session cookie.
+     * Never call Session::id() here — it mints a fresh UUID for cookie-less
+     * callers, which would give every request its own bucket and defeat the limit.
+     */
     public static function identity(): string
     {
         $ip = isset($_SERVER['REMOTE_ADDR']) && is_string($_SERVER['REMOTE_ADDR'])
             ? $_SERVER['REMOTE_ADDR']
             : '';
-        return md5($ip . '|' . Session::id());
+        $sid = isset($_COOKIE[Session::COOKIE]) && is_string($_COOKIE[Session::COOKIE])
+            ? wp_unslash($_COOKIE[Session::COOKIE])
+            : '';
+        return md5($ip . '|' . $sid);
     }
 
     /** Returns a 429 WP_Error once `$max` requests hit inside `$window` seconds. */
