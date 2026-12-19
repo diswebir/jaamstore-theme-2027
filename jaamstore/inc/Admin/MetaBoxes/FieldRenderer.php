@@ -27,10 +27,6 @@ trait FieldRenderer {
 	/**
 	 * رشته امن از مقدار احتمالاً خراب دیتابیس: آرایه/آبجکت هرگز cast نمی‌شود
 	 * (هشدار «Array to string conversion» و نمایش "Array" در فرم ادمین).
-	 */
-	/**
-	 * Safe str.
-	 *
 	 * @param mixed  $value Value.
 	 * @param string $default_value Default value.
 	 * @return string
@@ -166,10 +162,6 @@ trait FieldRenderer {
 	/**
 	 * فیلد تصویر یکپارچه: پیش‌نمایش + رسانه وردپرس + گالری استودیویی.
 	 * مقدار hidden می‌تواند store:slug، fallback:file، شناسه رسانه یا URL باشد.
-	 */
-	/**
-	 * Field image.
-	 *
 	 * @param string $name Name.
 	 * @param string $label Label.
 	 * @param string $value Value.
@@ -206,10 +198,8 @@ trait FieldRenderer {
 		return $html;
 	}
 
-	/** انتخابگر بصری آیکون Lucide (شبکه دکمه‌ای + hidden). */
 	/**
-	 * Field icon picker.
-	 *
+	 * انتخابگر بصری آیکون Lucide (شبکه دکمه‌ای + hidden).
 	 * @param string $name Name.
 	 * @param string $label Label.
 	 * @param string $value Value.
@@ -230,10 +220,8 @@ trait FieldRenderer {
 		return $html;
 	}
 
-	/** انتخاب محصول/دسته با جستجوی AJAX (hidden شناسه + ورودی جستجو + چیپ انتخاب). */
 	/**
-	 * Field ajax select.
-	 *
+	 * انتخاب محصول/دسته با جستجوی AJAX (hidden شناسه + ورودی جستجو + چیپ انتخاب).
 	 * @param string $name Name.
 	 * @param string $label Label.
 	 * @param string $type Type.
@@ -263,14 +251,9 @@ trait FieldRenderer {
 	 * ساختار تکرارگر مرتب‌شونده.
 	 *
 	 * @param callable $item_renderer fn(string $index, array<mixed> $item): string — بدنه آیتم
-	 */
-	/**
-	 * Repeater.
-	 *
 	 * @param string       $id Value.
 	 * @param string       $title Title.
 	 * @param array<mixed> $items Items.
-	 * @param callable     $item_renderer Item renderer.
 	 * @param string       $add_label Add label.
 	 * @param array<mixed> $empty_item Empty item.
 	 * @param bool         $nested Nested.
@@ -318,10 +301,8 @@ trait FieldRenderer {
 		return $html;
 	}
 
-	/** فیلد متنی داخل ردیف تکرارگر با data-jaam-item-title-source روی اولین فیلد مهم. */
 	/**
-	 * Repeater text.
-	 *
+	 * فیلد متنی داخل ردیف تکرارگر با data-jaam-item-title-source روی اولین فیلد مهم.
 	 * @param string $name Name.
 	 * @param string $label Label.
 	 * @param string $value Value.

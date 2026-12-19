@@ -26,20 +26,16 @@ class CompareController {
 	/** سقف محصولات جدول مقایسه. */
 	private const MAX_PRODUCTS = 4;
 
-	/** ثبت هوک rest_api_init. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک rest_api_init.
 	 * @return void
 	 */
 	public static function register(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 	}
 
-	/** ثبت روت مقایسه. */
 	/**
-	 * Register routes.
-	 *
+	 * ثبت روت مقایسه.
 	 * @return void
 	 */
 	public static function register_routes(): void {
@@ -70,12 +66,6 @@ class CompareController {
 	 *
 	 * @param \WP_REST_Request $request
 	 * @return array{products:array<mixed>,groups:array<mixed>,min_price_id:int}
-	 */
-	/**
-	 * Handle compare.
-	 *
-	 * @param mixed $request Request.
-	 * @return array<mixed>
 	 */
 	public static function handle_compare( $request ): array {
 		$raw = is_object( $request ) ? (string) $request->get_param( 'ids' ) : '';

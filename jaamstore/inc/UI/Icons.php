@@ -242,10 +242,6 @@ class Icons {
 
 	/**
 	 * نرمال‌سازی نام آیکون: ArrowLeft، arrowLeft و arrow-left هر سه پذیرفته می‌شوند.
-	 */
-	/**
-	 * Normalize name.
-	 *
 	 * @param string $name Name.
 	 * @return string
 	 */
@@ -291,13 +287,6 @@ class Icons {
 	 * @param string              $name  نام آیکون (kebab یا PascalCase).
 	 * @param int                 $size  عرض/ارتفاع بر حسب پیکسل.
 	 * @param array<string,mixed> $attrs ویژگی‌های اضافه svg (class، title، data-* و...).
-	 */
-	/**
-	 * Get.
-	 *
-	 * @param string       $name Name.
-	 * @param int          $size Size.
-	 * @param array<mixed> $attrs Attrs.
 	 * @return string
 	 */
 	public static function get( string $name, int $size = 20, array $attrs = array() ): string {
@@ -338,10 +327,8 @@ class Icons {
 		return '<svg ' . self::attributes_to_string( $merged ) . '>' . self::PATHS[ $key ] . '</svg>';
 	}
 
-	/** نشان چندضلعی زردرنگ لوگوی جم استور (قابل جایگزینی با لوگوی آپلودشده در پنل). */
 	/**
-	 * Brand svg.
-	 *
+	 * نشان چندضلعی زردرنگ لوگوی جم استور (قابل جایگزینی با لوگوی آپلودشده در پنل).
 	 * @param int          $width Width.
 	 * @param array<mixed> $attrs Attrs.
 	 * @return string
@@ -366,10 +353,8 @@ class Icons {
 			. '</svg>';
 	}
 
-	/** نشان سیب اپل (AppleMark رفرنس). */
 	/**
-	 * Apple mark svg.
-	 *
+	 * نشان سیب اپل (AppleMark رفرنس).
 	 * @param int          $size Size.
 	 * @param array<mixed> $attrs Attrs.
 	 * @return string
@@ -390,20 +375,16 @@ class Icons {
 		return '<svg ' . self::attributes_to_string( $merged ) . '><path d="' . self::APPLE_MARK . '" transform="scale(.99 .96)"/></svg>';
 	}
 
-	/** همه نام‌های ثبت‌شده آیکون‌ها. */
 	/**
-	 * Names.
-	 *
+	 * همه نام‌های ثبت‌شده آیکون‌ها.
 	 * @return array<mixed>
 	 */
 	public static function names(): array {
 		return array_keys( self::PATHS );
 	}
 
-	/** لیست انتخابی برای انتخابگر آیکون پنل کلاسیک: نام => [label، svg]. */
 	/**
-	 * All choices.
-	 *
+	 * لیست انتخابی برای انتخابگر آیکون پنل کلاسیک: نام => [label، svg].
 	 * @return array<mixed>
 	 */
 	public static function all_choices(): array {

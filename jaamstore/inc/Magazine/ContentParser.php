@@ -21,10 +21,8 @@ use JaamStore\Admin\MetaBoxes\ArticleMetaBox;
  */
 class ContentParser {
 
-	/** زمان مطالعه: متای دستی ← محاسبه از متن. */
 	/**
-	 * Reading time.
-	 *
+	 * زمان مطالعه: متای دستی ← محاسبه از متن.
 	 * @param int    $post_id Post id.
 	 * @param string $content Content.
 	 * @return int
@@ -56,12 +54,7 @@ class ContentParser {
 	 * استخراج TOC از H2/H3.
 	 *
 	 * @return array<int, array{level:int, text:string, id:string}>
-	 */
-	/**
-	 * Toc from content.
-	 *
 	 * @param string $content Content.
-	 * @return array<mixed>
 	 */
 	public static function toc_from_content( string $content ): array {
 		$toc = array();
@@ -103,10 +96,8 @@ class ContentParser {
 		return $toc;
 	}
 
-	/** اسلاگ یکتای لاتین از متن تیتر (فارسی: transliteration نمی‌شود؛ fallback شمارنده در فراخواننده). */
 	/**
-	 * Slugify heading.
-	 *
+	 * اسلاگ یکتای لاتین از متن تیتر (فارسی: transliteration نمی‌شود؛ fallback شمارنده در فراخواننده).
 	 * @param string $text Text.
 	 * @return string
 	 */
@@ -124,12 +115,7 @@ class ContentParser {
 	 * بدون تیتر: یک گروه بدون عنوان با کل محتوا. محتوای خالی ← آرایه خالی.
 	 *
 	 * @return array<int, array{title:string, body:string}>
-	 */
-	/**
-	 * Accordion groups from content.
-	 *
 	 * @param string $content Content.
-	 * @return array<mixed>
 	 */
 	public static function accordion_groups_from_content( string $content ): array {
 		if ( '' === trim( $content ) ) {
@@ -183,10 +169,8 @@ class ContentParser {
 		);
 	}
 
-	/** افزودن id به تیترهای H2/H3 محتوا بر اساس TOC (برای anchorهای TOC). */
 	/**
-	 * Add heading ids.
-	 *
+	 * افزودن id به تیترهای H2/H3 محتوا بر اساس TOC (برای anchorهای TOC).
 	 * @param string       $content Content.
 	 * @param array<mixed> $toc Toc.
 	 * @return string

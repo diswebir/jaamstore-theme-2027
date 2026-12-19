@@ -20,10 +20,8 @@ namespace JaamStore\Setup;
  */
 final class FrontendPerformance {
 
-	/** ثبت هوک‌های هرس و defer. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک‌های هرس و defer.
 	 * @return void
 	 */
 	public static function register(): void {
@@ -31,10 +29,8 @@ final class FrontendPerformance {
 		add_filter( 'script_loader_tag', array( __CLASS__, 'add_defer' ), 10, 2 );
 	}
 
-	/** آیا بافت فروشگاهی ووکامرس است؟ (محصول/آرشیو/سبد/تسویه/حساب) */
 	/**
-	 * Is shop context.
-	 *
+	 * آیا بافت فروشگاهی ووکامرس است؟ (محصول/آرشیو/سبد/تسویه/حساب)
 	 * @return bool
 	 */
 	public static function is_shop_context(): bool {
@@ -46,10 +42,8 @@ final class FrontendPerformance {
 		return false;
 	}
 
-	/** آیا بافت سبد/تسویه/حساب است؟ (نیازمند قطعات سبد و select2 ووکامرس) */
 	/**
-	 * Is transactional context.
-	 *
+	 * آیا بافت سبد/تسویه/حساب است؟ (نیازمند قطعات سبد و select2 ووکامرس)
 	 * @return bool
 	 */
 	public static function is_transactional_context(): bool {
@@ -61,10 +55,8 @@ final class FrontendPerformance {
 		return false;
 	}
 
-	/** حذف اسکریپت‌های اضافی بر اساس بافت جاری. */
 	/**
-	 * Prune scripts.
-	 *
+	 * حذف اسکریپت‌های اضافی بر اساس بافت جاری.
 	 * @return void
 	 */
 	public static function prune_scripts(): void {
@@ -91,12 +83,6 @@ final class FrontendPerformance {
 	 *
 	 * @param string $tag    تگ اسکریپت ساخته‌شده توسط وردپرس
 	 * @param string $handle هندل اسکریپت
-	 */
-	/**
-	 * Add defer.
-	 *
-	 * @param string $tag Tag.
-	 * @param string $handle Handle.
 	 * @return string
 	 */
 	public static function add_defer( string $tag, string $handle ): string {

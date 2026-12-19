@@ -29,10 +29,8 @@ class Bootstrap {
 	 */
 	private static $initialized = false;
 
-	/** نسخه قالب (از هدر style.css در صورت فعال بودن وردپرس). */
 	/**
-	 * Version.
-	 *
+	 * نسخه قالب (از هدر style.css در صورت فعال بودن وردپرس).
 	 * @return string
 	 */
 	public static function version(): string {
@@ -143,10 +141,8 @@ class Bootstrap {
 		\JaamStore\Admin\Orders\OrderAdminColumns::register();
 	}
 
-	/** هشدار نبود ووکامرس (فال‌بک خالی قالب کار می‌کند ولی فروشگاه خالی است). */
 	/**
-	 * Woocommerce notice.
-	 *
+	 * هشدار نبود ووکامرس (فال‌بک خالی قالب کار می‌کند ولی فروشگاه خالی است).
 	 * @return void
 	 */
 	private static function woocommerce_notice(): void {

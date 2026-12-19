@@ -37,10 +37,8 @@ class CollectionQuery {
 	 */
 	private static bool $table_driven = false;
 
-	/** نرمال‌سازی و اعتبارسنجی پارامترهای خام ورودی (قابل تست بدون وردپرس). */
 	/**
-	 * Normalize params.
-	 *
+	 * نرمال‌سازی و اعتبارسنجی پارامترهای خام ورودی (قابل تست بدون وردپرس).
 	 * @param array<mixed> $raw Raw.
 	 * @return array<mixed>
 	 */
@@ -146,10 +144,8 @@ class CollectionQuery {
 		);
 	}
 
-	/** مدت کش کاتالوگ (ثانیه). */
 	/**
-	 * Cache ttl.
-	 *
+	 * مدت کش کاتالوگ (ثانیه).
 	 * @return int
 	 */
 	private static function cache_ttl(): int {
@@ -160,10 +156,8 @@ class CollectionQuery {
 		return max( 0, $ttl );
 	}
 
-	/** نسخه ایندکس برای کلیدهای کش؛ با ذخیره محصول بالا می‌رود. */
 	/**
-	 * Cache version.
-	 *
+	 * نسخه ایندکس برای کلیدهای کش؛ با ذخیره محصول بالا می‌رود.
 	 * @return int
 	 */
 	public static function cache_version(): int {
@@ -174,10 +168,6 @@ class CollectionQuery {
 	/**
 	 * بالا بردن نسخه کش کاتالوگ (ذخیره/ایندکس محصول و بازسازی ایندکس).
 	 * در بازسازی گروهی حداکثر هر ۱۰ ثانیه یک بار (بقیه با $force در پایان بازسازی).
-	 */
-	/**
-	 * Bump cache version.
-	 *
 	 * @param bool $force Force.
 	 * @return void
 	 */
@@ -245,10 +235,8 @@ class CollectionQuery {
 		return 'jaam_coll_' . $kind . '_' . md5( (string) wp_json_encode( $material ) );
 	}
 
-	/** شناسه محصولات دسته هندزفری (حذف از نتایج iphone) — کش‌شده با نسخه ایندکس. */
 	/**
-	 * Headphone ids cached.
-	 *
+	 * شناسه محصولات دسته هندزفری (حذف از نتایج iphone) — کش‌شده با نسخه ایندکس.
 	 * @return array<mixed>
 	 */
 	private static function headphone_ids_cached(): array {
@@ -289,10 +277,6 @@ class CollectionQuery {
 	 * واکشی شناسه‌ها در تکه‌های ۵۰۰تایی (صفحه‌بندی SQL) — جایگزین واکشی نامحدود.
 	 * فقط روی miss کش برای facets/هندزفری استفاده می‌شود؛ صفحه محصول همیشه با
 	 * posts_per_page محدود واکشی می‌شود.
-	 */
-	/**
-	 * Fetch ids chunked.
-	 *
 	 * @param array<mixed> $args Args.
 	 * @return array<mixed>
 	 */
@@ -319,10 +303,6 @@ class CollectionQuery {
 	/**
 	 * آرگومان‌های یک گروه مرتب‌سازی: a=قابل‌خرید، b=ایندکس‌شده غیرقابل‌خرید،
 	 * c=هنوز ایندکس نشده (بدون متای _jaam_can_order، بر اساس تاریخ در انتها).
-	 */
-	/**
-	 * Group args.
-	 *
 	 * @param array<mixed> $base_args Base args.
 	 * @param array<mixed> $params Params.
 	 * @param string       $group Group.
@@ -358,10 +338,8 @@ class CollectionQuery {
 		return $args;
 	}
 
-	/** شمارش مطابق‌ها با یک کوئری سبک (found_posts) — بدون واکشی همه ردیف‌ها. */
 	/**
-	 * Count query.
-	 *
+	 * شمارش مطابق‌ها با یک کوئری سبک (found_posts) — بدون واکشی همه ردیف‌ها.
 	 * @param array<mixed> $args Args.
 	 * @return int
 	 */
@@ -376,10 +354,8 @@ class CollectionQuery {
 		return (int) $query->found_posts;
 	}
 
-	/** برش صفحه جاری از روی شمارنده گروه‌ها؛ هر کوئری حداکثر به اندازه سهم همان صفحه. */
 	/**
-	 * Fetch page ids.
-	 *
+	 * برش صفحه جاری از روی شمارنده گروه‌ها؛ هر کوئری حداکثر به اندازه سهم همان صفحه.
 	 * @param array<mixed> $base_args Base args.
 	 * @param array<mixed> $params Params.
 	 * @param bool         $is_new Is new.
@@ -438,10 +414,6 @@ class CollectionQuery {
 	 * شناسه‌های صفحه در هر درخواست با کوئری محدود SQL واکشی می‌شوند، نه از کش.
 	 * facets در مسیر دوگروهی از اجتماع گروه‌ها (همان مجموعه «جستجو+دسته» پس از
 	 * فیلترهای فرعی، رفتار فعلی) و در مسیر slug/new از کوئری facets جدا می‌آید.
-	 */
-	/**
-	 * Build payload.
-	 *
 	 * @param array<mixed> $base_args Base args.
 	 * @param array<mixed> $params Params.
 	 * @param array<mixed> $q_terms Q terms.
@@ -481,10 +453,8 @@ class CollectionQuery {
 		return $payload;
 	}
 
-	/** کوئری مجموعه facets («جستجو+دسته» بدون فیلترهای فرعی) — مسیرهای slug و new؛ واکشی تکه‌ای. */
 	/**
-	 * Query facet ids.
-	 *
+	 * کوئری مجموعه facets («جستجو+دسته» بدون فیلترهای فرعی) — مسیرهای slug و new؛ واکشی تکه‌ای.
 	 * @param array<mixed> $base_args Base args.
 	 * @param array<mixed> $params Params.
 	 * @param array<mixed> $q_terms Q terms.
@@ -532,10 +502,8 @@ class CollectionQuery {
 		return self::fetch_ids_chunked( $facet_args );
 	}
 
-	/** محاسبه فهرست‌های facets از شناسه‌ها با یک بار prime کش متا. */
 	/**
-	 * Compute facet lists.
-	 *
+	 * محاسبه فهرست‌های facets از شناسه‌ها با یک بار prime کش متا.
 	 * @param array<mixed> $facet_ids Facet ids.
 	 * @return array<mixed>
 	 */
@@ -583,10 +551,6 @@ class CollectionQuery {
 	 * مرتب‌سازی لیست DTO در حافظه  /**
 	 * مرتب‌سازی لیست DTO در حافظه (معادل products.sort در رفرنس) — برای ریل‌ها
 	 * و لیست‌های دستی؛ کوئری WP با meta ordering همین منطق را روی دیتابیس اجرا می‌کند.
-	 */
-	/**
-	 * Sort dtos.
-	 *
 	 * @param array<mixed> $dtos Dtos.
 	 * @param string       $sort Sort.
 	 * @return array<mixed>
@@ -629,10 +593,8 @@ class CollectionQuery {
 		return $dtos;
 	}
 
-	/** یافتن شناسه دسته‌های منطبق با کلیدواژه (برای حالت‌های خاص جستجو) — memo درون‌درخواستی + کش ترنزینت با نسخه ایندکس. */
 	/**
-	 * Find category ids by keywords.
-	 *
+	 * یافتن شناسه دسته‌های منطبق با کلیدواژه (برای حالت‌های خاص جستجو) — memo درون‌درخواستی + کش ترنزینت با نسخه ایندکس.
 	 * @param array<mixed> $keywords Keywords.
 	 * @return array<mixed>
 	 */
@@ -779,12 +741,7 @@ class CollectionQuery {
 	 * عین products.sort رفرنس؛ مرتب‌سازی قیمتی ناموجودها را به انتها می‌برد).
 	 *
 	 * @return array{0:array<mixed>,1:string} [orderby، meta_key]
-	 */
-	/**
-	 * Group order.
-	 *
 	 * @param string $sort Sort.
-	 * @return array<mixed>
 	 */
 	private static function group_order( string $sort ): array {
 		switch ( $sort ) {
@@ -819,12 +776,7 @@ class CollectionQuery {
 	 * اجرای کوئری روی ووکامرس.
 	 *
 	 * @return array{products:array<mixed>,total:int,page:int,pages:int,brands:string[],storage:string[],ram:string[]}
-	 */
-	/**
-	 * Query.
-	 *
 	 * @param array<mixed> $raw_params Raw params.
-	 * @return array<mixed>
 	 */
 	public static function query( array $raw_params ): array {
 		$params = self::normalize_params( $raw_params );

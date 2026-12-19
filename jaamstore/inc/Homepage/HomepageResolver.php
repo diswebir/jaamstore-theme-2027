@@ -35,12 +35,6 @@ final class HomepageResolver {
 	 * @param array<mixed>|null $homepage بخش homepage از OptionsStorage::get_section وقتی null.
 	 * @return array{sections:array<mixed>,slides:array<mixed>,side_banners:array<mixed>,categories:array<mixed>,rails:array<mixed>,decision:array<mixed>,brands:array<mixed>,magazine:array<mixed>,benefits:array<mixed>}
 	 */
-	/**
-	 * Resolve.
-	 *
-	 * @param array<mixed>|null $homepage Homepage.
-	 * @return array<mixed>
-	 */
 	public static function resolve( ?array $homepage = null ): array {
 		$h = null !== $homepage ? $homepage : OptionsStorage::get_section( 'homepage' );
 
@@ -89,10 +83,8 @@ final class HomepageResolver {
 		);
 	}
 
-	/** اسلایدهای هیرو: تصویر استودیویی به URL و کلاس `slide-{art}` تبدیل می‌شود. */
 	/**
-	 * Resolve slides.
-	 *
+	 * اسلایدهای هیرو: تصویر استودیویی به URL و کلاس `slide-{art}` تبدیل می‌شود.
 	 * @param array<mixed> $rows Rows.
 	 * @return array<mixed>
 	 */
@@ -126,10 +118,6 @@ final class HomepageResolver {
 	/**
 	 * بنرهای کناری هیرو. نگاشت ثابت با رفرنس: top ← ad-audio (هدفون)،
 	 * bottom ← ad-watch (ساعت)؛ اسکیمای تب ۴ فقط دو جایگاه top/bottom دارد.
-	 */
-	/**
-	 * Resolve side banners.
-	 *
 	 * @param array<mixed> $side Side.
 	 * @return array<mixed>
 	 */
@@ -156,10 +144,6 @@ final class HomepageResolver {
 	 * ردیف گوی دسته‌ها.
 	 * manual: آیتم‌های پنل عیناً. auto: دسته‌هایی که متای نمایش گوی دارند،
 	 * مرتب با orb_order (تصویر/استایل/سیم از متاهای ترم).
-	 */
-	/**
-	 * Resolve category row.
-	 *
 	 * @param array<mixed> $cat Cat.
 	 * @return array<mixed>
 	 */
@@ -216,10 +200,8 @@ final class HomepageResolver {
 		return $items;
 	}
 
-	/** یک ریل + نگاشت منبع آن به پارامترهای CollectionQuery. */
 	/**
-	 * Resolve rail.
-	 *
+	 * یک ریل + نگاشت منبع آن به پارامترهای CollectionQuery.
 	 * @param array<mixed> $rail Rail.
 	 * @return array<mixed>
 	 */
@@ -241,10 +223,6 @@ final class HomepageResolver {
 	 * نگاشت منبع ریل به پارامتر CollectionQuery (موتور فاز ۳ + توسعه فاز ۵):
 	 * دستی ← include با ترتیب پنل؛ ویژه ← source=featured؛ تخفیف ← source=sale؛
 	 * دسته ← category + مرتب‌سازی جدیدترین.
-	 */
-	/**
-	 * Rail query.
-	 *
 	 * @param array<mixed> $rail Rail.
 	 * @return array<mixed>
 	 */
@@ -289,10 +267,8 @@ final class HomepageResolver {
 		}
 	}
 
-	/** بنرهای تصمیم (مقایسه + لیست قیمت روز). */
 	/**
-	 * Resolve decision.
-	 *
+	 * بنرهای تصمیم (مقایسه + لیست قیمت روز).
 	 * @param array<mixed> $decision Decision.
 	 * @return array<mixed>
 	 */
@@ -322,10 +298,6 @@ final class HomepageResolver {
 	 * بخش برندها.
 	 * manual: آیتم‌های پنل. auto: زیردسته‌های دسته مادر (parent_category_id)؛
 	 * اگر صفر باشد عین رفرنس زیردسته‌های «گوشی موبایل» (mobile-phone) — سقف ۶.
-	 */
-	/**
-	 * Resolve brands.
-	 *
 	 * @param array<mixed> $brands Brands.
 	 * @return array<mixed>
 	 */
@@ -375,10 +347,8 @@ final class HomepageResolver {
 		);
 	}
 
-	/** پارامتر بخش مجله (تعداد + دسته اختیاری). */
 	/**
-	 * Resolve magazine.
-	 *
+	 * پارامتر بخش مجله (تعداد + دسته اختیاری).
 	 * @param array<mixed> $magazine Magazine.
 	 * @return array<mixed>
 	 */
@@ -392,10 +362,8 @@ final class HomepageResolver {
 		);
 	}
 
-	/** نوار مزایا. */
 	/**
-	 * Resolve benefits.
-	 *
+	 * نوار مزایا.
 	 * @param array<mixed> $rows Rows.
 	 * @return array<mixed>
 	 */
@@ -422,10 +390,8 @@ final class HomepageResolver {
 
 	/* ---------------- کمکی‌ها ---------------- */
 
-	/** استخراج اسلاگ استودیویی از مقدار تصویر (`store:air` ← `air`) برای کلاس slide-*. */
-	/** رشته امن از مقدار احتمالاً خراب تنظیمات (آرایه هرگز cast نمی‌شود). */
 	/**
-	 * Str.
+	 * رشته امن از مقدار احتمالاً خراب تنظیمات (آرایه هرگز cast نمی‌شود).
 	 *
 	 * @param mixed $value Value.
 	 * @return string
@@ -435,7 +401,7 @@ final class HomepageResolver {
 	}
 
 	/**
-	 * Art from image.
+	 * استخراج اسلاگ استودیویی از مقدار تصویر (`store:air` ← `air`) برای کلاس slide-*.
 	 *
 	 * @param string $value Value.
 	 * @return string
@@ -447,10 +413,8 @@ final class HomepageResolver {
 		return '';
 	}
 
-	/** مسیر نسبی ذخیره‌شده در تنظیمات ← URL کامل خانه؛ URL خارجی دست‌نخورده می‌ماند. */
 	/**
-	 * Url.
-	 *
+	 * مسیر نسبی ذخیره‌شده در تنظیمات ← URL کامل خانه؛ URL خارجی دست‌نخورده می‌ماند.
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -465,10 +429,8 @@ final class HomepageResolver {
 		return $value;
 	}
 
-	/** همه دسته‌های محصول (فیک تست آرگومان‌ها را نادیده می‌گیرد؛ فیلتر در PHP هم انجام می‌شود). */
 	/**
-	 * Product terms.
-	 *
+	 * همه دسته‌های محصول (فیک تست آرگومان‌ها را نادیده می‌گیرد؛ فیلتر در PHP هم انجام می‌شود).
 	 * @return array<mixed>
 	 */
 	private static function product_terms(): array {
@@ -493,10 +455,8 @@ final class HomepageResolver {
 		return $out;
 	}
 
-	/** زیردسته‌های مستقیم یک والد (parent=0 یعنی سطح اول). */
 	/**
-	 * Child terms.
-	 *
+	 * زیردسته‌های مستقیم یک والد (parent=0 یعنی سطح اول).
 	 * @param int $parent_id Parent id.
 	 * @return array<mixed>
 	 */

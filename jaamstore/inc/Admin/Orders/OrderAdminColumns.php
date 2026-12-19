@@ -28,10 +28,8 @@ class OrderAdminColumns {
 	/** شناسه ستون موبایل. */
 	public const MOBILE_COLUMN = 'jaam_mobile';
 
-	/** ثبت هوک‌ها. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک‌ها.
 	 * @return void
 	 */
 	public static function register(): void {
@@ -52,12 +50,6 @@ class OrderAdminColumns {
 	 *
 	 * @param array<string,string> $columns
 	 * @return array<string,string>
-	 */
-	/**
-	 * Add columns.
-	 *
-	 * @param array<mixed> $columns Columns.
-	 * @return array<mixed>
 	 */
 	public static function add_columns( array $columns ): array {
 		$extra = array(
@@ -84,12 +76,6 @@ class OrderAdminColumns {
 	 *
 	 * @param string $column
 	 * @param int    $post_id
-	 */
-	/**
-	 * Render classic column.
-	 *
-	 * @param string $column Column.
-	 * @param int    $post_id Post id.
 	 * @return void
 	 */
 	public static function render_classic_column( string $column, int $post_id ): void {
@@ -105,12 +91,6 @@ class OrderAdminColumns {
 	 *
 	 * @param string $column
 	 * @param mixed  $order آبجکت WC_Order.
-	 */
-	/**
-	 * Render hpos column.
-	 *
-	 * @param string $column Column.
-	 * @param mixed  $order Order.
 	 * @return void
 	 */
 	public static function render_hpos_column( string $column, $order ): void {
@@ -120,10 +100,8 @@ class OrderAdminColumns {
 		self::render_column_value( $column, $order );
 	}
 
-	/** چاپ مقدار سلول (بدون سفارش هم خالی می‌ماند). */
 	/**
-	 * Render column value.
-	 *
+	 * چاپ مقدار سلول (بدون سفارش هم خالی می‌ماند).
 	 * @param string $column Column.
 	 * @param mixed  $order Order.
 	 * @return void

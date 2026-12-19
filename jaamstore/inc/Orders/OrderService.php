@@ -28,10 +28,8 @@ final class OrderService {
 	/** برچسب وضعیت سفارش درخواستی. */
 	public const STATUS_LABEL = 'در انتظار تماس و تأیید';
 
-	/** ثبت وضعیت سفارشی در ووکامرس. */
 	/**
-	 * Register status.
-	 *
+	 * ثبت وضعیت سفارشی در ووکامرس.
 	 * @return void
 	 */
 	public static function register_status(): void {
@@ -73,10 +71,6 @@ final class OrderService {
 	 * سفارش‌های مسیر استاندارد ووکامرس متای `_jaam_tracking_code` ندارند؛
 	 * روی رویداد ثبت سفارش اگر خالی بود کد JM صادر می‌شود تا در صفحه
 	 * order-received و پیگیری قابل استفاده باشد.
-	 */
-	/**
-	 * Register tracking code hook.
-	 *
 	 * @return void
 	 */
 	public static function register_tracking_code_hook(): void {
@@ -90,10 +84,8 @@ final class OrderService {
 		);
 	}
 
-	/** اگر سفارش کد پیگیری نداشت، کد تازه بچسبان (خالصِ نداشتن: فقط وقتی خالی است). */
 	/**
-	 * Attach tracking code.
-	 *
+	 * اگر سفارش کد پیگیری نداشت، کد تازه بچسبان (خالصِ نداشتن: فقط وقتی خالی است).
 	 * @param int $order_id Order id.
 	 * @return void
 	 */
@@ -114,10 +106,8 @@ final class OrderService {
 		}
 	}
 
-	/** نرمال‌سازی موبایل: ارقام لاتین بدون فاصله و خط تیره (عین normalizePhone رفرنس). */
 	/**
-	 * Normalize phone.
-	 *
+	 * نرمال‌سازی موبایل: ارقام لاتین بدون فاصله و خط تیره (عین normalizePhone رفرنس).
 	 * @param mixed $raw Raw.
 	 * @return string
 	 */
@@ -136,10 +126,8 @@ final class OrderService {
 		return 1 === preg_match( '/^09\d{9}$/', $phone );
 	}
 
-	/** کد پیگیری یکتا به فرمول رفرنس: JM + هفت رقم پایانی زمان + چهار هگز. */
 	/**
-	 * Generate code.
-	 *
+	 * کد پیگیری یکتا به فرمول رفرنس: JM + هفت رقم پایانی زمان + چهار هگز.
 	 * @return string
 	 */
 	public static function generate_code(): string {
@@ -149,10 +137,6 @@ final class OrderService {
 	/**
 	 * اعتبارسنجی فیلدهای مشتری (خالص). پیام خطا یا null.
 	 * ترتیب و متن‌ها عین api/orders رفرنس است.
-	 */
-	/**
-	 * Validate fields.
-	 *
 	 * @param string $name Name.
 	 * @param string $phone Phone.
 	 * @param string $address Address.
@@ -174,12 +158,6 @@ final class OrderService {
 	 *
 	 * @param mixed $raw_items
 	 * @return array{ok:bool,error:?string,items:array<int,array{id:int,name:string,price:float,quantity:int}>,total:float}
-	 */
-	/**
-	 * Resolve items.
-	 *
-	 * @param mixed $raw_items Raw items.
-	 * @return array<mixed>
 	 */
 	public static function resolve_items( $raw_items ): array {
 		$fail = static function ( string $message ): array {
@@ -249,18 +227,12 @@ final class OrderService {
 	 *
 	 * @param array<int,array{id:int,name:string,price:float,quantity:int}> $items
 	 * @return int|\WP_Error شناسه سفارش یا خطا.
-	 */
-	/**
-	 * Create order.
-	 *
 	 * @param string       $name Name.
 	 * @param string       $phone Phone.
 	 * @param string       $address Address.
-	 * @param array<mixed> $items Items.
 	 * @param float        $total Total.
 	 * @param string       $code Code.
 	 * @param int          $customer_id Customer id.
-	 * @return \WP_Error|int
 	 */
 	public static function create_order( string $name, string $phone, string $address, array $items, float $total, string $code, int $customer_id = 0 ) {
 		if ( ! function_exists( 'wc_create_order' ) ) {
@@ -317,13 +289,8 @@ final class OrderService {
 	 * یافتن سفارش با کد پیگیری + موبایل (برای پیگیری مشتری).
 	 *
 	 * @return array{code:string,status:string,status_label:string,total:float,created_at:string}|null
-	 */
-	/**
-	 * Find by code phone.
-	 *
 	 * @param string $code Code.
 	 * @param string $phone Phone.
-	 * @return array<mixed>|null
 	 */
 	public static function find_by_code_phone( string $code, string $phone ): ?array {
 		$code  = strtoupper( trim( $code ) );

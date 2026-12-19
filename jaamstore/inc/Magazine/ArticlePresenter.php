@@ -21,10 +21,6 @@ final class ArticlePresenter {
 
 	/**
 	 * پاک‌سازی چکیده عین رفرنس: حذف ایموجی‌های نمایشی، یک‌دست‌سازی فاصله‌ها و ارقام فارسی.
-	 */
-	/**
-	 * Clean excerpt.
-	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -34,10 +30,8 @@ final class ArticlePresenter {
 		return Normalizer::fa( trim( $text ) );
 	}
 
-	/** چکیده مقاله (حداکثر $words واژه)؛ بدون نقطه‌چین انتهایی (کارت خودش اضافه می‌کند). */
 	/**
-	 * Excerpt for post.
-	 *
+	 * چکیده مقاله (حداکثر $words واژه)؛ بدون نقطه‌چین انتهایی (کارت خودش اضافه می‌کند).
 	 * @param int $post_id Post id.
 	 * @param int $words Words.
 	 * @return string
@@ -60,10 +54,8 @@ final class ArticlePresenter {
 		return self::trim_words( $text, $words );
 	}
 
-	/** برش واژه‌ای ساده (وقتی wp_trim_words در دسترس نیست). */
 	/**
-	 * Trim words.
-	 *
+	 * برش واژه‌ای ساده (وقتی wp_trim_words در دسترس نیست).
 	 * @param string $text Text.
 	 * @param int    $words Words.
 	 * @return string
@@ -86,12 +78,7 @@ final class ArticlePresenter {
 	 * دسته اصلی نوشته (اولین ترم category).
 	 *
 	 * @return array{term_id:int,name:string,url:string}
-	 */
-	/**
-	 * Primary category.
-	 *
 	 * @param int $post_id Post id.
-	 * @return array<mixed>
 	 */
 	public static function primary_category( int $post_id ): array {
 		$empty = array(
@@ -122,10 +109,8 @@ final class ArticlePresenter {
 		);
 	}
 
-	/** برچسب تاریخ شمسی انتشار مقاله (رشته خالی اگر تاریخ نباشد). */
 	/**
-	 * Date label.
-	 *
+	 * برچسب تاریخ شمسی انتشار مقاله (رشته خالی اگر تاریخ نباشد).
 	 * @param int $post_id Post id.
 	 * @return string
 	 */
@@ -147,11 +132,6 @@ final class ArticlePresenter {
 	 * اولین مقاله ویژه (متای `_jaam_is_featured_post`) در میان نامزدها؛ ۰ اگر هیچ‌کدام.
 	 *
 	 * @param array<int,mixed> $candidate_ids
-	 */
-	/**
-	 * Featured post id.
-	 *
-	 * @param array<mixed> $candidate_ids Candidate ids.
 	 * @return int
 	 */
 	public static function featured_post_id( array $candidate_ids ): int {
@@ -168,13 +148,8 @@ final class ArticlePresenter {
 	 * شناسه مطالب هم‌دسته (به‌جز خودش) برای بخش «مطالب مرتبط».
 	 *
 	 * @return int[]
-	 */
-	/**
-	 * Related post ids.
-	 *
 	 * @param int $post_id Post id.
 	 * @param int $count Count.
-	 * @return array<mixed>
 	 */
 	public static function related_post_ids( int $post_id, int $count = 3 ): array {
 		if ( $post_id <= 0 || ! class_exists( 'WP_Query' ) ) {

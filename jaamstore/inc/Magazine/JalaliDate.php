@@ -36,10 +36,8 @@ final class JalaliDate {
 		'اسفند',
 	);
 
-	/** تقسیم صحیح رو به صفر (~~ در JS). */
 	/**
-	 * Div.
-	 *
+	 * تقسیم صحیح رو به صفر (~~ در JS).
 	 * @param int $a Value.
 	 * @param int $b Value.
 	 * @return int
@@ -48,10 +46,8 @@ final class JalaliDate {
 		return intdiv( $a, $b );
 	}
 
-	/** باقی‌مانده متناسب با div بالا. */
 	/**
-	 * Mod.
-	 *
+	 * باقی‌مانده متناسب با div بالا.
 	 * @param int $a Value.
 	 * @param int $b Value.
 	 * @return int
@@ -64,12 +60,7 @@ final class JalaliDate {
 	 * مشخصات سال شمسی: سال میلادی آغاز، روز نوروز در مارس و کبیسه بودن.
 	 *
 	 * @return array{leap:int,gy:int,march:int} leap=1 یعنی سال کبیسه است.
-	 */
-	/**
-	 * Jal cal.
-	 *
 	 * @param int $jy Value.
-	 * @return array<mixed>
 	 */
 	private static function jal_cal( int $jy ): array {
 		$breaks = array( -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178 );
@@ -113,10 +104,8 @@ final class JalaliDate {
 		);
 	}
 
-	/** روز ژولیانی تاریخ میلادی. */
 	/**
-	 * G2d.
-	 *
+	 * روز ژولیانی تاریخ میلادی.
 	 * @param int $gy Value.
 	 * @param int $gm Value.
 	 * @param int $gd Value.
@@ -130,10 +119,8 @@ final class JalaliDate {
 		return $d;
 	}
 
-	/** سال میلادی از روز ژولیانی. */
 	/**
-	 * D2g year.
-	 *
+	 * سال میلادی از روز ژولیانی.
 	 * @param int $jdn Jdn.
 	 * @return int
 	 */
@@ -149,14 +136,9 @@ final class JalaliDate {
 	 * تبدیل تاریخ میلادی به شمسی.
 	 *
 	 * @return array{0:int,1:int,2:int} [سال، ماه، روز] شمسی.
-	 */
-	/**
-	 * To jalali.
-	 *
 	 * @param int $gy Value.
 	 * @param int $gm Value.
 	 * @param int $gd Value.
-	 * @return array<mixed>
 	 */
 	public static function to_jalali( int $gy, int $gm, int $gd ): array {
 		$jdn   = self::g2d( $gy, $gm, $gd );
@@ -185,10 +167,6 @@ final class JalaliDate {
 	/**
 	 * قالب نمایشی از تاریخ میلادی «Y-m-d» (مثلاً 2024-12-02 ← «۱۲ آذر ۱۴۰۳»).
 	 * ورودی نامعتبر ← رشته خالی.
-	 */
-	/**
-	 * Format ymd.
-	 *
 	 * @param string $ymd Ymd.
 	 * @return string
 	 */

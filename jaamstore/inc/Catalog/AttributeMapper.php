@@ -51,10 +51,8 @@ class AttributeMapper {
 		return isset( self::LABEL_TRANSLATIONS[ $name ] ) ? self::LABEL_TRANSLATIONS[ $name ] : $name;
 	}
 
-	/** گروه‌های پیش‌فرض مشخصات فنی (specGroups در رفرنس). */
 	/**
-	 * Default spec groups.
-	 *
+	 * گروه‌های پیش‌فرض مشخصات فنی (specGroups در رفرنس).
 	 * @return array<mixed>
 	 */
 	public static function default_spec_groups(): array {
@@ -89,13 +87,6 @@ class AttributeMapper {
 	 * @param array<string,string> $specs  نقشه برچسب=>مقدار
 	 * @param array<mixed>|null           $groups پیکربندی گروه‌ها از پنل (null = پیش‌فرض)
 	 * @return array<int, array{name:string, keys:string[]}>
-	 */
-	/**
-	 * Group specs.
-	 *
-	 * @param array<mixed> $specs Specs.
-	 * @param mixed        $groups Groups.
-	 * @return array<mixed>
 	 */
 	public static function group_specs( array $specs, $groups = null ): array {
 		if ( ! is_array( $groups ) || ! $groups ) {
@@ -140,10 +131,8 @@ class AttributeMapper {
 		return $out;
 	}
 
-	/** پالت ۲۰ رنگه رفرنس: [واژه کلیدی فارسی/لاتین => کد هگز] (colors در catalog.ts). */
 	/**
-	 * Color palette.
-	 *
+	 * پالت ۲۰ رنگه رفرنس: [واژه کلیدی فارسی/لاتین => کد هگز] (colors در catalog.ts).
 	 * @return array<mixed>
 	 */
 	public static function color_palette(): array {
@@ -171,10 +160,8 @@ class AttributeMapper {
 		);
 	}
 
-	/** تبدیل نام رنگ فارسی (مثل «تیتانیوم»، «سرمه‌ای»، «یاسی») به کد پالت؛ خالی اگر یافت نشد. */
 	/**
-	 * Color to hex.
-	 *
+	 * تبدیل نام رنگ فارسی (مثل «تیتانیوم»، «سرمه‌ای»، «یاسی») به کد پالت؛ خالی اگر یافت نشد.
 	 * @param string $name Name.
 	 * @return string
 	 */
@@ -195,13 +182,6 @@ class AttributeMapper {
 	 * @param string[] $attribute_color_names نام‌های رنگ از ویژگی رنگ ووکامرس
 	 * @param array<mixed>    $meta_colors           خروجی متاباکس: [['name'=>، 'hex'=>]...]
 	 * @return array<int, array{0:string,1:string}>
-	 */
-	/**
-	 * Merge colors.
-	 *
-	 * @param array<mixed> $attribute_color_names Attribute color names.
-	 * @param array<mixed> $meta_colors Meta colors.
-	 * @return array<mixed>
 	 */
 	public static function merge_colors( array $attribute_color_names, array $meta_colors ): array {
 		$result = array();
@@ -237,10 +217,6 @@ class AttributeMapper {
 	/**
 	 * نرمال‌سازی مقدار حافظه داخلی به گیگابایت استاندارد فیلتر.
 	 * «۲۵۶ گیگابایت»←256، «1TB/۱ ترابایت»←1024، «512GB»←512؛ ناموفق ← ''.
-	 */
-	/**
-	 * Normalize storage value.
-	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -255,10 +231,8 @@ class AttributeMapper {
 		return (string) (int) round( $gb );
 	}
 
-	/** نرمال‌سازی رم به عدد گیگابایت ('رم 8 گیگابایت'←'8'). */
 	/**
-	 * Normalize ram value.
-	 *
+	 * نرمال‌سازی رم به عدد گیگابایت ('رم 8 گیگابایت'←'8').
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -274,10 +248,6 @@ class AttributeMapper {
 	 * استخراج حافظه استاندارد (گیگابایت) از مشخصات و عنوان؛ به ترتیب:
 	 * ویژگی نگاشت‌شده ← مشخصات «حافظه داخلی» ← عنوان (capacity رفرنس).
 	 * برای TB عنوانی («۱ ترابایت») هم درست تبدیل می‌شود.
-	 */
-	/**
-	 * Extract storage.
-	 *
 	 * @param array<mixed> $specs Specs.
 	 * @param string       $name Name.
 	 * @param string       $mapped_value Mapped value.
@@ -320,10 +290,8 @@ class AttributeMapper {
 		return '';
 	}
 
-	/** استخراج رم استاندارد؛ به ترتیب ویژگی نگاشت‌شده ← «حافظه رم» ← عنوان. */
 	/**
-	 * Extract ram.
-	 *
+	 * استخراج رم استاندارد؛ به ترتیب ویژگی نگاشت‌شده ← «حافظه رم» ← عنوان.
 	 * @param array<mixed> $specs Specs.
 	 * @param string       $name Name.
 	 * @param string       $mapped_value Mapped value.
@@ -352,14 +320,6 @@ class AttributeMapper {
 	 * @param string                         $configured مقدار تب ۵ (نامک تاکسونومی مثل pa_brand یا نام نمایشی؛ '' یعنی خودکار)
 	 * @param string[]                       $aliases    نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند)
 	 * @return array<mixed>|null خود ویژگی یا null
-	 */
-	/**
-	 * Find attribute.
-	 *
-	 * @param array<mixed> $attributes Attributes.
-	 * @param string       $configured Configured.
-	 * @param array<mixed> $aliases Aliases.
-	 * @return array<mixed>|null
 	 */
 	public static function find_attribute( array $attributes, string $configured, array $aliases ) {
 		$configured = trim( $configured );
@@ -398,10 +358,8 @@ class AttributeMapper {
 		return null;
 	}
 
-	/** مقدار نمایشی یک ویژگی نرمال‌شده (ترم‌هایش با «،» چسبیده‌اند). */
 	/**
-	 * Attribute value.
-	 *
+	 * مقدار نمایشی یک ویژگی نرمال‌شده (ترم‌هایش با «،» چسبیده‌اند).
 	 * @param mixed $attribute Attribute.
 	 * @return string
 	 */
@@ -422,10 +380,8 @@ class AttributeMapper {
 		return isset( $attribute['value'] ) ? (string) $attribute['value'] : '';
 	}
 
-	/** تشخیص برند از عنوان/دسته (brandOf در source-catalog.ts + برندهای تکمیلی پلن). */
 	/**
-	 * Detect brand from title.
-	 *
+	 * تشخیص برند از عنوان/دسته (brandOf در source-catalog.ts + برندهای تکمیلی پلن).
 	 * @param string $name Name.
 	 * @return string
 	 */
@@ -467,14 +423,6 @@ class AttributeMapper {
 	 * @param array<mixed>  $category_names نام دسته‌های محصول (به ترتیب)
 	 * @param string $title        عنوان محصول
 	 * @param array<mixed>  $map          نگاشت تب ۵: ['brand'=>...]
-	 */
-	/**
-	 * Resolve brand.
-	 *
-	 * @param array<mixed> $attributes Attributes.
-	 * @param array<mixed> $category_names Category names.
-	 * @param string       $title Title.
-	 * @param array<mixed> $map Map.
 	 * @return string
 	 */
 	public static function resolve_brand( array $attributes, array $category_names, string $title, array $map ): string {

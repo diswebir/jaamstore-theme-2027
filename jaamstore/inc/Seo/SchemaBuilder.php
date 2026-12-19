@@ -21,20 +21,16 @@ use JaamStore\UI\Crumbs;
  */
 final class SchemaBuilder {
 
-	/** ثبت هوک رندر. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک رندر.
 	 * @return void
 	 */
 	public static function register(): void {
 		add_action( 'wp_head', array( __CLASS__, 'render_all' ), 5 );
 	}
 
-	/** چاپ همه اسکیماهای مرتبط با بافت جاری. */
 	/**
-	 * Render all.
-	 *
+	 * چاپ همه اسکیماهای مرتبط با بافت جاری.
 	 * @return void
 	 */
 	public static function render_all(): void {
@@ -79,10 +75,8 @@ final class SchemaBuilder {
 		}
 	}
 
-	/** اسکیمای فروشگاه از تنظیمات تماس/هویت. */
 	/**
-	 * Store.
-	 *
+	 * اسکیمای فروشگاه از تنظیمات تماس/هویت.
 	 * @return array<mixed>
 	 */
 	public static function store(): array {
@@ -145,10 +139,6 @@ final class SchemaBuilder {
 	 * بردکرامب از فهرست آیتم‌ها ([{name,url}]).
 	 *
 	 * @param array<int, array{name:string,url:string}> $items
-	 */
-	/**
-	 * Breadcrumb.
-	 *
 	 * @param array<mixed> $items Items.
 	 * @return array<mixed>
 	 */
@@ -178,10 +168,8 @@ final class SchemaBuilder {
 		);
 	}
 
-	/** آیتم‌های بردکرامب بافت جاری، هم‌خوان با خروجی بصری `Crumbs::render()`. */
 	/**
-	 * Breadcrumb items.
-	 *
+	 * آیتم‌های بردکرامب بافت جاری، هم‌خوان با خروجی بصری `Crumbs::render()`.
 	 * @return array<mixed>
 	 */
 	public static function breadcrumb_items(): array {
@@ -255,11 +243,6 @@ final class SchemaBuilder {
 	 * اسکیمای محصول از DTO ووکامرس. قیمت تومان ×۱۰ = ریال (IRR).
 	 *
 	 * @param array<string,mixed> $dto
-	 */
-	/**
-	 * Product.
-	 *
-	 * @param array<mixed> $dto Dto.
 	 * @param string       $url Url.
 	 * @return array<mixed>
 	 */
@@ -303,10 +286,8 @@ final class SchemaBuilder {
 		return $schema;
 	}
 
-	/** اسکیمای مقاله جاری (نوشته) از داده وردپرس. */
 	/**
-	 * Article.
-	 *
+	 * اسکیمای مقاله جاری (نوشته) از داده وردپرس.
 	 * @return array<mixed>
 	 */
 	public static function article(): array {
@@ -357,10 +338,6 @@ final class SchemaBuilder {
 	 * اگر هیچ پرسشی نباشد null برمی‌گردد تا خروجی خالی تولید نشود.
 	 *
 	 * @param array<int, array<string,mixed>> $sections
-	 */
-	/**
-	 * Faq.
-	 *
 	 * @param array<mixed> $sections Sections.
 	 * @return array<mixed>|null
 	 */
@@ -394,10 +371,8 @@ final class SchemaBuilder {
 		);
 	}
 
-	/** تبدیل تاریخ MySQL (GMT) به ISO8601؛ خالی در صورت نامعتبر بودن. */
 	/**
-	 * Iso date.
-	 *
+	 * تبدیل تاریخ MySQL (GMT) به ISO8601؛ خالی در صورت نامعتبر بودن.
 	 * @param string $mysql_gmt Mysql gmt.
 	 * @return string
 	 */

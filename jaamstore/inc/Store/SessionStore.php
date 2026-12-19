@@ -31,10 +31,8 @@ final class SessionStore {
 	 */
 	private static bool $table_checked = false;
 
-	/** ثبت هوک نصب جدول هنگام فعال‌سازی قالب + کرون روزانه هرس نشست‌های منقضی. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک نصب جدول هنگام فعال‌سازی قالب + کرون روزانه هرس نشست‌های منقضی.
 	 * @return void
 	 */
 	public static function register(): void {
@@ -43,10 +41,8 @@ final class SessionStore {
 		add_action( 'jaam_sessions_prune', array( self::class, 'prune_expired' ) );
 	}
 
-	/** ساخت (یا به‌روزرسانی) جدول نشست‌ها و هرس فوری نشست‌های منقضی. */
 	/**
-	 * Install.
-	 *
+	 * ساخت (یا به‌روزرسانی) جدول نشست‌ها و هرس فوری نشست‌های منقضی.
 	 * @return void
 	 */
 	public static function install(): void {
@@ -54,10 +50,8 @@ final class SessionStore {
 		self::prune_expired();
 	}
 
-	/** زمان‌بندی رویداد روزانه هرس (اگر کرون وردپرس در دسترس باشد). */
 	/**
-	 * Schedule prune.
-	 *
+	 * زمان‌بندی رویداد روزانه هرس (اگر کرون وردپرس در دسترس باشد).
 	 * @return void
 	 */
 	public static function schedule_prune(): void {
@@ -72,11 +66,6 @@ final class SessionStore {
 	/**
 	 * حذف نشست‌هایی که از آخرین به‌روزرسانی بیش از TTL کوکی (۹۰ روز) گذشته‌اند.
 	 * هر بار حداکثر ۵ دسته ۵۰۰ ردیفی تا قفل طولانی جدول رخ ندهد. @return تعداد حذف‌شده.
-	 */
-	/**
-	 * Prune expired.
-	 *
-	 * @return int
 	 */
 	public static function prune_expired(): int {
 		global $wpdb;
@@ -110,10 +99,8 @@ final class SessionStore {
 		return $prefix . 'jaam_sessions';
 	}
 
-	/** اطمینان از وجود جدول (تنبل در اولین استفاده؛ جدول روی سایت‌های فعال هم ساخته می‌شود). */
 	/**
-	 * Ensure table.
-	 *
+	 * اطمینان از وجود جدول (تنبل در اولین استفاده؛ جدول روی سایت‌های فعال هم ساخته می‌شود).
 	 * @param bool $force Force.
 	 * @return void
 	 */
@@ -151,10 +138,8 @@ final class SessionStore {
 		self::$table_checked = true;
 	}
 
-	/** اعتبارسنجی شناسه نشست (UUID خط‌تیره‌دار ۳۶ نویسه‌ای مثل رفرنس). */
 	/**
-	 * Is valid id.
-	 *
+	 * اعتبارسنجی شناسه نشست (UUID خط‌تیره‌دار ۳۶ نویسه‌ای مثل رفرنس).
 	 * @param string $id Value.
 	 * @return bool
 	 */
@@ -162,10 +147,8 @@ final class SessionStore {
 		return 1 === preg_match( '/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/', $id );
 	}
 
-	/** ساخت UUID تازه (از وردپرس اگر بود، وگرنه تصادفی استاندارد). */
 	/**
-	 * New id.
-	 *
+	 * ساخت UUID تازه (از وردپرس اگر بود، وگرنه تصادفی استاندارد).
 	 * @return string
 	 */
 	public static function new_id(): string {
@@ -178,10 +161,8 @@ final class SessionStore {
 		return vsprintf( '%s%s-%s-%s-%s-%s%s%s', str_split( bin2hex( $data ), 4 ) );
 	}
 
-	/** شناسه نشست درخواست جاری: کوکی معتبر یا UUID تازه. */
 	/**
-	 * Current id.
-	 *
+	 * شناسه نشست درخواست جاری: کوکی معتبر یا UUID تازه.
 	 * @return string
 	 */
 	public static function current_id(): string {
@@ -192,10 +173,8 @@ final class SessionStore {
 		return self::is_valid_id( $id ) ? $id : self::new_id();
 	}
 
-	/** ارسال کوکی نشست (HttpOnly، SameSite=Lax، نود روز). */
 	/**
-	 * Send cookie.
-	 *
+	 * ارسال کوکی نشست (HttpOnly، SameSite=Lax، نود روز).
 	 * @param string $id Value.
 	 * @return void
 	 */
@@ -227,11 +206,6 @@ final class SessionStore {
 	 *
 	 * @return array{id:string,user_id:int,data:array<mixed>|null} data=null یعنی ردیفی نیست.
 	 */
-	/**
-	 * Load for request.
-	 *
-	 * @return array<mixed>
-	 */
 	public static function load_for_request(): array {
 		self::ensure_table();
 		$id      = self::current_id();
@@ -262,10 +236,8 @@ final class SessionStore {
 		);
 	}
 
-	/** ذخیره (replace) داده نشست؛ user_id جاری هم مهر می‌شود. */
 	/**
-	 * Save.
-	 *
+	 * ذخیره (replace) داده نشست؛ user_id جاری هم مهر می‌شود.
 	 * @param string       $id Value.
 	 * @param array<mixed> $data Data.
 	 * @param int          $user_id User id.
@@ -304,14 +276,7 @@ final class SessionStore {
 	 * @param callable(int):bool $exists محصول منتشرشده وجود دارد؟
 	 * @param callable(int):bool $can_order محصول قابل سفارش است؟
 	 * @return array{favorites:int[],compare:int[],cart:array<int,array{id:int,quantity:int}>}
-	 */
-	/**
-	 * Normalize refs.
-	 *
 	 * @param array<mixed> $data Data.
-	 * @param callable     $exists Exists.
-	 * @param callable     $can_order Can order.
-	 * @return array<mixed>
 	 */
 	public static function normalize_refs( array $data, callable $exists, callable $can_order ): array {
 		$ids = static function ( $refs, int $limit ) use ( $exists ): array {
@@ -357,10 +322,8 @@ final class SessionStore {
 		);
 	}
 
-	/** استخراج شناسه محصول از هر شکل مرجع پذیرفته‌شده (عدد، رشته عددی، آرایه). */
 	/**
-	 * Ref id.
-	 *
+	 * استخراج شناسه محصول از هر شکل مرجع پذیرفته‌شده (عدد، رشته عددی، آرایه).
 	 * @param mixed $ref Ref.
 	 * @return int
 	 */

@@ -61,10 +61,8 @@ final class CatalogIndex {
 	 */
 	private static bool $backfill_running = false;
 
-	/** ثبت هوک‌ها: نصب هنگام فعال‌سازی + بررسی نسخه در هر init. */
 	/**
-	 * Register hooks.
-	 *
+	 * ثبت هوک‌ها: نصب هنگام فعال‌سازی + بررسی نسخه در هر init.
 	 * @return void
 	 */
 	public static function register_hooks(): void {
@@ -99,10 +97,6 @@ final class CatalogIndex {
 	/**
 	 * ساخت/به‌روزرسانی جدول با dbDelta (همان الگوی SessionStore).
 	 * اگر dbDelta در دسترس نباشد (مثلاً محیط تست بدون WP) بی‌صدا رد می‌شود.
-	 */
-	/**
-	 * Install.
-	 *
 	 * @return bool
 	 */
 	public static function install(): bool {
@@ -148,10 +142,8 @@ final class CatalogIndex {
 		return true;
 	}
 
-	/** فعال‌سازی قالب: نصب جدول + بک‌فیل کامل (بدون اقدام دستی ادمین). */
 	/**
-	 * On activation.
-	 *
+	 * فعال‌سازی قالب: نصب جدول + بک‌فیل کامل (بدون اقدام دستی ادمین).
 	 * @return void
 	 */
 	public static function on_activation(): void {
@@ -160,10 +152,8 @@ final class CatalogIndex {
 		}
 	}
 
-	/** بررسی نسخه در init: پس از ارتقای نسخه قالب، جدول تازه و بک‌فیل می‌شود. */
 	/**
-	 * Maybe install.
-	 *
+	 * بررسی نسخه در init: پس از ارتقای نسخه قالب، جدول تازه و بک‌فیل می‌شود.
 	 * @return void
 	 */
 	public static function maybe_install(): void {
@@ -228,10 +218,6 @@ final class CatalogIndex {
 	 * اطمینان از آماده‌بودن جدول برای کوئری — خودترمیم در هر درخواست:
 	 * جدول حذف/خالی/قدیمی باشد، همان درخواست آن را می‌سازد و پر می‌کند.
 	 * نتیجه در سطح درخواست کش می‌شود (یک بار بررسی).
-	 */
-	/**
-	 * Ensure ready.
-	 *
 	 * @return bool
 	 */
 	public static function ensure_ready(): bool {
@@ -262,10 +248,6 @@ final class CatalogIndex {
 	/**
 	 * بک‌فیل کامل جدول از روی DTO محصولات (همان مسیر rebuild_all_index
 	 * که متاها را هم می‌نویسد و از آن طریق upsert می‌شود).
-	 */
-	/**
-	 * Backfill all.
-	 *
 	 * @param int $max Max.
 	 * @return int
 	 */
@@ -288,10 +270,8 @@ final class CatalogIndex {
 		}
 	}
 
-	/** کلید نرمال‌شده برند برای مقایسه تایپ‌دار (اپل ← apple، موبو ← موبو). */
 	/**
-	 * Brand key.
-	 *
+	 * کلید نرمال‌شده برند برای مقایسه تایپ‌دار (اپل ← apple، موبو ← موبو).
 	 * @param string $brand Brand.
 	 * @return string
 	 */
@@ -303,10 +283,6 @@ final class CatalogIndex {
 	 * درج/به‌روزرسانی یک ردیف محصول از روی DTO (همان DTOای که متاها را پر می‌کند).
 	 * dedupe رویدادهای ووکامرس در ProductAdapter انجام می‌شود؛ اینجا هر فراخوانی
 	 * یک replace است.
-	 */
-	/**
-	 * Upsert product.
-	 *
 	 * @param int          $id Value.
 	 * @param array<mixed> $dto Dto.
 	 * @return bool
@@ -339,10 +315,8 @@ final class CatalogIndex {
 		return false !== $result;
 	}
 
-	/** حذف ردیف محصول (زباله/حذف) — هوک در ProductAdapter ثبت می‌شود. */
 	/**
-	 * Delete product by id.
-	 *
+	 * حذف ردیف محصول (زباله/حذف) — هوک در ProductAdapter ثبت می‌شود.
 	 * @param mixed $id Value.
 	 * @return void
 	 */
@@ -360,12 +334,6 @@ final class CatalogIndex {
 	 *
 	 * @param array{terms?:string[],brand?:string,storage?:string,ram?:string,min?:float,max?:float,available?:bool,require_orderable?:bool,source?:string,force_brand_apple?:bool} $filters
 	 * @return array{0:string,1:array<mixed>} [meta-sql با placeholder، آرگومان‌ها]
-	 */
-	/**
-	 * Build query.
-	 *
-	 * @param array<mixed> $filters Filters.
-	 * @return array<mixed>
 	 */
 	public static function build_query( array $filters ): array {
 		$where = array( '1=1' );
@@ -467,12 +435,7 @@ final class CatalogIndex {
 	 * شناسه‌های منطبق با فیلترها از جدول تایپ‌دار.
 	 *
 	 * @return int[]|null null یعنی جدول در دسترس نیست (فراخواننده به مسیر قدیمی برمی‌گردد)
-	 */
-	/**
-	 * Query ids.
-	 *
 	 * @param array<mixed> $filters Filters.
-	 * @return array<mixed>|null
 	 */
 	public static function query_ids( array $filters ): ?array {
 		$wpdb = self::wpdb();
@@ -488,10 +451,8 @@ final class CatalogIndex {
 		return array_map( 'intval', $ids );
 	}
 
-	/** حذف کامل جدول (uninstall opt-in، بند G). */
 	/**
-	 * Drop table.
-	 *
+	 * حذف کامل جدول (uninstall opt-in، بند G).
 	 * @return void
 	 */
 	public static function drop_table(): void {
@@ -501,10 +462,8 @@ final class CatalogIndex {
 		}
 	}
 
-	/** فقط برای تست: بازنشانی پرچم‌های سطح درخواست. */
 	/**
-	 * Reset request cache for tests.
-	 *
+	 * فقط برای تست: بازنشانی پرچم‌های سطح درخواست.
 	 * @return void
 	 */
 	public static function reset_request_cache_for_tests(): void {

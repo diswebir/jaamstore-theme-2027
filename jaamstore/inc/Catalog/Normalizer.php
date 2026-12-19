@@ -22,10 +22,8 @@ namespace JaamStore\Catalog;
  */
 class Normalizer {
 
-	/** تبدیل ارقام لاتین به فارسی (fa در رفرنس). */
 	/**
-	 * Fa.
-	 *
+	 * تبدیل ارقام لاتین به فارسی (fa در رفرنس).
 	 * @param mixed $value Value.
 	 * @return string
 	 */
@@ -47,10 +45,8 @@ class Normalizer {
 		);
 	}
 
-	/** تبدیل ارقام فارسی و عربی به لاتین (latin در رفرنس). */
 	/**
-	 * Latin digits.
-	 *
+	 * تبدیل ارقام فارسی و عربی به لاتین (latin در رفرنس).
 	 * @param mixed $value Value.
 	 * @return string
 	 */
@@ -85,10 +81,6 @@ class Normalizer {
 	/**
 	 * نرمال‌سازی برچسب ویژگی برای مقایسه نام‌ها (بدون دیکشنری جستجو):
 	 * یکسان‌سازی ي/ك/آ، حذف نیم‌فاصله و علائم، ارقام لاتین، فاصله‌های تکراری.
-	 */
-	/**
-	 * Normalize label.
-	 *
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -112,10 +104,8 @@ class Normalizer {
 		return trim( (string) $str );
 	}
 
-	/** دیکشنری هم‌ارزی جستجو — ترتیب و الگوها عین searchWords در رفرنس. */
 	/**
-	 * Search replacements.
-	 *
+	 * دیکشنری هم‌ارزی جستجو — ترتیب و الگوها عین searchWords در رفرنس.
 	 * @return array<mixed>
 	 */
 	private static function search_replacements(): array {
@@ -155,10 +145,8 @@ class Normalizer {
 		);
 	}
 
-	/** نرمال‌سازی متن جستجو/ایندکس (normalizeSearch در رفرنس). */
 	/**
-	 * Normalize search.
-	 *
+	 * نرمال‌سازی متن جستجو/ایندکس (normalizeSearch در رفرنس).
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -199,10 +187,8 @@ class Normalizer {
 		return trim( $str );
 	}
 
-	/** تطابق جستجو (matchesSearch در رفرنس): همه ترم‌های کوئری در متن باشند. */
 	/**
-	 * Matches search.
-	 *
+	 * تطابق جستجو (matchesSearch در رفرنس): همه ترم‌های کوئری در متن باشند.
 	 * @param string $text Text.
 	 * @param string $query Query.
 	 * @return bool
@@ -221,10 +207,8 @@ class Normalizer {
 		return true;
 	}
 
-	/** تبدیل مدل لاتین به فارسی روان (faModel در رفرنس). */
 	/**
-	 * Fa model.
-	 *
+	 * تبدیل مدل لاتین به فارسی روان (faModel در رفرنس).
 	 * @param string $title Title.
 	 * @return string
 	 */
@@ -276,12 +260,6 @@ class Normalizer {
 	 *
 	 * @param string $title          عنوان کامل محصول.
 	 * @param string $category_slug  اسلاگ دسته اصلی (برای پسوند کارکرده).
-	 */
-	/**
-	 * Short name.
-	 *
-	 * @param string $title Title.
-	 * @param string $category_slug Category slug.
 	 * @return string
 	 */
 	public static function short_name( string $title, string $category_slug = '' ): string {
@@ -324,10 +302,8 @@ class Normalizer {
 		return '' !== $model ? self::fa( $model ) : self::fa( $title );
 	}
 
-	/** استخراج ظرفیت از عنوان/مشخصات (capacity در رفرنس). خروجی '' یا رشته عدد لاتین. */
 	/**
-	 * Capacity.
-	 *
+	 * استخراج ظرفیت از عنوان/مشخصات (capacity در رفرنس). خروجی '' یا رشته عدد لاتین.
 	 * @param string       $name Name.
 	 * @param array<mixed> $specs Specs.
 	 * @param string       $field Field.
@@ -362,14 +338,9 @@ class Normalizer {
 	 * مقدار استانداردشده گیگابایتی 1024 هم به‌عنوان ۱ ترابایت نمایش داده می‌شود.
 	 *
 	 * @return array<int, array{0:string,1:string}>
-	 */
-	/**
-	 * Details summary.
-	 *
 	 * @param array<mixed> $specs Specs.
 	 * @param string       $storage Storage.
 	 * @param string       $ram Ram.
-	 * @return array<mixed>
 	 */
 	public static function details_summary( array $specs, string $storage = '', string $ram = '' ): array {
 		$cam = '';
@@ -429,10 +400,8 @@ class Normalizer {
 		return function_exists( 'mb_strlen' ) ? mb_strlen( $value, 'UTF-8' ) : strlen( $value );
 	}
 
-	/** قالب‌بندی قیمت با جداکننده سه‌رقمی فارسی (formatPrice در رفرنس). */
 	/**
-	 * Format price.
-	 *
+	 * قالب‌بندی قیمت با جداکننده سه‌رقمی فارسی (formatPrice در رفرنس).
 	 * @param mixed $amount Amount.
 	 * @return string
 	 */
@@ -446,10 +415,6 @@ class Normalizer {
 	 * مارکاپ قیمت (Money در رفرنس + تبدیل ریال به تومان).
 	 * اگر $in_toman=true باشد مبلغ تومان فرض می‌شود و تبدیل انجام نمی‌شود
 	 * (خروجی ProductAdapter همین حالت را دارد).
-	 */
-	/**
-	 * Money html.
-	 *
 	 * @param mixed  $amount Amount.
 	 * @param bool   $in_toman In toman.
 	 * @param string $currency Currency.
@@ -466,10 +431,8 @@ class Normalizer {
 		return '<span class="money"><b>' . self::format_price( $value ) . '</b> <small>تومان</small></span>';
 	}
 
-	/** برچسب وضعیت خرید روی کارت (priceLabel در رفرنس). */
 	/**
-	 * Price label.
-	 *
+	 * برچسب وضعیت خرید روی کارت (priceLabel در رفرنس).
 	 * @param bool  $can_order Can order.
 	 * @param bool  $in_stock In stock.
 	 * @param mixed $price Price.

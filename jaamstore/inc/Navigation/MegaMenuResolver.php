@@ -42,12 +42,6 @@ class MegaMenuResolver {
 	 * @param array<mixed>|null $header_settings تنظیمات تب «هدر»؛ null یعنی خواندن از تنظیمات ذخیره‌شده.
 	 * @return array{groups: array<int,array<string,mixed>>, bar: array<int,array<string,mixed>>}
 	 */
-	/**
-	 * Resolve.
-	 *
-	 * @param array<mixed>|null $header_settings Header settings.
-	 * @return array<mixed>
-	 */
 	public static function resolve( ?array $header_settings = null ): array {
 		if ( null === $header_settings ) {
 			// کش گذرا (فاز ۸): فقط وقتی تنظیمات از ذخیره خوانده می‌شود؛ باطل‌سازی در FrontCache.
@@ -90,15 +84,6 @@ class MegaMenuResolver {
 	 * @param array<int,object>       $terms       همه دسته‌های محصول.
 	 * @param array<string,int>       $slug_counts نگاشت اسلاگ به شمارنده محصول.
 	 * @return array<string,mixed>
-	 */
-	/**
-	 * Build group.
-	 *
-	 * @param array<mixed> $raw Raw.
-	 * @param int          $index Index.
-	 * @param array<mixed> $terms Terms.
-	 * @param array<mixed> $slug_counts Slug counts.
-	 * @return array<mixed>
 	 */
 	private static function build_group( array $raw, int $index, array $terms, array $slug_counts ): array {
 		$title = trim( self::str( $raw['title'] ?? '' ) );
@@ -189,13 +174,6 @@ class MegaMenuResolver {
 	 * @param string              $fallback_href لینک جایگزین وقتی پرومو href ندارد.
 	 * @return array<string,string>|null
 	 */
-	/**
-	 * Build promo.
-	 *
-	 * @param array<mixed> $raw_promo Raw promo.
-	 * @param string       $fallback_href Fallback href.
-	 * @return array<mixed>|null
-	 */
 	private static function build_promo( array $raw_promo, string $fallback_href ): ?array {
 		if ( ! $raw_promo ) {
 			return null;
@@ -223,10 +201,8 @@ class MegaMenuResolver {
 		);
 	}
 
-	/** تبدیل مقدار تصویر پرومو به URL (پیشوند `store:` یعنی پرست استودیویی). */
-	/** رشته امن از مقدار احتمالاً خراب تنظیمات (آرایه هرگز cast نمی‌شود). */
 	/**
-	 * Str.
+	 * رشته امن از مقدار احتمالاً خراب تنظیمات (آرایه هرگز cast نمی‌شود).
 	 *
 	 * @param mixed $value Value.
 	 * @return string
@@ -236,7 +212,7 @@ class MegaMenuResolver {
 	}
 
 	/**
-	 * Resolve image.
+	 * تبدیل مقدار تصویر پرومو به URL (پیشوند `store:` یعنی پرست استودیویی).
 	 *
 	 * @param string $value Value.
 	 * @return string
@@ -251,10 +227,8 @@ class MegaMenuResolver {
 		return StudioPresets::resolve_image_value( $value );
 	}
 
-	/** متن لینک هدر پنل گروه. */
 	/**
-	 * Heading text.
-	 *
+	 * متن لینک هدر پنل گروه.
 	 * @param string            $title Title.
 	 * @param array<mixed>|null $promo Promo.
 	 * @return string
@@ -270,10 +244,8 @@ class MegaMenuResolver {
 		return sprintf( __( 'همهٔ %s', 'jaamstore' ), $title );
 	}
 
-	/** متن لینک اول آکاردئون دراور برای گروه. */
 	/**
-	 * Drawer first text.
-	 *
+	 * متن لینک اول آکاردئون دراور برای گروه.
 	 * @param array<mixed>|null $promo Promo.
 	 * @return string
 	 */
@@ -294,13 +266,6 @@ class MegaMenuResolver {
 	 * @param array<int,mixed>               $bar_items ردیف‌های desktop_bar_items.
 	 * @param array<int,array<string,mixed>> $groups گروه‌های نرمال‌شده فعال.
 	 * @return array<int,array<string,string>>
-	 */
-	/**
-	 * Desktop bar.
-	 *
-	 * @param array<mixed> $bar_items Bar items.
-	 * @param array<mixed> $groups Groups.
-	 * @return array<mixed>
 	 */
 	public static function desktop_bar( array $bar_items, array $groups ): array {
 		$group_by_href = array();
@@ -359,10 +324,8 @@ class MegaMenuResolver {
 		return array_merge( array( $first ), $leftover, $entries );
 	}
 
-	/** کلاس اختصاصی آیتم نوار بر اساس مسیر URL (مثل رفرنس). */
 	/**
-	 * Bar link class.
-	 *
+	 * کلاس اختصاصی آیتم نوار بر اساس مسیر URL (مثل رفرنس).
 	 * @param string $url Url.
 	 * @return string
 	 */
@@ -380,10 +343,8 @@ class MegaMenuResolver {
 		return '';
 	}
 
-	/** کلید مقایسه مسیر URL: مسیر بدون اسلش ابتدا/انتها (برای تطبیق href گروه با آیتم نوار). */
 	/**
-	 * Url path key.
-	 *
+	 * کلید مقایسه مسیر URL: مسیر بدون اسلش ابتدا/انتها (برای تطبیق href گروه با آیتم نوار).
 	 * @param string $url Url.
 	 * @return string
 	 */
@@ -399,11 +360,6 @@ class MegaMenuResolver {
 	 * ساخت یک ستون از ردیف لینک‌های خام (خالص؛ بدون وابستگی به وردپرس).
 	 *
 	 * @param array<int,array{label?:string,url?:string,count?:int|string}> $links
-	 */
-	/**
-	 * Column from links.
-	 *
-	 * @param array<mixed> $links Links.
 	 * @param string       $title Title.
 	 * @return array<mixed>
 	 */
@@ -432,12 +388,6 @@ class MegaMenuResolver {
 	 *
 	 * @param array<int,mixed> $columns
 	 * @return array<int,array{title:string,links:array<int,array{label:string,url:string,empty:bool}>}>
-	 */
-	/**
-	 * Normalize columns.
-	 *
-	 * @param array<mixed> $columns Columns.
-	 * @return array<mixed>
 	 */
 	private static function normalize_columns( array $columns ): array {
 		$out = array();
@@ -475,12 +425,6 @@ class MegaMenuResolver {
 	 *
 	 * @param array<int,array{title:string,links:array<int,array{label:string,url:string,empty:bool}>}> $columns
 	 * @param array<string,int>                                                                         $slug_counts نگاشت اسلاگ دسته به شمارنده محصول.
-	 */
-	/**
-	 * Mark empty links.
-	 *
-	 * @param array<mixed> $columns Columns.
-	 * @param array<mixed> $slug_counts Slug counts.
 	 * @return array<mixed>
 	 */
 	public static function mark_empty_links( array $columns, array $slug_counts ): array {
@@ -495,10 +439,8 @@ class MegaMenuResolver {
 		return $columns;
 	}
 
-	/** استخراج اسلاگ دسته محصول از URL لینک (بخش بعد از product-category). */
 	/**
-	 * Category slug from url.
-	 *
+	 * استخراج اسلاگ دسته محصول از URL لینک (بخش بعد از product-category).
 	 * @param string $url Url.
 	 * @return string|null
 	 */
@@ -522,11 +464,6 @@ class MegaMenuResolver {
 	 * (که آرگومان‌ها را نادیده می‌گیرد) هم درست کار کند.
 	 *
 	 * @return array<int,object>
-	 */
-	/**
-	 * Product categories.
-	 *
-	 * @return array<mixed>
 	 */
 	private static function product_categories(): array {
 		if ( ! function_exists( 'get_terms' ) ) {
@@ -560,12 +497,6 @@ class MegaMenuResolver {
 	 * @param array<int,object> $terms
 	 * @return array<string,int>
 	 */
-	/**
-	 * Slug count map.
-	 *
-	 * @param array<mixed> $terms Terms.
-	 * @return array<mixed>
-	 */
 	private static function slug_count_map( array $terms ): array {
 		$map = array();
 		foreach ( $terms as $term ) {
@@ -576,10 +507,8 @@ class MegaMenuResolver {
 		return $map;
 	}
 
-	/** URL یک دسته محصول؛ با get_term_link و فال‌بک مسیر استاندارد ووکامرس. */
 	/**
-	 * Term url.
-	 *
+	 * URL یک دسته محصول؛ با get_term_link و فال‌بک مسیر استاندارد ووکامرس.
 	 * @param mixed $term Term.
 	 * @return string
 	 */
@@ -600,10 +529,8 @@ class MegaMenuResolver {
 		return function_exists( 'home_url' ) ? home_url( $path ) : $path;
 	}
 
-	/** URL صفحه فروشگاه (فال‌بک لینک‌های خالی گروه). */
 	/**
-	 * Shop url.
-	 *
+	 * URL صفحه فروشگاه (فال‌بک لینک‌های خالی گروه).
 	 * @return string
 	 */
 	private static function shop_url(): string {
@@ -614,10 +541,6 @@ class MegaMenuResolver {
 	 * قالب نمایشی شماره تماس با ارقام فارسی: موبایل (شروع با ۰۹) = «۰۹۱۳ ۸۰۰ ۸۷۶۳»
 	 * (گروه‌های ۴-۳-۴) و ثابت (پیش‌شماره سه‌رقمی) = «۰۳۱ ۳۲۲۴ ۵۵۰۰» (۳-۴-۴).
 	 * ورودی غیراستاندارد عیناً (trim‌شده) برمی‌گردد.
-	 */
-	/**
-	 * Phone label.
-	 *
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -632,10 +555,8 @@ class MegaMenuResolver {
 		return $raw;
 	}
 
-	/** لینک tel: فقط رقم و + در href می‌ماند. */
 	/**
-	 * Tel href.
-	 *
+	 * لینک tel: فقط رقم و + در href می‌ماند.
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -643,10 +564,8 @@ class MegaMenuResolver {
 		return (string) preg_replace( '/[^0-9+]/', '', trim( $raw ) );
 	}
 
-	/** تبدیل ارقام لاتین به فارسی. */
 	/**
-	 * Fa digits.
-	 *
+	 * تبدیل ارقام لاتین به فارسی.
 	 * @param string $text Text.
 	 * @return string
 	 */

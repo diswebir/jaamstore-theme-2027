@@ -75,10 +75,8 @@ class Permalinks {
 	/** نشانگر نصب برگه‌های سیستمی (فقط برای اجرای یک‌باره پس از فعال‌سازی). */
 	private const PAGES_INSTALLED_OPTION = 'jaamstore_system_pages_ready';
 
-	/** فعال‌سازی قالب: ساخت برگه‌ها + flush قوانین بازنویسی (aliasهای فارسی). */
 	/**
-	 * On theme activation.
-	 *
+	 * فعال‌سازی قالب: ساخت برگه‌ها + flush قوانین بازنویسی (aliasهای فارسی).
 	 * @return void
 	 */
 	public static function on_theme_activation(): void {
@@ -95,10 +93,6 @@ class Permalinks {
 	 * after_switch_theme برگه‌ها را نساخت، اینجا ساخته و flush می‌شوند.
 	 * پس از ثبت نشانگر دیگر هرگز خودکار اجرا نمی‌شود (حذف عمدی برگه توسط
 	 * ادمین محترم است؛ دکمه پنل همچنان قابل استفاده است).
-	 */
-	/**
-	 * Ensure pages after activation.
-	 *
 	 * @return void
 	 */
 	public static function ensure_pages_after_activation(): void {
@@ -164,10 +158,6 @@ class Permalinks {
 	 *
 	 * اولویت: برگه واقعی با همان نامک در پیشخوان ← برگه ووکامرس (shop/cart/...)
 	 * ← مسیر پیش‌فرض رفرنس. $fallback_path مسیر مطلق پیش‌فرض است (مثل '/compare').
-	 */
-	/**
-	 * Page url.
-	 *
 	 * @param string $key Key.
 	 * @param string $fallback_path Fallback path.
 	 * @return string
@@ -204,10 +194,8 @@ class Permalinks {
 		return home_url( '/' . $key );
 	}
 
-	/** پیدا کردن برگه منتشرشده با نامک مشخص (پشتیبانی هم‌زمان از نامک فارسی). */
 	/**
-	 * Find page by slug.
-	 *
+	 * پیدا کردن برگه منتشرشده با نامک مشخص (پشتیبانی هم‌زمان از نامک فارسی).
 	 * @param string $slug Slug.
 	 * @return \WP_Post|null
 	 */
@@ -239,11 +227,6 @@ class Permalinks {
 	 * هیچ محصول، دسته یا مقاله‌ای ایجاد نمی‌شود. اجرای مکرر بی‌خطر است.
 	 *
 	 * @return array{created:string[], skipped:string[]}
-	 */
-	/**
-	 * Create system pages.
-	 *
-	 * @return array<mixed>
 	 */
 	public static function create_system_pages(): array {
 		$created = array();

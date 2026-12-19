@@ -40,10 +40,8 @@ class ProductAdapter {
 	 */
 	private static $backfill_running = false;
 
-	/** ثبت هوک‌های ایندکس‌سازی هنگام ذخیره محصول در پیشخوان کلاسیک. */
 	/**
-	 * Register hooks.
-	 *
+	 * ثبت هوک‌های ایندکس‌سازی هنگام ذخیره محصول در پیشخوان کلاسیک.
 	 * @return void
 	 */
 	public static function register_hooks(): void {
@@ -83,20 +81,16 @@ class ProductAdapter {
 		self::index_product_by_id( (int) $post_id );
 	}
 
-	/** پاک‌کردن memo درون‌درخواستی (برای بک‌فیل خودترمیم ایندکس تایپ‌دار). */
 	/**
-	 * Clear request memo.
-	 *
+	 * پاک‌کردن memo درون‌درخواستی (برای بک‌فیل خودترمیم ایندکس تایپ‌دار).
 	 * @return void
 	 */
 	public static function clear_request_memo(): void {
 		self::$indexed_in_request = array();
 	}
 
-	/** ایندکس یک محصول با شناسه؛ DTO را برمی‌گرداند یا null اگر محصول یافت نشد. */
 	/**
-	 * Index product by id.
-	 *
+	 * ایندکس یک محصول با شناسه؛ DTO را برمی‌گرداند یا null اگر محصول یافت نشد.
 	 * @param mixed $id Value.
 	 * @return array<mixed>|null
 	 */
@@ -140,13 +134,8 @@ class ProductAdapter {
 	 * چند درخواست ادامه پیدا کند؛ پایان کار نسخه ایندکس را ثبت و کش را تازه می‌کند.
 	 *
 	 * @return array{indexed:int,paged:int,done:bool,total:int}
-	 */
-	/**
-	 * Rebuild batch.
-	 *
 	 * @param int $paged Paged.
 	 * @param int $batch_size Batch size.
-	 * @return array<mixed>
 	 */
 	public static function rebuild_batch( int $paged = 1, int $batch_size = self::REBUILD_BATCH_SIZE ): array {
 		$paged      = max( 1, $paged );
@@ -211,10 +200,8 @@ class ProductAdapter {
 		);
 	}
 
-	/** پیشرفت بازسازی ذخیره‌شده (cursor صفحه + شمارش)؛ خالی یعنی از ابتدا. */
 	/**
-	 * Rebuild progress.
-	 *
+	 * پیشرفت بازسازی ذخیره‌شده (cursor صفحه + شمارش)؛ خالی یعنی از ابتدا.
 	 * @return array<mixed>
 	 */
 	private static function rebuild_progress(): array {
@@ -248,10 +235,6 @@ class ProductAdapter {
 	 * بک‌فیل خودکار پس از ارتقا: اگر نسخه ایندکس ذخیره‌شده عقب‌تر از طرح فعلی بود،
 	 * هر درخواست حداکثر یک بچ پردازش می‌کند تا فروشگاه بدون ایندکس دیده نشود
 	 * (محصول تازه از هوک ذخیره پوشش داده می‌شود؛ این فقط داده‌های قدیمی است).
-	 */
-	/**
-	 * Maybe backfill.
-	 *
 	 * @return void
 	 */
 	public static function maybe_backfill(): void {
@@ -271,10 +254,8 @@ class ProductAdapter {
 		}
 	}
 
-	/** بازسازی ایندکس همه محصولات (ابزار تب ۷ پنل). خروجی: تعداد ایندکس‌شده‌ها. */
 	/**
-	 * Rebuild all index.
-	 *
+	 * بازسازی ایندکس همه محصولات (ابزار تب ۷ پنل). خروجی: تعداد ایندکس‌شده‌ها.
 	 * @param int $limit Limit.
 	 * @return int
 	 */
@@ -357,10 +338,8 @@ class ProductAdapter {
 		return $default_value;
 	}
 
-	/** تبدیل مبلغ واحد فروشگاه به تومان بر اساس کد ارز. */
 	/**
-	 * To toman.
-	 *
+	 * تبدیل مبلغ واحد فروشگاه به تومان بر اساس کد ارز.
 	 * @param float  $amount Amount.
 	 * @param string $currency Currency.
 	 * @return float
@@ -412,10 +391,8 @@ class ProductAdapter {
 		return null === $value ? '' : $value;
 	}
 
-	/** تصویر پیش‌فرض محصول بدون عکس: متای دسته ← نگاشت اسلاگ رفرنس ← آرت دسته ← midnight. */
 	/**
-	 * Fallback image url.
-	 *
+	 * تصویر پیش‌فرض محصول بدون عکس: متای دسته ← نگاشت اسلاگ رفرنس ← آرت دسته ← midnight.
 	 * @param string $category_slug Category slug.
 	 * @param int    $term_id Term id.
 	 * @return string
@@ -458,10 +435,8 @@ class ProductAdapter {
 		return function_exists( 'jaam_studio_url' ) ? jaam_studio_url( 'midnight' ) : '';
 	}
 
-	/** نرمال‌سازی ویژگی‌های WC_Product به لیست یکدست AttributeMapper. */
 	/**
-	 * Build attributes.
-	 *
+	 * نرمال‌سازی ویژگی‌های WC_Product به لیست یکدست AttributeMapper.
 	 * @param mixed $product Product.
 	 * @return array<mixed>
 	 */
@@ -553,10 +528,8 @@ class ProductAdapter {
 		return $attributes;
 	}
 
-	/** رنگ‌های متغیر محصول متغیر (از attributes هر Variation). */
 	/**
-	 * Variation color names.
-	 *
+	 * رنگ‌های متغیر محصول متغیر (از attributes هر Variation).
 	 * @param mixed        $product Product.
 	 * @param array<mixed> $map Map.
 	 * @return array<mixed>
@@ -604,10 +577,6 @@ class ProductAdapter {
 	/**
 	 * کمترین قیمت متغیر «موجود» (پلن فاز ۳ گام ۱)؛ اگر هیچ متغیری موجود نبود،
 	 * کمترین قیمت همه متغیرها برمی‌گردد تا DTO همچنان عدد معنادار داشته باشد.
-	 */
-	/**
-	 * Price variation min.
-	 *
 	 * @param mixed $product Product.
 	 * @return float
 	 */
@@ -690,12 +659,6 @@ class ProductAdapter {
 	 *
 	 * @param object $product محصول ووکامرس
 	 * @param array<mixed>  $options 'attribute_map'، 'spec_groups'، 'currency' (برای تست/override)
-	 */
-	/**
-	 * To dto.
-	 *
-	 * @param mixed        $product Product.
-	 * @param array<mixed> $options Options.
 	 * @return array<mixed>
 	 */
 	public static function to_dto( $product, array $options = array() ): array {
@@ -933,13 +896,6 @@ class ProductAdapter {
 	 * @param array<string,mixed>            $current    DTO محصول جاری
 	 * @return array<int,array<string,mixed>>
 	 */
-	/**
-	 * Related from.
-	 *
-	 * @param array<mixed> $candidates Candidates.
-	 * @param array<mixed> $current Current.
-	 * @return array<mixed>
-	 */
 	public static function related_from( array $candidates, array $current ): array {
 		$self_id    = (int) ( $current['id'] ?? 0 );
 		$self_cat   = (string) ( $current['category'] ?? '' );
@@ -1006,10 +962,6 @@ class ProductAdapter {
 	 * گروه‌های دستی مشخصات سریع متاباکس روی گروه‌بندی خودکار سوار می‌شوند:
 	 * کلید مشخصات سریع اگر گروهش در خروجی نیست، در همان گروه (پیش از «سایر»)
 	 * قرار می‌گیرد تا گروه‌بندی دستی مدیر حفظ شود.
-	 */
-	/**
-	 * Apply custom spec groups.
-	 *
 	 * @param array<mixed> $groups Groups.
 	 * @param array<mixed> $custom_specs Custom specs.
 	 * @param array<mixed> $specs Specs.

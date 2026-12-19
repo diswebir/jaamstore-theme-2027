@@ -21,11 +21,6 @@ final class ArchivePresenter {
 	 *
 	 * @return array<string,string>
 	 */
-	/**
-	 * Sort options.
-	 *
-	 * @return array<mixed>
-	 */
 	public static function sort_options(): array {
 		return array(
 			'default'   => __( 'پیش‌فرض', 'jaamstore' ),
@@ -35,10 +30,8 @@ final class ArchivePresenter {
 		);
 	}
 
-	/** برچسب ظرفیت حافظه: مقدار 1024 (و معادل رفرنس «1») یعنی یک ترابایت. */
 	/**
-	 * Storage label.
-	 *
+	 * برچسب ظرفیت حافظه: مقدار 1024 (و معادل رفرنس «1») یعنی یک ترابایت.
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -53,10 +46,8 @@ final class ArchivePresenter {
 		return Normalizer::fa( $value ) . ' ' . __( 'گیگابایت', 'jaamstore' );
 	}
 
-	/** برچسب رم (گیگابایت با ارقام فارسی). */
 	/**
-	 * Ram label.
-	 *
+	 * برچسب رم (گیگابایت با ارقام فارسی).
 	 * @param string $value Value.
 	 * @return string
 	 */
@@ -68,10 +59,8 @@ final class ArchivePresenter {
 		return Normalizer::fa( $value ) . ' ' . __( 'گیگابایت', 'jaamstore' );
 	}
 
-	/** آیا با این وضعیت دست‌کم یک فیلتر فعال است؟ (مبنای حالت خالی دوحالته رفرنس). */
 	/**
-	 * Has active filters.
-	 *
+	 * آیا با این وضعیت دست‌کم یک فیلتر فعال است؟ (مبنای حالت خالی دوحالته رفرنس).
 	 * @param array<mixed> $state State.
 	 * @return bool
 	 */
@@ -79,10 +68,8 @@ final class ArchivePresenter {
 		return array() !== self::chips( $state, '' );
 	}
 
-	/** شمار فیلترهای فعال برای دکمه فیلتر موبایل (هر گروه یک فیلتر). */
 	/**
-	 * Active filter count.
-	 *
+	 * شمار فیلترهای فعال برای دکمه فیلتر موبایل (هر گروه یک فیلتر).
 	 * @param array<mixed> $state State.
 	 * @return int
 	 */
@@ -96,14 +83,6 @@ final class ArchivePresenter {
 	 * @param array<mixed>  $state خروجی normalize_params (+ کلید q خام).
 	 * @param string $base  نشانی صفحه جاری (بدون کوئری)؛ خالی یعنی فقط برچسب (url خالی).
 	 * @param array<mixed>  $extra پارامترهای نمایشی حفظ‌شدنی (مثل view) که در URL حذف نمی‌شوند.
-	 * @return array<mixed>
-	 */
-	/**
-	 * Chips.
-	 *
-	 * @param array<mixed> $state State.
-	 * @param string       $base Base.
-	 * @param array<mixed> $extra Extra.
 	 * @return array<mixed>
 	 */
 	public static function chips( array $state, string $base = '', array $extra = array() ): array {
@@ -225,13 +204,8 @@ final class ArchivePresenter {
 	 * اول/آخر/صفحه جاری ±۱؛ قالب اعداد را فارسی و جاری را برجسته رندر می‌کند.
 	 *
 	 * @return array<int,int|string>
-	 */
-	/**
-	 * Pager items.
-	 *
 	 * @param int $page Page.
 	 * @param int $pages Pages.
-	 * @return array<mixed>
 	 */
 	public static function pager_items( int $page, int $pages ): array {
 		$pages = max( 1, $pages );
@@ -261,10 +235,8 @@ final class ArchivePresenter {
 		return $out;
 	}
 
-	/** پارامتر پول برای URL: عدد صحیح بدون اعشار اضافی. */
 	/**
-	 * Money param.
-	 *
+	 * پارامتر پول برای URL: عدد صحیح بدون اعشار اضافی.
 	 * @param float $value Value.
 	 * @return string
 	 */

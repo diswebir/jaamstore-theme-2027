@@ -357,10 +357,8 @@ class ServicePagesMetaBox {
 		return trim( strip_tags( $value ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- مسیر جایگزین فقط وقتی wp_kses_post در دسترس نیست.
 	}
 
-	/** HTML_trusted نمادها/iframe: فقط برای manage_options و با allowlist محدود. */
 	/**
-	 * Sanitize trusted html.
-	 *
+	 * HTML_trusted نمادها/iframe: فقط برای manage_options و با allowlist محدود.
 	 * @param mixed $value Value.
 	 * @param bool  $can_manage Can manage.
 	 * @return string

@@ -40,20 +40,16 @@ class CatalogController {
 	/** حداکثر کپسول دسته در پنل جستجو. */
 	private const MAX_CATEGORIES = 3;
 
-	/** ثبت هوک rest_api_init. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک rest_api_init.
 	 * @return void
 	 */
 	public static function register(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 	}
 
-	/** ثبت روت کاتالوگ. */
 	/**
-	 * Register routes.
-	 *
+	 * ثبت روت کاتالوگ.
 	 * @return void
 	 */
 	public static function register_routes(): void {
@@ -98,12 +94,6 @@ class CatalogController {
 	 * @param \WP_REST_Request $request درخواست REST.
 	 * @return array{q:string,total:int,products:array<int,array<string,mixed>>,categories:array<int,array<string,mixed>>}
 	 */
-	/**
-	 * Handle catalog.
-	 *
-	 * @param mixed $request Request.
-	 * @return array<mixed>
-	 */
 	public static function handle_catalog( $request ): array {
 		$q        = trim( (string) $request->get_param( 'q' ) );
 		$limit    = self::clamp_limit( $request->get_param( 'limit' ) );
@@ -144,10 +134,8 @@ class CatalogController {
 		);
 	}
 
-	/** Clamp مقدار limit بین ۱ و سقف مجاز؛ نامعتبر یعنی پیش‌فرض. */
 	/**
-	 * Clamp limit.
-	 *
+	 * Clamp مقدار limit بین ۱ و سقف مجاز؛ نامعتبر یعنی پیش‌فرض.
 	 * @param mixed $raw Raw.
 	 * @return int
 	 */
@@ -164,12 +152,6 @@ class CatalogController {
 	 *
 	 * @param array<string,mixed> $dto
 	 * @return array<string,mixed>
-	 */
-	/**
-	 * Shape product.
-	 *
-	 * @param array<mixed> $dto Dto.
-	 * @return array<mixed>
 	 */
 	public static function shape_product( array $dto ): array {
 		return array(
@@ -190,12 +172,6 @@ class CatalogController {
 	 * @param array<string,mixed> $term شامل name/slug/count/url.
 	 * @return array<string,mixed>
 	 */
-	/**
-	 * Shape category.
-	 *
-	 * @param array<mixed> $term Term.
-	 * @return array<mixed>
-	 */
 	public static function shape_category( array $term ): array {
 		return array(
 			'name'  => (string) ( $term['name'] ?? '' ),
@@ -209,13 +185,8 @@ class CatalogController {
 	 * دسته‌های محصولی که نامشان با کوئری نرمال‌شده جور است (حداکثر $limit).
 	 *
 	 * @return array<int,array<string,mixed>>
-	 */
-	/**
-	 * Match categories.
-	 *
 	 * @param string $q Value.
 	 * @param int    $limit Limit.
-	 * @return array<mixed>
 	 */
 	public static function match_categories( string $q, int $limit = self::MAX_CATEGORIES ): array {
 		$needle = Normalizer::normalize_search( trim( $q ) );
@@ -259,10 +230,8 @@ class CatalogController {
 		return $out;
 	}
 
-	/** جستجوی زیررشته با strpos آگاه از UTF-8. */
 	/**
-	 * Contains.
-	 *
+	 * جستجوی زیررشته با strpos آگاه از UTF-8.
 	 * @param string $haystack Haystack.
 	 * @param string $needle Needle.
 	 * @return bool

@@ -22,10 +22,8 @@ class OptionsSchema {
 
 	const OPTION_KEY = 'jaamstore_options';
 
-	/** ترتیب تب‌ها: کلید => عنوان فارسی. */
 	/**
-	 * Sections.
-	 *
+	 * ترتیب تب‌ها: کلید => عنوان فارسی.
 	 * @return array<mixed>
 	 */
 	public static function sections(): array {
@@ -40,20 +38,16 @@ class OptionsSchema {
 		);
 	}
 
-	/** پیش‌فرض‌های همه تب‌ها (OptionsDefaults). */
 	/**
-	 * Defaults.
-	 *
+	 * پیش‌فرض‌های همه تب‌ها (OptionsDefaults).
 	 * @return array<mixed>
 	 */
 	public static function defaults(): array {
 		return OptionsDefaults::defaults();
 	}
 
-	/** خواندن تنظیمات ادغام‌شده با پیش‌فرض‌ها (OptionsStorage). */
 	/**
-	 * Get options.
-	 *
+	 * خواندن تنظیمات ادغام‌شده با پیش‌فرض‌ها (OptionsStorage).
 	 * @return array<mixed>
 	 */
 	public static function get_options(): array {
@@ -92,10 +86,8 @@ class OptionsSchema {
 		return OptionsStorage::update_section( $section, $sanitized );
 	}
 
-	/** Revision فعلی تنظیمات برای کنترل هم‌زمانی ذخیره (OptionsStorage). */
 	/**
-	 * Revision.
-	 *
+	 * Revision فعلی تنظیمات برای کنترل هم‌زمانی ذخیره (OptionsStorage).
 	 * @return int
 	 */
 	public static function revision(): int {

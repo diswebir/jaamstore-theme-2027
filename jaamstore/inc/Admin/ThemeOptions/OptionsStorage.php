@@ -34,10 +34,8 @@ final class OptionsStorage {
 	/** کلید آپشن شمارنده revision (کنترل هم‌زمانی ذخیره تنظیمات). */
 	private const REVISION_OPTION = 'jaamstore_options_rev';
 
-	/** Revision فعلی تنظیمات؛ با هر ذخیره موفق بالا می‌رود. */
 	/**
-	 * Revision.
-	 *
+	 * Revision فعلی تنظیمات؛ با هر ذخیره موفق بالا می‌رود.
 	 * @return int
 	 */
 	public static function revision(): int {
@@ -45,10 +43,8 @@ final class OptionsStorage {
 		return max( 0, $rev );
 	}
 
-	/** بالا بردن revision؛ مقدار تازه برمی‌گردد. */
 	/**
-	 * Bump revision.
-	 *
+	 * بالا بردن revision؛ مقدار تازه برمی‌گردد.
 	 * @return int
 	 */
 	public static function bump_revision(): int {
@@ -91,10 +87,8 @@ final class OptionsStorage {
 		return isset( $options[ $section ] ) && is_array( $options[ $section ] ) ? $options[ $section ] : array();
 	}
 
-	/** ادغام عمیق: آرایه‌های انجمنی بازگشتی، لیست‌ها (تکرارگرها) جایگزین می‌شوند. */
 	/**
-	 * Merge defaults.
-	 *
+	 * ادغام عمیق: آرایه‌های انجمنی بازگشتی، لیست‌ها (تکرارگرها) جایگزین می‌شوند.
 	 * @param array<mixed> $defaults Defaults.
 	 * @param array<mixed> $saved Saved.
 	 * @return array<mixed>
@@ -127,10 +121,8 @@ final class OptionsStorage {
 		return array_keys( $arr ) === range( 0, count( $arr ) - 1 );
 	}
 
-	/** ذخیره یک تب (خروجی sanitize_section با $from_form=true). */
 	/**
-	 * Update section.
-	 *
+	 * ذخیره یک تب (خروجی sanitize_section با $from_form=true).
 	 * @param string       $section Section.
 	 * @param array<mixed> $sanitized Sanitized.
 	 * @return bool

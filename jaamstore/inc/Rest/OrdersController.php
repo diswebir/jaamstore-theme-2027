@@ -22,20 +22,16 @@ use JaamStore\Orders\OrderService;
  */
 class OrdersController {
 
-	/** ثبت هوک rest_api_init. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک rest_api_init.
 	 * @return void
 	 */
 	public static function register(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 	}
 
-	/** ثبت روت سفارش‌ها. */
 	/**
-	 * Register routes.
-	 *
+	 * ثبت روت سفارش‌ها.
 	 * @return void
 	 */
 	public static function register_routes(): void {
@@ -79,12 +75,6 @@ class OrdersController {
 	 * ترتیب بررسی عین رفرنس: اول اقلام (موجودی/قابل‌سفارش)، بعد فیلدهای مشتری.
 	 *
 	 * @param \WP_REST_Request $request
-	 * @return array<mixed>|\WP_Error
-	 */
-	/**
-	 * Handle create.
-	 *
-	 * @param mixed $request Request.
 	 * @return array<mixed>|\WP_Error
 	 */
 	public static function handle_create( $request ) {
@@ -132,12 +122,6 @@ class OrdersController {
 	 * @param \WP_REST_Request $request
 	 * @return array<mixed>|\WP_Error
 	 */
-	/**
-	 * Handle tracking.
-	 *
-	 * @param mixed $request Request.
-	 * @return array<mixed>|\WP_Error
-	 */
 	public static function handle_tracking( $request ) {
 		// محدودیت نرخ ضد حدس‌زدن کد پیگیری (فاز ۸): حداکثر ۲۰ تلاش در دقیقه برای هر IP.
 		if ( ! \JaamStore\Orders\RateLimiter::hit( 'orders_track', \JaamStore\Orders\RateLimiter::client_ip(), 20, 60 ) ) {
@@ -178,10 +162,8 @@ class OrdersController {
 		);
 	}
 
-	/** برش متن با سقف نویسه (mb-aware وقتی در دسترس است). */
 	/**
-	 * Str slice.
-	 *
+	 * برش متن با سقف نویسه (mb-aware وقتی در دسترس است).
 	 * @param string $value Value.
 	 * @param int    $limit Limit.
 	 * @return string

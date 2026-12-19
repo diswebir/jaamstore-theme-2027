@@ -26,12 +26,6 @@ final class CategoryTree {
 	 * @param array<mixed> $terms آرایه‌ای از اشیای ترم (term_id/parent/count/slug).
 	 * @return array<mixed>
 	 */
-	/**
-	 * Aggregate.
-	 *
-	 * @param array<mixed> $terms Terms.
-	 * @return array<mixed>
-	 */
 	public static function aggregate( array $terms ): array {
 		$by_id = array();
 		foreach ( $terms as $term ) {
@@ -91,10 +85,8 @@ final class CategoryTree {
 		return $families;
 	}
 
-	/** خانواده‌های دسته‌های محصول از وردپرس (فیلتر taxonomy در PHP هم اعمال می‌شود). */
 	/**
-	 * Families.
-	 *
+	 * خانواده‌های دسته‌های محصول از وردپرس (فیلتر taxonomy در PHP هم اعمال می‌شود).
 	 * @return array<mixed>
 	 */
 	public static function families(): array {
@@ -107,10 +99,8 @@ final class CategoryTree {
 		);
 	}
 
-	/** نسخه بدون کش خانواده‌ها (برای تولیدکننده کش و تست). */
 	/**
-	 * Families uncached.
-	 *
+	 * نسخه بدون کش خانواده‌ها (برای تولیدکننده کش و تست).
 	 * @return array<mixed>
 	 */
 	public static function families_uncached(): array {

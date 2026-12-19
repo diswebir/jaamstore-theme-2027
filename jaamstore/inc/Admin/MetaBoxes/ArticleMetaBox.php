@@ -25,21 +25,11 @@ class ArticleMetaBox {
 	 *
 	 * @return void
 	 */
-	/**
-	 * Register.
-	 *
-	 * @return void
-	 */
 	public static function register(): void {
 		add_action( 'add_meta_boxes_post', array( __CLASS__, 'add_box' ) );
 		add_action( 'save_post_post', array( __CLASS__, 'save' ), 10 );
 	}
 
-	/**
-	 * Add box.
-	 *
-	 * @return void
-	 */
 	/**
 	 * Add box.
 	 *
@@ -61,12 +51,6 @@ class ArticleMetaBox {
 	 *
 	 * @param int $id Value.
 	 * @param string $key Key.
-	 */
-	/**
-	 * Meta.
-	 *
-	 * @param int    $id Value.
-	 * @param string $key Key.
 	 * @return mixed
 	 */
 	private static function meta( int $id, string $key ) {
@@ -74,12 +58,6 @@ class ArticleMetaBox {
 		return false === $value ? '' : $value;
 	}
 
-	/**
-	 * Render.
-	 *
-	 * @param mixed $post Post.
-	 * @return void
-	 */
 	/**
 	 * Render.
 	 *
@@ -117,12 +95,6 @@ class ArticleMetaBox {
 	 * @param mixed $value Value.
 	 * @return string
 	 */
-	/**
-	 * Sanitize reading time.
-	 *
-	 * @param mixed $value Value.
-	 * @return string
-	 */
 	public static function sanitize_reading_time( $value ): string {
 		// ارقام فارسی/عربی هم عددند (۱۲ ← 12)؛ قبلاً بی‌صدا ۰/خالی می‌شدند.
 		if ( is_string( $value ) ) {
@@ -138,12 +110,6 @@ class ArticleMetaBox {
 		return $minutes > 0 ? (string) $minutes : '';
 	}
 
-	/**
-	 * Save.
-	 *
-	 * @param int $post_id Post id.
-	 * @return void
-	 */
 	/**
 	 * Save.
 	 *
@@ -186,12 +152,6 @@ class ArticleMetaBox {
 	 * @param int $post_id Post id.
 	 * @return bool
 	 */
-	/**
-	 * Is featured.
-	 *
-	 * @param int $post_id Post id.
-	 * @return bool
-	 */
 	public static function is_featured( int $post_id ): bool {
 		return '1' === self::safe_str( self::meta( $post_id, '_jaam_is_featured_post' ) );
 	}
@@ -200,13 +160,6 @@ class ArticleMetaBox {
 	 * Menu short title.
 	 *
 	 * @param int $post_id Post id.
-	 * @param string $fallback Fallback.
-	 * @return string
-	 */
-	/**
-	 * Menu short title.
-	 *
-	 * @param int    $post_id Post id.
 	 * @param string $fallback Fallback.
 	 * @return string
 	 */
@@ -221,22 +174,10 @@ class ArticleMetaBox {
 	 * @param int $post_id Post id.
 	 * @return string
 	 */
-	/**
-	 * Reading time value.
-	 *
-	 * @param int $post_id Post id.
-	 * @return string
-	 */
 	public static function reading_time_value( int $post_id ): string {
 		return self::safe_str( self::meta( $post_id, '_jaam_reading_time' ) );
 	}
 
-	/**
-	 * Toc enabled.
-	 *
-	 * @param int $post_id Post id.
-	 * @return bool
-	 */
 	/**
 	 * Toc enabled.
 	 *

@@ -60,10 +60,6 @@ class AjaxHandlers {
 	/**
 	 * کنترل هم‌زمانی (optimistic locking): فرم باید revision نمایش‌داده‌شده را
 	 * برگرداند؛ اگر تب دیگری در این فاصله ذخیره کرده باشد، ذخیره با 409 رد می‌شود.
-	 */
-	/**
-	 * Guard revision.
-	 *
 	 * @return void
 	 */
 	private static function guard_revision(): void {
@@ -81,10 +77,8 @@ class AjaxHandlers {
 		}
 	}
 
-	/** مقدار اسکالر امن از POST (آرایه هرگز به توابع رشته‌ای نمی‌رسد؛ sanitize_key روی آرایه فتال می‌دهد). */
 	/**
-	 * Post string.
-	 *
+	 * مقدار اسکالر امن از POST (آرایه هرگز به توابع رشته‌ای نمی‌رسد؛ sanitize_key روی آرایه فتال می‌دهد).
 	 * @param string $key Key.
 	 * @return string
 	 */

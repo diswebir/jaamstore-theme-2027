@@ -30,15 +30,6 @@ final class RateLimiter {
 	 * @param int    $window    طول پنجره (ثانیه)
 	 * @return bool true اگر تلاش مجاز است، false اگر از سقف رد شده
 	 */
-	/**
-	 * Hit.
-	 *
-	 * @param string $bucket Bucket.
-	 * @param string $ip Value.
-	 * @param int    $limit Limit.
-	 * @param int    $window Window.
-	 * @return bool
-	 */
 	public static function hit( string $bucket, string $ip, int $limit, int $window ): bool {
 		if ( $limit < 1 || ! function_exists( 'get_transient' ) || ! function_exists( 'set_transient' ) ) {
 			return true;
@@ -62,10 +53,8 @@ final class RateLimiter {
 		return $entry['count'] <= $limit;
 	}
 
-	/** پاک‌کردن شمارنده یک bucket/IP (برای تست و ابزارهای ادمین). */
 	/**
-	 * Reset.
-	 *
+	 * پاک‌کردن شمارنده یک bucket/IP (برای تست و ابزارهای ادمین).
 	 * @param string $bucket Bucket.
 	 * @param string $ip Value.
 	 * @return void
@@ -76,10 +65,8 @@ final class RateLimiter {
 		}
 	}
 
-	/** آی‌پی کلاینت از هدرهای استاندارد (قابل override در تست). */
 	/**
-	 * Client ip.
-	 *
+	 * آی‌پی کلاینت از هدرهای استاندارد (قابل override در تست).
 	 * @return string
 	 */
 	public static function client_ip(): string {
@@ -90,10 +77,8 @@ final class RateLimiter {
 		return '0.0.0.0';
 	}
 
-	/** کلید ترنزینت هش‌شده (حداکثر ۱۷۲ نویسه مجاز وردپرس). */
 	/**
-	 * Key.
-	 *
+	 * کلید ترنزینت هش‌شده (حداکثر ۱۷۲ نویسه مجاز وردپرس).
 	 * @param string $bucket Bucket.
 	 * @param string $ip Value.
 	 * @return string

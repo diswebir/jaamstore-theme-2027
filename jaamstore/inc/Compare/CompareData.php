@@ -33,13 +33,6 @@ final class CompareData {
 	 * @param array<int,array{name?:string,keys?:string[]}> $spec_groups تنظیمات گروه‌های تب ۵.
 	 * @return array{products:array<int,array<string,mixed>>,groups:array<int,array{name:string,rows:array<int,array{key:string,values:string[],differs:bool}>}>,min_price_id:int}
 	 */
-	/**
-	 * Build.
-	 *
-	 * @param array<mixed> $dtos Dtos.
-	 * @param array<mixed> $spec_groups Spec groups.
-	 * @return array<mixed>
-	 */
 	public static function build( array $dtos, array $spec_groups ): array {
 		$products = array();
 		foreach ( $dtos as $dto ) {
@@ -119,13 +112,6 @@ final class CompareData {
 	 * @param array<int,array{name?:string,keys?:string[]}> $spec_groups
 	 * @return array<int,array{name:string,keys:string[]}>
 	 */
-	/**
-	 * Spec groups union.
-	 *
-	 * @param array<mixed> $dtos Dtos.
-	 * @param array<mixed> $spec_groups Spec groups.
-	 * @return array<mixed>
-	 */
 	public static function spec_groups_union( array $dtos, array $spec_groups ): array {
 		$union = array();
 		foreach ( $dtos as $dto ) {
@@ -184,14 +170,6 @@ final class CompareData {
 	 * @param array<int,array<string,mixed>> $dtos DTOهای کامل (برای specs).
 	 * @return array<int,array{key:string,values:string[],differs:bool}>
 	 */
-	/**
-	 * Rows for keys.
-	 *
-	 * @param array<mixed> $keys Keys.
-	 * @param array<mixed> $products Products.
-	 * @param array<mixed> $dtos Dtos.
-	 * @return array<mixed>
-	 */
 	private static function rows_for_keys( array $keys, array $products, array $dtos ): array {
 		$rows = array();
 		foreach ( $keys as $key ) {
@@ -212,10 +190,8 @@ final class CompareData {
 		return $rows;
 	}
 
-	/** مقدار خانه جدول برای یک محصول/کلید (عین `value` رفرنس + فال‌بک «—»). */
 	/**
-	 * Value for.
-	 *
+	 * مقدار خانه جدول برای یک محصول/کلید (عین `value` رفرنس + فال‌بک «—»).
 	 * @param string       $key Key.
 	 * @param array<mixed> $product Product.
 	 * @param array<mixed> $dto Dto.

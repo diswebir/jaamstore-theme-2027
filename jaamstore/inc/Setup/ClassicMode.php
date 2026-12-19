@@ -51,10 +51,8 @@ class ClassicMode {
 		add_filter( 'tiny_mce_before_init', array( __CLASS__, 'tinymce_rtl_init' ) );
 	}
 
-	/** حذف wp-block-library، wp-block-library-theme، wc-blocks-style و global-styles. */
 	/**
-	 * Dequeue block styles.
-	 *
+	 * حذف wp-block-library، wp-block-library-theme، wc-blocks-style و global-styles.
 	 * @return void
 	 */
 	public static function dequeue_block_styles(): void {
@@ -63,10 +61,8 @@ class ClassicMode {
 		}
 	}
 
-	/** ردیف اول نوار ابزار TinyMCE دست نخورده می‌ماند (Bold، Italic و...). */
 	/**
-	 * Classic toolbar.
-	 *
+	 * ردیف اول نوار ابزار TinyMCE دست نخورده می‌ماند (Bold، Italic و...).
 	 * @param array<mixed> $buttons Buttons.
 	 * @return array<mixed>
 	 */
@@ -78,10 +74,6 @@ class ClassicMode {
 	 * ردیف دوم TinyMCE به صورت پیش‌فرض فعال می‌شود: سرفصل‌ها (styleselect شامل
 	 * H2/H3 برای فهرست مطالب خودکار مقاله)، رنگ متن، چسباندن به صورت متن ساده،
 	 * جدول/لیست و ترازها.
-	 */
-	/**
-	 * Classic toolbar second row.
-	 *
 	 * @return array<mixed>
 	 */
 	public static function classic_toolbar_second_row(): array {

@@ -173,10 +173,8 @@ class ProductMetaBox {
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی FieldRenderer داخلی قالب با escape کامل.
 	}
 
-	/** Sanitize رنگ‌ها: ردیف معتبر [name, hex]؛ hex نامعتبر از روی نام پالت حدس زده می‌شود. */
 	/**
-	 * Sanitize colors.
-	 *
+	 * Sanitize رنگ‌ها: ردیف معتبر [name, hex]؛ hex نامعتبر از روی نام پالت حدس زده می‌شود.
 	 * @param mixed $rows Rows.
 	 * @return array<mixed>
 	 */
@@ -218,10 +216,8 @@ class ProductMetaBox {
 		return $out;
 	}
 
-	/** Sanitize مشخصات سریع: ردیف‌های [group, key, value] غیرخالی. */
 	/**
-	 * Sanitize custom specs.
-	 *
+	 * Sanitize مشخصات سریع: ردیف‌های [group, key, value] غیرخالی.
 	 * @param mixed $rows Rows.
 	 * @return array<mixed>
 	 */

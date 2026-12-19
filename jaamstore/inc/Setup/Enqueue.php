@@ -257,10 +257,8 @@ class Enqueue {
 		}
 	}
 
-	/** Preload فونت اصلی برای نمایش فوری متن بدون پرش چیدمان (CLS = 0). */
 	/**
-	 * Preload main font.
-	 *
+	 * Preload فونت اصلی برای نمایش فوری متن بدون پرش چیدمان (CLS = 0).
 	 * @return void
 	 */
 	public static function preload_main_font(): void {
@@ -271,10 +269,6 @@ class Enqueue {
 	/**
 	 * استایل/اسکریپت پنل کلاسیک ادمین فقط روی صفحات لازم بارگذاری می‌شود:
 	 * صفحه تنظیمات جم استور، ویرایش محصول/نوشته/برگه و صفحه دسته‌بندی محصول.
-	 */
-	/**
-	 * Enqueue admin.
-	 *
 	 * @param string $hook_suffix Hook suffix.
 	 * @return void
 	 */

@@ -24,10 +24,8 @@ class CategoryTermMeta {
 
 	use FieldRenderer;
 
-	/** استایل‌های orb پشتیبانی‌شده توسط storefront.css => برچسب فارسی. */
 	/**
-	 * Orb styles.
-	 *
+	 * استایل‌های orb پشتیبانی‌شده توسط storefront.css => برچسب فارسی.
 	 * @return array<mixed>
 	 */
 	public static function orb_styles(): array {
@@ -108,10 +106,8 @@ class CategoryTermMeta {
 		echo self::fields_html( 0 ); // phpcs:ignore WordPress.Security.EscapeOutput -- خروجی FieldRenderer داخلی.
 	}
 
-	/** در فرم ویرایش هسته، خروجی داخل یک ردیف جدول قرار می‌گیرد. */
 	/**
-	 * Render edit.
-	 *
+	 * در فرم ویرایش هسته، خروجی داخل یک ردیف جدول قرار می‌گیرد.
 	 * @param mixed $term Term.
 	 * @return void
 	 */
@@ -228,10 +224,8 @@ class CategoryTermMeta {
 		return StudioPresets::resolve_image_value( self::fallback_value( $term_id ) );
 	}
 
-	/** عنوان کوتاه دسته: متای دستی ← نام دسته بدون پیشوند «گوشی ». */
 	/**
-	 * Short label.
-	 *
+	 * عنوان کوتاه دسته: متای دستی ← نام دسته بدون پیشوند «گوشی ».
 	 * @param int    $term_id Term id.
 	 * @param string $category_name Category name.
 	 * @return string

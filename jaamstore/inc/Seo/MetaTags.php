@@ -22,10 +22,8 @@ use JaamStore\Catalog\Normalizer;
  */
 final class MetaTags {
 
-	/** آیا افزونه سئوی شناخته‌شده‌ای فعال است؟ */
 	/**
-	 * Seo plugin active.
-	 *
+	 * آیا افزونه سئوی شناخته‌شده‌ای فعال است؟
 	 * @return bool
 	 */
 	public static function seo_plugin_active(): bool {
@@ -33,10 +31,8 @@ final class MetaTags {
 			|| ( defined( 'RANK_MATH_VERSION' ) || class_exists( 'RankMath', false ) );
 	}
 
-	/** ثبت هوک خروجی در هد. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک خروجی در هد.
 	 * @return void
 	 */
 	public static function register(): void {
@@ -48,12 +44,6 @@ final class MetaTags {
 	 *
 	 * @param array{title?:string,description?:string,canonical?:string,type?:string,image?:string,site_name?:string,noindex?:bool} $ctx
 	 * @return array<int, array{attr:string,key:string,content:string}>
-	 */
-	/**
-	 * Build for.
-	 *
-	 * @param array<mixed> $ctx Ctx.
-	 * @return array<mixed>
 	 */
 	public static function build_for( array $ctx ): array {
 		$title       = trim( (string) ( $ctx['title'] ?? '' ) );
@@ -157,10 +147,8 @@ final class MetaTags {
 		return $tags;
 	}
 
-	/** برش و پاک‌سازی توضیح (حداکثر ۱۶۰ نویسه، بدون تگ و فاصله اضافه). */
 	/**
-	 * Clamp description.
-	 *
+	 * برش و پاک‌سازی توضیح (حداکثر ۱۶۰ نویسه، بدون تگ و فاصله اضافه).
 	 * @param string $raw Raw.
 	 * @return string
 	 */
@@ -179,10 +167,8 @@ final class MetaTags {
 		return $text;
 	}
 
-	/** بافت جاری وردپرس به ctx نرمال‌شده. */
 	/**
-	 * Current context.
-	 *
+	 * بافت جاری وردپرس به ctx نرمال‌شده.
 	 * @return array<mixed>
 	 */
 	public static function current_context(): array {
@@ -291,10 +277,8 @@ final class MetaTags {
 		return $ctx;
 	}
 
-	/** URL متعارف جاری (هسته وردپرس اگر بود، وگرنه permalink). */
 	/**
-	 * Canonical url.
-	 *
+	 * URL متعارف جاری (هسته وردپرس اگر بود، وگرنه permalink).
 	 * @return string
 	 */
 	private static function canonical_url(): string {
@@ -310,10 +294,8 @@ final class MetaTags {
 		return '';
 	}
 
-	/** تصویر شاخص پست (سایز بزرگ) یا رشته خالی. */
 	/**
-	 * Post image.
-	 *
+	 * تصویر شاخص پست (سایز بزرگ) یا رشته خالی.
 	 * @param mixed $post_id Post id.
 	 * @return string
 	 */
@@ -324,10 +306,8 @@ final class MetaTags {
 		return '';
 	}
 
-	/** تصویر پیش‌فرض سایت از لوگوی تنظیمات (حل‌شده از استودیو) — برای OG خانه. */
 	/**
-	 * Default image.
-	 *
+	 * تصویر پیش‌فرض سایت از لوگوی تنظیمات (حل‌شده از استودیو) — برای OG خانه.
 	 * @return string
 	 */
 	private static function default_image(): string {
@@ -345,10 +325,8 @@ final class MetaTags {
 		return '';
 	}
 
-	/** رندر در wp_head (خروجی فقط اگر افزونه سئو نباشد). */
 	/**
-	 * Render.
-	 *
+	 * رندر در wp_head (خروجی فقط اگر افزونه سئو نباشد).
 	 * @return void
 	 */
 	public static function render(): void {

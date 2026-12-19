@@ -35,10 +35,8 @@ final class FrontCache {
 	 */
 	private static $memo = array();
 
-	/** ثبت هوک‌های باطل‌سازی. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک‌های باطل‌سازی.
 	 * @return void
 	 */
 	public static function register(): void {
@@ -57,13 +55,6 @@ final class FrontCache {
 	 *
 	 * @param string   $bucket   نام باکت (megamenu|families)
 	 * @param callable $producer سازنده مقدار در نبود کش
-	 * @return mixed
-	 */
-	/**
-	 * Remember.
-	 *
-	 * @param string   $bucket Bucket.
-	 * @param callable $producer Producer.
 	 * @return mixed
 	 */
 	public static function remember( string $bucket, callable $producer ) {
@@ -90,10 +81,8 @@ final class FrontCache {
 		return $value;
 	}
 
-	/** پاک‌کردن همه باکت‌های کش (ترنزینت و memo). */
 	/**
-	 * Flush all.
-	 *
+	 * پاک‌کردن همه باکت‌های کش (ترنزینت و memo).
 	 * @return void
 	 */
 	public static function flush_all(): void {
@@ -105,10 +94,8 @@ final class FrontCache {
 		}
 	}
 
-	/** باطل‌سازی هنگام تغییر آپشن تنظیمات قالب. */
 	/**
-	 * Maybe flush option.
-	 *
+	 * باطل‌سازی هنگام تغییر آپشن تنظیمات قالب.
 	 * @param mixed $option_name Option name.
 	 * @return void
 	 */

@@ -47,10 +47,8 @@ final class OptionsSanitizer {
 		return trim( strip_tags( $value ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- مسیر جایگزین فقط وقتی wp_kses_post در دسترس نیست.
 	}
 
-	/** URL کامل یا مسیر داخلی (/shop?...)؛ رشته خالی مجاز است. */
 	/**
-	 * Url.
-	 *
+	 * URL کامل یا مسیر داخلی (/shop?...)؛ رشته خالی مجاز است.
 	 * @param mixed $value Value.
 	 * @return string
 	 */
@@ -84,10 +82,8 @@ final class OptionsSanitizer {
 		return strtolower( preg_replace( '/[^a-zA-Z0-9_\-]/', '', $value ) );
 	}
 
-	/** رشته امن از ورودی خام: آرایه/آبجکت هرگز cast نمی‌شود (هشدار Array to string). */
 	/**
-	 * Scalar string.
-	 *
+	 * رشته امن از ورودی خام: آرایه/آبجکت هرگز cast نمی‌شود (هشدار Array to string).
 	 * @param mixed $value Value.
 	 * @return string
 	 */
@@ -125,10 +121,6 @@ final class OptionsSanitizer {
 	/**
 	 * عدد صحیح با پشتیبانی از ارقام فارسی/عربی (۱۲ ← 12)؛ ورودی غیرعددی پیش‌فرض.
 	 * قبلاً «۱۲» غیرعددی حساب می‌شد و بی‌صدا پیش‌فرض (یا ۰) می‌گرفت.
-	 */
-	/**
-	 * Int value.
-	 *
 	 * @param mixed $value Value.
 	 * @param int   $default_value Default value.
 	 * @return int
@@ -140,10 +132,8 @@ final class OptionsSanitizer {
 		return is_numeric( $value ) ? (int) $value : $default_value;
 	}
 
-	/** شناسه دیتابیس: هرگز منفی ذخیره نمی‌شود. */
 	/**
-	 * Id value.
-	 *
+	 * شناسه دیتابیس: هرگز منفی ذخیره نمی‌شود.
 	 * @param mixed $value Value.
 	 * @return int
 	 */
@@ -151,10 +141,8 @@ final class OptionsSanitizer {
 		return max( 0, self::int_value( $value ) );
 	}
 
-	/** اعتبارسنجی مقدار تصویر ذخیره‌شده (store:/fallback:/رسانه/URL). */
 	/**
-	 * Sanitize image value.
-	 *
+	 * اعتبارسنجی مقدار تصویر ذخیره‌شده (store:/fallback:/رسانه/URL).
 	 * @param mixed $value Value.
 	 * @return string
 	 */
@@ -203,10 +191,8 @@ final class OptionsSanitizer {
 	/** سقف ردیف هر تکرارگر (ایمپورت JSON یا POST دستکاری‌شده آپشن را باد نمی‌کند). */
 	private const MAX_ROWS = 200;
 
-	/** اجرای sanitize روی ردیف‌های تکرارگر و بازشماری آن‌ها. */
 	/**
-	 * Sanitize rows.
-	 *
+	 * اجرای sanitize روی ردیف‌های تکرارگر و بازشماری آن‌ها.
 	 * @param mixed    $rows Rows.
 	 * @param callable $row_sanitizer Row sanitizer.
 	 * @return array<mixed>
@@ -231,10 +217,8 @@ final class OptionsSanitizer {
 		return $out;
 	}
 
-	/** ورودی اصلی sanitize یک تب. $from_form=true یعنی چک‌باکس غایب = خاموش. */
 	/**
-	 * Sanitize section.
-	 *
+	 * ورودی اصلی sanitize یک تب. $from_form=true یعنی چک‌باکس غایب = خاموش.
 	 * @param string       $section Section.
 	 * @param array<mixed> $input Input.
 	 * @param bool         $from_form From form.
@@ -260,10 +244,8 @@ final class OptionsSanitizer {
 		return array();
 	}
 
-	/** Sanitize کل ساختار (درون‌ریزی JSON). null اگر ورودی معتبر نباشد. */
 	/**
-	 * Sanitize all.
-	 *
+	 * Sanitize کل ساختار (درون‌ریزی JSON). null اگر ورودی معتبر نباشد.
 	 * @param mixed $input Input.
 	 * @return array<mixed>|null
 	 */
@@ -889,10 +871,8 @@ final class OptionsSanitizer {
 		return false === $json ? '{}' : $json;
 	}
 
-	/** درون‌ریزی: خروجی sanitize_all یا null اگر JSON معتبر نباشد. */
 	/**
-	 * Sanitize import.
-	 *
+	 * درون‌ریزی: خروجی sanitize_all یا null اگر JSON معتبر نباشد.
 	 * @param string $json Json.
 	 * @return array<mixed>|null
 	 */
@@ -911,10 +891,8 @@ final class OptionsSanitizer {
 		return self::sanitize_all( $decoded );
 	}
 
-	/** سقف عمق (۲۴) و تعداد گره (۲۰۰۰۰) برای JSON درون‌ریزی — ورودی واقعی بسیار کوچک‌تر است. */
 	/**
-	 * Import exceeds limits.
-	 *
+	 * سقف عمق (۲۴) و تعداد گره (۲۰۰۰۰) برای JSON درون‌ریزی — ورودی واقعی بسیار کوچک‌تر است.
 	 * @param array<mixed> $value Value.
 	 * @return bool
 	 */

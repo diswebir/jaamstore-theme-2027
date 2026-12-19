@@ -35,20 +35,16 @@ class StateController {
 	 */
 	private static array $dto_cache = array();
 
-	/** ثبت هوک rest_api_init. */
 	/**
-	 * Register.
-	 *
+	 * ثبت هوک rest_api_init.
 	 * @return void
 	 */
 	public static function register(): void {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
 	}
 
-	/** ثبت روت‌های state و products. */
 	/**
-	 * Register routes.
-	 *
+	 * ثبت روت‌های state و products.
 	 * @return void
 	 */
 	public static function register_routes(): void {
@@ -121,12 +117,6 @@ class StateController {
 	 * @param \WP_REST_Request $request
 	 * @return array<mixed>|\WP_Error
 	 */
-	/**
-	 * Handle post state.
-	 *
-	 * @param mixed $request Request.
-	 * @return array<mixed>|\WP_Error
-	 */
 	public static function handle_post_state( $request ) {
 		$session = SessionStore::load_for_request();
 		self::respond_headers( (string) $session['id'] );
@@ -160,12 +150,6 @@ class StateController {
 	 * @param \WP_REST_Request $request
 	 * @return array{products:array<int,array<string,mixed>>}
 	 */
-	/**
-	 * Handle products.
-	 *
-	 * @param mixed $request Request.
-	 * @return array<mixed>
-	 */
 	public static function handle_products( $request ): array {
 		$raw = is_object( $request ) ? (string) $request->get_param( 'ids' ) : '';
 		$ids = array();
@@ -189,10 +173,8 @@ class StateController {
 		return array( 'products' => $products );
 	}
 
-	/** تبدیل رفرنس‌های نرمال‌شده به DTOهای زنده (خروجی GET شبیه رفرنس). */
 	/**
-	 * Hydrate.
-	 *
+	 * تبدیل رفرنس‌های نرمال‌شده به DTOهای زنده (خروجی GET شبیه رفرنس).
 	 * @param array<mixed> $normalized Normalized.
 	 * @return array<mixed>
 	 */
@@ -226,10 +208,8 @@ class StateController {
 		);
 	}
 
-	/** وجود محصول منتشرشده (برای normalize). */
 	/**
-	 * Product exists.
-	 *
+	 * وجود محصول منتشرشده (برای normalize).
 	 * @param int $id Value.
 	 * @return bool
 	 */
@@ -246,10 +226,8 @@ class StateController {
 		return function_exists( 'wc_get_product' ) && (bool) wc_get_product( $id );
 	}
 
-	/** قابل سفارش بودن محصول (همان منطق DTO/اینکود فاز ۳). */
 	/**
-	 * Product can order.
-	 *
+	 * قابل سفارش بودن محصول (همان منطق DTO/اینکود فاز ۳).
 	 * @param int $id Value.
 	 * @return bool
 	 */
@@ -258,10 +236,8 @@ class StateController {
 		return null !== $dto && ! empty( $dto['can_order'] );
 	}
 
-	/** DTO محصول با کش درون‌درخواستی؛ null اگر محصول نباشد. */
 	/**
-	 * Dto for id.
-	 *
+	 * DTO محصول با کش درون‌درخواستی؛ null اگر محصول نباشد.
 	 * @param int $id Value.
 	 * @return array<mixed>|null
 	 */
@@ -280,10 +256,8 @@ class StateController {
 		return $dto;
 	}
 
-	/** هدرهای پاسخ نشست: Cache-Control خصوصی + کوکی تازه. */
 	/**
-	 * Respond headers.
-	 *
+	 * هدرهای پاسخ نشست: Cache-Control خصوصی + کوکی تازه.
 	 * @param string $session_id Session id.
 	 * @return void
 	 */
