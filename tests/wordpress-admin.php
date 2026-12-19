@@ -48,7 +48,7 @@ if (getenv('JAAM_NAV_HTML')) {
         'images'=>JaamStore\Admin\ThemeOptions\StudioPresets::all(),
     ]));
 }
-$expect(substr_count($panel,'data-tab=') === 12,'rendered tab count');
+$expect(substr_count($panel,'data-tab=') === 13,'rendered tab count');
 // Exercise WordPress upload handling and attachment cleanup without remote media.
 $tmp = wp_tempnam('jaam.png');
 copy(get_theme_file_path('assets/images/fallbacks/product-xiaomi.png'), $tmp);
@@ -160,12 +160,35 @@ $legacy=$backup;
 $legacy['version']=1;
 unset($legacy['settings']['labels'],$legacy['settings']['appearance'],$legacy['settings']['placements']);
 [, $result]=$send('import',$legacy,AjaxHandlers::revision());
-$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===4,'legacy import retains current design');
+$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===5,'legacy import retains current design');
 $older=$backup;
 $older['version']=2;
 unset($older['settings']['masthead'],$older['settings']['footbuilder']);
 [, $result]=$send('import',$older,AjaxHandlers::revision());
 $expect($result['success'] && !jaam_settings('masthead')['enabled'],'version two import');
+$type=jaam_settings('typography');
+$type['base']['family']='naskh';
+$type['base']['desktop']='v18';
+$type['card']['mobile']='v14';
+$type['article']['leading']='v220';
+$type['price']['weight']='v700';
+$contact=jaam_settings('contact');
+$contact['email']='bulk@example.org';
+[, $result]=$send('bulk',['typography'=>$type,'contact'=>$contact],AjaxHandlers::revision());
+$expect($result['success'] && jaam_settings('contact')['email']==='bulk@example.org','bulk sections');
+$css=JaamStore\Setup\Enqueue::design();
+$expect(str_contains($css,'font-family:JaamNaskh') && str_contains($css,'line-height:2.2') && str_contains($css,'font-weight:700') && str_contains($css,'@media(max-width:959px){body .product-card .card-data h3{font-size:14px}}'),'scoped typography');
+$invalidType=$type;
+$invalidType['base']['family']='bad;}body{display:none';
+$prior=AjaxHandlers::revision();
+[, $result]=$send('bulk',['contact'=>$backup['settings']['contact'],'typography'=>$invalidType],$prior);
+$expect(!$result['success'] && AjaxHandlers::revision()===$prior,'reject entire invalid batch');
+$v4=$backup;
+$v4['version']=4;
+unset($v4['settings']['typography']);
+[, $result]=$send('import',$v4,AjaxHandlers::revision());
+$expect($result['success'] && jaam_settings('typography')===$type,'legacy import keeps fonts');
+[, $result]=$send('import',$backup,AjaxHandlers::revision());
 $v3=$backup;
 $v3['version']=3;
 foreach (['masthead','footbuilder'] as $section) {

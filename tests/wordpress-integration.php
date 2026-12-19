@@ -82,7 +82,7 @@ foreach (['مقایسه'=>'compare','وبلاگ'=>'blog','لیست-علاقه-م
           'قوانین-و-مقررات'=>'terms','مجوز-ها'=>'licenses','ارتباط-با-ما'=>'contact'] as $path=>$key) {
     $expect(Permalinks::route('/'.rawurlencode($path).'/') === $key && jaam_page_url($key),'alias '.$path);
 }
-$expect(count(OptionsSchema::TABS) === 12,'tab count');
+$expect(count(OptionsSchema::TABS) === 13,'tab count');
 foreach (['page','post','product'] as $type) { $expect(!use_block_editor_for_post_type($type),$type); }
 $expect(!wp_use_widgets_block_editor(),'widget editor');
 update_option('woocommerce_currency','IRR');

@@ -42,7 +42,7 @@ const assert = require('node:assert/strict');
         await page.waitForSelector('.media-modal', { state: 'hidden' });
         for (const width of [375, 1280]) {
           await page.setViewportSize({ width, height: 850 });
-          for (const tab of ['appearance', 'labels', 'placements', 'masthead', 'footbuilder', 'brand', 'header', 'home', 'shop', 'tools', 'contact', 'orders']) {
+          for (const tab of ['appearance', 'labels', 'placements', 'typography', 'masthead', 'footbuilder', 'brand', 'header', 'home', 'shop', 'tools', 'contact', 'orders']) {
             await page.click(`nav a[href="#${tab}"]`);
             await page.waitForSelector(`[data-tab=${tab}]:visible`);
             await page.evaluate(() =>

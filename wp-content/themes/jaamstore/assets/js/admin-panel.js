@@ -341,7 +341,68 @@
       }
     }
   }
+  function typeStudio(body,schema,data,sync) {
+    const controls = el(body,'div','j-type-controls');
+    const sample = el(controls,'input');
+    sample.placeholder = __('متن دلخواه برای آزمایش فونت','jaamstore');
+    sample.setAttribute('aria-label',sample.placeholder);
+    const sampleText = __('فروشگاه فارسی • انتخاب هوشمند ۱۲۳۴۵۶۷۸۹۰','jaamstore');
+    const previews = [];
+    let mobile = false;
+    const refresh = () => previews.forEach(update => update());
+    sample.oninput = refresh;
+    const device = button(controls,__('پیش‌نمایش موبایل','jaamstore'),() => {
+      mobile = !mobile;
+      device.setAttribute('aria-pressed',String(mobile));
+      device.textContent = mobile ? __('پیش‌نمایش دسکتاپ','jaamstore') : __('پیش‌نمایش موبایل','jaamstore');
+      refresh();
+    });
+    const jump = el(body,'div','j-type-jump');
+    const grid = el(body,'div');
+    const changed = () => { refresh(); sync(); };
+    fields(grid,schema,data,changed);
+    for (const [key,spec] of Object.entries(schema)) {
+      const group = grid.querySelector(`[data-field="${key}"]`);
+      group.tabIndex = -1;
+      button(jump,spec.label,() => { group.focus(); group.scrollIntoView({block:'center'}); });
+      const preview = el(group,'div','j-type-sample');
+      const tools = el(group,'div','j-type-tools');
+      function patch(values) {
+        for (const [name,value] of Object.entries(values)) {
+          const input = group.querySelector(`[data-field="${name}"] select`);
+          if (input && Object.hasOwn(spec.rules[name].rules,value)) { input.value = value; data[key][name] = value; }
+        }
+        changed();
+      }
+      if (key !== 'base') button(tools,__('کپی از متن پایه','jaamstore'),() => patch(data.base));
+      button(tools,__('بازنشانی این قلم','jaamstore'),() => patch(Object.fromEntries(Object.keys(spec.rules).map(k => [k,'auto']))));
+      previews.push(() => {
+        const s = data[key];
+        const value = name => s[name] === 'auto' ? '' : s[name].slice(1);
+        const size = value(mobile ? 'mobile' : 'desktop');
+        preview.textContent = sample.value || sampleText;
+        Object.assign(preview.style,{
+          fontFamily:spec.stacks[s.family] || spec.stacks[data.base.family] || spec.stacks.vazir,
+          fontSize:(size || (key === 'heading' ? 26 : 16))+'px',
+          fontWeight:value('weight') || (key === 'heading' ? '700' : '400'),
+          lineHeight:value('leading') ? String(Number(value('leading'))/100) : '1.8',
+          wordSpacing:(value('words') || 0)+'px',maxWidth:mobile ? '360px' : '100%',
+        });
+      });
+    }
+    refresh();
+  }
   function markDirty() {
+    const pending = panel?.querySelector('.j-pending');
+    if (pending) {
+      pending.replaceChildren();
+      panel.querySelector('[data-tool=bulk]').disabled = !dirty.size;
+      if (!dirty.size) pending.textContent = __('تغییر ذخیره‌نشده‌ای ندارید','jaamstore');
+      for (const key of dirty) {
+        const link = panel.querySelector(`nav a[href="#${key}"]`);
+        if (link) el(pending,'a','',link.textContent).href = link.hash;
+      }
+    }
     panel?.querySelectorAll('nav a').forEach(a => a.toggleAttribute('data-unsaved',dirty.has(a.hash.slice(1))));
   }
   document.querySelectorAll('.jaam-fields').forEach(root => {
@@ -350,6 +411,11 @@
     const schema = JSON.parse(root.dataset.schema);
     const initial = JSON.parse(hidden.value);
     const body = el(root,'div');
+    let snapshot;
+    const bar = root.closest('[data-tab]')?.querySelector('.j-bar');
+    if (bar) button(bar,__('لغو تغییرات این بخش','jaamstore'),() => {
+      if (dirty.has(key) && confirm(__('تغییرات ذخیره‌نشده این بخش لغو شوند؟','jaamstore'))) render(JSON.parse(snapshot));
+    });
     function render(data) {
       if ($(body).hasClass('ui-sortable')) $(body).sortable('destroy');
       body.onclick = null;
@@ -379,8 +445,9 @@
           fields(row(body,label,section),children,data[section],sync);
         }
         sortable(body,keys => { data = Object.fromEntries(keys.map(k => [k,data[k]])); sync(); });
-      } else fields(body,schema,data,sync);
-      sync(); baseline = hidden.value; hidden.disabled = false; ready = true; dirty.delete(key); markDirty();
+      } else if (key === 'typography') typeStudio(body,schema,data,sync);
+      else fields(body,schema,data,sync);
+      sync(); snapshot = baseline = hidden.value; hidden.disabled = false; ready = true; dirty.delete(key); markDirty();
     }
     render(structuredClone(initial));
     editors.set(key,{render,hidden,schema});
@@ -447,13 +514,16 @@
     if (['import','reset'].includes(op) && !confirm(__('مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
     const controls = panel.querySelector('.j-layout');
     if (controls.inert) return;
-    if (op === 'save') {
-      const invalid = panel.querySelector('[data-tab]:not([hidden]) :invalid');
+    const batch = op === 'bulk' ? [...dirty] : [tab];
+    if (!batch.length) return;
+    if (op === 'save' || op === 'bulk') {
+      const invalid = batch.map(key => panel.querySelector(`[data-tab="${key}"] :invalid`)).find(Boolean);
       if (invalid) {
         for (let node = invalid.parentElement; node !== panel; node = node.parentElement) {
           if (node.matches('details')) node.open = true;
         }
-        invalid.reportValidity();
+        location.hash = invalid.closest('[data-tab]').dataset.tab;
+        navigate(); invalid.reportValidity();
         return;
       }
     }
@@ -470,14 +540,14 @@
         notify(`بازسازی کامل شد: ${count} محصول`);
       } else {
         if (file && file.size > config.maxBytes) throw Error(__('حداکثر حجم فایل یک مگابایت است.','jaamstore'));
-        const json = file ? await file.text() : op === 'reset' ? '{}' : editors.get(tab).hidden.value;
+        const json = op === 'bulk' ? JSON.stringify(Object.fromEntries(batch.map(key => [key,JSON.parse(editors.get(key).hidden.value)]))) : file ? await file.text() : op === 'reset' ? '{}' : editors.get(tab).hidden.value;
         const detailSelector = `[data-tab="${tab}"] details:not(.j-variant details)`;
         const open = op === 'save' ? [...panel.querySelectorAll(detailSelector)].map(row => row.open) : [];
         if (file) {
           try { JSON.parse(json); } catch { throw Error(__('فایل پشتیبان JSON معتبر نیست.','jaamstore')); }
         }
         const {settings:data,revision} = await request(op,{tab,json});
-        const keys = op === 'import' ? [...editors.keys()] : [tab];
+        const keys = op === 'import' ? [...editors.keys()] : batch;
         if (!revision || typeof revision !== 'string' || keys.some(key => {
           const tabData = data?.[key];
           const {schema} = editors.get(key);
@@ -487,13 +557,22 @@
         }))
           throw Error(__('پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید.','jaamstore'));
         config.revision = revision;
-        for (const key of op === 'import' ? Object.keys(data) : [tab]) editors.get(key)?.render(data[key]);
+        for (const key of keys) editors.get(key)?.render(data[key]);
         if (open.length) panel.querySelectorAll(detailSelector).forEach((row,i) => { row.open = !!open[i]; });
         notify(__('تنظیمات با موفقیت ذخیره شد.','jaamstore'));
       }
     } catch (error) { notify(error.message); }
     finally { controls.inert = false; }
   }
+  document.addEventListener('keydown',event => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || document.querySelector('dialog[open]')) return;
+    if (event.code === 'KeyK' && finder) { event.preventDefault(); finder.focus(); finder.select(); }
+    if (event.code === 'KeyS' && !event.repeat) {
+      event.preventDefault();
+      const active = tabs.find(t => !t.hidden);
+      if (active && dirty.has(active.dataset.tab)) run('save');
+    }
+  });
   panel.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => run(b.dataset.tool));
   panel.querySelector('.j-tools [type=file]').onchange = event => {
     const file = event.target.files[0]; if (file) run('import',file); event.target.value = '';

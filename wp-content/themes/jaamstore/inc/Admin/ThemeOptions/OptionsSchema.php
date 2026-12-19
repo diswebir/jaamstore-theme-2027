@@ -15,6 +15,7 @@ final class OptionsSchema {
 		'home'        => 'صفحه اصلی',
 		'shop'        => 'فروشگاه و ویژگی‌ها',
 		'orders'      => 'ثبت و پیگیری سفارش',
+		'typography'  => 'فونت و تایپوگرافی',
 		'appearance'  => 'ظاهر و چیدمان',
 		'labels'      => 'متن‌های فروشگاه',
 		'placements'  => 'بنرها و محتوای سفارشی',
@@ -35,6 +36,7 @@ final class OptionsSchema {
 			'home'        => __( 'صفحه اصلی', 'jaamstore' ),
 			'shop'        => __( 'فروشگاه و ویژگی‌ها', 'jaamstore' ),
 			'orders'      => __( 'ثبت و پیگیری سفارش', 'jaamstore' ),
+			'typography'  => __( 'فونت و تایپوگرافی', 'jaamstore' ),
 			'appearance'  => __( 'ظاهر و چیدمان', 'jaamstore' ),
 			'labels'      => __( 'متن‌های فروشگاه', 'jaamstore' ),
 			'placements'  => __( 'بنرها و محتوای سفارشی', 'jaamstore' ),
@@ -336,6 +338,7 @@ final class OptionsSchema {
 			),
 		);
 		$schema               += Customization::fields();
+		$schema['typography']  = Typography::fields();
 		$schema['masthead']    = FrameSchema::fields( true );
 		$schema['footbuilder'] = FrameSchema::fields( false );
 		return $schema;

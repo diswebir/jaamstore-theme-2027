@@ -39,7 +39,7 @@ final class OptionsPage {
 			wp_enqueue_style( 'wp-color-picker' );
 			$deps[] = 'wp-color-picker';
 		}
-		wp_enqueue_style( 'jaam-fonts', get_theme_file_uri( 'assets/css/fonts.css' ), array(), '1.0.0' );
+		wp_enqueue_style( 'jaam-fonts', get_theme_file_uri( 'assets/css/fonts.css' ), array(), filemtime( get_theme_file_path( 'assets/css/fonts.css' ) ) );
 		wp_enqueue_style( 'jaam-panel', get_theme_file_uri( 'assets/css/admin-panel.css' ), array( 'jaam-fonts' ), filemtime( get_theme_file_path( 'assets/css/admin-panel.css' ) ) );
 		wp_enqueue_script( 'jaam-panel', get_theme_file_uri( 'assets/js/admin-panel.js' ), $deps, filemtime( get_theme_file_path( 'assets/js/admin-panel.js' ) ), true );
 		wp_set_script_translations( 'jaam-panel', 'jaamstore', get_template_directory() . '/languages' );
@@ -70,6 +70,12 @@ final class OptionsPage {
 				<input type="search" id="jaam-find" autocomplete="off" aria-controls="jaam-matches" placeholder="<?php esc_attr_e( 'مثلاً رنگ اصلی یا متن دکمه', 'jaamstore' ); ?>">
 				<div id="jaam-matches" aria-live="polite" hidden></div>
 			</div>
+			<div class="j-workbench">
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'مشاهده سایت ↗', 'jaamstore' ); ?></a>
+				<span><?php esc_html_e( 'جستجو: Ctrl + K • ذخیره بخش: Ctrl + S', 'jaamstore' ); ?></span>
+				<div class="j-pending" aria-live="polite"></div>
+				<button type="button" class="button button-primary" data-tool="bulk" disabled><?php esc_html_e( 'ذخیره همه تغییرات', 'jaamstore' ); ?></button>
+			</div>
 			<div class="j-layout">
 				<nav aria-label="<?php esc_attr_e( 'تنظیمات جم استور', 'jaamstore' ); ?>">
 					<?php foreach ( OptionsSchema::tabs() as $key => $label ) : ?>
@@ -94,6 +100,9 @@ final class OptionsPage {
 							<?php if ( isset( $schema[ $key ]['desktop']['compact'] ) ) : ?>
 								<p><?php esc_html_e( 'برای جابه‌جایی، نام هر جزء را بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید. پیش‌نمایش، ترتیب اجزا را نشان می‌دهد؛ محتوای خالی نمایش داده نمی‌شود. تغییرات پس از ذخیره اعمال می‌شوند.', 'jaamstore' ); ?></p>
 								<p><?php esc_html_e( 'منوها، اطلاعات تماس و برند از تنظیمات مشترک خوانده می‌شوند. برای فوتر، نمایش را در بخش ظاهر نیز فعال کنید. در ویرایش هر برگه می‌توانید انتخاب عمومی را تغییر دهید.', 'jaamstore' ); ?></p>
+							<?php endif; ?>
+							<?php if ( 'typography' === $key ) : ?>
+								<p><?php esc_html_e( 'وزیرمتن و دو فونت نوتو از خود قالب بارگذاری می‌شوند. فونت سیستم و تاهوما به دستگاه کاربر بستگی دارند. پیش‌فرض، قواعد واکنش‌گرای قالب را حفظ می‌کند. نسخ تا وزن ۷۰۰ را پشتیبانی می‌کند.', 'jaamstore' ); ?></p>
 							<?php endif; ?>
 							<?php Fields::render( $key, $schema[ $key ], jaam_settings( $key ) ); ?>
 							<div class="j-bar">

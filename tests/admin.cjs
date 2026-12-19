@@ -29,7 +29,16 @@ w.HTMLDialogElement.prototype.close = function () {
   this.onclose();
 };
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/admin-panel.js', 'utf8'));
-assert.equal(all('[data-tab]').length, 12);
+assert.equal(all('[data-tab]').length, 13);
+const fontRoot = '[data-tab=typography] [data-field=base] ';
+const family = one(fontRoot+'[data-field=family] select');
+family.value='sans'; family.onchange();
+assert.match(one(fontRoot+'.j-type-sample').style.fontFamily,/JaamSans/);
+assert.ok(one('.j-pending a[href="#typography"]'));
+assert.equal(one('[data-tool=bulk]').disabled,false);
+one(fontRoot+'.j-type-tools button').click();
+assert.equal(family.value,'auto');
+assert.equal(one('[data-tool=bulk]').disabled,true);
 for (const key of ['masthead','footbuilder']) {
   const panel = one(`[data-tab="${key}"]`);
   const read = () => JSON.parse(panel.querySelector('.jaam-fields > input').value);
@@ -88,5 +97,5 @@ assert.match(one('[data-tab=brand] .jaam-fields > input').value, /store\//);
   w.fetch = async () => ({ok:true, json:async () => ({success:true, data:{revision:"saved", settings:{brand:JSON.parse(original)}}})});
   await one("[data-tab=brand] [data-tool=save]").onclick();
   assert.equal(w.JaamAdmin.revision, "saved");
-  console.log('Twelve tabs, serialized home order, gallery and failed saves OK');
+  console.log('Thirteen tabs, serialized home order, gallery and failed saves OK');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());

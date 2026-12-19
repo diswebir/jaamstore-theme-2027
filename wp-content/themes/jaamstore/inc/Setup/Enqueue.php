@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace JaamStore\Setup;
+use JaamStore\Admin\ThemeOptions\Typography;
 
 /** Load only the assets needed by the current view. */
 final class Enqueue {
@@ -17,7 +18,7 @@ final class Enqueue {
 		}
 		return ':root{' . $vars . '}body{background-color:var(--background,white);font-size:' . jaam_dimension( 'size' ) . 'px}' .
 			'@media(min-width:1281px){:root{--wrap:min(91.3vw,' . jaam_dimension( 'width' ) . 'px)}' .
-			'body .product-grid.shop-product-grid:not(.as-list){grid-template-columns:repeat(' . jaam_dimension( 'columns' ) . ',minmax(0,1fr))}}';
+			'body .product-grid.shop-product-grid:not(.as-list){grid-template-columns:repeat(' . jaam_dimension( 'columns' ) . ',minmax(0,1fr))}}' . Typography::css();
 	}
 
 	/** Register the hooks and filters for this service. */
@@ -25,8 +26,10 @@ final class Enqueue {
 		add_action(
 			'wp_head',
 			static function () {
-				$font = get_theme_file_uri( 'assets/fonts/vazirmatn/vazirmatn-arabic-wght-normal.woff2' );
-				printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>', esc_url( $font ) );
+				if ( Typography::preload() ) {
+					$font = get_theme_file_uri( 'assets/fonts/' . Typography::preload() );
+					printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>', esc_url( $font ) );
+				}
 				$favicon = \JaamStore\Admin\ThemeOptions\StudioPresets::url( jaam_settings( 'brand' )['favicon'] );
 				if ( $favicon ) {
 					remove_action( 'wp_head', 'wp_site_icon', 99 );

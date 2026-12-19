@@ -77,3 +77,29 @@
 .j-step {border:0;background:#f2f5fa;cursor:pointer;padding:5px}
 .j-step:disabled {opacity:.4}
 .j-chip select {font-size:12px}
+/* Settings workspace */
+.jaam-panel{--edge:#dce2eb;--panel-ink:#17253b;--panel-soft:#f4f7fb;color:var(--panel-ink)}
+.jaam-panel h1{letter-spacing:-.6px}
+.j-workbench,.j-pending,.j-type-tools,.j-type-jump,.j-type-controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.j-workbench{padding:14px 18px;margin-bottom:18px;border:1px solid var(--edge);border-radius:14px;background:#fff;box-shadow:0 4px 16px #17253b06}
+.j-workbench>span,.j-pending{font-size:12px;color:#52647c}
+.j-workbench a{text-decoration:none;font-weight:600}
+.j-pending{margin-inline-start:auto}
+.j-pending a{padding:3px 9px;background:#fff5cf;color:#705400;border-radius:8px}
+.j-layout nav{background:var(--panel-ink);box-shadow:0 8px 22px #17253b12}
+.j-layout nav a{padding:10px 13px}
+.j-layout section{box-shadow:0 3px 14px #17253b08}
+.j-layout section>h2{font-size:19px;line-height:1.7}
+.j-layout .j-bar{border-top:1px solid var(--edge);box-shadow:0 -9px 16px #18263706}
+.j-bar button:not(:first-child){background:#eff3f8;color:var(--panel-ink)}
+.j-bar button[data-tool=reset]{color:#a02a36;background:#fff2f2}
+.j-bar button:hover{filter:brightness(.96)}
+.j-type-controls{padding:12px;border-radius:12px;background:var(--panel-ink);position:sticky;top:34px;z-index:1}
+.j-type-controls input{flex:1 1 200px;min-width:0;max-width:100%;padding:6px 12px;border-radius:7px}
+.j-type-jump{margin:14px 0 22px}
+.j-type-tools{margin-top:12px}
+.j-type-sample{margin:18px auto 0;background:white;text-align:center;padding:22px 12px;border:1px solid var(--edge);border-radius:12px;box-sizing:border-box;overflow-wrap:anywhere}
+[data-tab=typography] .j-group{padding:18px;background:var(--panel-soft);border:1px solid var(--edge);scroll-margin-top:120px}
+[data-tab=typography] .j-group>.j-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+[data-tab=typography] .j-group>strong{font-size:16px;border-inline-start:4px solid #f4c82f;padding-inline-start:10px}
+@media(max-width:782px){.j-type-controls{position:static}.j-workbench>span{display:none}.j-pending{margin-inline-start:0}.j-bar button{padding:8px 10px}.j-layout nav a{padding:7px 9px}}
