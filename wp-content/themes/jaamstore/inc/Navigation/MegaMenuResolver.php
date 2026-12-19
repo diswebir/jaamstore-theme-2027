@@ -147,7 +147,10 @@ final class MegaMenuResolver
                 if ($termId > 0) {
                     $term = get_term($termId, 'product_cat');
                     if ($term instanceof \WP_Term) {
-                        $url = $url !== '' ? $url : (string) get_term_link($term);
+                        $link = $url !== '' ? $url : get_term_link($term);
+                        if (!is_wp_error($link)) {
+                            $url = (string) $link;
+                        }
                         $title = $title !== '' ? $title : $term->name;
                     }
                 }

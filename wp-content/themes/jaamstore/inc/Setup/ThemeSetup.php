@@ -73,7 +73,18 @@ final class ThemeSetup
             wp_dequeue_style($style);
             wp_deregister_style($style);
         }
-        foreach (['wp-block-library', 'jquery', 'jquery-core', 'jquery-migrate'] as $script) {
+        $scripts = ['wp-block-library'];
+        // jQuery stays only where the WooCommerce interaction stack needs it:
+        // variations (jaam-variants → wc-add-to-cart-variation), the product
+        // gallery and AJAX add-to-cart. Everywhere else the storefront is ES6.
+        $woo = (function_exists('is_product') && is_product())
+            || (function_exists('is_woocommerce') && is_woocommerce())
+            || (function_exists('is_shop') && is_shop())
+            || is_search();
+        if (!$woo) {
+            $scripts = array_merge($scripts, ['jquery', 'jquery-core', 'jquery-migrate']);
+        }
+        foreach ($scripts as $script) {
             wp_dequeue_script($script);
             wp_deregister_script($script);
         }

@@ -146,7 +146,7 @@ namespace {
     function is_home() { return false; }
     function is_archive() { return false; }
     function is_search() { return false; }
-    function is_product() { return false; }
+    function is_product() { return is_singular('product'); }
     function is_shop() { return false; }
     function is_singular($types = '')
     {
@@ -528,6 +528,15 @@ namespace {
     check(!isset($GLOBALS['enqueued_scripts']['jquery']), 'jQuery is dequeued from the frontend');
     check(!isset($GLOBALS['enqueued_scripts']['jquery-migrate']), 'jquery-migrate is dequeued');
     check(isset($GLOBALS['enqueued_scripts']['jaam-ui']), 'theme scripts survive the strip');
+
+    // jQuery survives where the WooCommerce interaction stack needs it.
+    $GLOBALS['enqueued_scripts'] = ['jquery' => true, 'jquery-core' => true, 'jquery-migrate' => true, 'jaam-ui' => true, 'wp-block-library' => true];
+    $GLOBALS['query'] = ['singular' => true, 'type' => 'product', 'id' => 3, 'front' => false, 'template' => ''];
+    ThemeSetup::stripFrontend();
+    check(isset($GLOBALS['enqueued_scripts']['jquery']), 'jQuery survives on product pages for variations and gallery');
+    check(isset($GLOBALS['enqueued_scripts']['jquery-core']), 'jquery-core survives on product pages');
+    check(!isset($GLOBALS['enqueued_scripts']['wp-block-library']), 'block library still stripped on product pages');
+    $GLOBALS['query'] = ['singular' => false, 'type' => '', 'id' => 0, 'front' => true, 'template' => ''];
 
     $parts = apply_filters('document_title_parts', ['title' => 'صفحه', 'site' => 'قدیمی']);
     check($parts['site'] === 'جم استور', 'document title site comes from the identity name');
