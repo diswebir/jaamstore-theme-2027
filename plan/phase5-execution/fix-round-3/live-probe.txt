@@ -1,0 +1,30 @@
+fixture {"outer_id": 1596, "inner_id": 1595, "grand_id": 1592, "probe_ids": [1592, 1593, 1594, 1595, 1596, 1598, 1599, 1600], "outer2_id": 1600, "reindex_before": {"price_min": "987654321", "price_max": "987654321", "can_order": "0"}, "reindex_after": {"price_min": "987654321", "price_max": "987654321", "can_order": "0"}, "write_results": {"1598": "written", "1599": "written", "1600": "written"}, "index_count": 765, "index_tail": [{"product_id": "1600", "price_min": "987654321"}, {"product_id": "1599", "price_min": "987654321"}, {"product_id": "1598", "price_min": "1000"}, {"product_id": "1596", "price_min": null}, {"product_id": "1595", "price_min": null}, {"product_id": "1594", "price_min": "2000"}, {"product_id": "1592", "price_min": null}, {"product_id": "1591", "price_min": null}, {"product_id": "1590", "price_min": null}, {"product_id": "1589", "price_min": null}], "outer_path": "/product/probe-outer-group/", "normal_id": 11, "normal_path": "/product/apple-iphone-17-256-ch-not-active/", "brand": "anker", "tag_path": "/product-tag/probe-tag/", "pa_path": "/pa_probe-color/red/", "outer_index": {"product_id": "1596", "visibility": "visible", "price_min": null, "price_max": null}, "probe_index": [{"product_id": "1592", "visibility": "visible", "price_min": null, "price_max": null}, {"product_id": "1594", "visibility": "search", "price_min": "2000", "price_max": "2000"}, {"product_id": "1595", "visibility": "visible", "price_min": null, "price_max": null}, {"product_id": "1596", "visibility": "visible", "price_min": null, "price_max": null}], "save_ok": true, "system_ok": true, "warnings": ["برند «برند صفر پروب» هنوز محصول قابل‌نمایشی ندارد و در صفحه اصلی نشان داده نمی‌شود؛ با افزودن محصول، خودش ظاهر می‌شود."]}
+[PASS] fixture-options-save
+[PASS] fixture-daily-system-page
+[PASS] zero-brand-panel-warning — warnings=['برند «برند صفر پروب» هنوز محصول قابل\u200cنمایشی ندارد و در صفحه اصلی نشان داده نمی\u200cشود؛ با افزودن محصول، خودش ظاهر می\u200cشود.']
+[PASS] home-200-one-h1 — status=200 h1=1
+[PASS] home-nested-outer-inquiry-no-leak
+[PASS] home-catalog-note-renders
+[PASS] shop-inquiry-outer-no-leak — status=200
+[PASS] rest-nested-outer-price-null — price_toman=None
+[PASS] single-nested-outer-inquiry-no-leak — status=200
+[PASS] single-one-h1 — h1=1
+[PASS] single-normal-200 — status=200
+[PASS] gallery-dialog-lazy
+[PASS] gallery-thumb-srcset-64px
+[PASS] tag-archive-index-canonical-no-leak — status=200 path=/product-tag/probe-tag/
+[PASS] tag-archive-filtered-noindex — status=200
+[PASS] tag-archive-presentation-index — status=200
+[PASS] pa-archive-200-no-leak — status=200 path=/pa_probe-color/red/
+[PASS] brand-archive-200-no-leak — status=200
+[PASS] daily-200-no-leak — status=200 leaks=[] ctx=''
+[PASS] ancestor-reindex-grandchild-flip — before={'price_min': '987654321', 'price_max': '987654321', 'can_order': '0'} after={'price_min': None}
+[PASS] store-api-nested-outer-no-leak — status=200
+[PASS] store-api-list-no-leak — status=200 leaking_ids=[]
+[PASS] store-cart-nested-add-refused-no-leak — status=400 body='{"code":"woocommerce_rest_product_not_purchasable","message":"&quot;\\u06af\\u0631\\u0648\\u0647 \\u0628\\u06cc\\u0631\\u0648\\u0646\\u06cc \\u067e\\u0631\\u0648\\u0628&quot;'
+[PASS] sql-oracle-price-query-excludes-nested — ids=[1594, 14, 15, 13, 11, 12]
+[PASS] sql-oracle-widget-bounds-no-sentinel — bounds={'min_price': '0.0000', 'max_price': '450000000.0000'}
+[PASS] classic-onsale-excludes-nested — sale_ids=[11]
+cleanup _jaam_* meta for probe ids done
+[PASS] restore home=200 products=6
+RESULT 26/26

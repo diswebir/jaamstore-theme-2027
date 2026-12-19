@@ -158,6 +158,7 @@ trait PriceGuardHookManifest
     public static function resetRequestState(): void
     {
         self::$stateCache = [];
+        self::$resolving = [];
         self::$removedTitles = [];
         self::$priceOracleArmed = [];
         self::$classicOracleArmed = [];
@@ -176,7 +177,7 @@ trait PriceGuardHookManifest
         mixed $metaKey = null, mixed $metaValue = null
     ): void {
         if (in_array((string) $metaKey,
-            ['_jaam_price_mode', '_visibility'], true)) {
+            ['_jaam_price_mode', '_visibility', '_children'], true)) {
             self::$stateCache = [];
         }
     }
@@ -186,7 +187,8 @@ trait PriceGuardHookManifest
         mixed $ttIds = null, mixed $taxonomy = null,
         mixed $append = null, mixed $oldTtIds = null
     ): void {
-        if ('product_visibility' === (string) $taxonomy) {
+        if (in_array((string) $taxonomy,
+            ['product_visibility', 'product_type'], true)) {
             self::$stateCache = [];
         }
     }

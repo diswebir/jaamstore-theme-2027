@@ -12,6 +12,7 @@ require_once __DIR__ . '/PriceGuardCartWc.php';
 require_once __DIR__ . '/PriceGuardCorePrepare.php';
 require_once __DIR__ . '/PriceGuardFeedTextProbe.php';
 require_once __DIR__ . '/PriceGuardHookManifest.php';
+require_once __DIR__ . '/PriceGuardGroupedState.php';
 
 /**
  * Inquiry-price leak guard for native surfaces (JS-P3-T33 +
@@ -186,6 +187,10 @@ final class StoreApiPriceGuard
     /** @var array<int,array{public:bool,inquiry:bool}> */
     private static array $stateCache = [];
 
+    /** Ids whose aggregate state is being computed (fix3:
+     * grouped descendant recursion; revisiting = cycle). */
+    private static array $resolving = [];
+
     /** @var string[] Titles removed from the cart this request. */
     private static array $removedTitles = [];
 
@@ -238,8 +243,22 @@ final class StoreApiPriceGuard
                     array_values($parents));
             }
             foreach ($missing as $id) {
-                self::$stateCache[$id] =
-                    self::stateFromPost($id, $posts);
+                if (isset(self::$stateCache[$id])
+                    || isset(self::$resolving[$id])
+                    || count(self::$resolving) >= 32) {
+                    // Computed recursively, or a grouped
+                    // child cycle / depth overflow: the
+                    // re-entrant caller gets fail-closed
+                    // below and the ancestor walls.
+                    continue;
+                }
+                self::$resolving[$id] = true;
+                try {
+                    self::$stateCache[$id] =
+                        self::stateFromPost($id, $posts);
+                } finally {
+                    unset(self::$resolving[$id]);
+                }
             }
         }
         $out = [];
@@ -268,6 +287,8 @@ final class StoreApiPriceGuard
             if (function_exists('update_object_term_cache')) {
                 update_object_term_cache(
                     $chunk, 'product_visibility');
+                update_object_term_cache(
+                    $chunk, 'product_type');
             }
         }
         $posts = [];
@@ -311,10 +332,21 @@ final class StoreApiPriceGuard
         $mode = function_exists('get_post_meta')
             ? get_post_meta($effective, '_jaam_price_mode', true)
             : '';
-        return [
-            'public' => $public,
-            'inquiry' => 'inquiry' === (string) $mode,
-        ];
+        $inquiry = 'inquiry' === (string) $mode;
+        // Fix3 (audit r3 security): the resolved state of a
+        // grouped parent aggregates ALL descendants, not
+        // only direct children — a bad grandchild (inquiry /
+        // hidden / search-only / non-public / missing /
+        // cycle) makes every ancestor inquiry on every
+        // surface that resolves state (Store, cart/checkout,
+        // wc prepare, classic on-sale, core/feed). Public
+        // stays the product's own: it remains listed with
+        // the inquiry label, never dropped as non-public.
+        if (!$inquiry && !$isVariation) {
+            $inquiry = self::descendantBad(
+                self::childrenOf($effective));
+        }
+        return ['public' => $public, 'inquiry' => $inquiry];
     }
 
     private static function isHidden(int $id): bool
@@ -378,6 +410,21 @@ final class StoreApiPriceGuard
             $inquiry = 'inquiry' === (string) $object->get_meta(
                 '_jaam_price_mode');
         }
+        // Fix3: object path aggregates descendants too
+        // (Store add-to-cart validation, cart purchasable,
+        // wc/v3 prepare) — grouped children from the object,
+        // else `_children` meta; variable keeps variations.
+        $type = method_exists($object, 'get_type')
+            ? (string) $object->get_type() : '';
+        if (!$inquiry && $parentId <= 0
+            && 'variable' !== $type) {
+            $childIds = method_exists($object, 'get_children')
+                ? array_map('intval',
+                    (array) $object->get_children())
+                : self::childrenOf($id);
+            $inquiry = self::descendantBad(
+                array_values(array_filter($childIds)));
+        }
         return ['public' => $public, 'inquiry' => $inquiry];
     }
 
@@ -403,4 +450,5 @@ final class StoreApiPriceGuard
     use PriceGuardCorePrepare;
     use PriceGuardFeedTextProbe;
     use PriceGuardHookManifest;
+    use PriceGuardGroupedState;
 }

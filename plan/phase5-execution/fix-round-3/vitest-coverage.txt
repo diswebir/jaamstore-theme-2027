@@ -1,0 +1,266 @@
+
+> jaamstore-theme-2027@0.0.0 test:coverage:js
+> vitest run --coverage && node scripts/check-coverage.mjs --js coverage/js/coverage-summary.json
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/hatch/workspace/jaamstore-muse-edite[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m tests/js/phase4-fix1.test.mjs [2m([22m[2m4 tests[22m[2m)[22m[33m 6548[2mms[22m[39m
+   [32m✓[39m phase4 fix1 JS [2m(4)[22m
+     [33m[2m✓[22m[39m release package ships minified JS inside the §7 cap (QA audit 3)[33m 6523[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round2-a.test.mjs [2m([22m[2m77 tests[22m[2m)[22m[33m 6302[2mms[22m[39m
+   [32m✓[39m JS budget: complete graph, route entries, panel JS [2m(3)[22m
+     [33m[2m✓[22m[39m module entries are registered and each graph fits its route cap[33m 4600[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round3-c.test.mjs [2m([22m[2m31 tests[22m[2m)[22m[33m 18623[2mms[22m[39m
+   [32m✓[39m bundle url() rebase blind spots (audit r3 SEO §2) [2m(9)[22m
+     [33m[2m✓[22m[39m every reference in every built bundle resolves (independent extractor)[33m 1491[2mms[22m[39m
+     [33m[2m✓[22m[39m build-css main(): builds to a temp root, --check green, drift red[33m 3185[2mms[22m[39m
+   [32m✓[39m dev derivative sync + packager dedupe (audit r3 SEO §5) [2m(4)[22m
+     [33m[2m✓[22m[39m packager skips dev copies, injects built derivatives once, minifies JS[33m 306[2mms[22m[39m
+   [32m✓[39m content-tied asset version (audit r3 SEO §3) [2m(3)[22m
+     [33m[2m✓[22m[39m sync main() on a temp theme: sync then --check green[33m 406[2mms[22m[39m
+   [32m✓[39m JS minify safety + measured saving (audit r3 SEO §3) [2m(3)[22m
+     [33m[2m✓[22m[39m every graph file minifies to parseable JS; factories still import[33m 4678[2mms[22m[39m
+     [33m[2m✓[22m[39m measured graph: minified gzip well under tightest §7 cap[33m 7913[2mms[22m[39m
+   [32m✓[39m §7 request count + no-jQuery static evidence (audit r3 SEO §6) [2m(2)[22m
+     [33m[2m✓[22m[39m no theme/core PHP enqueues jquery on any route[33m 322[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-panel-dom.test.mjs [2m([22m[2m37 tests[22m[2m)[22m[33m 1382[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round1-b.test.mjs [2m([22m[2m61 tests[22m[2m)[22m[33m 1512[2mms[22m[39m
+   [32m✓[39m CSS bundle pipeline: delivered file under route cap (T23) [2m(14)[22m
+     [33m[2m✓[22m[39m committed bundles are byte-identical to a fresh deterministic build[33m 1180[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round4-c.test.mjs [2m([22m[2m9 tests[22m[2m)[22m[33m 487[2mms[22m[39m
+   [32m✓[39m fix round 4 C: woo template version gate edges [2m(5)[22m
+     [33m[2m✓[22m[39m CLI exits 0 green on the real theme, 1 red on drift[33m 400[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round2-d.test.mjs [2m([22m[2m36 tests[22m[2m)[22m[33m 375[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round5-c.test.mjs [2m([22m[2m14 tests[22m[2m)[22m[33m 365[2mms[22m[39m
+ [32m✓[39m tests/js/phase5-fix1.test.mjs [2m([22m[2m8 tests[22m[2m)[22m[32m 204[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round4-b.test.mjs [2m([22m[2m26 tests[22m[2m)[22m[33m 13490[2mms[22m[39m
+   [32m✓[39m JS minifier semantic safety (audit r4 architect #2 / SEO #2) [2m(7)[22m
+     [33m[2m✓[22m[39m parse gate fails loudly on corrupt output; current graph parses + fits cap[33m 8916[2mms[22m[39m
+     [33m[2m✓[22m[39m packager collect refuses unparseable shipped JS[33m 497[2mms[22m[39m
+   [32m✓[39m UX edges: 44px, focus ring, editor fallback (audit r4 UX §1/§4, SEO §5) [2m(3)[22m
+     [33m[2m✓[22m[39m editor fallback pulls tokens once (no @import double-pull)[33m 1119[2mms[22m[39m
+   [32m✓[39m axe shop/single templates + suite stale disposition (audit r4 UX §5) [2m(2)[22m
+     [33m[2m✓[22m[39m harness renders both woo shells with skip-link/#main/one h1[33m 2607[2mms[22m[39m
+ [32m✓[39m tests/js/phase5-e-coverage.test.mjs [2m([22m[2m9 tests[22m[2m)[22m[33m 415[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round4-b.test.mjs [2m([22m[2m14 tests[22m[2m)[22m[33m 398[2mms[22m[39m
+ [32m✓[39m tests/js/step2-css.test.mjs [2m([22m[2m23 tests[22m[2m)[22m[32m 189[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round3-b.test.mjs [2m([22m[2m10 tests[22m[2m)[22m[32m 276[2mms[22m[39m
+ [32m✓[39m tests/js/phase3-fix-integration.test.mjs [2m([22m[2m3 tests[22m[2m)[22m[32m 103[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round3-d.test.mjs [2m([22m[2m20 tests[22m[2m)[22m[32m 193[2mms[22m[39m
+ [32m✓[39m tests/js/package-theme.test.mjs [2m([22m[2m14 tests[22m[2m)[22m[33m 34146[2mms[22m[39m
+   [32m✓[39m packageTheme [2m(6)[22m
+     [33m[2m✓[22m[39m packs the theme, applies .distignore and injects all 34 derivatives[33m 9611[2mms[22m[39m
+     [33m[2m✓[22m[39m fails when a derivative was not built[33m 3195[2mms[22m[39m
+     [33m[2m✓[22m[39m fails when an original sits in the theme tree outside assets-src[33m 2998[2mms[22m[39m
+     [33m[2m✓[22m[39m fails when a renamed original sits in the theme tree (content hash)[33m 3010[2mms[22m[39m
+     [33m[2m✓[22m[39m dev-copy derivative in theme tree is skipped; built derivative wins[33m 6187[2mms[22m[39m
+   [32m✓[39m main [2m(1)[22m
+     [33m[2m✓[22m[39m packages and verifies via CLI args, and reports failures as exit 1[33m 8995[2mms[22m[39m
+ [32m✓[39m tests/js/build-image-derivatives.test.mjs [2m([22m[2m21 tests[22m[2m)[22m[32m 215[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round6-b.test.mjs [2m([22m[2m13 tests[22m[2m)[22m[32m 129[2mms[22m[39m
+ [32m✓[39m tests/js/phase5-b.test.mjs [2m([22m[2m4 tests[22m[2m)[22m[32m 195[2mms[22m[39m
+ [32m✓[39m tests/js/phase5-fix2.test.mjs [2m([22m[2m12 tests[22m[2m)[22m[32m 207[2mms[22m[39m
+ [32m✓[39m tests/js/phase4-header-search.test.mjs [2m([22m[2m17 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+[90mstdout[2m | tests/js/phase2-fix-round5-e.test.mjs[2m > [22m[2mfix round 5 E: GW9 growth-cap gate[2m > [22m[2mgrowth over baseline+50 fails with a named failure
+[22m[39mgrowth-cap wp-content/plugins/jaamstore-core/src/Pricing/PricingHooks.php: baseline 2302, current 2302, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Roles/MetaCapGuard.php: baseline 3019, current 3019, delta +0 (cap +50)
+growth-cap wp-content/themes/jaamstore/inc/Admin/Panel.php: baseline 1578, current 1618, delta +40 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Pricing/RestDispatchGuard.php: baseline 505, current 505, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Pricing/TypeClearSync.php: baseline 450, current 450, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Pricing/PostSavePriceReview.php: baseline 375, current 375, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Pricing/GroupedChildSync.php: baseline 439, current 439, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Pricing/ParentPriceSync.php: baseline 338, current 338, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Pricing/ProductTypeSlug.php: baseline 84, current 84, delta +0 (cap +50)
+growth-cap wp-content/themes/jaamstore/inc/Admin/PanelOnboarding.php: baseline 207, current 207, delta +0 (cap +50)
+growth-cap wp-content/themes/jaamstore/inc/Admin/PanelSearch.php: baseline 179, current 182, delta +3 (cap +50)
+growth-cap wp-content/themes/jaamstore/inc/Admin/PriceEditor.php: baseline 1900, current 1900, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/AttributeCapacity.php: baseline 98, current 98, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/AttributeMapper.php: baseline 286, current 286, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BackfillRunner.php: baseline 364, current 364, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BackfillScheduler.php: baseline 300, current 300, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BackfillState.php: baseline 21, current 21, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BackfillWpState.php: baseline 42, current 42, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BrandAliases.php: baseline 86, current 86, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BrandResolver.php: baseline 157, current 157, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheCatalog.php: baseline 571, current 614, delta +43 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheDegraded.php: baseline 15, current 15, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheGenerations.php: baseline 47, current 47, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheInMemoryGenerations.php: baseline 40, current 40, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheInMemoryStore.php: baseline 68, current 68, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheSqlGenerations.php: baseline 84, current 84, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheStore.php: baseline 27, current 27, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheWpStore.php: baseline 409, current 413, delta +4 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CatalogWiring.php: baseline 628, current 663, delta +35 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoBadge.php: baseline 34, current 34, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoBrand.php: baseline 31, current 31, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoCatalogProvider.php: baseline 315, current 315, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoImage.php: baseline 38, current 38, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoMetaDecoder.php: baseline 227, current 227, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoPrice.php: baseline 54, current 54, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoProductAdapter.php: baseline 297, current 297, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoProductCard.php: baseline 52, current 52, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoProductDetail.php: baseline 53, current 53, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoProductSummary.php: baseline 40, current 40, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexBuilder.php: baseline 319, current 325, delta +6 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexDb.php: baseline 45, current 45, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexHash.php: baseline 35, current 35, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexHooks.php: baseline 270, current 300, delta +30 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexInMemoryDb.php: baseline 85, current 87, delta +2 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexQueue.php: baseline 107, current 107, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexSchema.php: baseline 176, current 180, delta +4 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexService.php: baseline 453, current 453, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexSource.php: baseline 54, current 54, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexTokenizer.php: baseline 54, current 54, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexWooSource.php: baseline 464, current 498, delta +34 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexWpdb.php: baseline 224, current 235, delta +11 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexWriter.php: baseline 233, current 237, delta +4 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/NormalizeAliases.php: baseline 114, current 114, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/Normalizer.php: baseline 306, current 306, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/QueryCollection.php: baseline 587, current 599, delta +12 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/QueryInMemoryIndex.php: baseline 400, current 400, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/QueryIndexReader.php: baseline 99, current 99, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/QueryParams.php: baseline 540, current 540, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/QuerySqlIndex.php: baseline 678, current 678, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/RateLimit.php: baseline 184, current 184, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/RateLimitInMemoryStore.php: baseline 34, current 34, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/RateLimitSqlStore.php: baseline 90, current 90, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/RateLimitStore.php: baseline 28, current 28, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/RestCatalogEndpoint.php: baseline 444, current 444, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/RestDtoProvider.php: baseline 51, current 51, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/SearchScoring.php: baseline 153, current 153, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/SelfHealReconciler.php: baseline 114, current 114, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/SelfHealService.php: baseline 172, current 172, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/StoreApiPriceGuard.php: baseline 530, current 454, delta -76 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Migration/Registry.php: baseline 610, current 610, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Api/RestBootstrap.php: baseline 98, current 98, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BackfillStateAtomic.php: baseline 27, current 27, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BrandWarningStore.php: baseline 148, current 148, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheCleanup.php: baseline 158, current 158, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CacheFreshStore.php: baseline 21, current 21, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexChange.php: baseline 272, current 272, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexDbSnapshot.php: baseline 21, current 21, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexOptionStore.php: baseline 143, current 143, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/IndexPendingQueue.php: baseline 283, current 283, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Migration/AliasRedirects.php: baseline 533, current 533, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Migration/CatalogCanonicalUrl.php: baseline 412, current 432, delta +20 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Support/CatalogCliCommand.php: baseline 199, current 199, delta +0 (cap +50)
+growth-cap wp-content/themes/jaamstore/inc/Admin/CatalogHealth.php: baseline 632, current 632, delta +0 (cap +50)
+growth-cap wp-content/themes/jaamstore/page-templates/template-faq.php: baseline 58, current 49, delta -9 (cap +50)
+growth-cap wp-content/themes/jaamstore/page-templates/template-terms.php: baseline 58, current 49, delta -9 (cap +50)
+growth-cap wp-content/themes/jaamstore/page-templates/template-licenses.php: baseline 58, current 49, delta -9 (cap +50)
+growth-cap wp-content/themes/jaamstore/page-templates/template-contact.php: baseline 58, current 49, delta -9 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/BrandLanding.php: baseline 370, current 371, delta +1 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CatalogFilters.php: baseline 127, current 127, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CatalogQuery.php: baseline 87, current 87, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/CollectionResult.php: baseline 66, current 66, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DtoCategory.php: baseline 36, current 36, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/MissingRowSelfHeal.php: baseline 365, current 365, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/ProductSource.php: baseline 205, current 205, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/SearchResult.php: baseline 54, current 54, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/TypedIndexSource.php: baseline 26, current 26, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/TypedRestDtoProvider.php: baseline 45, current 45, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardCartWc.php: baseline 337, current 376, delta +39 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardCorePrepare.php: baseline 384, current 384, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardFeedTextProbe.php: baseline 428, current 428, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardNeutralise.php: baseline 472, current 472, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardNodeKeys.php: baseline 240, current 240, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardRestDispatch.php: baseline 259, current 306, delta +47 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardStoreTransform.php: baseline 350, current 397, delta +47 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardClassicArchive.php: baseline 323, current 351, delta +28 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardHookManifest.php: baseline 193, current 195, delta +2 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Security/PriceGuardGroupedState.php: baseline 256, current 256, delta +0 (cap +50)
+growth-cap wp-content/themes/jaamstore/woocommerce/archive-product.php: baseline 794, current 794, delta +0 (cap +50)
+growth-cap wp-content/themes/jaamstore/woocommerce/single-product.php: baseline 405, current 405, delta +0 (cap +50)
+growth-cap wp-content/themes/jaamstore/inc/Setup/Enqueue.php: baseline 1664, current 1664, delta +0 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Options/HomepageSettings.php: baseline 186, current 223, delta +37 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/HomepageQueryService.php: baseline 280, current 210, delta -70 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/ArchiveQueryService.php: baseline 303, current 253, delta -50 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/FacetLanding.php: baseline 492, current 493, delta +1 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/VariationStateService.php: baseline 554, current 596, delta +42 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/DailyPriceQueryService.php: baseline 303, current 337, delta +34 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Catalog/ReviewGuard.php: baseline 122, current 133, delta +11 (cap +50)
+growth-cap wp-content/plugins/jaamstore-core/src/Pricing/PriceFreshness.php: baseline 297, current 297, delta +0 (cap +50)
+
+ [32m✓[39m tests/js/phase2-fix-round5-e.test.mjs [2m([22m[2m5 tests[22m[2m)[22m[32m 175[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round3-a.test.mjs [2m([22m[2m23 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+ [32m✓[39m tests/js/phase5-d.test.mjs [2m([22m[2m13 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round7-b.test.mjs [2m([22m[2m10 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round5-b.test.mjs [2m([22m[2m9 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round3-c.test.mjs [2m([22m[2m3 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m tests/js/ui-primitives.test.mjs [2m([22m[2m11 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round2-b.test.mjs [2m([22m[2m10 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+ [32m✓[39m tests/js/phase3-fix-d.test.mjs [2m([22m[2m2 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round9-b.test.mjs [2m([22m[2m1 test[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/js/phase4-shell-nav.test.mjs [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round11-b.test.mjs [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/js/phase5-fix3.test.mjs [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-panel.test.mjs [2m([22m[2m13 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round2-c.test.mjs [2m([22m[2m8 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/js/phase4-b.test.mjs [2m([22m[2m4 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round12-b.test.mjs [2m([22m[2m2 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round8-b.test.mjs [2m([22m[2m11 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-fix-round10-b.test.mjs [2m([22m[2m2 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m tests/js/phase2-partials-closure-a.test.mjs [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/js/integration-css.test.mjs [2m([22m[2m5 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m tests/js/phase5-c-archive.test.mjs [2m([22m[2m9 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/js/phase4-fix2.test.mjs [2m([22m[2m2 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m tests/js/phase3-fix2-integration.test.mjs [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/js/fix-round1-c.test.mjs [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/js/tooling-smoke.test.mjs [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m48 passed[39m[22m[90m (48)[39m
+[2m      Tests [22m [1m[32m629 passed[39m[22m[90m (629)[39m
+[2m   Start at [22m 02:37:32
+[2m   Duration [22m 44.28s[2m (tests 85%, import 11%, worker 2%, transform 1%)[22m
+
+[2m    Isolate [22m [33m48 workers spawned[39m[2m · ~458ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~6.87s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |    88.7 |    75.09 |   86.01 |   92.36 |                   
+ scripts           |   90.39 |    83.49 |   86.13 |   91.79 |                   
+  ...s-bundles.mjs |   92.33 |    84.33 |    92.3 |   95.12 | ...84-385,393-394 
+  ...rivatives.mjs |   97.22 |    91.89 |   84.61 |   97.01 | 146-147           
+  ...hitecture.mjs |   70.45 |    61.53 |   66.66 |   75.67 | ...65,74,82-85,89 
+  ...-coverage.mjs |   96.66 |     92.3 |   71.42 |   96.15 | 76-77             
+  ...rowth-cap.mjs |   91.66 |    84.61 |     100 |   95.45 | 55                
+  ...-versions.mjs |   95.23 |    88.88 |   71.42 |      95 | 84-85             
+  dev-setup.mjs    |   91.17 |    77.77 |   66.66 |    90.9 | 59,65-66          
+  ...y-measure.mjs |   84.48 |    82.91 |   82.35 |   84.53 | ...66-267,353-380 
+  ...age-theme.mjs |   93.66 |    84.66 |   94.44 |   94.73 | ...01-502,520-521 
+  ...t-version.mjs |   86.91 |       75 |    87.5 |   89.47 | ...98-200,213-214 
+ ...tore/assets/js |   88.54 |    73.19 |   86.24 |   92.78 |                   
+  admin-apply.js   |   97.22 |    89.06 |   83.33 |   98.27 | 24                
+  admin-metabox.js |   88.35 |    74.23 |   86.59 |   90.65 | ...61,655,672-675 
+  admin-panel.js   |   91.33 |     74.9 |   92.44 |   95.29 | ...1188,1269-1272 
+  admin-picker.js  |   97.35 |    87.17 |   94.11 |   99.25 | 75                
+  admin-price.js   |   93.33 |    84.49 |     100 |   97.95 | 116-117,218       
+  admin-shared.js  |   99.25 |     97.8 |     100 |   99.15 | 57                
+  admin-tools.js   |   94.54 |    76.92 |     100 |   98.88 | 45                
+  ...ve-filters.js |   86.82 |    72.11 |   87.93 |   94.54 | ...13,618,690-691 
+  ...ive-render.js |   92.48 |       80 |   84.61 |   93.15 | ...78,210-212,223 
+  daily-price.js   |      96 |    85.34 |   94.44 |   97.65 | 17,198-199        
+  gallery.js       |   84.76 |     58.2 |   86.95 |   91.46 | ...,69,71,125-126 
+  header-search.js |   82.71 |    64.59 |      74 |   87.57 | ...09,531,537-545 
+  hero-slider.js   |    92.3 |    78.57 |   86.95 |   96.15 | 81-82             
+  megamenu.js      |   74.34 |    51.78 |      60 |   81.61 | ...86-187,207-209 
+  navigation.js    |   85.71 |    57.89 |   58.82 |   98.24 | 72                
+  product-card.js  |   89.55 |    76.56 |   95.65 |   95.41 | 53,115-117,228    
+  reviews.js       |   85.71 |     65.9 |   88.88 |   93.61 | 79,89-90          
+  sliders.js       |   65.62 |    42.85 |   61.53 |   64.81 | ...63-69,77-90,98 
+  sticky-buy.js    |   80.48 |    74.19 |     100 |   82.85 | 42-43,62-63,67-68 
+  timings-admin.js |     100 |      100 |     100 |     100 |                   
+  timings.js       |     100 |       75 |     100 |     100 | 33                
+  tinymce-table.js |     100 |      100 |     100 |     100 |                   
+  ...ion-picker.js |   80.33 |    67.28 |   75.75 |   84.15 | ...67-371,378-379 
+ ...e/assets/js/ui |   85.64 |    77.14 |   83.05 |   89.51 |                   
+  bars.js          |   79.03 |    77.58 |      70 |   82.45 | 117-128           
+  modal.js         |   82.77 |    73.07 |      84 |   87.01 | ...71-280,288-290 
+  toast.js         |   91.35 |    81.61 |    87.5 |   95.07 | ...95,214,241,261 
+-------------------|---------|----------|---------|---------|-------------------
+coverage gate: denominator non-empty and thresholds met

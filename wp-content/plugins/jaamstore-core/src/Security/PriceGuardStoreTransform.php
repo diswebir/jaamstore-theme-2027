@@ -23,6 +23,7 @@ trait PriceGuardStoreTransform
         $ids = [];
         $seen = [];
         self::collectIds($data, 0, $seen, $ids);
+        $ids = self::expandDescendantIds($ids); // fix3
         $states = [] === $ids ? []
             : ($resolver ?? [self::class, 'resolveStates'])(
                 array_values($ids));
@@ -55,6 +56,7 @@ trait PriceGuardStoreTransform
         }
         $id = self::nodeId($node);
         if ([] === $ids && $id > 0
+            && 'variable' !== (string) self::get($node, 'type')
             && function_exists('get_post_meta')) {
             $children = get_post_meta($id, '_children', true);
             foreach (is_array($children) ? $children : [] as $child) {
@@ -64,22 +66,17 @@ trait PriceGuardStoreTransform
         return array_values($ids);
     }
 
-    /** Fix8 mirror of classicBadProduct: any bad (inquiry /
-     * non-public) grouped child taints the parent aggregate
-     * price; missing state fails closed.
+    /** Fix8 + fix3: any bad grouped DESCENDANT (recursive,
+     * cycle fail-closed) taints the parent aggregate price.
      * @param null|array<int,array{public:bool,inquiry:bool}> $states
      * @return array{bad:bool,inquiry:bool,ids:int[]} */
     private static function groupedChildState(
         mixed $node, ?array $states = null): array {
         $ids = self::groupedChildIds($node);
-        $out = ['bad' => false, 'inquiry' => false, 'ids' => $ids];
-        $states ??= [] === $ids ? [] : self::resolveStates($ids);
-        foreach ($ids as $id) {
-            $state = $states[$id] ?? ['public' => false, 'inquiry' => true];
-            $out['bad'] = $out['bad'] || self::isBad($state);
-            $out['inquiry'] = $out['inquiry'] || $state['inquiry'];
-        }
-        return $out;
+        $seed = [];
+        $nodeId = self::nodeId($node);
+        if ($nodeId > 0) { $seed[$nodeId] = true; }
+        return self::groupedDescendants($ids, $states, $seed);
     }
 
     /** Catalog price-DTO shape (fix8 grouped check gate). */

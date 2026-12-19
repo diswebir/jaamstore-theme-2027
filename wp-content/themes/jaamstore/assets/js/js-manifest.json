@@ -6,9 +6,9 @@
       "gzip": 6369
     },
     "assets/js/archive-render.js": {
-      "bytes": 8580,
-      "sha256": "a0d174c90160eff38d6ff15488a0dab71a0f0adc941bca0a14f7313ccba1d1cc",
-      "gzip": 2651
+      "bytes": 8709,
+      "sha256": "b39b3b7d89c518d726a0ec691d8842697d7fbfb0af8e15516ba467cebe6a78be",
+      "gzip": 2738
     },
     "assets/js/daily-price.js": {
       "bytes": 7311,
@@ -32,8 +32,8 @@
     },
     "assets/js/main.js": {
       "bytes": 3402,
-      "sha256": "9cc0ed4b3cfc273cb9b687b940a9a6205dbcdc3015c52ad71d940127d43b5b7d",
-      "gzip": 718
+      "sha256": "dad495472cca2af22a7ef1e89c7af7f92de23bafe3ce8d80835f616b30644f08",
+      "gzip": 719
     },
     "assets/js/megamenu.js": {
       "bytes": 8033,

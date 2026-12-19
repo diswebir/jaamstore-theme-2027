@@ -179,37 +179,42 @@ export function captureFocus({ doc, root, forms }) {
 }
 export function restoreFocus(d, { forms, chipsEl, pagesEl, totalEl }) {
 	if (!d) return;
+	// Fix3: a target inside a [hidden] ancestor (collapsed
+	// label, emptied group, hidden group search) cannot
+	// take focus; skip it and keep falling through the
+	// chain to the result count.
+	const vis = (el) => {
+		for (let n = el; n; n = n.parentNode) {
+			if (n.hidden || n.hasAttribute?.('hidden')) return false;
+		}
+		return !!el;
+	};
+	const pick = (list) => list.find(vis) || totalEl;
 	let t = null;
 	if ('fsm'.includes(d[0])) {
 		const box = (forms[d[1]] || forms[0])?.querySelector(
 			`[data-facet-group="${d[2]}"]`);
+		const boxes = [...(box?.querySelectorAll(
+			'input[type="checkbox"]') || [])];
+		const search = box?.querySelector('[data-group-search]');
 		t = d[0] === 'f'
-			? [...(box?.querySelectorAll('input[type="checkbox"]') || [])]
-				.find((i) => i.name === d[3] && i.value === d[4])
-				// Removed/hidden option: nearest survivor in the
-				// group, else the result count (fix round 2).
-				|| box?.querySelector('input[type="checkbox"]')
-				|| box?.querySelector('[data-group-search]')
-				|| totalEl
-			: d[0] === 's' ? box?.querySelector('[data-group-search]')
-					|| totalEl
-				: box?.querySelector('[data-show-more]:not([hidden])')
-					|| box?.querySelector('input[type="checkbox"]')
-					|| totalEl;
+			? pick([boxes.find((i) => i.name === d[3]
+				&& i.value === d[4]), ...boxes, search])
+			: d[0] === 's' ? pick([search])
+				: pick([box?.querySelector('[data-show-more]'),
+					...boxes, search]);
 	} else if (d[0] === 'x') {
 		// Clear-all removes itself: land on the result count.
-		t = chipsEl?.querySelector('[data-clear-all]') || totalEl;
+		t = pick([chipsEl?.querySelector('[data-clear-all]')]);
 	} else if (d[0] === 'c') {
-		t = [...(chipsEl?.querySelectorAll('[data-chip-key]') || [])]
-			.find((b) => b.dataset.chipKey === d[1]
-				&& b.dataset.chipValue === d[2])
-			|| chipsEl?.querySelector('[data-chip-key], [data-clear-all]')
-			|| totalEl;
+		const chips = [...(chipsEl?.querySelectorAll(
+			'[data-chip-key]') || [])];
+		t = pick([chips.find((b) => b.dataset.chipKey === d[1]
+			&& b.dataset.chipValue === d[2]), ...chips,
+			chipsEl?.querySelector('[data-clear-all]')]);
 	} else {
-		t = pagesEl?.querySelector(`[data-page="${d[1]}"]`)
-			|| pagesEl?.querySelector('[aria-current="page"]')
-			// Single-page result: pagination gone, count instead.
-			|| totalEl;
+		t = pick([pagesEl?.querySelector(`[data-page="${d[1]}"]`),
+			pagesEl?.querySelector('[aria-current="page"]')]);
 	}
 	if (!t?.focus) return;
 	if (t === totalEl) t.setAttribute('tabindex', '-1');

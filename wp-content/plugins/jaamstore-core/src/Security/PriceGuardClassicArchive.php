@@ -59,27 +59,6 @@ trait PriceGuardClassicArchive
             . self::groupedBadChildExclusion($wpdb);
     }
 
-    /** Fix8: armed queries pre-exclude grouped parents whose
-     * serialized `_children` holds a bad child id. */
-    private static function groupedBadChildExclusion(mixed $wpdb): string {
-        if (!is_object($wpdb ?? null) || empty($wpdb->posts)
-            || empty($wpdb->postmeta)) { return ''; }
-        return " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} jaam_grp_pm"
-            . " JOIN {$wpdb->posts} jaam_grp_child ON jaam_grp_pm.post_id ="
-            . " {$wpdb->posts}.ID AND jaam_grp_pm.meta_key = '_children' AND"
-            . " (jaam_grp_pm.meta_value LIKE CONCAT('%i:', jaam_grp_child.ID, ';%')"
-            . " OR jaam_grp_pm.meta_value LIKE CONCAT('%:\"', jaam_grp_child.ID, '\";%'))"
-            . " WHERE jaam_grp_child.post_type = 'product' AND"
-            . " (jaam_grp_child.post_status <> 'publish' OR EXISTS (SELECT 1 FROM"
-            . " {$wpdb->postmeta} jaam_grp_bad WHERE jaam_grp_bad.post_id ="
-            . " jaam_grp_child.ID AND ((jaam_grp_bad.meta_key = '_jaam_price_mode'"
-            . " AND jaam_grp_bad.meta_value = 'inquiry') OR"
-            . " (jaam_grp_bad.meta_key = '_visibility'"
-            . " AND jaam_grp_bad.meta_value = 'hidden')))"
-            . self::hiddenTermExclusion($wpdb, 'jaam_grp',
-                'jaam_grp_tr.object_id = jaam_grp_child.ID', false) . '))';
-    }
-
     /** Bad = inquiry or non-public (plan §3.11, all roles).
      * Grouped/variable parents aggregate child prices, so any
      * bad child makes parent price HTML/offers bad (live-found). */

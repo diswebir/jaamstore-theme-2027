@@ -112,13 +112,27 @@ final class IndexHooks
         $this->enqueueGroupedParents($productId);
     }
 
-    /** Fix8: a grouped child's change re-indexes its parents
-     * (parent inquiry/price_min aggregates children). */
+    /** Fix8 + fix3: a grouped child's change re-indexes
+     * EVERY ancestor, not only the direct parent (outer
+     * inquiry/price_min aggregates the whole subtree, so a
+     * grandchild flip must not leave the outer row stale).
+     * BFS over groupedParentIds, visited breaks cycles. */
     private function enqueueGroupedParents(int $productId): void
     {
-        if (method_exists($this->source, 'groupedParentIds')) {
-            foreach ($this->source->groupedParentIds($productId) as $parentId) {
-                $this->queue->enqueue((int) $parentId);
+        if (!method_exists($this->source, 'groupedParentIds')) {
+            return;
+        }
+        $seen = [$productId => true];
+        $queue = [$productId];
+        for ($i = 0; $i < count($queue) && $i < 512; $i++) {
+            foreach ($this->source->groupedParentIds($queue[$i])
+                as $parentId) {
+                $parentId = (int) $parentId;
+                if ($parentId > 0 && !isset($seen[$parentId])) {
+                    $seen[$parentId] = true;
+                    $queue[] = $parentId;
+                    $this->queue->enqueue($parentId);
+                }
             }
         }
     }
