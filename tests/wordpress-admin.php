@@ -425,7 +425,7 @@ $expect(str_contains(JaamStore\Staff\Audit::digest(wp_date('Y-m-d')),'#'.$worker
 $messages=[];
 $offline=false;
 $mock=static function($pre,$args,$url) use (&$messages,&$offline){
-    if (!str_starts_with($url,'https://tapi.bale.ai/')) return $pre;
+    if (!str_starts_with($url,'https://tapi.bale.ai/') || str_ends_with($url,'/getUpdates')) return $pre;
     if ($offline) return new WP_Error('fixture','offline');
     $messages[]=json_decode($args['body'],true);
     return ['response'=>['code'=>200,'message'=>'OK'],'body'=>'{"ok":true}','headers'=>[],'cookies'=>[]];
@@ -490,6 +490,10 @@ JaamStore\Staff\Owner::register();
 $expect(!user_can($priv,'edit_user',$admin) && !user_can($priv,'delete_user',$admin),'owner protected from another admin');
 wp_set_current_user($priv);
 $expect(!JaamStore\Staff\Approval::allowed(),'nonowner cannot administer journal');
+$denied=apply_filters('rest_pre_dispatch',null,rest_get_server(),new WP_REST_Request('POST','/wc/v3/payment_gateways/bacs'));
+$expect(is_wp_error($denied) && $denied->get_error_code()==='jaam_owner_only','restrict REST payment writes');
+$blocked(static fn()=>do_action('wp_ajax_woocommerce_toggle_gateway_enabled'));
+$blocked(static fn()=>delete_option('jaam_staff_settings'));
 wp_set_current_user($admin);
 $messages=[];
 $reply=[];
