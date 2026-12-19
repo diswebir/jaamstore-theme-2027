@@ -146,7 +146,7 @@ final class AttributeMapper
         }
         foreach ((array) get_post_meta($id, '_jaam_colors', true) as $color) {
             if (!empty($color['hex'])) {
-                $colors[$color['name'] ?: $color['hex']] = $color['hex'];
+                $colors[($color['name'] ?? '') ?: $color['hex']] = $color['hex'];
             }
         }
         $groups = $rules->ordered($groups);

@@ -29,7 +29,7 @@ final class Content
             for ($i = 1; $i < count($parts); $i += 2) {
                 $data['clauses'][] = [
                     'title' => wp_strip_all_tags($parts[$i]),
-                    'body' => wp_kses_post($parts[$i + 1]),
+                    'body' => wp_kses_post($parts[$i + 1] ?? ''),
                 ];
             }
         }

@@ -18,8 +18,8 @@ final class Bootstrap
                 if (str_starts_with($key, 'jaam_') || str_starts_with($key, 'woocommerce_') || $key === 'page_for_posts') self::reset();
             });
         }
-        add_action('clean_post_cache', static function (int $id, \WP_Post $post): void {
-            if ($post->post_type === 'page') self::reset();
+        add_action('clean_post_cache', static function (int $id, $post = null): void {
+            if ($post instanceof \WP_Post && $post->post_type === 'page') self::reset();
         }, 10, 2);
         add_action('switch_blog', [self::class,'reset']);
         add_action('template_redirect', [Setup\Permalinks::class, 'redirect'], 1);
