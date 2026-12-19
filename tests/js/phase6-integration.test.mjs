@@ -53,7 +53,7 @@ describe('unified store contract', () => {
 		expect(store.state).toEqual(store.getState());
 		expect(store.state).not.toBe(store.getState());
 		expect(Object.isFrozen(store.state.wishlist.ids)).toBe(true);
-		expect(store.refreshState).toBe(store.load);
+		expect(store.refreshState).not.toBe(store.load); // fix round 2: fresh re-read
 	});
 
 	it('price_changed derived from rendered vs fresh price; '

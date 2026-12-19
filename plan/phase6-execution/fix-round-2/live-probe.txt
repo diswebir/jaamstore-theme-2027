@@ -1,0 +1,41 @@
+fixture {"normal_id": 1592, "inquiry_id": 1593, "grouped_id": 1596, "system_ok": true, "coupon_id": 1597, "variable_id": 1594, "variation_id": 1595, "hpos_tables": 1, "hpos": "yes", "system_detail": "برگه‌های سیستمی — ساخته شد: قیمت روز، مقایسه محصولات، علاقه‌مندی‌ها، پیگیری سفارش؛ از قبل بود و دست نخورد: فروشگاه، سبد خرید، تسویه حساب، حساب کاربری."}
+[PASS] fixture-system-pages — برگه‌های سیستمی — ساخته شد: قیمت روز، مقایسه محصولات، علاقه‌مندی‌ها، پیگیری سفارش؛ از قبل بود و دست نخورد: فروشگاه، سبد خرید، تسویه حساب، حساب کاربری.
+[PASS] state-guest-no-cookie — status=200 set-cookie=''
+[PASS] toggle-wishlist — status=200
+[PASS] toggle-compare — status=200
+[PASS] state-persists-session — status=200
+[PASS] cart-add-normal — status=200 count=1
+[PASS] cart-reject-inquiry — status=422 body={"error":{"code":"not_purchasable","message_fa":"\u0627\u06cc\u0646 \u06a9\u0627\u0644\u0627 \u0627\u0632 \u0627\u06cc\u0646 \u0645\u0633\u06cc\u0631 \u0642\u06
+[PASS] cart-reject-grouped — status=422 body={"error":{"code":"not_purchasable","message_fa":"\u0627\u06cc\u0646 \u06a9\u0627\u0644\u0627 \u0627\u0632 \u0627\u06cc\u0646 \u0645\u0633\u06cc\u0631 \u0642\u06
+[PASS] compare-page-200 — status=200
+[PASS] wishlist-page-200 — status=200
+[PASS] checkout-page-200-mode1 — status=200
+[PASS] shipping-quote — status=200 methods=1
+[PASS] order-mode1-created — status=201 body={"data":{"code":"JMBYF-BR6EKQKHWUD9RBPB57FXKK","code_last4":"FXKK","code_already_shown":false,"status":"jaam-awaiting","status_label":"\u062f\u0631 \u0627\u0646\u062a\u0638\u0627\u0631 \u062a\u0645\u0627\u0633 \u0648 \u062a\u0623\u06cc\u06cc\u062f","items":[{"product_id":1592,"title":"\u0645\u062d\u0635\u0648\u0644 \u0639\u0627\u062f\u06cc \u067e\u0631\u0648\u0628 \u06f6","variation_label":null,"quantity":1,"unit_price_toman":999000,"line_total_toman":999000}],"totals":{"subtotal_toman":1000000,"discount_toman":1000,"shipping_toman":50000,"shipping_unknown":false,"tax_toman":0,"total_toman":10
+[PASS] order-replay-idempotent-no-full-code — status=200 body={"data":{"code":null,"code_last4":"FXKK","code_already_shown":true,"status":"jaam-awaiting","status_label":"\u062f\u0631 \u0627\u0646\u062a\u0638\u0627\u0631 \u062a\u0645\u0627\u0633 \u0648 \u062a\u06
+[PASS] order-single-row — orders=1
+[PASS] trace-post-ok — status=200 body={"data":{"code":null,"code_last4":"FXKK","code_already_shown":true,"status":"jaam-awaiting","status_label":"\u062f\u0631 \u0627\u0646\u062a\u0638\u0627\u0631 \u
+[PASS] trace-uniform-404 — wrong=404 bad=404
+[PASS] trace-get-rejected — status=404
+[PASS] invalid-orders-mint-no-session — before=1 after=1
+[PASS] parallel-claim-one-effect — before=0 after=1 [409, 409, 409, 200, 200, 200]
+[PASS] email-captured-seller-and-customer — mail=[["probe-seller@example.test","\u0633\u0641\u0627\u0631\u0634 \u062a\u0627\u0632\u0647 \u062c\u0645 \u0627\u0633\u062a\u0648\u0631 \u2014 \u06a9\u0627\u0631\u0628\u0631 \u067e\u0631\u0648\u0628"],["pr claim=sent
+[PASS] coupon-guest-count-storage — hpos=yes count=1
+[PASS] guest-badge-rendered — status=200
+[PASS] state-pages-noindex — {'compare': True, 'wishlist': True, 'tracing': True, 'cart': True, 'checkout': True, 'my-account': True}
+[PASS] woo-js-orders-route-report — {'cart': (200, {'woo': 40029, 'theme': 11880, 'jquery': 36857, 'other': 0}, ['jquery.min.js', 'jquery-migrate.min.js', 'jquery.blockUI.min.js', 'add-to-cart.min.js', 'js.cookie.min.js', 'woocommerce.min.js', 'country-select.min.js', 'address-i18n.min.js', 'cart.min.js', 'selectWoo.full.min.js', 'sourcebuster.min.js', 'order-attribution.min.js']), 'checkout': (200, {'woo': 40029, 'theme': 11880, 'jquery': 36857, 'other': 0}, ['jquery.min.js', 'jquery-migrate.min.js', 'jquery.blockUI.min.js', 'add-to-cart.min.js', 'js.cookie.min.js', 'woocommerce.min.js', 'country-select.min.js', 'address-i18n.min.js', 'cart.min.js', 'selectWoo.full.min.js', 'sourcebuster.min.js', 'order-attribution.min.js'])}
+[PASS] sentinel-catalog-dto — status=200
+[PASS] sentinel-product-page — status=200
+[PASS] sentinel-variable-page — status=200
+[PASS] compare-category-slug-wired — status=200
+[PASS] cart-reject-inquiry-variation — status=422
+[PASS] cart-totals-no-sentinel — total=1050000
+[PASS] trace-nonce-origin-gate-recovery — nononce=True badorigin=403 recovered=200
+[PASS] parallel-cas-toggle — statuses=[200, 200, 200, 200, 200, 200] before=True after=True
+[PASS] parallel-coupon-lock-one-win — statuses=[201, 422, 422] losers_real=True count=1
+[PASS] parallel-order-claim-reservation — rows=1 statuses=[409, 409, 409, 409, 409, 201] order_reserved=1606:1
+[PASS] hpos-both-storages — from=yes to=no order=201 trace=200 storage=1607:1:1:1
+[PASS] t20-registration-uniform-live — fresh=200 existing=200
+[PASS] home-200-no-leak — status=200
+restore home=200 products=6
+RESULT 38/38

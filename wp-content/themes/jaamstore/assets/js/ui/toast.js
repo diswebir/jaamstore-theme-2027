@@ -62,6 +62,7 @@ export function createToast(options = {}) {
 	let remaining = 0;
 	let paused = false;
 	let returnFocus = null; // last element focused outside the toast
+	let queuedStatus = null; // success held under an error (item 7)
 
 	function clearTimer() {
 		if (timer !== null) clearTimeout(timer);
@@ -125,8 +126,13 @@ export function createToast(options = {}) {
 	function show(message, opts = {}) {
 		const type = opts.type === 'error' ? 'error' : 'status';
 		if (state && state.type === 'error' && type === 'status') {
-			return false; // Success never replaces an unread error.
+			// Success never replaces an unread error — and
+			// is never swallowed either (item 7): it queues
+			// and shows when the error closes.
+			queuedStatus = { message, opts };
+			return false;
 		}
+		if (type === 'error') queuedStatus = null;
 		const action = opts.action || null;
 		state = { type, hasAction: Boolean(action) };
 		paused = false;
@@ -144,6 +150,9 @@ export function createToast(options = {}) {
 					if (!action.keepOpen) close();
 				};
 			} else {
+				// Never hide the focused action button under
+				// focus (item 7): hand focus to close first.
+				if (doc.activeElement === actionEl) closeEl?.focus?.();
 				actionEl.hidden = true;
 				actionEl.onclick = null;
 			}
@@ -171,6 +180,18 @@ export function createToast(options = {}) {
 	function close() {
 		clearTimer();
 		state = null;
+		if (queuedStatus) {
+			const next = queuedStatus;
+			queuedStatus = null;
+			// Show the held success; focus inside the toast
+			// stays inside (close/action), never body.
+			const focusInside = el.contains?.(doc.activeElement);
+			show(next.message, next.opts);
+			if (focusInside && doc.activeElement === doc.body) {
+				closeEl?.focus?.();
+			}
+			return;
+		}
 		paused = false;
 		const focusInside = el.contains?.(doc.activeElement);
 		if (typeof el.hidePopover === 'function' && popoverOpen()) el.hidePopover();

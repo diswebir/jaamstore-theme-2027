@@ -154,7 +154,8 @@ final class RestBootstrap
     /** Emit queued cookies on the REST response (§5.2.4). */
     public static function emitCookies(
         mixed $served, mixed $result = null,
-        mixed $request = null, mixed $server = null
+        mixed $request = null, mixed $server = null,
+        ?bool $headersSent = null
     ): mixed {
         $route = is_object($request) && method_exists($request, 'get_route')
             ? (string) $request->get_route() : '';
@@ -168,17 +169,17 @@ final class RestBootstrap
         if ([] === $cookies) {
             return $served;
         }
-        if (headers_sent()) {
-            // Explicit failure, never silent cookie loss
-            // (§5.2.4, phase6 fix1 #16): answer 503 governing
-            // error instead of a success without its cookies.
-            error_log('jaamstore rest cookie emission: headers sent');
-            if (function_exists('status_header')) {
-                status_header(503);
-            }
-            echo (string) json_encode(RestGuard::errorBody(
-                'core_unavailable'));
-            return true;
+        if ($headersSent ?? headers_sent()) {
+            // Headers already went out (phase6 fix2 #18): the
+            // mutation has COMMITTED, so answering 503 here
+            // would lie about a done order/cart change and
+            // invite a duplicate retry. Log loudly and let
+            // the real response stand; the cookie loss is
+            // recoverable (session row exists server-side,
+            // next state call re-issues), a fake failure is not.
+            error_log('jaamstore rest cookie emission: headers sent,'
+                . ' cookies dropped after commit');
+            return $served;
         }
         foreach ($cookies as $cookie) {
             header('Set-Cookie: ' . $cookie, false);

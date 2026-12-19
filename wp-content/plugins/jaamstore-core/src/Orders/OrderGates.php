@@ -124,7 +124,7 @@ final class OrderGates
             }
         }
         if (function_exists('wp_cache_delete')) {
-            wp_cache_delete($orderId, 'orders');
+            wp_cache_delete((string) $orderId, 'orders');
         }
         $order = function_exists('wc_get_order')
             ? wc_get_order($orderId) : null;
@@ -181,6 +181,15 @@ final class OrderGates
         }
         $route = (string) $request->get_route();
         $method = strtoupper((string) $request->get_method());
+        // Batch (phase6 fix2 #15): Woo's batch controller calls
+        // create_item/update_item directly, bypassing
+        // rest_pre_dispatch per item — pre-check every item
+        // here, whole request rejected with zero change (a
+        // batch-create refunded otherwise leaves a created
+        // pending order behind the backstop throw).
+        if (preg_match('#^/wc/v[123]/orders/batch$#', $route)) {
+            return self::restBatchPreCheck($request, $route);
+        }
         if (!preg_match(
             '#^/wc/v[123]/orders(?:/(\d+))?(?:/refunds(?:/(\d+))?)?$#',
             $route, $m)) {
@@ -239,6 +248,60 @@ final class OrderGates
         return $result;
     }
 
+    /**
+     * Batch create/update pre-check: any gated item rejects
+     * the WHOLE batch before Woo creates anything.
+     *
+     * @param mixed $request WP_REST_Request
+     * @return mixed null = pass, WP_Error = zero-change reject
+     */
+    private static function restBatchPreCheck($request, string $route)
+    {
+        foreach ((array) $request->get_param('create') as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $to = str_replace('wc-', '', (string) ($item['status'] ?? ''));
+            if ('refunded' === $to && !self::canRefund()
+                && !self::$systemRefundContext) {
+                AuditLog::record('refund_attempt_rejected',
+                    function_exists('get_current_user_id')
+                        ? (int) get_current_user_id() : 0,
+                    ['route' => $route, 'to' => $to, 'surface' => 'batch'],
+                    'order', 0);
+                return self::restError('refund_capability');
+            }
+        }
+        foreach ((array) $request->get_param('update') as $item) {
+            if (!is_array($item) || empty($item['id'])) {
+                continue;
+            }
+            $to = str_replace('wc-', '', (string) ($item['status'] ?? ''));
+            if ('' === $to) {
+                continue;
+            }
+            $order = self::freshOrder((int) $item['id']);
+            if (!is_object($order)) {
+                continue; // Woo answers the missing order itself
+            }
+            $decision = self::decision(
+                (string) $order->get_status(), $to,
+                self::stockReduced($order), self::canRefund(),
+                self::$systemRefundContext);
+            if (!$decision['ok']) {
+                $auditEvent = 'refund_capability' === $decision['reason']
+                    ? 'refund_attempt_rejected' : 'order_action_rejected';
+                AuditLog::record($auditEvent,
+                    function_exists('get_current_user_id')
+                        ? (int) get_current_user_id() : 0,
+                    ['route' => $route, 'to' => $to, 'surface' => 'batch'],
+                    'order', (int) $item['id']);
+                return self::restError((string) $decision['reason']);
+            }
+        }
+        return null;
+    }
+
     private static function restError(string $reason): object
     {
         if (class_exists('WP_Error')) {
@@ -292,8 +355,17 @@ final class OrderGates
      */
     public static function bulkPreCheck(): void
     {
+        // Top AND bottom dropdown (phase6 fix2 #15): the
+        // bottom one posts action2 with action=-1; reading
+        // only action skipped pre-check + feedback there and
+        // the backstop threw mid-bulk (500, half done).
         $action = isset($_REQUEST['action'])
             ? sanitize_text_field(wp_unslash($_REQUEST['action'])) : '';
+        if (!str_starts_with($action, 'mark_')
+            && isset($_REQUEST['action2'])) {
+            $action = sanitize_text_field(
+                wp_unslash($_REQUEST['action2']));
+        }
         if (!str_starts_with($action, 'mark_')) {
             return;
         }
@@ -312,6 +384,10 @@ final class OrderGates
             return; // Woo/WP reject it themselves
         }
         $to = str_replace('wc-', '', substr($action, 5));
+        // Unknown status is blocked feedback, never "done"
+        // (phase6 fix2 #18), mirroring Woo's own validation.
+        $validStatus = !function_exists('wc_get_order_statuses')
+            || isset(wc_get_order_statuses()['wc-' . $to]);
         $done = 0;
         $blocked = 0;
         foreach (array_map('intval', $ids) as $id) {
@@ -320,10 +396,12 @@ final class OrderGates
                 $blocked++;
                 continue;
             }
-            $decision = self::decision(
-                (string) $fresh->get_status(), $to,
-                self::stockReduced($fresh), self::canRefund(),
-                self::$systemRefundContext);
+            $decision = $validStatus
+                ? self::decision(
+                    (string) $fresh->get_status(), $to,
+                    self::stockReduced($fresh), self::canRefund(),
+                    self::$systemRefundContext)
+                : ['ok' => false, 'reason' => 'invalid_status'];
             if (!$decision['ok']) {
                 $blocked++;
                 AuditLog::record('order_action_rejected',
@@ -335,9 +413,12 @@ final class OrderGates
             }
             $order = function_exists('wc_get_order')
                 ? wc_get_order($id) : $fresh;
-            if (is_object($order)) {
-                $order->update_status($to);
+            // Done only when update_status actually persisted
+            // (phase6 fix2 #18): false = blocked, not done.
+            if (is_object($order) && $order->update_status($to)) {
                 $done++;
+            } else {
+                $blocked++;
             }
         }
         $redirect = function_exists('wp_get_referer')
@@ -346,10 +427,10 @@ final class OrderGates
             $redirect = admin_url('admin.php?page=wc-orders');
         }
         if (function_exists('wp_safe_redirect')) {
-            wp_safe_redirect(add_query_arg([
-                'jaam_bulk_done' => $done,
-                'jaam_bulk_blocked' => $blocked,
-            ], $redirect));
+            wp_safe_redirect(add_query_arg(
+                'jaam_bulk_blocked', (string) $blocked,
+                add_query_arg(
+                    'jaam_bulk_done', (string) $done, $redirect)));
             exit;
         }
     }

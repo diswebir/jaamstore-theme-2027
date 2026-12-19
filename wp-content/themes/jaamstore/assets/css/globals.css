@@ -44,9 +44,12 @@ a,
 label:has(input[type='checkbox']) {
   cursor: pointer;
 }
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
   /* Canon disabled (01/02 §4.2): --secondary on --light = 5.32:1.
-     No opacity: it would drag real contrast far below the canon pair. */
+     No opacity: it would drag real contrast far below the canon pair.
+     aria-disabled is the pending pattern (fix round 2 item 5):
+     same look, but focus is never dropped to body. */
   color: var(--secondary);
   background: var(--light);
   cursor: not-allowed;

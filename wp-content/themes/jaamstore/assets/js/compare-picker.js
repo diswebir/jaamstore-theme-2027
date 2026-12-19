@@ -12,9 +12,9 @@
 import {
 	addToCompare, faDigits, fetchCatalog, readCompareIds,
 	resolveStore, showToast,
-} from './compare-store.js?ver=1.0.0+c5f3b1ae';
+} from './compare-store.js?ver=1.0.0+b470d13a';
 import { COMPARE_PICKER_DEBOUNCE_MS }
-	from './timings.js?ver=1.0.0+c5f3b1ae';
+	from './timings.js?ver=1.0.0+b470d13a';
 
 export const PICKER_PER_PAGE = 24;
 export const SUGGESTIONS_MAX = 8;
@@ -52,10 +52,17 @@ export function priceLabel(item) {
 	return `${faDigits(Number(item.price.price_toman).toLocaleString('en-US'))} تومان`;
 }
 
+// One init per dialog, ever (fix round 2 item 1): compare.js
+// owns init; there is no auto-init at module bottom, and a
+// second call returns the live handle instead of binding a
+// second document click listener (duplicate toast/fetch).
+const pickerHandles = new WeakMap();
+
 export function initComparePicker(root, options = {}) {
 	const doc = options.document || root?.ownerDocument || globalThis.document;
 	const dialog = root || doc?.querySelector('[data-compare-picker]');
 	if (!dialog) return null;
+	if (pickerHandles.has(dialog)) return pickerHandles.get(dialog);
 	let store = resolveStore(options);
 	globalThis.window?.addEventListener?.('jaam:store-ready', () => {
 		store = resolveStore(options);
@@ -91,6 +98,28 @@ export function initComparePicker(root, options = {}) {
 		}
 	}
 
+	function itemButton(item, datasetKey, metaText) {
+		const btn = doc.createElement('button');
+		btn.type = 'button';
+		btn.className = 'picker-item';
+		btn.dataset[datasetKey] = String(item.id);
+		if (item.image?.src) {
+			const img = doc.createElement('img');
+			img.src = item.image.src;
+			img.alt = '';
+			img.width = 48;
+			img.height = 48;
+			img.loading = 'lazy';
+			btn.append(img);
+		}
+		const name = doc.createElement('span');
+		name.textContent = item.short_name || item.title || '';
+		const meta = doc.createElement('small');
+		meta.textContent = metaText;
+		btn.append(name, meta);
+		return btn;
+	}
+
 	function renderItems(items) {
 		lastItems = items;
 		// Focus preservation (fix round 1 item 4): re-render
@@ -107,27 +136,11 @@ export function initComparePicker(root, options = {}) {
 			: null;
 		const selected = new Set(readCompareIds(store));
 		itemsEl.replaceChildren(...items.map((item) => {
-			const btn = doc.createElement('button');
-			btn.type = 'button';
-			btn.className = 'picker-item';
-			btn.dataset.pickerItem = String(item.id);
 			const isSelected = selected.has(item.id);
+			const btn = itemButton(item, 'pickerItem',
+				isSelected ? 'انتخاب‌شده'
+					: !item.in_stock ? 'ناموجود' : priceLabel(item));
 			btn.disabled = isSelected;
-			if (item.image?.src) {
-				const img = doc.createElement('img');
-				img.src = item.image.src;
-				img.alt = '';
-				img.width = 48;
-				img.height = 48;
-				img.loading = 'lazy';
-				btn.append(img);
-			}
-			const name = doc.createElement('span');
-			name.textContent = item.short_name || item.title || '';
-			const meta = doc.createElement('small');
-			meta.textContent = isSelected ? 'انتخاب‌شده'
-				: !item.in_stock ? 'ناموجود' : priceLabel(item);
-			btn.append(name, meta);
 			return btn;
 		}));
 		if (pageEl) {
@@ -152,7 +165,19 @@ export function initComparePicker(root, options = {}) {
 		}
 	}
 
+	// The select must show what load() actually queries
+	// (item 7): default is the board category, not «همه».
+	function syncCategorySelect() {
+		if (!categoryEl || categoryTouched) return;
+		const slug = boardCategorySlug(doc);
+		const has = [...(categoryEl.options || [])]
+			.some((o) => o.value === slug);
+		categoryEl.value = has ? slug : '';
+	}
+
 	async function load() {
+		const retryFocused = doc.activeElement
+			?.hasAttribute?.('data-picker-retry');
 		controller?.abort();
 		const mine = new AbortController();
 		controller = mine;
@@ -178,6 +203,10 @@ export function initComparePicker(root, options = {}) {
 			}), { ...options, signal: controller.signal });
 			totalPages = Math.max(1, Number(data.meta?.total_pages) || 1);
 			renderItems(data.items || []);
+			if (retryFocused) {
+				(itemsEl.querySelector('[data-picker-item]:not([disabled])')
+					|| searchEl)?.focus?.();
+			}
 			if (!(data.items || []).length) {
 				setState(searchEl?.value
 					? 'محصولی با این جستجو پیدا نشد.' : 'محصولی برای انتخاب نیست.');
@@ -188,6 +217,11 @@ export function initComparePicker(root, options = {}) {
 			renderItems(lastItems);
 			setState(globalThis.navigator?.onLine === false
 				? 'اتصال اینترنت قطع است.' : 'بارگذاری محصولات انجام نشد.', true);
+			// Retry focus survives the re-render (item 7):
+			// setState replaced the focused button node.
+			if (retryFocused) {
+				stateEl?.querySelector('[data-picker-retry]')?.focus?.();
+			}
 		} finally {
 			// An aborted request must not clear the fresh
 			// request's aria-busy.
@@ -244,64 +278,60 @@ export function initComparePicker(root, options = {}) {
 		categoryTouched = true; page = 1; load();
 	});
 
-	// Start-state suggestions rail (max 8, available products).
-	const rail = doc.querySelector('[data-compare-suggestions]');
-	if (rail && !rail.children.length) {
+	// Start-state suggestions rail (max 8, available
+	// products). refreshSuggestions re-queries the rail
+	// element every time (item 1): a board rebuild back to
+	// 0 replaces the rail node, and the fresh node must be
+	// populated + bound, not left empty and dead.
+	function refreshSuggestions() {
+		const rail = doc.querySelector('[data-compare-suggestions]');
+		if (!rail) return Promise.resolve(false);
+		if (!rail.dataset.jaamRailBound) {
+			rail.dataset.jaamRailBound = '1';
+			rail.addEventListener('click', async (event) => {
+				const btn = event.target.closest?.('[data-suggestion-item]');
+				if (!btn || btn.getAttribute('aria-disabled') === 'true') return;
+				// aria-disabled: focus stays put while pending.
+				btn.setAttribute('aria-disabled', 'true');
+				const result = await addToCompare(
+					store, Number(btn.dataset.suggestionItem), options);
+				if (result.ok) {
+					const meta = btn.querySelector('small');
+					if (meta) meta.textContent = 'انتخاب‌شده';
+					btn.setAttribute('aria-pressed', 'true');
+					([...rail.querySelectorAll('[data-suggestion-item]')]
+						.find((b) => b.getAttribute('aria-disabled') !== 'true')
+						|| doc.querySelector('[data-compare-add]'))
+						?.focus?.();
+				} else {
+					btn.removeAttribute('aria-disabled');
+				}
+			});
+		}
+		if (rail.children.length) return Promise.resolve(true);
 		const slug = boardCategorySlug(doc);
-		fetchCatalog(restBase, suggestionParams(slug), options)
+		return fetchCatalog(restBase, suggestionParams(slug), options)
 			.then(async (data) => {
-				// Same-category first; never an empty rail
-				// when the category has no other product.
 				if (slug && !(data.items || []).length) {
 					return fetchCatalog(
 						restBase, suggestionParams(), options);
 				}
 				return data;
 			}).then((data) => {
-			const selected = new Set(readCompareIds(store));
-			rail.replaceChildren(...(data.items || [])
-				.filter((item) => !selected.has(item.id))
-				.slice(0, SUGGESTIONS_MAX)
-				.map((item) => {
-					const btn = doc.createElement('button');
-					btn.type = 'button';
-					btn.className = 'picker-item';
-					btn.dataset.suggestionItem = String(item.id);
-					const name = doc.createElement('span');
-					name.textContent = item.short_name || item.title || '';
-					const meta = doc.createElement('small');
-					meta.textContent = priceLabel(item);
-					btn.append(name, meta);
-					return btn;
-				}));
-		}).catch(() => { rail.hidden = true; });
-		rail.addEventListener('click', async (event) => {
-			const btn = event.target.closest?.('[data-suggestion-item]');
-			if (btn && !btn.disabled) {
-				btn.disabled = true;
-				const result = await addToCompare(
-					store, Number(btn.dataset.suggestionItem), options);
-				if (result.ok) {
-					// Marked selected in place; a second click
-					// can no longer re-add or just toast.
-					const meta = btn.querySelector('small');
-					if (meta) meta.textContent = 'انتخاب‌شده';
-					btn.setAttribute('aria-pressed', 'true');
-					(rail.querySelector(
-						'[data-suggestion-item]:not([disabled])')
-						|| doc.querySelector('[data-compare-add]'))
-						?.focus?.();
-				} else {
-					btn.disabled = false;
-				}
-			}
-		});
+				const selected = new Set(readCompareIds(store));
+				rail.replaceChildren(...(data.items || [])
+					.filter((item) => !selected.has(item.id))
+					.slice(0, SUGGESTIONS_MAX)
+					.map((item) => itemButton(
+						item, 'suggestionItem', priceLabel(item))));
+				return true;
+			}).catch(() => { rail.hidden = true; return false; });
 	}
+	syncCategorySelect();
+	refreshSuggestions();
 
-	return { open, close, load, renderItems };
+	const handle = { open, close, load, renderItems, refreshSuggestions, syncCategorySelect };
+	pickerHandles.set(dialog, handle);
+	return handle;
 }
 
-if (typeof document !== 'undefined'
-	&& document.querySelector('[data-compare-picker]')) {
-	initComparePicker(document.querySelector('[data-compare-picker]'));
-}

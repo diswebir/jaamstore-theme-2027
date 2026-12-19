@@ -124,12 +124,11 @@ final class PublishRecoverySweep
         }
         if (OrderStatusRegistrar::STATUS
             === (string) $order->get_status()) {
-            // Published but steps 6/7 incomplete: complete them
-            // idempotently (claim insert is the guard).
-            $wpdb->query($wpdb->prepare(
-                "UPDATE {$table} SET status = 'completed'"
-                . ' WHERE scope = %s AND idempotency_key = %s',
-                (string) $row['scope'], (string) $row['idempotency_key']));
+            // Published but steps 6/7 incomplete: complete the
+            // record WITH a redacted response (phase6 fix2
+            // #13) — a bare completed row replayed an empty
+            // answer to the customer's retry.
+            self::completeRecord($wpdb, $table, $row, $order);
             return;
         }
         if ('checkout-draft' !== (string) $order->get_status()) {
@@ -185,13 +184,16 @@ final class PublishRecoverySweep
             if ($complete) {
                 ReservationExpiry::schedule(
                     (int) $order->get_id(), $expiresAt);
-                $order->update_status(OrderStatusRegistrar::STATUS,
+                // Checked (phase6 fix2 #14): a false return
+                // leaves the record in_progress for the next
+                // sweep instead of completing a lost draft.
+                $published = $order->update_status(
+                    OrderStatusRegistrar::STATUS,
                     'انتشار بازیابی‌شده پس از وقفه ثبت سفارش.');
-                $wpdb->query($wpdb->prepare(
-                    "UPDATE {$table} SET status = 'completed'"
-                    . ' WHERE scope = %s AND idempotency_key = %s',
-                    (string) $row['scope'],
-                    (string) $row['idempotency_key']));
+                if ($published || OrderStatusRegistrar::STATUS
+                        === (string) $order->get_status()) {
+                    self::completeRecord($wpdb, $table, $row, $order);
+                }
             } else {
                 // Incomplete/expired draft: return coupon usage via
                 // cancelled transition, release, delete, end record.
@@ -210,6 +212,30 @@ final class PublishRecoverySweep
             $wpdb->query($wpdb->prepare(
                 'SELECT RELEASE_LOCK(%s)', $lock));
         }
+    }
+
+    /**
+     * Complete an idempotency record for a published order
+     * with the redacted DTO (code null + last4), so a retry
+     * replays the real outcome, never an empty response.
+     */
+    private static function completeRecord(
+        object $wpdb,
+        string $table,
+        array $row,
+        object $order
+    ): void {
+        $tracking = TrackingCode::rowForOrder(
+            $wpdb, (int) $order->get_id());
+        $last4 = null === $tracking
+            ? '' : (string) $tracking['code_last4'];
+        $dto = OrderDto::fromOrder($order, null, $last4, true);
+        $wpdb->query($wpdb->prepare(
+            "UPDATE {$table} SET status = 'completed',"
+            . ' response_redacted = %s, code_last4 = %s'
+            . ' WHERE scope = %s AND idempotency_key = %s',
+            (string) json_encode($dto), $last4,
+            (string) $row['scope'], (string) $row['idempotency_key']));
     }
 
     /**

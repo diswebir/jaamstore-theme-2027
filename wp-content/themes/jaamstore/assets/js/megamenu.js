@@ -15,7 +15,7 @@ import {
 	MEGAMENU_EXIT_MS,
 	MEGAMENU_GROUP_SWITCH_MS,
 	MEGAMENU_SWITCH_MS,
-} from './timings.js?ver=1.0.0+c5f3b1ae';
+} from './timings.js?ver=1.0.0+b470d13a';
 
 const DESKTOP_MIN = 960;
 
@@ -183,7 +183,7 @@ export function initMegaMenu(root, options = {}) {
 
 	return {
 		isOpen: () => openState,
-		open: () => open({ lock: true }),
+		open: (opts = {}) => open({ lock: true, ...opts }),
 		close: () => close(),
 		setGroup,
 		destroy() {

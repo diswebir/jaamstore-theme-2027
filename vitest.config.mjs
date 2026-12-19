@@ -143,13 +143,26 @@ export default defineConfig({
         // 89.14/62.82). Ratchets, not waivers; raise, never lower.
         // Fix round 1 integration ratchet: store measured
         // 86.02/70.27 full-suite (floor was 55/49, audit item 19).
-        'wp-content/themes/jaamstore/assets/js/store.js': { lines: 84, branches: 68 },
-        'wp-content/themes/jaamstore/assets/js/catalog-client.js': { lines: 77, branches: 65 },
-        'wp-content/themes/jaamstore/assets/js/compare.js': { lines: 86, branches: 60 },
-        'wp-content/themes/jaamstore/assets/js/compare-tray.js': { lines: 93, branches: 70 },
-        'wp-content/themes/jaamstore/assets/js/compare-picker.js': { lines: 90, branches: 70 },
-        'wp-content/themes/jaamstore/assets/js/compare-store.js': { lines: 75, branches: 58 },
-        'wp-content/themes/jaamstore/assets/js/orders.js': { lines: 87, branches: 60 },
+        // Fix round 2 item 9 ratchet to near actual (audit
+        // round 2 QA): subset-measured lower bounds store
+        // 91.08/72.37, catalog 79.66/68.05, compare
+        // 95.08/71.42, tray 99.08/73.86, picker 97.23/81.21,
+        // compare-store 100/91.39, orders 90.16/67.67;
+        // archive-render (facet/chip/page render moved there
+        // in fix round 2) 89.78/69.16 on its archive subset.
+        // Floors sit just under those measures; raise, never
+        // lower without a gate-record note.
+        // Fix round 2 integration full-suite re-measure: all
+        // above equal subset bounds except archive-render
+        // 94.04/77.08, floor ratcheted 86/66 -> 92/75.
+        'wp-content/themes/jaamstore/assets/js/store.js': { lines: 88, branches: 70 },
+        'wp-content/themes/jaamstore/assets/js/catalog-client.js': { lines: 78, branches: 66 },
+        'wp-content/themes/jaamstore/assets/js/compare.js': { lines: 93, branches: 69 },
+        'wp-content/themes/jaamstore/assets/js/compare-tray.js': { lines: 96, branches: 71 },
+        'wp-content/themes/jaamstore/assets/js/compare-picker.js': { lines: 94, branches: 78 },
+        'wp-content/themes/jaamstore/assets/js/compare-store.js': { lines: 97, branches: 88 },
+        'wp-content/themes/jaamstore/assets/js/orders.js': { lines: 88, branches: 65 },
+        'wp-content/themes/jaamstore/assets/js/archive-render.js': { lines: 92, branches: 75 },
         'scripts/check-coverage.mjs': { lines: 80, branches: 65 },
         // Phase-2 fix round 4 (QA thin margin 75.75/75):
         // build-path + failure-path tests; measured 90.9

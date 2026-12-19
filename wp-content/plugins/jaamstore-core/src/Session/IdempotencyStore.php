@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace JaamStoreCore\Api;
+namespace JaamStoreCore\Session;
 
 /**
  * Atomic idempotency (JS-P6-T09; 00/04 §5.2, 06/01 §7).
@@ -11,7 +11,10 @@ namespace JaamStoreCore\Api;
  * an expired lease is takeable by CAS only when no order is
  * bound. Stored responses are redacted (order code never in
  * DB: code=null + code_last4 + code_already_shown). Retention:
- * orders 24h, cart 10min; daily cron cleanup.
+ * orders 24h, cart 10min; daily cron cleanup. Lives in
+ * Session (phase6 fix2 #19): scope IS the session/user
+ * identity, so Session never depends on Api and Orders
+ * never depends on Api for the claim store.
  */
 final class IdempotencyStore
 {
@@ -32,6 +35,15 @@ final class IdempotencyStore
     private function now(): int
     {
         return null !== $this->clock ? (int) ($this->clock)() : time();
+    }
+
+    private static function uuid(): string
+    {
+        $bytes = random_bytes(16);
+        $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+        $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s',
+            str_split(bin2hex($bytes), 4));
     }
 
     public static function keyValid(?string $key): bool
@@ -71,7 +83,7 @@ final class IdempotencyStore
         string $scope, string $endpoint, string $key, string $bodyHash
     ): array {
         $now = $this->now();
-        $owner = RestGuard::requestId();
+        $owner = self::uuid();
         $retention = self::RETENTION[$endpoint] ?? self::RETENTION['cart'];
         $inserted = $this->db->query($this->db->prepare(
             "INSERT IGNORE INTO {$this->table}"
@@ -193,11 +205,15 @@ final class IdempotencyStore
         $ok = $this->db->query($this->db->prepare(
             "UPDATE {$this->table} SET status = 'completed',"
             . " response_redacted = %s, order_id = %s, code_last4 = %s"
-            . " WHERE scope = %s AND idempotency_key = %s"
-            . " AND owner_token = %s AND status = 'in_progress'",
+            // Owner+key, not scope (phase6 fix2 #13): a login
+            // scope transfer mid-flight must not orphan the
+            // original request's complete. The owner token is
+            // the unguessable claim proof.
+            . " WHERE idempotency_key = %s AND owner_token = %s"
+            . " AND status = 'in_progress'",
             (string) json_encode(self::redact($redactedResponse)),
             null === $orderId ? null : (string) $orderId,
-            $codeLast4, $scope, $key, $owner
+            $codeLast4, $key, $owner
         ));
         return false !== $ok && 1 === (int) $ok;
     }
@@ -206,10 +222,10 @@ final class IdempotencyStore
     public function release(string $scope, string $key, string $owner): void
     {
         $this->db->query($this->db->prepare(
-            "DELETE FROM {$this->table} WHERE scope = %s"
-            . " AND idempotency_key = %s AND owner_token = %s"
+            "DELETE FROM {$this->table} WHERE idempotency_key = %s"
+            . " AND owner_token = %s"
             . " AND status = 'in_progress' AND order_id IS NULL",
-            $scope, $key, $owner
+            $key, $owner
         ));
     }
 
@@ -227,21 +243,25 @@ final class IdempotencyStore
         int $orderId
     ): bool {
         $ok = $this->db->query($this->db->prepare(
-            "DELETE FROM {$this->table} WHERE scope = %s"
-            . " AND idempotency_key = %s AND owner_token = %s"
+            "DELETE FROM {$this->table} WHERE idempotency_key = %s"
+            . " AND owner_token = %s"
             . " AND status = 'in_progress' AND order_id = %d",
-            $scope, $key, $owner, $orderId
+            $key, $owner, $orderId
         ));
         return 1 === (int) $ok;
     }
 
     /**
-     * Login scope transfer (§5.2): unexpired guest records move
-     * to the user scope atomically; on key collision with the
-     * same body the completed record wins, with a different
-     * body the user record stays (retry then conflicts).
-     * Guest scope is tombstoned by deleting its rows after the
-     * move, so the old cookie reaches nothing.
+     * Login scope transfer (§5.2): SETTLED guest records
+     * (completed, or in_progress with an expired lease) move
+     * to the user scope; a live in-flight claim is NEVER
+     * moved or deleted (phase6 fix2 #13) — the original
+     * request still links/completes it by owner token, and
+     * no second execution can start under the user scope
+     * for that key while it runs. On key collision the
+     * existing user record stays (retry then conflicts).
+     * Moved guest rows are deleted so the old cookie reaches
+     * nothing settled.
      */
     public function transferScope(string $from, string $to): bool
     {
@@ -257,14 +277,18 @@ final class IdempotencyStore
             . " status, response_redacted, order_id, code_last4,"
             . " owner_token, lease_expires_at, created_at, expires_at"
             . " FROM {$this->table}"
-            . " WHERE scope = %s AND expires_at > UTC_TIMESTAMP()",
+            . " WHERE scope = %s AND expires_at > UTC_TIMESTAMP()"
+            . " AND (status = 'completed'"
+            . " OR lease_expires_at <= UTC_TIMESTAMP())",
             $to, $from
         ));
         if (false === $moved) {
             return false; // caller keeps guest row; retry on login
         }
         $deleted = $this->db->query($this->db->prepare(
-            "DELETE FROM {$this->table} WHERE scope = %s", $from));
+            "DELETE FROM {$this->table} WHERE scope = %s"
+            . " AND (status = 'completed'"
+            . " OR lease_expires_at <= UTC_TIMESTAMP())", $from));
         return false !== $deleted;
     }
 

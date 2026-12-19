@@ -207,7 +207,7 @@ get_header();
                         <?php endforeach; ?>
                     </div>
                     <?php foreach ($jaam_board['groups'] as $jaam_group) : ?>
-                        <details class="compare-group" open role="rowgroup">
+                        <details class="compare-group" open>
                             <summary><span><?php echo esc_html((string) $jaam_group['title']); ?></span></summary>
                             <?php foreach ($jaam_group['rows'] as $jaam_row) : ?>
                                 <div class="comp-line compare-spec<?php echo !empty($jaam_row['diff']) ? ' show-diff' : ''; ?>" role="row"

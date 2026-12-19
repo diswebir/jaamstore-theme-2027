@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace JaamStoreCore\Api;
 
 use JaamStoreCore\Catalog\InquiryWall;
+use JaamStoreCore\Session\IdempotencyStore;
 use JaamStoreCore\Session\SessionLifecycle;
 
 /**

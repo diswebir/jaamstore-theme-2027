@@ -85,8 +85,16 @@ export function createStore(deps = {}) {
 	const seqs = { wishlist: 0, compare: 0, cart: 0 };
 	const lastClearSeq = { wishlist: 0, compare: 0 };
 	const pendingToggles = new Set();
+	const pendingOps = new Set();
+	const clearInFlight = {};
 	const listeners = new Set();
 	let loadInFlight = null;
+	const track = (promise) => {
+		pendingOps.add(promise);
+		const done = () => pendingOps.delete(promise);
+		promise.then(done, done);
+		return promise;
+	};
 
 	/** Frozen deep copy — consumers can never mutate the Store. */
 	function snapshot() {
@@ -142,9 +150,25 @@ export function createStore(deps = {}) {
 	 * (a mutation started meanwhile) keeps its newer local
 	 * state — the stale read never overwrites it.
 	 */
+	// Guard captures seq AND pending-at-capture: a read that
+	// started while a mutation was pending may predate its
+	// commit, so that slice is never overwritten by it even
+	// when the mutation finishes before the read returns
+	// (fix round 2 item 4: load() during toggle).
+	function captureGuard() {
+		return {
+			seq: { ...seqs },
+			pending: {
+				wishlist: state.wishlist.status === 'pending',
+				compare: state.compare.status === 'pending',
+				cart: state.cart.status === 'pending',
+			},
+		};
+	}
 	function applyState(data, guard = null) {
 		const fresh = (slice) => state[slice].status !== 'pending'
-			&& (!guard || guard[slice] === seqs[slice]);
+			&& (!guard || (guard.seq[slice] === seqs[slice]
+				&& !guard.pending[slice]));
 		if (fresh('wishlist')) {
 			state.wishlist.ids = [...(data.wishlist_ids || [])];
 		}
@@ -159,7 +183,7 @@ export function createStore(deps = {}) {
 	/** Initial/recovery read: no nonce sent (§3.2/§3.3). */
 	function load() {
 		if (loadInFlight) return loadInFlight;
-		const guard = { ...seqs };
+		const guard = captureGuard();
 		for (const slice of ['wishlist', 'compare', 'cart']) {
 			if (state[slice].status !== 'pending') {
 				state[slice].status = 'loading';
@@ -171,7 +195,7 @@ export function createStore(deps = {}) {
 				const data = await request('/state', { noNonce: true });
 				applyState(data, guard);
 				for (const slice of ['wishlist', 'compare', 'cart']) {
-					if (guard[slice] === seqs[slice]
+					if (guard.seq[slice] === seqs[slice]
 						&& state[slice].status === 'loading') {
 						state[slice].status = 'idle';
 					}
@@ -197,6 +221,29 @@ export function createStore(deps = {}) {
 	}
 
 	/**
+	 * Explicit fresh re-read (fix round 2 items 4/6): never
+	 * joins a read that started before pending mutations
+	 * settled — waits for them, then reads. Cart->wishlist
+	 * transfer decides on this, so a stale load cannot
+	 * invert its toggle.
+	 */
+	async function refreshState() {
+		if (loadInFlight) await loadInFlight.catch(() => {});
+		while (pendingOps.size) {
+			await Promise.allSettled([...pendingOps]);
+		}
+		return load();
+	}
+
+	/** 'offline' is heard, not only 'online' (item 4). */
+	function notifyOffline() {
+		toast?.show(
+			'اتصال اینترنت قطع است؛ اتصال را بررسی و دوباره تلاش کنید.',
+			{ type: 'error' });
+		emit();
+	}
+
+	/**
 	 * The one REST client for every other endpoint (orders,
 	 * quote, trace, catalog): same nonce recovery, same error
 	 * shape {code, messageFa, fields, details, status}. A
@@ -212,8 +259,8 @@ export function createStore(deps = {}) {
 			if (error.code !== 'nonce_expired' || options.recover === false) {
 				throw error;
 			}
-			const guard = { ...seqs };
-			applyState(await request('/state', { noNonce: true }), guard);
+			applyState(await request('/state', { noNonce: true }),
+				captureGuard());
 			return send(); // same key, exactly once
 		}
 	}
@@ -253,7 +300,8 @@ export function createStore(deps = {}) {
 		active: slice.ids.includes(productId), ids: [...slice.ids],
 	});
 
-	async function toggle(list, productId) {
+	const toggle = (list, productId) => track(toggleOnce(list, productId));
+	async function toggleOnce(list, productId) {
 		const slice = state[list];
 		const pendingKey = `${list}:${productId}`;
 		if (pendingToggles.has(pendingKey)) {
@@ -289,7 +337,8 @@ export function createStore(deps = {}) {
 				// Other slices apply only if untouched meanwhile;
 				// this slice's optimistic delta stays until the
 				// server answer below decides it.
-				const guard = { ...seqs, [list]: -1 };
+				const guard = captureGuard();
+				guard.seq[list] = -1;
 				const fresh = await request('/state', { noNonce: true });
 				applyState(fresh, guard);
 				const serverIds = fresh[`${list}_ids`] || [];
@@ -334,7 +383,23 @@ export function createStore(deps = {}) {
 		}
 	}
 
-	async function clear(list) {
+	function clear(list) {
+		// Double-clear joins the in-flight clear (item 4):
+		// one request, one rollback — UI and server agree
+		// even when it fails.
+		if (clearInFlight[list]) return clearInFlight[list];
+		const promise = track(clearOnce(list));
+		clearInFlight[list] = promise;
+		const done = () => {
+			if (clearInFlight[list] === promise) {
+				delete clearInFlight[list];
+			}
+		};
+		promise.then(done, done);
+		return promise;
+	}
+
+	async function clearOnce(list) {
 		const slice = state[list];
 		const before = [...slice.ids];
 		const mySeq = ++seqs[list];
@@ -352,7 +417,11 @@ export function createStore(deps = {}) {
 		} catch (error) {
 			if (mySeq === seqs[list]) {
 				// Delta rollback: restore exactly the cleared
-				// ids still missing, in their original order.
+				// ids still missing, in original order. A
+				// newer op's server answer already superseded
+				// this clear — resurrecting would undo it.
+				// (Double-clear joins one request above, so
+				// both-error can no longer strand UI empty.)
 				slice.ids = [...before.filter(
 					(id) => !slice.ids.includes(id)), ...slice.ids];
 				slice.status = 'error';
@@ -370,7 +439,8 @@ export function createStore(deps = {}) {
 	 * manual retry reuses the SAME Idempotency-Key, so a lost
 	 * response can never double-add.
 	 */
-	async function addToCart(input, key = uuid(deps.crypto)) {
+	const addToCart = (input, key) => track(addToCartOnce(input, key));
+	async function addToCartOnce(input, key = uuid(deps.crypto)) {
 		const { productId, variationId, attributes, quantity = 1 } = input;
 		const body = { product_id: productId, quantity };
 		if (variationId) body.variation_id = variationId;
@@ -402,7 +472,8 @@ export function createStore(deps = {}) {
 		}
 	}
 
-	async function updateCartItem(cartItemKey, quantity) {
+	const updateCartItem = (k, q) => track(updateCartItemOnce(k, q));
+	async function updateCartItemOnce(cartItemKey, quantity) {
 		const mySeq = ++seqs.cart;
 		state.cart.status = 'pending';
 		emit();
@@ -468,13 +539,15 @@ export function createStore(deps = {}) {
 	return {
 		get state() { return snapshot(); },
 		getState: snapshot,
-		subscribe, load, api,
+		subscribe, load, refreshState, api, notifyOffline,
 		toggleWishlist: (id) => toggle('wishlist', id),
 		toggleFavorite: (id) => toggle('wishlist', id),
 		toggleCompare: (id) => toggle('compare', id),
 		clearWishlist: () => clear('wishlist'),
 		clearCompare: () => clear('compare'),
-		addToCart, updateCartItem, migrateLegacyCart,
+		addToCart,
+		updateCartItem,
+		migrateLegacyCart,
 		get nonce() { return nonce; },
 	};
 }
@@ -542,7 +615,7 @@ export function unifyStore(store) {
 		getState: store.getState,
 		subscribe: store.subscribe,
 		load: store.load,
-		refreshState: store.load,
+		refreshState: store.refreshState || store.load,
 		api: store.api,
 		toggleWishlist: store.toggleWishlist,
 		toggleFavorite: store.toggleFavorite,
@@ -593,6 +666,26 @@ export function bindStoreDom(store, doc = globalThis.document) {
 			if (count === undefined) return;
 			badge.textContent = faNumber(count);
 			badge.hidden = !state.loaded || count === 0;
+			// Accessible name follows the count (item 7): the
+			// guest badge fills after GET /state, so the
+			// server-rendered aria-label must not stay stale.
+			// Base + unit word are read off the rendered
+			// label once («علاقه‌مندی‌ها، ۲ کالا» / «…، ۲ مورد»).
+			const link = badge.closest?.('a,button');
+			if (link && state.loaded) {
+				if (!link.dataset.jaamBadgeBase) {
+					const label = link.getAttribute?.('aria-label') || '';
+					const m = label.match(/^(.*?)،\s*[۰-۹0-9]+\s+(\S+)$/);
+					link.dataset.jaamBadgeBase = m ? m[1] : label;
+					link.dataset.jaamBadgeUnit = m ? m[2] : 'کالا';
+				}
+				const base = link.dataset.jaamBadgeBase;
+				if (base) {
+					link.setAttribute('aria-label', count > 0
+						? `${base}، ${faNumber(count)} ${link.dataset.jaamBadgeUnit}`
+						: base);
+				}
+			}
 		});
 		doc.querySelectorAll('[data-jaam-compare-count]').forEach((el) => {
 			el.textContent = faNumber(counts.compare);
@@ -646,15 +739,22 @@ export function bindStoreDom(store, doc = globalThis.document) {
 		} else if (action === 'compare') {
 			store.toggleCompare(id).catch(() => {});
 		} else if (action === 'cart') {
-			if (button.disabled) return;
-			button.disabled = true;
+			// aria-disabled, never disabled: focus must not
+			// drop to body while pending (item 5).
+			if (button.getAttribute?.('aria-disabled') === 'true') return;
+			button.setAttribute('aria-disabled', 'true');
 			store.addToCart({ productId: id })
 				.catch(() => {})
-				.finally(() => { button.disabled = false; });
+				.finally(() => button.removeAttribute?.('aria-disabled'));
 		}
 	});
 
 	globalThis.addEventListener?.('online', () => {
-		store.load().catch(() => {});
+		// Fresh read after reconnect; refreshState waits out
+		// any mutation that was pending when we went offline.
+		(store.refreshState || store.load).call(store).catch(() => {});
+	});
+	globalThis.addEventListener?.('offline', () => {
+		store.notifyOffline?.();
 	});
 }

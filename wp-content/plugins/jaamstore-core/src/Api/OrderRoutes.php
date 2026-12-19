@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Api;
 
+use JaamStoreCore\Session\IdempotencyStore;
+
 /**
  * Orders/shipping/trace handlers (phase6 fix1 seam split,
  * ADR-027 growth cap): route REGISTRATION stays solely in

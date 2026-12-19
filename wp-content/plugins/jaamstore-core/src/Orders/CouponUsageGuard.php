@@ -57,10 +57,16 @@ final class CouponUsageGuard
         add_filter('woocommerce_rest_pre_insert_shop_coupon_object',
             [self::class, 'restPreInsertCoupon'], 10, 2);
         register_shutdown_function([self::class, 'releaseHeldLocks']);
-        // Normalize billing_phone at write time on mode-2
-        // surfaces so identity counting sees one form.
+        // Normalize billing_phone at write time on EVERY
+        // surface (phase6 fix2 #12): classic posted data plus
+        // the universal before-save hook, which covers Store
+        // API, wc/v1-3 REST (incl. batch), admin manual orders
+        // and mode-1 alike — a raw "(0912) 345-6789" stored by
+        // any of them was invisible to identity counting.
         add_filter('woocommerce_checkout_posted_data',
             [self::class, 'normalizePostedPhone']);
+        add_action('woocommerce_before_order_object_save',
+            [self::class, 'normalizeOrderPhone']);
     }
 
     /**
@@ -133,27 +139,45 @@ final class CouponUsageGuard
             return [];
         }
         $national = substr($mobile, 1); // 9xxxxxxxxx
-        $group = static fn (string $head): string => $head . ' '
-            . substr($national, 0, 3) . ' ' . substr($national, 3, 3)
-            . ' ' . substr($national, 6);
-        $forms = [
-            $mobile,
-            '+98' . $national,
-            '0098' . $national,
-            '98' . $national,
-            substr($mobile, 0, 4) . ' ' . substr($mobile, 4, 3)
-                . ' ' . substr($mobile, 7),
-            substr($mobile, 0, 4) . '-' . substr($mobile, 4, 3)
-                . '-' . substr($mobile, 7),
-            $group('+98'),
-            $group('0098'),
-            str_replace(' ', '-', $group('+98')),
-        ];
+        // Every grouping normalizeMobile equates that a human
+        // or another surface plausibly writes (phase6 fix2
+        // #12): prefixes 0/+98/0098/98, space/dash grouping in
+        // 4-3-4 / 3-3-4 / 4-2-2-3 / ungrouped tails, parenthesised
+        // head, Persian/Arabic digits. Write-time normalization
+        // (normalizeOrderPhone) makes new rows canonical; this
+        // set covers rows written before it / outside Woo.
+        $g434 = substr($mobile, 0, 4) . '%s' . substr($mobile, 4, 3)
+            . '%s' . substr($mobile, 7);
+        $n334 = substr($national, 0, 3) . '%s' . substr($national, 3, 3)
+            . '%s' . substr($national, 6);
+        $forms = [$mobile, '+98' . $national, '0098' . $national,
+                  '98' . $national];
+        foreach ([' ', '-'] as $sep) {
+            $forms[] = sprintf($g434, $sep, $sep);
+            $forms[] = substr($mobile, 0, 4) . $sep
+                . substr($mobile, 4, 2) . $sep
+                . substr($mobile, 6, 2) . $sep . substr($mobile, 8);
+            $forms[] = substr($mobile, 0, 4) . $sep . substr($mobile, 4);
+            $forms[] = substr($mobile, 0, 7) . $sep . substr($mobile, 7);
+            foreach (['+98', '0098', '98'] as $prefix) {
+                $forms[] = $prefix . $sep . sprintf($n334, $sep, $sep);
+                $forms[] = $prefix . $sep . $national;
+            }
+        }
+        $forms[] = '(' . substr($mobile, 0, 4) . ') '
+            . substr($mobile, 4, 3) . '-' . substr($mobile, 7);
+        $forms[] = '(' . substr($mobile, 0, 4) . ') '
+            . substr($mobile, 4, 3) . ' ' . substr($mobile, 7);
+        $forms[] = '(' . substr($mobile, 0, 4) . ')' . substr($mobile, 4);
+        $forms[] = '(+98) ' . sprintf($n334, ' ', ' ');
+        $forms[] = '+98 (' . substr($national, 0, 3) . ') '
+            . substr($national, 3, 3) . '-' . substr($national, 6);
         $fa = ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵',
                '6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹'];
         $ar = ['0'=>'٠','1'=>'١','2'=>'٢','3'=>'٣','4'=>'٤','5'=>'٥',
                '6'=>'٦','7'=>'٧','8'=>'٨','9'=>'٩'];
-        foreach ([$mobile, $forms[4], $forms[6]] as $form) {
+        foreach ([$mobile, sprintf($g434, ' ', ' '),
+                  '+98 ' . sprintf($n334, ' ', ' ')] as $form) {
             $forms[] = strtr($form, $fa);
             $forms[] = strtr($form, $ar);
         }
@@ -248,9 +272,17 @@ final class CouponUsageGuard
         string $email,
         int $excludeOrderId = 0
     ): bool {
+        // Self-exclusion in EVERY branch (phase6 fix2 #11):
+        // when the excluded order's usage is already recorded
+        // (crash after wc_update_coupon_usage_counts, sweep
+        // recount), its own count must not cancel it. A
+        // prospective order (Store API draft, not yet recorded)
+        // subtracts nothing.
+        $selfCounted = self::selfUsageRecorded($coupon, $excludeOrderId)
+            ? 1 : 0;
         $limit = (int) $coupon->get_usage_limit();
         if ($limit > 0
-            && (int) $coupon->get_usage_count() >= $limit) {
+            && (int) $coupon->get_usage_count() - $selfCounted >= $limit) {
             return true;
         }
         $perUser = (int) $coupon->get_usage_limit_per_user();
@@ -258,11 +290,22 @@ final class CouponUsageGuard
             return false;
         }
         if ($userId > 0) {
+            // used_by holds user ids AND billing emails; both
+            // are this person's record (phase6 fix2 #11).
+            $emailKey = strtolower(trim($email));
             $used = count(array_filter(
                 (array) $coupon->get_used_by(),
-                static fn ($id): bool => (int) $id === $userId));
-            return $used >= $perUser;
+                static fn ($id): bool => (int) $id === $userId
+                    || ('' !== $emailKey
+                        && strtolower(trim((string) $id)) === $emailKey)));
+            if ($used - $selfCounted >= $perUser) {
+                return true;
+            }
         }
+        // Mobile/email identity counts for logged-in users too
+        // (phase6 fix2 #11): a fresh account with the same
+        // mobile must not repeat a once-per-user coupon the
+        // guest identity already consumed.
         $hpos = function_exists('get_option')
             && 'yes' === get_option(
                 'woocommerce_custom_orders_table_enabled');
@@ -270,6 +313,34 @@ final class CouponUsageGuard
             if (self::countGuestUsage(
                 $wpdb, (string) $coupon->get_code(), $identity,
                 $hpos, $perUser, $excludeOrderId) >= $perUser) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * True when $excludeOrderId already carries this coupon
+     * AND Woo recorded its usage counts (order prop
+     * recorded_coupon_usage_counts), so global/per-user
+     * counters already include it exactly once.
+     */
+    private static function selfUsageRecorded(
+        object $coupon,
+        int $excludeOrderId
+    ): bool {
+        if ($excludeOrderId <= 0 || !function_exists('wc_get_order')) {
+            return false;
+        }
+        $order = wc_get_order($excludeOrderId);
+        if (!is_object($order)
+            || !method_exists($order, 'get_recorded_coupon_usage_counts')
+            || !$order->get_recorded_coupon_usage_counts()) {
+            return false;
+        }
+        $code = strtolower(trim((string) $coupon->get_code()));
+        foreach ((array) $order->get_items('coupon') as $item) {
+            if (strtolower(trim((string) $item->get_code())) === $code) {
                 return true;
             }
         }
@@ -419,6 +490,25 @@ final class CouponUsageGuard
         return $data;
     }
 
+    /**
+     * woocommerce_before_order_object_save: canonical
+     * billing_phone on every write path (phase6 fix2 #12).
+     * Only a valid Iranian mobile is rewritten; anything else
+     * (landline, foreign) is stored as sent.
+     */
+    public static function normalizeOrderPhone($order = null): void
+    {
+        if (!is_object($order)
+            || !method_exists($order, 'get_billing_phone')) {
+            return;
+        }
+        $raw = (string) $order->get_billing_phone();
+        $normalized = OrderInput::normalizeMobile($raw);
+        if ('' !== $normalized && $normalized !== $raw) {
+            $order->set_billing_phone($normalized);
+        }
+    }
+
     /** Mode-2: lock cart coupons before order creation. */
     public static function checkoutProcess(): void
     {
@@ -484,6 +574,11 @@ final class CouponUsageGuard
         if (!is_object($order)) {
             return;
         }
+        // Store API phone canonical before identity counting
+        // and before the order is saved (phase6 fix2 #12);
+        // runs even with no coupon so the stored row is
+        // canonical for the active-order cap too.
+        self::normalizeOrderPhone($order);
         $wpdb = $GLOBALS['wpdb'] ?? null;
         $coupons = [];
         $ids = [];

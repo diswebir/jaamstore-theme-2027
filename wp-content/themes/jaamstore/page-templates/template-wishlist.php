@@ -32,6 +32,11 @@ get_header();
             ]); ?>
         </div>
         <p class="form-error" data-wishlist-error role="alert"></p>
+        <section data-wishlist-suggestions hidden
+            aria-label="<?php esc_attr_e('پیشنهاد برای علاقه‌مندی‌ها', 'jaamstore'); ?>">
+            <h2><?php esc_html_e('پیشنهاد برای شما', 'jaamstore'); ?></h2>
+            <div class="wishlist-grid" data-wishlist-suggestion-grid></div>
+        </section>
     </div>
 </main>
 <?php get_template_part('template-parts/ui/widget-area'); ?>

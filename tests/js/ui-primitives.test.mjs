@@ -251,14 +251,17 @@ describe('toast (JS-P1-T37)', () => {
 		flushRaf();
 		expect(toast.element).toBe(node); // Same node, no queue.
 		expect(node.getAttribute('role')).toBe('alert');
-		expect(toast.show('موفقیت')).toBe(false); // Dropped, error unread.
+		expect(toast.show('موفقیت')).toBe(false); // Queued under error.
 		flushRaf();
 		expect(node.querySelector('.toast-message').textContent).toBe('خطا رخ داد');
 
 		clock += 2000;
 		vi.advanceTimersByTime(2000);
-		expect(toast.isVisible()).toBe(false);
-		expect(toast.show('موفقیت')).toBe(true);
+		// Fix round 2 item 7: the queued success is not
+		// swallowed — it shows when the error closes.
+		flushRaf();
+		expect(toast.isVisible()).toBe(true);
+		expect(node.querySelector('.toast-message').textContent).toBe('موفقیت');
 	});
 
 	it('error with action stays until manual close; hover pauses + extends', () => {

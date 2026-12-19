@@ -9,7 +9,7 @@ declare(strict_types=1);
  */
 
 use JaamStoreCore\Api\CartDto;
-use JaamStoreCore\Api\IdempotencyStore;
+use JaamStoreCore\Session\IdempotencyStore;
 use JaamStoreCore\Api\OrderTraceEndpoint;
 use JaamStoreCore\Api\RestGuard;
 use JaamStoreCore\Catalog\RateLimitInMemoryStore;
@@ -35,7 +35,7 @@ foreach ([
     'Catalog/RateLimitSqlStore', 'Catalog/InquiryWall',
     'Support/ErrorMessages', 'Session/SessionStore',
     'Session/SessionLifecycle', 'Api/RestGuard',
-    'Api/IdempotencyStore', 'Api/WooSessionInitializer',
+    'Session/IdempotencyStore', 'Api/WooSessionInitializer',
     'Api/CartDto', 'Api/StateEndpoint', 'Api/OrderTraceEndpoint',
     'Security/BucketLimiter', 'Security/OrderAntiAbuse',
     'Security/AuthRateLimit', 'Roles/AuditLog',
@@ -346,16 +346,15 @@ final class Phase6Fix1FakeWpdb
         }
         if (str_contains($sql, 'UPDATE wp_jaam_idempotency')
             && str_contains($sql, "status = 'completed'")) {
+            // complete by owner+key (fix2 #13): 5 args;
+            // sweep completeRecord: [response,last4,scope,key]
             foreach ($this->idem as $k => $row) {
-                if ($row['scope'] === $args[3] && $row['key'] === $args[4]) {
-                    $this->idem[$k]['status'] = 'completed';
-                    return 1;
-                }
-            }
-            // sweep completes by scope+key only (2 args)
-            if (2 === count($args)) {
-                $k = $args[0] . '|' . $args[1];
-                if (isset($this->idem[$k])) {
+                $match = 5 === count($args)
+                    ? ($row['key'] === $args[3]
+                        && $row['owner_token'] === $args[4])
+                    : ($row['scope'] === $args[2]
+                        && $row['key'] === $args[3]);
+                if ($match) {
                     $this->idem[$k]['status'] = 'completed';
                     return 1;
                 }
@@ -374,25 +373,38 @@ final class Phase6Fix1FakeWpdb
         }
         if (str_contains($sql, 'DELETE FROM wp_jaam_idempotency')) {
             if (str_contains($sql, 'order_id = %d')) {
-                $k = $args[0] . '|' . $args[1];
-                // claim-delete: [scope,key,order,owner]
-                // releaseDeletedOrder: [scope,key,owner,order]
-                $orderId = is_int($args[2]) ? $args[2] : $args[3];
-                $owner = is_int($args[2]) ? $args[3] : $args[2];
-                if (isset($this->idem[$k])
-                    && $this->idem[$k]['order_id'] === $orderId
-                    && $this->idem[$k]['owner_token'] === $owner) {
-                    unset($this->idem[$k]);
-                    return 1;
+                // claim orphan-delete: [scope,key,order,owner]
+                // releaseDeletedOrder (fix2 #13): [key,owner,order]
+                if (4 === count($args)) {
+                    $k = $args[0] . '|' . $args[1];
+                    $orderId = $args[2];
+                    $owner = $args[3];
+                    if (isset($this->idem[$k])
+                        && $this->idem[$k]['order_id'] === $orderId
+                        && $this->idem[$k]['owner_token'] === $owner) {
+                        unset($this->idem[$k]);
+                        return 1;
+                    }
+                    return 0;
+                }
+                foreach ($this->idem as $k => $row) {
+                    if ($row['key'] === $args[0]
+                        && $row['owner_token'] === $args[1]
+                        && $row['order_id'] === (int) $args[2]) {
+                        unset($this->idem[$k]);
+                        return 1;
+                    }
                 }
                 return 0;
             }
             if (str_contains($sql, 'owner_token')) {
-                $k = $args[0] . '|' . $args[1];
-                if (isset($this->idem[$k])
-                    && $this->idem[$k]['owner_token'] === $args[2]) {
-                    unset($this->idem[$k]);
-                    return 1;
+                // release by owner+key (fix2 #13): [key, owner]
+                foreach ($this->idem as $k => $row) {
+                    if ($row['key'] === $args[0]
+                        && $row['owner_token'] === $args[1]) {
+                        unset($this->idem[$k]);
+                        return 1;
+                    }
                 }
                 return 0;
             }

@@ -757,12 +757,13 @@ final class FixRound4ATest extends TestCase
 		// Static graph only (phase-6 integration): dynamic
 		// chunks (store/tray/header-search/megamenu) are
 		// deferred, not first-load JS under README §7 caps.
+		// Phase-6 fix round 2 (item 8): modal is intent-lazy
+		// too, so it left the static graph and MODULE_PRELOAD.
 		self::assertSame([
 			'assets/js/main.js',
 			'assets/js/navigation.js',
 			'assets/js/timings.js',
 			'assets/js/ui/bars.js',
-			'assets/js/ui/modal.js',
 			'assets/js/ui/toast.js',
 		], $graph);
 
@@ -781,7 +782,7 @@ final class FixRound4ATest extends TestCase
 
 		$GLOBALS['jaam_a_filters'] = [
 			'jaamstore_module_preloads' => [
-				'assets/js/ui/modal.js',      // already counted
+				'assets/js/ui/toast.js',      // already counted
 				'assets/js/tinymce-table.js', // new charge
 			],
 		];

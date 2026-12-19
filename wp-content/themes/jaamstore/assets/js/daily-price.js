@@ -7,7 +7,7 @@
  * reveals the next page of the same filtered set. All cell text
  * is set with textContent — product titles are never HTML here.
  */
-import { formatToman } from './variation-picker.js?ver=1.0.0+c5f3b1ae';
+import { formatToman } from './variation-picker.js?ver=1.0.0+b470d13a';
 
 export const SORTS = ['default', 'price-asc', 'price-desc', 'name'];
 

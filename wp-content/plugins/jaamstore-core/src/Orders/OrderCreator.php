@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace JaamStoreCore\Orders;
 
 use JaamStoreCore\Catalog\InquiryWall;
-use JaamStoreCore\Notifications\MerchantNotifications;
 use JaamStoreCore\Roles\AuditLog;
 use JaamStoreCore\Security\BucketLimiter;
 use JaamStoreCore\Security\OrderAntiAbuse;
@@ -231,6 +230,7 @@ final class OrderCreator
         }
         $orderId = (int) $order->get_id();
         $counted = false;
+        $code = '';
         try {
             foreach ($cart->get_cart() as $item) {
                 // Carry the cart line totals (coupon already
@@ -306,9 +306,9 @@ final class OrderCreator
             $expiryHours = StockReservation::expiryHours();
             $expiresAt = ReservationExpiry::expiresAt(time(), $expiryHours);
             $order->update_meta_data(
-                MerchantNotifications::META_MODE, 'inquiry');
+                OrderMeta::MODE, 'inquiry');
             $order->update_meta_data(
-                MerchantNotifications::META_FIRST_EVENT_STATE, 'pending');
+                OrderMeta::FIRST_EVENT_STATE, 'pending');
             $order->update_meta_data(
                 StockReservation::META_EXPIRES_AT, (string) $expiresAt);
             if ($shippingUnknown) {
@@ -343,8 +343,14 @@ final class OrderCreator
                 throw new OrderAbort(500, 'internal',
                     'ثبت سفارش انجام نشد؛ دوباره تلاش کنید.');
             }
-            self::linkIdempotency($wpdb, $ctx, $orderId,
-                TrackingCode::last4($code));
+            if (!self::linkIdempotency($wpdb, $ctx, $orderId,
+                    TrackingCode::last4($code))) {
+                // Claim row lost (phase6 fix2 #13): never
+                // publish an order the idempotency record
+                // cannot replay — discard and fail retryable.
+                throw new OrderAbort(409, 'idempotency_in_progress',
+                    'درخواست دیگری در حال پردازش است؛ دوباره تلاش کنید.');
+            }
             // Step 3: reserve. Step 4: schedule expiry.
             StockReservation::reserve($order);
             ReservationExpiry::schedule($orderId, $expiresAt);
@@ -369,15 +375,34 @@ final class OrderCreator
                 }
             }
             // Publication: ONE transition (dispatcher notifies).
-            $order->update_status(OrderStatusRegistrar::STATUS,
+            // The return is CHECKED (phase6 fix2 #14): Woo
+            // swallows save Exceptions and returns false — an
+            // unchecked false answered 201 for a lost
+            // checkout-draft whose idempotency then completed.
+            $published = $order->update_status(
+                OrderStatusRegistrar::STATUS,
                 'درخواست سفارش ثبت شد؛ در انتظار تماس و تأیید.');
+            if (!$published
+                && !self::freshIsPublished($orderId)) {
+                throw new OrderAbort(500, 'internal',
+                    'ثبت سفارش انجام نشد؛ دوباره تلاش کنید.');
+            }
         } catch (OrderAbort $abort) {
-            self::discardDraft($wpdb, $order, $counted, $ctx);
+            if (!self::discardDraft($wpdb, $order, $counted, $ctx)) {
+                // Already published: never delete, never fail
+                // the customer for a stored order (fix2 #14).
+                return self::publishedResponse($wpdb, $ctx, $order, $code);
+            }
             return self::fail($wpdb, $ctx, $abort->status,
                 $abort->errorCode, $abort->getMessage(), null,
                 $abort->details);
         } catch (\Throwable $e) {
-            self::discardDraft($wpdb, $order, $counted, $ctx);
+            // An Error in a status hook AFTER the status was
+            // saved lands here: the order is published and
+            // must survive (fix2 #14).
+            if (!self::discardDraft($wpdb, $order, $counted, $ctx)) {
+                return self::publishedResponse($wpdb, $ctx, $order, $code);
+            }
             $stock = str_contains(strtolower($e->getMessage()), 'stock');
             return self::fail($wpdb, $ctx,
                 $stock ? 409 : 500,
@@ -539,14 +564,63 @@ final class OrderCreator
         WC()->session->set('jaam_pending_cart_clear', null);
     }
 
-    /** Pre-publication failure cleanup; cart stays intact. */
+    /** Fresh status is the published awaiting status. */
+    private static function freshIsPublished(int $orderId): bool
+    {
+        $fresh = function_exists('wc_get_order')
+            ? wc_get_order($orderId) : null;
+        return is_object($fresh)
+            && OrderStatusRegistrar::STATUS === (string) $fresh->get_status();
+    }
+
+    /**
+     * Success response for an order that published despite a
+     * throwable/false after the transition (fix2 #14): cart
+     * clear + idempotency complete, exactly like the normal
+     * post-publication path; the sweep is the backstop.
+     */
+    private static function publishedResponse(
+        object $wpdb,
+        array $ctx,
+        object $order,
+        string $code
+    ): array {
+        $orderId = (int) $order->get_id();
+        try {
+            self::clearCartWithMarker($orderId);
+        } catch (\Throwable) {
+        }
+        $dto = OrderDto::fromOrder(
+            $order, $code, TrackingCode::last4($code), false);
+        if (!self::completeIdempotency($wpdb, $ctx, $dto, $orderId)) {
+            error_log('jaamstore order idempotency complete failed'
+                . ' for order ' . $orderId);
+        }
+        return ['status' => 201, 'data' => $dto, 'error' => null];
+    }
+
+    /**
+     * Pre-publication failure cleanup; cart stays intact.
+     * Returns false WITHOUT deleting when the fresh status
+     * shows the order already published (phase6 fix2 #14):
+     * compensating deletion of a published order is banned.
+     */
     private static function discardDraft(
         object $wpdb,
         object $order,
         bool $couponCounted,
         ?array $ctx = null
-    ): void {
+    ): bool {
         $orderId = (int) $order->get_id();
+        $fresh = function_exists('wc_get_order')
+            ? wc_get_order($orderId) : null;
+        $freshStatus = is_object($fresh)
+            ? (string) $fresh->get_status()
+            : (string) $order->get_status();
+        if (!in_array($freshStatus,
+                ['checkout-draft', 'cancelled', 'pending'], true)) {
+            return false; // published (or moved on): keep it
+        }
         try {
             StockReservation::release($order);
         } catch (\Throwable) {
@@ -561,7 +635,7 @@ final class OrderCreator
         // Free the idempotency key bound to the deleted draft
         // (phase6 fix1 #10): retry executes fresh, no 24h 409.
         if (null !== $ctx && null !== self::$ownerToken) {
-            $idem = new \JaamStoreCore\Api\IdempotencyStore($wpdb);
+            $idem = new \JaamStoreCore\Session\IdempotencyStore($wpdb);
             if (!$idem->releaseDeletedOrder(
                     (string) $ctx['scope'],
                     (string) $ctx['idempotency_key'],
@@ -577,9 +651,10 @@ final class OrderCreator
             }
             self::$ownerToken = null;
         }
+        return true;
     }
 
-    // --- Idempotency via doc-01 IdempotencyStore (governing
+    // --- Idempotency via Session IdempotencyStore (governing
     // jaam_idempotency; claim/replay/conflict/CAS takeover) ---
 
     private static ?string $ownerToken = null;
@@ -590,15 +665,15 @@ final class OrderCreator
         array $body
     ): array {
         $key = (string) ($ctx['idempotency_key'] ?? '');
-        if (!\JaamStoreCore\Api\IdempotencyStore::keyValid($key)) {
+        if (!\JaamStoreCore\Session\IdempotencyStore::keyValid($key)) {
             return ['error' => self::error(400, 'validation_failed',
                 'کلید یکتایی درخواست معتبر نیست.',
                 ['idempotency_key' => 'UUID معتبر لازم است.'])];
         }
-        $store = new \JaamStoreCore\Api\IdempotencyStore($wpdb);
+        $store = new \JaamStoreCore\Session\IdempotencyStore($wpdb);
         $claim = $store->claim(
             (string) $ctx['scope'], 'orders', $key,
-            \JaamStoreCore\Api\IdempotencyStore::bodyHash($body));
+            \JaamStoreCore\Session\IdempotencyStore::bodyHash($body));
         switch ($claim['outcome']) {
             case 'claimed':
                 self::$ownerToken = $claim['owner'];
@@ -623,22 +698,27 @@ final class OrderCreator
         }
     }
 
-    /** Link the draft to the claim mid-sequence (crash replay). */
+    /**
+     * Link the draft to the claim mid-sequence (crash
+     * replay). Owner+key, not scope (phase6 fix2 #13): a
+     * login transfer during publication must not orphan
+     * the link. False = claim lost, caller aborts.
+     */
     private static function linkIdempotency(
         object $wpdb,
         array $ctx,
         int $orderId,
         string $last4
-    ): void {
+    ): bool {
         $table = (string) $wpdb->prefix . 'jaam_idempotency';
-        $wpdb->query($wpdb->prepare(
+        $ok = $wpdb->query($wpdb->prepare(
             "UPDATE {$table} SET order_id = %d, code_last4 = %s"
-            . ' WHERE scope = %s AND idempotency_key = %s'
-            . ' AND owner_token = %s',
+            . ' WHERE idempotency_key = %s AND owner_token = %s',
             $orderId, $last4,
-            (string) $ctx['scope'], (string) $ctx['idempotency_key'],
+            (string) $ctx['idempotency_key'],
             (string) self::$ownerToken
         ));
+        return 1 === (int) $ok;
     }
 
     private static function completeIdempotency(
@@ -650,7 +730,7 @@ final class OrderCreator
         $redacted = $dto;
         $redacted['code'] = null;
         $redacted['code_already_shown'] = true;
-        $store = new \JaamStoreCore\Api\IdempotencyStore($wpdb);
+        $store = new \JaamStoreCore\Session\IdempotencyStore($wpdb);
         return $store->complete(
             (string) $ctx['scope'], (string) $ctx['idempotency_key'],
             (string) self::$ownerToken, $redacted,
@@ -664,7 +744,7 @@ final class OrderCreator
         if (null === self::$ownerToken) {
             return;
         }
-        $store = new \JaamStoreCore\Api\IdempotencyStore($wpdb);
+        $store = new \JaamStoreCore\Session\IdempotencyStore($wpdb);
         $store->release(
             (string) $ctx['scope'], (string) $ctx['idempotency_key'],
             self::$ownerToken);

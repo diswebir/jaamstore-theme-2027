@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace JaamStoreCore\Notifications;
 
 use JaamStoreCore\Orders\OrderDto;
+use JaamStoreCore\Orders\OrderMeta;
 use JaamStoreCore\Orders\OrderStatusRegistrar;
 use JaamStoreCore\Orders\TrackingCode;
 use JaamStoreCore\Roles\AuditLog;
@@ -28,8 +29,9 @@ final class MerchantNotifications
     public const DELIVERABILITY_HOOK = 'jaam_deliverability_reminder';
     public const LEASE_SECONDS = 600; // governing 10 minutes
     public const RETRY_DELAYS = [60, 300, 900]; // 1/5/15 minutes
-    public const META_FIRST_EVENT_STATE = '_jaam_first_event_state';
-    public const META_MODE = '_jaam_order_mode';
+    // Aliases: keys owned by Orders\OrderMeta (fix2 #19).
+    public const META_FIRST_EVENT_STATE = OrderMeta::FIRST_EVENT_STATE;
+    public const META_MODE = OrderMeta::MODE;
 
     /** Standard emails suppressed per first-event transition. */
     public const SUPPRESS_MAP = [
@@ -361,20 +363,38 @@ final class MerchantNotifications
             $recipients = [(string) $order->get_billing_email()];
             $email = new JaamCustomerEmail();
         }
-        // Per-recipient sub-claims (phase6 fix1 #17): a retry
-        // re-sends ONLY to recipients not yet sent, never a
-        // duplicate copy to everyone.
-        $sent = true;
+        // Per-recipient sub-claims (phase6 fix1 #17, corrected
+        // fix2 #16): a retry re-sends ONLY to recipients not
+        // yet sent. Three claim outcomes: 'send' (we own it),
+        // 'sent' (already delivered — counts as done, never
+        // re-mailed), 'held' (live lease elsewhere — NOT done,
+        // main claim must not turn sent). Empty recipient set
+        // is a failure, never vacuous success.
+        $sent = [] !== $recipients;
         foreach ($recipients as $to) {
             $to = (string) $to;
-            if ('seller_email' === $channel
-                && !self::claimRecipient($wpdb, $orderId, $event, $to)) {
-                continue; // already sent to this recipient
+            if ('seller_email' === $channel) {
+                $claim = self::claimRecipient($wpdb, $orderId, $event, $to);
+                if ('sent' === $claim) {
+                    continue;
+                }
+                if ('held' === $claim) {
+                    $sent = false;
+                    continue;
+                }
             }
             $ok = function_exists('wp_mail')
                 ? (bool) wp_mail($to, $subject, $body) : false;
-            if ('seller_email' === $channel && $ok) {
-                self::markRecipientSent($wpdb, $orderId, $event, $to);
+            if ('seller_email' === $channel) {
+                if ($ok) {
+                    self::markRecipientSent($wpdb, $orderId, $event, $to);
+                } else {
+                    // Definite failure frees the sub-claim at
+                    // once (fix2 #16): leaving it 'sending'
+                    // under the 600s lease made the 60/300s
+                    // retries skip it forever.
+                    self::markRecipientFailed($wpdb, $orderId, $event, $to);
+                }
             }
             $sent = $sent && $ok;
         }
@@ -430,19 +450,26 @@ final class MerchantNotifications
     }
 
     /**
-     * Claim one recipient: true = send now, false = already
-     * sent (or a live lease owns it). Retry takes over only
-     * an expired lease / failed row, by conditional update.
+     * Claim one recipient (phase6 fix2 #16):
+     *  'send' — we own the sub-claim, mail now;
+     *  'sent' — already delivered, never mail again (the old
+     *           condition re-claimed sent rows because their
+     *           lease is NULL);
+     *  'held' — a live lease owns it, not done.
+     * Takeover only from failed/unknown or an expired
+     * 'sending' lease, by conditional update.
+     *
+     * @return 'send'|'sent'|'held'
      */
     private static function claimRecipient(
         object $wpdb,
         int $orderId,
         string $event,
         string $email
-    ): bool {
+    ): string {
         $channel = self::recipientChannel($email);
         if (self::insertClaim($wpdb, $orderId, $event, $channel, false)) {
-            return true;
+            return 'send';
         }
         $table = (string) $wpdb->prefix . 'jaam_notification_claims';
         $taken = $wpdb->query($wpdb->prepare(
@@ -450,12 +477,37 @@ final class MerchantNotifications
             . ' lease_expires_at = %s, updated_at = %s'
             . ' WHERE order_id = %d AND event = %s AND channel = %s'
             . " AND (status IN ('failed','unknown')"
-            . ' OR lease_expires_at IS NULL'
-            . ' OR lease_expires_at < %s)',
+            . " OR (status = 'sending'"
+            . ' AND lease_expires_at IS NOT NULL'
+            . ' AND lease_expires_at < %s))',
             gmdate('Y-m-d H:i:s', time() + self::LEASE_SECONDS),
             gmdate('Y-m-d H:i:s'), $orderId, $event, $channel,
             gmdate('Y-m-d H:i:s')));
-        return 1 === (int) $taken;
+        if (1 === (int) $taken) {
+            return 'send';
+        }
+        $status = (string) $wpdb->get_var($wpdb->prepare(
+            "SELECT status FROM {$table} WHERE order_id = %d"
+            . ' AND event = %s AND channel = %s',
+            $orderId, $event, $channel));
+        return 'sent' === $status ? 'sent' : 'held';
+    }
+
+    /** Definite wp_mail failure: sub-claim claimable at once. */
+    private static function markRecipientFailed(
+        object $wpdb,
+        int $orderId,
+        string $event,
+        string $email
+    ): void {
+        $table = (string) $wpdb->prefix . 'jaam_notification_claims';
+        $wpdb->query($wpdb->prepare(
+            "UPDATE {$table} SET status = 'failed',"
+            . ' lease_expires_at = NULL, last_error = %s,'
+            . ' updated_at = %s'
+            . ' WHERE order_id = %d AND event = %s AND channel = %s',
+            'wp_mail_false', gmdate('Y-m-d H:i:s'),
+            $orderId, $event, self::recipientChannel($email)));
     }
 
     private static function markRecipientSent(

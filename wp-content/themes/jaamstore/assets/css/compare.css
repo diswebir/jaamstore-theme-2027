@@ -525,7 +525,8 @@
 .comparison-board {
   scroll-snap-type: x proximity;
   overscroll-behavior: contain;
-  mask-image: linear-gradient(to left, transparent, black 28px, black calc(100% - 28px), transparent);
+  /* No edge fade mask (item 7): it dimmed real content
+     even when the board was not scrollable. */
 }
 .compare-product, .compare-value { scroll-snap-align: start; }
 .lowest-price-badge, .diff-badge {

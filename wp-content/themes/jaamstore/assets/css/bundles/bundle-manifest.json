@@ -12,9 +12,9 @@
         "storefront",
         "product-card"
       ],
-      "bytes": 70559,
-      "gzip": 16484,
-      "sha256": "367bf524b7b0ffc179ccd03b842032cd5e8566e72352b9b8016592644a202870"
+      "bytes": 70592,
+      "gzip": 16500,
+      "sha256": "cefa9a554464832b09bed0d98d9b1d60e7c5e8b7e5c681b92b5f0f364d65f010"
     },
     "bundle-home-nofont.css": {
       "route": "home",
@@ -27,9 +27,9 @@
         "storefront",
         "product-card"
       ],
-      "bytes": 70276,
-      "gzip": 16329,
-      "sha256": "7ec4c8c02ef0d3d480b854086e02dfa4187a6c1ee26c5881820bc4ab5690d255"
+      "bytes": 70309,
+      "gzip": 16347,
+      "sha256": "e03daa03342c9d54948c21f69e50b933efce29d8c33685a3275744617f2a162e"
     },
     "bundle-shop.css": {
       "route": "shop",
@@ -43,9 +43,9 @@
         "shop",
         "product-card"
       ],
-      "bytes": 70094,
-      "gzip": 15996,
-      "sha256": "e537854b2794b5ac6f7fcbd29377a2615af780ea0da10039290c0df7b0bd2adb"
+      "bytes": 70127,
+      "gzip": 16013,
+      "sha256": "430cb4324352451a045f88df07446fa62e76f285bd697865d78524e074fea3ca"
     },
     "bundle-shop-nofont.css": {
       "route": "shop",
@@ -58,9 +58,9 @@
         "shop",
         "product-card"
       ],
-      "bytes": 69811,
-      "gzip": 15844,
-      "sha256": "6b5bfff14577d2595b59229c8d197447e9b6edfda82b22a0df59c5614881ed0e"
+      "bytes": 69844,
+      "gzip": 15860,
+      "sha256": "cc0b6c09e309f2bf9da55c7ad32edb0910ea499a5d53b1844bf6cbd6416168ad"
     },
     "bundle-search.css": {
       "route": "search",
@@ -74,9 +74,9 @@
         "shop",
         "product-card"
       ],
-      "bytes": 70094,
-      "gzip": 15996,
-      "sha256": "e537854b2794b5ac6f7fcbd29377a2615af780ea0da10039290c0df7b0bd2adb"
+      "bytes": 70127,
+      "gzip": 16013,
+      "sha256": "430cb4324352451a045f88df07446fa62e76f285bd697865d78524e074fea3ca"
     },
     "bundle-search-nofont.css": {
       "route": "search",
@@ -89,9 +89,9 @@
         "shop",
         "product-card"
       ],
-      "bytes": 69811,
-      "gzip": 15844,
-      "sha256": "6b5bfff14577d2595b59229c8d197447e9b6edfda82b22a0df59c5614881ed0e"
+      "bytes": 69844,
+      "gzip": 15860,
+      "sha256": "cc0b6c09e309f2bf9da55c7ad32edb0910ea499a5d53b1844bf6cbd6416168ad"
     },
     "bundle-compare.css": {
       "route": "compare",
@@ -104,9 +104,9 @@
         "navigation",
         "compare"
       ],
-      "bytes": 56988,
-      "gzip": 13528,
-      "sha256": "16dbf1919db8b275a5e508b4620505b02bf7707d89aedeb3939242e47352a3c6"
+      "bytes": 56926,
+      "gzip": 13513,
+      "sha256": "6c86eb4a63d66a6071d25609dca9646b3f55bbffc4b51ce38ecd560418d08802"
     },
     "bundle-compare-nofont.css": {
       "route": "compare",
@@ -118,9 +118,9 @@
         "navigation",
         "compare"
       ],
-      "bytes": 56705,
-      "gzip": 13378,
-      "sha256": "522b3db2df113e70564b9e84b5553bd8d2eb9d66d4e15615ba75acf211de8fcb"
+      "bytes": 56643,
+      "gzip": 13364,
+      "sha256": "1e34b72fb6f8d1f65adb00f30bfd95d717dbd30da767de6275260a629adb19e3"
     },
     "bundle-content.css": {
       "route": "content",
@@ -133,9 +133,9 @@
         "navigation",
         "content"
       ],
-      "bytes": 57204,
-      "gzip": 13510,
-      "sha256": "a5a3849629e96cc3e348dbb6b271bcd91ece66b941e5ee647f982ad9723138a0"
+      "bytes": 57237,
+      "gzip": 13527,
+      "sha256": "f6999a3ea99226e268469e88f20912d1b673ecfc0608c548a1d00f26611af31e"
     },
     "bundle-content-nofont.css": {
       "route": "content",
@@ -147,9 +147,9 @@
         "navigation",
         "content"
       ],
-      "bytes": 56921,
-      "gzip": 13359,
-      "sha256": "b2fb6d41f4cb9f65b49e7be841b7995ed41312b5177e5a9b6723631336308721"
+      "bytes": 56954,
+      "gzip": 13376,
+      "sha256": "37d353251c36354f14cdd26a6c5ab0c466770afc51c059874cb2979436fdc385"
     },
     "bundle-orders.css": {
       "route": "orders",
@@ -162,9 +162,9 @@
         "navigation",
         "orders"
       ],
-      "bytes": 55486,
-      "gzip": 13291,
-      "sha256": "b0d6ad3424b66655a3de77a13a709e99f7b68d4d6256c2aa7e714a4d152c8b64"
+      "bytes": 55519,
+      "gzip": 13307,
+      "sha256": "59565d519ec5c8c00909f0c4b9bbcf81425faa3188ac2d42dd32315312865086"
     },
     "bundle-orders-nofont.css": {
       "route": "orders",
@@ -176,9 +176,9 @@
         "navigation",
         "orders"
       ],
-      "bytes": 55203,
-      "gzip": 13139,
-      "sha256": "30f3b0a39ed4fdf9ed6b5baaffaa152c72e1ec790f63847b0dadaba9d3a63d31"
+      "bytes": 55236,
+      "gzip": 13155,
+      "sha256": "0dc416b9aee579b38fb702360594043eae04a4444df120dbd233dd2868f1c924"
     },
     "bundle-base.css": {
       "route": "base",
@@ -190,9 +190,9 @@
         "globals",
         "navigation"
       ],
-      "bytes": 46427,
-      "gzip": 11508,
-      "sha256": "1d132623e5e90c986e0020fa533b40f94ebdbd0842a832b472290a4c86a4b428"
+      "bytes": 46460,
+      "gzip": 11525,
+      "sha256": "8bceed68f1deda01593fe7963a1f2e81542fb0acd2451721258968cd08b8a1a8"
     },
     "bundle-base-nofont.css": {
       "route": "base",
@@ -203,9 +203,9 @@
         "globals",
         "navigation"
       ],
-      "bytes": 46144,
-      "gzip": 11357,
-      "sha256": "d825e588351c1b584d60513007528dbc7f7ad5688868d1b1abd03bc1309af864"
+      "bytes": 46177,
+      "gzip": 11374,
+      "sha256": "483b6fbaa06fff59fc14bfce2e2ea0596a801c39d73538c07a7b942fdb5a6359"
     },
     "bundle-admin.css": {
       "route": "admin",

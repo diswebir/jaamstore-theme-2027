@@ -69,6 +69,8 @@ final class ShippingQuote
         $session = WC()->session;
         $chosenBefore = $session
             ? $session->get('chosen_shipping_methods') : null;
+        $packageRatesBefore = $session
+            ? $session->get('shipping_for_package_0') : null;
         $contents = [];
         foreach ((array) $cart->get_cart() as $key => $item) {
             $product = $item['data'] ?? null;
@@ -94,13 +96,26 @@ final class ShippingQuote
                 'postcode' => $postcode,
                 'city' => $city,
                 'address' => '',
+                // Woo package contract (phase6 fix2 #18):
+                // address_1 alongside the address alias.
+                'address_1' => '',
                 'address_2' => '',
             ],
-            'cart_subtotal' => self::contentsCost($contents),
+            // Woo semantics (fix2 #18): displayed subtotal of
+            // the WHOLE cart (all items, pre-discount, display
+            // tax), not shippable contents_cost — shipping
+            // plugins key free-shipping thresholds on it.
+            'cart_subtotal' => method_exists($cart, 'get_displayed_subtotal')
+                ? (float) $cart->get_displayed_subtotal()
+                : (float) $cart->get_subtotal(),
         ];
         $packages = WC()->shipping()->calculate_shipping([$package]);
         if ($session) {
             $session->set('chosen_shipping_methods', $chosenBefore);
+            // calculate_shipping also writes shipping_for_package_*
+            // (phase6 fix2 #18): restore it so a quote really
+            // leaves the session as it found it.
+            $session->set('shipping_for_package_0', $packageRatesBefore);
         }
         // Merge rates across ALL packages (split shipments):
         // same method id sums its per-package costs.

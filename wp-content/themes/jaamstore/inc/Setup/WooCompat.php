@@ -62,6 +62,22 @@ final class WooCompat
         // before_main_content stay. init/20 runs after WooCommerce
         // registered its template hooks.
         add_action('init', [self::class, 'remove_default_wrappers'], 20);
+        // Cart collaterals (phase6 fix2 #17): the custom cart
+        // summary replaces Woo totals; the default callbacks
+        // rendered a second totals table + shipping calculator
+        // + second checkout button under it, plus cross-sell.
+        // The woocommerce_cart_collaterals HOOK stays for
+        // plugins; only Woo's two default callbacks go.
+        add_action('init', [self::class, 'remove_default_collaterals'], 20);
+    }
+
+    /** Remove Woo default cart totals + cross-sell (fix2 #17). */
+    public static function remove_default_collaterals(): void
+    {
+        remove_action('woocommerce_cart_collaterals',
+            'woocommerce_cart_totals', 10);
+        remove_action('woocommerce_cart_collaterals',
+            'woocommerce_cross_sell_display', 10);
     }
 
     /** Remove Woo's duplicate-main content wrappers (see register). */

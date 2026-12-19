@@ -948,7 +948,9 @@ body:has(.compare-tray:not([hidden])) .footer {
     font-size: 14px;
   }
   .tray-products span {
-    display: none;
+    /* Product name stays visible on mobile (item 7),
+       truncated instead of hidden. */
+    max-width: 64px;
   }
   .footer-grid {
     grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
@@ -1201,7 +1203,7 @@ body:has(.compare-tray:not([hidden])) .footer {
     scrollbar-width: none;
   }
   .tray-products span {
-    display: none;
+    max-width: 56px;
   }
   .tray-inner .button {
     margin-right: auto;

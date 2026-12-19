@@ -25,27 +25,46 @@ $cart = WC()->cart;
     <section class="cart-items" aria-label="اقلام سبد">
     <?php do_action('woocommerce_before_cart_contents'); ?>
     <?php foreach ($cart->get_cart() as $key => $item) :
-        $product = $item['data'];
+        // Item-level cart filters (phase6 fix2 #17): plugins
+        // hiding/renaming/repricing a cart line must see the
+        // same contract as Woo's own cart template.
+        $product = apply_filters('woocommerce_cart_item_product', $item['data'], $item, $key);
+        $product_id = apply_filters('woocommerce_cart_item_product_id', $item['product_id'], $item, $key);
+        if (!$product || !$product->exists() || $item['quantity'] <= 0
+            || !apply_filters('woocommerce_cart_item_visible', true, $item, $key)) {
+            continue;
+        }
+        $permalink = apply_filters('woocommerce_cart_item_permalink',
+            $product->is_visible() ? $product->get_permalink($item) : '', $item, $key);
         $max = 20;
         if ($product->managing_stock() && null !== $product->get_stock_quantity()
             && !$product->backorders_allowed()) {
             $max = max(1, min(20, (int) $product->get_stock_quantity()));
         }
         ?>
-        <article class="cart-item" data-cart-item="<?php echo esc_attr($key); ?>">
-            <a class="cart-thumb" href="<?php echo esc_url($product->get_permalink()); ?>">
-                <?php echo $product->get_image('woocommerce_thumbnail'); // phpcs:ignore ?>
+        <article class="<?php echo esc_attr(apply_filters('woocommerce_cart_item_class', 'cart-item', $item, $key)); ?>" data-cart-item="<?php echo esc_attr($key); ?>">
+            <a class="cart-thumb" href="<?php echo esc_url($permalink); ?>">
+                <?php echo apply_filters('woocommerce_cart_item_thumbnail', $product->get_image('woocommerce_thumbnail'), $item, $key); // phpcs:ignore ?>
             </a>
             <div class="cart-description">
-                <a href="<?php echo esc_url($product->get_permalink()); ?>">
-                    <?php echo esc_html($product->get_name()); ?></a>
+                <a href="<?php echo esc_url($permalink); ?>">
+                    <?php echo wp_kses_post(apply_filters('woocommerce_cart_item_name', $product->get_name(), $item, $key)); ?></a>
+                <span class="cart-item-price"><?php echo wp_kses_post(apply_filters('woocommerce_cart_item_price', $cart->get_product_price($product), $item, $key)); ?></span>
                 <?php echo wc_get_formatted_cart_item_data($item); // phpcs:ignore ?>
+                <?php if ($product->backorders_require_notification()
+                    && $product->is_on_backorder($item['quantity'])) :
+                    echo wp_kses_post(apply_filters('woocommerce_cart_item_backorder_notification',
+                        '<p class="backorder_notification">' . esc_html__('Available on backorder', 'woocommerce') . '</p>',
+                        $product_id, $item, $key));
+                endif; ?>
                 <?php do_action('woocommerce_after_cart_item_name', $item, $key); ?>
                 <div class="cart-actions">
                     <span class="quantity">
                         <button type="button" data-cart-dec aria-label="کاهش تعداد"
                             <?php disabled($item['quantity'] <= 1); ?>>−</button>
-                        <b data-cart-qty><?php echo esc_html((string) $item['quantity']); ?></b>
+                        <?php echo apply_filters('woocommerce_cart_item_quantity',
+                        '<b data-cart-qty>' . esc_html((string) $item['quantity']) . '</b>',
+                        $key, $item); // phpcs:ignore ?>
                         <button type="button" data-cart-inc aria-label="افزایش تعداد"
                             <?php disabled($item['quantity'] >= $max); ?>>+</button>
                     </span>
@@ -57,7 +76,8 @@ $cart = WC()->cart;
                 <p class="form-error" data-cart-error role="alert"></p>
             </div>
             <span class="money"><b data-cart-line>
-                <?php echo wp_kses_post($cart->get_product_subtotal($product, $item['quantity'])); ?>
+                <?php echo wp_kses_post(apply_filters('woocommerce_cart_item_subtotal',
+                    $cart->get_product_subtotal($product, $item['quantity']), $item, $key)); ?>
             </b></span>
         </article>
     <?php endforeach; ?>

@@ -333,11 +333,13 @@ final class Enqueue
     /** Auto-loaded on state routes, charged like static entries
      *  (item 1, caps unchanged). @var string[] */
     public const AUTO_CHUNKS = ['assets/js/store.js'];
-    /** Lazy-chunk gzip budgets (ADR-032). @var array<string,int> */
+    /** Tray chunk: auto on tray routes, charged to route cap (ADR-033). */
+    public const TRAY_CHUNK = 'assets/js/compare-tray.js';
+    /** Intent-lazy chunk budgets (ADR-033). @var array<string,int> */
     public const LAZY_JS_BUDGETS = [
         'assets/js/header-search.js' => 4600, 'assets/js/megamenu.js' => 1900,
-        'assets/js/archive-render.js' => 2900, 'assets/js/compare-tray.js' => 1900,
-        'assets/js/compare-picker.js' => 2700,
+        'assets/js/archive-render.js' => 4100, 'assets/js/compare-tray.js' => 1900,
+        'assets/js/compare-picker.js' => 3000, 'assets/js/ui/modal.js' => 2400,
     ];
 
     /** Handles that must NEVER be dequeued (step 1 §4 warning list). */
@@ -371,7 +373,7 @@ final class Enqueue
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+c5f3b1ae';
+    public const ASSET_VERSION = '1.0.0+b470d13a';
 
     /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';
@@ -382,15 +384,10 @@ final class Enqueue
      *  asserts the graph matches this list exactly. */
     public const MODULE_PRELOAD = [
         'assets/js/timings.js',
-        'assets/js/ui/modal.js',
         'assets/js/ui/toast.js',
         'assets/js/ui/bars.js',
         'assets/js/navigation.js',
-        // megamenu.js + header-search.js are intentionally NOT
-        // preloaded: main.js dynamic-imports megamenu only on
-        // desktop viewports with a configured trigger (fix
-        // round 1) and header-search only on search intent
-        // (focus/hover, fix round 2 SEO audit 2).
+        // megamenu/search/modal NOT preloaded: intent-lazy.
     ];
 
     /** Base CSS bundle on every front route, in cascade order. */
@@ -1026,6 +1023,12 @@ final class Enqueue
                 esc_url(get_template_directory_uri() . '/' . $relative
                     . '?ver=' . self::ASSET_VERSION)
             );
+        }
+        $storePreload = ClientConfig::storePreloadPath($route);
+        if (null !== $storePreload && is_readable($dir . '/' . $storePreload)
+            && self::chargeJsFile($route, $storePreload, 'js-preload')) {
+            printf('<link rel="modulepreload" fetchpriority="low" href="%s">' . "\n",
+                esc_url(get_template_directory_uri() . '/' . $storePreload . '?ver=' . self::ASSET_VERSION));
         }
     }
 
@@ -1671,11 +1674,9 @@ final class Enqueue
                 $validated['module'] ? self::ASSET_VERSION : (string) filemtime($path),
                 ['in_footer' => true, 'strategy' => 'defer']);
         }
-        // Auto chunks charge the same pool (item 1).
-        if (ClientConfig::isStateRoute($route, $context)) {
-            foreach (self::AUTO_CHUNKS as $chunk) {
-                self::chargeJsGraph($route, $chunk, 'js-auto', true);
-            }
+        // Auto chunks (Store/tray) charge the same pool (ADR-033).
+        foreach (ClientConfig::autoChunks($route, $context) as $chunk) {
+            self::chargeJsGraph($route, $chunk, 'js-auto', true);
         }
         // Injected config; main.js reads window.jaamConfig only.
         if (isset($seenHandles['jaamstore-main'])

@@ -99,4 +99,32 @@ public static function robots(array $robots): array
     }
     return $robots;
 }
+
+/**
+ * Auto-loaded chunks charged to the route JS cap
+ * (ADR-033): Store on state routes, compare tray on
+ * tray routes. Intent-lazy chunks are not listed.
+ *
+ * @return string[]
+ */
+public static function autoChunks(
+    string $route,
+    string $context
+): array {
+    $chunks = [];
+    if (self::isStateRoute($route, $context)) {
+        $chunks = [...$chunks, ...Enqueue::AUTO_CHUNKS];
+    }
+    if (self::isTrayRoute($route, $context)) {
+        $chunks[] = Enqueue::TRAY_CHUNK;
+    }
+    return $chunks;
+}
+
+/** Store modulepreload path on state routes, else null. */
+public static function storePreloadPath(string $route): ?string
+{
+    return self::isStateRoute($route)
+        ? 'assets/js/store.js' : null;
+}
 }

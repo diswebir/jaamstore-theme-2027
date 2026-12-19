@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 use JaamStoreCore\Api\CartEndpoint;
-use JaamStoreCore\Api\IdempotencyStore;
+use JaamStoreCore\Session\IdempotencyStore;
 use JaamStoreCore\Api\RestBootstrap;
 use JaamStoreCore\Api\RestGuard;
 use JaamStoreCore\Catalog\RateLimitStore;
@@ -26,7 +26,7 @@ foreach ([
     'Catalog/RateLimitInMemoryStore', 'Catalog/InquiryWall',
     'Support/ErrorMessages', 'Session/SessionStore',
     'Session/SessionLifecycle', 'Session/LegacyCartMigration',
-    'Api/RestGuard', 'Api/IdempotencyStore',
+    'Api/RestGuard', 'Session/IdempotencyStore',
     'Api/WooSessionInitializer', 'Api/CartDto',
     'Api/StateEndpoint', 'Api/CartEndpoint', 'Api/RestBootstrap',
 ] as $file) {
@@ -150,9 +150,16 @@ final class Phase6AFakeWpdb
         }
         if (str_contains($sql, 'UPDATE wp_jaam_idempotency')
             && str_contains($sql, "status = 'completed'")) {
-            $k = $args[3] . '|' . $args[4];
-            if (!isset($this->idem[$k])
-                || $this->idem[$k]['owner_token'] !== $args[5]) {
+            // complete by owner+key (fix2 #13):
+            // [response, order, last4, key, owner]
+            $k = null;
+            foreach ($this->idem as $key2 => $row2) {
+                if ($row2['key'] === $args[3]
+                    && $row2['owner_token'] === $args[4]) {
+                    $k = $key2;
+                }
+            }
+            if (null === $k) {
                 return 0;
             }
             $this->idem[$k]['status'] = 'completed';

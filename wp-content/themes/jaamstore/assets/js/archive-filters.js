@@ -15,12 +15,6 @@
 
 const ORDERBY = ['popularity', 'date', 'price', 'price-desc'];
 const LIST_KEYS = ['brand', 'attr_storage', 'attr_ram', 'attr_color'];
-const GROUP_PARAM = {
-	brand: 'brand', storage: 'attr_storage', ram: 'attr_ram',
-	color: 'attr_color',
-};
-const MAX_VISIBLE_OPTIONS = 12;
-const MAX_VISIBLE_CHIPS = 8;
 
 export function faNumber(value) {
 	return new Intl.NumberFormat('fa-IR').format(Number(value) || 0);
@@ -326,127 +320,6 @@ export function initArchiveFilters(root, deps = {}) {
 	}
 
 
-	function renderFacets(facets) {
-		forms.forEach((form, formIndex) => {
-			for (const group of facets || []) {
-				const param = GROUP_PARAM[group.key]
-					|| (group.key?.startsWith('attr:')
-						? `attr_${group.key.slice(5)}` : null);
-				if (!param) continue;
-				const box = form.querySelector(
-					`[data-facet-group="${group.key}"]`);
-				if (!box) continue;
-				const options = group.options || [];
-				box.hidden = options.length === 0;
-				const list = box.querySelector('.filter-options');
-				if (!list) continue;
-				const groupId = `${formIndex}:${group.key}`;
-				const expanded = expandedGroups.has(groupId);
-				const needle = (groupSearch.get(groupId) || '').trim();
-				list.replaceChildren();
-				options.forEach((option, index) => {
-					const label = doc.createElement('label');
-					if (index >= MAX_VISIBLE_OPTIONS) {
-						label.dataset.moreOption = '1';
-						label.hidden = !expanded;
-					}
-					if (needle && !String(option.label).includes(needle)) {
-						label.hidden = true;
-					}
-					const input = doc.createElement('input');
-					input.type = 'checkbox';
-					input.name = `${param}[]`;
-					input.value = String(option.value);
-					input.checked = Boolean(option.selected);
-					const text = doc.createElement('span');
-					text.textContent = `${option.label} (${faNumber(option.count)})`;
-					label.append(input, text);
-					list.append(label);
-				});
-				const more = box.querySelector('[data-show-more]');
-				if (more) {
-					more.hidden = options.length <= MAX_VISIBLE_OPTIONS || expanded;
-				}
-				const search = box.querySelector('[data-group-search]');
-				if (search) {
-					search.hidden = options.length <= MAX_VISIBLE_OPTIONS;
-					if (doc.activeElement !== search && needle) {
-						search.value = needle;
-					}
-				}
-			}
-		});
-	}
-
-	function renderChips(chips) {
-		if (!chipsEl) return;
-		chipsEl.replaceChildren();
-		const list = (chips || []).filter((chip) => !Object.entries(forced)
-			.some(([key, value]) => {
-				const facet = key === 'brand' ? 'brand'
-					: key.startsWith('attr_') ? key.slice(5) : key;
-				return String(chip.value) === String(value)
-					&& (chip.facet_key === facet
-						|| chip.facet_key === `attr:${key.slice(5)}`);
-			}));
-		chipsEl.hidden = list.length === 0;
-		const visible = list.length > MAX_VISIBLE_CHIPS
-			? list.slice(0, MAX_VISIBLE_CHIPS - 1) : list;
-		for (const chip of visible) {
-			const button = doc.createElement('button');
-			button.type = 'button';
-			button.dataset.chipKey = chip.facet_key;
-			button.dataset.chipValue = chip.value;
-			button.setAttribute('aria-label', `حذف فیلتر ${chip.label}`);
-			button.textContent = `${chip.label} ×`;
-			chipsEl.append(button);
-		}
-		if (list.length > MAX_VISIBLE_CHIPS) {
-			const more = doc.createElement('span');
-			more.className = 'chips-more';
-			more.textContent = `+${faNumber(list.length - visible.length)} فیلتر دیگر`;
-			chipsEl.append(more);
-		}
-		if (list.length) {
-			const clear = doc.createElement('a');
-			clear.href = buildPageUrl(basePath,
-				clearFilters(state, extraSlugs), extraSlugs);
-			clear.dataset.clearAll = '1';
-			clear.textContent = 'حذف همه';
-			chipsEl.append(clear);
-		}
-	}
-
-	function renderPages(meta) {
-		if (!pagesEl) return;
-		pagesEl.replaceChildren();
-		const totalPages = Number(meta?.total_pages) || 0;
-		pagesEl.hidden = totalPages <= 1;
-		if (totalPages <= 1) return;
-		const current = Number(meta.page) || 1;
-		const wanted = [...new Set([1, 2, current - 1, current,
-			current + 1, totalPages - 1, totalPages])]
-			.filter((p) => p >= 1 && p <= totalPages)
-			.sort((a, b) => a - b);
-		let previous = 0;
-		for (const page of wanted) {
-			if (previous && page - previous > 1) {
-				const gap = doc.createElement('span');
-				gap.textContent = '…';
-				pagesEl.append(gap);
-			}
-			const link = doc.createElement('a');
-			link.href = buildPageUrl(basePath,
-				{ ...state, page }, extraSlugs);
-			link.dataset.page = String(page);
-			link.textContent = faNumber(page);
-			if (page === current) link.setAttribute('aria-current', 'page');
-			pagesEl.append(link);
-			previous = page;
-		}
-	}
-
-
 	function render(data, mod) {
 		const focusDesc = mod.captureFocus({ doc, root, forms });
 		if (grid) {
@@ -459,9 +332,18 @@ export function initArchiveFilters(root, deps = {}) {
 		if (totalEl) {
 			totalEl.textContent = `${faNumber(data.meta?.total)} محصول`;
 		}
-		renderFacets(data.facets);
-		renderChips(data.chips);
-		renderPages(data.meta);
+		// Facet/chip/page rendering lives in the lazy
+		// archive-render chunk (fix round 2 item 8): it is
+		// only needed after a filter interaction, so the
+		// archive first load does not pay for it.
+		mod.renderFacets(data.facets, {
+			doc, forms, expandedGroups, groupSearch, faNumber });
+		mod.renderChips(data.chips, {
+			doc, chipsEl, forced, state, extraSlugs, basePath,
+			buildPageUrl, clearFilters, faNumber });
+		mod.renderPages(data.meta, {
+			doc, pagesEl, state, extraSlugs, basePath,
+			buildPageUrl, faNumber });
 		syncForms();
 		mod.restoreFocus(focusDesc, { forms, chipsEl, pagesEl, totalEl });
 		// Fresh cards carry aria-pressed=false; product-card
@@ -475,7 +357,7 @@ export function initArchiveFilters(root, deps = {}) {
 	async function request(rawNext, { push = true, scroll = false } = {}) {
 		const nextState = applyForced(rawNext, forced);
 		const mySequence = ++sequence;
-		const renderMod = import('./archive-render.js?ver=1.0.0+c5f3b1ae');
+		const renderMod = import('./archive-render.js?ver=1.0.0+b470d13a');
 		controller?.abort();
 		controller = typeof AbortController !== 'undefined'
 			? new AbortController() : null;

@@ -22,6 +22,10 @@ class JaamEmailBase
         /** @var array<string,mixed> */
         public array $form_fields = [];
 
+        public function __construct()
+        {
+        }
+
         public function init_form_fields(): void
         {
             $this->form_fields = [];

@@ -82,37 +82,44 @@ describe('item 1: JS budget honesty', () => {
 	const sum = (files) => [...new Set(files)]
 		.reduce((acc, f) => acc + size(f), 0);
 	// Route entries mirror Enqueue::routeScripts (asserted).
+	// Fix round 2 item 8: tray auto-loads on tray routes so
+	// it charges the route cap; modal/megamenu/search are
+	// intent-lazy. Session ceilings are the fixed ADR-033
+	// numbers in README §7.
 	const routes = {
 		home: { cap: 20480, entries: ['main', 'hero-slider',
-			'product-card', 'sliders'], state: true,
-			lazy: ['header-search', 'megamenu', 'compare-tray'],
+			'product-card', 'sliders'], state: true, tray: true,
+			lazy: ['header-search', 'megamenu', 'ui/modal'],
 			ceiling: 28980 },
 		archive: { cap: 22528, entries: ['main',
-			'archive-filters', 'product-card'], state: true,
-			lazy: ['header-search', 'megamenu', 'compare-tray',
-				'archive-render'], ceiling: 33828 },
+			'archive-filters', 'product-card'], state: true, tray: true,
+			lazy: ['header-search', 'megamenu', 'ui/modal',
+				'archive-render'], ceiling: 34816 },
 		single: { cap: 22528, entries: ['main',
 			'variation-picker', 'gallery', 'sticky-buy',
-			'reviews', 'product-card'], state: true,
-			lazy: ['header-search', 'megamenu'], ceiling: 29028 },
+			'reviews', 'product-card'], state: true, tray: false,
+			lazy: ['header-search', 'megamenu', 'ui/modal'],
+			ceiling: 30464 },
 		daily: { cap: 22528, entries: ['main', 'daily-price'],
-			state: true,
-			lazy: ['header-search', 'megamenu', 'compare-tray'],
+			state: true, tray: true,
+			lazy: ['header-search', 'megamenu', 'ui/modal'],
 			ceiling: 30928 },
 		compare: { cap: 20480, entries: ['main', 'compare'],
-			state: true,
-			lazy: ['header-search', 'megamenu', 'compare-picker'],
+			state: true, tray: false,
+			lazy: ['header-search', 'megamenu', 'ui/modal', 'compare-picker'],
 			ceiling: 29680 },
 		orders: { cap: 20480, entries: ['main', 'orders'],
-			state: true, lazy: ['header-search', 'megamenu'],
+			state: true, tray: false,
+			lazy: ['header-search', 'megamenu', 'ui/modal'],
 			ceiling: 26980 },
-		content: { cap: 17408, entries: ['main'], state: false,
-			lazy: ['header-search', 'megamenu'], ceiling: 23908 },
+		content: { cap: 17408, entries: ['main'], state: false, tray: false,
+			lazy: ['header-search', 'megamenu', 'ui/modal'],
+			ceiling: 23908 },
 	};
 	const lazyBudgets = {
 		'header-search': 4600, megamenu: 1900,
-		'archive-render': 2900, 'compare-tray': 1900,
-		'compare-picker': 2700,
+		'archive-render': 4100, 'compare-tray': 1900,
+		'compare-picker': 3000, 'ui/modal': 2400,
 	};
 
 	it('route first-load incl. auto Store fits unchanged caps', () => {
@@ -123,7 +130,8 @@ describe('item 1: JS budget honesty', () => {
 			const files = cfg.entries.flatMap(
 				(e) => graph(`assets/js/${e}.js`));
 			const firstLoad = sum(files)
-				+ (cfg.state ? size('assets/js/store.js') : 0);
+				+ (cfg.state ? size('assets/js/store.js') : 0)
+				+ (cfg.tray ? size('assets/js/compare-tray.js') : 0);
 			expect(firstLoad, `${route} first-load`).toBeLessThanOrEqual(cfg.cap);
 			const session = firstLoad + cfg.lazy.reduce(
 				(acc, name) => acc + size(`assets/js/${name}.js`), 0);
@@ -149,7 +157,7 @@ describe('item 1: JS budget honesty', () => {
 			}
 		}
 		for (const chunk of dynamic) {
-			expect(chunk === 'store'
+			expect(chunk === 'store' || chunk === 'modal'
 				|| chunk in lazyBudgets, `dynamic ${chunk}`).toBe(true);
 		}
 	});
@@ -157,7 +165,7 @@ describe('item 1: JS budget honesty', () => {
 	it('stateless routes: no idle auto-load, tray shell gated', () => {
 		const main = js('main.js');
 		expect(main).not.toContain('requestIdleCallback');
-		expect(main).toContain('if (jaamConfig.stateRoute) startStore()');
+		expect(main).toContain('if (jaamConfig.stateRoute) ensureLoaded()');
 		expect(read(`${theme}/footer.php`)).toContain('ClientConfig::isTrayRoute()');
 		// 80px footer space only while the tray is visible.
 		expect(read(`${theme}/assets/css/navigation.css`))

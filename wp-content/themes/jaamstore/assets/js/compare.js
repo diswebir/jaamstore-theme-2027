@@ -13,7 +13,7 @@
 import {
 	readCompareIds, removeFromCompare, resolveStore, showToast,
 	subscribeStore,
-} from './compare-store.js?ver=1.0.0+c5f3b1ae';
+} from './compare-store.js?ver=1.0.0+b470d13a';
 
 /** Persian search normalization (ی/ي، ک/ك، ZWNJ, digits, case). */
 export function normalizeFa(text) {
@@ -157,6 +157,15 @@ export function initComparePage(root, options = {}) {
 			current.replaceChildren(...[...fresh.childNodes]
 				.map((node) => doc.importNode(node, true)));
 			restoreUi(ui);
+			// Back-to-0 rebuild replaced the suggestions
+			// rail node: repopulate + rebind it (item 1),
+			// and keep the picker category select honest.
+			if (page.querySelector('[data-compare-suggestions]')) {
+				loadPicker().then((picker) => {
+					picker?.refreshSuggestions?.();
+					picker?.syncCategorySelect?.();
+				});
+			}
 			globalThis.history?.replaceState?.(null, '', url.toString());
 			return true;
 		} catch {
@@ -207,7 +216,7 @@ export function initComparePage(root, options = {}) {
 	// rail approaches the viewport, not in first load.
 	let pickerPromise = null;
 	const loadPicker = () => {
-		pickerPromise ??= import('./compare-picker.js?ver=1.0.0+c5f3b1ae')
+		pickerPromise ??= import('./compare-picker.js?ver=1.0.0+b470d13a')
 			.then(({ initComparePicker }) => initComparePicker(
 				doc.querySelector('[data-compare-picker]'),
 				{ ...options, store }))
@@ -241,8 +250,14 @@ export function initComparePage(root, options = {}) {
 		}
 		const remove = event.target.closest?.('[data-compare-remove]');
 		if (remove) {
-			const result = await removeFromCompare(
-				store, Number(remove.dataset.compareRemove), options);
+			const removeId = Number(remove.dataset.compareRemove);
+			if (!readCompareIds(store).includes(removeId)) {
+				// Shared-board product not in the visitor's
+				// list: drop it from this board only.
+				await rebuild(renderedIds().filter((id) => id !== removeId));
+				return;
+			}
+			const result = await removeFromCompare(store, removeId, options);
 			if (result.ok) await syncFromStore(readCompareIds(store));
 			return;
 		}
@@ -253,7 +268,8 @@ export function initComparePage(root, options = {}) {
 				showToast(options, 'این قابلیت هنوز فعال نشده است');
 				return;
 			}
-			cart.disabled = true;
+			if (cart.getAttribute?.('aria-disabled') === 'true') return;
+			cart.setAttribute('aria-disabled', 'true');
 			try {
 				const labelText = page.querySelector(
 					`[data-price-label="${id}"]`)?.textContent || '';
@@ -278,22 +294,48 @@ export function initComparePage(root, options = {}) {
 				if (!err?.messageFa) showToast(options,
 					'افزودن به سبد انجام نشد؛ دوباره تلاش کنید');
 			} finally {
-				cart.disabled = false;
+				cart.removeAttribute?.('aria-disabled');
 			}
 		}
 	});
 
 	applyFilters();
-	// The Store list is the truth; a shared ?ids= link renders
-	// server-side first, then syncs to the visitor's own list.
+	// Shared ?ids= link is deterministic (item 7): the
+	// server-rendered shared board stays until the visitor
+	// acts — initial Store load (whenever it lands) never
+	// rebuilds it away to the visitor's own/empty list.
+	// Without ?ids=, the Store list is the truth, but only
+	// once loaded: a not-yet-loaded empty snapshot must not
+	// clear a rendered board either.
+	const sharedIds = (() => {
+		try {
+			const raw = new URL(globalThis.location?.href || '',
+				'http://localhost/').searchParams.get('ids') || '';
+			return raw.split(',').map(Number).filter((id) => id > 0);
+		} catch { return []; }
+	})();
+	let baseline = null; // visitor ids at first loaded snapshot
+	const onStoreIds = (ids, state) => {
+		const loaded = state?.loaded
+			?? store?.getState?.()?.loaded ?? ids.length > 0;
+		if (!loaded) return;
+		if (baseline === null) {
+			baseline = ids.join(',');
+			if (sharedIds.length
+				&& renderedIds().join(',') === sharedIds.join(',')) {
+				return; // shared board stands
+			}
+		}
+		syncFromStore(ids);
+	};
 	const initial = readCompareIds(store);
-	if (store && initial.length) syncFromStore(initial);
-	const unsubscribe = subscribeStore(store, (ids) => syncFromStore(ids));
+	if (store && initial.length) onStoreIds(initial, store.getState?.());
+	const unsubscribe = subscribeStore(store, onStoreIds);
 	// Store may land after this entry (dynamic import in main).
 	globalThis.window?.addEventListener?.('jaam:store-ready', () => {
 		store = resolveStore(options);
 		const ids = readCompareIds(store);
-		if (ids.length) syncFromStore(ids);
+		if (ids.length) onStoreIds(ids, store.getState?.());
 	});
 	return { applyFilters, rebuild, syncFromStore, destroy: unsubscribe };
 }

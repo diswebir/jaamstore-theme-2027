@@ -15,6 +15,14 @@
 //  5. Client JS import graph is acyclic (phase-6 fix round
 //     1 item 7): a cycle in assets/js means module direction
 //     is broken even when the browser happens to tolerate it.
+//  6. PHP module direction for the phase-6 modules (fix
+//     round 2 item 19): Session/Api/Orders/Notifications
+//     subgraph is acyclic and the three proven back-edges
+//     (Session->Api, Orders->Notifications, Orders->Api)
+//     never return. Legacy cycles elsewhere in src/ are
+//     recorded debt (see fix-round-2/server.md), not
+//     silently blessed: this rule only gates the subgraph
+//     phase 6 owns, and widening it is phase-8 work.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, posix, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +37,48 @@ function walk(dir, out = []) {
     else if (e.name.endsWith('.php')) out.push(abs);
   }
   return out;
+}
+
+
+// PHP module edges from use statements + fully-qualified
+// JaamStoreCore\<Module>\ references (comments stripped).
+export function phpModuleEdges(coreSrc) {
+  const edges = new Map();
+  for (const mod of readdirSync(coreSrc, { withFileTypes: true })
+    .filter((e) => e.isDirectory()).map((e) => e.name)) {
+    edges.set(mod, new Set());
+    for (const file of walk(join(coreSrc, mod))) {
+      const text = readFileSync(file, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '');
+      for (const m of text.matchAll(/JaamStoreCore\\([A-Za-z]+)\\/g)) {
+        if (m[1] !== mod) edges.get(mod).add(m[1]);
+      }
+    }
+  }
+  return edges;
+}
+
+// Cycles within the given module subset (DFS, path reported).
+export function moduleCycles(edges, subset) {
+  const cycles = [];
+  const visiting = new Set();
+  const visited = new Set();
+  const dfs = (node, path) => {
+    if (visited.has(node)) return;
+    if (visiting.has(node)) {
+      cycles.push([...path, node]);
+      return;
+    }
+    visiting.add(node);
+    for (const dep of edges.get(node) || []) {
+      if (subset.includes(dep)) dfs(dep, [...path, node]);
+    }
+    visiting.delete(node);
+    visited.add(node);
+  };
+  for (const node of subset) dfs(node, []);
+  return cycles;
 }
 
 export function checkArchitecture(baseDir = root) {
@@ -123,6 +173,22 @@ export function checkArchitecture(baseDir = root) {
     visited.add(node);
   };
   for (const node of edges.keys()) dfs(node, []);
+
+  // Rule 6: PHP direction, phase-6 module subgraph.
+  const phpEdges = phpModuleEdges(coreSrc);
+  const forbidden = [['Session', 'Api'], ['Orders', 'Notifications'],
+    ['Orders', 'Api']];
+  for (const [from, to] of forbidden) {
+    if (phpEdges.get(from)?.has(to)) {
+      failures.push(`PHP module back-edge ${from} -> ${to} `
+        + '(phase6 fix2 #19: direction is Session <- Api/Orders, '
+        + 'Orders <- Notifications)');
+    }
+  }
+  const phase6 = ['Session', 'Api', 'Orders', 'Notifications'];
+  for (const cycle of moduleCycles(phpEdges, phase6)) {
+    failures.push(`PHP module cycle: ${cycle.join(' -> ')}`);
+  }
 
   return failures;
 }

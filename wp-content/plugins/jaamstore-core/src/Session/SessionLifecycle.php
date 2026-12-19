@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Session;
 
-use JaamStoreCore\Api\IdempotencyStore;
 
 /**
  * Session lifecycle (JS-P6-T02; 06/01 §4.2, 00/04 §6): login

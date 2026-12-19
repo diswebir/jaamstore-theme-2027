@@ -1,14 +1,14 @@
 {
   "files": {
     "assets/js/archive-filters.js": {
-      "bytes": 26464,
-      "sha256": "7bc12f3e4d64eaa562c9072d257af07b02f0da5f14ced4a5ceebfa5a59db3009",
-      "gzip": 6386
+      "bytes": 22633,
+      "sha256": "04a5b77ed0933d71f5ad22aa1c587dff29c7d78d4a7b9fac807d78c8145a68b2",
+      "gzip": 5342
     },
     "assets/js/archive-render.js": {
-      "bytes": 8709,
-      "sha256": "b39b3b7d89c518d726a0ec691d8842697d7fbfb0af8e15516ba467cebe6a78be",
-      "gzip": 2738
+      "bytes": 13111,
+      "sha256": "f67ab71223cce9bd69920b398e93f3321cd8f953dda80317fae8efe56bf33088",
+      "gzip": 3948
     },
     "assets/js/catalog-client.js": {
       "bytes": 3986,
@@ -16,29 +16,29 @@
       "gzip": 1124
     },
     "assets/js/compare-picker.js": {
-      "bytes": 10714,
-      "sha256": "5bb34603e726b439791a189d403d51a1edb83ed10d190beb431d6e23c22a29e2",
-      "gzip": 2661
+      "bytes": 11975,
+      "sha256": "a011c791a4aa351889673e2976abd098a04f58da90853efb18b678ad855c3784",
+      "gzip": 2926
     },
     "assets/js/compare-store.js": {
       "bytes": 6873,
-      "sha256": "845c483c50d6966b05e61e5bd508062d0e7f9024a2de75d7b7e9dd72a55e3ebb",
-      "gzip": 1386
+      "sha256": "a07486dfaf368788159eb7482d126f8a42eb378ecc1531d698bf5c953b51e0b4",
+      "gzip": 1387
     },
     "assets/js/compare-tray.js": {
-      "bytes": 6222,
-      "sha256": "cc0ac108e77917c56f21459fad32a21217c42a54a61957e649ce88955dfac94c",
-      "gzip": 1760
+      "bytes": 6793,
+      "sha256": "4abb8f9a5d5ab4a7f1dd1ba7ab989fe6378553f470a359a8696e3777a8deda70",
+      "gzip": 1816
     },
     "assets/js/compare.js": {
-      "bytes": 10840,
-      "sha256": "ea08ff95e16b9c5c57fd0c593767fa98e2d3d1a79b8d8fc863c780616ca28c64",
-      "gzip": 2920
+      "bytes": 12450,
+      "sha256": "53e6f99548a5a38994ee7038965052540fb7969b472a40814f023d4622160411",
+      "gzip": 3172
     },
     "assets/js/daily-price.js": {
       "bytes": 8843,
-      "sha256": "5ea21ddd2941eaeabcffe48f59956ebccd6b6bc118cae68da672d59513501bf6",
-      "gzip": 2659
+      "sha256": "260abebf36ebea79a878cb3a2323834c96e60deb9a069d5cc998d6ddb18c7b17",
+      "gzip": 2660
     },
     "assets/js/gallery.js": {
       "bytes": 4753,
@@ -52,18 +52,18 @@
     },
     "assets/js/hero-slider.js": {
       "bytes": 3481,
-      "sha256": "699b7cfa391b0a2ebebd3e2466a157d0381a3e9347055a28b87b2f5e1cf630eb",
-      "gzip": 1010
+      "sha256": "01e918946a821e4469c8220e4f0f7888b9ab4da56cc93afc9d7dbdfba7cc3df8",
+      "gzip": 1012
     },
     "assets/js/main.js": {
-      "bytes": 7685,
-      "sha256": "24eba99d53a02ff25678067dc86ab552d9c3130b9d56837929bd1e299525af07",
-      "gzip": 1591
+      "bytes": 10885,
+      "sha256": "ccbc8d053bddbfb543949c320ebf6b05d6a1e31d8e6ab24e934ca04483f2b8e6",
+      "gzip": 2416
     },
     "assets/js/megamenu.js": {
-      "bytes": 8052,
-      "sha256": "1331d79019a920aa266843d944c941810c13336d16a9ac39ea7e48718fff5250",
-      "gzip": 1793
+      "bytes": 8070,
+      "sha256": "aef375247824ea445fd8a36bdeba64ede5bbfb558f6893406114f740fb68ec60",
+      "gzip": 1807
     },
     "assets/js/navigation.js": {
       "bytes": 4504,
@@ -71,9 +71,9 @@
       "gzip": 1209
     },
     "assets/js/orders.js": {
-      "bytes": 24179,
-      "sha256": "452ee14b8eff7b1ba573af5030a7f6d14627872a7d032984a0b2d0969a9d6e53",
-      "gzip": 5073
+      "bytes": 30923,
+      "sha256": "af2a6781ced07ba101f3b3bdaee016b513f162ea2f22729e36a5b9ec41404ede",
+      "gzip": 5907
     },
     "assets/js/product-card.js": {
       "bytes": 11127,
@@ -92,13 +92,13 @@
     },
     "assets/js/sticky-buy.js": {
       "bytes": 2392,
-      "sha256": "69a6a5fafef09442495101ba6acc7dd5d3b37a0947bfde38095d915a08fbdb9b",
-      "gzip": 685
+      "sha256": "c39d03abc86a419257df6931d8de0e8b6f01503fc9d5f0673b1068f6c53fc172",
+      "gzip": 687
     },
     "assets/js/store.js": {
-      "bytes": 22122,
-      "sha256": "edf9ecce37285cae4effe4b2fca4a107ec2cd190a44509dd32dc29ef9771e19c",
-      "gzip": 4574
+      "bytes": 25744,
+      "sha256": "04b7fb72244b31b92b2b0aacde90247b7d58f0c872e09ba24937e90040362a67",
+      "gzip": 5091
     },
     "assets/js/timings.js": {
       "bytes": 1617,
@@ -116,9 +116,9 @@
       "gzip": 2275
     },
     "assets/js/ui/toast.js": {
-      "bytes": 9332,
-      "sha256": "eae60abd7583a0a234370d27a6530c9900e6767e20c1bb504d0c3e8a2d681045",
-      "gzip": 2030
+      "bytes": 10107,
+      "sha256": "cdeb01a24b779704d5eac3bc8853dc14c90a18c862491aa4be3413a480da4dd2",
+      "gzip": 2119
     },
     "assets/js/variation-picker.js": {
       "bytes": 15892,

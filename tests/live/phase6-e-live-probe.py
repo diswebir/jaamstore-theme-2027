@@ -19,6 +19,7 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import threading
 import uuid
@@ -29,8 +30,8 @@ WP_TEST = Path(os.environ.get(
     "JAAM_WP_TEST", Path.home() / "workspace/wordpress-test"))
 BASE = os.environ.get("JAAM_LIVE_BASE", "http://127.0.0.1:8080").rstrip("/")
 MARKER = Path("/tmp/jaam-live-owner")
-BACKUP = WP_TEST / "jaam-phase6-fix1-backup.sql"
-OUTPUT = REPO / "plan/phase6-execution/fix-round-1/live-probe.txt"
+BACKUP = WP_TEST / "jaam-phase6-fix2-backup.sql"
+OUTPUT = REPO / "plan/phase6-execution/fix-round-2/live-probe.txt"
 PHP = WP_TEST / "runtime/php/php"
 SENTINEL = "987654321"
 LEAKS = [SENTINEL, "987,654,321", "۹۸۷٬۶۵۴٬۳۲۱", "۹۸۷۶۵۴۳۲۱"]
@@ -489,11 +490,16 @@ def main():
         claim_state = wp("eval",
             "global $wpdb; echo (string) $wpdb->get_var($wpdb->prepare("
             "'SELECT status FROM ' . $wpdb->prefix"
-            " . 'jaam_notification_claims WHERE channel LIKE %s'"
-            " . ' ORDER BY order_id DESC LIMIT 1', 'seller_email%'));").stdout.strip()
-        check("email-captured-end-to-end",
-              "probe-seller@example.test" in mail_log,
-              f"mail={mail_log[:160]} claim={claim_state}")
+            " . 'jaam_notification_claims WHERE channel = %s'"
+            " . ' ORDER BY order_id DESC LIMIT 1', 'seller_email'));").stdout.strip()
+        # pre_wp_mail capture proves wp_mail invocation + claim,
+        # NOT SMTP delivery (fix2 #20: claim wording honest).
+        # Both seller AND customer recipients asserted.
+        check("email-captured-seller-and-customer",
+              "probe-seller@example.test" in mail_log
+              and "probe-customer@example.test" in mail_log
+              and claim_state == "sent",
+              f"mail={mail_log[:200]} claim={claim_state}")
         # HPOS storage reported; guest coupon count runs on
         # whichever storage is active (run probe in both).
         guest_count = wp("eval",
@@ -516,9 +522,42 @@ def main():
         noindex = {}
         for slug in ["compare", "wishlist", "tracing", "cart", "checkout", "my-account"]:
             st, html, _ = http("GET", f"/{slug}/", cookies=False)
-            noindex[slug] = st in (200, 302) and (
-                "noindex" in html or st == 302)
+            # 200 + noindex only (fix2 #20): a 302 proves
+            # nothing about the destination's robots meta.
+            noindex[slug] = st == 200 and "noindex" in html
         check("state-pages-noindex", all(noindex.values()), str(noindex))
+        # Woo JS on the orders route, reported separately per
+        # README §7 (fix2 #10/#20): script tags on cart +
+        # checkout, classified woo/theme/jquery/other, gzip-9
+        # of the local file each src maps to. Report, no cap.
+        import gzip as _gzip
+        woo_report = {}
+        for slug in ["cart", "checkout"]:
+            st, html, _ = http("GET", f"/{slug}/", cookies=False)
+            srcs = re.findall(r'<script[^>]+src="([^"]+)"', html)
+            buckets = {"woo": 0, "theme": 0, "jquery": 0, "other": 0}
+            names = []
+            for src in srcs:
+                path = urllib.parse.urlparse(src).path
+                local = WP_TEST / "wordpress" / path.lstrip("/")
+                size = 0
+                if local.is_file():
+                    size = len(_gzip.compress(
+                        local.read_bytes(), compresslevel=9))
+                if "/plugins/woocommerce/" in path:
+                    buckets["woo"] += size
+                    names.append(path.rsplit("/", 1)[-1])
+                elif "/themes/jaamstore/" in path:
+                    buckets["theme"] += size
+                elif "jquery" in path:
+                    buckets["jquery"] += size
+                    names.append(path.rsplit("/", 1)[-1])
+                else:
+                    buckets["other"] += size
+            woo_report[slug] = (st, buckets, names)
+        check("woo-js-orders-route-report",
+              all(v[0] == 200 for v in woo_report.values()),
+              str(woo_report))
         # Sentinel on every surface: catalog DTO (inquiry +
         # variation), product pages, compare board slug wiring.
         status, text, _ = http(
@@ -575,7 +614,12 @@ def main():
               f"nononce={gate1} badorigin={gate2_status} recovered={status}")
         auth = {"X-WP-Nonce": fresh_nonce}
         nonce = fresh_nonce
-        # CAS burst: parallel wishlist toggles, no 5xx, state sane.
+        # CAS burst: parallel wishlist toggles; final state
+        # must match toggle parity of the 200s (fix2 #20 —
+        # six 4xx used to pass).
+        status, text, _ = http("GET", f"{rest}/state")
+        wish_before = normal in ((jload(text).get("data") or {})
+                                 .get("wishlist_ids") or [])
         cas = []
         def cas_toggle():
             cas.append(http("POST", f"{rest}/state/wishlist/toggle",
@@ -584,9 +628,14 @@ def main():
         for t in threads: t.start()
         for t in threads: t.join()
         status, text, _ = http("GET", f"{rest}/state")
+        wish_after = normal in ((jload(text).get("data") or {})
+                                .get("wishlist_ids") or [])
+        successes = sum(1 for st in cas if st == 200)
         check("parallel-cas-toggle",
-              all(s < 500 for s in cas) and status == 200,
-              f"statuses={cas}")
+              all(st in (200, 409) for st in cas) and successes >= 1
+              and status == 200
+              and wish_after == (wish_before != (successes % 2 == 1)),
+              f"statuses={cas} before={wish_before} after={wish_after}")
         # Coupon lock burst: 4 fresh sessions, same guest
         # mobile + one-time coupon, different keys -> one win.
         def fresh_session_order(mobile_x, coupon_x, key_x=None):
@@ -614,8 +663,11 @@ def main():
                " . $wpdb->prefix . 'jaam_rate_limits');")
         clear_rate()
         mobile2 = "0913" + str(int(time.time()) % 10000000).zfill(7)
+        # 3 sessions: mobile rate cap is 3/hour, a 4th loser
+        # would be 429 rate-limit, not coupon rejection
+        # (fix2 #20).
         sessions = [fresh_session_order(mobile2, "probe6once")
-                    for _ in range(4)]
+                    for _ in range(3)]
         time.sleep(3.2)
         coupon_results = []
         def coupon_order(sess):
@@ -623,12 +675,18 @@ def main():
             coupon_results.append(http_jar(
                 "POST", f"{rest}/orders", jar,
                 order_body(mobile2, "probe6once", token_x, province_x),
-                {**h, "Idempotency-Key": str(uuid.uuid4())})[0])
+                {**h, "Idempotency-Key": str(uuid.uuid4())}))
         threads = [threading.Thread(target=coupon_order, args=(s,))
                    for s in sessions]
         for t in threads: t.start()
         for t in threads: t.join()
-        wins = sum(1 for s in coupon_results if s in (200, 201))
+        wins = sum(1 for st, _tx in coupon_results if st in (200, 201))
+        losers = [(st, tx) for st, tx in coupon_results
+                  if st not in (200, 201)]
+        losers_real = all(
+            st == 422
+            and (jload(tx).get("error") or {}).get("code") == "coupon_invalid"
+            for st, tx in losers) and len(losers) == 2
         guest2 = wp("eval",
             "global $wpdb; echo \\JaamStoreCore\\Orders\\"
             "CouponUsageGuard::countGuestUsage($wpdb, 'probe6once',"
@@ -637,8 +695,9 @@ def main():
             "'woocommerce_custom_orders_table_enabled'), 1);"
         ).stdout.strip()
         check("parallel-coupon-lock-one-win",
-              wins == 1 and guest2 == "1",
-              f"statuses={coupon_results} count={guest2}")
+              wins == 1 and guest2 == "1" and losers_real,
+              f"statuses={[st for st, _ in coupon_results]} "
+              f"losers_real={losers_real} count={guest2}")
         # Same-key order burst: one row, one reservation.
         clear_rate()
         mobile3 = "0914" + str(int(time.time()) % 10000000).zfill(7)
@@ -658,15 +717,24 @@ def main():
             "echo count(wc_get_orders(['limit' => -1,"
             " 'billing_phone' => '" + mobile3 + "',"
             " 'return' => 'ids']));").stdout.strip()
+        # Reservation scoped to THIS order (fix2 #20): the
+        # product-wide count was satisfied by earlier orders.
         reserved = wp("eval",
-            "global $wpdb; echo (int) $wpdb->get_var($wpdb->prepare("
+            "global $wpdb; $ids = wc_get_orders(['limit' => 1,"
+            " 'billing_phone' => '" + mobile3 + "', 'return' => 'ids']);"
+            " $oid = $ids ? (int) $ids[0] : 0;"
+            " echo $oid . ':' . (int) $wpdb->get_var($wpdb->prepare("
             "'SELECT COUNT(*) FROM ' . $wpdb->prefix"
-            " . 'wc_reserved_stock WHERE product_id = %d', "
-            + str(normal) + "));").stdout.strip()
+            " . 'wc_reserved_stock WHERE order_id = %d"
+            " AND product_id = %d', $oid, " + str(normal) + "));"
+        ).stdout.strip()
+        reserved_count = int(reserved.split(":")[-1] or 0) \
+            if ":" in reserved else 0
         check("parallel-order-claim-reservation",
               rows3 == "1" and all(s < 500 for s in order_results)
-              and int(reserved or 0) >= 1,
-              f"rows={rows3} statuses={order_results} reserved={reserved}")
+              and reserved_count == 1,
+              f"rows={rows3} statuses={order_results} "
+              f"order_reserved={reserved}")
         # HPOS both storages: flip authoritative storage,
         # create + trace an order there, count coupon there.
         if fx.get("hpos_tables"):
@@ -693,13 +761,77 @@ def main():
             code4 = (jload(tx).get("data") or {}).get("code") or ""
             st2, tx2 = http_jar("POST", f"{rest}/orders/trace", jar,
                                 {"code": code4, "mobile": mobile4}, h)
+            # Authoritative row lives in the flipped storage
+            # and coupon counting works there (fix2 #20).
+            storage_probe = wp("eval",
+                "global $wpdb; $ids = wc_get_orders(['limit' => 1,"
+                " 'billing_phone' => '" + mobile4 + "',"
+                " 'return' => 'ids']); $oid = $ids ? (int) $ids[0] : 0;"
+                " $posts = (int) $wpdb->get_var($wpdb->prepare("
+                "'SELECT COUNT(*) FROM ' . $wpdb->posts"
+                " . ' WHERE ID = %d AND post_type = %s',"
+                " $oid, 'shop_order'));"
+                " $hpos_rows = (int) $wpdb->get_var($wpdb->prepare("
+                "'SELECT COUNT(*) FROM ' . $wpdb->prefix"
+                " . 'wc_orders WHERE id = %d', $oid));"
+                " $coupon = \\JaamStoreCore\\Orders\\CouponUsageGuard"
+                "::countGuestUsage($wpdb, 'probe6once',"
+                " 'mobile:' . '" + mobile + "',"
+                " 'yes' === get_option("
+                "'woocommerce_custom_orders_table_enabled'), 1);"
+                " echo $oid . ':' . $posts . ':' . $hpos_rows"
+                " . ':' . $coupon;").stdout.strip()
+            _oid, posts_row, hpos_row, coupon_flipped = (
+                storage_probe.split(":") + ["0", "0", "0", "0"])[:4]
+            row_ok = (int(posts_row) >= 1 if flipped == "no"
+                      else int(hpos_row) >= 1)
             check("hpos-both-storages",
                   st in (200, 201) and code4.startswith("JM")
-                  and st2 == 200,
-                  f"from={fx.get('hpos')} to={flipped} order={st} trace={st2}")
+                  and st2 == 200 and row_ok
+                  and coupon_flipped == "1",
+                  f"from={fx.get('hpos')} to={flipped} order={st} "
+                  f"trace={st2} storage={storage_probe}")
         else:
             log("CARRY hpos-both-storages: wc_orders table absent "
                 "in test env, switch impossible")
+        # T20 live registration (fix2 #20): fresh vs existing
+        # email get the same status + uniform message, no
+        # auto-login cookie either way.
+        wp("eval", "update_option('users_can_register', 1);"
+           "delete_option('jaam_probe_mail');")
+        clear_rate()
+        admin_email = wp("eval",
+            "echo get_option('admin_email');").stdout.strip()
+        def register(email):
+            data = urllib.parse.urlencode({
+                "user_login": email.split("@")[0],
+                "user_email": email,
+                "wp-submit": "Register",
+            }).encode()
+            req = urllib.request.Request(
+                BASE + "/wp-login.php?action=register", data=data,
+                method="POST")
+            req.add_header("Content-Type",
+                           "application/x-www-form-urlencoded")
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    return resp.status, resp.read().decode(
+                        "utf-8", "replace"), resp.headers
+            except urllib.error.HTTPError as e:
+                return e.code, e.read().decode("utf-8", "replace"), e.headers
+        fresh_email = f"probe-reg-{int(time.time())}@example.test"
+        st_fresh, html_fresh, hdrs_fresh = register(fresh_email)
+        st_exist, html_exist, hdrs_exist = register(admin_email)
+        uniform = "اگر حسابی با این ایمیل نباشد"
+        def no_auth_cookie(hdrs):
+            cookies = "; ".join(hdrs.get_all("Set-Cookie") or [])
+            return "wordpress_logged_in" not in cookies
+        check("t20-registration-uniform-live",
+              st_fresh == st_exist and uniform in html_fresh
+              and uniform in html_exist
+              and no_auth_cookie(hdrs_fresh)
+              and no_auth_cookie(hdrs_exist),
+              f"fresh={st_fresh} existing={st_exist}")
         status, home, _ = http("GET", "/")
         check("home-200-no-leak", status == 200 and leak_free(home),
               f"status={status}")

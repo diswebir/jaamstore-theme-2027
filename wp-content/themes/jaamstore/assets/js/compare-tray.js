@@ -34,7 +34,7 @@ export function initCompareTray(root, options = {}) {
 	try { collapsed = storage?.getItem(PREF_KEY) === '1'; } catch { /* private mode */ }
 	let lastKey = '';
 	let cards = new Map();
-	let catalogKnown = false;
+	let catalogKnownIds = new Set();
 
 	const readIds = () => {
 		const ids = store?.getState?.()?.compare?.ids
@@ -74,8 +74,11 @@ export function initCompareTray(root, options = {}) {
 			// Never an empty label: before the catalog answers
 			// (or for a deleted product) the id names it, and
 			// it stays removable either way.
+			// «حذف‌شده» only for an id the catalog actually
+			// answered about (item 7): a freshly added id
+			// awaiting its first response is «محصول N».
 			name.textContent = card?.short_name || card?.title
-				|| (catalogKnown ? 'محصول حذف‌شده'
+				|| (catalogKnownIds.has(id) ? 'محصول حذف‌شده'
 					: `محصول ${faDigits(id)}`);
 			const remove = doc.createElement('button');
 			remove.type = 'button';
@@ -119,7 +122,7 @@ export function initCompareTray(root, options = {}) {
 			if (key !== lastKey) return; // stale response
 			cards = new Map(((payload.data || payload).items || [])
 				.map((item) => [item.id, item]));
-			catalogKnown = true;
+			catalogKnownIds = new Set(ids);
 			renderCards(ids);
 		} catch {
 			// Tray stays usable (counter + remove by id); the
@@ -128,19 +131,31 @@ export function initCompareTray(root, options = {}) {
 		}
 	}
 
+	let busy = false;
 	el.addEventListener('click', async (event) => {
 		const removeBtn = event.target.closest?.('[data-tray-remove]');
 		if (removeBtn) {
-			removeBtn.disabled = true;
+			if (busy) return;
+			busy = true;
+			// aria-disabled, not disabled: the focused
+			// button must not drop focus to body (item 5).
+			removeBtn.setAttribute('aria-disabled', 'true');
 			try {
 				await store?.toggleCompare?.(
 					Number(removeBtn.dataset.trayRemove));
 			} catch { /* Store toasted + rolled back */ }
+			busy = false;
 			render(readIds());
 			return;
 		}
-		if (event.target.closest?.('[data-tray-clear]')) {
+		const clearBtn = event.target.closest?.('[data-tray-clear]');
+		if (clearBtn) {
+			if (busy) return;
+			busy = true;
+			clearBtn.setAttribute('aria-disabled', 'true');
 			try { await store?.clearCompare?.(); } catch { /* toasted */ }
+			busy = false;
+			clearBtn.removeAttribute?.('aria-disabled');
 			render(readIds());
 			// Clear button may now be in a hidden tray: land
 			// focus on the toggle if the tray emptied.

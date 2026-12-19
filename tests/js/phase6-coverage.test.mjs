@@ -683,7 +683,7 @@ describe('store DOM binding + unified contract', () => {
 		await store.clearCompare();
 		await store.updateCartItem('k1', 3);
 		expect(calls.some(([u]) => u.includes('/cart/update'))).toBe(true);
-		expect(store.refreshState).toBe(store.load);
+		expect(store.refreshState).not.toBe(store.load); // fix round 2: fresh re-read
 	});
 });
 
@@ -883,8 +883,12 @@ describe('compare page fix-round paths', () => {
 		const toast = { show: vi.fn() };
 		initComparePage(page, { document: doc, store, toast, fetch: fetchFn });
 		ioCb([{ isIntersecting: true }]);
-		await flush();
-		expect(rail.textContent).toContain('پیشنهاد');
+		// Picker arrives via dynamic import(); under v8 coverage
+		// load that outlasts a fixed 6-tick flush (named flake,
+		// fix round 2 integration). Wait on the condition.
+		await vi.waitFor(
+			() => expect(rail.textContent).toContain('پیشنهاد'),
+			{ timeout: 10000, interval: 20 });
 		add.dispatch('click');
 		await flush();
 		expect(dialog.open).toBe(true);
@@ -1098,7 +1102,7 @@ describe('orders fix-round paths', () => {
 			return jsonRes({ items: [], subtotal_toman: 0, discount_toman: 0, total_toman: 0 });
 		});
 		const doc = await boot(cart, fetchFn);
-		expect(row2.querySelector('[data-cart-dec]').disabled).toBe(true);
+		expect(row2.querySelector('[data-cart-dec]').getAttribute('aria-disabled')).toBe('true');
 		row1.querySelector('[data-cart-dec]').dispatch('click');
 		await flush();
 		expect(cart.querySelector('[data-cart-discount]').textContent).toContain('۵۰۰');

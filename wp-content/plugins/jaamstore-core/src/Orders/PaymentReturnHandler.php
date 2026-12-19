@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Orders;
 
-use JaamStoreCore\Notifications\MerchantNotifications;
 
 /**
  * Mode-2 gateway connection (JS-P6-T23, doc 03 §4.2): the same
@@ -35,7 +34,7 @@ final class PaymentReturnHandler
             return;
         }
         if ('' !== (string) $order->get_meta(
-            MerchantNotifications::META_MODE)) {
+            OrderMeta::MODE)) {
             return; // already stamped: retry mints nothing new
         }
         if ('gateway' !== CheckoutContract::mode()) {
@@ -55,9 +54,9 @@ final class PaymentReturnHandler
             // issuance, so the customer still gets a code.
             return;
         }
-        $order->update_meta_data(MerchantNotifications::META_MODE, 'online');
+        $order->update_meta_data(OrderMeta::MODE, 'online');
         $order->update_meta_data(
-            MerchantNotifications::META_FIRST_EVENT_STATE, 'pending');
+            OrderMeta::FIRST_EVENT_STATE, 'pending');
         $order->save_meta_data();
         // Full code reaches the customer on order-received
         // (phase6 fix1 #18) via the Woo session only — never
@@ -122,11 +121,11 @@ final class PaymentReturnHandler
             // Stamp failed earlier (marker intentionally not
             // set): issue now and stamp, customer gets code.
             if ('' === (string) $order->get_meta(
-                MerchantNotifications::META_MODE)) {
+                OrderMeta::MODE)) {
                 $order->update_meta_data(
-                    MerchantNotifications::META_MODE, 'online');
+                    OrderMeta::MODE, 'online');
                 $order->update_meta_data(
-                    MerchantNotifications::META_FIRST_EVENT_STATE,
+                    OrderMeta::FIRST_EVENT_STATE,
                     'pending');
                 $order->save_meta_data();
             }
