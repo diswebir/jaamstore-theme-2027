@@ -101,8 +101,8 @@ final class Owner {
 					if ( ! is_string( $package ) || '' === $package ) {
 						Approval::stop();
 					}
-					$remote  = wp_http_validate_url( $package );
-					$binding = $remote ? $package : ( is_file( $package ) ? hash_file( 'sha256', $package ) : false );
+					$remote  = preg_match( '~^https?://~i', $package );
+					$binding = $remote ? $package : ( ! wp_is_stream( $package ) && is_file( $package ) ? hash_file( 'sha256', $package ) : false );
 					if ( ! $binding ) {
 						Approval::stop();
 					}
@@ -121,6 +121,17 @@ final class Owner {
 					if ( ! isset( $deleting[ $plugin ] ) ) {
 						Approval::check( 'حذف افزونه: ' . $plugin );
 						$deleting[ $plugin ] = true;
+					}
+				},
+				1
+			);
+		}
+		foreach ( array( 'add_option', 'delete_option', 'update_option' ) as $hook ) {
+			add_action(
+				$hook,
+				static function ( $name ) {
+					if ( in_array( $name, array( 'jaam_staff_settings', 'jaam_bale_secret' ), true ) && ! Approval::allowed() ) {
+						Approval::stop();
 					}
 				},
 				1
