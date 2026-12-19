@@ -182,7 +182,7 @@ class StateController {
 	 * @return array<mixed>
 	 */
 	public static function hydrate( array $normalized ): array {
-		$map  = static function ( array $ids ): array {
+		$map = static function ( array $ids ): array {
 			$out = array();
 			foreach ( $ids as $id ) {
 				$dto = self::dto_for_id( (int) $id );

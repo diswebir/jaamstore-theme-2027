@@ -11,13 +11,13 @@
  *
  * @package JaamStore
  */
-$title        = isset( $args['title'] ) ? (string) $args['title'] : '';
+$head_title   = isset( $args['title'] ) ? (string) $args['title'] : '';
 $description  = isset( $args['description'] ) ? (string) $args['description'] : '';
 $actions_html = isset( $args['actions_html'] ) ? (string) $args['actions_html'] : '';
 ?>
 <div class="page-head">
 	<div>
-		<h1><?php echo esc_html( $title ); ?></h1>
+		<h1><?php echo esc_html( $head_title ); ?></h1>
 		<?php if ( '' !== $description ) : ?>
 			<p><?php echo esc_html( $description ); ?></p>
 		<?php endif; ?>

@@ -16,8 +16,8 @@
 
 use JaamStore\UI\Icons;
 
-$title     = isset( $args['title'] ) ? (string) $args['title'] : '';
-$icon_html = isset( $args['icon_html'] ) ? (string) $args['icon_html'] : '';
+$section_title = isset( $args['title'] ) ? (string) $args['title'] : '';
+$icon_html     = isset( $args['icon_html'] ) ? (string) $args['icon_html'] : '';
 if ( '' === $icon_html && isset( $args['icon'] ) && '' !== (string) $args['icon'] ) {
 	$icon_html = Icons::get( (string) $args['icon'], isset( $args['icon_size'] ) ? (int) $args['icon_size'] : 20 );
 }
@@ -30,7 +30,7 @@ $actions_html = isset( $args['actions_html'] ) ? (string) $args['actions_html'] 
 		<?php if ( '' !== $icon_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 			<?php echo $icon_html; ?>
 		<?php endif; ?>
-		<?php echo esc_html( $title ); ?>
+		<?php echo esc_html( $section_title ); ?>
 	</h2>
 	<div class="section-actions">
 		<?php if ( '' !== $actions_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- HTML خود قالب. ?>

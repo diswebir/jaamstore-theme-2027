@@ -40,9 +40,9 @@ $sku       = (string) ( $dto['sku'] ?? '' );
 if ( '' === $sku ) {
 	$sku = (string) $product->get_id();
 }
-$title = (string) ( $dto['short_name'] ?? '' );
-if ( '' === $title ) {
-	$title = (string) $dto['name'];
+$product_title = (string) ( $dto['short_name'] ?? '' );
+if ( '' === $product_title ) {
+	$product_title = (string) $dto['name'];
 }
 $caption           = (string) ( $dto['caption'] ?? '' );
 $can_order         = ! empty( $dto['can_order'] );
@@ -133,8 +133,8 @@ $related_url = '';
 if ( ! empty( $dto['primary_category_id'] ) ) {
 	$cat_term = function_exists( 'get_term' ) ? get_term( (int) $dto['primary_category_id'], 'product_cat' ) : null;
 	if ( $cat_term && ! is_wp_error( $cat_term ) ) {
-		$link        = get_term_link( $cat_term );
-		$related_url = is_string( $link ) ? $link : $shop_url;
+		$cat_link    = get_term_link( $cat_term );
+		$related_url = is_string( $cat_link ) ? $cat_link : $shop_url;
 	}
 }
 if ( '' === $related_url ) {
@@ -146,11 +146,11 @@ $crumbs = array( array( __( 'فروشگاه', 'jaamstore' ), $shop_url ) );
 if ( ! empty( $dto['primary_category_id'] ) ) {
 	$cat_term = function_exists( 'get_term' ) ? get_term( (int) $dto['primary_category_id'], 'product_cat' ) : null;
 	if ( $cat_term && ! is_wp_error( $cat_term ) ) {
-		$link     = get_term_link( $cat_term );
-		$crumbs[] = is_string( $link ) ? array( (string) $cat_term->name, $link ) : (string) $cat_term->name;
+		$cat_link = get_term_link( $cat_term );
+		$crumbs[] = is_string( $cat_link ) ? array( (string) $cat_term->name, $cat_link ) : (string) $cat_term->name;
 	}
 }
-$crumbs[] = $title;
+$crumbs[] = $product_title;
 
 $compare_page = function_exists( 'get_page_by_path' ) ? get_page_by_path( 'compare' ) : null;
 $compare_url  = $compare_page ? (string) get_permalink( $compare_page ) : home_url( '/compare' );
@@ -205,7 +205,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 					<img
 						data-jaam-main-image
 						src="<?php echo esc_url( $all_images[0]['full'] ); ?>"
-						alt="<?php echo esc_attr( $title ); ?>"
+						alt="<?php echo esc_attr( $product_title ); ?>"
 						fetchpriority="high"
 						<?php if ( '' !== $fallback_image && $fallback_image !== $all_images[0]['full'] ) : ?>
 						onerror="if(!this.src.endsWith('<?php echo esc_js( addslashes( $fallback_image ) ); ?>'))this.src='<?php echo esc_js( addslashes( $fallback_image ) ); ?>';"
@@ -223,7 +223,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 					<button
 						type="button"
 						data-jaam-thumb="<?php echo esc_url( $img['full'] ); ?>"
-						data-jaam-alt="<?php echo esc_attr( $title ); ?>"
+						data-jaam-alt="<?php echo esc_attr( $product_title ); ?>"
 						class="<?php echo 0 === $img_index ? 'active' : ''; ?>"
 						aria-pressed="<?php echo 0 === $img_index ? 'true' : 'false'; ?>"
 						aria-label="<?php /* translators: %s: مقدار جای‌گذاری‌شده در رشته ترجمه */  echo esc_attr( sprintf( __( 'تصویر %s محصول', 'jaamstore' ), Normalizer::fa( (string) ( $img_index + 1 ) ) ) ); ?>"
@@ -258,7 +258,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 					?>
 				</div>
 
-				<h1><?php echo esc_html( $title ); ?></h1>
+				<h1><?php echo esc_html( $product_title ); ?></h1>
 
 				<?php if ( '' !== $caption ) : ?>
 				<p class="detail-caption"><?php echo esc_html( $caption ); ?></p>
@@ -412,7 +412,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 					printf(
 						/* translators: %s نام محصول */
 						esc_html__( 'مشخصات %s', 'jaamstore' ),
-						esc_html( $title )
+						esc_html( $product_title )
 					);
 					?>
 				</h2>
@@ -457,7 +457,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 						printf(
 							/* translators: %s نام محصول */
 							esc_html__( 'درباره %s', 'jaamstore' ),
-							esc_html( $title )
+							esc_html( $product_title )
 						);
 						?>
 					</h2>
@@ -510,7 +510,7 @@ if ( $all_images ) {
 	<img
 		data-jaam-modal-image
 		src="<?php echo esc_url( $all_images[0]['full'] ); ?>"
-		alt="<?php echo esc_attr( $title ); ?>"
+		alt="<?php echo esc_attr( $product_title ); ?>"
 	>
 	<?php if ( count( $all_images ) > 1 ) : ?>
 	<div class="detail-thumbs">
@@ -518,7 +518,7 @@ if ( $all_images ) {
 		<button
 			type="button"
 			data-jaam-thumb="<?php echo esc_url( $img['full'] ); ?>"
-			data-jaam-alt="<?php echo esc_attr( $title ); ?>"
+			data-jaam-alt="<?php echo esc_attr( $product_title ); ?>"
 			class="<?php echo 0 === $img_index ? 'active' : ''; ?>"
 			aria-pressed="<?php echo 0 === $img_index ? 'true' : 'false'; ?>"
 			aria-label="<?php /* translators: %s: مقدار جای‌گذاری‌شده در رشته ترجمه */  echo esc_attr( sprintf( __( 'تصویر %s محصول', 'jaamstore' ), Normalizer::fa( (string) ( $img_index + 1 ) ) ) ); ?>"
@@ -537,7 +537,7 @@ get_template_part(
 	null,
 	array(
 		'id'           => 'jaam-image-viewer',
-		'title'        => $title,
+		'title'        => $product_title,
 		'class'        => 'image-viewer',
 		'content_html' => $viewer_html,
 	)

@@ -19,9 +19,9 @@ $blog_url = home_url( '/blog' );
 if ( function_exists( 'get_option' ) ) {
 	$posts_page = (int) get_option( 'page_for_posts' );
 	if ( $posts_page > 0 && function_exists( 'get_permalink' ) ) {
-		$link = (string) get_permalink( $posts_page );
-		if ( '' !== $link ) {
-			$blog_url = $link;
+		$posts_link = (string) get_permalink( $posts_page );
+		if ( '' !== $posts_link ) {
+			$blog_url = $posts_link;
 		}
 	}
 }
@@ -57,9 +57,9 @@ if ( function_exists( 'get_categories' ) ) {
 }
 
 // مقاله ویژه: صفحه اول بدون دسته.
-$paged       = function_exists( 'get_query_var' ) ? max( 1, (int) get_query_var( 'paged' ) ) : 1;
-$featured_id = 0;
-if ( ! $is_category_archive && 1 === $paged && isset( $wp_query->posts ) && is_array( $wp_query->posts ) ) {
+$archive_page = function_exists( 'get_query_var' ) ? max( 1, (int) get_query_var( 'paged' ) ) : 1;
+$featured_id  = 0;
+if ( ! $is_category_archive && 1 === $archive_page && isset( $wp_query->posts ) && is_array( $wp_query->posts ) ) {
 	$candidate_ids = array();
 	foreach ( $wp_query->posts as $found_post ) {
 		$candidate_ids[] = is_object( $found_post ) ? (int) ( $found_post->ID ?? 0 ) : (int) $found_post;
@@ -164,22 +164,22 @@ $head_actions = (string) ob_get_clean();
 		if ( $max_pages > 1 && function_exists( 'get_pagenum_link' ) ) :
 			?>
 			<nav class="pages-links" aria-label="<?php esc_attr_e( 'صفحه‌بندی', 'jaamstore' ); ?>">
-				<?php if ( $paged > 1 ) : ?>
-					<a href="<?php echo esc_url( get_pagenum_link( $paged - 1 ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه قبل', 'jaamstore' ); ?>">
+				<?php if ( $archive_page > 1 ) : ?>
+					<a href="<?php echo esc_url( get_pagenum_link( $archive_page - 1 ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه قبل', 'jaamstore' ); ?>">
 						<?php echo Icons::get( 'chevron-right', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 				<?php endif; ?>
-				<?php foreach ( ArchivePresenter::pager_items( $paged, $max_pages ) as $item ) : ?>
+				<?php foreach ( ArchivePresenter::pager_items( $archive_page, $max_pages ) as $item ) : ?>
 					<?php if ( '…' === $item ) : ?>
 						<span>…</span>
 					<?php else : ?>
-						<a href="<?php echo esc_url( get_pagenum_link( (int) $item ) ); ?>"<?php echo (int) $item === $paged ? ' aria-current="page"' : ''; ?>>
+						<a href="<?php echo esc_url( get_pagenum_link( (int) $item ) ); ?>"<?php echo (int) $item === $archive_page ? ' aria-current="page"' : ''; ?>>
 							<?php echo esc_html( Normalizer::fa( (string) $item ) ); ?>
 						</a>
 					<?php endif; ?>
 				<?php endforeach; ?>
-				<?php if ( $paged < $max_pages ) : ?>
-					<a href="<?php echo esc_url( get_pagenum_link( $paged + 1 ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه بعد', 'jaamstore' ); ?>">
+				<?php if ( $archive_page < $max_pages ) : ?>
+					<a href="<?php echo esc_url( get_pagenum_link( $archive_page + 1 ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه بعد', 'jaamstore' ); ?>">
 						<?php echo Icons::get( 'chevron-left', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 				<?php endif; ?>

@@ -15,14 +15,13 @@
  *   iphone بدون airpod ← حذف هندزفری‌ها، airpod ← فقط برند اپل
  *   (در نسخه WP دسته‌ها از روی درخت واقعی سایت پیدا می‌شوند، نه اسلاگ هاردکد)
  *
- * @package JaamStore
- *
- * @subpackage Catalog
- *
  * این کلاس سازندهٔ کوئری کاتالوگ است و فیلترهای متا/تکسونومی ذاتِ آن‌اند؛
  * مسیر اصلی فروشگاه‌های بزرگ ایندکس جدولی CatalogIndex است و این مسیر
  * fallback کاتالوگ کوچک/بدون ایندکس است؛ فراخوانی‌های WP_Query با
  * phpcs:ignore خطی پوشش داده شده‌اند (بدون disable سراسری).
+ *
+ * @package JaamStore
+ * @subpackage Catalog
  */
 
 declare( strict_types=1 );
@@ -74,11 +73,11 @@ class CollectionQuery {
 
 		// جداکننده هزارگان (۵۰٬۰۰۰ / 50,000) پیش از تبدیل عددی حذف می‌شود.
 		$parse_money = static function ( $value ): float {
-			$digits     = str_replace( array( ',', '٬' ), '', Normalizer::latin_digits( (string) $value ) );
+			$digits = str_replace( array( ',', '٬' ), '', Normalizer::latin_digits( (string) $value ) );
 			return (float) $digits;
 		};
-		$min = isset( $raw['min'] ) ? $parse_money( $raw['min'] ) : 0.0;
-		$max = isset( $raw['max'] ) ? $parse_money( $raw['max'] ) : 0.0;
+		$min         = isset( $raw['min'] ) ? $parse_money( $raw['min'] ) : 0.0;
+		$max         = isset( $raw['max'] ) ? $parse_money( $raw['max'] ) : 0.0;
 		if ( $min < 0 ) {
 			$min = 0.0;
 		}

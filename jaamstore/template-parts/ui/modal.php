@@ -15,15 +15,15 @@
 
 use JaamStore\UI\Icons;
 
-$id           = isset( $args['id'] ) ? (string) $args['id'] : '';
-$title        = isset( $args['title'] ) ? (string) $args['title'] : '';
+$modal_id     = isset( $args['id'] ) ? (string) $args['id'] : '';
+$modal_title  = isset( $args['title'] ) ? (string) $args['title'] : '';
 $class        = isset( $args['class'] ) ? (string) $args['class'] : '';
 $content_html = isset( $args['content_html'] ) ? (string) $args['content_html'] : '';
 ?>
-<dialog class="modal<?php echo '' !== $class ? ' ' . esc_attr( $class ) : ''; ?>"<?php echo '' !== $id ? ' id="' . esc_attr( $id ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $title ); ?>">
+<dialog class="modal<?php echo '' !== $class ? ' ' . esc_attr( $class ) : ''; ?>"<?php echo '' !== $modal_id ? ' id="' . esc_attr( $modal_id ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $modal_title ); ?>">
 	<div class="modal-inside">
 		<div class="modal-title">
-			<h2><?php echo esc_html( $title ); ?></h2>
+			<h2><?php echo esc_html( $modal_title ); ?></h2>
 			<button type="button" class="icon-button" data-jaam-close aria-label="<?php esc_attr_e( 'بستن پنجره', 'jaamstore' ); ?>">
 				<?php echo Icons::get( 'x', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			</button>

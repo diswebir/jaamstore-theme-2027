@@ -14,9 +14,9 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$mode        = (string) jaam_option( 'orders', 'mode', 'request' );
+$order_mode  = (string) jaam_option( 'orders', 'mode', 'request' );
 $online_cart = null;
-if ( 'online' === $mode && function_exists( 'WC' ) && WC() && isset( WC()->cart ) && WC()->cart ) {
+if ( 'online' === $order_mode && function_exists( 'WC' ) && WC() && isset( WC()->cart ) && WC()->cart ) {
 	$online_cart = WC()->cart;
 }
 

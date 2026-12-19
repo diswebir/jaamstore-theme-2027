@@ -17,16 +17,16 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$post_id     = get_the_ID();
-$address     = (string) jaam_option( 'contact', 'address', '' );
-$postal      = (string) jaam_option( 'contact', 'postal_code', '' );
-$maps_url    = (string) jaam_option( 'contact', 'maps_url', '' );
-$store_image = StudioPresets::resolve_image_value( ServicePagesMetaBox::contact_image_value( $post_id ) );
-$map_iframe  = ServicePagesMetaBox::contact_map_iframe( $post_id );
+$contact_post_id = get_the_ID();
+$address         = (string) jaam_option( 'contact', 'address', '' );
+$postal          = (string) jaam_option( 'contact', 'postal_code', '' );
+$maps_url        = (string) jaam_option( 'contact', 'maps_url', '' );
+$store_image     = StudioPresets::resolve_image_value( ServicePagesMetaBox::contact_image_value( $contact_post_id ) );
+$map_iframe      = ServicePagesMetaBox::contact_map_iframe( $contact_post_id );
 
 // کانال‌ها: متاباکس در اولویت؛ وگرنه تب تماس (عین کارت‌های رفرنس).
 $channels = array();
-foreach ( ServicePagesMetaBox::contact_channels( $post_id ) as $channel ) {
+foreach ( ServicePagesMetaBox::contact_channels( $contact_post_id ) as $channel ) {
 	$url  = (string) ( $channel['url'] ?? '' );
 	$icon = 'headset';
 	if ( 0 === strpos( $url, 'tel:' ) ) {

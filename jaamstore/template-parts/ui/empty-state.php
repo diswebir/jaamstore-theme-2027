@@ -17,18 +17,18 @@
 
 use JaamStore\UI\Icons;
 
-$icon      = isset( $args['icon'] ) ? (string) $args['icon'] : 'search-x';
-$icon_html = isset( $args['icon_html'] ) ? (string) $args['icon_html'] : '';
-$title     = isset( $args['title'] ) ? (string) $args['title'] : __( 'چیزی پیدا نشد', 'jaamstore' );
-$text      = isset( $args['text'] ) ? (string) $args['text'] : '';
-$href      = isset( $args['href'] ) ? (string) $args['href'] : '';
+$icon        = isset( $args['icon'] ) ? (string) $args['icon'] : 'search-x';
+$icon_html   = isset( $args['icon_html'] ) ? (string) $args['icon_html'] : '';
+$empty_title = isset( $args['title'] ) ? (string) $args['title'] : __( 'چیزی پیدا نشد', 'jaamstore' );
+$text        = isset( $args['text'] ) ? (string) $args['text'] : '';
+$href        = isset( $args['href'] ) ? (string) $args['href'] : '';
 if ( '' === $href ) {
 	$href = function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'shop' ) : home_url( '/shop' );
 	if ( '' === $href ) {
 		$href = home_url( '/shop' );
 	}
 }
-$action        = isset( $args['action'] ) ? (string) $args['action'] : __( 'رفتن به فروشگاه', 'jaamstore' );
+$empty_action  = isset( $args['action'] ) ? (string) $args['action'] : __( 'رفتن به فروشگاه', 'jaamstore' );
 $children_html = isset( $args['children_html'] ) ? (string) $args['children_html'] : '';
 ?>
 <div class="empty-state">
@@ -39,15 +39,15 @@ $children_html = isset( $args['children_html'] ) ? (string) $args['children_html
 			<?php echo Icons::get( $icon, 33 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php endif; ?>
 	</div>
-	<h2><?php echo esc_html( $title ); ?></h2>
+	<h2><?php echo esc_html( $empty_title ); ?></h2>
 	<?php if ( '' !== $text ) : ?>
 		<p><?php echo esc_html( $text ); ?></p>
 	<?php endif; ?>
 	<?php if ( '' !== $children_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- HTML خود قالب. ?>
 		<?php echo $children_html; ?>
-	<?php elseif ( '' !== $action ) : ?>
+	<?php elseif ( '' !== $empty_action ) : ?>
 		<a href="<?php echo esc_url( $href ); ?>" class="button yellow">
-			<?php echo esc_html( $action ); ?>
+			<?php echo esc_html( $empty_action ); ?>
 			<?php echo Icons::get( 'arrow-left', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		</a>
 	<?php endif; ?>

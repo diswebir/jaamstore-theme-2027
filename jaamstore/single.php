@@ -21,20 +21,20 @@ $blog_url = home_url( '/blog' );
 if ( function_exists( 'get_option' ) ) {
 	$posts_page = (int) get_option( 'page_for_posts' );
 	if ( $posts_page > 0 && function_exists( 'get_permalink' ) ) {
-		$link = (string) get_permalink( $posts_page );
-		if ( '' !== $link ) {
-			$blog_url = $link;
+		$posts_link = (string) get_permalink( $posts_page );
+		if ( '' !== $posts_link ) {
+			$blog_url = $posts_link;
 		}
 	}
 }
 
 while ( have_posts() ) :
 	the_post();
-	$post_id = get_the_ID();
-	$title   = get_the_title();
+	$article_post_id = get_the_ID();
+	$article_title   = get_the_title();
 
 	$raw_content = get_the_content();
-	$toc_enabled = ArticleMetaBox::toc_enabled( $post_id );
+	$toc_enabled = ArticleMetaBox::toc_enabled( $article_post_id );
 	$toc         = $toc_enabled ? ContentParser::toc_from_content( $raw_content ) : array();
 	$body_html   = $toc
 		? ContentParser::add_heading_ids( $raw_content, $toc )
@@ -43,10 +43,10 @@ while ( have_posts() ) :
 		$body_html = (string) apply_filters( 'the_content', $body_html );
 	}
 
-	$category        = ArticlePresenter::primary_category( $post_id );
-	$date_label      = ArticlePresenter::date_label( $post_id );
-	$reading_minutes = ContentParser::reading_time( $post_id, $raw_content );
-	$related_ids     = ArticlePresenter::related_post_ids( $post_id, 3 );
+	$category        = ArticlePresenter::primary_category( $article_post_id );
+	$date_label      = ArticlePresenter::date_label( $article_post_id );
+	$reading_minutes = ContentParser::reading_time( $article_post_id, $raw_content );
+	$related_ids     = ArticlePresenter::related_post_ids( $article_post_id, 3 );
 	?>
 	<main id="main-content">
 		<div class="wrap inner-page article-page">
@@ -57,7 +57,7 @@ while ( have_posts() ) :
 				array(
 					'items' => array(
 						array( __( 'مجله جم', 'jaamstore' ), $blog_url ),
-						$title,
+						$article_title,
 					),
 					'auto'  => false,
 				)
@@ -134,7 +134,7 @@ while ( have_posts() ) :
 						</span>
 					</div>
 
-					<h1><?php echo esc_html( Normalizer::fa( $title ) ); ?></h1>
+					<h1><?php echo esc_html( Normalizer::fa( $article_title ) ); ?></h1>
 
 					<?php if ( has_post_thumbnail() ) : ?>
 						<?php
@@ -142,7 +142,7 @@ while ( have_posts() ) :
 							'jaam-article-cover',
 							array(
 								'class' => 'article-cover',
-								'alt'   => esc_attr( $title ),
+								'alt'   => esc_attr( $article_title ),
 							)
 						);
 						?>

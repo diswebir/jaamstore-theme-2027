@@ -14,13 +14,13 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$post_id    = get_the_ID();
-$card_title = ServicePagesMetaBox::licenses_title( $post_id );
-$card_text  = trim( ServicePagesMetaBox::licenses_text( $post_id ) );
+$license_post_id = get_the_ID();
+$card_title      = ServicePagesMetaBox::licenses_title( $license_post_id );
+$card_text       = trim( ServicePagesMetaBox::licenses_text( $license_post_id ) );
 if ( '' === $card_text ) {
 	$card_text = __( 'برای بررسی اعتبار مجوزها و دیدن اطلاعات به‌روز، صفحه مجوزهای جم استور را در سایت اصلی باز کنید.', 'jaamstore' );
 }
-$badges = ServicePagesMetaBox::licenses_badges( $post_id );
+$badges = ServicePagesMetaBox::licenses_badges( $license_post_id );
 
 ob_start();
 ?>

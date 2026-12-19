@@ -45,10 +45,10 @@ if ( function_exists( 'get_terms' ) ) {
 		)
 	);
 	if ( is_array( $terms ) && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $terms ) ) ) {
-		foreach ( $terms as $term ) {
+		foreach ( $terms as $compare_term ) {
 			$picker_categories[] = array(
-				'slug' => (string) $term->slug,
-				'name' => (string) $term->name,
+				'slug' => (string) $compare_term->slug,
+				'name' => (string) $compare_term->name,
 			);
 		}
 	}

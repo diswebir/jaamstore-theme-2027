@@ -294,7 +294,7 @@ final class SessionStore {
 	 * @return array{favorites:int[],compare:int[],cart:array<int,array{id:int,quantity:int}>}
 	 */
 	public static function normalize_refs( array $data, callable $exists, callable $can_order ): array {
-		$ids   = static function ( $refs, int $limit ) use ( $exists ): array {
+		$ids = static function ( $refs, int $limit ) use ( $exists ): array {
 			$out  = array();
 			$seen = array();
 			$refs = is_array( $refs ) ? array_slice( $refs, 0, $limit ) : array();

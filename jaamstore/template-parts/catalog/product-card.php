@@ -21,11 +21,11 @@ if ( ! $p ) {
 	return;
 }
 
-$eager      = ! empty( $args['eager'] );
-$url        = isset( $p['url'] ) ? (string) $p['url'] : '#';
-$id         = isset( $p['id'] ) ? (int) $p['id'] : 0;
-$name       = isset( $p['name'] ) ? (string) $p['name'] : '';
-$short_name = isset( $p['short_name'] ) && '' !== (string) $p['short_name'] ? (string) $p['short_name'] : $name;
+$eager           = ! empty( $args['eager'] );
+$url             = isset( $p['url'] ) ? (string) $p['url'] : '#';
+$card_product_id = isset( $p['id'] ) ? (int) $p['id'] : 0;
+$name            = isset( $p['name'] ) ? (string) $p['name'] : '';
+$short_name      = isset( $p['short_name'] ) && '' !== (string) $p['short_name'] ? (string) $p['short_name'] : $name;
 $caption    = isset( $p['caption'] ) ? (string) $p['caption'] : '';
 $image      = isset( $p['image'] ) ? (string) $p['image'] : '';
 $fallback   = isset( $p['fallback_image'] ) ? (string) $p['fallback_image'] : '';
@@ -33,7 +33,7 @@ $can_order  = ! empty( $p['can_order'] );
 $in_stock   = ! empty( $p['in_stock'] );
 $colors     = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : array();
 ?>
-<article class="product-card" data-jaam-product-id="<?php echo esc_attr( $id ); ?>">
+<article class="product-card" data-jaam-product-id="<?php echo esc_attr( $card_product_id ); ?>">
 	<div class="card-visual">
 		<a class="product-image" href="<?php echo esc_url( $url ); ?>">
 			<?php if ( '' !== $image ) : ?>
@@ -52,7 +52,7 @@ $colors     = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] :
 			<button
 				type="button"
 				class="icon-button favorite-action"
-				data-jaam-favorite="<?php echo esc_attr( $id ); ?>"
+				data-jaam-favorite="<?php echo esc_attr( $card_product_id ); ?>"
 				aria-pressed="false"
 				aria-label="<?php esc_attr_e( 'افزودن به علاقه‌مندی‌ها', 'jaamstore' ); ?>"
 				title="<?php esc_attr_e( 'افزودن به علاقه‌مندی‌ها', 'jaamstore' ); ?>"
@@ -62,7 +62,7 @@ $colors     = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] :
 			<button
 				type="button"
 				class="icon-button compare-action"
-				data-jaam-compare="<?php echo esc_attr( $id ); ?>"
+				data-jaam-compare="<?php echo esc_attr( $card_product_id ); ?>"
 				aria-pressed="false"
 				aria-label="<?php esc_attr_e( 'افزودن به مقایسه', 'jaamstore' ); ?>"
 				title="<?php esc_attr_e( 'افزودن به مقایسه', 'jaamstore' ); ?>"
@@ -107,8 +107,8 @@ $colors     = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] :
 		<button
 			type="button"
 			class="icon-button add-button"
-			data-jaam-add-to-cart="<?php echo esc_attr( $id ); ?>"
-			data-product-id="<?php echo esc_attr( $id ); ?>"
+			data-jaam-add-to-cart="<?php echo esc_attr( $card_product_id ); ?>"
+			data-product-id="<?php echo esc_attr( $card_product_id ); ?>"
 			aria-label="<?php esc_attr_e( 'افزودن به سبد خرید', 'jaamstore' ); ?>"
 			title="<?php esc_attr_e( 'افزودن به سبد خرید', 'jaamstore' ); ?>"
 		>

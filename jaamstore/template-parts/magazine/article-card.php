@@ -15,26 +15,26 @@ use JaamStore\Catalog\Normalizer;
 use JaamStore\Magazine\ArticlePresenter;
 use JaamStore\UI\Icons;
 
-$post_id  = isset( $args['post_id'] ) ? (int) $args['post_id'] : ( function_exists( 'get_the_ID' ) ? (int) get_the_ID() : 0 );
+$card_post_id  = isset( $args['post_id'] ) ? (int) $args['post_id'] : ( function_exists( 'get_the_ID' ) ? (int) get_the_ID() : 0 );
 $featured = ! empty( $args['featured'] );
 
-if ( $post_id <= 0 ) {
+if ( $card_post_id <= 0 ) {
 	return;
 }
 
-$permalink  = function_exists( 'get_permalink' ) ? (string) get_permalink( $post_id ) : '';
-$title      = function_exists( 'get_the_title' ) ? (string) get_the_title( $post_id ) : '';
-$category   = ArticlePresenter::primary_category( $post_id );
-$date_label = ArticlePresenter::date_label( $post_id );
-$excerpt    = ArticlePresenter::excerpt_for_post( $post_id );
+$permalink  = function_exists( 'get_permalink' ) ? (string) get_permalink( $card_post_id ) : '';
+$card_title = function_exists( 'get_the_title' ) ? (string) get_the_title( $card_post_id ) : '';
+$category   = ArticlePresenter::primary_category( $card_post_id );
+$date_label = ArticlePresenter::date_label( $card_post_id );
+$excerpt    = ArticlePresenter::excerpt_for_post( $card_post_id );
 $thumb      = '';
 if ( function_exists( 'get_the_post_thumbnail_url' ) ) {
-	$thumb = (string) get_the_post_thumbnail_url( $post_id, 'jaam-article-card' );
+	$thumb = (string) get_the_post_thumbnail_url( $card_post_id, 'jaam-article-card' );
 	if ( '' === $thumb ) {
-		$thumb = (string) get_the_post_thumbnail_url( $post_id, 'medium_large' );
+		$thumb = (string) get_the_post_thumbnail_url( $card_post_id, 'medium_large' );
 	}
 }
-$search_text = trim( $title . ' ' . $category['name'] . ' ' . $excerpt );
+$search_text = trim( $card_title . ' ' . $category['name'] . ' ' . $excerpt );
 ?>
 <a
 	class="article-card<?php echo $featured ? ' article-feature' : ''; ?>"
@@ -59,7 +59,7 @@ $search_text = trim( $title . ' ' . $category['name'] . ' ' . $excerpt );
 				</time>
 			<?php endif; ?>
 		</div>
-		<h2><?php echo esc_html( Normalizer::fa( $title ) ); ?></h2>
+		<h2><?php echo esc_html( Normalizer::fa( $card_title ) ); ?></h2>
 		<?php if ( '' !== $excerpt ) : ?>
 			<p><?php echo esc_html( $excerpt ); ?>…</p>
 		<?php endif; ?>

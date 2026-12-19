@@ -30,15 +30,15 @@ if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 	$chain  = static function ( array $term_ids, string $taxonomy ) use ( &$chain ): array {
 		$pairs = array();
 		foreach ( $term_ids as $term_id ) {
-			$term = function_exists( 'get_term' ) ? get_term( (int) $term_id, $taxonomy ) : null;
-			if ( ! $term || ( function_exists( 'is_wp_error' ) && is_wp_error( $term ) ) ) {
+			$crumb_term = function_exists( 'get_term' ) ? get_term( (int) $term_id, $taxonomy ) : null;
+			if ( ! $crumb_term || ( function_exists( 'is_wp_error' ) && is_wp_error( $crumb_term ) ) ) {
 				continue;
 			}
-			$link = function_exists( 'get_term_link' ) ? get_term_link( $term ) : '';
-			if ( function_exists( 'is_wp_error' ) && is_wp_error( $link ) ) {
-				$link = '';
+			$crumb_link = function_exists( 'get_term_link' ) ? get_term_link( $crumb_term ) : '';
+			if ( function_exists( 'is_wp_error' ) && is_wp_error( $crumb_link ) ) {
+				$crumb_link = '';
 			}
-			$pairs[] = '' !== (string) $link ? array( (string) $term->name, (string) $link ) : (string) $term->name;
+			$pairs[] = '' !== (string) $crumb_link ? array( (string) $crumb_term->name, (string) $crumb_link ) : (string) $crumb_term->name;
 		}
 		return $pairs;
 	};
@@ -54,33 +54,33 @@ if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 	if ( function_exists( 'is_product' ) && is_product() && function_exists( 'get_the_terms' ) && function_exists( 'get_the_ID' ) ) {
 		$terms = get_the_terms( get_the_ID(), 'product_cat' );
 		if ( is_array( $terms ) && $terms ) {
-			$term  = $terms[0];
-			$items = $ancestor_pairs( (int) $term->term_id, 'product_cat' );
-			$link  = function_exists( 'get_term_link' ) ? get_term_link( $term ) : '';
-			if ( '' !== (string) $link && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $link ) ) ) {
-				$items[] = array( (string) $term->name, (string) $link );
+			$crumb_term = $terms[0];
+			$items      = $ancestor_pairs( (int) $crumb_term->term_id, 'product_cat' );
+			$crumb_link = function_exists( 'get_term_link' ) ? get_term_link( $crumb_term ) : '';
+			if ( '' !== (string) $crumb_link && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $crumb_link ) ) ) {
+				$items[] = array( (string) $crumb_term->name, (string) $crumb_link );
 			} else {
-				$items[] = (string) $term->name;
+				$items[] = (string) $crumb_term->name;
 			}
 		}
 		$items[] = '' !== $current ? $current : ( function_exists( 'get_the_title' ) ? (string) get_the_title() : '' );
 	} elseif ( function_exists( 'is_product_category' ) && is_product_category() ) {
-		$term = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
-		if ( $term && isset( $term->term_id ) ) {
-			$items   = $ancestor_pairs( (int) $term->term_id, 'product_cat' );
-			$items[] = '' !== $current ? $current : (string) $term->name;
+		$crumb_term = function_exists( 'get_queried_object' ) ? get_queried_object() : null;
+		if ( $crumb_term && isset( $crumb_term->term_id ) ) {
+			$items   = $ancestor_pairs( (int) $crumb_term->term_id, 'product_cat' );
+			$items[] = '' !== $current ? $current : (string) $crumb_term->name;
 		}
 	} elseif ( function_exists( 'is_single' ) && is_single() ) {
 		if ( function_exists( 'get_the_terms' ) && function_exists( 'get_the_ID' ) ) {
 			$terms = get_the_terms( get_the_ID(), 'category' );
 			if ( is_array( $terms ) && $terms ) {
-				$term  = $terms[0];
-				$items = $ancestor_pairs( (int) $term->term_id, 'category' );
-				$link  = function_exists( 'get_term_link' ) ? get_term_link( $term ) : '';
-				if ( '' !== (string) $link && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $link ) ) ) {
-					$items[] = array( (string) $term->name, (string) $link );
+				$crumb_term = $terms[0];
+				$items      = $ancestor_pairs( (int) $crumb_term->term_id, 'category' );
+				$crumb_link = function_exists( 'get_term_link' ) ? get_term_link( $crumb_term ) : '';
+				if ( '' !== (string) $crumb_link && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $crumb_link ) ) ) {
+					$items[] = array( (string) $crumb_term->name, (string) $crumb_link );
 				} else {
-					$items[] = (string) $term->name;
+					$items[] = (string) $crumb_term->name;
 				}
 			}
 		}

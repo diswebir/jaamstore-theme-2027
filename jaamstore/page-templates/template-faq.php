@@ -14,9 +14,9 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$post_id  = get_the_ID();
-$address  = (string) jaam_option( 'contact', 'address', '' );
-$sections = ServicePagesMetaBox::faq_sections( $post_id );
+$faq_post_id = get_the_ID();
+$address     = (string) jaam_option( 'contact', 'address', '' );
+$sections    = ServicePagesMetaBox::faq_sections( $faq_post_id );
 
 $help = array(
 	array(

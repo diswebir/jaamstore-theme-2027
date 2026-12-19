@@ -20,11 +20,11 @@ use JaamStore\Catalog\ArchivePresenter;
 use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
-$state     = isset( $args['state'] ) && is_array( $args['state'] ) ? $args['state'] : array();
-$facets    = isset( $args['facets'] ) && is_array( $args['facets'] ) ? $args['facets'] : array();
-$action    = isset( $args['action'] ) ? (string) $args['action'] : home_url( '/shop' );
-$clear_url = isset( $args['clear_url'] ) ? (string) $args['clear_url'] : $action;
-$keep      = isset( $args['keep'] ) && is_array( $args['keep'] ) ? $args['keep'] : array();
+$state       = isset( $args['state'] ) && is_array( $args['state'] ) ? $args['state'] : array();
+$facets      = isset( $args['facets'] ) && is_array( $args['facets'] ) ? $args['facets'] : array();
+$form_action = isset( $args['action'] ) ? (string) $args['action'] : home_url( '/shop' );
+$clear_url   = isset( $args['clear_url'] ) ? (string) $args['clear_url'] : $form_action;
+$keep        = isset( $args['keep'] ) && is_array( $args['keep'] ) ? $args['keep'] : array();
 $is_mobile = ! empty( $args['mobile'] );
 
 $brands         = isset( $facets['brands'] ) && is_array( $facets['brands'] ) ? $facets['brands'] : array();
@@ -34,7 +34,7 @@ $ram_values     = isset( $facets['ram'] ) && is_array( $facets['ram'] ) ? $facet
 $min_display = ! empty( $state['min'] ) ? Normalizer::format_price( (float) $state['min'] ) : '';
 $max_display = ! empty( $state['max'] ) ? Normalizer::format_price( (float) $state['max'] ) : '';
 ?>
-<form class="filter-form" method="get" action="<?php echo esc_url( $action ); ?>" data-jaam-filter-form>
+<form class="filter-form" method="get" action="<?php echo esc_url( $form_action ); ?>" data-jaam-filter-form>
 	<div class="filter-top">
 		<strong>
 			<?php echo Icons::get( 'sliders-horizontal', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>

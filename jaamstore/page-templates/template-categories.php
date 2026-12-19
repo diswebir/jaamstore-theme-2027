@@ -57,17 +57,17 @@ $head_actions = (string) ob_get_clean();
 		<div class="family-cards">
 			<?php
 			foreach ( $families as $family ) {
-				$term     = $family['term'];
-				$term_url = get_term_link( $term );
+				$family_term     = $family['term'];
+				$term_url = get_term_link( $family_term );
 				if ( is_wp_error( $term_url ) ) {
 					continue;
 				}
-				$art = CategoryTermMeta::art_url( (int) $term->term_id );
+				$art = CategoryTermMeta::art_url( (int) $family_term->term_id );
 				?>
-			<section class="family-card family-<?php echo esc_attr( $term->slug ); ?>">
+			<section class="family-card family-<?php echo esc_attr( $family_term->slug ); ?>">
 				<a href="<?php echo esc_url( $term_url ); ?>" class="family-heading">
 					<div>
-						<h2><?php echo esc_html( $term->name ); ?></h2>
+						<h2><?php echo esc_html( $family_term->name ); ?></h2>
 						<span>
 							<?php
 							printf(
@@ -100,7 +100,7 @@ $head_actions = (string) ob_get_clean();
 					}
 
 					// میان‌بُرهای مدل‌محور رفرنس برای دو خانواده پرتردد.
-					if ( 'apple-macbook' === (string) $term->slug ) {
+					if ( 'apple-macbook' === (string) $family_term->slug ) {
 						foreach ( array( __( 'مک‌بوک ایر', 'jaamstore' ), __( 'مک‌بوک پرو', 'jaamstore' ) ) as $model_label ) {
 							?>
 					<a href="<?php echo esc_url( add_query_arg( 'q', $model_label, (string) $term_url ) ); ?>">
@@ -109,7 +109,7 @@ $head_actions = (string) ob_get_clean();
 					</a>
 							<?php
 						}
-					} elseif ( 'janebi' === (string) $term->slug ) {
+					} elseif ( 'janebi' === (string) $family_term->slug ) {
 						?>
 					<a href="<?php echo esc_url( add_query_arg( 'q', __( 'پاوربانک', 'jaamstore' ), (string) $term_url ) ); ?>">
 						<?php echo esc_html__( 'پاوربانک', 'jaamstore' ); ?>

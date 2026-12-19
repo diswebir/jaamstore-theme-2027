@@ -341,8 +341,7 @@ final class SchemaBuilder {
 	 * اسکیمای FAQ از بخش‌های متاباکس `_jaam_faq_sections`.
 	 * اگر هیچ پرسشی نباشد null برمی‌گردد تا خروجی خالی تولید نشود.
 	 *
-	 * @param array<int, array<string,mixed>> $sections
-	 * @param array<mixed> $sections Sections.
+	 * @param array<int, array<string,mixed>> $sections بخش‌های متاباکس پرسش‌ها.
 	 * @return array<mixed>|null
 	 */
 	public static function faq( array $sections ): ?array {

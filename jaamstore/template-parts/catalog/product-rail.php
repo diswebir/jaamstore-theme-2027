@@ -22,9 +22,9 @@ if ( ! $products ) {
 	return;
 }
 
-$title = isset( $args['title'] ) ? (string) $args['title'] : '';
-$href  = isset( $args['href'] ) ? (string) $args['href'] : '';
-$label = isset( $args['label'] ) ? (string) $args['label'] : __( 'مشاهده همه', 'jaamstore' );
+$rail_title = isset( $args['title'] ) ? (string) $args['title'] : '';
+$href       = isset( $args['href'] ) ? (string) $args['href'] : '';
+$label      = isset( $args['label'] ) ? (string) $args['label'] : __( 'مشاهده همه', 'jaamstore' );
 $icon  = isset( $args['icon'] ) ? (string) $args['icon'] : '';
 
 $arrows_html = '';
@@ -50,7 +50,7 @@ if ( count( $products ) > 5 ) {
 		'template-parts/ui/section-title',
 		null,
 		array(
-			'title'        => $title,
+			'title'        => $rail_title,
 			'icon'         => $icon,
 			'href'         => $href,
 			'label'        => $label,
