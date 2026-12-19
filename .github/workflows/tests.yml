@@ -93,15 +93,15 @@ jobs:
               rule = rule or 'unknown'
               per_file[f] += 1
               per_rule[rule] += 1
-              if emitted < 40:
+              if emitted < 10:
                   lvl = 'error' if sev == 'error' else 'warning'
                   print(f"::{lvl} file={f},line={ln},col={col},title={rule}::{msg.replace('%', '%25')}")
                   emitted += 1
           total = sum(per_file.values())
           if total:
-              top_files = ', '.join(f'{f.split("/")[-1]}:{c}' for f, c in per_file.most_common(15))
-              top_rules = ', '.join(f'{r}={c}' for r, c in per_rule.most_common(15))
-              print(f'::error title=phpcs-summary::total={total} files={len(per_file)} top_files=[{top_files}] top_rules=[{top_rules}]')
+              all_files = '; '.join(f'{f}={c}' for f, c in sorted(per_file.items()))
+              all_rules = '; '.join(f'{r}={c}' for r, c in per_rule.most_common())
+              print(f'::error title=phpcs-summary::total={total} files={len(per_file)} per_file=[{all_files}] per_rule=[{all_rules}]')
           PY
           if [ "$code" != "0" ]; then
             tail -5 /tmp/phpcs.txt | while IFS= read -r l; do echo "::error title=phpcs-tail::$(printf '%s' "$l" | cut -c1-300 | sed 's/%/%25/g')"; done
