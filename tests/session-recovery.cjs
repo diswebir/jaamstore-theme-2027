@@ -1,0 +1,47 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { JSDOM } = require('jsdom');
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const source = fs.readFileSync('wp-content/themes/jaamstore/assets/js/session.js', 'utf8');
+const { window: w } = new JSDOM('<div id="jaam-api" data-user="1" data-api="/api/"></div>', {
+  url: 'https://store.test/', runScripts: 'outside-only',
+});
+const snapshot = ids => ({ favorites: ids.map(id => ({ id })), compare: [], cart: [] });
+const response = ids => ({ ok: true, json: async () => snapshot(ids) });
+const writes = [];
+let reads = 0, resolveRecovery;
+w.fetch = async (_, options) => {
+  if (options.body) {
+    const { favorites } = JSON.parse(options.body);
+    writes.push(favorites);
+    if (writes.length === 2) throw Error('offline');
+    return response(favorites);
+  }
+  if (++reads === 1) throw Error('initial outage');
+  if (reads === 2) return response([1]);
+  return new Promise(resolve => { resolveRecovery = resolve; });
+};
+(async () => {
+  w.eval(source);
+  await tick();
+  const J = w.jaam;
+  J.toggle('favorites', { id: 2 });
+  await tick();
+  assert.deepEqual(writes, [[1, 2]], 'retry hydration before replacing an account list');
+  J.toggle('favorites', { id: 3 });
+  await tick();
+  J.toggle('favorites', { id: 4 });
+  const seen = [];
+  w.addEventListener('jaam:render', () => seen.push(J.data.favorites.length));
+  resolveRecovery(response([1]));
+  await tick();
+  assert.deepEqual(seen, [4], 'late recovery must not overwrite a newer edit');
+  const key = 'jaam-store-v1';
+  for (const newValue of ['null', '{}', '{"favorites":[null],"compare":[],"cart":[]}']) {
+    w.localStorage.setItem(key, newValue);
+    w.dispatchEvent(new w.StorageEvent('storage', { key, newValue }));
+    assert.equal(J.data.favorites.length, 4, 'invalid storage event ignored');
+  }
+  assert.equal(J.link({ title: 'x', url: 'http://[' }).hasAttribute('href'), false);
+  console.log('Session hydration, delayed recovery, malformed storage and links OK');
+})().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());

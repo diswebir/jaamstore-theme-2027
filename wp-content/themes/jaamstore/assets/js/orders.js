@@ -73,7 +73,7 @@ function orders() {
   if (inquiry)
     inquiry.onsubmit = async (e) => {
       e.preventDefault();
-      if (busy) return;
+      if (busy || inquiry.querySelector('button').disabled || layout.hidden) return;
       busy = true;
       draw();
       try {

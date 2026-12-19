@@ -88,6 +88,14 @@ Fields::render('probe',[],['text'=>'&quot; &amp; &#34;']);
 $probe = new WP_HTML_Tag_Processor(ob_get_clean());
 $probe->next_tag('input');
 $expect(json_decode($probe->get_attribute('value'),true)['text']==='&quot; &amp; &#34;', 'HTML entity round trip');
+foreach (['post','page','product','category','product_cat'] as $kind) {
+    $schema = ['id'=>['type'=>$kind]];
+    foreach (['-12','12oops','1.5'] as $badId) {
+        $expect(!Fields::valid($schema,['id'=>$badId]) && Fields::clean($schema,['id'=>$badId])['id'] === 0,
+            'never coerce malformed '.$kind.' reference '.$badId);
+    }
+    $expect(Fields::valid($schema,['id'=>'۱۲']), 'localized numeric reference '.$kind);
+}
 $initial = AjaxHandlers::revision();
 $brand = jaam_settings('brand');
 $brand['name'] = 'تست ذخیره';

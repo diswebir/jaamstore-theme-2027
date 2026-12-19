@@ -86,7 +86,7 @@ msgstr ""
 msgid "ارسال دیدگاه"
 msgstr ""
 
-#: woocommerce/archive-product.php:102 woocommerce/archive-product.php:129
+#: woocommerce/archive-product.php:109 woocommerce/archive-product.php:136
 msgid "از"
 msgstr ""
 
@@ -114,7 +114,7 @@ msgstr ""
 msgid "استعلام از فروشگاه"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:214 inc/Catalog/Storefront.php:133
+#: inc/Catalog/ProductAdapter.php:214 inc/Catalog/Storefront.php:134
 msgid "استعلام قیمت"
 msgstr ""
 
@@ -142,7 +142,7 @@ msgstr ""
 msgid "اطلاعات نامعتبر است"
 msgstr ""
 
-#: woocommerce/archive-product.php:113
+#: woocommerce/archive-product.php:120
 msgid "اعمال فیلترها"
 msgstr ""
 
@@ -254,7 +254,7 @@ msgstr ""
 msgid "بخش‌های پرسش و پاسخ"
 msgstr ""
 
-#: page-templates/template-categories.php:30 template-parts/navigation/columns.php:16
+#: page-templates/template-categories.php:38 template-parts/navigation/columns.php:16
 msgid "بدون محصول"
 msgstr ""
 
@@ -278,7 +278,7 @@ msgstr ""
 msgid "برق"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:244 page-templates/template-daily-price.php:31 woocommerce/archive-product.php:21
+#: inc/Admin/ThemeOptions/OptionsSchema.php:244 page-templates/template-daily-price.php:31 woocommerce/archive-product.php:24
 msgid "برند"
 msgstr ""
 
@@ -318,7 +318,7 @@ msgstr ""
 msgid "بزرگ‌تر"
 msgstr ""
 
-#: assets/js/admin-panel.js:45 inc/UI/paths.php:59 page-templates/template-compare.php:6 template-parts/navigation/desktop-megamenu.php:30 template-parts/navigation/mobile-drawer.php:6 woocommerce/archive-product.php:97 woocommerce/single-product.php:44
+#: assets/js/admin-panel.js:45 inc/UI/paths.php:59 page-templates/template-compare.php:6 template-parts/navigation/desktop-megamenu.php:30 template-parts/navigation/mobile-drawer.php:6 woocommerce/archive-product.php:104 woocommerce/single-product.php:44
 msgid "بستن"
 msgstr ""
 
@@ -370,7 +370,7 @@ msgstr ""
 msgid "تأیید"
 msgstr ""
 
-#: woocommerce/archive-product.php:103 woocommerce/archive-product.php:130
+#: woocommerce/archive-product.php:110 woocommerce/archive-product.php:137
 msgid "تا"
 msgstr ""
 
@@ -542,7 +542,7 @@ msgstr ""
 msgid "جدیدترین"
 msgstr ""
 
-#: inc/UI/paths.php:45 page-templates/template-daily-price.php:36 template-parts/navigation/search-bar.php:8 template-parts/navigation/search-bar.php:9 woocommerce/archive-product.php:131
+#: inc/UI/paths.php:45 page-templates/template-daily-price.php:36 template-parts/navigation/search-bar.php:8 template-parts/navigation/search-bar.php:9 woocommerce/archive-product.php:138
 msgid "جستجو"
 msgstr ""
 
@@ -582,7 +582,7 @@ msgstr ""
 msgid "جم‌استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:250 woocommerce/archive-product.php:22
+#: inc/Admin/ThemeOptions/OptionsSchema.php:250 woocommerce/archive-product.php:25
 msgid "حافظه داخلی"
 msgstr ""
 
@@ -614,7 +614,7 @@ msgstr ""
 msgid "حذف"
 msgstr ""
 
-#: woocommerce/archive-product.php:97
+#: woocommerce/archive-product.php:104
 msgid "حذف همه"
 msgstr ""
 
@@ -792,7 +792,7 @@ msgstr ""
 msgid "دیدگاه‌ها"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:370
+#: inc/Commerce/Sessions.php:378
 msgid "ذخیره انجام نشد"
 msgstr ""
 
@@ -836,7 +836,7 @@ msgstr ""
 msgid "رسانه وردپرس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:256 woocommerce/archive-product.php:23
+#: inc/Admin/ThemeOptions/OptionsSchema.php:256 woocommerce/archive-product.php:26
 msgid "رم"
 msgstr ""
 
@@ -996,7 +996,7 @@ msgstr ""
 msgid "شارژر"
 msgstr ""
 
-#: inc/UI/paths.php:27 woocommerce/archive-product.php:124
+#: inc/UI/paths.php:27 woocommerce/archive-product.php:131
 msgid "شبکه"
 msgstr ""
 
@@ -1068,7 +1068,7 @@ msgstr ""
 msgid "عدد صحیح بین ۱ تا ۵۰۰ وارد کنید."
 msgstr ""
 
-#: inc/Catalog/Storefront.php:106 inc/UI/paths.php:29
+#: inc/Catalog/Storefront.php:107 inc/UI/paths.php:29
 msgid "علاقه‌مندی"
 msgstr ""
 
@@ -1144,11 +1144,11 @@ msgstr ""
 msgid "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
 msgstr ""
 
-#: woocommerce/archive-product.php:98
+#: woocommerce/archive-product.php:105
 msgid "فقط محصولات موجود"
 msgstr ""
 
-#: inc/UI/paths.php:34 woocommerce/archive-product.php:124
+#: inc/UI/paths.php:34 woocommerce/archive-product.php:131
 msgid "فهرست"
 msgstr ""
 
@@ -1164,11 +1164,11 @@ msgstr ""
 msgid "فیلتر"
 msgstr ""
 
-#: woocommerce/archive-product.php:97 woocommerce/archive-product.php:115
+#: woocommerce/archive-product.php:104 woocommerce/archive-product.php:122
 msgid "فیلترها"
 msgstr ""
 
-#: woocommerce/archive-product.php:159
+#: woocommerce/archive-product.php:166
 msgid "فیلترهای فروشگاه"
 msgstr ""
 
@@ -1196,7 +1196,7 @@ msgstr ""
 msgid "قوانین و مقررات"
 msgstr ""
 
-#: page-templates/template-daily-price.php:37 woocommerce/archive-product.php:99
+#: page-templates/template-daily-price.php:37 woocommerce/archive-product.php:106
 msgid "قیمت (تومان)"
 msgstr ""
 
@@ -1284,11 +1284,11 @@ msgstr ""
 msgid "مجوزهای فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:590 page-templates/template-categories.php:21 woocommerce/archive-product.php:65
+#: inc/Admin/ThemeOptions/OptionsSchema.php:590 page-templates/template-categories.php:25 woocommerce/archive-product.php:68
 msgid "محصول"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:266
+#: inc/Commerce/Sessions.php:271
 msgid "محصول قابل خرید نیست"
 msgstr ""
 
@@ -1356,7 +1356,7 @@ msgstr ""
 msgid "مسیریابی گوگل"
 msgstr ""
 
-#: front-page.php:42 page-templates/template-categories.php:21 template-parts/catalog/showcase.php:37 template-parts/navigation/desktop-megamenu.php:36
+#: front-page.php:42 page-templates/template-categories.php:25 template-parts/catalog/showcase.php:37 template-parts/navigation/desktop-megamenu.php:36
 msgid "مشاهده"
 msgstr ""
 
@@ -1436,7 +1436,7 @@ msgstr ""
 msgid "مقاله‌ای پیدا نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:720 inc/Catalog/Storefront.php:107 inc/Catalog/Storefront.php:121 inc/UI/paths.php:7 page-templates/template-daily-price.php:37 template-parts/navigation/mobile-drawer.php:20 template-parts/service/customer.php:18
+#: inc/Admin/ThemeOptions/OptionsSchema.php:720 inc/Catalog/Storefront.php:108 inc/Catalog/Storefront.php:122 inc/UI/paths.php:7 page-templates/template-daily-price.php:37 template-parts/navigation/mobile-drawer.php:20 template-parts/service/customer.php:18
 msgid "مقایسه"
 msgstr ""
 
@@ -1504,11 +1504,11 @@ msgstr ""
 msgid "موبایل مشتری"
 msgstr ""
 
-#: woocommerce/archive-product.php:128
+#: woocommerce/archive-product.php:135
 msgid "موجود"
 msgstr ""
 
-#: inc/Commerce/Orders.php:211 inc/Commerce/Sessions.php:271
+#: inc/Commerce/Orders.php:211 inc/Commerce/Sessions.php:276
 msgid "موجودی کافی نیست"
 msgstr ""
 
@@ -1584,7 +1584,7 @@ msgstr ""
 msgid "نام کوتاه کارت • پیش‌فرض از عنوان محصول"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:211 inc/Catalog/Storefront.php:133
+#: inc/Catalog/ProductAdapter.php:211 inc/Catalog/Storefront.php:134
 msgid "ناموجود"
 msgstr ""
 
@@ -1592,7 +1592,7 @@ msgstr ""
 msgid "نتایج جستجو"
 msgstr ""
 
-#: woocommerce/archive-product.php:57
+#: woocommerce/archive-product.php:60
 msgid "نتایج جستجو برای «"
 msgstr ""
 
@@ -1620,7 +1620,7 @@ msgstr ""
 msgid "نقره‌ای"
 msgstr ""
 
-#: inc/Admin/Fields.php:138
+#: inc/Admin/Fields.php:140
 msgid "نقشه فروشگاه"
 msgstr ""
 

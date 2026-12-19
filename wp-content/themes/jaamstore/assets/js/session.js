@@ -25,8 +25,10 @@ if (config) {
   }
   function link(p) {
     const a = node('a', p.title);
-    const url = new URL(p.url, location.href);
-    if (['https:', 'http:'].includes(url.protocol)) a.href = url;
+    try {
+      const url = new URL(p.url, location.href);
+      if (p.url && ['https:', 'http:'].includes(url.protocol)) a.href = url;
+    } catch { /* Keep the product label usable without a malformed link. */ }
     return a;
   }
   function price(p) {
@@ -48,7 +50,7 @@ if (config) {
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await response.json();
-    if (!response.ok) throw Error(data.message || 'ارتباط برقرار نشد');
+    if (!response.ok) throw Error(data?.message || 'ارتباط برقرار نشد');
     return data;
   }
   const empty = () => ({ favorites: [], compare: [], cart: [] });
@@ -118,7 +120,14 @@ if (config) {
     }
     window.dispatchEvent(new CustomEvent('jaam:render', { detail: data }));
   }
+  function validState(next) {
+    const product = p => Number.isSafeInteger(p?.id) && p.id > 0;
+    return Array.isArray(next?.favorites) && next.favorites.every(product) &&
+      Array.isArray(next.compare) && next.compare.every(product) &&
+      Array.isArray(next.cart) && next.cart.every(line => product(line?.product) && Number.isFinite(line.quantity));
+  }
   function publish(next) {
+    if (!validState(next)) throw Error('اطلاعات نامعتبر است');
     data = next;
     try {
       localStorage.setItem(owner, config.user);
@@ -127,17 +136,26 @@ if (config) {
     window.dispatchEvent(new Event('jaam:store'));
     render();
   }
+  // Never derive a replacement list from an empty placeholder after a failed first GET.
+  const pending = [];
+  let hydrated = false, loading = false;
+  function receive(next) {
+    publish(next);
+    hydrated = true;
+    for (const args of pending.splice(0)) toggle(...args);
+  }
   function sync(body) {
     const current = ++revision;
     serial = serial.then(async () => {
       try {
         const next = await api('state', body);
-        if (current === revision) publish(next);
+        if (current === revision) receive(next);
       } catch (e) {
         toast(e.message);
         if (body && current === revision) {
           try {
-            publish(await api('state'));
+            const restored = await api('state');
+            if (current === revision) receive(restored);
           } catch {}
         }
       }
@@ -153,6 +171,11 @@ if (config) {
     sync({ [name]: items.map((p) => p.id) });
   }
   function toggle(name, p) {
+    if (!hydrated) {
+      pending.push([name, p]);
+      if (!loading) hydrate();
+      return;
+    }
     const items = data[name];
     setList(name, items.some((x) => x.id === p.id) ? items.filter((x) => x.id !== p.id) : [...items, p]);
   }
@@ -173,12 +196,13 @@ if (config) {
       return data;
     },
   };
-  window.dispatchEvent(new Event('jaam:ready'));
   window.addEventListener('storage', (e) => {
     if (e.key === key && e.newValue) {
       try {
-        if (localStorage.getItem(owner) === config.user) {
-          data = JSON.parse(e.newValue);
+        if (localStorage.getItem(owner) === config.user && localStorage.getItem(key) === e.newValue) {
+          const next = JSON.parse(e.newValue);
+          if (!validState(next)) return;
+          data = next;
           render();
         }
       } catch {}
@@ -188,6 +212,7 @@ if (config) {
     if (e.persisted) sync();
   });
   document.addEventListener('jaam:cart', ({ detail }) => {
+    if (!['add', 'remove'].includes(detail?.action)) return;
     toast(detail.action === 'add' ? 'به سبد خرید اضافه شد' : 'از سبد خرید حذف شد');
     sync();
   });
@@ -209,12 +234,10 @@ if (config) {
     }
     if (previous !== config.user) localStorage.removeItem(key);
   } catch {}
-  // Do not let a click before hydration replace an existing account list.
-  const pending = [];
-  const initial = toggle;
-  window.jaam.toggle = (name, item) => pending.push([name, item]);
-  sync(migrate && Object.keys(migrate).length ? migrate : undefined).then(() => {
-    window.jaam.toggle = initial;
-    for (const args of pending) initial(...args);
-  });
+  function hydrate(body) {
+    loading = true;
+    sync(body).finally(() => { loading = false; });
+  }
+  hydrate(migrate && Object.keys(migrate).length ? migrate : undefined);
+  window.dispatchEvent(new Event('jaam:ready'));
 }

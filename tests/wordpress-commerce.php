@@ -87,9 +87,23 @@ $expect(
     'add by id',
 );
 WC()->cart->empty_cart();
+$single = wc_get_product($fixture);
+$single->set_sold_individually(true);
+$single->save();
+$expect($call('state', ['cart'=>[['id'=>$fixture,'quantity'=>2]]])->get_status() === 400 && WC()->cart->is_empty(),
+    'reject multi-unit add rather than silently coercing sold-individually products');
+$single->set_sold_individually(false);
+$single->save();
 $item = WC()->cart->add_to_cart($fixture, 1);
 $expect((bool) $item, 'native add');
 $expect($call('state', ['cart' => [['key' => $item, 'quantity' => 21]]])->get_status() === 400, 'quantity');
+add_filter('woocommerce_update_cart_validation', '__return_false');
+try {
+    $blocked = $call('state', ['cart'=>[['key'=>$item,'quantity'=>2]]]);
+    $expect($blocked->get_status() === 400 && WC()->cart->get_cart_contents_count() === 1, 'extension quantity veto');
+} finally {
+    remove_filter('woocommerce_update_cart_validation', '__return_false');
+}
 $changed = $call('state', ['cart' => [['key' => $item, 'quantity' => 2]]])->get_data();
 $expect($changed['cart'][0]['quantity'] === 2 && WC()->cart->get_cart_contents_count() === 2, 'cart sync');
 $product = wc_get_product($fixture);

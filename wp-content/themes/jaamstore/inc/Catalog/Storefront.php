@@ -79,6 +79,7 @@ final class Storefront {
 				'sale' === $rail['source']
 					? wc_get_product_ids_on_sale()
 					: array_filter( array_column( $rail['products'], 'product' ) );
+			$ids = array_values( array_diff( $ids, array( $exclude ) ) );
 			if ( ! $ids ) {
 				return array();
 			}

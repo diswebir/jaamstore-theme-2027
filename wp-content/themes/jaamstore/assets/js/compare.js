@@ -32,7 +32,7 @@ function compare() {
         const b = button(
           '',
           () => {
-            J.toggle('compare', p);
+            if (!J.data.compare.some(item => item.id === p.id)) J.toggle('compare', p);
             picker.close();
           },
           'lookup-item',
@@ -41,6 +41,7 @@ function compare() {
         b.append(image(p), node('span', p.title), node('small', price(p)));
         results.append(b);
       }
+      page = response.page ?? page;
       if (page > 1) end.append(button('قبلی', () => load(page - 1)));
       end.append(node('span', `${fa(page)} از ${fa(response.pages)}`));
       if (page < response.pages) end.append(button('بعدی', () => load(page + 1)));
@@ -141,7 +142,10 @@ function compare() {
       for (const [group, keys] of groups) {
         const rows = [];
         for (const key of keys) {
-          const cells = values.map((v) => String(v[group]?.[key] || '—'));
+          const cells = values.map(v => {
+            const value = Object.hasOwn(v, group) && Object.hasOwn(v[group], key) ? v[group][key] : null;
+            return value == null || value === '' ? '—' : String(value);
+          });
           if (!key.toLowerCase().includes(filter.trim().toLowerCase()) || (only && new Set(cells).size === 1))
             continue;
           const row = node('div', '', 'comp-line compare-spec');

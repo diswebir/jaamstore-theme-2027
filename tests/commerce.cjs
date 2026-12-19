@@ -32,7 +32,7 @@ async function run(checkout) {
     image: '/item.jpg',
     mode: id === 3 ? 'unavailable' : 'buy',
     brand: 'الف',
-    specs: { ویژگی: { باتری: String(id), مشترک: 'بله' } },
+    specs: { ویژگی: { باتری: String(id), مشترک: 'بله', صفر: 0, ...(id === 1 ? {constructor:'نمونه'} : {}) } },
   }));
   const data = {
     favorites: [products[0]],
@@ -85,6 +85,8 @@ async function run(checkout) {
   assert.equal(all('.compare-product small').length, 1);
   const same = () => all('.compare-spec').some((el) => el.textContent.includes('مشترک'));
   assert.ok(same());
+  assert.ok(all('.compare-value').some(cell => cell.textContent === '0'));
+  assert.ok(!$('.comparison-controls').parentElement.textContent.includes('[native code]'));
   $('.comparison-controls input[type=checkbox]').click();
   assert.ok(!same());
   const input = $('.comparison-controls input');

@@ -73,6 +73,7 @@ else {
     run('Merchandising', 'tests/storefront.cjs', fixture + '.shop'),
     run('Order lifecycle', 'tests/commerce.cjs', fixture + '.commerce'),
     run('Publishing', 'tests/journal.cjs', fixture + '.journal'),
+    run('Session recovery', 'tests/session-recovery.cjs'),
     run('Variations', 'tests/quality.cjs'),
   ];
   if (folders.length) jobs.push(run('Browser interactions', 'tests/interactive.cjs', folders[0], fixture));

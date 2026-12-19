@@ -27,7 +27,7 @@ final class Fields {
 			$rules = $field['rules'] ?? array();
 			$value = $input[ $key ] ?? ( $field['initial'] ?? '' );
 			$text  = is_scalar( $value ) ? (string) $value : '';
-			if ( in_array( $type, array( 'count', 'number', 'tel' ), true ) ) {
+			if ( in_array( $type, array( 'count', 'number', 'tel', 'product', 'post', 'page', 'product_cat', 'category' ), true ) ) {
 				$text = Normalizer::latin( $text );
 			}
 			$list           = is_array( $value ) ? $value : array();
@@ -46,8 +46,8 @@ final class Fields {
 				'icon' => Icons::get( $text ) ? $text : '',
 				'count' => max( 1, min( 500, (int) $text ) ),
 				'number' => '' === $text ? '' : absint( $text ),
-				'product', 'post', 'page' => $text && get_post_type( absint( $text ) ) === $type ? absint( $text ) : 0,
-				'product_cat', 'category' => $text && term_exists( absint( $text ), $type ) ? absint( $text ) : 0,
+				'product', 'post', 'page' => ctype_digit( $text ) && (int) $text > 0 && get_post_type( absint( $text ) ) === $type ? absint( $text ) : 0,
+				'product_cat', 'category' => ctype_digit( $text ) && (int) $text > 0 && term_exists( absint( $text ), $type ) ? absint( $text ) : 0,
 				'url' => esc_url_raw( $text, array( 'http', 'https', 'tel', 'mailto' ) ),
 				'email' => sanitize_email( $text ),
 				'area' => sanitize_textarea_field( $text ),
@@ -89,7 +89,7 @@ final class Fields {
 		foreach ( $fields as $name => $field ) {
 			$value = $data[ $name ];
 			$type  = $field['type'] ?? 'text';
-			if ( is_string( $value ) && in_array( $type, array( 'count', 'number' ), true ) ) {
+			if ( is_string( $value ) && in_array( $type, array( 'count', 'number', 'product', 'post', 'page', 'product_cat', 'category' ), true ) ) {
 				$value = Normalizer::latin( $value );
 			}
 			if ( 'rows' === $type || 'multi' === $type ) {
@@ -110,6 +110,8 @@ final class Fields {
 					return false;
 				}
 			} elseif ( ! is_string( $value ) && ! is_int( $value ) ) {
+				return false;
+			} elseif ( in_array( $type, array( 'product', 'post', 'page', 'product_cat', 'category' ), true ) && '' !== $value && ! ctype_digit( (string) $value ) ) {
 				return false;
 			} elseif ( 'select' === $type && ! isset( $field['rules'][ $value ] ) ) {
 				return false;

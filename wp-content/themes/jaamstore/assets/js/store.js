@@ -2,6 +2,10 @@ const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const notify = (detail) => document.dispatchEvent(new CustomEvent('jaam:toast', { detail }));
 const key = 'jaam-store-v1';
 function state() {
+  if (window.jaam?.data) return window.jaam.data;
+  const user = document.querySelector('#jaam-api')?.dataset.user;
+  const owner = localStorage.getItem('jaam-store-owner');
+  if (user && owner && owner !== user) return { favorites: [], compare: [], cart: [] };
   const data = JSON.parse(localStorage.getItem(key) || '{}');
   if (!data || Array.isArray(data) || typeof data !== 'object') throw Error();
   for (const field of ['favorites', 'compare', 'cart']) if (!Array.isArray(data[field])) data[field] = [];
@@ -20,8 +24,8 @@ function refresh() {
 }
 for (const btn of all('[data-item]'))
   btn.onclick = () => {
-    if (window.jaam) return window.jaam.toggle(btn.dataset.list, JSON.parse(btn.dataset.item));
     try {
+      if (window.jaam) return window.jaam.toggle(btn.dataset.list, JSON.parse(btn.dataset.item));
       const data = state(),
         item = JSON.parse(btn.dataset.item),
         list = data[btn.dataset.list];
@@ -30,6 +34,7 @@ for (const btn of all('[data-item]'))
       else {
         if (btn.dataset.list === 'compare' && list.length >= 4)
           return notify('حداکثر چهار محصول را می‌توانید مقایسه کنید');
+        if (btn.dataset.list === 'favorites' && list.length >= 100) return notify('حداکثر ۱۰۰ علاقه‌مندی');
         list.push(item);
       }
       localStorage.setItem(key, JSON.stringify(data));

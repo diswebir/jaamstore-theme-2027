@@ -202,7 +202,7 @@ final class Orders {
 		foreach ( $cart->get_cart() as $line ) {
 			$p   = Sessions::product( (int) ( \JaamStore\Meta::populated( $line['variation_id'] ) ?? $line['product_id'] ) );
 			$qty = (int) $line['quantity'];
-			if ( ! $p || $qty < 1 || $qty > 20 || ! ProductAdapter::offer( $p )['canOrder'] ) {
+			if ( ! $p || $qty < 1 || $qty > 20 || ( $qty > 1 && $p->is_sold_individually() ) || ! ProductAdapter::offer( $p )['canOrder'] ) {
 				return Sessions::error( __( 'کالا قابل سفارش نیست', 'jaamstore' ) );
 			}
 			$key           = $p->get_stock_managed_by_id();

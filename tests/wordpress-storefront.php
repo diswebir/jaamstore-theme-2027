@@ -34,6 +34,7 @@ $rail['products'] = [];
 $assert(Storefront::products($rail) === [], 'empty manual must not leak full catalog');
 $rail['products'] = [['product' => $fixtureId]];
 $assert(array_column(Storefront::products($rail), 'ID') === [$fixtureId], 'manual selection');
+$assert(Storefront::products($rail, $fixtureId) === [], 'manual rail excludes current product without leaking catalog');
 $rail['category'] = $child;
 $assert(count(Storefront::products($rail)) === 1, 'category');
 $assert(jaam_settings('shop')['page_size'] === 24, 'archive default');
@@ -67,6 +68,14 @@ $missing = $render('search', ['s'=>'jaam-no-result-975ab']);
 $assert(str_contains($missing,'class="empty-state"') && str_contains($missing,'بازگشت به فروشگاه'), 'search empty');
 $categories = $render('page-templates/template-categories', 'page_id=' . $pages['categories']);
 $assert(str_contains($categories, 'خانواده آزمون') && str_contains($categories, 'شاخه فروشگاه'), 'family');
+$brokenLink = static fn($url, $term) => $term->term_id === $child && is_page() ? new WP_Error('missing_link') : $url;
+add_filter('term_link', $brokenLink, 99, 2);
+try {
+    $partial = $render('page-templates/template-categories', 'page_id=' . $pages['categories']);
+    $assert(str_contains($partial, 'خانواده آزمون') && !str_contains($partial, '>شاخه فروشگاه<small>'), 'skip invalid child link');
+} finally {
+    remove_filter('term_link', $brokenLink, 99);
+}
 $daily = $render('page-templates/template-daily-price', 'page_id=' . $pages['daily-price']);
 $assert(substr_count($daily, 'class="daily-line"') === 2, 'daily limit');
 $assert(!str_contains($daily, 'data-product_id="'.$fixtureId.'"') && !str_contains($daily, 'استعلام قیمت'), 'daily excludes inquiry');

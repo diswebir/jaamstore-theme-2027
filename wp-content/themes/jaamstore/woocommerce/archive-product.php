@@ -4,8 +4,11 @@ use JaamStore\Navigation\MegaMenuResolver as Nav;
 use JaamStore\UI\Icons;
 global $wp_query;
 get_header();
-$term          = is_tax( 'product_cat' ) ? get_queried_object() : null;
-$base          = is_tax() ? get_term_link( get_queried_object() ) : Nav::route( 'shop' );
+$term = is_tax( 'product_cat' ) ? get_queried_object() : null;
+$base = is_tax() ? get_term_link( get_queried_object() ) : Nav::route( 'shop' );
+if ( is_wp_error( $base ) ) {
+	$base = Nav::route( 'shop' );
+}
 $search_phrase = Shop::input( 'q' );
 $category      = $term ? $term->term_id : Shop::input( 'category' );
 $facets        = CollectionQuery::run(
@@ -67,8 +70,12 @@ woocommerce_output_all_notices();
 <?php
 if ( is_array( $children ) ) {
 	foreach ( $children as $child ) :
+		$child_url = get_term_link( $child );
+		if ( is_wp_error( $child_url ) ) {
+			continue;
+		}
 		?>
-<a href="<?php echo esc_url( get_term_link( $child ) ); ?>"
+<a href="<?php echo esc_url( $child_url ); ?>"
 		<?php
 		if ( ( $term->term_id ?? 0 ) === $child->term_id ) {
 			echo 'aria-current="page"';

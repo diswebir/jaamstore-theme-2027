@@ -1,7 +1,10 @@
 // Keep the native Woo form fields and server validation, including wildcard attributes.
 for (const form of document.querySelectorAll('.variations_form')) {
   const selects = [...form.querySelectorAll('select[name^="attribute_"]')];
-  const variants = JSON.parse(form.dataset.product_variations || 'false');
+  let variants;
+  try { variants = JSON.parse(form.dataset.product_variations || 'false'); }
+  catch { variants = false; }
+  if (!Array.isArray(variants)) variants = false;
   const summary = form.closest('.summary');
   const price = summary?.querySelector('.price');
   const original = price?.innerHTML;
@@ -10,6 +13,8 @@ for (const form of document.querySelectorAll('.variations_form')) {
   const id = form.querySelector('[name=variation_id]');
   const quantity = form.querySelector('[name=quantity]');
   const status = form.querySelector('.single_variation');
+  if (!submit || !id || !status || !selects.length) continue;
+  const initialQuantity = quantity && { min: quantity.min, max: quantity.max, value: quantity.value };
   const buttons = [];
   let pending;
   for (const select of selects) {
@@ -61,6 +66,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
           ));
     }
     submit.disabled = true;
+    submit.classList.add('disabled');
     id.value = '0';
     status.textContent = '';
     status.setAttribute('aria-live', 'polite');
@@ -79,6 +85,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
           body,
           signal: controller.signal,
         });
+        if (!response.ok) throw Error();
         v = await response.json();
       }
       if (controller.signal.aborted) return;
@@ -106,6 +113,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
   form.querySelector('.reset_variations')?.addEventListener('click', (e) => {
     e.preventDefault();
     for (const s of selects) s.value = '';
+    if (quantity) Object.assign(quantity, initialQuantity);
     update();
   });
   update();

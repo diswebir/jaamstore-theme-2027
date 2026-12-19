@@ -211,6 +211,7 @@ final class Sessions {
 			if (
 				! $p ||
 				! $p->is_type( 'simple' ) ||
+				( $qty > 1 && $p->is_sold_individually() ) ||
 				! $p->is_visible() ||
 				! ProductAdapter::offer( $p )['canOrder'] ||
 				! $p->has_enough_stock( $qty )
@@ -251,6 +252,10 @@ final class Sessions {
 			) {
 				return self::error();
 			}
+			// Respect the same extension veto as Woo's cart form before mutating any row.
+			if ( $qty !== $existing[ $key ]['quantity'] && ! apply_filters( 'woocommerce_update_cart_validation', true, $key, $existing[ $key ], $qty ) ) {
+				return self::error();
+			}
 			$changes[ $key ] = $qty;
 		}
 		// Removal must remain possible even when another line has sold out.
@@ -272,7 +277,10 @@ final class Sessions {
 			}
 		}
 		foreach ( $changes as $key => $qty ) {
-			$cart->set_quantity( $key, $qty, false );
+			if ( ! $cart->set_quantity( $key, $qty, false ) ) {
+				$cart->calculate_totals();
+				return self::error();
+			}
 		}
 		$cart->calculate_totals();
 		return true;

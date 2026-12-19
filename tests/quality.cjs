@@ -20,6 +20,7 @@ $('form').dataset.product_variations = JSON.stringify([
   variant,
   { ...variant, attributes: { attribute_color: 'blue' }, variation_id: 13, is_in_stock: false },
 ]);
+$('main').insertAdjacentHTML('afterbegin', '<form class="variations_form" data-product_variations="broken"></form>');
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/variations.js', 'utf8'));
 const buy = $('.single_add_to_cart_button');
 assert.ok(buy.disabled);
@@ -34,5 +35,8 @@ assert.ok(buy.disabled);
 $('.reset_variations').click();
 assert.equal($('.price').textContent, 'base');
 assert.equal($('[name=variation_id]').value, '0');
+assert.equal($('[name=quantity]').value, '4');
+assert.equal($('[name=quantity]').max, '');
+assert.ok(buy.classList.contains('disabled'));
 console.log('Vanilla variation selection, availability, price, quantity, ARIA and reset OK');
 w.close();

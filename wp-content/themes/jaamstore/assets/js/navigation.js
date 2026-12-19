@@ -255,9 +255,11 @@ for (const button of document.querySelectorAll('.drawer-group > button'))
 function counters() {
   let state;
   try {
-    state = JSON.parse(localStorage.getItem('jaam-store-v1'));
+    const user = document.querySelector('#jaam-api')?.dataset.user;
+    const owner = localStorage.getItem('jaam-store-owner');
+    state = window.jaam?.data ?? (user && owner && owner !== user ? null : JSON.parse(localStorage.getItem('jaam-store-v1')));
   } catch {
-    return;
+    state = window.jaam?.data;
   }
   for (const [key, list] of [
     ['wishlist', state?.favorites],
