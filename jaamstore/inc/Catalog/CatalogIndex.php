@@ -482,4 +482,5 @@ final class CatalogIndex {
 		self::$ready_checked    = false;
 		self::$ready            = false;
 		self::$backfill_running = false;
-	}}
+	}
+}

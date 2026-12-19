@@ -1001,4 +1001,5 @@ class CollectionQuery {
 			'storage'  => $storage_values,
 			'ram'      => $ram_values,
 		);
-	}}
+	}
+}

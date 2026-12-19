@@ -15,7 +15,7 @@ if ( '' === $favicon_url ) {
 	$favicon_url = get_template_directory_uri() . '/assets/images/favicon.svg';
 }
 // نوع MIME بر اساس پسوند واقعی فایل (پنل ممکن است PNG/JPG بگیرد، نه فقط SVG).
-$favicon_path = parse_url( $favicon_url, PHP_URL_PATH );
+$favicon_path = wp_parse_url( $favicon_url, PHP_URL_PATH );
 $favicon_ext  = is_string( $favicon_path ) ? strtolower( pathinfo( $favicon_path, PATHINFO_EXTENSION ) ) : '';
 $favicon_type = array(
 	'svg'  => 'image/svg+xml',

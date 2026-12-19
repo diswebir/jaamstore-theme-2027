@@ -159,10 +159,16 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 ?>
 <main id="main-content">
 	<div class="wrap inner-page product-page">
-		<?php get_template_part( 'template-parts/ui/crumbs', null, array(
-			'items' => $crumbs,
-			'auto'  => false,
-		) ); ?>
+		<?php
+		get_template_part(
+			'template-parts/ui/crumbs',
+			null,
+			array(
+				'items' => $crumbs,
+				'auto'  => false,
+			)
+		);
+		?>
 
 		<div class="detail-layout">
 			<div class="detail-visual">
