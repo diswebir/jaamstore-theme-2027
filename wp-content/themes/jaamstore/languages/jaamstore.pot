@@ -230,7 +230,7 @@ msgstr ""
 msgid "بارگذاری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:92
+#: inc/Admin/ThemeOptions/OptionsPage.php:97
 msgid "بازنشانی این بخش"
 msgstr ""
 
@@ -278,7 +278,7 @@ msgstr ""
 msgid "بدون‌نتیجه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:85
+#: inc/Admin/ThemeOptions/OptionsPage.php:90
 msgid "برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و تسویه را تغییر ندهید."
 msgstr ""
 
@@ -518,7 +518,7 @@ msgstr ""
 msgid "تنظیمات"
 msgstr ""
 
-#: assets/js/admin-panel.js:376
+#: assets/js/admin-panel.js:403
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr ""
 
@@ -526,7 +526,7 @@ msgstr ""
 msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:69
+#: inc/Admin/ThemeOptions/OptionsPage.php:74
 msgid "تنظیمات جم استور"
 msgstr ""
 
@@ -540,6 +540,10 @@ msgstr ""
 
 #: inc/Admin/MetaBoxes/Manager.php:13
 msgid "تنظیمات نمایشی و مشخصات جم استور"
+msgstr ""
+
+#: assets/js/admin-panel.js:353
+msgid "تنظیمی پیدا نشد."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:831
@@ -602,6 +606,10 @@ msgstr ""
 msgid "جستجو"
 msgstr ""
 
+#: inc/Admin/ThemeOptions/OptionsPage.php:69
+msgid "جستجو در تنظیمات"
+msgstr ""
+
 #: template-parts/service/faq.php:12 template-parts/service/faq.php:12
 msgid "جستجو در سوالات"
 msgstr ""
@@ -662,7 +670,7 @@ msgstr ""
 msgid "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
 msgstr ""
 
-#: assets/js/admin-panel.js:357
+#: assets/js/admin-panel.js:384
 msgid "حداکثر حجم فایل یک مگابایت است."
 msgstr ""
 
@@ -746,7 +754,7 @@ msgstr ""
 msgid "داشبورد جم استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:80
+#: inc/Admin/ThemeOptions/OptionsPage.php:85
 msgid "دانلود پشتیبان JSON"
 msgstr ""
 
@@ -800,7 +808,7 @@ msgstr ""
 msgid "درخواست یا فایل نامعتبر است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:81
+#: inc/Admin/ThemeOptions/OptionsPage.php:86
 msgid "درون‌ریزی JSON"
 msgstr ""
 
@@ -884,7 +892,7 @@ msgstr ""
 msgid "ذخیره انجام نشد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:91
+#: inc/Admin/ThemeOptions/OptionsPage.php:96
 msgid "ذخیره تغییرات"
 msgstr ""
 
@@ -1168,7 +1176,7 @@ msgstr ""
 msgid "ضمانت اصالت کالا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:84
+#: inc/Admin/ThemeOptions/OptionsPage.php:89
 msgid "طراحی برگه با المنتور"
 msgstr ""
 
@@ -1248,7 +1256,7 @@ msgstr ""
 msgid "فاصله بخش‌ها"
 msgstr ""
 
-#: assets/js/admin-panel.js:361
+#: assets/js/admin-panel.js:388
 msgid "فایل پشتیبان JSON معتبر نیست."
 msgstr ""
 
@@ -1280,7 +1288,7 @@ msgstr ""
 msgid "فقط استعلام تلفنی"
 msgstr ""
 
-#: assets/js/admin-panel.js:330
+#: assets/js/admin-panel.js:357
 msgid "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
 msgstr ""
 
@@ -1432,6 +1440,10 @@ msgstr ""
 msgid "متن‌های فروشگاه"
 msgstr ""
 
+#: inc/Admin/ThemeOptions/OptionsPage.php:70
+msgid "مثلاً رنگ اصلی یا متن دکمه"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/Customization.php:247 inc/Admin/ThemeOptions/OptionsSchema.php:510
 msgid "مجله"
 msgstr ""
@@ -1500,7 +1512,7 @@ msgstr ""
 msgid "مدل‌ها را بر اساس حافظه و تراشه بررسی کنید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:86
+#: inc/Admin/ThemeOptions/OptionsPage.php:91
 msgid "مدیریت برگه‌ها"
 msgstr ""
 
@@ -1600,7 +1612,7 @@ msgstr ""
 msgid "مطالب مرتبط"
 msgstr ""
 
-#: assets/js/admin-panel.js:332
+#: assets/js/admin-panel.js:359
 msgid "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
 msgstr ""
 
@@ -1948,7 +1960,7 @@ msgstr ""
 msgid "پاسخ"
 msgstr ""
 
-#: assets/js/admin-panel.js:24 assets/js/admin-panel.js:372
+#: assets/js/admin-panel.js:24 assets/js/admin-panel.js:399
 msgid "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 msgstr ""
 
@@ -1964,7 +1976,7 @@ msgstr ""
 msgid "پاک کردن و بستن"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:82
+#: inc/Admin/ThemeOptions/OptionsPage.php:87
 msgid "پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی"
 msgstr ""
 

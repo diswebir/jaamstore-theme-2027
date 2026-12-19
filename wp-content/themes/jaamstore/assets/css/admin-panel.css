@@ -54,3 +54,9 @@
 @media(min-width:961px){.j-layout nav{max-height:calc(100vh - 72px);overflow:auto}}
 .jaam-panel .j-group>strong{display:block;margin-bottom:12px;font-size:15px}
 .jaam-panel .j-group{padding:14px;border-radius:12px;background:#f7f8fa}
+
+.j-find{margin-block:0 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.j-find label{font-weight:700}
+.j-find input{width:min(380px,100%);min-height:40px;border-radius:10px;padding-inline:14px}
+#jaam-matches{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow:auto}
+.j-field:focus{outline:3px solid #bd8c00;outline-offset:4px}

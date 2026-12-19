@@ -121,7 +121,8 @@ $css=JaamStore\Setup\Enqueue::design();
 $assert(str_contains($css,'--yellow:#2468ce') && str_contains($css,'repeat(3,') && !str_contains($css,'display:none'),'safe appearance');
 $landing=wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'Landing','post_content'=>'Builder content','page_template'=>'page-templates/template-builder.php'],true);
 $assert(!is_wp_error($landing),'builder page registration');
-$builder=$render('page-templates/template-builder','page_id='.$landing);
+// Core loads header.php and footer.php once per request. Render them explicitly in this multi-page CLI fixture.
+$builder=$render('header','page_id='.$landing).$render('page-templates/template-builder','page_id='.$landing).$render('footer','page_id='.$landing);
 $assert(str_contains($builder,'jaam-builder') && str_contains($builder,'Builder content') && !str_contains($builder,'classic-page'),'full width without plugin');
 $assert(str_contains($builder,'My account test') && !str_contains($builder,'<footer class="footer"'),'labels and footer');
 $assert(str_contains($builder,'Store announcement') && !str_contains($builder,'Disabled announcement') && !str_contains($builder,'<script>alert(1)'),'safe placement');

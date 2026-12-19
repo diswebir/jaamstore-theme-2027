@@ -235,7 +235,7 @@ msgstr "باتری و شارژ"
 msgid "بارگذاری"
 msgstr "بارگذاری"
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:92
+#: inc/Admin/ThemeOptions/OptionsPage.php:97
 msgid "بازنشانی این بخش"
 msgstr "بازنشانی این بخش"
 
@@ -504,7 +504,7 @@ msgstr "تمامی حقوق برای جم استور محفوظ است."
 msgid "تنظیمات"
 msgstr "تنظیمات"
 
-#: assets/js/admin-panel.js:376
+#: assets/js/admin-panel.js:403
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr "تنظیمات با موفقیت ذخیره شد."
 
@@ -512,7 +512,7 @@ msgstr "تنظیمات با موفقیت ذخیره شد."
 msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 msgstr "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:69
+#: inc/Admin/ThemeOptions/OptionsPage.php:74
 msgid "تنظیمات جم استور"
 msgstr "تنظیمات جم استور"
 
@@ -649,7 +649,7 @@ msgstr "حجم تنظیمات بیشتر از حد مجاز است."
 msgid "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
 msgstr "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
 
-#: assets/js/admin-panel.js:357
+#: assets/js/admin-panel.js:384
 msgid "حداکثر حجم فایل یک مگابایت است."
 msgstr "حداکثر حجم فایل یک مگابایت است."
 
@@ -721,7 +721,7 @@ msgstr "خودکار بر اساس قیمت و موجودی"
 msgid "داشبورد جم استور"
 msgstr "داشبورد جم استور"
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:80
+#: inc/Admin/ThemeOptions/OptionsPage.php:85
 msgid "دانلود پشتیبان JSON"
 msgstr "دانلود پشتیبان JSON"
 
@@ -775,7 +775,7 @@ msgstr "درخواست ناموفق بود. صفحه را تازه کنید."
 msgid "درخواست یا فایل نامعتبر است."
 msgstr "درخواست یا فایل نامعتبر است."
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:81
+#: inc/Admin/ThemeOptions/OptionsPage.php:86
 msgid "درون‌ریزی JSON"
 msgstr "درون‌ریزی JSON"
 
@@ -863,7 +863,7 @@ msgstr "ذخیره انجام نشد"
 msgid "ذخیره انجام نشد."
 msgstr "ذخیره انجام نشد."
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:91
+#: inc/Admin/ThemeOptions/OptionsPage.php:96
 msgid "ذخیره تغییرات"
 msgstr "ذخیره تغییرات"
 
@@ -1196,7 +1196,7 @@ msgstr "عنوان کوتاه • پیش‌فرض بدون پیشوند گوشی
 msgid "عنوان گروه"
 msgstr "عنوان گروه"
 
-#: assets/js/admin-panel.js:361
+#: assets/js/admin-panel.js:388
 msgid "فایل پشتیبان JSON معتبر نیست."
 msgstr "فایل پشتیبان JSON معتبر نیست."
 
@@ -1225,7 +1225,7 @@ msgstr "فعال"
 msgid "فقط استعلام تلفنی"
 msgstr "فقط استعلام تلفنی"
 
-#: assets/js/admin-panel.js:330
+#: assets/js/admin-panel.js:357
 msgid "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
 msgstr "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
 
@@ -1527,7 +1527,7 @@ msgstr "مشکی"
 msgid "مطالب مرتبط"
 msgstr "مطالب مرتبط"
 
-#: assets/js/admin-panel.js:332
+#: assets/js/admin-panel.js:359
 msgid "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
 msgstr "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
 
@@ -1863,7 +1863,7 @@ msgstr "پاراگراف"
 msgid "پاسخ"
 msgstr "پاسخ"
 
-#: assets/js/admin-panel.js:24 assets/js/admin-panel.js:372
+#: assets/js/admin-panel.js:24 assets/js/admin-panel.js:399
 msgid "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 msgstr "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 
@@ -1879,7 +1879,7 @@ msgstr "پاک کردن"
 msgid "پاک کردن و بستن"
 msgstr "پاک کردن و بستن"
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:82
+#: inc/Admin/ThemeOptions/OptionsPage.php:87
 msgid "پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی"
 msgstr "پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی"
 
@@ -2160,7 +2160,7 @@ msgstr "اندازه پایه متن"
 msgid "بالای پابرگ"
 msgstr "بالای پابرگ"
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:85
+#: inc/Admin/ThemeOptions/OptionsPage.php:90
 msgid ""
 "برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از "
 "ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش "
@@ -2264,7 +2264,7 @@ msgstr "سربرگ، پابرگ و جستجو"
 msgid "سطوح روشن"
 msgstr "سطوح روشن"
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:84
+#: inc/Admin/ThemeOptions/OptionsPage.php:89
 msgid "طراحی برگه با المنتور"
 msgstr "طراحی برگه با المنتور"
 
@@ -2328,7 +2328,7 @@ msgstr "محتوا"
 msgid "محدوده نمایش"
 msgstr "محدوده نمایش"
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:86
+#: inc/Admin/ThemeOptions/OptionsPage.php:91
 msgid "مدیریت برگه‌ها"
 msgstr "مدیریت برگه‌ها"
 
@@ -2383,3 +2383,15 @@ msgstr "کاتالوگ و محصول"
 #: inc/Admin/ThemeOptions/Customization.php:83
 msgid "گردی گوشه‌ها"
 msgstr "گردی گوشه‌ها"
+
+#: assets/js/admin-panel.js:353
+msgid "تنظیمی پیدا نشد."
+msgstr "تنظیمی پیدا نشد."
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:69
+msgid "جستجو در تنظیمات"
+msgstr "جستجو در تنظیمات"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:70
+msgid "مثلاً رنگ اصلی یا متن دکمه"
+msgstr "مثلاً رنگ اصلی یا متن دکمه"

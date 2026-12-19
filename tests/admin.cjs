@@ -35,6 +35,11 @@ for (const tab of all('[data-tab]')) {
   w.dispatchEvent(new w.Event('hashchange'));
   assert.deepEqual(all('[data-tab]:not([hidden])'), [tab]);
 }
+const finder=one('#jaam-find');
+finder.value='رنگ اصلي'; finder.oninput();
+one('#jaam-matches button').click();
+assert.equal(w.location.hash,'#appearance');
+assert.equal(w.document.activeElement.dataset.field,'yellow');
 const home = one('[data-tab=home] .jaam-fields > div');
 const field = one('[data-tab=home] .jaam-fields > input');
 const before = Object.keys(JSON.parse(field.value));

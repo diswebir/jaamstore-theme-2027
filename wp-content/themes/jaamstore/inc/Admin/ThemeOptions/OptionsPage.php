@@ -65,6 +65,11 @@ final class OptionsPage {
 		?>
 		<div class="wrap jaam-panel" dir="rtl">
 			<h1><?php echo wp_kses( Icons::get( 'brand', 42 ), Icons::allowed() ); ?> <?php esc_html_e( 'داشبورد جم استور', 'jaamstore' ); ?></h1>
+			<div class="j-find">
+				<label for="jaam-find"><?php esc_html_e( 'جستجو در تنظیمات', 'jaamstore' ); ?></label>
+				<input type="search" id="jaam-find" autocomplete="off" aria-controls="jaam-matches" placeholder="<?php esc_attr_e( 'مثلاً رنگ اصلی یا متن دکمه', 'jaamstore' ); ?>">
+				<div id="jaam-matches" aria-live="polite" hidden></div>
+			</div>
 			<div class="j-layout">
 				<nav aria-label="<?php esc_attr_e( 'تنظیمات جم استور', 'jaamstore' ); ?>">
 					<?php foreach ( OptionsSchema::tabs() as $key => $label ) : ?>

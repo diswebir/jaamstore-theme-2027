@@ -326,6 +326,33 @@
     panel.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current',String(a.hash === '#'+active.dataset.tab)));
   }
   window.addEventListener('hashchange',navigate); navigate();
+  const finder = panel.querySelector('#jaam-find'), results = panel.querySelector('#jaam-matches');
+  const normalize = text => text.toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s‌]+/g,'');
+  if (finder && results) {
+    finder.oninput = () => {
+      const q = normalize(finder.value);
+      results.replaceChildren();
+      results.hidden = !q;
+      if (!q) return;
+      for (const heading of panel.querySelectorAll('[data-tab] .j-field > strong')) {
+        if (!normalize(heading.textContent).includes(q)) continue;
+        const tab = heading.closest('[data-tab]');
+        const field = heading.parentElement;
+        button(results,`${tab.querySelector('h2').textContent} · ${heading.textContent}`,() => {
+          location.hash = tab.dataset.tab;
+          navigate();
+          for (let p=field.parentElement; p && p!==panel; p=p.parentElement) if (p.matches('details')) p.open=true;
+          results.hidden=true;
+          finder.value='';
+          field.tabIndex=-1;
+          field.focus();
+          field.scrollIntoView?.({block:'center'});
+        });
+        if (results.childElementCount===20) break;
+      }
+      if (!results.childElementCount) results.textContent=__('تنظیمی پیدا نشد.','jaamstore');
+    };
+  }
   async function run(op,file) {
     if (op === 'export' && dirty.size && !confirm(__('فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
     const tab = tabs.find(t => !t.hidden).dataset.tab;
