@@ -82,7 +82,7 @@ if (count($related) < 3) {
                     <?php echo esc_html($tag ? $tag->name : 'مقالات'); ?>
                 </a>
                 <time datetime="<?php echo esc_attr(get_the_date('c')); ?>">
-                    <?php echo Icons::get('calendar-days', 16), esc_html(Jalali::date((int) get_post_time('U'))); ?>
+                    <?php echo Icons::get('calendar-days', 16), esc_html(Jalali::date((int) get_post_time('U', true))); ?>
                 </time>
                 <span><?php echo Icons::get('clock-3', 16), esc_html(Normalizer::fa($minutes)), ' دقیقه مطالعه'; ?></span>
             </div>

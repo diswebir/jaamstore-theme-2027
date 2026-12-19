@@ -16,7 +16,7 @@ $comments = get_comments(['post_id' => get_the_ID(), 'status' => 'approve']);
                     <div class="comment-meta">
                         <b class="comment-author"><?php echo esc_html($comment->comment_author ?: 'مهمان'); ?></b>
                         <time datetime="<?php echo esc_attr($comment->comment_date_gmt); ?>">
-                            <?php echo esc_html(Jalali::date((int) strtotime($comment->comment_date))); ?>
+                            <?php echo esc_html(Jalali::date((int) strtotime($comment->comment_date_gmt))); ?>
                         </time>
                     </div>
                     <div class="comment-content"><?php echo wp_kses_post($comment->comment_content); ?></div>

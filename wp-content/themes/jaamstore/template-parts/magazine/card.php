@@ -40,7 +40,7 @@ if ($cover === '') {
         <div class="article-meta">
             <span class="article-tag"><?php echo esc_html($tag); ?></span>
             <time datetime="<?php echo esc_attr(get_the_date('c', $articleId)); ?>">
-                <?php echo Icons::get('calendar-days', 15), esc_html(Jalali::date((int) strtotime($article->post_date))); ?>
+                <?php echo Icons::get('calendar-days', 15), esc_html(Jalali::date((int) strtotime($article->post_date_gmt))); ?>
             </time>
         </div>
         <h2><?php echo esc_html(get_the_title($articleId)); ?></h2>
