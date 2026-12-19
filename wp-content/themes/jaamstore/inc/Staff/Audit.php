@@ -206,7 +206,7 @@ final class Audit {
 		}
 	}
 
-	public static function log( string $event, string $kind, int $target = 0, string $detail = '', ?\WP_User $user = null ): void {
+	public static function log( string $event, string $kind, int|string $target = 0, string $detail = '', ?\WP_User $user = null ): void {
 		global $wpdb;
 		if ( wp_doing_cron() || ! get_option( 'jaam_staff_schema' ) ) {
 			return;
@@ -215,6 +215,9 @@ final class Audit {
 		if ( ! $user->ID || ! array_intersect( array_keys( array_filter( $user->allcaps ) ), array( 'manage_options', 'manage_woocommerce', 'edit_products', 'edit_shop_orders', 'edit_others_posts', 'edit_users', 'edit_pages', 'publish_products', 'view_woocommerce_reports' ) ) ) {
 			return;
 		}
+		if ( in_array( $kind, array( 'product', 'product_variation' ), true ) && $target ) {
+			$detail = trim( $detail . ' | ' . get_post_field( 'post_title', (int) $target, 'raw' ), ' |' );
+		}
 		$wpdb->insert(
 			$wpdb->prefix . 'jaam_staff',
 			array(
@@ -222,7 +225,7 @@ final class Audit {
 				'actor'  => $user->ID,
 				'event'  => $event,
 				'kind'   => $kind,
-				'target' => $target,
+				'target' => absint( $target ),
 				'detail' => wp_html_excerpt( sanitize_text_field( $detail ), 490 ),
 			)
 		);

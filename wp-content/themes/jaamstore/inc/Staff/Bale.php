@@ -73,6 +73,10 @@ final class Bale {
 		foreach ( $settings['ids'] as $chat ) {
 			$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->prefix}jaam_delivery (ref,recipient,due) VALUES (%s,%s,%d)", $ref, $chat, time() ) );
 		}
+		$next = wp_next_scheduled( 'jaam_staff_send' );
+		if ( $next && $next > time() + 10 ) {
+			wp_unschedule_event( $next, 'jaam_staff_send' );
+		}
 		if ( ! wp_next_scheduled( 'jaam_staff_send' ) ) {
 			wp_schedule_single_event( time() + 2, 'jaam_staff_send' );
 		}

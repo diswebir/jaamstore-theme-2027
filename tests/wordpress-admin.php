@@ -423,8 +423,10 @@ $expect(ob_get_clean()==='','shop manager cannot read staff reports');
 wp_set_current_user($admin);
 $expect(str_contains(JaamStore\Staff\Audit::digest(wp_date('Y-m-d')),'#'.$worker.' '),'daily actor summary');
 $messages=[];
-$mock=static function($pre,$args,$url) use (&$messages){
+$offline=false;
+$mock=static function($pre,$args,$url) use (&$messages,&$offline){
     if (!str_starts_with($url,'https://tapi.bale.ai/')) return $pre;
+    if ($offline) return new WP_Error('fixture','offline');
     $messages[]=json_decode($args['body'],true);
     return ['response'=>['code'=>200,'message'=>'OK'],'body'=>'{"ok":true}','headers'=>[],'cookies'=>[]];
 };
@@ -447,6 +449,14 @@ ob_start();
 JaamStore\Staff\Panel::render();
 $staffPage=ob_get_clean();
 $expect(str_contains($staffPage,'مدیریت کارمندان') && !str_contains($staffPage,'fixture:offlinetest'),'secret not exposed in staff panel');
+$offline=true;
+JaamStore\Staff\Bale::queue('daily:2020-01-01');
+JaamStore\Staff\Bale::flush();
+$expect((int)$wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}jaam_delivery WHERE sent=0 AND tries=1 AND due>UNIX_TIMESTAMP()")===2,'failed sends queued with backoff');
+$offline=false;
+$wpdb->query("UPDATE {$wpdb->prefix}jaam_delivery SET due=1 WHERE sent=0");
+JaamStore\Staff\Bale::flush();
+$expect(count($messages)===6,'failed chats delivered on retry');
 remove_filter('pre_http_request',$mock,10);
 delete_option('jaam_staff_settings');
 delete_option('jaam_bale_secret');
