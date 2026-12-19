@@ -61,7 +61,7 @@ jobs:
         run: |
           # Keep the failing WP-CLI command and first diagnostic visible in PR checks.
           wp() {
-            local log="$RUNNER_TEMP/wp-cli.log" status error
+            local log="$RUNNER_TEMP/wp-cli-${JAAM_RACE_ROLE:-main}.log" status error
             command wp "$@" >"$log" 2>&1 || {
               status=$?
               cat "$log"
@@ -115,6 +115,16 @@ jobs:
             wp eval-file "$root/tests/wordpress-seo-handoff.php" --user=fixture
             wp eval 'require_once ABSPATH."wp-admin/includes/plugin.php"; deactivate_plugins(getenv("JAAM_TEST_PROVIDER"));' --user=fixture
           done
+          # Exercise the actual settings lease with independent WordPress processes.
+          export JAAM_RACE_DIR="$(mktemp -d)"
+          JAAM_RACE_ROLE=writer wp eval-file "$root/tests/wordpress-admin-race.php" --user=fixture &
+          writer=$!
+          JAAM_RACE_ROLE=contender wp eval-file "$root/tests/wordpress-admin-race.php" --user=fixture &
+          contender=$!
+          failed=0
+          wait "$writer" || failed=1
+          wait "$contender" || failed=1
+          test "$failed" = 0
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML"

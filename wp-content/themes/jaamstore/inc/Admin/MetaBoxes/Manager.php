@@ -106,7 +106,9 @@ final class Manager {
 			if ( ! $nonce || ! wp_verify_nonce( $nonce, 'jaam_' . $key ) ) {
 				continue;
 			}
-			$target = 'post' === $kind ? absint( $_POST['post_ID'] ?? $id ) : absint( $_POST['tag_ID'] ?? $id );
+			$target = 'post' === $kind
+				? filter_var( wp_unslash( $_POST['post_ID'] ?? $id ), FILTER_VALIDATE_INT )
+				: filter_var( wp_unslash( $_POST['tag_ID'] ?? $id ), FILTER_VALIDATE_INT );
 			if ( $id !== $target ) {
 				continue;
 			}

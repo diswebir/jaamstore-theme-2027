@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\Setup;
 
-/** Render trusted local SVG paths and editor choices. */
+/** Register theme support, menus, image sizes and classic editor styles. */
 final class ThemeSetup {
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {

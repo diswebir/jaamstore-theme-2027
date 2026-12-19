@@ -248,6 +248,11 @@ $submit('product',ProductMetaBox::fields(),['price_mode'=>'auto']);
 $_POST['post_ID']=$draft+1;
 wp_update_post(['ID'=>$draft,'post_title'=>'Secondary save']);
 $expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry','ignore secondary product update');
+foreach ([-$draft, $draft.'oops', [$draft]] as $badTarget) {
+    $_POST['post_ID'] = $badTarget;
+    wp_update_post(['ID'=>$draft,'post_title'=>'Malformed target']);
+    $expect(get_post_meta($draft,'_jaam_price_mode',true)==='inquiry','invalid target cannot match current product');
+}
 unset($_POST['post_ID']);
 $broken=Fields::clean(ProductMetaBox::fields());
 $broken['colors']=[['title'=>'partial']];

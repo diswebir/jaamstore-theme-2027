@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace JaamStore\UI;
 
+/** Render trusted local SVG paths and editor choices. */
 final class Icons {
 	/**
 	 * Limit inline artwork to the shapes used by the icon registry.
