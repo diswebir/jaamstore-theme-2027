@@ -36,7 +36,7 @@ final class FrontendPerformanceTest extends TestCase {
 	 * @return string[]
 	 */
 	private function prune_in_context( array $context_on ): array {
-		foreach ( [ 'is_product', 'is_shop', 'is_product_category', 'is_product_tag', 'is_cart', 'is_checkout', 'is_account' ] as $flag ) {
+		foreach ( [ 'is_product', 'is_shop', 'is_product_category', 'is_product_tag', 'is_cart', 'is_checkout', 'is_account_page' ] as $flag ) {
 			$GLOBALS[ 'jaam_fake_' . $flag ] = in_array( $flag, $context_on, true );
 		}
 		FrontendPerformance::prune_scripts();
@@ -62,7 +62,7 @@ final class FrontendPerformanceTest extends TestCase {
 		self::assertSame( [], $this->prune_in_context( [ 'is_cart' ] ) );
 
 		jaam_fake_reset_state();
-		self::assertSame( [], $this->prune_in_context( [ 'is_account' ] ) );
+		self::assertSame( [], $this->prune_in_context( [ 'is_account_page' ] ) );
 	}
 
 	public function test_shop_archive_keeps_jquery_drops_fragments(): void {

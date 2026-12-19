@@ -86,7 +86,12 @@ final class OrderAdminColumnsTest extends TestCase {
 	}
 
 	public function test_search_meta_keys_extended_for_classic_and_hpos(): void {
-		OrderAdminColumns::register();
+		// متاسرچ سفارش‌ها و اعلام سازگاری HPOS در افزونه مکمل jaamstore-orders است.
+		require_once dirname( __DIR__, 3 ) . '/jaamstore-orders/jaamstore-orders.php';
+
+		$actions = $GLOBALS['jaam_fake_hooks']['actions'] ?? [];
+		self::assertArrayHasKey( 'before_woocommerce_init', $actions );
+		self::assertArrayHasKey( 'pre_get_posts', $actions );
 
 		$classic = jaam_fake_apply_filters(
 			'woocommerce_shop_order_search_fields',
@@ -105,7 +110,7 @@ final class OrderAdminColumnsTest extends TestCase {
 		self::assertContains( '_jaam_mobile', $hpos );
 
 		// تکرار ثبت هوک، کلید تکراری نمی‌سازد.
-		$again = OrderAdminColumns::extend_search_meta_keys( $classic );
+		$again = jaamstore_orders_extend_search_meta_keys( $classic );
 		self::assertSame( $classic, $again );
 	}
 

@@ -868,8 +868,8 @@ if ( ! function_exists( 'is_cart' ) ) {
 if ( ! function_exists( 'is_checkout' ) ) {
 	function is_checkout() { return ! empty( $GLOBALS['jaam_fake_is_checkout'] ); } // phpcs:ignore
 }
-if ( ! function_exists( 'is_account' ) ) {
-	function is_account() { return ! empty( $GLOBALS['jaam_fake_is_account'] ); } // phpcs:ignore
+if ( ! function_exists( 'is_account_page' ) ) {
+	function is_account_page() { return ! empty( $GLOBALS['jaam_fake_is_account_page'] ); } // phpcs:ignore
 }
 if ( ! function_exists( 'get_post' ) ) {
 	/** پست جعلی از فروشگاه پست‌های هارنس. */
@@ -928,9 +928,12 @@ function jaam_fake_reset_state(): void {
 	$GLOBALS['jaam_fake_is_product_tag'] = false;
 	$GLOBALS['jaam_fake_is_cart'] = false;
 	$GLOBALS['jaam_fake_is_checkout'] = false;
-	$GLOBALS['jaam_fake_is_account'] = false;
+	$GLOBALS['jaam_fake_is_account_page'] = false;
 	// memo درون‌پردازه‌ای کش فرانت (فاز ۸) هم باید بین تست‌ها پاک شود.
 	if ( class_exists( '\\JaamStore\\Setup\\FrontCache' ) ) {
 		\JaamStore\Setup\FrontCache::flush_all();
+	}
+}
+l();
 	}
 }

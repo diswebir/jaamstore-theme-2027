@@ -4,7 +4,8 @@
  *
  * - ستون «کد پیگیری جم» (متای `_jaam_tracking_code`) و «موبایل مشتری»
  *   (لینک tel:) — برای هر دو جدول کلاسیک و HPOS.
- * - جستجو: اگر عبارت جستجو با JM شروع شود، روی متای کد فیلتر می‌کند.
+ * - جستجوی سفارش‌ها (متاهای کد/موبایل و تطبیق JM) در افزونه مکمل
+ *   jaamstore-orders است و اینجا ثبت نمی‌شود.
  *
  * ثبت فقط در ادمین (Bootstrap::register_admin_services).
  *
@@ -43,36 +44,7 @@ class OrderAdminColumns {
 		add_filter( 'manage_woocommerce_page_wc-orders_columns', array( __CLASS__, 'add_columns' ) );
 		add_action( 'manage_woocommerce_page_wc-orders_custom_column', array( __CLASS__, 'render_hpos_column' ), 10, 2 );
 
-		// جستجوی کد JM و موبایل: کلاسیک (postmeta) و HPOS (جدول سفارش‌ها).
-		add_filter( 'woocommerce_shop_order_search_fields', array( __CLASS__, 'extend_search_meta_keys' ) );
-		add_filter( 'woocommerce_order_table_search_query_meta_keys', array( __CLASS__, 'extend_search_meta_keys' ) );
-
-		// تطبیق دقیق عبارت JM در کوئری اصلی لیست کلاسیک.
-		add_action( 'pre_get_posts', array( __CLASS__, 'filter_search' ) );
-	}
-
-	/**
-	 * افزودن متاهای کد پیگیری و موبایل به فیلدهای جستجوی سفارش ووکامرس.
-	 *
-	 * برای هر دو ذخیره‌ساز: کلاسیک با `woocommerce_shop_order_search_fields`
-	 * و HPOS با `woocommerce_order_table_search_query_meta_keys` جستجو می‌شود.
-	 *
-	 * @param array<int,string> $meta_keys
-	 * @return array<int,string>
-	 */
-	/**
-	 * Extend search meta keys.
-	 *
-	 * @param array<mixed> $meta_keys Meta keys.
-	 * @return array<mixed>
-	 */
-	public static function extend_search_meta_keys( array $meta_keys ): array {
-		foreach ( array( '_jaam_tracking_code', '_jaam_mobile' ) as $key ) {
-			if ( ! in_array( $key, $meta_keys, true ) ) {
-				$meta_keys[] = $key;
-			}
-		}
-		return $meta_keys;
+		// جستجوی کد JM و موبایل (متاسرچ سفارش‌ها) در افزونه مکمل jaamstore-orders است.
 	}
 
 	/**
@@ -187,39 +159,4 @@ class OrderAdminColumns {
 		echo '<a href="tel:' . esc_attr( (string) $tel ) . '" dir="ltr">' . esc_html( $mobile ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput -- هر دو بخش escape شده‌اند.
 	}
 
-	/**
-	 * فیلتر جستجوی لیست سفارش‌ها: عبارت JM.... روی متای کد.
-	 *
-	 * @param mixed $query WP_Query.
-	 */
-	/**
-	 * Filter search.
-	 *
-	 * @param mixed $query Query.
-	 * @return void
-	 */
-	public static function filter_search( $query ): void {
-		if ( ! $query || ! method_exists( $query, 'get' ) || ! method_exists( $query, 'set' ) ) {
-			return;
-		}
-		if ( ! function_exists( 'is_admin' ) || ! is_admin() ) {
-			return;
-		}
-		if ( method_exists( $query, 'is_main_query' ) && ! $query->is_main_query() ) {
-			return;
-		}
-		$post_type = $query->get( 'post_type' );
-		if ( 'shop_order' !== $post_type ) {
-			return;
-		}
-		$search_raw = $query->get( 's' );
-		$search     = trim( is_scalar( $search_raw ) ? (string) $search_raw : '' );
-		if ( '' === $search || 0 !== stripos( $search, 'JM' ) ) {
-			return;
-		}
-
-		$query->set( 'meta_key', '_jaam_tracking_code' );
-		$query->set( 'meta_value', strtoupper( $search ) );
-		$query->set( 's', '' );
-	}
 }

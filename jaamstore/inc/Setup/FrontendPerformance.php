@@ -38,7 +38,7 @@ final class FrontendPerformance {
 	 * @return bool
 	 */
 	public static function is_shop_context(): bool {
-		foreach ( array( 'is_product', 'is_shop', 'is_product_category', 'is_product_tag', 'is_cart', 'is_checkout', 'is_account' ) as $fn ) {
+		foreach ( array( 'is_product', 'is_shop', 'is_product_category', 'is_product_tag', 'is_cart', 'is_checkout', 'is_account_page' ) as $fn ) {
 			if ( function_exists( $fn ) && $fn() ) {
 				return true;
 			}
@@ -53,7 +53,7 @@ final class FrontendPerformance {
 	 * @return bool
 	 */
 	public static function is_transactional_context(): bool {
-		foreach ( array( 'is_cart', 'is_checkout', 'is_account' ) as $fn ) {
+		foreach ( array( 'is_cart', 'is_checkout', 'is_account_page' ) as $fn ) {
 			if ( function_exists( $fn ) && $fn() ) {
 				return true;
 			}
