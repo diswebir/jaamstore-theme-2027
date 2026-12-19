@@ -55,14 +55,15 @@ describe('fix round 4 C: woo template version gate edges', () => {
   it('missing pinned override and nested unrecorded override fail', () => {
     const dir = tmp();
     mkdirSync(join(dir, 'woocommerce/cart'), { recursive: true });
-    writeFileSync(join(dir, 'woocommerce/cart/cart.php'), '<?php // nested\n');
+    writeFileSync(join(dir, 'woocommerce/cart/proceed-to-checkout-button.php'),
+      '<?php // nested\n');
     const failures = checkWooTemplateVersions(dir);
     expect(failures.join('\n')).toContain(
       'woocommerce/archive-product.php: pinned override missing');
     expect(failures.join('\n')).toContain(
       'woocommerce/single-product.php: pinned override missing');
     expect(failures.join('\n')).toContain(
-      'woocommerce/cart/cart.php: override has no pinned upstream');
+      'woocommerce/cart/proceed-to-checkout-button.php: override has no pinned upstream');
   });
 
   it('theme without a woocommerce dir still reports pinned missing', () => {
@@ -81,6 +82,7 @@ describe('fix round 4 C: woo template version gate edges', () => {
     const dir = tmp();
     mkdirSync(join(dir, 'woocommerce'), { recursive: true });
     for (const rel of Object.keys(PINNED_WOO_TEMPLATE_VERSIONS)) {
+      mkdirSync(join(dir, dirname(rel)), { recursive: true });
       writeFileSync(join(dir, rel), readFileSync(join(theme, rel), 'utf8'));
     }
     writeFileSync(join(dir, 'woocommerce/single-product.php'),

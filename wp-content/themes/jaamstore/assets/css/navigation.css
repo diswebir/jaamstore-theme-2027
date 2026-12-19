@@ -1266,7 +1266,8 @@ body:has(.compare-tray) .footer {
 .compare-tray {
   bottom: calc(var(--jaam-bottom-nav-h) + var(--jaam-sticky-buy-h));
 }
-.compare-tray.is-capsule {
+.compare-tray.is-capsule,
+.compare-tray.is-user-capsule {
   inset-inline: auto var(--space-5);
   width: max-content;
   max-width: calc(100vw - 32px);
@@ -1275,10 +1276,13 @@ body:has(.compare-tray) .footer {
   box-shadow: 0 -8px 25px var(--c-1217250d);
 }
 .compare-tray.is-capsule .tray-products,
-.compare-tray.is-capsule .tray-remove {
+.compare-tray.is-capsule .tray-remove,
+.compare-tray.is-user-capsule .tray-products,
+.compare-tray.is-user-capsule .tray-remove {
   display: none;
 }
-.compare-tray.is-capsule .tray-inner {
+.compare-tray.is-capsule .tray-inner,
+.compare-tray.is-user-capsule .tray-inner {
   min-height: 44px;
   padding-inline: var(--space-5);
 }
@@ -1453,3 +1457,8 @@ body:has(.compare-tray) .footer {
 /* Desktop megamenu (04/02): closed panel/shade/content truly hidden. */
 .mega-menu[hidden],.mega-shade[hidden],.mega-content[hidden]{display:none}
 @media (max-width:959px){.desktop-nav{display:none}}
+
+/* Phase 6 doc 02 tray: hidden shell + user capsule toggle. */
+.compare-tray[hidden] { display: none; }
+.compare-tray .tray-toggle { flex: none; min-width: 44px; min-height: 44px; }
+.compare-tray.is-user-capsule .tray-toggle svg { transform: rotate(180deg); }

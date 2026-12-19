@@ -40,7 +40,7 @@
   border-radius: 999px; padding: 0 var(--space-2); font-size: .85em;
 }
 .daily-price__price { font-weight: 800; white-space: nowrap; }
-.daily-price__compare {
+.daily-price__compare, .daily-price__buy {
   min-height: 44px; border: 1px solid var(--line); cursor: pointer;
   border-radius: var(--space-3); background: var(--white); color: var(--text);
   padding: var(--space-2) var(--space-3); white-space: nowrap;
@@ -53,7 +53,7 @@
 .daily-price__more[hidden] { display: none; }
 .daily-price__edit-link { display: inline-flex; min-height: 44px; align-items: center; }
 @media print {
-  .daily-price__controls, .daily-price__compare, .daily-price__more,
+  .daily-price__controls, .daily-price__compare, .daily-price__buy, .daily-price__more,
   .daily-price__call, .daily-price__edit-link { display: none !important; }
   .daily-price__table thead { display: table-header-group; }
 }

@@ -1,0 +1,262 @@
+<?php
+declare(strict_types=1);
+
+namespace JaamStoreCore\Orders;
+
+use JaamStoreCore\Roles\AuditLog;
+
+/**
+ * Pre-status-change gates (doc 03 §9): manual return of a
+ * stock-reduced order to pending/jaam-awaiting is closed on
+ * every surface (reservation never comes back — oversell
+ * window); status change to refunded and refund creation need
+ * jaam_refund_orders (admin without it cannot refund either) or
+ * the core system refund-record context. Each surface rejects
+ * with its own explicit error, zero change, no 500; the final
+ * backstop is woocommerce_before_order_object_save throwing
+ * WC_Data_Exception, previous status read fresh from the store.
+ */
+final class OrderGates
+{
+    public const GATE_CODE = 'jaam_order_gate';
+    /** System refund context flag; only core refund path sets it. */
+    private static bool $systemRefundContext = false;
+
+    public static function register(): void
+    {
+        if (!function_exists('add_action')) {
+            return;
+        }
+        add_action('woocommerce_process_shop_order_meta',
+            [self::class, 'adminSavePreCheck'], 0);
+        add_filter('rest_pre_dispatch',
+            [self::class, 'restPreDispatch'], 10, 3);
+        add_action('woocommerce_before_order_object_save',
+            [self::class, 'beforeSaveBackstop']);
+        // Woo refund AJAX: priority 0, before Woo's handler.
+        add_action('wp_ajax_woocommerce_refund_line_items',
+            [self::class, 'refundAjaxGate'], 0);
+    }
+
+    public static function withSystemRefundContext(callable $fn): mixed
+    {
+        self::$systemRefundContext = true;
+        try {
+            return $fn();
+        } finally {
+            self::$systemRefundContext = false;
+        }
+    }
+
+    /**
+     * Pure gate decision.
+     *
+     * @return array{ok:bool,reason:?string}
+     */
+    public static function decision(
+        string $fromStatus,
+        string $toStatus,
+        bool $stockReduced,
+        bool $canRefund,
+        bool $systemRefundContext = false
+    ): array {
+        if ($fromStatus === $toStatus) {
+            return ['ok' => true, 'reason' => null];
+        }
+        if ($stockReduced
+            && in_array($toStatus, ['pending', 'jaam-awaiting'], true)
+            && !in_array($fromStatus, ['pending', 'jaam-awaiting'], true)) {
+            return ['ok' => false, 'reason' => 'manual_return_reduced'];
+        }
+        if ('refunded' === $toStatus && !$canRefund
+            && !$systemRefundContext) {
+            return ['ok' => false, 'reason' => 'refund_capability'];
+        }
+        return ['ok' => true, 'reason' => null];
+    }
+
+    public static function message(string $reason): string
+    {
+        return 'refund_capability' === $reason
+            ? 'بازپرداخت فقط با قابلیت بازپرداخت سفارش ممکن است.'
+            : 'برگرداندن دستی سفارش کاهش‌یافته به وضعیت انتظار ممکن'
+                . ' نیست؛ سفارش را لغو و سفارش تازه ثبت کنید.';
+    }
+
+    private static function canRefund(): bool
+    {
+        return function_exists('current_user_can')
+            && current_user_can('jaam_refund_orders');
+    }
+
+    private static function stockReduced(object $order): bool
+    {
+        return 'yes' === (string) $order->get_meta('_order_stock_reduced');
+    }
+
+    /** Admin single-order save pre-check (priority 0). */
+    public static function adminSavePreCheck($orderId = 0): void
+    {
+        $to = isset($_POST['order_status'])
+            ? sanitize_text_field(wp_unslash($_POST['order_status'])) : '';
+        $to = str_replace('wc-', '', $to);
+        if ('' === $to || !function_exists('wc_get_order')) {
+            return;
+        }
+        $order = wc_get_order((int) $orderId);
+        if (!is_object($order)) {
+            return;
+        }
+        $decision = self::decision(
+            (string) $order->get_status(), $to,
+            self::stockReduced($order), self::canRefund(),
+            self::$systemRefundContext);
+        if (!$decision['ok']) {
+            AuditLog::record('order_action_rejected',
+                (int) get_current_user_id(),
+                ['reason' => $decision['reason'], 'to' => $to],
+                'order', (int) $orderId);
+            if (function_exists('wc_add_notice')) {
+                // Admin meta box errors surface via this filter in
+                // Woo; wp_die with explicit message is the
+                // zero-change rejection on this surface.
+            }
+            if (function_exists('wp_die')) {
+                wp_die(esc_html(self::message((string) $decision['reason'])));
+            }
+        }
+    }
+
+    /**
+     * REST wc/v3 orders/refunds pre-dispatch (batch sub-requests
+     * pass through dispatch and this filter too).
+     *
+     * @param mixed $result
+     * @param mixed $server
+     * @param mixed $request WP_REST_Request
+     * @return mixed
+     */
+    public static function restPreDispatch($result, $server = null, $request = null)
+    {
+        if (null !== $result || !is_object($request)
+            || !method_exists($request, 'get_route')) {
+            return $result;
+        }
+        $route = (string) $request->get_route();
+        $method = strtoupper((string) $request->get_method());
+        if (!preg_match(
+            '#^/wc/v3/orders(?:/(\d+))?(?:/refunds(?:/(\d+))?)?$#',
+            $route, $m)) {
+            return $result;
+        }
+        $isRefundRoute = str_contains($route, '/refunds');
+        if ($isRefundRoute && in_array($method, ['POST', 'DELETE'], true)) {
+            if (!self::canRefund() && !self::$systemRefundContext) {
+                AuditLog::record('refund_attempt_rejected',
+                    (int) get_current_user_id(), ['route' => $route],
+                    'order', (int) ($m[1] ?? 0));
+                return self::restError('refund_capability');
+            }
+            return $result;
+        }
+        if (in_array($method, ['PUT', 'POST', 'PATCH'], true)
+            && !empty($m[1])) {
+            $to = str_replace('wc-', '',
+                (string) $request->get_param('status'));
+            if ('' === $to || !function_exists('wc_get_order')) {
+                return $result;
+            }
+            // Fresh read: bypass object cache for previous status.
+            if (function_exists('wp_cache_delete')) {
+                wp_cache_delete((int) $m[1], 'orders');
+            }
+            $order = wc_get_order((int) $m[1]);
+            if (!is_object($order)) {
+                return $result;
+            }
+            $decision = self::decision(
+                (string) $order->get_status(), $to,
+                self::stockReduced($order), self::canRefund(),
+                self::$systemRefundContext);
+            if (!$decision['ok']) {
+                $auditEvent = 'refund_capability' === $decision['reason']
+                    ? 'refund_attempt_rejected'
+                    : 'order_action_rejected';
+                AuditLog::record($auditEvent,
+                    (int) get_current_user_id(),
+                    ['reason' => $decision['reason'], 'to' => $to],
+                    'order', (int) $m[1]);
+                return self::restError((string) $decision['reason']);
+            }
+        }
+        return $result;
+    }
+
+    private static function restError(string $reason): object
+    {
+        if (class_exists('WP_Error')) {
+            return new \WP_Error(self::GATE_CODE,
+                self::message($reason), ['status' => 403]);
+        }
+        return (object) ['code' => self::GATE_CODE,
+                         'message' => self::message($reason)];
+    }
+
+    /**
+     * Final backstop before the data store writes. Previous
+     * status is read fresh (cache entry dropped), never from the
+     * object that already took the new status.
+     */
+    public static function beforeSaveBackstop($order = null): void
+    {
+        if (!is_object($order) || (int) $order->get_id() <= 0
+            || !function_exists('wc_get_order')) {
+            return;
+        }
+        $changes = method_exists($order, 'get_changes')
+            ? (array) $order->get_changes() : [];
+        if (!isset($changes['status'])) {
+            return;
+        }
+        $to = str_replace('wc-', '', (string) $order->get_status());
+        if (function_exists('wp_cache_delete')) {
+            wp_cache_delete((int) $order->get_id(), 'orders');
+        }
+        $fresh = wc_get_order((int) $order->get_id());
+        if (!is_object($fresh)) {
+            return;
+        }
+        $decision = self::decision(
+            (string) $fresh->get_status(), $to,
+            self::stockReduced($fresh), self::canRefund(),
+            self::$systemRefundContext);
+        if (!$decision['ok']) {
+            if (class_exists('WC_Data_Exception')) {
+                throw new \WC_Data_Exception(self::GATE_CODE,
+                    self::message((string) $decision['reason']));
+            }
+            throw new \RuntimeException(
+                self::message((string) $decision['reason']));
+        }
+    }
+
+    /** Woo refund AJAX gate at priority 0. */
+    public static function refundAjaxGate(): void
+    {
+        if (self::canRefund() || self::$systemRefundContext) {
+            return;
+        }
+        AuditLog::record('refund_attempt_rejected',
+            function_exists('get_current_user_id')
+                ? (int) get_current_user_id() : 0,
+            ['surface' => 'ajax'], 'order',
+            (int) ($_REQUEST['order_id'] ?? 0));
+        if (function_exists('wp_send_json_error')) {
+            wp_send_json_error(
+                ['error' => self::message('refund_capability')], 403);
+        }
+        if (function_exists('wp_die')) {
+            wp_die(esc_html(self::message('refund_capability')));
+        }
+    }
+}

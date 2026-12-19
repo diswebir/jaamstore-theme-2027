@@ -207,13 +207,18 @@ final class Phase2FixRound5ETest extends TestCase
                         continue;
                     }
                     $calls++;
-                    self::assertStringContainsString(
-                        "'_wpnonce', true, false)", $line,
+                    // display=false + explicit echo everywhere;
+                    // Woo account forms keep their governing
+                    // nonce field names (phase 6 overrides).
+                    self::assertMatchesRegularExpression(
+                        "/wp_nonce_field\\((?:'[^']+'|\\\$action), "
+                        . "'[^']+', true, false\\)/",
+                        $line,
                         $file->getPathname() . ': ' . trim($line));
                 }
             }
         }
-        self::assertSame(3, $calls);
+        self::assertSame(12, $calls); // 3 admin + 8 woo + 1 core reissue (phase 6)
     }
 
     public function testUninstallRemovesRebuildProgressOption(): void

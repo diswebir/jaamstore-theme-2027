@@ -6,8 +6,9 @@
 //  2. Theme (inc/, template-parts/, page-templates/) never
 //     touches catalog index tables or Catalog classes; the
 //     documented option/filter health contract is the seam.
-//  3. Core src/ top-level modules are the ADR-031 canon set;
-//     a new module needs an ADR + tree update in the same PR.
+//  3. Core src/ top-level modules are the governing-tree set
+//     (00/02 §3: Session/Orders homes land in phase 6); a new
+//     module needs an ADR + tree update in the same PR.
 //  4. The four service page templates exist in
 //     page-templates/ with Template Name headers (T47: the
 //     classic #page_template dropdown renders only then).
@@ -59,10 +60,10 @@ export function checkArchitecture(baseDir = root) {
   const modules = readdirSync(coreSrc, { withFileTypes: true })
     .filter((e) => e.isDirectory()).map((e) => e.name).sort();
   const canon = ['Api', 'Catalog', 'Media', 'Meta', 'Migration',
-    'Notifications', 'Options', 'Pricing', 'Roles', 'Security',
-    'Support'];
+    'Notifications', 'Options', 'Orders', 'Pricing', 'Roles',
+    'Security', 'Session', 'Support'];
   if (JSON.stringify(modules) !== JSON.stringify(canon)) {
-    failures.push(`core src modules ${modules.join(',')} != ADR-031 `
+    failures.push(`core src modules ${modules.join(',')} != governing-tree `
       + `canon ${canon.join(',')}; new module needs ADR + 00/02 §3 update`);
   }
 

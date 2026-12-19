@@ -44,14 +44,22 @@ function showToast(toast, message, type = 'error') {
 export function initProductCards(root, options = {}) {
 	const doc = options.document || root?.ownerDocument || globalThis.document;
 	const scope = root || doc;
-	const store = options.store || globalThis.window?.jaamStore || {};
+	// Store resolves lazily per click: main.js assigns
+	// window.jaamStore after a dynamic import, possibly after
+	// this module ran (phase-6 integration).
+	const storeOf = () => options.store
+		|| globalThis.window?.jaamStore || {};
+	const store = new Proxy({}, {
+		get: (_, key) => storeOf()[key],
+	});
 	// Toast resolved lazily: main.js (jaamUi) may load after us.
 	const toastOf = () => options.toast || globalThis.window?.jaamUi?.toast;
 	const isOnline = options.isOnline
 		|| (() => globalThis.navigator?.onLine !== false);
 	const navigate = options.navigate
 		|| ((url) => { globalThis.window.location.href = url; });
-	const refreshState = options.refreshState || store.refreshState;
+	const refreshStateOf = () => options.refreshState
+		|| storeOf().refreshState;
 	// (id:action) -> {seq, pending}; one in-flight op per product+action.
 	const ops = new Map();
 
@@ -93,6 +101,10 @@ export function initProductCards(root, options = {}) {
 		cardsOf(id).forEach((card) => {
 			const btn = card.querySelector('[data-jaam-card-action="cart"]');
 			if (btn) {
+				if (!btn.dataset.jaamCartLabel) {
+					btn.dataset.jaamCartLabel =
+						btn.getAttribute('aria-label') || 'افزودن به سبد خرید';
+				}
 				btn.dataset.state = 'added';
 				btn.classList.add('added');
 				btn.classList.remove('add-button');
@@ -134,19 +146,33 @@ export function initProductCards(root, options = {}) {
 		if (optimistic) setPressed(id, action, !wasActive);
 		const stale = () => seq !== op.seq;
 		try {
+			const call = () => {
+				if (action !== 'cart') return method.call(store, id);
+				const money = button.closest?.('[data-jaam-product-card]')
+					?.querySelector('.money b')?.textContent || '';
+				const digits = money.replace(/[۰-۹]/g,
+					(d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^0-9]/g, '');
+				return method.call(store, {
+					productId: id,
+					expectedPriceToman: digits ? Number(digits) : undefined,
+				});
+			};
 			let result;
 			try {
-				result = await method.call(store, id);
+				result = await call();
 			} catch (err) {
 				const expired = err?.code === 'nonce_expired' || err?.status === 403;
+				const refreshState = refreshStateOf();
 				if (!expired || typeof refreshState !== 'function') throw err;
 				await refreshState(); // fresh nonce/state, exactly once
-				result = await method.call(store, id); // one retry, no loop
+				result = await call(); // one retry, no loop
 			}
 			if (stale()) return;
 			if (action === 'cart') {
 				markInCart(id, result?.priceLabel);
-				showToast(toastOf(), result?.message || MESSAGES.added, 'success');
+				showToast(toastOf(), result?.price_changed
+					? `قیمت تغییر کرده است؛ قیمت تازه: ${result.priceLabel || ''} تومان`
+					: result?.message || MESSAGES.added, 'success');
 			} else {
 				setPressed(id, action, result?.active ?? !wasActive);
 				if (result?.message) showToast(toastOf(), result.message, 'success');
@@ -154,11 +180,15 @@ export function initProductCards(root, options = {}) {
 		} catch (err) {
 			if (stale()) return;
 			if (optimistic) setPressed(id, action, wasActive); // revert
-			const message = err?.code === 'compare_full' ? MESSAGES.compareFull
-				: err?.code === 'offline' || !isOnline() ? MESSAGES.offline
-				: typeof err?.message === 'string' && err.message
-					? err.message : MESSAGES.error;
-			showToast(toastOf(), message);
+			// Unified Store already toasted (with retry) when
+			// messageFa is present — never toast twice.
+			if (!err?.messageFa) {
+				const message = err?.code === 'compare_full' ? MESSAGES.compareFull
+					: err?.code === 'offline' || !isOnline() ? MESSAGES.offline
+					: typeof err?.message === 'string' && err.message
+						? err.message : MESSAGES.error;
+				showToast(toastOf(), message);
+			}
 		} finally {
 			op.pending = false;
 			if (!stale()) setPending(id, action, false);
@@ -182,11 +212,22 @@ export function initProductCards(root, options = {}) {
 	}
 
 	scope.addEventListener?.('click', onClick);
+	// Claim card clicks so store.js fallback never double-toggles.
+	if (doc?.documentElement) doc.documentElement.dataset.jaamCards = '1';
 	// Last Store truth, re-applied after archive AJAX re-render
 	// replaces the cards (fix round 2): fresh markup starts at
 	// aria-pressed=false and would lose in-cart/favorite/compare.
 	let last = null;
-	function applyState(state = {}) {
+	function applyState(raw = {}) {
+		// Accept the unified Store state ({wishlist{ids},
+		// compare{ids}, cart{data{items}}}) and the flat shape.
+		const state = {
+			favorites: raw.favorites ?? raw.wishlist?.ids,
+			compare: Array.isArray(raw.compare)
+				? raw.compare : raw.compare?.ids,
+			cart: Array.isArray(raw.cart) ? raw.cart
+				: raw.cart?.data?.items?.map((i) => i.product_id),
+		};
 		last = state;
 		for (const [action, ids] of Object.entries(
 			{ favorite: state.favorites, compare: state.compare })) {
@@ -204,7 +245,25 @@ export function initProductCards(root, options = {}) {
 				}
 			}
 		}
-		state.cart?.forEach?.((id) => markInCart(id));
+		if (Array.isArray(state.cart)) {
+			const inCart = new Set(state.cart.map(String));
+			state.cart.forEach((id) => markInCart(id));
+			// Removal sync (phase-5 applyState debt): a product
+			// that left the cart loses the added mark/label.
+			scope.querySelectorAll('[data-jaam-card-action="cart"]')
+				.forEach((btn) => {
+					const cardId = btn.closest?.('[data-jaam-product-card]')
+						?.dataset.productId;
+					if (cardId && !inCart.has(String(cardId))
+						&& btn.dataset.state === 'added') {
+						btn.dataset.state = 'idle';
+						btn.classList.remove('added');
+						btn.classList.add('add-button');
+						btn.setAttribute('aria-label',
+							btn.dataset.jaamCartLabel || 'افزودن به سبد خرید');
+					}
+				});
+		}
 	}
 	const onRendered = () => { if (last) applyState(last); };
 	scope.addEventListener?.('jaam:archive-rendered', onRendered);
@@ -225,5 +284,10 @@ export function initProductCards(root, options = {}) {
 if (typeof document !== 'undefined'
 	&& document.querySelector(
 		'[data-jaam-product-card], [data-jaam-favorite], [data-jaam-compare]')) {
-	initProductCards(document);
+	const cards = initProductCards(document);
+	// Store truth pushes (load/toggle/cart) re-apply to cards,
+	// including archive AJAX re-renders via `last`.
+	window.addEventListener('jaam:store',
+		(event) => cards.applyState(event.detail || {}));
+	if (window.jaamStore?.state) cards.applyState(window.jaamStore.state);
 }

@@ -149,9 +149,8 @@ export function initVariationPicker(root, options = {}) {
 	try { payload = JSON.parse(island?.textContent || '{}'); } catch { /* server state stands */ }
 	const form = root.querySelector('[data-jaam-buy-form]');
 	const fetchFn = options.fetchFn || globalThis.fetch?.bind(globalThis);
-	const toast = options.toast
-		|| globalThis.window?.jaamUi?.toast
-		|| { show: () => {} };
+	const toast = { show: (...args) => (options.toast
+		|| globalThis.window?.jaamUi?.toast)?.show?.(...args) };
 	let selection = {};
 	try { selection = JSON.parse(root.dataset.selection || '{}'); } catch { selection = {}; }
 	let pending = false;
@@ -292,21 +291,54 @@ export function initVariationPicker(root, options = {}) {
 			Number(qtyInput?.value) || qtyMin);
 		if (qtyMax !== null) quantity = Math.min(qtyMax, quantity);
 		// Governing body only: never a price (05/04 §2.2).
+		const attributes = {};
+		for (const [key, value] of Object.entries(state.selection)) {
+			attributes[`attribute_${key}`] = value;
+		}
+		// Unified Store first (phase-6 integration): nonce,
+		// idempotency, cart mirror and price_changed live there.
+		const store = options.store || globalThis.window?.jaamStore;
+		if (typeof store?.addToCart === 'function') {
+			setPending(true);
+			try {
+				const result = await store.addToCart({
+					productId: Number(form.dataset.productId),
+					variationId: state.variationId || undefined,
+					attributes, quantity,
+					expectedPriceToman: state.priceToman || undefined,
+				});
+				if (result?.price_changed && result.unitPriceToman > 0) {
+					for (const el of all('[data-jaam-price]')) {
+						el.textContent = formatToman(result.unitPriceToman);
+					}
+					toast.show(`قیمت به‌روز شد: ${formatToman(result.unitPriceToman)}`);
+				} else {
+					toast.show('به سبد خرید اضافه شد.');
+				}
+			} catch (err) {
+				// Store already toasted when messageFa is present.
+				if (!err?.messageFa) {
+					toast.show('افزودن به سبد انجام نشد؛ دوباره تلاش کنید.',
+						{ type: 'error' });
+				}
+			} finally {
+				setPending(false);
+			}
+			return;
+		}
 		const body = {
 			product_id: Number(form.dataset.productId),
 			quantity,
 		};
 		if (state.variationId) body.variation_id = state.variationId;
-		for (const [key, value] of Object.entries(state.selection)) {
-			body[`attribute_${key}`] = value;
-		}
+		if (Object.keys(attributes).length) body.attributes = attributes;
 		const idempotencyKey = globalThis.crypto?.randomUUID?.()
 			|| `jaam-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 		setPending(true);
 		try {
 			let response = await postAdd(body, form.dataset.nonce || '', idempotencyKey);
 			let data = await response.json().catch(() => ({}));
-			if (response.status === 403 && data?.code === 'nonce_expired'
+			if (response.status === 403 && (data?.error?.code || data?.code) === 'nonce_expired'
 				&& form.dataset.stateEndpoint) {
 				const stateResponse = await fetchFn(form.dataset.stateEndpoint, {
 					method: 'GET', credentials: 'same-origin',
@@ -316,14 +348,15 @@ export function initVariationPicker(root, options = {}) {
 				response = await postAdd(body, freshNonce, idempotencyKey);
 				data = await response.json().catch(() => ({}));
 			}
-			if (response.status === 404 && data?.code === 'rest_no_route') {
+			if (response.status === 404 && (data?.error?.code || data?.code) === 'rest_no_route') {
 				classicFallback = true;
 				setPending(false);
 				form.submit?.();
 				return;
 			}
 			if (!response.ok) {
-				const fresh = data?.details?.price_toman ?? data?.price_toman;
+				const fresh = data?.error?.details?.price_toman
+					?? data?.details?.price_toman ?? data?.price_toman;
 				if (fresh > 0) {
 					for (const el of all('[data-jaam-price]')) {
 						el.textContent = formatToman(fresh);
@@ -331,7 +364,7 @@ export function initVariationPicker(root, options = {}) {
 					toast.show('قیمت یا موجودی تغییر کرده است؛ مقدار تازه نشان داده شد.',
 						{ type: 'error' });
 				} else {
-					toast.show(data?.message || 'افزودن به سبد انجام نشد؛ دوباره تلاش کنید.',
+					toast.show(data?.error?.message_fa || data?.message || 'افزودن به سبد انجام نشد؛ دوباره تلاش کنید.',
 						{ type: 'error' });
 				}
 				return;

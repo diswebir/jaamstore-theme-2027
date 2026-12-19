@@ -1,0 +1,221 @@
+<?php
+declare(strict_types=1);
+
+namespace JaamStoreCore\Orders;
+
+use JaamStoreCore\Security\OrderAntiAbuse;
+
+/**
+ * Publish-recovery + reconciliation sweep (doc 03 §4.1/§7.2):
+ * every 15 minutes in group jaamstore-orders. Touches only
+ * drafts whose idempotency lease expired and whose CAS takeover
+ * wins; live-lease or completed records stay untouched, so
+ * takeover + sweep never publish two orders. Also: awaiting
+ * past deadline cancels, awaiting without expiry action gets
+ * one, orphan drafts older than 30 min without tracking row
+ * are deleted. Runs under the same mobile/coupon locks.
+ */
+final class PublishRecoverySweep
+{
+    public const HOOK = 'jaam_publish_recovery_sweep';
+    public const GROUP = 'jaamstore-orders';
+
+    public static function register(): void
+    {
+        if (!function_exists('add_action')) {
+            return;
+        }
+        add_action(self::HOOK, [self::class, 'run']);
+        add_action('init', [self::class, 'schedule']);
+    }
+
+    public static function schedule(): void
+    {
+        if (function_exists('as_schedule_recurring_action')
+            && function_exists('as_has_scheduled_action')
+            && !as_has_scheduled_action(self::HOOK, [], self::GROUP)) {
+            as_schedule_recurring_action(time() + 900, 900,
+                self::HOOK, [], self::GROUP);
+        }
+    }
+
+    /**
+     * Pure eligibility: expired lease + linked draft, or orphan
+     * draft older than 30 minutes with no tracking row.
+     */
+    public static function draftAction(
+        ?int $leaseExpiresAt,
+        bool $hasTrackingRow,
+        int $draftAgeSeconds,
+        bool $recordCompleted
+    ): string {
+        if ($recordCompleted) {
+            return 'leave';
+        }
+        if (null !== $leaseExpiresAt) {
+            return $leaseExpiresAt <= time() ? 'takeover' : 'leave';
+        }
+        return !$hasTrackingRow && $draftAgeSeconds > 1800
+            ? 'delete_orphan' : 'leave';
+    }
+
+    public static function run(): void
+    {
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        if (!is_object($wpdb) || !function_exists('wc_get_orders')) {
+            return;
+        }
+        self::reconcileAwaiting();
+        $table = (string) $wpdb->prefix . 'jaam_idempotency';
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT scope, idempotency_key, order_id, owner_token,"
+            . " lease_expires_at FROM {$table}"
+            . " WHERE status = 'in_progress' AND order_id IS NOT NULL"
+            . ' AND lease_expires_at < %s LIMIT 20',
+            gmdate('Y-m-d H:i:s')
+        ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A');
+        foreach ((array) $rows as $row) {
+            self::recoverDraft($wpdb, $table, $row);
+        }
+        // Orphan drafts: no idempotency link, no tracking, >30min.
+        $drafts = wc_get_orders([
+            'status' => ['checkout-draft'],
+            'limit' => 20,
+            'return' => 'objects',
+            'date_created' => '<' . (time() - 1800),
+        ]);
+        foreach ((array) $drafts as $draft) {
+            $linked = (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(*) FROM {$table} WHERE order_id = %d",
+                (int) $draft->get_id()));
+            $tracking = TrackingCode::rowForOrder(
+                $wpdb, (int) $draft->get_id());
+            if (0 === $linked && null === $tracking
+                && 'inquiry' === (string) $draft->get_meta(
+                    '_jaam_order_mode')) {
+                $draft->delete(true);
+            }
+        }
+    }
+
+    private static function recoverDraft(
+        object $wpdb,
+        string $table,
+        array $row
+    ): void {
+        $order = function_exists('wc_get_order')
+            ? wc_get_order((int) $row['order_id']) : null;
+        if (!is_object($order)) {
+            return;
+        }
+        if (OrderStatusRegistrar::STATUS
+            === (string) $order->get_status()) {
+            // Published but steps 6/7 incomplete: complete them
+            // idempotently (claim insert is the guard).
+            $wpdb->query($wpdb->prepare(
+                "UPDATE {$table} SET status = 'completed'"
+                . ' WHERE scope = %s AND idempotency_key = %s',
+                (string) $row['scope'], (string) $row['idempotency_key']));
+            return;
+        }
+        if ('checkout-draft' !== (string) $order->get_status()) {
+            return;
+        }
+        // CAS takeover on (lease_expires_at, owner_token).
+        $token = bin2hex(random_bytes(16));
+        $taken = $wpdb->query($wpdb->prepare(
+            "UPDATE {$table} SET owner_token = %s, lease_expires_at = %s"
+            . ' WHERE scope = %s AND idempotency_key = %s'
+            . " AND status = 'in_progress' AND owner_token = %s"
+            . ' AND lease_expires_at = %s',
+            $token, gmdate('Y-m-d H:i:s', time() + 120),
+            (string) $row['scope'], (string) $row['idempotency_key'],
+            (string) $row['owner_token'],
+            (string) $row['lease_expires_at']
+        ));
+        if (1 !== (int) $taken) {
+            return; // another owner won; leave it
+        }
+        $mobile = OrderInput::normalizeMobile(
+            (string) $order->get_billing_phone());
+        $lock = OrderAntiAbuse::mobileLockName($mobile);
+        $got = $wpdb->get_var($wpdb->prepare(
+            'SELECT GET_LOCK(%s, 10)', $lock));
+        if (1 !== (int) $got) {
+            return; // retry next sweep
+        }
+        try {
+            $tracking = TrackingCode::rowForOrder(
+                $wpdb, (int) $order->get_id());
+            $expiresAt = (int) $order->get_meta(
+                StockReservation::META_EXPIRES_AT);
+            $complete = null !== $tracking
+                && $expiresAt > time()
+                && [] !== $order->get_items();
+            if ($complete) {
+                // Continue the sequence: reserve (idempotent in
+                // Woo), expiry action, publish once.
+                try {
+                    StockReservation::reserve($order);
+                } catch (\Throwable) {
+                    $complete = false;
+                }
+            }
+            if ($complete) {
+                ReservationExpiry::schedule(
+                    (int) $order->get_id(), $expiresAt);
+                $order->update_status(OrderStatusRegistrar::STATUS,
+                    'انتشار بازیابی‌شده پس از وقفه ثبت سفارش.');
+                $wpdb->query($wpdb->prepare(
+                    "UPDATE {$table} SET status = 'completed'"
+                    . ' WHERE scope = %s AND idempotency_key = %s',
+                    (string) $row['scope'],
+                    (string) $row['idempotency_key']));
+            } else {
+                // Incomplete/expired draft: return coupon usage via
+                // cancelled transition, release, delete, end record.
+                StockReservation::release($order);
+                ReservationExpiry::unschedule((int) $order->get_id());
+                TrackingCode::discard($wpdb, (int) $order->get_id());
+                $order->update_status('cancelled');
+                $order->delete(true);
+                $wpdb->query($wpdb->prepare(
+                    "DELETE FROM {$table} WHERE scope = %s"
+                    . ' AND idempotency_key = %s',
+                    (string) $row['scope'],
+                    (string) $row['idempotency_key']));
+            }
+        } finally {
+            $wpdb->query($wpdb->prepare(
+                'SELECT RELEASE_LOCK(%s)', $lock));
+        }
+    }
+
+    /** Awaiting reconciliation: overdue cancels, missing action added. */
+    private static function reconcileAwaiting(): void
+    {
+        $orders = wc_get_orders([
+            'status' => [OrderStatusRegistrar::STATUS],
+            'limit' => 100,
+            'return' => 'objects',
+        ]);
+        foreach ((array) $orders as $order) {
+            $expiresAt = (int) $order->get_meta(
+                StockReservation::META_EXPIRES_AT);
+            if ($expiresAt <= 0) {
+                continue;
+            }
+            if (ReservationExpiry::shouldExpire(
+                (string) $order->get_status(), $expiresAt, time())) {
+                ReservationExpiry::expire((int) $order->get_id());
+            } elseif (function_exists('as_has_scheduled_action')
+                && !as_has_scheduled_action(
+                    ReservationExpiry::HOOK,
+                    [(int) $order->get_id()],
+                    ReservationExpiry::GROUP)) {
+                ReservationExpiry::schedule(
+                    (int) $order->get_id(), $expiresAt);
+            }
+        }
+    }
+}

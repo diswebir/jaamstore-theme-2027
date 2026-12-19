@@ -108,6 +108,13 @@ final class Phase5IntegrationTest extends TestCase
         }
         self::assertContains('assets/js/daily-price.js',
             Enqueue::routeScripts('shop', 'daily'));
+        // Phase 6 entries: compare board+picker, orders
+        // (cart/checkout/wishlist/tracing share the context).
+        self::assertSame(['assets/js/main.js', 'assets/js/compare.js',
+            'assets/js/compare-picker.js'],
+            Enqueue::routeScripts('compare', 'compare'));
+        self::assertSame(['assets/js/main.js', 'assets/js/orders.js'],
+            Enqueue::routeScripts('orders', 'orders'));
         self::assertSame(['assets/js/main.js'],
             Enqueue::routeScripts('shop', 'categories'));
         self::assertContains('product-card',

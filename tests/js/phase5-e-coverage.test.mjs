@@ -395,8 +395,12 @@ describe('archive filters init', () => {
 		const fetchImpl = vi.fn(async () => ({ ok: true, json: async () => payload }));
 		const f = fixture(fetchImpl);
 		f.form.dispatch('change', { target: f.form.children[0] });
-		await flush();
+		// Dynamic-import render settles async; wait on the
+		// condition, not a fixed flush count (flake under load).
 		const grid = f.root.querySelector('[data-archive-grid]');
+		for (let i = 0; i < 200 && grid.children.length !== 3; i += 1) {
+			await new Promise((r) => setTimeout(r, 5));
+		}
 		expect(grid.children).toHaveLength(3);
 		expect(grid.textContent).toContain('استعلام قیمت');
 		expect(grid.textContent).toContain('ناموجود');

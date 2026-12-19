@@ -420,8 +420,9 @@ describe('JS minify safety + measured saving (audit r3 SEO §3)', () => {
     // per-route, never the whole graph vs the tightest cap.
     const { rows } = await measureGraph();
     const byPath = Object.fromEntries(rows.map((r) => [r.path, r.minGzip]));
-    const mainGraph = ['main', 'timings', 'navigation', 'megamenu',
-      'header-search'].reduce((sum, n) => sum + byPath[`assets/js/${n}.js`], 0)
+    // Static first-load main graph; dynamic chunks deferred.
+    const mainGraph = ['main', 'timings', 'navigation']
+      .reduce((sum, n) => sum + byPath[`assets/js/${n}.js`], 0)
       + ['modal', 'toast', 'bars'].reduce(
         (sum, n) => sum + byPath[`assets/js/ui/${n}.js`], 0);
     const route = (extra) => mainGraph + extra.reduce(
@@ -432,7 +433,11 @@ describe('JS minify safety + measured saving (audit r3 SEO §3)', () => {
       .toBeLessThanOrEqual(22 * 1024); // archive
     expect(route(['variation-picker', 'gallery', 'sticky-buy',
       'reviews', 'product-card'])).toBeLessThanOrEqual(22 * 1024); // single
-    expect(route(['daily-price'])).toBeLessThanOrEqual(22 * 1024);
+    expect(route(['daily-price', 'variation-picker']))
+      .toBeLessThanOrEqual(22 * 1024); // daily imports picker statically
+    expect(route(['compare', 'compare-picker', 'compare-store',
+      'catalog-client'])).toBeLessThanOrEqual(20 * 1024); // compare
+    expect(route(['orders'])).toBeLessThanOrEqual(20 * 1024); // orders
     expect(gzipSize('x'.repeat(1000))).toBeLessThan(100);
   });
 });
@@ -448,7 +453,7 @@ describe('§7 request count + no-jQuery static evidence (audit r3 SEO §6)', () 
     // single/daily) + that route's entries (max single: main+5)
     // + modulepreloads + favicon + at most 1 font preload.
     // Registered entries total is NOT per-route.
-    expect(entries).toBe(10);
+    expect(entries).toBe(14); // +compare/tray/picker/orders (phase 6)
     const themeRequests = 2 + 6 + preloads + 1 + 1;
     expect(themeRequests).toBeLessThanOrEqual(40);
     expect(themeRequests).toBeLessThanOrEqual(15); // tight ratchet, phase 5

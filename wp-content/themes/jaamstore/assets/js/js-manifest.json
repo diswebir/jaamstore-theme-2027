@@ -10,10 +10,35 @@
       "sha256": "b39b3b7d89c518d726a0ec691d8842697d7fbfb0af8e15516ba467cebe6a78be",
       "gzip": 2738
     },
+    "assets/js/catalog-client.js": {
+      "bytes": 3986,
+      "sha256": "7c7f19bd2a2337743b35a26703672833a561a98c5d8d786b16089ad509c0f723",
+      "gzip": 1124
+    },
+    "assets/js/compare-picker.js": {
+      "bytes": 8040,
+      "sha256": "8d827798a3616e0e45d987d69c3f473afbbfc356177219174982fd587a5bfcd4",
+      "gzip": 2260
+    },
+    "assets/js/compare-store.js": {
+      "bytes": 6645,
+      "sha256": "673cf440eb1ba7122c6c11e59702d1cc717871fb0a7d09a075375f34ec0cd349",
+      "gzip": 1385
+    },
+    "assets/js/compare-tray.js": {
+      "bytes": 4499,
+      "sha256": "fc079bdd0c114131b7d023da824983e30ecc8e2b7f3e25d0324cdbbffa1dd483",
+      "gzip": 1356
+    },
+    "assets/js/compare.js": {
+      "bytes": 7572,
+      "sha256": "5f05e3d3bb3554b1ec086046b9497d41dc3d5be7df2b96865eb098ef53b3d75a",
+      "gzip": 2203
+    },
     "assets/js/daily-price.js": {
-      "bytes": 7311,
-      "sha256": "dae5255515f8a7bf27cf7c7d0f5741cc5309e9e428aa5b1dbc47375a87119aba",
-      "gzip": 2357
+      "bytes": 8843,
+      "sha256": "8d666e46b121915a0b2c8c370712af0decca53b5ff754e18d068a55a4d97e996",
+      "gzip": 2661
     },
     "assets/js/gallery.js": {
       "bytes": 4753,
@@ -31,9 +56,9 @@
       "gzip": 994
     },
     "assets/js/main.js": {
-      "bytes": 3402,
-      "sha256": "dad495472cca2af22a7ef1e89c7af7f92de23bafe3ce8d80835f616b30644f08",
-      "gzip": 719
+      "bytes": 6393,
+      "sha256": "14d5a60283e841ce85780c882dfd6909f717ee0a2073ba38cf23ae16c64866cc",
+      "gzip": 1264
     },
     "assets/js/megamenu.js": {
       "bytes": 8033,
@@ -45,10 +70,15 @@
       "sha256": "fcddc0238e01badd124076fc618fd93b61a374cc7ccf6b242281409ded8bfa31",
       "gzip": 1209
     },
+    "assets/js/orders.js": {
+      "bytes": 17459,
+      "sha256": "cf714ccdb62eaf9814d6fce73a9ae034e74557e26975145e170dd6255ec5404b",
+      "gzip": 4047
+    },
     "assets/js/product-card.js": {
-      "bytes": 8805,
-      "sha256": "ace23810cf88d6259be957af16f6392ffe298a836ba2e32d3be23a3cd822a496",
-      "gzip": 2162
+      "bytes": 11415,
+      "sha256": "aed3d0e873c4bcf5d7edbefdd8c357d2f2d6e4fcc8651340afe580c61f4a5d86",
+      "gzip": 2668
     },
     "assets/js/reviews.js": {
       "bytes": 3144,
@@ -64,6 +94,11 @@
       "bytes": 2373,
       "sha256": "6470ea830b4cc7ead6be1eb28a4f4f28d4ae839e2dfc4ddcdd7f87e63e203548",
       "gzip": 666
+    },
+    "assets/js/store.js": {
+      "bytes": 17664,
+      "sha256": "f4075a26889cbcb3d9f5db340728b445354f514cfbb40dc1d3a2d86d36c9e33b",
+      "gzip": 4109
     },
     "assets/js/timings.js": {
       "bytes": 1617,
@@ -86,9 +121,9 @@
       "gzip": 2030
     },
     "assets/js/variation-picker.js": {
-      "bytes": 14542,
-      "sha256": "2fd59628e4dfe64ee20b197a351a4e6fa7c59a8d612e488ca06b42b90216904c",
-      "gzip": 3764
+      "bytes": 15892,
+      "sha256": "7ea204a9a0d06e1ab4317a11bd69719cdab623de46790e53e77f7b8e4e71497d",
+      "gzip": 3957
     }
   }
 }

@@ -175,6 +175,12 @@ get_header();
                                     (string) $jaam_row['ram']])) ?: '—'); ?></td>
                             <td class="daily-price__price"><?php $jaam_price_cell($jaam_row); ?></td>
                             <td>
+                                <?php if (!empty($jaam_row['can_buy'])) : ?>
+                                <button type="button" class="daily-price__buy"
+                                        data-jaam-daily-buy="<?php echo esc_attr((string) (int) $jaam_row['id']); ?>">
+                                    <?php echo esc_html__('افزودن به سبد', 'jaamstore'); ?>
+                                </button>
+                                <?php endif; ?>
                                 <button type="button" class="daily-price__compare"
                                         data-jaam-compare="<?php echo esc_attr((string) (int) $jaam_row['id']); ?>"
                                         aria-pressed="false">

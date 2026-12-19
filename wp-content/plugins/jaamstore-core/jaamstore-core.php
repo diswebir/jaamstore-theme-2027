@@ -706,6 +706,22 @@ add_action(
 		// rest_api_init, Store API price-leak guard, migration
 		// registry drift + empty-index backfill trigger on init.
 		\JaamStoreCore\Catalog\CatalogWiring::register();
+	// Phase 6 doc 01 (builder A): state/cart REST, session
+	// lifecycle, nonce mapping, cookie emission.
+	\JaamStoreCore\Api\RestBootstrap::register();
+	// Phase 6 doc 03 (builder C): wishlist/cart/checkout/orders.
+	\JaamStoreCore\Api\RestBootstrap::registerOrders();
+	\JaamStoreCore\Orders\OrderStatusRegistrar::register();
+	\JaamStoreCore\Orders\CheckoutContract::register();
+	\JaamStoreCore\Orders\PaymentReturnHandler::register();
+	\JaamStoreCore\Orders\StockReservation::register();
+	\JaamStoreCore\Orders\ReservationExpiry::register();
+	\JaamStoreCore\Orders\PublishRecoverySweep::register();
+	\JaamStoreCore\Orders\CouponUsageGuard::register();
+	\JaamStoreCore\Orders\OrderAdminColumns::register();
+	\JaamStoreCore\Orders\OrderGates::register();
+	\JaamStoreCore\Notifications\MerchantNotifications::register();
+	\JaamStoreCore\Security\AuthRateLimit::register();
 		// Phase 4 step 2 (builder B): megamenu DTO cache invalidation
 		// events + jaamstore_megamenu_groups/dto filters (04/02 §3.4).
 		\JaamStoreCore\Support\MegaMenuCache::register();

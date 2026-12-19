@@ -1,0 +1,204 @@
+/**
+ * Compare page (JS-P6-T13/T14; plan 06/02 §2.3–§2.4). Filters
+ * (only-differences + normalized Persian spec search) run on the
+ * rendered board with no network and compose as an intersection.
+ * Add/remove rebuilds the board from the same page fragment (the
+ * governing REST has no board endpoint; ids ride the page URL),
+ * preserving filter state and horizontal scroll; a failed
+ * rebuild keeps the previous board and toasts. Add-to-cart goes
+ * through the Store/server validation (doc 01 §6.1) and a price
+ * change is announced with the fresh price in the header.
+ */
+
+import {
+	readCompareIds, removeFromCompare, resolveStore, showToast,
+	subscribeStore,
+} from './compare-store.js?ver=1.0.0+d9f0f38d';
+
+/** Persian search normalization (ی/ي، ک/ك، ZWNJ, digits, case). */
+export function normalizeFa(text) {
+	return String(text ?? '')
+		.replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+		.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+		.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه')
+		.replace(/‌/g, ' ')
+		.toLowerCase()
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+/**
+ * Pure filter decision for one row (unit-tested without DOM):
+ * visible iff (not diff-only or row differs) and search matches
+ * the normalized label+values haystack.
+ */
+export function rowVisible(row, { diffOnly = false, query = '' } = {}) {
+	if (diffOnly && !row.diff) return false;
+	const q = normalizeFa(query);
+	return q === '' || normalizeFa(row.search).includes(q);
+}
+
+export function initComparePage(root, options = {}) {
+	const doc = options.document || root?.ownerDocument || globalThis.document;
+	const page = root || doc?.querySelector('[data-compare-page]');
+	if (!page) return null;
+	let store = resolveStore(options);
+	const fetchFn = options.fetch || globalThis.fetch;
+	let rebuilding = false;
+
+	const diffEl = () => page.querySelector('[data-compare-diff]');
+	const searchEl = () => page.querySelector('[data-compare-search]');
+	const boardEl = () => page.querySelector('.comparison-board');
+
+	function applyFilters() {
+		const state = {
+			diffOnly: Boolean(diffEl()?.checked),
+			query: searchEl()?.value || '',
+		};
+		let visible = 0;
+		for (const group of page.querySelectorAll('.compare-group')) {
+			let groupVisible = 0;
+			for (const row of group.querySelectorAll('.compare-spec')) {
+				const show = rowVisible(
+					{ diff: row.dataset.diff === '1', search: row.dataset.search || '' },
+					state);
+				row.hidden = !show;
+				if (show) groupVisible++;
+			}
+			group.hidden = groupVisible === 0;
+			visible += groupVisible;
+		}
+		const empty = page.querySelector('[data-compare-filter-empty]');
+		if (empty) {
+			empty.hidden = visible > 0
+				|| !page.querySelector('.compare-spec');
+		}
+		return visible;
+	}
+
+	function renderedIds() {
+		const raw = page.querySelector('[data-board-ids]')?.dataset.boardIds || '';
+		return raw.split(',').map(Number).filter((id) => id > 0);
+	}
+
+	async function rebuild(ids) {
+		if (rebuilding) return false;
+		rebuilding = true;
+		const scrollLeft = boardEl()?.scrollLeft || 0;
+		try {
+			const url = new URL(page.dataset.compareUrl || globalThis.location.href,
+				globalThis.location?.href || 'http://localhost/');
+			if (ids.length) url.searchParams.set('ids', ids.join(','));
+			else url.searchParams.delete('ids');
+			const response = await fetchFn(url.toString(),
+				{ headers: { Accept: 'text/html' } });
+			if (!response.ok) throw new Error('rebuild failed');
+			const html = await response.text();
+			const parsed = new (options.DOMParser || globalThis.DOMParser)()
+				.parseFromString(html, 'text/html');
+			const fresh = parsed.querySelector('[data-compare-dynamic]');
+			const current = page.querySelector('[data-compare-dynamic]');
+			if (!fresh || !current) throw new Error('rebuild failed');
+			current.replaceChildren(...[...fresh.childNodes]
+				.map((node) => doc.importNode(node, true)));
+			applyFilters();
+			const board = boardEl();
+			if (board) board.scrollLeft = scrollLeft;
+			globalThis.history?.replaceState?.(null, '', url.toString());
+			return true;
+		} catch {
+			// Previous board stays; never a silent empty table.
+			showToast(options, globalThis.navigator?.onLine === false
+				? 'اتصال اینترنت قطع است'
+				: 'به‌روزرسانی جدول انجام نشد؛ دوباره تلاش کنید');
+			return false;
+		} finally {
+			rebuilding = false;
+		}
+	}
+
+	async function syncFromStore(ids) {
+		const current = renderedIds();
+		if (ids.join(',') !== current.join(',')) await rebuild(ids);
+	}
+
+	page.addEventListener('input', (event) => {
+		if (event.target.matches?.('[data-compare-search],[data-compare-diff]')) {
+			applyFilters();
+		}
+	});
+	page.addEventListener('change', (event) => {
+		if (event.target.matches?.('[data-compare-diff]')) applyFilters();
+	});
+	page.addEventListener('click', async (event) => {
+		const clear = event.target.closest?.('[data-compare-filter-clear]');
+		if (clear) {
+			if (diffEl()) diffEl().checked = false;
+			if (searchEl()) searchEl().value = '';
+			applyFilters();
+			searchEl()?.focus();
+			return;
+		}
+		const remove = event.target.closest?.('[data-compare-remove]');
+		if (remove) {
+			const result = await removeFromCompare(
+				store, Number(remove.dataset.compareRemove), options);
+			if (result.ok) await syncFromStore(readCompareIds(store));
+			return;
+		}
+		const cart = event.target.closest?.('[data-compare-cart]');
+		if (cart) {
+			const id = Number(cart.dataset.compareCart);
+			if (!store || typeof store.addToCart !== 'function') {
+				showToast(options, 'این قابلیت هنوز فعال نشده است');
+				return;
+			}
+			cart.disabled = true;
+			try {
+				const labelText = page.querySelector(
+					`[data-price-label="${id}"]`)?.textContent || '';
+				const digits = labelText.replace(/[۰-۹]/g,
+					(d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^0-9]/g, '');
+				const result = await store.addToCart({
+					productId: id,
+					expectedPriceToman: digits ? Number(digits) : undefined,
+				});
+				if (result?.priceLabel) {
+					const label = page.querySelector(`[data-price-label="${id}"]`);
+					if (label) label.textContent = result.priceLabel;
+				}
+				showToast(options, (result?.priceChanged ?? result?.price_changed)
+					? `قیمت تغییر کرده است؛ قیمت تازه: ${result.priceLabel || ''}`
+					: result?.message || 'به سبد خرید اضافه شد', 'success');
+			} catch (err) {
+				if (err?.priceLabel) {
+					const label = page.querySelector(`[data-price-label="${id}"]`);
+					if (label) label.textContent = err.priceLabel;
+				}
+				if (!err?.messageFa) showToast(options,
+					'افزودن به سبد انجام نشد؛ دوباره تلاش کنید');
+			} finally {
+				cart.disabled = false;
+			}
+		}
+	});
+
+	applyFilters();
+	// The Store list is the truth; a shared ?ids= link renders
+	// server-side first, then syncs to the visitor's own list.
+	const initial = readCompareIds(store);
+	if (store && initial.length) syncFromStore(initial);
+	const unsubscribe = subscribeStore(store, (ids) => syncFromStore(ids));
+	// Store may land after this entry (dynamic import in main).
+	globalThis.window?.addEventListener?.('jaam:store-ready', () => {
+		store = resolveStore(options);
+		const ids = readCompareIds(store);
+		if (ids.length) syncFromStore(ids);
+	});
+	return { applyFilters, rebuild, syncFromStore, destroy: unsubscribe };
+}
+
+if (typeof document !== 'undefined'
+	&& document.querySelector('[data-compare-page]')) {
+	initComparePage(document.querySelector('[data-compare-page]'));
+}

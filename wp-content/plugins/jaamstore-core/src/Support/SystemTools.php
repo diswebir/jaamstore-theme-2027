@@ -75,7 +75,7 @@ final class SystemTools
         $pages = [
             'shop' => ['فروشگاه', 'woocommerce_shop_page_id', '', 'shop'],
             'cart' => ['سبد خرید', 'woocommerce_cart_page_id', '[woocommerce_cart]', 'cart'],
-            'checkout' => ['تسویه حساب', 'woocommerce_checkout_page_id', '[woocommerce_checkout]', 'checkout'],
+            'checkout' => ['تسویه حساب', 'woocommerce_checkout_page_id', '', 'checkout'],
             'myaccount' => ['حساب کاربری', 'woocommerce_myaccount_page_id', '[woocommerce_my_account]', 'my-account'],
         ];
         $created = $existing = $failed = $repaired = $adopted = [];
@@ -189,6 +189,47 @@ final class SystemTools
                         'page-templates/template-daily-price.php');
                 }
                 $created[] = $dailyTitle;
+            }
+        }
+        // Phase 6 doc 02/03: compare + wishlist + tracing system
+        // pages (00/03 reserved slugs), same adopt/create rule.
+        foreach ([
+            ['compare', 'مقایسه محصولات',
+             'page-templates/template-compare.php'],
+            ['wishlist', 'علاقه‌مندی‌ها',
+             'page-templates/template-wishlist.php'],
+            ['tracing', 'پیگیری سفارش',
+             'page-templates/template-tracing.php'],
+        ] as [$slug, $title, $template]) {
+            $owner = function_exists('get_page_by_path')
+                ? get_page_by_path($slug, OBJECT, 'page') : null;
+            $ownerId = is_object($owner) ? (int) ($owner->ID ?? 0) : 0;
+            if ($ownerId > 0 && 'publish' === ($owner->post_status ?? '')) {
+                if (function_exists('update_post_meta')) {
+                    update_post_meta($ownerId, '_wp_page_template',
+                        $template);
+                }
+                $adopted[] = $title;
+            } elseif ($ownerId > 0) {
+                $failed[] = $title
+                    . ' (نشانی /' . $slug . '/ در اختیار برگه دیگری است)';
+            } else {
+                $newId = wp_insert_post([
+                    'post_title' => $title,
+                    'post_name' => $slug,
+                    'post_content' => '',
+                    'post_status' => 'publish',
+                    'post_type' => 'page',
+                ], true);
+                if (!is_int($newId) || $newId <= 0) {
+                    $failed[] = $title;
+                } else {
+                    if (function_exists('update_post_meta')) {
+                        update_post_meta($newId, '_wp_page_template',
+                            $template);
+                    }
+                    $created[] = $title;
+                }
             }
         }
         if ([] !== $failed) {

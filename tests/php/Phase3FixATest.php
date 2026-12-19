@@ -823,7 +823,7 @@ final class Phase3FixATest extends TestCase
         $first = Registry::run($wpdb);
         self::assertTrue($first['ok']);
         // 5 since phase-5 doc 03 added the jaam_landings step.
-        self::assertSame(5, Registry::version());
+        self::assertSame(7, Registry::version()); // phase 6: 006 sessions + 007 orders
         self::assertArrayNotHasKey('jaam_upgrade_lock', $wpdb->optionRows,
             'upgrade lock released after run');
         self::assertFalse(Registry::isDegraded());

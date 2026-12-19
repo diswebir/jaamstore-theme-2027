@@ -140,6 +140,12 @@ final class DailyPriceQueryService
             'price_max' => $max,
             'in_stock' => $inStock,
             'is_inquiry' => 'inquiry' === $state,
+            // Direct buy only for simple priced purchasable
+            // in-stock rows; variable/inquiry/grouped never
+            // buy from the daily list (phase-6 integration).
+            'can_buy' => 'priced' === $state && $inStock
+                && 'simple' === (string) ($product['type'] ?? '')
+                && !empty($product['purchasable']),
         ];
     }
 

@@ -43,7 +43,7 @@ final class Registry
     public const HEALTH_OPTION = 'jaam_migration_health';
     public const LOCK_OPTION = 'jaam_upgrade_lock';
     /** Explicit schema version; bump with every new step. */
-    public const SCHEMA_VERSION = 5;
+    public const SCHEMA_VERSION = 7;
     private const LOCK_TTL = 300;
 
     /**
@@ -64,6 +64,11 @@ final class Registry
         // the absent table, so no landing could ever exist.
         '20261219_005_landings' =>
             '27e06ce645ad7a6a4da6c4d056697ba1cc014da16b9fe1f8f00dc49f28523448',
+        // Phase 6 doc 01 (builder A): sessions + idempotency.
+        '20261219_006_sessions_idempotency' => '9468cb599f819db05d3bd02b72cb2c6a47bc5855f964c5ca269a496d9b530e66',
+        // Phase 6 doc 03 (builder C): tracking hash + claims.
+        '20261219_007_orders' =>
+            '0880d03214fa29f3d6bc44be489709ca77780f27303b7e88bc02d008a54390c9',
     ];
 
     private static bool $noticeRegistered = false;
@@ -74,7 +79,9 @@ final class Registry
         return array_merge(
             IndexSchema::suffixes(),
             ['jaam_rate_limits', 'jaam_cache_generations',
-             'jaam_transient_ledger', 'jaam_landings', 'jaam_migrations']
+             'jaam_transient_ledger', 'jaam_landings',
+             'jaam_sessions', 'jaam_idempotency', 'jaam_migrations',
+             'jaam_order_tracking', 'jaam_notification_claims']
         );
     }
 
@@ -159,6 +166,75 @@ final class Registry
                     UNIQUE KEY kind_landing_key (kind, landing_key),
                     UNIQUE KEY slug (slug),
                     UNIQUE KEY active_facet_hash (active_facet_hash)
+                ) ENGINE=InnoDB",
+            ],
+            // Governing schema 00/04 §8 exactly (phase 6 doc 01):
+            // wishlist/compare only, no cart column, no id
+            // column; CAS on (session_hash, version); one
+            // account row per user via UNIQUE(user_id).
+            '20261219_006_sessions_idempotency' => [
+                'jaam_sessions' => "(
+                    session_hash CHAR(64) NOT NULL {BIN},
+                    user_id BIGINT UNSIGNED NULL,
+                    wishlist_ids JSON NOT NULL,
+                    compare_ids JSON NOT NULL,
+                    version BIGINT UNSIGNED NOT NULL DEFAULT 0,
+                    created_at DATETIME NOT NULL,
+                    last_seen_at DATETIME NOT NULL,
+                    expires_at DATETIME NOT NULL,
+                    PRIMARY KEY (session_hash),
+                    UNIQUE KEY user_id (user_id),
+                    KEY expires_at (expires_at)
+                ) ENGINE=InnoDB",
+                'jaam_idempotency' => "(
+                    scope VARCHAR(191) NOT NULL,
+                    idempotency_key VARCHAR(64) NOT NULL,
+                    endpoint VARCHAR(64) NOT NULL,
+                    body_hash CHAR(64) NOT NULL {BIN},
+                    status ENUM('in_progress','completed') NOT NULL,
+                    response_redacted JSON NULL,
+                    order_id BIGINT UNSIGNED NULL,
+                    code_last4 CHAR(4) NULL,
+                    owner_token CHAR(36) NOT NULL,
+                    lease_expires_at DATETIME NOT NULL,
+                    created_at DATETIME NOT NULL,
+                    expires_at DATETIME NOT NULL,
+                    UNIQUE KEY scope_key (scope, idempotency_key),
+                    KEY expires_at (expires_at),
+                    KEY order_id (order_id)
+                ) ENGINE=InnoDB",
+            ],
+            // Governing 00/04 §8 exactly (phase 6 doc 03):
+            // tracking hash UNIQUE, claim UNIQUE
+            // (order_id,event,channel), suppress mapping on the
+            // same ENUM; hash columns binary-collated.
+            '20261219_007_orders' => [
+                'jaam_order_tracking' => "(
+                    order_id BIGINT UNSIGNED NOT NULL,
+                    code_hash CHAR(64) NOT NULL {BIN},
+                    code_last4 CHAR(4) NOT NULL,
+                    mobile_hash CHAR(64) NOT NULL {BIN},
+                    reissue_count INT UNSIGNED NOT NULL DEFAULT 0,
+                    created_at DATETIME NOT NULL,
+                    reissued_at DATETIME NULL,
+                    PRIMARY KEY (order_id),
+                    UNIQUE KEY code_hash (code_hash)
+                ) ENGINE=InnoDB",
+                'jaam_notification_claims' => "(
+                    order_id BIGINT UNSIGNED NOT NULL,
+                    event VARCHAR(64) NOT NULL,
+                    channel VARCHAR(96) NOT NULL,
+                    status ENUM('sending','sent','failed','unknown')
+                        NOT NULL DEFAULT 'sending',
+                    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+                    lease_expires_at DATETIME NULL,
+                    next_retry_at DATETIME NULL,
+                    last_error VARCHAR(191) NULL,
+                    created_at DATETIME NOT NULL,
+                    updated_at DATETIME NOT NULL,
+                    UNIQUE KEY order_event_channel
+                        (order_id, event, channel),
+                    KEY status_next (status, next_retry_at)
                 ) ENGINE=InnoDB",
             ],
         ];

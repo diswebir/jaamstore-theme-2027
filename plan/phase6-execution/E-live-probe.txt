@@ -1,0 +1,22 @@
+fixture {"normal_id": 1592, "inquiry_id": 1593, "grouped_id": 1594, "system_ok": true, "system_detail": "برگه‌های سیستمی — ساخته شد: قیمت روز، مقایسه محصولات، علاقه‌مندی‌ها، پیگیری سفارش؛ از قبل بود و دست نخورد: فروشگاه، سبد خرید، تسویه حساب، حساب کاربری."}
+[PASS] fixture-system-pages — برگه‌های سیستمی — ساخته شد: قیمت روز، مقایسه محصولات، علاقه‌مندی‌ها، پیگیری سفارش؛ از قبل بود و دست نخورد: فروشگاه، سبد خرید، تسویه حساب، حساب کاربری.
+[PASS] state-guest-no-cookie — status=200 set-cookie=''
+[PASS] toggle-wishlist — status=200
+[PASS] toggle-compare — status=200
+[PASS] state-persists-session — status=200
+[PASS] cart-add-normal — status=200 count=1
+[PASS] cart-reject-inquiry — status=422 body={"error":{"code":"not_purchasable","message_fa":"\u0627\u06cc\u0646 \u06a9\u0627\u0644\u0627 \u0627\u0632 \u0627\u06cc\u0646 \u0645\u0633\u06cc\u0631 \u0642\u06
+[PASS] cart-reject-grouped — status=422 body={"error":{"code":"not_purchasable","message_fa":"\u0627\u06cc\u0646 \u06a9\u0627\u0644\u0627 \u0627\u0632 \u0627\u06cc\u0646 \u0645\u0633\u06cc\u0631 \u0642\u06
+[PASS] compare-page-200 — status=200
+[PASS] wishlist-page-200 — status=200
+[PASS] checkout-page-200-mode1 — status=200
+[PASS] shipping-quote — status=200 methods=0
+[PASS] order-mode1-created — status=201 code_last4=YEUT
+[PASS] order-replay-idempotent-no-full-code — status=200 body={"data":{"code":null,"code_last4":"YEUT","code_already_shown":true,"status":"jaam-awaiting","status_label":"\u062f\u0631 \u0627\u0646\u062a\u0638\u0627\u0631 \u062a\u0645\u0627\u0633 \u0648 \u062a\u06
+[PASS] order-single-row — orders=1
+[PASS] trace-post-ok — status=200 body={"data":{"code":null,"code_last4":"YEUT","code_already_shown":true,"status":"jaam-awaiting","status_label":"\u062f\u0631 \u0627\u0646\u062a\u0638\u0627\u0631 \u
+[PASS] trace-uniform-404 — wrong=404 bad=404
+[PASS] trace-get-rejected — status=404
+[PASS] home-200-no-leak — status=200
+restore home=200 products=6
+RESULT 19/19

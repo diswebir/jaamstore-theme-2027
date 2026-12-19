@@ -135,6 +135,19 @@ export default defineConfig({
         'wp-content/themes/jaamstore/assets/js/sliders.js': { lines: 62, branches: 40 },
         'wp-content/themes/jaamstore/assets/js/sticky-buy.js': { lines: 80, branches: 72 },
         'wp-content/themes/jaamstore/assets/js/variation-picker.js': { lines: 81, branches: 65 },
+        // Phase-6 integration E: floors for the new interactive
+        // modules, just under the E full-suite measure (store
+        // 58.36/51.7 before bindStoreDom tests, catalog-client
+        // 79.66/68.05, compare 88.78/62.38, tray 96.25/72.34,
+        // picker 92.19/73.04, compare-store 77.46/60.43, orders
+        // 89.14/62.82). Ratchets, not waivers; raise, never lower.
+        'wp-content/themes/jaamstore/assets/js/store.js': { lines: 55, branches: 49 },
+        'wp-content/themes/jaamstore/assets/js/catalog-client.js': { lines: 77, branches: 65 },
+        'wp-content/themes/jaamstore/assets/js/compare.js': { lines: 86, branches: 60 },
+        'wp-content/themes/jaamstore/assets/js/compare-tray.js': { lines: 93, branches: 70 },
+        'wp-content/themes/jaamstore/assets/js/compare-picker.js': { lines: 90, branches: 70 },
+        'wp-content/themes/jaamstore/assets/js/compare-store.js': { lines: 75, branches: 58 },
+        'wp-content/themes/jaamstore/assets/js/orders.js': { lines: 87, branches: 60 },
         'scripts/check-coverage.mjs': { lines: 80, branches: 65 },
         // Phase-2 fix round 4 (QA thin margin 75.75/75):
         // build-path + failure-path tests; measured 90.9

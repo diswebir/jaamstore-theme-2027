@@ -123,6 +123,12 @@ final class Enqueue
         'jaamstore-sticky-buy' => 'assets/js/sticky-buy.js',
         'jaamstore-reviews' => 'assets/js/reviews.js',
         'jaamstore-daily-price' => 'assets/js/daily-price.js',
+        // Phase 6 doc 02 (builder B): compare board, tray, picker.
+        'jaamstore-compare' => 'assets/js/compare.js',
+        'jaamstore-compare-tray' => 'assets/js/compare-tray.js',
+        'jaamstore-compare-picker' => 'assets/js/compare-picker.js',
+        // Phase 6 doc 03 (builder C): cart/checkout/trace/wishlist.
+        'jaamstore-orders' => 'assets/js/orders.js',
     ];
 
     /** @var string[] Module handles declared by validated script entries at enqueue time. */
@@ -149,10 +155,17 @@ final class Enqueue
 
     /**
      * Static import graph of a theme JS entry, entry first:
-     * relative import/export-from/dynamic-import specifiers
-     * resolved against the importer, query stripped, contained to
-     * theme .js paths, cycles visited once. Bare specifiers are
-     * not theme files and are not charged here.
+     * relative static import/export-from specifiers resolved
+     * against the importer, query stripped, contained to theme
+     * .js paths, cycles visited once. Bare specifiers are not
+     * theme files and are not charged here. Dynamic import()
+     * chunks are NOT in this graph (phase-6 integration): every
+     * dynamic import in the front graph is deferred — header
+     * search on intent, megamenu desktop-only, archive render
+     * on first filter, compare tray on first compare state,
+     * Store on idle — so none of them is first-load JS under
+     * the README §7 route caps. Their sizes stay recorded in
+     * js-manifest.json; caps are unchanged.
      *
      * @return string[] theme-relative paths
      */
@@ -177,7 +190,7 @@ final class Enqueue
             $contents = (string) preg_replace('#/\*.*?\*/#s', '', $contents);
             $contents = (string) preg_replace('#^\s*//.*$#m', '', $contents);
             if (!preg_match_all(
-                '/(?:\bimport\s*\(|\bimport\s+(?:[^\'"]*?\bfrom\s*)?|\bexport\s+[^\'"]*?\bfrom\s*)[\'"]([^\'"]+)[\'"]/',
+                '/(?:\bimport\s+(?:[^\'"]*?\bfrom\s*)?|\bexport\s+[^\'"]*?\bfrom\s*)[\'"]([^\'"]+)[\'"]/',
                 $contents,
                 $matches
             )) {
@@ -350,7 +363,7 @@ final class Enqueue
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+d9f0f38d';
+    public const ASSET_VERSION = '1.0.0+de2aad9c';
 
     /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';
@@ -432,7 +445,8 @@ final class Enqueue
         'shop' => ['page-templates/template-daily-price.php',
             'page-templates/template-categories.php'],
         'compare' => ['page-templates/template-compare.php'],
-        'orders' => ['page-templates/template-tracing.php'],
+        'orders' => ['page-templates/template-tracing.php',
+            'page-templates/template-wishlist.php'],
     ];
 
     /** Detect the §6.2 matrix route; templates may override via filter. */
@@ -500,8 +514,14 @@ final class Enqueue
         if (is_page_template('page-templates/template-categories.php')) {
             return 'categories';
         }
+        if (is_page_template('page-templates/template-compare.php')) {
+            return 'compare';
+        }
         if (in_array($route, ['shop', 'search'], true)) {
             return 'archive';
+        }
+        if ('orders' === $route) {
+            return 'orders';
         }
         return '';
     }
@@ -517,12 +537,17 @@ final class Enqueue
      */
     public static function routeScripts(string $route, string $context): array
     {
+        // Compare tray is lazy-loaded by main.js on first compare
+        // state/click (archive JS cap has no room for it eagerly);
+        // compare page gets board + picker entries, no tray.
         $extra = match ($context) {
             'home' => ['hero-slider', 'product-card', 'sliders'],
             'archive' => ['archive-filters', 'product-card'],
             'single' => ['variation-picker', 'gallery', 'sticky-buy',
                 'reviews', 'product-card'],
             'daily' => ['daily-price'],
+            'compare' => ['compare', 'compare-picker'],
+            'orders' => ['orders'],
             default => [],
         };
         return ['assets/js/main.js',

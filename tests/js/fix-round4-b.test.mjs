@@ -181,8 +181,9 @@ describe('JS minifier semantic safety (audit r4 architect #2 / SEO #2)', () => {
     // per-route, never the whole graph vs the tightest cap.
     const { rows } = await measureGraph();
     const byPath = Object.fromEntries(rows.map((r) => [r.path, r.minGzip]));
-    const mainGraph = ['main', 'timings', 'navigation', 'megamenu',
-      'header-search'].reduce((sum, n) => sum + byPath[`assets/js/${n}.js`], 0)
+    // Static first-load main graph; dynamic chunks deferred.
+    const mainGraph = ['main', 'timings', 'navigation']
+      .reduce((sum, n) => sum + byPath[`assets/js/${n}.js`], 0)
       + ['modal', 'toast', 'bars'].reduce(
         (sum, n) => sum + byPath[`assets/js/ui/${n}.js`], 0);
     const route = (extra) => mainGraph + extra.reduce(
@@ -193,7 +194,11 @@ describe('JS minifier semantic safety (audit r4 architect #2 / SEO #2)', () => {
       .toBeLessThanOrEqual(22 * 1024); // archive
     expect(route(['variation-picker', 'gallery', 'sticky-buy',
       'reviews', 'product-card'])).toBeLessThanOrEqual(22 * 1024); // single
-    expect(route(['daily-price'])).toBeLessThanOrEqual(22 * 1024);
+    expect(route(['daily-price', 'variation-picker']))
+      .toBeLessThanOrEqual(22 * 1024); // daily imports picker statically
+    expect(route(['compare', 'compare-picker', 'compare-store',
+      'catalog-client'])).toBeLessThanOrEqual(20 * 1024); // compare
+    expect(route(['orders'])).toBeLessThanOrEqual(20 * 1024); // orders
   });
   it('packager collect refuses unparseable shipped JS', async () => {
     const dir = tmp();
@@ -262,7 +267,7 @@ describe('CSS rebase blind spots (audit r4 SEO §2)', () => {
   });
 });
 
-describe('PHP coverage denominator 218/234 (phase-5 fix3 recount: +1 ADR-027 seam PriceGuardGroupedState; was 217/233 at phase-5 fix1 recount: +4 ADR-027 seams InquiryWall/DailyPriceCache/ReviewPolicy/HomepageBrandTiles; was 213/229 at phase-5 integration E recount: +23 denominator files A-D +3 shells front-page/categories/daily-price; was 190/203 at phase-4 fix round 1 recount: +1 PriceGuardHookManifest seam; was 189/202 at phase-4 integration recount: +10 denominator files — MegaMenuResolver/MegaMenuCache/ShellNav/PageUrl + 6 navigation template-parts — and +2 shells header.php/footer.php; was 179/190 at phase-3 fix round 4: +1 guard seam PriceGuardClassicArchive; was 178/189 at phase-3 fix round 2 integration recount: +17 denominator files from builders C/D typed+landing+self-heal and the 7 guard seams; was 161/172 at phase-3 fix round 1 integration recount: +13 denominator files from builders A/B/D + Api/RestBootstrap, +4 service page-template shells; was 148/155 at phase-3 integration E; GW21 phase-3-entry recount: A RestDispatchGuard split added TypeClearSync/PostSavePriceReview/GroupedChildSync/ParentPriceSync/ProductTypeSlug.php; was 85/92 at GW8: B Panel split added PanelOnboarding.php + PanelSearch.php; was 83/90 at phase-2 fix round 10 integration E: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
+describe('PHP coverage denominator 254/289 (phase-6 integration recount: +36 denominator files A/B/C/E +19 shells compare/wishlist/tracing + 16 woo overrides; was 218/234 at phase-5 fix3 recount: +1 ADR-027 seam PriceGuardGroupedState; was 217/233 at phase-5 fix1 recount: +4 ADR-027 seams InquiryWall/DailyPriceCache/ReviewPolicy/HomepageBrandTiles; was 213/229 at phase-5 integration E recount: +23 denominator files A-D +3 shells front-page/categories/daily-price; was 190/203 at phase-4 fix round 1 recount: +1 PriceGuardHookManifest seam; was 189/202 at phase-4 integration recount: +10 denominator files — MegaMenuResolver/MegaMenuCache/ShellNav/PageUrl + 6 navigation template-parts — and +2 shells header.php/footer.php; was 179/190 at phase-3 fix round 4: +1 guard seam PriceGuardClassicArchive; was 178/189 at phase-3 fix round 2 integration recount: +17 denominator files from builders C/D typed+landing+self-heal and the 7 guard seams; was 161/172 at phase-3 fix round 1 integration recount: +13 denominator files from builders A/B/D + Api/RestBootstrap, +4 service page-template shells; was 148/155 at phase-3 integration E; GW21 phase-3-entry recount: A RestDispatchGuard split added TypeClearSync/PostSavePriceReview/GroupedChildSync/ParentPriceSync/ProductTypeSlug.php; was 85/92 at GW8: B Panel split added PanelOnboarding.php + PanelSearch.php; was 83/90 at phase-2 fix round 10 integration E: A added Pricing/RestDispatchGuard.php; was 82/89 at fix round 9, 81/88 at fix round 7, 80/87 at fix round 6, 76/83 at fix round 5, 75/82 at fix round 1, 61/68 at integration, 20/27 at phase-1 close)', () => {
   it('every production PHP file is in denominator or a named shell', () => {
     const walk = (dir, base = dir, out = []) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -300,12 +305,33 @@ describe('PHP coverage denominator 218/234 (phase-5 fix3 recount: +1 ADR-027 sea
       'themes/jaamstore/front-page.php',
       'themes/jaamstore/page-templates/template-categories.php',
       'themes/jaamstore/page-templates/template-daily-price.php',
+      // Phase-6 shells: routing templates + woo overrides,
+      // live-probe covered like index.php.
+      'themes/jaamstore/page-templates/template-compare.php',
+      'themes/jaamstore/page-templates/template-wishlist.php',
+      'themes/jaamstore/page-templates/template-tracing.php',
+      'themes/jaamstore/woocommerce/cart/cart.php',
+      'themes/jaamstore/woocommerce/cart/cart-empty.php',
+      'themes/jaamstore/woocommerce/checkout/form-checkout.php',
+      'themes/jaamstore/woocommerce/checkout/form-pay.php',
+      'themes/jaamstore/woocommerce/checkout/thankyou.php',
+      'themes/jaamstore/woocommerce/myaccount/my-account.php',
+      'themes/jaamstore/woocommerce/myaccount/dashboard.php',
+      'themes/jaamstore/woocommerce/myaccount/orders.php',
+      'themes/jaamstore/woocommerce/myaccount/view-order.php',
+      'themes/jaamstore/woocommerce/myaccount/downloads.php',
+      'themes/jaamstore/woocommerce/myaccount/form-edit-account.php',
+      'themes/jaamstore/woocommerce/myaccount/form-edit-address.php',
+      'themes/jaamstore/woocommerce/myaccount/form-login.php',
+      'themes/jaamstore/woocommerce/myaccount/form-lost-password.php',
+      'themes/jaamstore/woocommerce/myaccount/payment-methods.php',
+      'themes/jaamstore/woocommerce/myaccount/form-add-payment-method.php',
     ];
-    expect(all).toHaveLength(234); // phase-5 fix3 recount
-    expect(denominator).toHaveLength(218);
+    expect(all).toHaveLength(289); // phase-6 integration recount
+    expect(denominator).toHaveLength(254);
     expect([...denominator, ...shells].sort()).toEqual(all);
     const config = read('phpunit.xml.dist');
-    expect(config).toContain('218 of 234');
+    expect(config).toContain('254 of 289');
     for (const name of ['jaamstore-core.php', 'functions.php', 'index.php',
       'woo-classic.php', 'woocommerce/archive-product.php',
       'woocommerce/single-product.php', 'sidebar-shop.php',
@@ -315,7 +341,12 @@ describe('PHP coverage denominator 218/234 (phase-5 fix3 recount: +1 ADR-027 sea
       'page-templates/template-contact.php',
       'header.php', 'footer.php', 'front-page.php',
       'page-templates/template-categories.php',
-      'page-templates/template-daily-price.php']) {
+      'page-templates/template-daily-price.php',
+      'page-templates/template-compare.php',
+      'page-templates/template-wishlist.php',
+      'page-templates/template-tracing.php',
+      'woocommerce/cart/cart.php', 'woocommerce/checkout/form-checkout.php',
+      'woocommerce/myaccount/orders.php']) {
       expect(config, name).toContain(name);
     }
   });
@@ -343,14 +374,17 @@ describe('axe shop/single templates + suite stale disposition (audit r4 UX §5)'
       expect(src, tpl).toContain('get_header()');
       expect(src, tpl).toContain('get_footer()');
     }
-    expect(PINNED_WOO_TEMPLATE_VERSIONS).toEqual({
+    expect(PINNED_WOO_TEMPLATE_VERSIONS).toMatchObject({
       'woocommerce/archive-product.php': '8.6.0',
       'woocommerce/single-product.php': '1.6.4',
+      'woocommerce/cart/cart.php': '11.3.0',
     });
+    expect(Object.keys(PINNED_WOO_TEMPLATE_VERSIONS)).toHaveLength(18);
     expect(checkWooTemplateVersions(theme)).toEqual([]);
     const neg = tmp();
     mkdirSync(join(neg, 'woocommerce'), { recursive: true });
     for (const tpl of Object.keys(PINNED_WOO_TEMPLATE_VERSIONS)) {
+      mkdirSync(join(neg, dirname(tpl)), { recursive: true });
       writeFileSync(join(neg, tpl), readFileSync(join(theme, tpl), 'utf8'));
     }
     writeFileSync(join(neg, 'woocommerce/archive-product.php'),

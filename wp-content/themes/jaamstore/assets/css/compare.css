@@ -519,3 +519,76 @@
     left: 2px;
   }
 }
+
+/* Phase 6 doc 02 (JS-P6-T13/T14/T16): snap scroll, badges,
+   picker states, print, forced-colors, sticky mobile label. */
+.comparison-board {
+  scroll-snap-type: x proximity;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(to left, transparent, black 28px, black calc(100% - 28px), transparent);
+}
+.compare-product, .compare-value { scroll-snap-align: start; }
+.lowest-price-badge, .diff-badge {
+  display: inline-block; border-radius: 12px; padding: 1px 9px;
+  font-size: 12px; font-weight: 700; color: var(--green);
+  background: var(--c-e4f8ed); border: 1px solid currentColor;
+}
+/* Text badge: --ink on the tint passes 4.5:1 (97730a was 4.09). */
+.diff-badge { color: var(--ink); background: var(--c-fff7d3); }
+.compare-stock { font-size: 13px; font-weight: 700; color: var(--alert); }
+.compare-guide, .compare-truncated {
+  margin: 14px 0; padding: 12px 16px; border-radius: var(--radius);
+  background: var(--c-fff7d3); font-size: 14px;
+}
+.compare-filter-empty { text-align: center; padding: 28px 16px; }
+.compare-suggestions {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px; margin-top: 18px;
+}
+.picker-items { display: flex; flex-direction: column; }
+.picker-item {
+  display: flex; align-items: center; gap: 12px; text-align: start;
+  min-height: 56px; padding: 8px 10px; border-bottom: 1px solid var(--line);
+  background: none; width: 100%;
+}
+.picker-item img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.picker-item span { flex: 1; min-width: 0; }
+.picker-item small { color: var(--secondary); white-space: nowrap; }
+.picker-item:disabled { color: var(--secondary); background: var(--light); }
+.picker-skeleton {
+  min-height: 56px; margin: 8px 0; border-radius: 10px;
+  background: var(--light);
+}
+.picker-state { padding: 14px 22px; font-size: 14px; }
+@media (max-width: 740px) {
+  /* Plan 06/02 §2.4: label column stays sticky at RTL start and
+     label + one full product column fit the narrowest width;
+     this overrides the transferred full-row label layout. */
+  .comparison-board .compare-table {
+    --keys: 112px;
+    min-width: calc(var(--keys) + var(--cols) * 152px);
+  }
+  .comparison-board .cols-1 { min-width: 100%; }
+  .comp-line {
+    grid-template-columns: var(--keys) repeat(var(--cols), minmax(152px, 1fr));
+  }
+  .compare-intro .comparison-key { display: flex; }
+  .compare-spec .comparison-key {
+    grid-column: auto; position: sticky; right: 0; z-index: var(--z-base);
+    display: flex; padding: 11px 12px; border-left: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  .comparison-key > span { position: static; padding: 0; display: block; }
+}
+@media print {
+  .compare-tray, .comparison-controls, .compare-start,
+  .compare-suggestions, .swipe-help, .compare-product .icon-button,
+  .compare-product .button { display: none !important; }
+  .comparison-board { overflow: visible; max-height: none; mask-image: none; }
+  .compare-table { min-width: 0; }
+  .compare-intro { position: static; }
+}
+@media (forced-colors: active) {
+  .lowest-price-badge, .diff-badge { border: 1px solid ButtonText; }
+  .compare-spec.show-diff .comparison-key { outline: 1px solid Highlight; }
+}

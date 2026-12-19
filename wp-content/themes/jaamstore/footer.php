@@ -162,3 +162,13 @@ $jaam_has_grid = $jaam_cols > 0;
 <?php
 get_template_part('template-parts/navigation/mobile-drawer', null, ['context' => $jaam_ctx]);
 get_template_part('template-parts/navigation/mobile-bottom', null, ['context' => $jaam_ctx]);
+// Floating compare tray (plan 06/02 §2.1): hidden shell filled by
+// compare-tray.js from the Store; never on the compare page.
+if (!function_exists('is_page_template')
+    || !is_page_template('page-templates/template-compare.php')) {
+    get_template_part('template-parts/navigation/compare-tray', null, [
+        'compare_url' => ShellNav::pageUrl('compare'),
+        'rest_base' => function_exists('rest_url')
+            ? rest_url('jaamstore/v1') : '',
+    ]);
+}

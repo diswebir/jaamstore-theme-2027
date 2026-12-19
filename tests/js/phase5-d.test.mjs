@@ -184,7 +184,10 @@ describe('buy flow (mock server)', () => {
 		const body = JSON.parse(fetchFn.mock.calls[0][1].body);
 		expect(body).toEqual({
 			product_id: 99, quantity: 2, variation_id: 11,
-			attribute_pa_color: 'black', attribute_pa_storage: '128',
+			attributes: {
+				attribute_pa_color: 'black',
+				attribute_pa_storage: '128',
+			},
 		});
 		expect(body).not.toHaveProperty('price');
 		expect(body).not.toHaveProperty('price_toman');

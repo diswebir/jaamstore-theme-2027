@@ -224,9 +224,9 @@ final class FixRound2ETest extends TestCase
         ];
         $result = SystemTools::runSystemPages();
         self::assertIsString($result);
-        self::assertStringContainsString('ساخته شد: سبد خرید، حساب کاربری، قیمت روز', $result); // +daily-price (phase 5 E)
+        self::assertStringContainsString('ساخته شد: سبد خرید، حساب کاربری، قیمت روز، مقایسه محصولات، علاقه‌مندی‌ها، پیگیری سفارش', $result); // +compare/wishlist/tracing (phase 6)
         self::assertStringContainsString('دست نخورد', $result);
-        self::assertCount(3, $GLOBALS['jaam_e_inserted']);
+        self::assertCount(6, $GLOBALS['jaam_e_inserted']);
         $contents = array_column(array_column($GLOBALS['jaam_e_inserted'], 1), 'post_content');
         self::assertContains('[woocommerce_cart]', $contents);
         self::assertContains('[woocommerce_my_account]', $contents);
@@ -237,6 +237,7 @@ final class FixRound2ETest extends TestCase
         $names = array_column(array_column($GLOBALS['jaam_e_inserted'], 1), 'post_name');
         self::assertContains('my-account', $names);
         self::assertContains('daily-price', $names);
+        self::assertContains('compare', $names);
         self::assertNotContains('myaccount', $names);
     }
 

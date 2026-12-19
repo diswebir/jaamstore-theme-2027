@@ -71,6 +71,12 @@ final class AuditLog
         'download_access_granted', 'download_access_revoked',
         'download_access_rejected', 'variation_bulk_changed',
         'order_action_rejected',
+        // Phase 6 doc 03: tracking reissue, notification
+        // escalation/resend, login lock, app-password create.
+        'tracking_reissued', 'tracking_reissue_rejected',
+        'tracking_reissue_alert_acked', 'notification_escalated',
+        'notification_resent', 'login_account_locked',
+        'app_password_created',
     ];
 
     /** Audit retention mechanism default (owner policy may shorten). */

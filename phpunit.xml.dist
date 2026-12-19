@@ -4,7 +4,15 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (218 of 234 production PHP files, recount
+     template-parts/ (254 of 289 production PHP files, recount
+     at phase-6 integration: +36 denominator files (Session/Api/
+     Orders/Notifications/Security + compare-tray part) and +19
+     shells page-templates/template-compare.php,
+     page-templates/template-wishlist.php,
+     page-templates/template-tracing.php and the 16
+     woocommerce/cart/cart.php,
+     woocommerce/checkout/form-checkout.php,
+     woocommerce/myaccount/orders.php overrides; was 218 of 234, recount
      at phase-5 fix round 3: +1 ADR-027 seam
      PriceGuardGroupedState; was 217 of 233, recount
      at phase-5 fix round 1: +4 ADR-027 seams InquiryWall/

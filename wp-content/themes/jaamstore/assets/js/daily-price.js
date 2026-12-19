@@ -128,12 +128,23 @@ export function initDailyPrice(root, options = {}) {
 				'daily-price__spec'));
 			tr.append(cell(priceLabel(row), 'daily-price__price'));
 			const actionTd = doc.createElement('td');
+			if (row.can_buy) {
+				const buy = doc.createElement('button');
+				buy.type = 'button';
+				buy.className = 'daily-price__buy';
+				buy.dataset.jaamDailyBuy = String(row.id);
+				buy.textContent = 'افزودن به سبد';
+				actionTd.append(buy);
+			}
 			const compare = doc.createElement('button');
 			compare.type = 'button';
 			compare.className = 'daily-price__compare';
 			compare.dataset.jaamCompare = String(row.id);
-			compare.setAttribute('aria-pressed', 'false');
-			compare.textContent = 'افزودن به مقایسه';
+			const active = (globalThis.window?.jaamStore
+				?.state?.compare?.ids || []).includes(row.id);
+			compare.setAttribute('aria-pressed', String(active));
+			compare.textContent = active
+				? 'حذف از مقایسه' : 'افزودن به مقایسه';
 			actionTd.append(compare);
 			tr.append(actionTd);
 			tbody.append(tr);
@@ -159,6 +170,36 @@ export function initDailyPrice(root, options = {}) {
 	// Compare: real Store toggle when wired, honest message
 	// until phase 6 — never a dead button (fix1 #3).
 	root.addEventListener?.('click', async (event) => {
+		const buyBtn = event.target?.closest?.('[data-jaam-daily-buy]');
+		if (buyBtn) {
+			const id = Number(buyBtn.dataset.jaamDailyBuy);
+			const store = options.store || globalThis.window?.jaamStore;
+			const toast = options.toast || globalThis.window?.jaamUi?.toast;
+			if (typeof store?.addToCart !== 'function') {
+				toast?.show?.('این قابلیت هنوز فعال نشده است',
+					{ type: 'error' });
+				return;
+			}
+			const row = (data.rows || []).find((r) => r.id === id);
+			buyBtn.disabled = true;
+			try {
+				const result = await store.addToCart({
+					productId: id,
+					expectedPriceToman: row?.price_toman || undefined,
+				});
+				toast?.show?.(result?.price_changed
+					? `قیمت تغییر کرده است؛ قیمت تازه: ${result.priceLabel || ''} تومان`
+					: 'به سبد خرید اضافه شد', { type: 'status' });
+			} catch (err) {
+				if (!err?.messageFa) {
+					toast?.show?.('انجام نشد؛ دوباره تلاش کنید',
+						{ type: 'error' });
+				}
+			} finally {
+				buyBtn.disabled = false;
+			}
+			return;
+		}
 		const btn = event.target?.closest?.('[data-jaam-compare]');
 		if (!btn) return;
 		const id = Number(btn.dataset.jaamCompare);
@@ -179,8 +220,11 @@ export function initDailyPrice(root, options = {}) {
 				b.textContent = active ? 'حذف از مقایسه' : 'افزودن به مقایسه';
 			}
 			if (result?.message) toast?.show?.(result.message);
-		} catch {
-			toast?.show?.('انجام نشد؛ دوباره تلاش کنید', { type: 'error' });
+		} catch (err) {
+			if (!err?.messageFa) {
+				toast?.show?.('انجام نشد؛ دوباره تلاش کنید',
+					{ type: 'error' });
+			}
 		}
 	});
 	search?.addEventListener('input', refresh);

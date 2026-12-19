@@ -562,6 +562,17 @@ final class FixRound2CTest extends TestCase
                 // Phase 3 fix D: governing manual-brand term id
                 // (00/04 §7) rides the brand-mapping row.
                 '_jaam_brand_term_id']],
+            ['هم‌معناهای مشخصات مقایسه', [64, 48, 16], [
+                'spec_aliases', 'spec_aliases.spec_key',
+                'spec_aliases.label', 'spec_aliases.group',
+                'spec_aliases.slugs', 'spec_aliases.slugs.slug',
+                'spec_aliases.labels', 'spec_aliases.labels.label']],
+            ['اولویت منبع مشخصات مقایسه', [128, 64, 16], [
+                'spec_priority', 'spec_priority.spec_key',
+                'spec_priority.source']],
+            ['سقف‌های سفارش', [720, 50, 100], [
+                'order_expiry_hours', 'order_max_active_per_mobile',
+                'order_max_qty_per_product']],
             ['دسته لیست قیمت و حالت سفارش', [],
                 ['daily_price_category_id', 'order_mode']],
             ['گیرنده‌های اعلان سفارش', [10, 254], [

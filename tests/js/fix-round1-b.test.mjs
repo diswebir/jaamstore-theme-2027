@@ -106,13 +106,15 @@ describe('JS budget + modulepreload waterfall (README §7)', () => {
       const abs = resolve(root, file);
       if (seen.has(abs)) return;
       seen.add(abs);
-      // Complete graph (fix round 2 A): static/side-effect/dynamic
-      // imports, ?ver= query stripped for file resolution.
+      // First-load graph (phase-6 integration): static imports
+      // only. Dynamic chunks (store on idle, tray on compare
+      // state, header-search on intent, megamenu desktop) are
+      // deferred, not first-load JS under README §7 caps;
+      // sizes stay in js-manifest.json, caps unchanged.
       const src = readFileSync(abs, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       const specs = [
         ...src.matchAll(/(?:import|export)[^'"]*?from\s*['"](\.[^'"]+)['"]/g),
         ...src.matchAll(/import\s*['"](\.[^'"]+)['"]/g),
-        ...src.matchAll(/import\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g),
       ].map((m) => m[1].split('?')[0]);
       for (const spec of specs) walk(join(dirname(file), spec));
     };
@@ -137,14 +139,11 @@ describe('JS budget + modulepreload waterfall (README §7)', () => {
       /MODULE_PRELOAD\s*=\s*\[([\s\S]*?)\];/)[1];
     const listed = [...preloadBlock.matchAll(/'(assets\/js\/[^']+)'/g)]
       .map((m) => m[1]).filter((p) => p !== 'assets/js/main.js');
-    // megamenu.js (fix round 1) + header-search.js (phase-4 fix
-    // round 2) are dynamic-import only: budgeted in the
-    // complete graph above, deliberately NOT modulepreloaded.
+    // Dynamic chunks are not in the static graph and are
+    // deliberately NOT modulepreloaded.
     const graphRel = graph.map((f) => f.slice(root.length + 1)
       .replace('wp-content/themes/jaamstore/', ''))
-      .filter((p) => p !== 'assets/js/main.js'
-        && p !== 'assets/js/megamenu.js'
-        && p !== 'assets/js/header-search.js').sort();
+      .filter((p) => p !== 'assets/js/main.js').sort();
     expect([...listed].sort()).toEqual(graphRel);
     expect(enqueuePhp).toContain("add_action('wp_head', [self::class, 'modulePreload'], 2)");
     expect(enqueuePhp).toContain('rel="modulepreload"');

@@ -479,7 +479,11 @@ final class FixRound1ATest extends TestCase
         self::assertSame('assets/js/main.js', $e::moduleEntries()['jaamstore-main']);
         self::assertSame('assets/js/product-card.js',
             $e::moduleEntries()['jaamstore-product-card']);
-        self::assertCount(10, $e::moduleEntries());
+        self::assertCount(14, $e::moduleEntries()); // +compare/tray/picker/orders (phase 6)
+        self::assertSame('assets/js/compare.js',
+            $e::moduleEntries()['jaamstore-compare']);
+        self::assertSame('assets/js/orders.js',
+            $e::moduleEntries()['jaamstore-orders']);
         $tag = '<script src="https://example.test/main.js" defer></script>';
         $out = $e::module_tag($tag, 'jaamstore-main', 'x');
         self::assertSame(1, substr_count($out, 'type="module"'));

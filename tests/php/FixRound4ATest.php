@@ -754,10 +754,11 @@ final class FixRound4ATest extends TestCase
 		sort($graph);
 		// Phase-4 graph: header search + megamenu + mobile nav join
 		// the phase-1 primitives (integration E).
+		// Static graph only (phase-6 integration): dynamic
+		// chunks (store/tray/header-search/megamenu) are
+		// deferred, not first-load JS under README §7 caps.
 		self::assertSame([
-			'assets/js/header-search.js',
 			'assets/js/main.js',
-			'assets/js/megamenu.js',
 			'assets/js/navigation.js',
 			'assets/js/timings.js',
 			'assets/js/ui/bars.js',

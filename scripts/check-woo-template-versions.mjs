@@ -15,6 +15,23 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const PINNED_WOO_TEMPLATE_VERSIONS = {
   'woocommerce/archive-product.php': '8.6.0',
   'woocommerce/single-product.php': '1.6.4',
+  // Phase 6 doc 03 (builder C), read from WooCommerce 11.3.2.
+  'woocommerce/cart/cart.php': '11.3.0',
+  'woocommerce/cart/cart-empty.php': '7.0.1',
+  'woocommerce/checkout/form-checkout.php': '9.4.0',
+  'woocommerce/checkout/form-pay.php': '10.9.0',
+  'woocommerce/checkout/thankyou.php': '11.2.0',
+  'woocommerce/myaccount/my-account.php': '3.5.0',
+  'woocommerce/myaccount/dashboard.php': '4.4.0',
+  'woocommerce/myaccount/orders.php': '9.5.0',
+  'woocommerce/myaccount/view-order.php': '10.6.0',
+  'woocommerce/myaccount/downloads.php': '7.8.0',
+  'woocommerce/myaccount/form-edit-account.php': '11.0.0',
+  'woocommerce/myaccount/form-edit-address.php': '9.3.0',
+  'woocommerce/myaccount/form-login.php': '9.9.0',
+  'woocommerce/myaccount/form-lost-password.php': '9.2.0',
+  'woocommerce/myaccount/payment-methods.php': '11.3.0',
+  'woocommerce/myaccount/form-add-payment-method.php': '10.9.0',
 };
 
 export function parseTemplateVersion(source) {

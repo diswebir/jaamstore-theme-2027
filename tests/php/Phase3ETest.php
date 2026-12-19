@@ -321,11 +321,14 @@ final class Phase3ETest extends TestCase
         self::assertSame(['20261218_001_catalog_index',
             '20261218_002_rate_limits', '20261218_003_cache_generations',
             '20261218_004_transient_ledger',
-            '20261219_005_landings'], $first['applied']); // +landings (phase 5 C)
+            '20261219_005_landings', '20261219_006_sessions_idempotency',
+            '20261219_007_orders'], $first['applied']); // +phase 6 A/C
         $ddl = implode("\n", $wpdb->queries);
         foreach (['jaam_catalog_index', 'jaam_catalog_tokens',
                   'jaam_catalog_facets', 'jaam_rate_limits',
                   'jaam_cache_generations', 'jaam_transient_ledger', 'jaam_landings',
+                  'jaam_sessions', 'jaam_idempotency',
+                  'jaam_order_tracking', 'jaam_notification_claims',
                   'jaam_migrations'] as $table) {
             self::assertStringContainsString($table, $ddl);
         }

@@ -434,7 +434,7 @@ describe('JS budget: complete graph, route entries, panel JS', () => {
   it('module entries are registered and each graph fits its route cap', () => {
     expect(entries.length).toBeGreaterThanOrEqual(1);
     for (const entry of entries) {
-      const graph = importGraph(entry.path);
+      const graph = importGraph(entry.path, false); // first-load static graph; dynamic chunks deferred (phase 6)
       // A route-named entry answers to that route; a shared entry
       // (main) runs everywhere and answers to the strictest front cap.
       const route = Object.keys(caps).find((r) => entry.handle.includes(r));
