@@ -30,8 +30,8 @@ WP_TEST = Path(os.environ.get(
     "JAAM_WP_TEST", Path.home() / "workspace/wordpress-test"))
 BASE = os.environ.get("JAAM_LIVE_BASE", "http://127.0.0.1:8080").rstrip("/")
 MARKER = Path("/tmp/jaam-live-owner")
-BACKUP = WP_TEST / "jaam-phase6-fix2-backup.sql"
-OUTPUT = REPO / "plan/phase6-execution/fix-round-2/live-probe.txt"
+BACKUP = WP_TEST / "jaam-phase6-fix3-backup.sql"
+OUTPUT = REPO / "plan/phase6-execution/fix-round-3/live-probe.txt"
 PHP = WP_TEST / "runtime/php/php"
 SENTINEL = "987654321"
 LEAKS = [SENTINEL, "987,654,321", "۹۸۷٬۶۵۴٬۳۲۱", "۹۸۷۶۵۴۳۲۱"]
@@ -48,6 +48,21 @@ def check(name, ok, detail=""):
     RESULTS.append((name, bool(ok)))
     log(f"[{'PASS' if ok else 'FAIL'}] {name}"
         + (f" — {detail}" if detail else ""))
+
+
+def robots_noindex(html):
+    """True only when a robots meta tag carries noindex
+    (fix3 #13: parse the meta tag, never substring-match
+    the whole document)."""
+    for tag in re.findall(r"<meta\b[^>]*>", html, re.I):
+        # WP core emits single-quoted attrs
+        # (robots-template.php); accept both quote styles.
+        attrs = {k.lower(): (v or w) for k, v, w in re.findall(
+            r"""(\w[\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')""", tag)}
+        if attrs.get("name", "").lower() == "robots" and \
+                "noindex" in attrs.get("content", "").lower():
+            return True
+    return False
 
 
 def run(cmd, env=None, **kw):
@@ -442,6 +457,22 @@ def main():
         status, text, _ = http("GET", f"{rest}/orders/trace")
         check("trace-get-rejected", status in (404, 405),
               f"status={status}")
+        # Dotted mobile (fix3 #6): Woo-allowed separators keep
+        # identity — trace answers and the mode-2 coupon guard
+        # sees the prior use under a fresh email.
+        dotted = mobile[:4] + "." + mobile[4:7] + "." + mobile[7:]
+        status_d, _td, _hd = http(
+            "POST", f"{rest}/orders/trace",
+            {"code": code, "mobile": dotted}, auth)
+        coupon_dotted = wp("eval",
+            "global $wpdb; $c = new WC_Coupon('probe6once');"
+            " echo \\JaamStoreCore\\Orders\\CouponUsageGuard"
+            "::usageExceeded($wpdb, $c, 0, '" + dotted + "',"
+            " 'fresh-dotted@example.test') ? '1' : '0';"
+        ).stdout.strip()
+        check("dotted-mobile-trace-and-coupon-identity",
+              status_d == 200 and coupon_dotted == "1",
+              f"trace={status_d} coupon_exceeded={coupon_dotted}")
         # Session-create cap: cookieless invalid orders mint
         # no jaam_sessions rows (fix1 #8).
         def session_count():
@@ -487,18 +518,31 @@ def main():
         mail_log = wp("eval",
             "echo json_encode(get_option('jaam_probe_mail', []));"
         ).stdout.strip()
+        # Order-scoped claims (fix3 #13): this order's seller
+        # AND customer claim rows, never the latest row.
         claim_state = wp("eval",
-            "global $wpdb; echo (string) $wpdb->get_var($wpdb->prepare("
-            "'SELECT status FROM ' . $wpdb->prefix"
-            " . 'jaam_notification_claims WHERE channel = %s'"
-            " . ' ORDER BY order_id DESC LIMIT 1', 'seller_email'));").stdout.strip()
+            "global $wpdb; $ids = wc_get_orders(['limit' => 1,"
+            " 'billing_phone' => '" + mobile + "',"
+            " 'return' => 'ids']); $oid = $ids ? (int) $ids[0] : 0;"
+            " $rows = $wpdb->get_results($wpdb->prepare("
+            "'SELECT channel, status FROM ' . $wpdb->prefix"
+            " . 'jaam_notification_claims WHERE order_id = %d',"
+            " $oid), ARRAY_A); $out = [];"
+            " foreach ((array) $rows as $r) {"
+            " $out[$r['channel']] = $r['status']; }"
+            " echo $oid . ':' . ($out['seller_email'] ?? 'none')"
+            " . ':' . ($out['customer_email'] ?? 'none');"
+        ).stdout.strip()
         # pre_wp_mail capture proves wp_mail invocation + claim,
         # NOT SMTP delivery (fix2 #20: claim wording honest).
         # Both seller AND customer recipients asserted.
+        _coid, _seller_claim, _customer_claim = (
+            claim_state.split(":") + ["0", "none", "none"])[:3]
         check("email-captured-seller-and-customer",
               "probe-seller@example.test" in mail_log
               and "probe-customer@example.test" in mail_log
-              and claim_state == "sent",
+              and int(_coid) > 0 and _seller_claim == "sent"
+              and _customer_claim == "sent",
               f"mail={mail_log[:200]} claim={claim_state}")
         # HPOS storage reported; guest coupon count runs on
         # whichever storage is active (run probe in both).
@@ -524,7 +568,7 @@ def main():
             st, html, _ = http("GET", f"/{slug}/", cookies=False)
             # 200 + noindex only (fix2 #20): a 302 proves
             # nothing about the destination's robots meta.
-            noindex[slug] = st == 200 and "noindex" in html
+            noindex[slug] = st == 200 and robots_noindex(html)
         check("state-pages-noindex", all(noindex.values()), str(noindex))
         # Woo JS on the orders route, reported separately per
         # README §7 (fix2 #10/#20): script tags on cart +
@@ -780,14 +824,23 @@ def main():
                 " 'yes' === get_option("
                 "'woocommerce_custom_orders_table_enabled'), 1);"
                 " echo $oid . ':' . $posts . ':' . $hpos_rows"
-                " . ':' . $coupon;").stdout.strip()
-            _oid, posts_row, hpos_row, coupon_flipped = (
-                storage_probe.split(":") + ["0", "0", "0", "0"])[:4]
+                " . ':' . $coupon"
+                " . ':' . get_option("
+                "'woocommerce_custom_orders_table_enabled');"
+                ).stdout.strip()
+            (_oid, posts_row, hpos_row, coupon_flipped,
+             option_flipped) = (
+                storage_probe.split(":")
+                + ["0", "0", "0", "0", ""])[:5]
             row_ok = (int(posts_row) >= 1 if flipped == "no"
                       else int(hpos_row) >= 1)
+            # Assert the option actually flipped (fix3 #13):
+            # with sync on both rows exist either way, so a
+            # silently failed flip must not pass.
             check("hpos-both-storages",
                   st in (200, 201) and code4.startswith("JM")
                   and st2 == 200 and row_ok
+                  and option_flipped == flipped
                   and coupon_flipped == "1",
                   f"from={fx.get('hpos')} to={flipped} order={st} "
                   f"trace={st2} storage={storage_probe}")

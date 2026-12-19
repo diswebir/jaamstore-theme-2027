@@ -285,10 +285,21 @@ final class IdempotencyStore
         if (false === $moved) {
             return false; // caller keeps guest row; retry on login
         }
+        // Delete ONLY rows actually copied (fix3 #7): a live
+        // guest claim completing between the INSERT and this
+        // DELETE was not copied, and the old same-predicate
+        // delete destroyed it uncopied (retry re-executed).
+        // Join on key+owner_token = the copied row identity.
         $deleted = $this->db->query($this->db->prepare(
-            "DELETE FROM {$this->table} WHERE scope = %s"
-            . " AND (status = 'completed'"
-            . " OR lease_expires_at <= UTC_TIMESTAMP())", $from));
+            "DELETE g FROM {$this->table} g"
+            . " INNER JOIN {$this->table} u"
+            . " ON u.scope = %s"
+            . " AND u.idempotency_key = g.idempotency_key"
+            . " AND u.owner_token = g.owner_token"
+            . " WHERE g.scope = %s"
+            . " AND (g.status = 'completed'"
+            . " OR g.lease_expires_at <= UTC_TIMESTAMP())",
+            $to, $from));
         return false !== $deleted;
     }
 

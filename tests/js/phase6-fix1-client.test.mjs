@@ -400,12 +400,12 @@ describe('items 4/5: compare and orders UI', () => {
 		expect(orders).toContain('busy.has(removeId)'); // no dbl toggle
 		expect(orders).toContain('data-wish-remove'); // deleted removable
 		expect(orders).toContain('quoteSeq');
-		expect(orders).toContain('quoteController.abort()');
+		expect(orders).toContain('quoteAbort.abort()');
 		expect(orders).toContain("setAttribute('aria-invalid', 'true')");
-		expect(orders).toContain('firstInvalid.focus()');
+		expect(orders).toContain('invalid.focus()');
 		expect(orders).toContain("box.setAttribute('aria-live', 'polite')");
 		expect(orders).toContain('box.focus()');
-		expect(orders).toContain('tracePending');
+		expect(orders).toContain('tracing');
 		expect(orders).toContain('esc(data.status_label)');
 		expect(orders).toContain('Promise.all(chunks.map');
 		const css = read(`${theme}/assets/css/orders.css`);

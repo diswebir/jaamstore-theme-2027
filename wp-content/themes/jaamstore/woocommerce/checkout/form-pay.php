@@ -23,10 +23,18 @@ $totals = $order->get_order_item_totals();
         <thead><tr><th>محصول</th><th>جمع</th></tr></thead>
         <tbody>
         <?php foreach ($order->get_items() as $item_id => $item) : ?>
-            <tr>
-                <td><?php echo esc_html($item->get_name()); ?>
-                    <strong>× <?php echo esc_html((string) $item->get_quantity()); ?></strong>
+            <?php
+            // Woo item filters + meta (fix3 #10, pinned template):
+            // a plugin-hidden item stays hidden on order-pay too.
+            if (!apply_filters('woocommerce_order_item_visible', true, $item)) {
+                continue;
+            }
+            ?>
+            <tr class="<?php echo esc_attr(apply_filters('woocommerce_order_item_class', 'order_item', $item, $order)); ?>">
+                <td><?php echo wp_kses_post(apply_filters('woocommerce_order_item_name', $item->get_name(), $item, false)); ?>
+                    <?php echo apply_filters('woocommerce_order_item_quantity_html', ' <strong class="product-quantity">&times;&nbsp;' . esc_html((string) $item->get_quantity()) . '</strong>', $item); // phpcs:ignore ?>
                     <?php do_action('woocommerce_order_item_meta_start', $item_id, $item, $order, false); ?>
+                    <?php wc_display_item_meta($item); ?>
                     <?php do_action('woocommerce_order_item_meta_end', $item_id, $item, $order, false); ?>
                 </td>
                 <td><?php echo $order->get_formatted_line_subtotal($item); // phpcs:ignore ?></td>
@@ -51,9 +59,10 @@ $totals = $order->get_order_item_totals();
                         ['gateway' => $gateway]);
                 }
             } else {
-                echo '<li>' . esc_html__(
-                    'درگاه پرداختی در دسترس نیست؛ با فروشگاه تماس بگیرید.',
-                    'jaamstore') . '</li>';
+                echo '<li>' . esc_html(apply_filters(
+                    'woocommerce_no_available_payment_methods_message',
+                    __('درگاه پرداختی در دسترس نیست؛ با فروشگاه تماس بگیرید.',
+                        'jaamstore'))) . '</li>';
             }
             ?>
             </ul>

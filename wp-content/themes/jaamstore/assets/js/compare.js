@@ -13,7 +13,7 @@
 import {
 	readCompareIds, removeFromCompare, resolveStore, showToast,
 	subscribeStore,
-} from './compare-store.js?ver=1.0.0+b470d13a';
+} from './compare-store.js?ver=1.0.0+1d7844d3';
 
 /** Persian search normalization (ی/ي، ک/ك، ZWNJ, digits, case). */
 export function normalizeFa(text) {
@@ -45,6 +45,7 @@ export function initComparePage(root, options = {}) {
 	let store = resolveStore(options);
 	const fetchFn = options.fetch || globalThis.fetch;
 	let rebuilding = false;
+	let sharedTouched = false; // visitor acted on ?ids= board
 	let queuedIds = null;
 	let rebuildPromise = null;
 
@@ -216,7 +217,7 @@ export function initComparePage(root, options = {}) {
 	// rail approaches the viewport, not in first load.
 	let pickerPromise = null;
 	const loadPicker = () => {
-		pickerPromise ??= import('./compare-picker.js?ver=1.0.0+b470d13a')
+		pickerPromise ??= import('./compare-picker.js?ver=1.0.0+1d7844d3')
 			.then(({ initComparePicker }) => initComparePicker(
 				doc.querySelector('[data-compare-picker]'),
 				{ ...options, store }))
@@ -253,7 +254,11 @@ export function initComparePage(root, options = {}) {
 			const removeId = Number(remove.dataset.compareRemove);
 			if (!readCompareIds(store).includes(removeId)) {
 				// Shared-board product not in the visitor's
-				// list: drop it from this board only.
+				// list: drop it from this board only. Record
+				// the act before the rebuild so a Store load
+				// landing mid/after it cannot wipe the rest
+				// of the shared board (fix round 3 item 3).
+				sharedTouched = true;
 				await rebuild(renderedIds().filter((id) => id !== removeId));
 				return;
 			}
@@ -322,8 +327,9 @@ export function initComparePage(root, options = {}) {
 		if (baseline === null) {
 			baseline = ids.join(',');
 			if (sharedIds.length
-				&& renderedIds().join(',') === sharedIds.join(',')) {
-				return; // shared board stands
+				&& (sharedTouched
+					|| renderedIds().join(',') === sharedIds.join(','))) {
+				return; // shared board (as left by visitor) stands
 			}
 		}
 		syncFromStore(ids);

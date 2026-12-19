@@ -19,6 +19,8 @@ import { initComparePicker } from
 	'../../wp-content/themes/jaamstore/assets/js/compare-picker.js';
 import { initCompareTray } from
 	'../../wp-content/themes/jaamstore/assets/js/compare-tray.js';
+import { initComparePage } from
+	'../../wp-content/themes/jaamstore/assets/js/compare.js';
 import { createToast } from
 	'../../wp-content/themes/jaamstore/assets/js/ui/toast.js';
 
@@ -541,12 +543,159 @@ describe('items 2/3/5/6: orders', () => {
 		expect(rail.hidden).toBe(false);
 		expect(railGrid.querySelector('[data-wish-suggest="9"]')).not.toBeNull();
 	});
+	it('fix3: wishlist rail re-addable after add then delete to empty', async () => {
+		const grid = el('div', { 'data-wishlist-grid': '' });
+		const railGrid = el('div', { 'data-wishlist-suggestion-grid': '' });
+		const rail = el('section', { 'data-wishlist-suggestions': '', hidden: true }, [railGrid]);
+		const wishlist = el('div', { id: 'jaam-wishlist' }, [
+			grid, el('p', { 'data-wishlist-empty': '', hidden: true }),
+			el('p', { 'data-wishlist-error': '' }), rail,
+		]);
+		const counter = el('span', { 'data-wishlist-count': '' });
+		const rootEl = el('div', {}, [wishlist, counter]);
+		let ids = [];
+		const card9 = { id: 9, title: 'پیشنهادی', url: '/p/9', type: 'simple',
+			purchasable: true, price: { is_inquiry: false, price_toman: 100 } };
+		const store = {
+			load: vi.fn(async () => ({ wishlist: { ids: [...ids] } })),
+			refreshState: vi.fn(async () => ({ wishlist: { ids: [...ids] } })),
+			getState: () => ({ wishlist: { ids: [...ids] } }),
+			api: vi.fn(async (path) => (String(path).includes('in_stock=1')
+				? { items: [card9] } : { items: [card9] })),
+			toggleWishlist: vi.fn(async (id) => {
+				ids = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
+				return { ids: [...ids] };
+			}),
+			addToCart: vi.fn(async () => ({})),
+		};
+		await bootOrders(rootEl, store);
+		const suggest = railGrid.querySelector('[data-wish-suggest="9"]');
+		expect(suggest).not.toBeNull();
+		suggest.dispatch('click');
+		await flush();
+		expect(ids).toEqual([9]);
+		expect(rail.hidden).toBe(true);
+		grid.querySelector('[data-wish-remove="9"]').dispatch('click');
+		await flush();
+		expect(ids).toEqual([]);
+		expect(rail.hidden).toBe(false);
+		// Rail button must be live again, not stuck "added".
+		expect(suggest.getAttribute('aria-pressed')).toBe('false');
+		expect(suggest.getAttribute('aria-disabled')).toBeNull();
+		expect(suggest.textContent).toBe('افزودن به علاقه‌مندی‌ها');
+		suggest.dispatch('click');
+		await flush();
+		expect(ids).toEqual([9]);
+		expect(store.toggleWishlist).toHaveBeenCalledTimes(3);
+	});
 	it('cart pending uses aria-disabled; transfer uses refreshState', () => {
 		const orders = js('orders.js');
 		expect(orders).not.toMatch(/\.disabled\s*=/);
 		expect(orders).toContain('store.refreshState()');
 		expect(read(`${theme}/page-templates/template-wishlist.php`))
 			.toContain('data-wishlist-suggestions');
+	});
+});
+
+/* ---------- Fix round 3 items 1/3 ---------- */
+describe('fix3: tray focus/busy + shared board pre-load remove', () => {
+	it('tray: busy disables all removes; removing last moves focus out', async () => {
+		const list = el('div', { 'data-tray-products': '' });
+		const trayEl = el('section', { 'data-compare-tray': '', 'data-rest-base': '/r' }, [
+			el('strong', { 'data-tray-counter': '' }), list,
+			el('button', { 'data-tray-clear': '' }),
+			el('button', { 'data-tray-toggle': '' }),
+		]);
+		const trigger = el('button', { 'data-jaam-compare': '' });
+		const doc = makeDoc(el('div', {}, [trigger, trayEl]));
+		let ids = [1, 2]; const subs = [];
+		const pending = [];
+		const store = {
+			getState: () => ({ compare: { ids: [...ids] } }),
+			subscribe: (fn) => { subs.push(fn); return () => {}; },
+			toggleCompare: vi.fn((id) => {
+				const d = deferred(); pending.push({ id, d }); return d.promise;
+			}),
+			clearCompare: vi.fn(async () => { ids = []; }),
+		};
+		initCompareTray(trayEl, {
+			document: doc, store,
+			fetch: vi.fn(async () => ({ ok: true, json: async () => ({ data: { items: [] } }) })),
+			sessionStorage: { getItem: () => null, setItem: () => {} },
+		});
+		await flush();
+		const remove1 = list.querySelector('[data-tray-remove="1"]');
+		remove1.focus();
+		remove1.dispatch('click');
+		// Second remove + clear are visibly aria-disabled while busy.
+		expect(list.querySelector('[data-tray-remove="2"]')
+			.getAttribute('aria-disabled')).toBe('true');
+		expect(trayEl.querySelector('[data-tray-clear]')
+			.getAttribute('aria-disabled')).toBe('true');
+		list.querySelector('[data-tray-remove="2"]').dispatch('click');
+		expect(store.toggleCompare).toHaveBeenCalledTimes(1);
+		ids = [2]; subs.forEach((f) => f({ compare: { ids } }));
+		pending[0].d.resolve({ ids });
+		await flush();
+		const remove2 = list.querySelector('[data-tray-remove="2"]');
+		expect(remove2.getAttribute('aria-disabled')).toBeNull();
+		remove2.focus();
+		remove2.dispatch('click');
+		ids = []; subs.forEach((f) => f({ compare: { ids } }));
+		pending[1].d.resolve({ ids });
+		await flush();
+		expect(trayEl.hidden).toBe(true);
+		expect(doc.activeElement).toBe(trigger);
+	});
+	it('?ids=: remove before initial Store load keeps rest of board', async () => {
+		const mkDynamic = (boardIds) => el('div', { 'data-compare-dynamic': '' }, [
+			el('div', { 'data-board-ids': boardIds }),
+			...boardIds.split(',').filter(Boolean).map((id) =>
+				el('button', { 'data-compare-remove': id })),
+		]);
+		const page = el('main', { 'data-compare-page': '', 'data-compare-url': 'http://x/compare/?ids=5,9' },
+			[mkDynamic('5,9')]);
+		const doc = makeDoc(page);
+		const subs = [];
+		const store = {
+			getState: () => ({ compare: { ids: [] }, loaded: false }),
+			subscribe: (fn) => { subs.push(fn); return () => {}; },
+			toggleCompare: vi.fn(async () => ({ ids: [] })),
+			addToCart: vi.fn(async () => ({})),
+		};
+		const urls = [];
+		const fetchFn = vi.fn(async (url) => {
+			urls.push(String(url));
+			return { ok: true, text: async () => String(url) };
+		});
+		class P {
+			parseFromString(html) {
+				const ids = new URL(html).searchParams.get('ids') || '';
+				return { querySelector: () => mkDynamic(ids) };
+			}
+		}
+		vi.stubGlobal('window', { addEventListener: vi.fn() });
+		vi.stubGlobal('location', { href: 'http://x/compare/?ids=5,9' });
+		vi.stubGlobal('history', { replaceState: vi.fn() });
+		vi.stubGlobal('navigator', { onLine: true });
+		initComparePage(page, { document: doc, store, toast: { show: vi.fn() }, fetch: fetchFn, DOMParser: P });
+		await flush();
+		// Visitor removes shared 9 before Store initial load lands.
+		page.querySelector('[data-compare-remove="9"]').dispatch('click');
+		await flush();
+		expect(urls).toHaveLength(1);
+		expect(urls[0]).toContain('ids=5');
+		expect(page.querySelector('[data-board-ids]').dataset.boardIds).toBe('5');
+		// Initial load: visitor list empty — rest of shared board stays.
+		subs.forEach((f) => f({ compare: { ids: [] }, loaded: true }));
+		await flush();
+		expect(urls).toHaveLength(1);
+		expect(page.querySelector('[data-board-ids]').dataset.boardIds).toBe('5');
+		// Later real Store change still syncs normally.
+		subs.forEach((f) => f({ compare: { ids: [7] }, loaded: true }));
+		await flush();
+		expect(urls).toHaveLength(2);
+		expect(urls[1]).toContain('ids=7');
 	});
 });
 
@@ -574,19 +723,30 @@ describe('item 8/10: JS budget honesty', () => {
 		}
 		return sizeCache.get(rel);
 	};
-	const graph = (entry) => {
+	// Chunk graph, not size(file) (fix round 3 item 5): static
+	// imports always; dynamic import() only when walking a
+	// lazy/auto chunk itself (its sub-chunks are session cost),
+	// never from a first-load entry (that is the lazy boundary).
+	const graph = (entry, dynamic = false) => {
 		const seen = new Set(); const queue = [entry];
 		while (queue.length) {
 			const file = queue.pop();
 			if (seen.has(file)) continue;
 			seen.add(file);
 			const src = read(`${theme}/${file}`).replace(/\/\*[\s\S]*?\*\//g, '');
-			const re = /(?:^|\n)\s*(?:import|export)\s+(?:[^'";]*?\sfrom\s*)?'(\.[^']+)'/g;
-			for (const m of src.matchAll(re)) {
-				queue.push(posix.normalize(posix.join(posix.dirname(file), m[1].split('?')[0])));
+			const res = [/(?:^|\n)\s*(?:import|export)\s+(?:[^'";]*?\sfrom\s*)?'(\.[^']+)'/g];
+			if (dynamic) res.push(/\bimport\(\s*'(\.[^']+)'/g);
+			for (const re of res) {
+				for (const m of src.matchAll(re)) {
+					queue.push(posix.normalize(posix.join(posix.dirname(file), m[1].split('?')[0])));
+				}
 			}
 		}
 		return [...seen];
+	};
+	const lazyBudgets = {
+		'header-search': 4600, megamenu: 1900, 'archive-render': 4100,
+		'compare-tray': 1900, 'compare-picker': 3000, 'ui/modal': 2400,
 	};
 	const sum = (files) => [...new Set(files)].reduce((a, f) => a + size(f), 0);
 	// First load = static graph + auto Store (state routes)
@@ -609,17 +769,32 @@ describe('item 8/10: JS budget honesty', () => {
 		expect(enqueue).toContain('TRAY_CHUNK');
 		expect(read(`${theme}/inc/Setup/ClientConfig.php`)).toContain('isTrayRoute($route, $context)');
 		for (const [route, cfg] of Object.entries(routes)) {
-			const first = sum(cfg.entries.flatMap((e) => graph(`assets/js/${e}.js`)))
-				+ (cfg.state ? size('assets/js/store.js') : 0)
-				+ (cfg.tray ? size('assets/js/compare-tray.js') : 0);
+			const firstFiles = new Set([
+				...cfg.entries.flatMap((e) => graph(`assets/js/${e}.js`)),
+				...(cfg.state ? graph('assets/js/store.js', true) : []),
+				...(cfg.tray ? graph('assets/js/compare-tray.js', true) : []),
+			]);
+			const first = sum([...firstFiles]);
 			expect(first, `${route} first-load`).toBeLessThanOrEqual(cfg.cap);
-			if (route === 'archive' || route === 'single') {
-				// Safe margin: no silent entry drop on next growth.
+			if (['archive', 'single', 'wishlist'].includes(route)) {
+				// Safe margin locked (wishlist 457 at audit r3):
+				// no silent entry drop on next growth.
 				expect(cfg.cap - first, `${route} margin`).toBeGreaterThanOrEqual(448);
 			}
-			const session = first + cfg.lazy.reduce(
-				(acc, name) => acc + size(`assets/js/${name}.js`), 0);
-			expect(session, `${route} session`).toBeLessThanOrEqual(cfg.ceiling);
+			// Session + per-chunk budget on the deduped lazy
+			// graph relative to first load: a future import in
+			// any lazy chunk is charged, deps already loaded
+			// are not double-counted.
+			const sessionFiles = new Set(firstFiles);
+			for (const name of cfg.lazy) {
+				const chunk = graph(`assets/js/${name}.js`, true);
+				const incremental = sum(chunk.filter((f) => !firstFiles.has(f)));
+				expect(incremental, `${route}/${name} lazy graph`)
+					.toBeLessThanOrEqual(lazyBudgets[name]);
+				chunk.forEach((f) => sessionFiles.add(f));
+			}
+			expect(sum([...sessionFiles]), `${route} session`)
+				.toBeLessThanOrEqual(cfg.ceiling);
 		}
 	});
 	it('megamenu/modal/search are intent-lazy, never auto', () => {
@@ -637,15 +812,23 @@ describe('item 8/10: JS budget honesty', () => {
 		// Store modulepreload on state routes only (item 10).
 expect(enqueue).toContain('ClientConfig::storePreloadPath($route)');
 	});
-	it('every lazy chunk within its hard budget', () => {
-		const budgets = {
-			'header-search': 4600, megamenu: 1900, 'archive-render': 4100,
-			'compare-tray': 1900, 'compare-picker': 3000, 'ui/modal': 2400,
-		};
+	it('every lazy chunk within its hard budget (graph, not file)', () => {
 		const enqueue = read(`${theme}/inc/Setup/Enqueue.php`);
-		for (const [name, budget] of Object.entries(budgets)) {
+		for (const [name, budget] of Object.entries(lazyBudgets)) {
 			expect(enqueue).toContain(`'assets/js/${name}.js' => ${budget}`);
-			expect(size(`assets/js/${name}.js`), name).toBeLessThanOrEqual(budget);
 		}
+		// Tray is auto-charged, not in a route lazy list: its
+		// whole chunk graph must fit its hard budget.
+		expect(sum(graph('assets/js/compare-tray.js', true)), 'compare-tray graph')
+			.toBeLessThanOrEqual(lazyBudgets['compare-tray']);
+		// Mechanism proof: picker graph really carries its deps
+		// (a new import would be charged), while main's static
+		// graph stops at the dynamic lazy boundary.
+		const picker = graph('assets/js/compare-picker.js', true);
+		expect(picker).toContain('assets/js/compare-store.js');
+		expect(picker).toContain('assets/js/catalog-client.js');
+		expect(sum(picker)).toBeGreaterThan(size('assets/js/compare-picker.js'));
+		expect(graph('assets/js/main.js')).not.toContain('assets/js/ui/modal.js');
+		expect(graph('assets/js/main.js', true)).toContain('assets/js/ui/modal.js');
 	});
 });

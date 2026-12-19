@@ -149,6 +149,68 @@ if (!function_exists('WC')) {
         return $GLOBALS['jaam_fix1_wc'] ?? null;
     }
 }
+if (!class_exists('WC_Coupon')) {
+    // Registry-backed coupon stub (fix3 #8 sweep tests):
+    // $GLOBALS['jaam_fix3_coupons'][code|id] = Phase6Fix2Coupon
+    // plus 'id' entry per code in jaam_fix3_coupon_ids.
+    class WC_Coupon
+    {
+        private ?object $inner = null;
+        private int $cid = 0;
+        public function __construct($idOrCode = 0)
+        {
+            $reg = $GLOBALS['jaam_fix3_coupons'] ?? [];
+            if (is_int($idOrCode)) {
+                $this->cid = $idOrCode;
+                $this->inner = $reg[$idOrCode] ?? null;
+            } else {
+                $this->cid = (int) (($GLOBALS['jaam_fix3_coupon_ids']
+                    ?? [])[(string) $idOrCode] ?? 0);
+                $this->inner = $reg[(string) $idOrCode]
+                    ?? ($this->cid ? ($reg[$this->cid] ?? null) : null);
+            }
+        }
+        public function get_id(): int { return $this->cid; }
+        public function get_usage_limit(): int
+        { return $this->inner?->get_usage_limit() ?? 0; }
+        public function get_usage_count(): int
+        { return $this->inner?->get_usage_count() ?? 0; }
+        public function get_usage_limit_per_user(): int
+        { return $this->inner?->get_usage_limit_per_user() ?? 0; }
+        public function get_used_by(): array
+        { return $this->inner?->get_used_by() ?? []; }
+        public function get_code(): string
+        { return $this->inner?->get_code() ?? ''; }
+    }
+}
+if (!function_exists('wc_reserve_stock_for_order')) {
+    function wc_reserve_stock_for_order($order): void
+    {
+        if (!empty($GLOBALS['jaam_fix3_reserve_throws'])) {
+            throw new RuntimeException('reserve transient');
+        }
+    }
+}
+if (!function_exists('wc_release_stock_for_order')) {
+    function wc_release_stock_for_order($order): void {}
+}
+if (!function_exists('wc_display_item_meta')) {
+    function wc_display_item_meta($item): void
+    {
+        echo '<span class="item-meta">meta:' . esc_html($item->get_name())
+            . '</span>';
+    }
+}
+if (!function_exists('wp_kses_post')) {
+    function wp_kses_post(string $text): string { return $text; }
+}
+if (!function_exists('do_action')) {
+    function do_action(string $tag, ...$args): void {}
+}
+if (!function_exists('wp_nonce_field')) {
+    function wp_nonce_field($a, $b, $c = true, $d = true): string
+    { return '<input type="hidden" name="_wpnonce" value="n">'; }
+}
 if (!function_exists('remove_action')) {
     function remove_action(string $tag, $callback, int $priority = 10): bool
     {
@@ -163,6 +225,9 @@ final class Phase6Fix2FakeWpdb
     public string $prefix = 'wp_';
     public array $idem = [];   // "scope|key" => row
     public array $claims = []; // "order|event|channel" => row
+    public $onTransferCopy = null; // race simulator (fix3 #7)
+    public array $tracking = []; // order_id => row (fix3 #8)
+    public bool $couponLockFail = false;
 
     public function prepare(string $sql, ...$args): array
     {
@@ -175,6 +240,9 @@ final class Phase6Fix2FakeWpdb
         if (str_contains($sql, 'jaam_notification_claims')) {
             return $this->claims[$args[0] . '|' . $args[1] . '|' . $args[2]]
                 ?? null;
+        }
+        if (str_contains($sql, 'jaam_order_tracking')) {
+            return $this->tracking[(int) $args[0]] ?? null;
         }
         if (str_contains($sql, 'jaam_idempotency')) {
             return $this->idem[$args[0] . '|' . $args[1]] ?? null;
@@ -198,6 +266,10 @@ final class Phase6Fix2FakeWpdb
                 ? $row['status'] : $row['attempts'];
         }
         if (str_contains($sql, 'GET_LOCK')) {
+            if ($this->couponLockFail
+                && str_contains((string) $args[0], 'jaam_coupon_')) {
+                return 0;
+            }
             return 1;
         }
         return null;
@@ -227,6 +299,11 @@ final class Phase6Fix2FakeWpdb
                     $this->idem[$args[0] . '|' . $row['key']] = $row;
                 }
             }
+            if (is_callable($this->onTransferCopy)) {
+                $cb = $this->onTransferCopy;
+                $this->onTransferCopy = null;
+                $cb($this);
+            }
             return 1;
         }
         if (str_contains($sql, 'INSERT IGNORE INTO wp_jaam_idempotency')) {
@@ -246,7 +323,8 @@ final class Phase6Fix2FakeWpdb
         if (str_contains($sql, 'UPDATE wp_jaam_idempotency')) {
             return $this->updateIdem($sql, $args);
         }
-        if (str_contains($sql, 'DELETE FROM wp_jaam_idempotency')) {
+        if (str_contains($sql, 'DELETE')
+            && str_contains($sql, 'wp_jaam_idempotency')) {
             return $this->deleteIdem($sql, $args);
         }
         if (str_contains($sql, 'INSERT IGNORE INTO wp_jaam_notification_claims')) {
@@ -333,7 +411,8 @@ final class Phase6Fix2FakeWpdb
             }
             return 0;
         }
-        if (str_contains($sql, 'owner_token')) {
+        if (str_contains($sql, 'owner_token')
+            && !str_contains($sql, 'INNER JOIN')) {
             // release: [key, owner]
             foreach ($this->idem as $k => $row) {
                 if ($row['key'] === $args[0]
@@ -346,17 +425,30 @@ final class Phase6Fix2FakeWpdb
             }
             return 0;
         }
-        // transferScope delete: [from] + settled-only condition
+        // transferScope delete (fix3 #7): JOIN form args
+        // [to, from] deletes only copied rows (same key+owner
+        // present in target); legacy [from] form kept for
+        // completeness of the mirror.
+        $join = str_contains($sql, 'INNER JOIN');
+        $from = $join ? $args[1] : $args[0];
         $onlySettled = str_contains($sql, "status = 'completed'");
         $n = 0;
         foreach (array_keys($this->idem) as $k) {
             $row = $this->idem[$k];
-            if ($row['scope'] !== $args[0]) {
+            if ($row['scope'] !== $from) {
                 continue;
             }
             if ($onlySettled && 'completed' !== $row['status']
                 && $row['lease_ts'] > time()) {
                 continue;
+            }
+            if ($join) {
+                $copied = $this->idem[$args[0] . '|' . $row['key']]
+                    ?? null;
+                if (null === $copied
+                    || $copied['owner_token'] !== $row['owner_token']) {
+                    continue;
+                }
             }
             unset($this->idem[$k]);
             $n++;
@@ -443,6 +535,7 @@ final class Phase6Fix2Order
     public array $notes = [];
     public bool $deleted = false;
     public ?bool $updateStatusResult = true;
+    public array $items = [];
     public function __construct(
         public int $id,
         public string $status = 'jaam-awaiting',
@@ -469,7 +562,7 @@ final class Phase6Fix2Order
             return array_map(
                 fn ($c) => new Phase6Fix2CouponItem($c), $this->couponCodes);
         }
-        return [];
+        return $this->items;
     }
     public function get_coupon_codes(): array { return $this->couponCodes; }
     public function get_billing_first_name(): string { return 'Probe'; }
@@ -508,6 +601,9 @@ final class Phase6Fix2ServerTest extends TestCase
         $GLOBALS['jaam_test_options'] = [];
         $GLOBALS['jaam_b_user_id'] = 0;
         unset($GLOBALS['jaam_fix1_orders_handler']);
+        $GLOBALS['jaam_fix3_coupons'] = [];
+        $GLOBALS['jaam_fix3_coupon_ids'] = [];
+        $GLOBALS['jaam_fix3_reserve_throws'] = false;
         $_REQUEST = [];
         $_POST = [];
     }
@@ -631,6 +727,38 @@ final class Phase6Fix2ServerTest extends TestCase
         self::assertSame('02112345678', $landline->phone);
     }
 
+    // ---- fix3 #6 Woo-allowed separators keep mobile identity ----
+    public function testWooSeparatorMobilesNormalizeAndCount(): void
+    {
+        foreach (['0912.345.6789', '0912/345/6789', '0912_345_6789',
+                  "0912\t345\t6789", '0912#345#6789',
+                  '+98.912.345.6789', '+98/912/345/6789'] as $form) {
+            self::assertSame('09123456789',
+                OrderInput::normalizeMobile($form), $form);
+        }
+        // Legacy dotted row: counted, and a repeat with the
+        // dotted form + fresh email (mode-2 guest) is blocked.
+        $legacy = new Phase6Fix2Order(2, 'completed',
+            '0912.345.6789', 'old@example.test', ['once']);
+        $this->ordersHandler([$legacy]);
+        self::assertContains('0912.345.6789',
+            CouponUsageGuard::mobileForms('09123456789'));
+        self::assertSame(1, CouponUsageGuard::countGuestUsage(
+            $this->db, 'once', 'mobile:09123456789', true, 1));
+        $coupon = new Phase6Fix2Coupon(perUser: 1, usedBy: []);
+        self::assertTrue(CouponUsageGuard::usageExceeded(
+            $this->db, $coupon, 0, '0912.345.6789',
+            'fresh@example.test'));
+        // Write path canonicalizes; trace compares normalized
+        // on both sides, so dotted stored/input both match.
+        $order = new Phase6Fix2Order(3, 'pending', '0912.345.6789');
+        CouponUsageGuard::normalizeOrderPhone($order);
+        self::assertSame('09123456789', $order->phone);
+        self::assertSame(
+            OrderInput::normalizeMobile('0912.345.6789'),
+            OrderInput::normalizeMobile($legacy->phone));
+    }
+
     // ---- #13 scope transfer never orphans a live claim ----
     public function testTransferKeepsLiveClaimAndOwnerCompletes(): void
     {
@@ -675,6 +803,32 @@ final class Phase6Fix2ServerTest extends TestCase
             $this->db->idem['user:88|' . $key]['status']);
     }
 
+    // ---- fix3 #7 transfer race: completed between copy/delete ----
+    public function testTransferRaceCompletedRowNotDeleted(): void
+    {
+        $store = new IdempotencyStore($this->db);
+        $key = '123e4567-e89b-42d3-a456-426614174002';
+        $claim = $store->claim('guest:race', 'orders', $key,
+            IdempotencyStore::bodyHash(['a' => 3]));
+        self::assertSame('claimed', $claim['outcome']);
+        // Guest request completes between INSERT..SELECT and
+        // DELETE: row was live at copy time, so not copied.
+        $this->db->onTransferCopy = static function ($db) use ($key) {
+            $db->idem['guest:race|' . $key]['status'] = 'completed';
+            $db->idem['guest:race|' . $key]['response_redacted']
+                = '{"order_id":7}';
+        };
+        self::assertTrue($store->transferScope('guest:race', 'user:99'));
+        self::assertArrayHasKey('guest:race|' . $key, $this->db->idem);
+        self::assertArrayNotHasKey('user:99|' . $key, $this->db->idem);
+        // Next login transfer copies then deletes it.
+        self::assertTrue($store->transferScope('guest:race', 'user:99'));
+        self::assertArrayNotHasKey('guest:race|' . $key, $this->db->idem);
+        $replay = $store->claim('user:99', 'orders', $key,
+            IdempotencyStore::bodyHash(['a' => 3]));
+        self::assertSame('replay', $replay['outcome']);
+    }
+
     // ---- #14 publish boundary ----
     public function testDiscardDraftNeverDeletesPublished(): void
     {
@@ -692,6 +846,62 @@ final class Phase6Fix2ServerTest extends TestCase
         self::assertTrue($draft->deleted);
     }
 
+    // ---- fix3 #8 sweep transient failure keeps complete draft ----
+    private function sweepDraft(int $id): array
+    {
+        $order = new Phase6Fix2Order($id, 'checkout-draft',
+            '09123456789', 'a@example.test', ['once']);
+        $order->items = [new Phase6Fix2CouponItem('x')];
+        $order->meta[\JaamStoreCore\Orders\StockReservation::META_EXPIRES_AT]
+            = time() + 3600;
+        $GLOBALS['jaam_r3a_orders'][$id] = $order;
+        $this->db->tracking[$id] = ['order_id' => $id,
+            'code_last4' => '1234'];
+        $key = 'key-' . $id;
+        $this->db->idem['guest:s|' . $key] = [
+            'scope' => 'guest:s', 'key' => $key,
+            'status' => 'in_progress', 'order_id' => $id,
+            'owner_token' => 'owner-' . $id,
+            'lease_ts' => time() - 60, 'response_redacted' => null];
+        $row = ['scope' => 'guest:s', 'idempotency_key' => $key,
+            'order_id' => $id, 'owner_token' => 'owner-' . $id,
+            'lease_expires_at' => gmdate('Y-m-d H:i:s', time() - 60)];
+        $coupon = new Phase6Fix2Coupon(perUser: 1);
+        $GLOBALS['jaam_fix3_coupons'] = ['once' => $coupon, 5 => $coupon];
+        $GLOBALS['jaam_fix3_coupon_ids'] = ['once' => 5];
+        $this->ordersHandler([]);
+        return [$order, $row];
+    }
+
+    public function testSweepTransientKeepsDraftExceededDeletes(): void
+    {
+        $recover = new ReflectionMethod(
+            PublishRecoverySweep::class, 'recoverDraft');
+        $recover->setAccessible(true);
+        // Coupon lock timeout: draft + record stay for next sweep.
+        [$order, $row] = $this->sweepDraft(41);
+        $this->db->couponLockFail = true;
+        $recover->invoke(null, $this->db, 'wp_jaam_idempotency', $row);
+        self::assertFalse($order->deleted);
+        self::assertSame('checkout-draft', $order->status);
+        self::assertArrayHasKey('guest:s|key-41', $this->db->idem);
+        // Reservation exception: same, never deleted.
+        [$order2, $row2] = $this->sweepDraft(42);
+        $this->db->couponLockFail = false;
+        $GLOBALS['jaam_fix3_reserve_throws'] = true;
+        $recover->invoke(null, $this->db, 'wp_jaam_idempotency', $row2);
+        self::assertFalse($order2->deleted);
+        self::assertSame('checkout-draft', $order2->status);
+        self::assertArrayHasKey('guest:s|key-42', $this->db->idem);
+        // Definitive cap exceeded: discarded as before.
+        [$order3, $row3] = $this->sweepDraft(43);
+        $GLOBALS['jaam_fix3_reserve_throws'] = false;
+        $full = new Phase6Fix2Coupon(usageLimit: 1, usageCount: 1);
+        $GLOBALS['jaam_fix3_coupons'] = ['once' => $full, 5 => $full];
+        $recover->invoke(null, $this->db, 'wp_jaam_idempotency', $row3);
+        self::assertTrue($order3->deleted);
+    }
+
     // ---- #15 REST batch gate + bulk action2 ----
     public function testBatchGateAllVersions(): void
     {
@@ -704,7 +914,7 @@ final class Phase6Fix2ServerTest extends TestCase
             public function get_method(): string { return 'POST'; }
             public function get_param($k) { return $this->params[$k] ?? null; }
         };
-        foreach (['v1', 'v2', 'v3'] as $v) {
+        foreach (['v1', 'v2', 'v3', 'v4'] as $v) {
             $err = OrderGates::restPreDispatch(null, null,
                 $mk("/wc/{$v}/orders/batch",
                     ['create' => [['status' => 'refunded']]]));
@@ -936,6 +1146,92 @@ final class Phase6Fix2ServerTest extends TestCase
         $second = PaymentReturnHandler::receivedText('thanks', $order);
         self::assertStringNotContainsString('JM-ABCDEF1234', $second);
         unset($GLOBALS['jaam_fix1_wc']);
+    }
+
+    // ---- fix3 #9 wc/v4 orders + standalone refunds gate ----
+    public function testV4OrdersAndRefundsGate(): void
+    {
+        $GLOBALS['jaam_c_test_caps'] = $GLOBALS['jaam_a_caps'] = [];
+        $mk = static fn (string $route, string $method, array $params)
+            => new class($route, $method, $params) {
+                public function __construct(private string $route,
+                    private string $method, private array $params) {}
+                public function get_route(): string { return $this->route; }
+                public function get_method(): string { return $this->method; }
+                public function get_param($k)
+                { return $this->params[$k] ?? null; }
+            };
+        self::assertNotNull(OrderGates::restPreDispatch(null, null,
+            $mk('/wc/v4/orders', 'POST', ['status' => 'refunded'])));
+        $order = new Phase6Fix2Order(31, 'processing');
+        $GLOBALS['jaam_r3a_orders'][31] = $order;
+        self::assertNotNull(OrderGates::restPreDispatch(null, null,
+            $mk('/wc/v4/orders/31', 'PUT', ['status' => 'refunded'])));
+        self::assertSame('processing', $order->status);
+        self::assertNotNull(OrderGates::restPreDispatch(null, null,
+            $mk('/wc/v4/refunds', 'POST', ['order_id' => 31])));
+        self::assertNotNull(OrderGates::restPreDispatch(null, null,
+            $mk('/wc/v4/refunds/9', 'DELETE', [])));
+        self::assertNull(OrderGates::restPreDispatch(null, null,
+            $mk('/wc/v4/refunds', 'GET', [])));
+        self::assertNull(OrderGates::restPreDispatch(null, null,
+            $mk('/wc/v4/orders', 'POST', ['status' => 'pending'])));
+        $GLOBALS['jaam_c_test_caps'] = $GLOBALS['jaam_a_caps']
+            = ['jaam_refund_orders'];
+        self::assertNull(OrderGates::restPreDispatch(null, null,
+            $mk('/wc/v4/refunds', 'POST', ['order_id' => 31])));
+    }
+
+    // ---- fix3 #10 form-pay Woo item filters + meta ----
+    public function testFormPayItemFiltersAndMeta(): void
+    {
+        $mkItem = static fn (string $name, int $qty) => new class($name, $qty) {
+            public function __construct(private string $name,
+                private int $qty) {}
+            public function get_name(): string { return $this->name; }
+            public function get_quantity(): int { return $this->qty; }
+        };
+        $order = new class($mkItem) {
+            public function __construct(private $mk) {}
+            public function get_order_item_totals(): array { return []; }
+            public function has_status($s): bool { return false; }
+            public function get_items(): array
+            {
+                return [1 => ($this->mk)('Visible', 2),
+                        2 => ($this->mk)('Hidden', 1)];
+            }
+            public function get_formatted_line_subtotal($i): string
+            { return '100'; }
+            public function needs_payment(): bool { return true; }
+        };
+        $GLOBALS['jaam_a_filters'] = [
+            'woocommerce_order_item_visible' =>
+                static fn ($v, $item) => 'Hidden' !== $item->get_name(),
+            'woocommerce_order_item_name' =>
+                static fn ($v) => $v . '!',
+            'woocommerce_order_item_class' =>
+                static fn ($v) => $v . ' custom',
+            'woocommerce_order_item_quantity_html' =>
+                static fn ($v, $item) => '<em>qty</em>',
+            'woocommerce_no_available_payment_methods_message' =>
+                'No gateway (filtered)',
+        ];
+        $available_gateways = [];
+        $order_button_text = 'Pay';
+        try {
+            ob_start();
+            include dirname(__DIR__, 2)
+                . '/wp-content/themes/jaamstore/woocommerce/checkout/form-pay.php';
+            $html = (string) ob_get_clean();
+        } finally {
+            unset($GLOBALS['jaam_a_filters']);
+        }
+        self::assertStringContainsString('Visible!', $html);
+        self::assertStringNotContainsString('Hidden', $html);
+        self::assertStringContainsString('order_item custom', $html);
+        self::assertStringContainsString('<em>qty</em>', $html);
+        self::assertStringContainsString('meta:Visible', $html);
+        self::assertStringContainsString('No gateway (filtered)', $html);
     }
 
     public function testNoteEnabledGateAndStoreModeGuard(): void

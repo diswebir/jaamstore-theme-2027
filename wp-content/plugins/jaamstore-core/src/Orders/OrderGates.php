@@ -165,8 +165,11 @@ final class OrderGates
     }
 
     /**
-     * REST wc/v3 orders/refunds pre-dispatch (batch sub-requests
-     * pass through dispatch and this filter too).
+     * REST wc/v1-v4 orders/refunds pre-dispatch (batch
+     * sub-requests pass through dispatch and this filter too).
+     * v4 (pinned Woo, feature default off, fix3 #9) adds
+     * standalone /wc/v4/refunds — gated here before the
+     * feature can be enabled by an update/plugin.
      *
      * @param mixed $result
      * @param mixed $server
@@ -187,11 +190,27 @@ final class OrderGates
         // here, whole request rejected with zero change (a
         // batch-create refunded otherwise leaves a created
         // pending order behind the backstop throw).
-        if (preg_match('#^/wc/v[123]/orders/batch$#', $route)) {
+        if (preg_match('#^/wc/v[1234]/orders/batch$#', $route)) {
             return self::restBatchPreCheck($request, $route);
         }
+        // Standalone v4 refunds collection/item (fix3 #9):
+        // create/delete needs the refund capability, same as
+        // the nested v1-v3 refund route below.
+        if (preg_match('#^/wc/v4/refunds(?:/(\d+))?$#', $route)) {
+            if (in_array($method, ['POST', 'DELETE'], true)
+                && !self::canRefund()
+                && !self::$systemRefundContext) {
+                AuditLog::record('refund_attempt_rejected',
+                    function_exists('get_current_user_id')
+                        ? (int) get_current_user_id() : 0,
+                    ['route' => $route],
+                    'order', (int) $request->get_param('order_id'));
+                return self::restError('refund_capability');
+            }
+            return $result;
+        }
         if (!preg_match(
-            '#^/wc/v[123]/orders(?:/(\d+))?(?:/refunds(?:/(\d+))?)?$#',
+            '#^/wc/v[1234]/orders(?:/(\d+))?(?:/refunds(?:/(\d+))?)?$#',
             $route, $m)) {
             return $result;
         }

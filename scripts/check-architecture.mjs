@@ -40,8 +40,13 @@ function walk(dir, out = []) {
 }
 
 
-// PHP module edges from use statements + fully-qualified
-// JaamStoreCore\<Module>\ references (comments stripped).
+// PHP module edges from every dependency form (fix3 #11):
+// use JaamStoreCore\<Module>\Class, namespace import
+// use JaamStoreCore\<Module>; (no trailing separator),
+// grouped use JaamStoreCore\{<Module>\Class, ...}, fully
+// qualified references, and string class names with single
+// or escaped double backslashes ('JaamStoreCore\\\\Api\\\\X'
+// as written in PHP source). Comments stripped.
 export function phpModuleEdges(coreSrc) {
   const edges = new Map();
   for (const mod of readdirSync(coreSrc, { withFileTypes: true })
@@ -51,8 +56,21 @@ export function phpModuleEdges(coreSrc) {
       const text = readFileSync(file, 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/^\s*\/\/.*$/gm, '');
-      for (const m of text.matchAll(/JaamStoreCore\\([A-Za-z]+)\\/g)) {
-        if (m[1] !== mod) edges.get(mod).add(m[1]);
+      const add = (dep) => {
+        if (dep && dep !== mod) edges.get(mod).add(dep);
+      };
+      for (const m of text.matchAll(
+        /JaamStoreCore\\{1,2}([A-Za-z]+)(?:\\{1,2}|[;,\s)'"])/g)) {
+        add(m[1]);
+      }
+      for (const m of text.matchAll(
+        /\buse\s+(?:function\s+|const\s+)?JaamStoreCore\\\{([^}]+)\}/g)) {
+        for (const entry of m[1].split(',')) {
+          const dep = entry.trim()
+            .replace(/^(?:function|const)\s+/, '')
+            .match(/^([A-Za-z]+)(?:\\|\s|$)/);
+          if (dep) add(dep[1]);
+        }
       }
     }
   }

@@ -180,6 +180,29 @@ final class Phase6AFakeWpdb
             $this->idem[$k]['lease_ts'] = strtotime($args[1]);
             return 1;
         }
+        if (str_contains($sql, 'DELETE g FROM wp_jaam_idempotency')) {
+            // transferScope fix3 #7 JOIN delete: args [to, from],
+            // only copied rows (same key+owner in target) that
+            // are settled (completed or lease expired).
+            $n = 0;
+            foreach (array_keys($this->idem) as $k) {
+                $row = $this->idem[$k];
+                if ($row['scope'] !== $args[1]
+                    || ('completed' !== $row['status']
+                        && $row['lease_ts'] > time())) {
+                    continue;
+                }
+                $copied = $this->idem[$args[0] . '|' . $row['key']]
+                    ?? null;
+                if (null === $copied
+                    || $copied['owner_token'] !== $row['owner_token']) {
+                    continue;
+                }
+                unset($this->idem[$k]);
+                $n++;
+            }
+            return $n;
+        }
         if (str_contains($sql, 'DELETE FROM wp_jaam_idempotency')
             && str_contains($sql, 'owner_token')) {
             unset($this->idem[$args[0] . '|' . $args[1]]);

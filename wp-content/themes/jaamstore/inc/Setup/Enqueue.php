@@ -373,7 +373,7 @@ final class Enqueue
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+b470d13a';
+    public const ASSET_VERSION = '1.0.0+1d7844d3';
 
     /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';

@@ -49,7 +49,7 @@
         return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
       });
   };
-  var errorText = function (err) {
+  var errText = function (err) {
     if (!navigator.onLine) {
       return 'اتصال اینترنت قطع است؛ تغییری اعمال نشد.';
     }
@@ -70,26 +70,26 @@
   };
 
   /* ---------- Cart (T18) ---------- */
-  var cartRoot = document.getElementById('jaam-cart');
-  if (cartRoot) {
+  var root = document.getElementById('jaam-cart');
+  if (root) {
     var pending = false;
     var setPending = function (value) {
       pending = value;
-      cartRoot.querySelectorAll('[data-cart-item] button')
+      root.querySelectorAll('[data-cart-item] button')
         .forEach(function (b) { setBusy(b, value); });
-      if (!value) refreshQtyButtons();
+      if (!value) refreshQty();
     };
-    var refreshQtyButtons = function () {
-      cartRoot.querySelectorAll('[data-cart-item]').forEach(
+    var refreshQty = function () {
+      root.querySelectorAll('[data-cart-item]').forEach(
         function (row) {
-          var qty = parseQty(row);
+          var qty = qtyOf(row);
           var dec = row.querySelector('[data-cart-dec]');
           var inc = row.querySelector('[data-cart-inc]');
           setBusy(dec, qty <= 1);
           setBusy(inc, qty >= 20);
         });
     };
-    var parseQty = function (row) {
+    var qtyOf = function (row) {
       return parseInt(row.querySelector('[data-cart-qty]')
         .textContent.replace(/[۰-۹]/g, function (d) {
           return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
@@ -105,7 +105,7 @@
         && document.activeElement.closest
         ? document.activeElement.closest('[data-cart-item]') : null;
       var removedFocused = false;
-      cartRoot.querySelectorAll('[data-cart-item]').forEach(
+      root.querySelectorAll('[data-cart-item]').forEach(
         function (row) {
           var item = byKey[row.getAttribute('data-cart-item')];
           if (!item) {
@@ -120,11 +120,11 @@
             line.textContent = money(item.line_total_toman);
           }
         });
-      var subtotal = cartRoot.querySelector('[data-cart-subtotal]');
-      var total = cartRoot.querySelector('[data-cart-total]');
+      var subtotal = root.querySelector('[data-cart-subtotal]');
+      var total = root.querySelector('[data-cart-total]');
       if (subtotal) subtotal.textContent = money(cart.subtotal_toman);
       if (total) total.textContent = money(cart.total_toman);
-      var discount = cartRoot.querySelector('[data-cart-discount]');
+      var discount = root.querySelector('[data-cart-discount]');
       if (cart.discount_toman > 0) {
         if (!discount && total) {
           var wrap = document.createElement('div');
@@ -141,51 +141,51 @@
       } else if (discount) {
         discount.closest('.cost-line').hidden = true;
       }
-      refreshQtyButtons();
+      refreshQty();
       if (!cart.items || cart.items.length === 0) {
-        var itemsBox = cartRoot.querySelector('.cart-items');
+        var itemsBox = root.querySelector('.cart-items');
         if (itemsBox && !itemsBox.querySelector('[data-cart-empty]')) {
           itemsBox.innerHTML = '<p data-cart-empty tabindex="-1">'
             + 'سبد خرید شما خالی است.</p>';
         }
-        var checkoutLink = cartRoot.querySelector(
+        var checkoutLink = root.querySelector(
           '.summary-box a.button');
         if (checkoutLink) {
           checkoutLink.setAttribute('aria-disabled', 'true');
           checkoutLink.removeAttribute('href');
         }
-        var emptyEl = cartRoot.querySelector('[data-cart-empty]');
+        var emptyEl = root.querySelector('[data-cart-empty]');
         if (emptyEl) emptyEl.focus();
       } else if (removedFocused) {
-        var next = cartRoot.querySelector(
+        var next = root.querySelector(
           '[data-cart-item] [data-cart-remove]')
-          || cartRoot.querySelector('.summary-box a.button');
+          || root.querySelector('.summary-box a.button');
         if (next) next.focus();
       }
     };
     var mutate = function (row, quantity) {
       if (pending) return Promise.resolve();
       setPending(true);
-      var errorEl = row.querySelector('[data-cart-error]');
-      if (errorEl) errorEl.textContent = '';
+      var errEl = row.querySelector('[data-cart-error]');
+      if (errEl) errEl.textContent = '';
       return store.updateCartItem(
         row.getAttribute('data-cart-item'), quantity)
         .then(applyCart)
         .catch(function (err) {
-          if (errorEl) errorEl.textContent = errorText(err);
+          if (errEl) errEl.textContent = errText(err);
         })
         .finally(function () { setPending(false); });
     };
-    cartRoot.querySelectorAll('[data-cart-item]').forEach(function (row) {
+    root.querySelectorAll('[data-cart-item]').forEach(function (row) {
       var inc = row.querySelector('[data-cart-inc]');
       var dec = row.querySelector('[data-cart-dec]');
       var remove = row.querySelector('[data-cart-remove]');
       var wish = row.querySelector('[data-cart-wishlist]');
       if (inc) inc.addEventListener('click', function () {
-        if (parseQty(row) < 20) mutate(row, parseQty(row) + 1);
+        if (qtyOf(row) < 20) mutate(row, qtyOf(row) + 1);
       });
       if (dec) dec.addEventListener('click', function () {
-        if (parseQty(row) > 1) mutate(row, parseQty(row) - 1);
+        if (qtyOf(row) > 1) mutate(row, qtyOf(row) - 1);
       });
       if (remove) remove.addEventListener('click', function () {
         mutate(row, 0);
@@ -195,7 +195,7 @@
         var productId = parseInt(
           wish.getAttribute('data-product-id'), 10);
         setPending(true);
-        var errorEl = row.querySelector('[data-cart-error]');
+        var errEl = row.querySelector('[data-cart-error]');
         // Fresh re-read, never the joined initial load
         // (item 6): a stale wishlist would invert the
         // toggle and drop the product from both places.
@@ -212,18 +212,18 @@
           })
           .catch(function (err) {
             setPending(false);
-            if (errorEl) errorEl.textContent = errorText(err);
+            if (errEl) errEl.textContent = errText(err);
           });
       });
     });
-    refreshQtyButtons();
+    refreshQty();
   }
 
   /* ---------- Mode-1 checkout (T22) ---------- */
   var form = document.getElementById('jaam-order-form');
   if (form) {
     var submit = document.getElementById('jaam-order-submit');
-    var shippingBox = document.getElementById('jaam-shipping-methods');
+    var shipBox = document.getElementById('jaam-shipping-methods');
     var idempotencyKey = uuid();
     var submitAttempted = false;
     // Field-error wiring (the contract markup carries only
@@ -241,81 +241,81 @@
     });
     // shipping_method field error needs a home (item 3):
     // create the span if the contract markup lacks one.
-    if (shippingBox
+    if (shipBox
         && !form.querySelector('[data-error="shipping_method"]')) {
       var shipError = document.createElement('span');
       shipError.className = 'form-error';
       shipError.setAttribute('data-error', 'shipping_method');
       shipError.id = 'jaam-error-shipping_method';
-      shippingBox.appendChild(shipError);
+      shipBox.appendChild(shipError);
     }
-    var shippingState = shippingBox
-      ? shippingBox.querySelector('[data-shipping-state]') : null;
-    if (shippingState) {
-      shippingState.setAttribute('aria-live', 'polite');
+    var shipMsg = shipBox
+      ? shipBox.querySelector('[data-shipping-state]') : null;
+    if (shipMsg) {
+      shipMsg.setAttribute('aria-live', 'polite');
     }
     var quoteSeq = 0;
-    var quoteController = null;
-    var quotePending = false;
-    var submitting = false;
-    var quotedKey = null;
+    var quoteAbort = null;
+    var quoting = false;
+    var sending = false;
+    var quoted = null;
     var quoteKey = function () {
       return [field(form, 'province').value,
         field(form, 'city').value.trim(),
         field(form, 'postcode').value.trim()].join('|');
     };
-    var syncSubmit = function () {
-      setBusy(submit, quotePending || submitting);
+    var syncBtn = function () {
+      setBusy(submit, quoting || sending);
     };
     var quote = function () {
       var province = field(form, 'province').value;
       var city = field(form, 'city').value.trim();
       var mySeq = ++quoteSeq;
-      if (quoteController) quoteController.abort();
-      quoteController = window.AbortController
+      if (quoteAbort) quoteAbort.abort();
+      quoteAbort = window.AbortController
         ? new AbortController() : null;
       // Stale rates are invalidated immediately: old radios
       // leave the DOM and submit waits for the fresh quote.
-      shippingBox.querySelectorAll('label').forEach(function (l) {
+      shipBox.querySelectorAll('label').forEach(function (l) {
         l.remove();
       });
       if (!province || !city) {
         // Every exit restores submit (item 2): clearing
         // the city mid-quote must not dead-end checkout.
-        quotePending = false;
-        quotedKey = quoteKey();
-        syncSubmit();
-        if (shippingState) {
-          shippingState.textContent =
+        quoting = false;
+        quoted = quoteKey();
+        syncBtn();
+        if (shipMsg) {
+          shipMsg.textContent =
             'پس از انتخاب استان و شهر، هزینه ارسال محاسبه می‌شود.';
         }
         return;
       }
-      quotePending = true;
-      syncSubmit();
-      if (shippingState) {
-        shippingState.textContent = 'در حال محاسبه هزینه ارسال…';
+      quoting = true;
+      syncBtn();
+      if (shipMsg) {
+        shipMsg.textContent = 'در حال محاسبه هزینه ارسال…';
       }
       store.api('/shipping/quote', {
         method: 'POST',
-        signal: quoteController ? quoteController.signal : undefined,
+        signal: quoteAbort ? quoteAbort.signal : undefined,
         body: {
           province: province, city: city,
           postcode: field(form, 'postcode').value.trim()
         }
       }).then(function (data) {
         if (mySeq !== quoteSeq) return; // stale quote never wins
-        quotePending = false;
-        quotedKey = quoteKey();
-        syncSubmit();
+        quoting = false;
+        quoted = quoteKey();
+        syncBtn();
         if (!data.methods || data.methods.length === 0) {
-          if (shippingState) {
-            shippingState.textContent =
+          if (shipMsg) {
+            shipMsg.textContent =
               'هزینه ارسال پس از تماس مشخص می‌شود.';
           }
           return;
         }
-        if (shippingState) shippingState.textContent = '';
+        if (shipMsg) shipMsg.textContent = '';
         data.methods.forEach(function (method, index) {
           var label = document.createElement('label');
           var input = document.createElement('input');
@@ -331,16 +331,16 @@
             ' ' + method.label + ' — ' +
             (method.cost_toman === null
               ? 'پس از تماس' : money(method.cost_toman))));
-          shippingBox.appendChild(label);
+          shipBox.appendChild(label);
         });
       }).catch(function (err) {
         if (mySeq !== quoteSeq || (err && err.name === 'AbortError')) {
           return;
         }
-        quotePending = false;
-        quotedKey = quoteKey();
-        syncSubmit();
-        if (shippingState) shippingState.textContent = errorText(err);
+        quoting = false;
+        quoted = quoteKey();
+        syncBtn();
+        if (shipMsg) shipMsg.textContent = errText(err);
       });
     };
     var quoteTimer = null;
@@ -368,14 +368,14 @@
     });
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      if (submitting || quotePending) return;
-      if (quotedKey !== null && quotedKey !== quoteKey()) {
+      if (sending || quoting) return;
+      if (quoted !== null && quoted !== quoteKey()) {
         quote(); // stale rates: re-quote, never submit on them
         return;
       }
       submitAttempted = true;
-      submitting = true;
-      syncSubmit();
+      sending = true;
+      syncBtn();
       form.querySelectorAll('[data-error]').forEach(function (el) {
         el.textContent = '';
       });
@@ -403,8 +403,8 @@
       store.api('/orders', {
         method: 'POST', body: body, key: idempotencyKey
       }).then(function (data) {
-        submitting = false;
-        syncSubmit();
+        sending = false;
+        syncBtn();
         var box = document.getElementById('jaam-order-success');
         form.hidden = true;
         box.hidden = false;
@@ -456,9 +456,9 @@
         box.focus();
         box.scrollIntoView({ behavior: 'smooth' });
       }).catch(function (err) {
-        submitting = false;
-        syncSubmit();
-        var firstInvalid = null;
+        sending = false;
+        syncBtn();
+        var invalid = null;
         if (err && err.fields) {
           Object.keys(err.fields).forEach(function (name) {
             var el = form.querySelector(
@@ -477,41 +477,41 @@
             }
           });
           // First invalid in DOM order, not server key order.
-          firstInvalid = form.querySelector('[aria-invalid="true"]')
-            || shippingBox;
+          invalid = form.querySelector('[aria-invalid="true"]')
+            || shipBox;
         }
-        var formError = form.querySelector('[data-error="form"]');
-        if (formError) formError.textContent = errorText(err);
-        if (firstInvalid && firstInvalid.focus) {
-          if (firstInvalid === shippingBox) {
-            shippingBox.setAttribute('tabindex', '-1');
+        var formErr = form.querySelector('[data-error="form"]');
+        if (formErr) formErr.textContent = errText(err);
+        if (invalid && invalid.focus) {
+          if (invalid === shipBox) {
+            shipBox.setAttribute('tabindex', '-1');
           }
-          firstInvalid.focus();
-        } else if (formError) {
+          invalid.focus();
+        } else if (formErr) {
           // No field error: focus lands on the message,
           // never silently back on body (item 5).
-          formError.setAttribute('tabindex', '-1');
-          formError.focus();
+          formErr.setAttribute('tabindex', '-1');
+          formErr.focus();
         }
       });
     });
   }
 
   /* ---------- Tracing (T25) ---------- */
-  var traceForm = document.getElementById('jaam-trace-form');
-  if (traceForm) {
+  var trace = document.getElementById('jaam-trace-form');
+  if (trace) {
     var traceSeq = 0;
-    var tracePending = false;
-    traceForm.addEventListener('submit', function (event) {
+    var tracing = false;
+    trace.addEventListener('submit', function (event) {
       event.preventDefault();
-      if (tracePending) return;
+      if (tracing) return;
       var mySeq = ++traceSeq;
-      tracePending = true;
-      var submitBtn = traceForm.querySelector('[type="submit"]');
+      tracing = true;
+      var submitBtn = trace.querySelector('[type="submit"]');
       setBusy(submitBtn, true);
-      var errorEl = traceForm.querySelector('[data-trace-error]');
+      var errEl = trace.querySelector('[data-trace-error]');
       var result = document.querySelector('[data-trace-result]');
-      errorEl.textContent = '';
+      errEl.textContent = '';
       result.hidden = true;
       result.setAttribute('aria-live', 'polite');
       result.setAttribute('tabindex', '-1');
@@ -520,8 +520,8 @@
         // Trace carries the Store nonce; nonce_expired
         // recovers once like every other endpoint.
         body: {
-          code: field(traceForm, 'code').value.trim(),
-          mobile: field(traceForm, 'mobile').value.trim()
+          code: field(trace, 'code').value.trim(),
+          mobile: field(trace, 'mobile').value.trim()
         }
       }).then(function (data) {
         if (mySeq !== traceSeq) return;
@@ -540,12 +540,12 @@
         result.focus();
       }).catch(function (err) {
         if (mySeq !== traceSeq) return;
-        errorEl.textContent = errorText(err);
-        errorEl.setAttribute('tabindex', '-1');
-        errorEl.focus();
+        errEl.textContent = errText(err);
+        errEl.setAttribute('tabindex', '-1');
+        errEl.focus();
       }).finally(function () {
         if (mySeq === traceSeq) {
-          tracePending = false;
+          tracing = false;
           setBusy(submitBtn, false);
         }
       });
@@ -553,23 +553,23 @@
   }
 
   /* ---------- Wishlist (T19) ---------- */
-  var wishlist = document.getElementById('jaam-wishlist');
-  if (wishlist) {
-    var grid = wishlist.querySelector('[data-wishlist-grid]');
-    var empty = wishlist.querySelector('[data-wishlist-empty]');
+  var wish = document.getElementById('jaam-wishlist');
+  if (wish) {
+    var grid = wish.querySelector('[data-wishlist-grid]');
+    var empty = wish.querySelector('[data-wishlist-empty]');
     var counter = document.querySelector('[data-wishlist-count]');
-    var wError = wishlist.querySelector('[data-wishlist-error]');
-    var cardsCache = {};
+    var wError = wish.querySelector('[data-wishlist-error]');
+    var cards = {};
     var busy = new Set(); // per-product pending: no double toggle
     if (counter) counter.textContent = '…'; // never a lying 0
     grid.setAttribute('aria-busy', 'true');
 
-    var rail = wishlist.querySelector('[data-wishlist-suggestions]');
-    var railGrid = wishlist.querySelector('[data-wishlist-suggestion-grid]');
-    var railLoaded = false;
+    var rail = wish.querySelector('[data-wishlist-suggestions]');
+    var railGrid = wish.querySelector('[data-wishlist-suggestion-grid]');
+    var railDone = false;
     var loadRail = function () {
-      if (!rail || railLoaded) return;
-      railLoaded = true;
+      if (!rail || railDone) return;
+      railDone = true;
       store.api('/catalog?context=catalog&per_page=24&in_stock=1',
         { method: 'GET' })
         .then(function (data) {
@@ -594,21 +594,33 @@
           }).join('');
           rail.hidden = false;
         })
-        .catch(function () { rail.hidden = true; railLoaded = false; });
+        .catch(function () { rail.hidden = true; railDone = false; });
     };
     var render = function (ids) {
       counter.textContent = fa(ids.length);
       empty.hidden = ids.length !== 0;
       if (rail) {
         rail.hidden = ids.length !== 0;
-        if (ids.length === 0) loadRail();
+        if (ids.length === 0) {
+          loadRail();
+          // Back to empty: a rail button left "added" by an
+          // earlier add is live again (fix round 3 item 2) —
+          // only completed adds (aria-pressed) reset, a
+          // pending add keeps its busy lock.
+          rail.querySelectorAll('[aria-pressed=true]')
+            .forEach(function (b) {
+              b.setAttribute('aria-pressed', 'false');
+              setBusy(b, false);
+              b.textContent = 'افزودن به علاقه‌مندی‌ها';
+            });
+        }
       }
       var focusId = document.activeElement
         && document.activeElement.dataset
         ? document.activeElement.dataset.wishRemove : null;
       grid.innerHTML = '';
       ids.forEach(function (id) {
-        var card = cardsCache[id];
+        var card = cards[id];
         var article = document.createElement('article');
         article.className = 'wishlist-card';
         if (!card) {
@@ -657,9 +669,9 @@
       }
     };
 
-    var fetchCards = function (ids) {
+    var getCards = function (ids) {
       var missing = ids.filter(function (id) {
-        return !(id in cardsCache);
+        return !(id in cards);
       });
       var chunks = [];
       for (var i = 0; i < missing.length; i += 4) {
@@ -671,7 +683,7 @@
           + encodeURIComponent(chunk.join(',')), { method: 'GET' })
           .then(function (data) {
             (data.items || []).forEach(function (card) {
-              cardsCache[card.id] = card;
+              cards[card.id] = card;
             });
           });
       }));
@@ -683,11 +695,11 @@
         .then(function (state) {
           var ids = (state && state.wishlist
             && state.wishlist.ids) || [];
-          return fetchCards(ids).then(function () { render(ids); });
+          return getCards(ids).then(function () { render(ids); });
         })
         .catch(function (err) {
           grid.removeAttribute('aria-busy');
-          wError.innerHTML = esc(errorText(err))
+          wError.innerHTML = esc(errText(err))
             + ' <button type="button" data-wish-retry>'
             + 'تلاش دوباره</button>';
           var retry = wError.querySelector('[data-wish-retry]');
@@ -696,20 +708,20 @@
     };
 
     grid.addEventListener('click', function (event) {
-      var removeBtn = event.target.closest
+      var remove = event.target.closest
         ? event.target.closest('[data-wish-remove]') : null;
-      var addBtn = event.target.closest
+      var adder = event.target.closest
         ? event.target.closest('[data-wish-add]') : null;
-      if (removeBtn) {
+      if (remove) {
         var removeId = parseInt(
-          removeBtn.getAttribute('data-wish-remove'), 10);
+          remove.getAttribute('data-wish-remove'), 10);
         if (busy.has(removeId)) return;
         busy.add(removeId);
-        setBusy(removeBtn, true);
+        setBusy(remove, true);
         store.toggleWishlist(removeId)
           .then(function (result) { render(result.ids); })
           .catch(function (err) {
-            wError.textContent = errorText(err);
+            wError.textContent = errText(err);
             // Re-render from Store truth (item 6): a
             // concurrent delete that succeeded already
             // re-rendered without this product; the failed
@@ -717,22 +729,22 @@
             var ids = store.getState
               ? store.getState().wishlist.ids : null;
             if (ids) render(ids);
-            else setBusy(removeBtn, false);
+            else setBusy(remove, false);
           })
           .finally(function () { busy.delete(removeId); });
-      } else if (addBtn) {
+      } else if (adder) {
         var addId = parseInt(
-          addBtn.getAttribute('data-wish-add'), 10);
+          adder.getAttribute('data-wish-add'), 10);
         if (busy.has(addId)) return;
         busy.add(addId);
-        setBusy(addBtn, true);
+        setBusy(adder, true);
         store.addToCart({ productId: addId, quantity: 1 })
           .then(function () {
-            addBtn.textContent = 'به سبد اضافه شد';
+            adder.textContent = 'به سبد اضافه شد';
           })
           .catch(function (err) {
-            wError.textContent = errorText(err);
-            setBusy(addBtn, false);
+            wError.textContent = errText(err);
+            setBusy(adder, false);
           })
           .finally(function () { busy.delete(addId); });
       }
@@ -748,14 +760,14 @@
           .then(function (result) {
             btn.setAttribute('aria-pressed', 'true');
             btn.textContent = 'به علاقه‌مندی‌ها اضافه شد';
-            fetchCards(result.ids).then(function () {
+            getCards(result.ids).then(function () {
               render(result.ids);
               var next = grid.querySelector('[data-wish-remove]');
               if (next) next.focus();
             });
           })
           .catch(function (err) {
-            wError.textContent = errorText(err);
+            wError.textContent = errText(err);
             setBusy(btn, false);
           });
       });

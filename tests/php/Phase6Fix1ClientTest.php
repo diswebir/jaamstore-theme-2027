@@ -40,6 +40,15 @@ final class Phase6Fix1ClientTest extends TestCase
             self::assertFalse(
                 ClientConfig::isTrayRoute('orders', $context), $context);
         }
+        // Production pair (fix round 3 item 4): search route
+        // maps to archive context (Enqueue::detectContext)
+        // yet must never render/charge the tray.
+        self::assertFalse(
+            ClientConfig::isTrayRoute('search', 'archive'));
+        self::assertNotContains(Enqueue::TRAY_CHUNK,
+            ClientConfig::autoChunks('search', 'archive'));
+        self::assertContains(Enqueue::TRAY_CHUNK,
+            ClientConfig::autoChunks('shop', 'archive'));
     }
 
     public function testBudgetConstantsHonestAndCapsUnchanged(): void

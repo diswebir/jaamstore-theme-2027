@@ -419,6 +419,11 @@ ALLOW8 = {
     ('plan/phase6-execution/E-integration.md', 'per_page-cap'): ('گزارش اجرا/ممیزی: شرح باگ تاریخی مقدار درخواستی picker، قرارداد حاکم نیست (اصلاح دور ۱ فاز ۶)', '3. تری `ids` را رشته می\u200cفرستاد و picker پیشنهادها `per_page=8` می\u200cخواست؛ هر دو با قرارداد catalog-client رد می\u200cشدند'),
     ('plan/phase6-execution/audit-round-1/qa-test.md', 'per_page-cap'): ('گزارش اجرا/ممیزی: شرح باگ تاریخی مقدار درخواستی picker، قرارداد حاکم نیست (اصلاح دور ۱ فاز ۶)', 'یکی در خود `plan/phase6-execution/E-integration.md:48` است (`per_page=8` در شرح باگ تاریخی). بقیه عمدتاً اسناد ممیزی فاز ۳/۴/۵ و `plan/00-.../08-...md` (ازپیش\u200cموجود).'),
     ('plan/phase6-execution/audit-round-1/seo-performance.md', 'budget'): ('گزارش ممیزی/اجرا: اندازه\u200cگیری و ارجاع شاهدی به سقف حاکم README §۷، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۱ فاز ۶)', ('`GET /state`. یعنی ۴٫۱KB gzip + یک درخواست REST خصوصیِ بدون کش، روی هر صفحه از', '5. اصلاح اعداد بودجهٔ E (۱۵۰ بایت + روزانه) و گزارش JS وو مسیر سفارش.')),
+    ('plan/phase6-execution/audit-round-3/pm.md', 'per_page-cap'): ('گزارش ممیزی دور ۳ فاز ۶ (PM): شرح نقص تاریخی مقدار درخواستی ریل wishlist در گزارش یکپارچه‌سازی، قرارداد حاکم نیست (اصلاح دور ۳ فاز ۶)', '`fix-round-2/integration.md:34` مقدار تاریخی `per_page=8` در شرح'),
+    ('plan/phase6-execution/audit-round-3/qa.md', 'per_page-cap'): ('گزارش ممیزی دور ۳ فاز ۶ (QA): شرح نقص تاریخی مقدار درخواستی ریل wishlist، قرارداد حاکم نیست (اصلاح دور ۳ فاز ۶)', '`per_page=8`, server allows 24|60'),
+    ('plan/phase6-execution/audit-round-3/synthesis.md', 'per_page-cap'): ('سنتز ممیزی دور ۳ فاز ۶: شرح نقص تاریخی مقدار درخواستی ریل wishlist، قرارداد حاکم نیست (اصلاح دور ۳ فاز ۶)', 'historical per_page=8'),
+    ('plan/phase6-execution/audit-round-3/seo-perf.md', 'budget'): ('گزارش ممیزی دور ۳ فاز ۶ (SEO/پرف): اندازه‌گیری شاهدی JS وو مسیر سفارش در برابر ردیف حاکم README §7، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۳ فاز ۶)', '76,886 بایت gzip'),
+    ('plan/phase6-execution/audit-round-3/wp-woo.md', 'budget'): ('گزارش ممیزی دور ۳ فاز ۶ (WP/Woo): نقل ردیف حاکم README §7 و اندازه‌گیری شاهدی JS وو مسیر سفارش، بازچاپ عدد بودجه مسیر نیست (اصلاح دور ۳ فاز ۶)', ('«≤۲۰KB قالب (+JS وو جدا گزارش)»', 'JS قالب 11880 زیر سقف ۲۰KB', 'JS وو مسیر سفارش 76886 بایت gzip')),
 }
 # BEGIN allowlist-line-hashes (scripts/refresh-allowlist-hashes.py)
 # اثرانگشت = sha256 خط کامل (strip)؛ زیررشته به‌تنهایی معاف نمی‌کند.
@@ -526,6 +531,11 @@ ALLOW8_LINE_HASHES = {
     ('plan/phase6-execution/E-integration.md', 'per_page-cap'): ("55d8b0bef72e0ee081e00a939e40563103ef08b9d1025cc1a1dd939dca77d83d",),
     ('plan/phase6-execution/audit-round-1/qa-test.md', 'per_page-cap'): ("5475434e90362394cc2753afb43a14ad2aac93b5229ce910c765091fd153c505",),
     ('plan/phase6-execution/audit-round-1/seo-performance.md', 'budget'): ("19fe17b58642bdb0d179b849b0077e0e20614f529af8765e5b73abe09140a7cd", "da3ae5dd32ca3625f410d240f1744f599cf8d6be057534e66423fb29015ce2ad"),
+    ('plan/phase6-execution/audit-round-3/pm.md', 'per_page-cap'): ("d891a5d1e94332e4c70088089c40a3b22610796481fa6a059d5e624465309319",),
+    ('plan/phase6-execution/audit-round-3/qa.md', 'per_page-cap'): ("cd464333d63edcdd712daf8b598a7ec9d335f408b7db0fe657cec40d081c5f59",),
+    ('plan/phase6-execution/audit-round-3/synthesis.md', 'per_page-cap'): ("83b991b1a1f827b4bd4ad66d9f20720d8d2f4a37b8e602982522bd1e1fc843a9",),
+    ('plan/phase6-execution/audit-round-3/seo-perf.md', 'budget'): ("96122e2d2e6c9bac41141422a02fc31720df1d8b29d72e62ce162c8194586928",),
+    ('plan/phase6-execution/audit-round-3/wp-woo.md', 'budget'): ("cc8fa5345e82103880071c21d9ab82332723125f3bae7e83b955b2614327a98a", "44090ec141c2ed82feec9ae0476bdb07f828e601d22640e20bbd733d5c8a9428", "2dd003ec32407ab8ec29a87266a0647976c227aa8013c5c33dd9707d2ddab086"),
 }
 ALLOW_NEGATION_LINE_HASHES = {
     'plan/00-discovery-and-architecture/04-contracts-and-data-model.md': ("9a35e6c3f71240966b74e56adaefd931708d83c66e9436188e5e92930e08d894", "ebdb238021201a9d18e951ae2a533b3544bfd1c9df1c1c43ba8bd04417d8bbd7", "e7a8aa5170def558b58f50d6965a04a0db5c6586621fbdeff8654f6add13c6ec", "b4e0a0d8fb67024508703dfaebb1a28e67ccbdf75f5a96962955bd86f4ce1aca", "15c2dba653935ad90b00199c676b1f08fbf639db623e02b5ea7c3e3e2844f334", "01a72b3b21b01e2eae6f1a6719d9a16fa3a3773250571f0a3791dee3d6fa7414", "478527940ab5d00615277a176be3d7c49e5747849450335e5323d8a6b62e979f", "c468ae2f82298d157e8b91affc8d0fce8bd560b3fbe1de86ec84ed15bf33a5a6", "80bbcd60b1f5895bb51b4c01bb0222199c5a71f47bea662472b87db2d5bbf67c", "80ac4e069fa161a3af1d76f076fae53c13037408c52ded2f5eac3da930b63505"),

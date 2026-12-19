@@ -152,7 +152,9 @@ final class CouponUsageGuard
             . '%s' . substr($national, 6);
         $forms = [$mobile, '+98' . $national, '0098' . $national,
                   '98' . $national];
-        foreach ([' ', '-'] as $sep) {
+        // Woo-allowed separators (fix3 #6): legacy rows stored
+        // dotted/slashed/etc. count too, not only space/dash.
+        foreach ([' ', '-', '.', '/', '_', '#', "\t"] as $sep) {
             $forms[] = sprintf($g434, $sep, $sep);
             $forms[] = substr($mobile, 0, 4) . $sep
                 . substr($mobile, 4, 2) . $sep

@@ -165,21 +165,32 @@ final class PublishRecoverySweep
             $complete = null !== $tracking
                 && $expiresAt > time()
                 && [] !== $order->get_items();
+            // Tri-state (fix3 #8): a transient failure (coupon
+            // lock timeout under contention, reservation
+            // exception) leaves the complete draft + record
+            // for the next sweep — only a definitively
+            // incomplete/expired/exceeded draft is deleted.
+            $transient = false;
             if ($complete) {
                 // Continue the sequence: reserve (idempotent in
                 // Woo), expiry action, publish once.
                 try {
                     StockReservation::reserve($order);
                 } catch (\Throwable) {
-                    $complete = false;
+                    $transient = true;
                 }
             }
-            if ($complete) {
+            if ($complete && !$transient) {
                 // Coupon step replayed like OrderCreator
                 // (phase6 fix1 #14/#18): usage check + count
                 // under the coupon locks before publication,
                 // never publish uncounted.
-                $complete = self::couponStep($wpdb, $order);
+                $coupon = self::couponStep($wpdb, $order);
+                $transient = 'transient' === $coupon;
+                $complete = 'ok' === $coupon;
+            }
+            if ($transient) {
+                return; // next sweep retries; finally unlocks
             }
             if ($complete) {
                 ReservationExpiry::schedule(
@@ -240,29 +251,36 @@ final class PublishRecoverySweep
 
     /**
      * Coupon usage check + count for a recovered draft,
-     * mirroring OrderCreator step 5. False = do not publish.
+     * mirroring OrderCreator step 5. Tri-state (fix3 #8):
+     * 'ok' publish, 'exceeded' definitive cap (draft is
+     * discarded), 'transient' lock/exception (draft stays
+     * for the next sweep, never deleted on a lock timeout).
      */
     private static function couponStep(
         object $wpdb,
         object $order
-    ): bool {
+    ): string {
         $codes = method_exists($order, 'get_coupon_codes')
             ? (array) $order->get_coupon_codes() : [];
         if ([] === $codes) {
-            return true;
+            return 'ok';
         }
-        $ids = [];
-        foreach ($codes as $code) {
-            $coupon = new \WC_Coupon((string) $code);
-            if ((int) $coupon->get_id() > 0) {
-                $ids[] = (int) $coupon->get_id();
+        try {
+            $ids = [];
+            foreach ($codes as $code) {
+                $coupon = new \WC_Coupon((string) $code);
+                if ((int) $coupon->get_id() > 0) {
+                    $ids[] = (int) $coupon->get_id();
+                }
             }
+        } catch (\Throwable) {
+            return 'transient';
         }
         if ([] === $ids) {
-            return true;
+            return 'ok';
         }
         if (!CouponUsageGuard::acquireLocks($wpdb, $ids)) {
-            return false;
+            return 'transient';
         }
         try {
             foreach ($ids as $id) {
@@ -272,13 +290,15 @@ final class PublishRecoverySweep
                     (string) $order->get_billing_phone(),
                     (string) $order->get_billing_email(),
                     (int) $order->get_id())) {
-                    return false;
+                    return 'exceeded';
                 }
             }
             if (function_exists('wc_update_coupon_usage_counts')) {
                 wc_update_coupon_usage_counts((int) $order->get_id());
             }
-            return true;
+            return 'ok';
+        } catch (\Throwable) {
+            return 'transient';
         } finally {
             CouponUsageGuard::releaseLocks($wpdb, $ids);
         }

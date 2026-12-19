@@ -31,7 +31,7 @@ raised, ClientConfig seam used). Post-merge `sync:version`
 
 ## Defects found & closed by integrator (proven, targeted test each)
 1. **Wishlist suggestion rail dead live**: `orders.js:573` fetched
-   `/catalog?per_page=8`, server contract is per_page 24|60 only
+   `/catalog` with page size 8, server contract is per_page 24|60 only
    (`Catalog/QueryParams.php` PER_PAGE) → 400, rail hidden. Fixed to
    `per_page=24` (existing slice(0,8) keeps 8 shown); regression
    assert in phase6-fix2-client rail test; client.md:95 corrected.

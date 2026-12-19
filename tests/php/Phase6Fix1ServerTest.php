@@ -778,10 +778,12 @@ final class Phase6Fix1ServerTest extends TestCase
             ['checkout-draft']);
         self::assertContains('jaam-awaiting', $excluded);
         self::assertContains('wc-jaam-awaiting', $excluded);
-        // REST gate covers wc/v1/v2 and refunded creation.
+        // REST gate covers wc/v1-v4, standalone v4 refunds
+        // and refunded creation (fix3 #9).
         $src = (string) file_get_contents(dirname(__DIR__, 2)
             . '/wp-content/plugins/jaamstore-core/src/Orders/OrderGates.php');
-        self::assertStringContainsString('/wc/v[123]/orders', $src);
+        self::assertStringContainsString('/wc/v[1234]/orders', $src);
+        self::assertStringContainsString('/wc/v4/refunds', $src);
         self::assertStringContainsString('new \\WC_Order($orderId)', $src);
         self::assertStringContainsString('bulkPreCheck', $src);
     }

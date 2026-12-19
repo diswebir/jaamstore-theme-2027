@@ -37,6 +37,11 @@ public static function isTrayRoute(
 ): bool {
     $route ??= Enqueue::detectRoute();
     $context ??= Enqueue::detectContext($route);
+    // Search maps to archive context yet never carries the
+    // tray (fix round 3 item 4): route wins over context.
+    if ('search' === $route) {
+        return false;
+    }
     if (in_array($context, ['home', 'archive', 'categories',
         'daily'], true)) {
         return true;

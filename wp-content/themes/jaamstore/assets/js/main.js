@@ -1,7 +1,7 @@
 /**
  * Front entry (JS-P1-T36/T37/T42; phase-6 fix rounds 1-2).
  * Served as type="module" (Enqueue MODULE_ENTRIES); imports
- * carry ?ver=1.0.0+b470d13a and Enqueue::modulePreload
+ * carry ?ver=1.0.0+1d7844d3 and Enqueue::modulePreload
  * prints the identical versioned URLs for the static graph.
  * Budget honesty (fix round 2 item 8): only toast/bars/
  * timings/navigation are static. Everything else is either
@@ -12,10 +12,10 @@
  * user intent, and the first intent is replayed, never lost.
  */
 
-import { createToast } from './ui/toast.js?ver=1.0.0+b470d13a';
-import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+b470d13a';
-import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+b470d13a';
-import { initNavigation } from './navigation.js?ver=1.0.0+b470d13a';
+import { createToast } from './ui/toast.js?ver=1.0.0+1d7844d3';
+import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+1d7844d3';
+import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+1d7844d3';
+import { initNavigation } from './navigation.js?ver=1.0.0+1d7844d3';
 
 const toast = createToast({ timings: TOAST_TIMINGS });
 const bars = createBarsCoordinator({
@@ -36,7 +36,7 @@ const navigation = initNavigation();
 let realModals = null;
 let modalsPromise = null;
 const loadModals = () => (modalsPromise ??=
-	import('./ui/modal.js?ver=1.0.0+b470d13a')
+	import('./ui/modal.js?ver=1.0.0+1d7844d3')
 		.then(({ initModals }) => (realModals = initModals()))
 		.catch(() => { modalsPromise = null; return null; }));
 const modals = {
@@ -95,7 +95,7 @@ const startStore = () => {
 		storePromise.catch(() => {});
 		return storePromise;
 	}
-	storePromise = import('./store.js?ver=1.0.0+b470d13a')
+	storePromise = import('./store.js?ver=1.0.0+1d7844d3')
 		.then(({ createStore, bindStoreDom, unifyStore }) => {
 			const store = createStore({
 				toast,
@@ -203,7 +203,7 @@ const searchForm = document.querySelector('[data-jaam-search]');
 if (searchForm) {
 	let searchLoading = null;
 	const loadHeaderSearch = () => {
-		searchLoading ??= import('./header-search.js?ver=1.0.0+b470d13a')
+		searchLoading ??= import('./header-search.js?ver=1.0.0+1d7844d3')
 			.then(({ initHeaderSearch }) => {
 				window.jaamUi.headerSearch = initHeaderSearch(document, {
 					debounceMs: HEADER_SEARCH_DEBOUNCE_MS,
@@ -230,7 +230,7 @@ if (megaTrigger) {
 	let megaLoading = null;
 	const loadDesktopNav = (replay) => {
 		if (window.jaamUi.desktopNav) return replay?.(window.jaamUi.desktopNav);
-		megaLoading ??= import('./megamenu.js?ver=1.0.0+b470d13a')
+		megaLoading ??= import('./megamenu.js?ver=1.0.0+1d7844d3')
 			.then(({ initDesktopNavigation }) =>
 				(window.jaamUi.desktopNav = initDesktopNavigation()))
 			.catch(() => { megaLoading = null; return null; });
@@ -268,7 +268,7 @@ const trayShell = document.querySelector('[data-compare-tray]');
 if (trayShell) {
 	let trayLoading = null;
 	const loadTray = () => {
-		trayLoading ??= import('./compare-tray.js?ver=1.0.0+b470d13a')
+		trayLoading ??= import('./compare-tray.js?ver=1.0.0+1d7844d3')
 			.catch(() => { trayLoading = null; });
 	};
 	window.jaamStore.subscribe((snap) => {

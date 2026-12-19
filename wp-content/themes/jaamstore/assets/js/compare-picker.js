@@ -12,9 +12,9 @@
 import {
 	addToCompare, faDigits, fetchCatalog, readCompareIds,
 	resolveStore, showToast,
-} from './compare-store.js?ver=1.0.0+b470d13a';
+} from './compare-store.js?ver=1.0.0+1d7844d3';
 import { COMPARE_PICKER_DEBOUNCE_MS }
-	from './timings.js?ver=1.0.0+b470d13a';
+	from './timings.js?ver=1.0.0+1d7844d3';
 
 export const PICKER_PER_PAGE = 24;
 export const SUGGESTIONS_MAX = 8;
