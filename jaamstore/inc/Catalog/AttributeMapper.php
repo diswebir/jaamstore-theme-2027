@@ -86,7 +86,7 @@ class AttributeMapper {
 	 * گروه خالی حذف می‌شود؛ کلیدهای ناشناخته در «سایر مشخصات» می‌آیند.
 	 *
 	 * @param array<string,string> $specs نقشه برچسب=>مقدار.
-	 * @param array<mixed>|null    $groups پیکربندی گروه‌ها از پنل (null = پیش‌فرض)
+	 * @param array<mixed>|null    $groups پیکربندی گروه‌ها از پنل (null = پیش‌فرض).
 	 * @return array<int, array{name:string, keys:string[]}>
 	 */
 	public static function group_specs( array $specs, $groups = null ): array {
@@ -324,8 +324,8 @@ class AttributeMapper {
 	 * پیدا کردن ویژگی هدف از روی نگاشت پنل یا نام‌های مستعار هوشمند.
 	 *
 	 * @param array<int,array<string,mixed>> $attributes ویژگی‌های نرمال‌شده محصول.
-	 * @param string                         $configured مقدار تب ۵ (نامک تاکسونومی مثل pa_brand یا نام نمایشی؛ '' یعنی خودکار)
-	 * @param string[]                          $aliases نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند)
+	 * @param string                         $configured مقدار تب ۵ (نامک تاکسونومی مثل pa_brand یا نام نمایشی؛ '' یعنی خودکار).
+	 * @param string[]                       $aliases نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند).
 	 * @return array<mixed>|null خود ویژگی یا null
 	 */
 	public static function find_attribute( array $attributes, string $configured, array $aliases ) {
@@ -429,7 +429,7 @@ class AttributeMapper {
 	 * ← تشخیص از عنوان ← نام دسته (حذف پیشوند «گوشی ») ← «سایر برندها».
 	 *
 	 * @param array<mixed> $attributes ویژگی‌های نرمال‌شده.
-	 * @param array<mixed> $category_names نام دسته‌های محصول (به ترتیب)
+	 * @param array<mixed> $category_names نام دسته‌های محصول (به ترتیب).
 	 * @param string       $title عنوان محصول.
 	 * @param array<mixed> $map نگاشت تب ۵: ['brand'=>...].
 	 * @return string

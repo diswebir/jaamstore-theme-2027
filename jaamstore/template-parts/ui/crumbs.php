@@ -45,7 +45,7 @@ if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 
 	$ancestor_pairs = static function ( int $term_id, string $taxonomy ) use ( $chain ): array {
 		if ( ! function_exists( 'get_ancestors' ) ) {
-			return [];
+			return array();
 		}
 		// get_ancestors نزدیک‌ترین والد را اول می‌دهد؛ مسیر راهنما ریشه-محور است.
 		return $chain( array_reverse( array_map( 'intval', (array) get_ancestors( $term_id, $taxonomy, 'taxonomy' ) ) ), $taxonomy );

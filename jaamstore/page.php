@@ -27,7 +27,10 @@ get_header();
 			);
 			?>
 			<?php if ( has_post_thumbnail() ) : ?>
-				<?php the_post_thumbnail( 'jaam-article-cover', array( 'class' => 'article-cover', 'alt' => esc_attr( get_the_title() ) ) ); ?>
+				<?php the_post_thumbnail( 'jaam-article-cover', array(
+					'class' => 'article-cover',
+					'alt' => esc_attr( get_the_title() ),
+				) ); ?>
 			<?php endif; ?>
 			<div class="article-body">
 				<?php the_content(); ?>

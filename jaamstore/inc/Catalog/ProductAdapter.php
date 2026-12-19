@@ -669,7 +669,7 @@ class ProductAdapter {
 	 * تبدیل هر محصول شبه‌ووکامرسی (WC_Product یا شیء هم‌قرارداد در تست‌ها) به DTO.
 	 *
 	 * @param object       $product محصول ووکامرس.
-	 * @param array<mixed> $options 'attribute_map'، 'spec_groups'، 'currency' (برای تست/override)
+	 * @param array<mixed> $options 'attribute_map'، 'spec_groups'، 'currency' (برای تست/override).
 	 * @return array<mixed>
 	 */
 	public static function to_dto( $product, array $options = array() ): array {

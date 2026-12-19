@@ -24,7 +24,11 @@ if ( '' === $shop_url ) {
 	$shop_url = home_url( '/shop' );
 }
 
-$suggestions_result = CollectionQuery::query( array( 'source' => 'featured', 'limit' => 10, 'page' => 1 ) );
+$suggestions_result = CollectionQuery::query( array(
+	'source' => 'featured',
+	'limit' => 10,
+	'page' => 1,
+) );
 $suggestions        = isset( $suggestions_result['products'] ) && is_array( $suggestions_result['products'] )
 	? $suggestions_result['products']
 	: array();
@@ -42,7 +46,10 @@ if ( function_exists( 'get_terms' ) ) {
 	);
 	if ( is_array( $terms ) && ! ( function_exists( 'is_wp_error' ) && is_wp_error( $terms ) ) ) {
 		foreach ( $terms as $term ) {
-			$picker_categories[] = array( 'slug' => (string) $term->slug, 'name' => (string) $term->name );
+			$picker_categories[] = array(
+				'slug' => (string) $term->slug,
+				'name' => (string) $term->name,
+			);
 		}
 	}
 }

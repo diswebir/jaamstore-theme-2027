@@ -28,7 +28,10 @@ $banner_text = trim( (string) ( $daily['banner_text'] ?? '' ) );
 // لیست قیمت روز فقط کالاهای قابل سفارش را نشان می‌دهد (عین daily رفرنس:
 // available=1 + دسته انتخابی تب ۵؛ پیش‌فرض رفرنس دسته موبایل بود که این‌جا
 // با category_id تنظیمات قابل تغییر است — ممیزی BUG-7).
-$raw = array( 'limit' => $per_page, 'available' => '1' );
+$raw = array(
+	'limit' => $per_page,
+	'available' => '1',
+);
 foreach ( array( 'q', 'brand', 'sort', 'page' ) as $key ) {
 	if ( isset( $_GET[ $key ] ) ) {
 		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );

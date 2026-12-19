@@ -395,5 +395,4 @@ final class SessionStore {
 		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT id, user_id, data FROM %i WHERE user_id = %d ORDER BY updated_at DESC LIMIT 1', $table, $user_id ), 'ARRAY_A' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول اختصاصی قالب؛ کوئری تایپ‌دار ناگزیر و کش شیء بی‌فایده (رجوع به داک‌بلاک فایل).
 		return is_array( $row ) ? $row : null;
 	}
-
 }

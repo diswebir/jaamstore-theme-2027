@@ -269,7 +269,7 @@ class CollectionQuery {
 			array(
 				'post_type'   => 'product',
 				'post_status' => 'publish',
-				'tax_query'   => array(
+				'tax_query'   => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 					array(
 						'taxonomy'         => 'product_cat',
 						'field'            => 'term_id',
@@ -350,7 +350,7 @@ class CollectionQuery {
 					'compare' => '!=',
 				);
 		}
-		$args['meta_query']   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array( 'relation' => 'AND' );
+		$args['meta_query']   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array( 'relation' => 'AND' ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 		$args['meta_query'][] = $clause; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 		return $args;
 	}
@@ -1001,6 +1001,4 @@ class CollectionQuery {
 			'storage'  => $storage_values,
 			'ram'      => $ram_values,
 		);
-	}
-
-}
+	}}

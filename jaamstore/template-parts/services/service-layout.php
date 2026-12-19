@@ -18,11 +18,31 @@ $kind         = isset( $args['kind'] ) ? (string) $args['kind'] : '';
 $content_html = isset( $args['content_html'] ) ? (string) $args['content_html'] : '';
 
 $links = array(
-	array( 'kind' => 'tracing', 'label' => __( 'پیگیری سفارش', 'jaamstore' ), 'url' => jaam_page_url( 'tracing', '/tracing' ) ),
-	array( 'kind' => 'faq', 'label' => __( 'سوالات متداول', 'jaamstore' ), 'url' => jaam_page_url( 'faq', '/faq' ) ),
-	array( 'kind' => 'terms', 'label' => __( 'قوانین و مقررات', 'jaamstore' ), 'url' => jaam_page_url( 'terms', '/terms' ) ),
-	array( 'kind' => 'licenses', 'label' => __( 'مجوزهای فروشگاه', 'jaamstore' ), 'url' => jaam_page_url( 'licenses', '/licenses' ) ),
-	array( 'kind' => 'contact', 'label' => __( 'ارتباط با ما', 'jaamstore' ), 'url' => jaam_page_url( 'contact', '/contact' ) ),
+	array(
+		'kind' => 'tracing',
+		'label' => __( 'پیگیری سفارش', 'jaamstore' ),
+		'url' => jaam_page_url( 'tracing', '/tracing' ),
+	),
+	array(
+		'kind' => 'faq',
+		'label' => __( 'سوالات متداول', 'jaamstore' ),
+		'url' => jaam_page_url( 'faq', '/faq' ),
+	),
+	array(
+		'kind' => 'terms',
+		'label' => __( 'قوانین و مقررات', 'jaamstore' ),
+		'url' => jaam_page_url( 'terms', '/terms' ),
+	),
+	array(
+		'kind' => 'licenses',
+		'label' => __( 'مجوزهای فروشگاه', 'jaamstore' ),
+		'url' => jaam_page_url( 'licenses', '/licenses' ),
+	),
+	array(
+		'kind' => 'contact',
+		'label' => __( 'ارتباط با ما', 'jaamstore' ),
+		'url' => jaam_page_url( 'contact', '/contact' ),
+	),
 );
 ?>
 <div class="service-layout">

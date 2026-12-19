@@ -175,8 +175,16 @@ if ( $term ) {
 		}
 	}
 	if ( 'apple-macbook' === (string) $term->slug ) {
-		$strip_links[] = array( 'label' => __( 'مک‌بوک ایر', 'jaamstore' ), 'url' => $build_url( array( 'q' => 'مک‌بوک ایر' ) ), 'current' => false );
-		$strip_links[] = array( 'label' => __( 'مک‌بوک پرو', 'jaamstore' ), 'url' => $build_url( array( 'q' => 'مک‌بوک پرو' ) ), 'current' => false );
+		$strip_links[] = array(
+			'label' => __( 'مک‌بوک ایر', 'jaamstore' ),
+			'url' => $build_url( array( 'q' => 'مک‌بوک ایر' ) ),
+			'current' => false,
+		);
+		$strip_links[] = array(
+			'label' => __( 'مک‌بوک پرو', 'jaamstore' ),
+			'url' => $build_url( array( 'q' => 'مک‌بوک پرو' ) ),
+			'current' => false,
+		);
 	}
 } else {
 	foreach ( $child_terms( 0 ) as $top ) {
@@ -184,7 +192,11 @@ if ( $term ) {
 		if ( ! is_string( $link ) ) {
 			continue;
 		}
-		$strip_links[] = array( 'label' => (string) $top->name, 'url' => $link, 'current' => false );
+		$strip_links[] = array(
+			'label' => (string) $top->name,
+			'url' => $link,
+			'current' => false,
+		);
 	}
 }
 

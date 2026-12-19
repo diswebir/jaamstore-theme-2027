@@ -317,7 +317,7 @@ final class CatalogIndex {
 			'search_text' => (string) ( $dto['search_index'] ?? '' ),
 			'updated_at'  => $now,
 		);
-		$result = $wpdb->replace(
+		$result = $wpdb->replace( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول ایندکس اختصاصی کاتالوگ؛ نوشتن ردیف محصول (رجوع به داک‌بلاک فایل).
 			self::table_name(),
 			$row,
 			array( '%d', '%s', '%s', '%s', '%s', '%f', '%d', '%d', '%d', '%d', '%s', '%s' )
@@ -482,6 +482,4 @@ final class CatalogIndex {
 		self::$ready_checked    = false;
 		self::$ready            = false;
 		self::$backfill_running = false;
-	}
-
-}
+	}}

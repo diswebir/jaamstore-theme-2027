@@ -62,13 +62,19 @@ if ( method_exists( $product, 'get_gallery_image_ids' ) ) {
 		$full  = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'large' ) : '';
 		$thumb = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'thumbnail' ) : '';
 		if ( $full ) {
-			$gallery[] = array( 'full' => (string) $full, 'thumb' => (string) ( $thumb ?: $full ) );
+			$gallery[] = array(
+				'full' => (string) $full,
+				'thumb' => (string) ( $thumb ?: $full ),
+			);
 		}
 	}
 }
 $all_images = array();
 if ( '' !== $main_image ) {
-	$all_images[] = array( 'full' => $main_image, 'thumb' => $main_image );
+	$all_images[] = array(
+		'full' => $main_image,
+		'thumb' => $main_image,
+	);
 }
 foreach ( $gallery as $item ) {
 	if ( $item['full'] !== $main_image ) {
@@ -153,7 +159,10 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 ?>
 <main id="main-content">
 	<div class="wrap inner-page product-page">
-		<?php get_template_part( 'template-parts/ui/crumbs', null, array( 'items' => $crumbs, 'auto' => false ) ); ?>
+		<?php get_template_part( 'template-parts/ui/crumbs', null, array(
+			'items' => $crumbs,
+			'auto' => false,
+		) ); ?>
 
 		<div class="detail-layout">
 			<div class="detail-visual">
