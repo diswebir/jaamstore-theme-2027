@@ -104,12 +104,42 @@ final class WooSessionInitializer
             'woocommerce_set_cookie_enabled',
             static function ($enabled, $name, $value, $expire, $secure) {
                 if (self::wooCookieName() === (string) $name) {
+                    // Mirror Woo's own cookie options (phase6
+                    // fix1 #16): COOKIEPATH/COOKIE_DOMAIN +
+                    // woocommerce_set_cookie_options filter,
+                    // never a hardcoded Path=/ (subdir and
+                    // cookie-domain installs broke).
+                    $options = [
+                        'path' => defined('COOKIEPATH') && COOKIEPATH
+                            ? (string) COOKIEPATH : '/',
+                        'domain' => defined('COOKIE_DOMAIN')
+                            ? (string) COOKIE_DOMAIN : '',
+                        'secure' => (bool) $secure,
+                        'httponly' => true,
+                        'samesite' => 'Lax',
+                    ];
+                    if (function_exists('apply_filters')) {
+                        $filtered = apply_filters(
+                            'woocommerce_set_cookie_options',
+                            $options, $name, $value, $expire, $secure);
+                        if (is_array($filtered)) {
+                            $options = array_merge($options, $filtered);
+                        }
+                    }
                     $cookie = $name . '=' . rawurlencode((string) $value)
-                        . '; Path=/; Expires='
+                        . '; Path=' . (string) $options['path']
+                        . ('' !== (string) $options['domain']
+                            ? '; Domain=' . (string) $options['domain']
+                            : '')
+                        . '; Expires='
                         . gmdate('D, d M Y H:i:s', (int) $expire) . ' GMT'
                         . '; Max-Age=' . max(0, (int) $expire - time())
-                        . '; HttpOnly; SameSite=Lax'
-                        . ($secure ? '; Secure' : '');
+                        . (!empty($options['httponly'])
+                            ? '; HttpOnly' : '')
+                        . '; SameSite='
+                        . (string) ($options['samesite'] ?? 'Lax')
+                        . (!empty($options['secure'])
+                            ? '; Secure' : '');
                     self::$capturedCookies[] = $cookie;
                     return false; // we emit it on the REST response
                 }

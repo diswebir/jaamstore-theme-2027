@@ -106,6 +106,20 @@ final class PublishRecoverySweep
         $order = function_exists('wc_get_order')
             ? wc_get_order((int) $row['order_id']) : null;
         if (!is_object($order)) {
+            // Bound order deleted (publish failure path):
+            // free the key instead of no-op until retention
+            // (phase6 fix1 #10). CAS on owner+lease so a live
+            // takeover is never deleted under it.
+            $wpdb->query($wpdb->prepare(
+                "DELETE FROM {$table} WHERE scope = %s"
+                . ' AND idempotency_key = %s AND order_id = %d'
+                . " AND status = 'in_progress'"
+                . ' AND owner_token = %s AND lease_expires_at = %s',
+                (string) $row['scope'],
+                (string) $row['idempotency_key'],
+                (int) $row['order_id'],
+                (string) $row['owner_token'],
+                (string) $row['lease_expires_at']));
             return;
         }
         if (OrderStatusRegistrar::STATUS
@@ -162,6 +176,13 @@ final class PublishRecoverySweep
                 }
             }
             if ($complete) {
+                // Coupon step replayed like OrderCreator
+                // (phase6 fix1 #14/#18): usage check + count
+                // under the coupon locks before publication,
+                // never publish uncounted.
+                $complete = self::couponStep($wpdb, $order);
+            }
+            if ($complete) {
                 ReservationExpiry::schedule(
                     (int) $order->get_id(), $expiresAt);
                 $order->update_status(OrderStatusRegistrar::STATUS,
@@ -191,19 +212,79 @@ final class PublishRecoverySweep
         }
     }
 
+    /**
+     * Coupon usage check + count for a recovered draft,
+     * mirroring OrderCreator step 5. False = do not publish.
+     */
+    private static function couponStep(
+        object $wpdb,
+        object $order
+    ): bool {
+        $codes = method_exists($order, 'get_coupon_codes')
+            ? (array) $order->get_coupon_codes() : [];
+        if ([] === $codes) {
+            return true;
+        }
+        $ids = [];
+        foreach ($codes as $code) {
+            $coupon = new \WC_Coupon((string) $code);
+            if ((int) $coupon->get_id() > 0) {
+                $ids[] = (int) $coupon->get_id();
+            }
+        }
+        if ([] === $ids) {
+            return true;
+        }
+        if (!CouponUsageGuard::acquireLocks($wpdb, $ids)) {
+            return false;
+        }
+        try {
+            foreach ($ids as $id) {
+                $fresh = new \WC_Coupon($id);
+                if (CouponUsageGuard::usageExceeded(
+                    $wpdb, $fresh, (int) $order->get_customer_id(),
+                    (string) $order->get_billing_phone(),
+                    (string) $order->get_billing_email(),
+                    (int) $order->get_id())) {
+                    return false;
+                }
+            }
+            if (function_exists('wc_update_coupon_usage_counts')) {
+                wc_update_coupon_usage_counts((int) $order->get_id());
+            }
+            return true;
+        } finally {
+            CouponUsageGuard::releaseLocks($wpdb, $ids);
+        }
+    }
+
     /** Awaiting reconciliation: overdue cancels, missing action added. */
     private static function reconcileAwaiting(): void
     {
         $orders = wc_get_orders([
             'status' => [OrderStatusRegistrar::STATUS],
             'limit' => 100,
+            'orderby' => 'date',
+            'order' => 'ASC',
             'return' => 'objects',
         ]);
         foreach ((array) $orders as $order) {
             $expiresAt = (int) $order->get_meta(
                 StockReservation::META_EXPIRES_AT);
             if ($expiresAt <= 0) {
-                continue;
+                // Missing expiry meta (crash mid-sequence):
+                // derive from creation + panel hours and store
+                // it, never leave an awaiting order immortal.
+                $created = method_exists($order, 'get_date_created')
+                    && $order->get_date_created()
+                    ? (int) $order->get_date_created()->getTimestamp()
+                    : time();
+                $expiresAt = ReservationExpiry::expiresAt(
+                    $created, StockReservation::expiryHours());
+                $order->update_meta_data(
+                    StockReservation::META_EXPIRES_AT,
+                    (string) $expiresAt);
+                $order->save_meta_data();
             }
             if (ReservationExpiry::shouldExpire(
                 (string) $order->get_status(), $expiresAt, time())) {

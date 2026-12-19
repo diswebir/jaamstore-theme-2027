@@ -1,21 +1,31 @@
 /**
- * Client Store (JS-P6-T03/T04/T05; plan 06/01 §2/§3).
- * Exactly three slices — wishlist ids, compare ids (ordered,
- * max 4), cart (mirror of the server CartDTO; WooCommerce is
- * the only cart truth, nothing cart-shaped is persisted here
- * or in localStorage). Wishlist/compare are optimistic with
- * exact rollback; cart is never optimistic. Every operation
- * carries a sequence number; a late response from an older
- * operation never overwrites newer state.
+ * Client Store (JS-P6-T03/T04/T05; plan 06/01 §2/§3; fix round 1
+ * items 2/3/7). Exactly three slices — wishlist ids, compare ids
+ * (ordered, max 4), cart (mirror of the server CartDTO;
+ * WooCommerce is the only cart truth, nothing cart-shaped is
+ * persisted here or in localStorage). Wishlist/compare are
+ * optimistic with DELTA rollback (only the failed operation's
+ * own effect reverts; a concurrent success is never wiped);
+ * cart is never optimistic. Every slice carries its own
+ * sequence number: a stale load/cart/toggle/clear response
+ * never overwrites newer state.
  *
- * Nonce recovery (§3.3): 403 nonce_expired -> one GET /state
- * with NO nonce (fresh nonce returns in body + X-WP-Nonce),
- * then at most one retry with the SAME Idempotency-Key.
- * Toggles never blind-retry: state is re-read and a fresh
- * toggle is sent only if server state contradicts intent.
- * Offline: optimistic rollback + retry toast, no queue; on
- * 'online' state is re-read from the server. Auth loss
- * (401/403): guest state, account data leaves the UI.
+ * ONE REST client: api() below is the only fetch path for
+ * state/cart/orders/quote/trace/catalog reads from orders.js
+ * too (no second client, no page nonce). Nonce recovery
+ * (§3.3): 403 nonce_expired -> one GET /state with NO nonce
+ * (fresh nonce returns in body + X-WP-Nonce), then at most one
+ * retry with the SAME Idempotency-Key. Toggles never
+ * blind-retry: state is re-read and a fresh toggle is sent
+ * only if server state contradicts intent. Offline: optimistic
+ * rollback + retry toast, no queue; on 'online' state is
+ * re-read. Auth loss (401/403): guest state, account data
+ * leaves the UI.
+ *
+ * restBase/loginUrl are server-injected (window.jaamConfig via
+ * Enqueue); there is no hard-coded fallback — a missing
+ * restBase is an explicit construction error, never a guess.
+ * State leaves this module only as a frozen snapshot copy.
  */
 
 const COMPARE_CAP = 4;
@@ -44,14 +54,24 @@ const emptyCart = () => ({
 	total_toman: 0, coupon: null,
 });
 
+function deepFreeze(value) {
+	if (value && typeof value === 'object') {
+		for (const child of Object.values(value)) deepFreeze(child);
+		Object.freeze(value);
+	}
+	return value;
+}
+
 export function createStore(deps = {}) {
 	const fetchImpl = deps.fetch || ((...args) => fetch(...args));
 	const toast = deps.toast || null;
 	const storage = deps.storage
 		|| (typeof localStorage !== 'undefined' ? localStorage : null);
-	const restBase = (deps.restBase || '/wp-json/jaamstore/v1')
-		.replace(/\/$/, '');
-	const loginUrl = deps.loginUrl || '/my-account/';
+	if (!deps.restBase) {
+		throw new TypeError('jaamStore: server-injected restBase required');
+	}
+	const restBase = String(deps.restBase).replace(/\/$/, '');
+	const loginUrl = deps.loginUrl || '';
 
 	const state = {
 		wishlist: { ids: [], status: 'idle' },
@@ -60,19 +80,28 @@ export function createStore(deps = {}) {
 		loaded: false,
 	};
 	let nonce = deps.nonce || '';
-	let seq = 0;
+	// Per-slice sequence: bumped when a mutation on that slice
+	// STARTS, so any response captured earlier is stale for it.
+	const seqs = { wishlist: 0, compare: 0, cart: 0 };
+	const lastClearSeq = { wishlist: 0, compare: 0 };
 	const pendingToggles = new Set();
 	const listeners = new Set();
+	let loadInFlight = null;
 
+	/** Frozen deep copy — consumers can never mutate the Store. */
+	function snapshot() {
+		return deepFreeze(JSON.parse(JSON.stringify(state)));
+	}
 	function emit() {
-		for (const listener of listeners) listener(state);
+		const snap = snapshot();
+		for (const listener of listeners) listener(snap);
 	}
 	function subscribe(listener) {
 		listeners.add(listener);
 		return () => listeners.delete(listener);
 	}
 
-	async function request(path, { method = 'GET', body, key, noNonce } = {}) {
+	async function request(path, { method = 'GET', body, key, noNonce, signal } = {}) {
 		const headers = { Accept: 'application/json' };
 		if (body !== undefined) headers['Content-Type'] = 'application/json';
 		if (!noNonce && nonce) headers['X-WP-Nonce'] = nonce;
@@ -80,10 +109,11 @@ export function createStore(deps = {}) {
 		let response;
 		try {
 			response = await fetchImpl(`${restBase}${path}`, {
-				method, headers, credentials: 'same-origin',
+				method, headers, credentials: 'same-origin', signal,
 				body: body !== undefined ? JSON.stringify(body) : undefined,
 			});
 		} catch (cause) {
+			if (cause?.name === 'AbortError') throw cause;
 			const error = new Error('network');
 			error.code = 'network_retry';
 			error.cause = cause;
@@ -106,40 +136,86 @@ export function createStore(deps = {}) {
 		return payload?.data;
 	}
 
-	function applyState(data) {
-		state.wishlist.ids = [...(data.wishlist_ids || [])];
-		state.compare.ids = [...(data.compare_ids || [])];
-		state.cart.data = data.cart || emptyCart();
+	/**
+	 * Apply a /state payload slice-by-slice. `guard` maps slice
+	 * -> seq captured before the read; a slice whose seq moved
+	 * (a mutation started meanwhile) keeps its newer local
+	 * state — the stale read never overwrites it.
+	 */
+	function applyState(data, guard = null) {
+		const fresh = (slice) => state[slice].status !== 'pending'
+			&& (!guard || guard[slice] === seqs[slice]);
+		if (fresh('wishlist')) {
+			state.wishlist.ids = [...(data.wishlist_ids || [])];
+		}
+		if (fresh('compare')) {
+			state.compare.ids = [...(data.compare_ids || [])];
+		}
+		if (fresh('cart')) state.cart.data = data.cart || emptyCart();
 		state.loaded = true;
 		emit();
 	}
 
 	/** Initial/recovery read: no nonce sent (§3.2/§3.3). */
-	async function load() {
-		const mySeq = ++seq;
-		state.wishlist.status = 'loading';
-		state.compare.status = 'loading';
-		state.cart.status = 'loading';
-		emit();
-		try {
-			const data = await request('/state', { noNonce: true });
-			if (mySeq < seq) return state; // newer op already landed
-			applyState(data);
-			state.wishlist.status = 'idle';
-			state.compare.status = 'idle';
-			state.cart.status = 'idle';
-			emit();
-			await migrateLegacyCart();
-		} catch (error) {
-			// Site keeps full content; interactive state is
-			// honestly unavailable, buttons explain (§3.2).
-			state.wishlist.status = 'error';
-			state.compare.status = 'error';
-			state.cart.status = 'error';
-			emit();
-			throw error;
+	function load() {
+		if (loadInFlight) return loadInFlight;
+		const guard = { ...seqs };
+		for (const slice of ['wishlist', 'compare', 'cart']) {
+			if (state[slice].status !== 'pending') {
+				state[slice].status = 'loading';
+			}
 		}
-		return state;
+		emit();
+		loadInFlight = (async () => {
+			try {
+				const data = await request('/state', { noNonce: true });
+				applyState(data, guard);
+				for (const slice of ['wishlist', 'compare', 'cart']) {
+					if (guard[slice] === seqs[slice]
+						&& state[slice].status === 'loading') {
+						state[slice].status = 'idle';
+					}
+				}
+				emit();
+				await migrateLegacyCart();
+			} catch (error) {
+				// Site keeps full content; interactive state is
+				// honestly unavailable, buttons explain (§3.2).
+				for (const slice of ['wishlist', 'compare', 'cart']) {
+					if (state[slice].status === 'loading') {
+						state[slice].status = 'error';
+					}
+				}
+				emit();
+				throw error;
+			} finally {
+				loadInFlight = null;
+			}
+			return snapshot();
+		})();
+		return loadInFlight;
+	}
+
+	/**
+	 * The one REST client for every other endpoint (orders,
+	 * quote, trace, catalog): same nonce recovery, same error
+	 * shape {code, messageFa, fields, details, status}. A
+	 * nonce_expired retry reuses the caller's Idempotency-Key.
+	 * `recover: false` for endpoints that carry no nonce
+	 * (trace): a 403 there is a real answer, not staleness.
+	 */
+	async function api(path, options = {}) {
+		const send = () => request(path, options);
+		try {
+			return await send();
+		} catch (error) {
+			if (error.code !== 'nonce_expired' || options.recover === false) {
+				throw error;
+			}
+			const guard = { ...seqs };
+			applyState(await request('/state', { noNonce: true }), guard);
+			return send(); // same key, exactly once
+		}
 	}
 
 	function toastError(error, retry) {
@@ -164,30 +240,37 @@ export function createStore(deps = {}) {
 		emit();
 		toast?.show('وارد حساب شوید تا ادامه دهید.', {
 			type: 'error',
-			action: { label: 'ورود', onClick: () => {
+			action: loginUrl ? { label: 'ورود', onClick: () => {
 				if (deps.navigate) deps.navigate(loginUrl);
 				else globalThis.location.href = loginUrl;
-			} },
+			} } : undefined,
 		});
 		load().catch(() => {});
 		return true;
 	}
 
+	const toggleResult = (slice, productId) => ({
+		active: slice.ids.includes(productId), ids: [...slice.ids],
+	});
+
 	async function toggle(list, productId) {
 		const slice = state[list];
 		const pendingKey = `${list}:${productId}`;
-		if (pendingToggles.has(pendingKey)) return slice.ids;
+		if (pendingToggles.has(pendingKey)) {
+			return toggleResult(slice, productId);
+		}
 		const before = [...slice.ids];
+		const beforeIndex = before.indexOf(productId);
 		const cap = list === 'compare' ? COMPARE_CAP : WISHLIST_CAP;
-		const intentActive = !before.includes(productId);
+		const intentActive = beforeIndex === -1;
 		if (intentActive && before.length >= cap) {
 			toastError({ messageFa: list === 'compare'
 				? 'حداکثر ۴ کالا را می‌توانید مقایسه کنید.'
 				: 'فهرست علاقه‌مندی‌ها پر شده است.' });
-			return before;
+			return toggleResult(slice, productId);
 		}
 		pendingToggles.add(pendingKey);
-		const mySeq = ++seq;
+		const mySeq = ++seqs[list];
 		slice.ids = intentActive
 			? [...before, productId]
 			: before.filter((id) => id !== productId);
@@ -203,25 +286,44 @@ export function createStore(deps = {}) {
 			} catch (error) {
 				if (error.code !== 'nonce_expired') throw error;
 				// Recover, re-read, toggle only if intent unmet.
+				// Other slices apply only if untouched meanwhile;
+				// this slice's optimistic delta stays until the
+				// server answer below decides it.
+				const guard = { ...seqs, [list]: -1 };
 				const fresh = await request('/state', { noNonce: true });
-				applyState(fresh);
-				const serverActive = state[list].ids.includes(productId);
-				if (serverActive === intentActive) {
-					slice.status = 'idle';
-					emit();
-					return slice.ids;
+				applyState(fresh, guard);
+				const serverIds = fresh[`${list}_ids`] || [];
+				if (serverIds.includes(productId) === intentActive) {
+					if (mySeq === seqs[list]) {
+						slice.ids = [...serverIds];
+						slice.status = 'idle';
+						emit();
+					}
+					return toggleResult(slice, productId);
 				}
 				data = await send();
 			}
-			if (mySeq === seq) {
+			if (mySeq === seqs[list]) {
 				slice.ids = [...data.ids];
+				slice.status = 'idle';
+				emit();
 			}
-			slice.status = 'idle';
-			emit();
-			return slice.ids;
+			// Stale success: a newer op already shaped the list
+			// in click order; its state stands.
+			return toggleResult(slice, productId);
 		} catch (error) {
-			slice.ids = before; // exact rollback
-			slice.status = 'error';
+			// Delta rollback: revert ONLY this operation's
+			// effect. Removing a failed add is always safe;
+			// restoring a failed remove is skipped when a
+			// clear landed meanwhile (no resurrection).
+			if (intentActive) {
+				slice.ids = slice.ids.filter((id) => id !== productId);
+			} else if (lastClearSeq[list] < mySeq
+				&& !slice.ids.includes(productId)) {
+				slice.ids = [...slice.ids.slice(0, beforeIndex),
+					productId, ...slice.ids.slice(beforeIndex)];
+			}
+			if (mySeq === seqs[list]) slice.status = 'error';
 			emit();
 			if (!handleAuthLoss(error)) {
 				toastError(error, () => toggle(list, productId));
@@ -235,17 +337,27 @@ export function createStore(deps = {}) {
 	async function clear(list) {
 		const slice = state[list];
 		const before = [...slice.ids];
+		const mySeq = ++seqs[list];
+		lastClearSeq[list] = mySeq;
 		slice.ids = [];
 		slice.status = 'pending';
 		emit();
 		try {
-			await request(`/state/${list}/clear`, { method: 'POST', body: {} });
-			slice.status = 'idle';
-			emit();
+			await api(`/state/${list}/clear`, { method: 'POST', body: {} });
+			if (mySeq === seqs[list]) {
+				slice.status = 'idle';
+				emit();
+			}
+			return { ids: [...slice.ids] };
 		} catch (error) {
-			slice.ids = before;
-			slice.status = 'error';
-			emit();
+			if (mySeq === seqs[list]) {
+				// Delta rollback: restore exactly the cleared
+				// ids still missing, in their original order.
+				slice.ids = [...before.filter(
+					(id) => !slice.ids.includes(id)), ...slice.ids];
+				slice.status = 'error';
+				emit();
+			}
 			if (!handleAuthLoss(error)) {
 				toastError(error, () => clear(list));
 			}
@@ -253,61 +365,66 @@ export function createStore(deps = {}) {
 		}
 	}
 
-	/** Cart add: not optimistic; one nonce recovery, same key. */
-	async function addToCart({ productId, variationId, attributes, quantity = 1 }) {
+	/**
+	 * Cart add: not optimistic; one nonce recovery, and the
+	 * manual retry reuses the SAME Idempotency-Key, so a lost
+	 * response can never double-add.
+	 */
+	async function addToCart(input, key = uuid(deps.crypto)) {
+		const { productId, variationId, attributes, quantity = 1 } = input;
 		const body = { product_id: productId, quantity };
 		if (variationId) body.variation_id = variationId;
 		if (attributes && Object.keys(attributes).length) {
 			body.attributes = attributes;
 		}
-		const key = uuid(deps.crypto);
+		const mySeq = ++seqs.cart;
 		state.cart.status = 'pending';
 		emit();
-		const send = () => request('/cart/add', {
-			method: 'POST', body, key,
-		});
 		try {
-			let data;
-			try {
-				data = await send();
-			} catch (error) {
-				if (error.code !== 'nonce_expired') throw error;
-				applyState(await request('/state', { noNonce: true }));
-				data = await send(); // same Idempotency-Key, once
+			const data = await api('/cart/add', {
+				method: 'POST', body, key,
+			});
+			if (mySeq === seqs.cart) {
+				state.cart.data = data;
+				state.cart.status = 'idle';
+				emit();
 			}
-			state.cart.data = data;
-			state.cart.status = 'idle';
-			emit();
 			return data;
 		} catch (error) {
-			state.cart.status = 'error';
-			emit();
+			if (mySeq === seqs.cart) {
+				state.cart.status = 'error';
+				emit();
+			}
 			if (!handleAuthLoss(error)) {
-				toastError(error, () => addToCart({
-					productId, variationId, attributes, quantity,
-				}));
+				toastError(error, () => addToCart(input, key));
 			}
 			throw error;
 		}
 	}
 
 	async function updateCartItem(cartItemKey, quantity) {
+		const mySeq = ++seqs.cart;
 		state.cart.status = 'pending';
 		emit();
 		try {
-			const data = await request('/cart/update', {
+			const data = await api('/cart/update', {
 				method: 'POST',
 				body: { cart_item_key: cartItemKey, quantity },
 			});
-			state.cart.data = data;
-			state.cart.status = 'idle';
-			emit();
+			if (mySeq === seqs.cart) {
+				state.cart.data = data;
+				state.cart.status = 'idle';
+				emit();
+			}
 			return data;
 		} catch (error) {
-			state.cart.status = 'error';
-			emit();
+			if (mySeq === seqs.cart) {
+				state.cart.status = 'error';
+				emit();
+			}
 			if (!handleAuthLoss(error)) {
-				toastError(error, () => updateCartItem(cartItemKey, quantity));
+				toastError(error,
+					() => updateCartItem(cartItemKey, quantity));
 			}
 			throw error;
 		}
@@ -349,8 +466,11 @@ export function createStore(deps = {}) {
 	}
 
 	return {
-		state, subscribe, load,
+		get state() { return snapshot(); },
+		getState: snapshot,
+		subscribe, load, api,
 		toggleWishlist: (id) => toggle('wishlist', id),
+		toggleFavorite: (id) => toggle('wishlist', id),
 		toggleCompare: (id) => toggle('compare', id),
 		clearWishlist: () => clear('wishlist'),
 		clearCompare: () => clear('compare'),
@@ -388,20 +508,25 @@ export function planLegacyMigration(legacy) {
 }
 
 /**
- * The ONE unified Store contract (phase-6 integration): every
- * surface — card, single, daily, compare, wishlist — talks to
- * window.jaamStore / window.jaamUi.store, which are the same
- * object built here over createStore(). Shapes:
- *   state {wishlist{ids},compare{ids},cart{data:CartDTO},loaded}
- *   subscribe(fn(state)), load()/refreshState(), getState()
- *   toggleFavorite(id)/toggleCompare(id) -> {active, ids}
- *   toggleWishlist(id) -> ids; clearWishlist/clearCompare()
+ * The ONE unified Store contract (phase-6 integration; fix
+ * round 1 items 2/3): every surface — card, single, daily,
+ * compare, wishlist, orders — talks to window.jaamStore /
+ * window.jaamUi.store, the same object built here over
+ * createStore(). One return shape per operation family:
+ *   state/getState() -> frozen snapshot
+ *     {wishlist{ids},compare{ids},cart{data:CartDTO},loaded}
+ *   subscribe(fn(snapshot)), load()/refreshState()
+ *   toggleWishlist/toggleFavorite/toggleCompare(id)
+ *     -> {active, ids}; clearWishlist/clearCompare() -> {ids}
  *   addToCart({productId, variationId?, attributes?, quantity?,
  *     expectedPriceToman?}) -> CartDTO + {priceLabel,
  *     price_changed, unitPriceToman}
+ *   updateCartItem(key, qty) -> CartDTO
+ *   api(path, options) -> data (the one REST client; orders,
+ *     quote, trace, catalog — nonce recovery included)
  * Errors throw {code, messageFa, fields, details, status};
- * the Store already toasts them (with retry) — consumers must
- * not toast again when messageFa is present.
+ * the Store already toasts state/cart errors (with retry) —
+ * consumers must not toast again when messageFa is present.
  *
  * price_changed (06/01 §6.1.6): the governing 00/04 body has
  * no expected-price field and CartDTO has an exact shape, so
@@ -412,22 +537,19 @@ export function planLegacyMigration(legacy) {
  * never produce a label or a flag.
  */
 export function unifyStore(store) {
-	const toggle = (method) => async (id) => {
-		const ids = await store[method](id);
-		return { active: ids.includes(id), ids };
-	};
 	return {
-		state: store.state,
-		getState: () => store.state,
+		get state() { return store.getState(); },
+		getState: store.getState,
 		subscribe: store.subscribe,
 		load: store.load,
 		refreshState: store.load,
+		api: store.api,
 		toggleWishlist: store.toggleWishlist,
+		toggleFavorite: store.toggleFavorite,
+		toggleCompare: store.toggleCompare,
 		clearWishlist: store.clearWishlist,
 		clearCompare: store.clearCompare,
 		updateCartItem: store.updateCartItem,
-		toggleFavorite: toggle('toggleWishlist'),
-		toggleCompare: toggle('toggleCompare'),
 		async addToCart(arg) {
 			const input = typeof arg === 'number'
 				? { productId: arg } : (arg || {});

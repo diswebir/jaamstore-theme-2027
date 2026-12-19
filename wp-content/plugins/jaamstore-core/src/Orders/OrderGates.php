@@ -36,6 +36,13 @@ final class OrderGates
         // Woo refund AJAX: priority 0, before Woo's handler.
         add_action('wp_ajax_woocommerce_refund_line_items',
             [self::class, 'refundAjaxGate'], 0);
+        // Native bulk + row-action status changes get an
+        // explicit per-item pre-check (phase6 fix1 #15), not
+        // only the save backstop.
+        add_action('admin_init', [self::class, 'bulkPreCheck'], 0);
+        add_action('wp_ajax_woocommerce_mark_order_status',
+            [self::class, 'markStatusAjaxGate'], 0);
+        add_action('admin_notices', [self::class, 'bulkNotice']);
     }
 
     public static function withSystemRefundContext(callable $fn): mixed
@@ -94,6 +101,36 @@ final class OrderGates
         return 'yes' === (string) $order->get_meta('_order_stock_reduced');
     }
 
+    /**
+     * Previous status from the data store, never the mutated
+     * cached instance (phase6 fix1 #15): a fresh WC_Order
+     * construction reads through the data store (HPOS table
+     * or posts) and bypasses Woo's OrderCache, which would
+     * return the very instance already carrying the new
+     * status (from==to, gate open).
+     */
+    public static function freshOrder(int $orderId): ?object
+    {
+        if ($orderId <= 0) {
+            return null;
+        }
+        if (class_exists('WC_Order')) {
+            try {
+                $fresh = new \WC_Order($orderId);
+                if ((int) $fresh->get_id() === $orderId) {
+                    return $fresh;
+                }
+            } catch (\Throwable) {
+            }
+        }
+        if (function_exists('wp_cache_delete')) {
+            wp_cache_delete($orderId, 'orders');
+        }
+        $order = function_exists('wc_get_order')
+            ? wc_get_order($orderId) : null;
+        return is_object($order) ? $order : null;
+    }
+
     /** Admin single-order save pre-check (priority 0). */
     public static function adminSavePreCheck($orderId = 0): void
     {
@@ -103,7 +140,7 @@ final class OrderGates
         if ('' === $to || !function_exists('wc_get_order')) {
             return;
         }
-        $order = wc_get_order((int) $orderId);
+        $order = self::freshOrder((int) $orderId);
         if (!is_object($order)) {
             return;
         }
@@ -145,7 +182,7 @@ final class OrderGates
         $route = (string) $request->get_route();
         $method = strtoupper((string) $request->get_method());
         if (!preg_match(
-            '#^/wc/v3/orders(?:/(\d+))?(?:/refunds(?:/(\d+))?)?$#',
+            '#^/wc/v[123]/orders(?:/(\d+))?(?:/refunds(?:/(\d+))?)?$#',
             $route, $m)) {
             return $result;
         }
@@ -159,6 +196,20 @@ final class OrderGates
             }
             return $result;
         }
+        if ('POST' === $method && empty($m[1]) && !$isRefundRoute) {
+            // Creating an order directly in refunded status
+            // needs the refund capability too (phase6 fix1 #15).
+            $to = str_replace('wc-', '',
+                (string) $request->get_param('status'));
+            if ('refunded' === $to && !self::canRefund()
+                && !self::$systemRefundContext) {
+                AuditLog::record('refund_attempt_rejected',
+                    (int) get_current_user_id(),
+                    ['route' => $route, 'to' => $to], 'order', 0);
+                return self::restError('refund_capability');
+            }
+            return $result;
+        }
         if (in_array($method, ['PUT', 'POST', 'PATCH'], true)
             && !empty($m[1])) {
             $to = str_replace('wc-', '',
@@ -166,11 +217,7 @@ final class OrderGates
             if ('' === $to || !function_exists('wc_get_order')) {
                 return $result;
             }
-            // Fresh read: bypass object cache for previous status.
-            if (function_exists('wp_cache_delete')) {
-                wp_cache_delete((int) $m[1], 'orders');
-            }
-            $order = wc_get_order((int) $m[1]);
+            $order = self::freshOrder((int) $m[1]);
             if (!is_object($order)) {
                 return $result;
             }
@@ -219,10 +266,7 @@ final class OrderGates
             return;
         }
         $to = str_replace('wc-', '', (string) $order->get_status());
-        if (function_exists('wp_cache_delete')) {
-            wp_cache_delete((int) $order->get_id(), 'orders');
-        }
-        $fresh = wc_get_order((int) $order->get_id());
+        $fresh = self::freshOrder((int) $order->get_id());
         if (!is_object($fresh)) {
             return;
         }
@@ -238,6 +282,131 @@ final class OrderGates
             throw new \RuntimeException(
                 self::message((string) $decision['reason']));
         }
+    }
+
+    /**
+     * Native bulk mark_* pre-check (admin_init 0, before the
+     * list table handler): allowed items transition, blocked
+     * items are skipped with an explicit count notice —
+     * never a silent pass or a 500 from the backstop.
+     */
+    public static function bulkPreCheck(): void
+    {
+        $action = isset($_REQUEST['action'])
+            ? sanitize_text_field(wp_unslash($_REQUEST['action'])) : '';
+        if (!str_starts_with($action, 'mark_')) {
+            return;
+        }
+        $ids = $_REQUEST['id'] ?? $_REQUEST['post'] ?? null;
+        if (!is_array($ids) || [] === $ids) {
+            return;
+        }
+        $nonce = isset($_REQUEST['_wpnonce'])
+            ? sanitize_text_field(wp_unslash($_REQUEST['_wpnonce'])) : '';
+        $nonceOk = function_exists('wp_verify_nonce')
+            && (wp_verify_nonce($nonce, 'bulk-orders')
+                || wp_verify_nonce($nonce, 'bulk-posts'));
+        if (!$nonceOk
+            || !function_exists('current_user_can')
+            || !current_user_can('edit_shop_orders')) {
+            return; // Woo/WP reject it themselves
+        }
+        $to = str_replace('wc-', '', substr($action, 5));
+        $done = 0;
+        $blocked = 0;
+        foreach (array_map('intval', $ids) as $id) {
+            $fresh = self::freshOrder($id);
+            if (!is_object($fresh)) {
+                $blocked++;
+                continue;
+            }
+            $decision = self::decision(
+                (string) $fresh->get_status(), $to,
+                self::stockReduced($fresh), self::canRefund(),
+                self::$systemRefundContext);
+            if (!$decision['ok']) {
+                $blocked++;
+                AuditLog::record('order_action_rejected',
+                    (int) get_current_user_id(),
+                    ['reason' => $decision['reason'], 'to' => $to,
+                     'surface' => 'bulk'],
+                    'order', $id);
+                continue;
+            }
+            $order = function_exists('wc_get_order')
+                ? wc_get_order($id) : $fresh;
+            if (is_object($order)) {
+                $order->update_status($to);
+                $done++;
+            }
+        }
+        $redirect = function_exists('wp_get_referer')
+            ? (string) wp_get_referer() : '';
+        if ('' === $redirect && function_exists('admin_url')) {
+            $redirect = admin_url('admin.php?page=wc-orders');
+        }
+        if (function_exists('wp_safe_redirect')) {
+            wp_safe_redirect(add_query_arg([
+                'jaam_bulk_done' => $done,
+                'jaam_bulk_blocked' => $blocked,
+            ], $redirect));
+            exit;
+        }
+    }
+
+    /** Row-action AJAX status change pre-check. */
+    public static function markStatusAjaxGate(): void
+    {
+        $to = isset($_REQUEST['status'])
+            ? str_replace('wc-', '', sanitize_text_field(
+                wp_unslash($_REQUEST['status']))) : '';
+        $id = (int) ($_REQUEST['order_id'] ?? 0);
+        if ('' === $to || $id <= 0) {
+            return;
+        }
+        $fresh = self::freshOrder($id);
+        if (!is_object($fresh)) {
+            return;
+        }
+        $decision = self::decision(
+            (string) $fresh->get_status(), $to,
+            self::stockReduced($fresh), self::canRefund(),
+            self::$systemRefundContext);
+        if (!$decision['ok']) {
+            AuditLog::record('order_action_rejected',
+                function_exists('get_current_user_id')
+                    ? (int) get_current_user_id() : 0,
+                ['reason' => $decision['reason'], 'to' => $to,
+                 'surface' => 'ajax'],
+                'order', $id);
+            if (function_exists('wp_send_json_error')) {
+                wp_send_json_error(
+                    ['error' => self::message(
+                        (string) $decision['reason'])], 403);
+            }
+            if (function_exists('wp_die')) {
+                wp_die(esc_html(self::message(
+                    (string) $decision['reason'])));
+            }
+        }
+    }
+
+    /** Explicit bulk outcome feedback (done + blocked counts). */
+    public static function bulkNotice(): void
+    {
+        if (!isset($_REQUEST['jaam_bulk_done'])
+            && !isset($_REQUEST['jaam_bulk_blocked'])) {
+            return;
+        }
+        $done = (int) ($_REQUEST['jaam_bulk_done'] ?? 0);
+        $blocked = (int) ($_REQUEST['jaam_bulk_blocked'] ?? 0);
+        echo '<div class="notice notice-info is-dismissible"><p>'
+            . 'عملیات گروهی سفارش‌ها: ' . $done . ' انجام شد'
+            . ($blocked > 0
+                ? ' و ' . $blocked . ' مورد به دلیل گیت وضعیت'
+                    . ' انجام نشد.'
+                : '.')
+            . '</p></div>';
     }
 
     /** Woo refund AJAX gate at priority 0. */

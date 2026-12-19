@@ -147,7 +147,25 @@ final class ComparisonBoard
             'in_stock' => $card->inStock,
             'purchasable' => $card->purchasable,
             'lowest_price' => false,
+            // Same-category picker suggestions (phase6 fix1
+            // #18): first category slug; client queries the
+            // catalog endpoint with category=<slug>.
+            'category_slug' => self::categorySlug($product),
         ];
+    }
+
+    /** @param array<string,mixed> $product */
+    private static function categorySlug(array $product): ?string
+    {
+        foreach ((array) ($product['categories'] ?? []) as $category) {
+            if (is_array($category) && !empty($category['slug'])) {
+                return (string) $category['slug'];
+            }
+            if (is_string($category) && '' !== $category) {
+                return $category;
+            }
+        }
+        return null;
     }
 
     /** @param list<array<string,mixed>> $headers */

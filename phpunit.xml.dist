@@ -4,8 +4,10 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (254 of 289 production PHP files, recount
-     at phase-6 integration: +36 denominator files (Session/Api/
+     template-parts/ (256 of 291 production PHP files, recount
+     at phase-6 fix round 1: +2 denominator seams
+     Api/OrderRoutes.php and inc/Setup/ClientConfig.php;
+     was 254 of 289, recount at phase-6 integration: +36 denominator files (Session/Api/
      Orders/Notifications/Security + compare-tray part) and +19
      shells page-templates/template-compare.php,
      page-templates/template-wishlist.php,

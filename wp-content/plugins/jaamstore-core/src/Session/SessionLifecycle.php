@@ -158,19 +158,34 @@ final class SessionLifecycle
         if (null === $account) {
             return; // keep guest row; next login retries the merge
         }
-        $merged = $this->store->mutate(
-            $account['session_hash'],
-            static fn (array $wish, array $compare): array =>
-                SessionStore::mergeLists(
-                    $wish, $guest['wishlist'],
-                    $compare, $guest['compare'])
+        // Merge + scope transfer + guest delete in ONE
+        // transaction (phase6 fix1 #18): a failed transfer
+        // rolls the merge back and keeps the guest row, so a
+        // post-login retry can never mint a second order.
+        $done = $this->store->transaction(
+            function () use ($account, $guest, $userId): bool {
+                $merged = $this->store->mutate(
+                    $account['session_hash'],
+                    static fn (array $wish, array $compare): array =>
+                        SessionStore::mergeLists(
+                            $wish, $guest['wishlist'],
+                            $compare, $guest['compare'])
+                );
+                if (!$merged['ok']) {
+                    return false;
+                }
+                if (null !== $this->idempotency
+                    && !$this->idempotency->transferScope(
+                        'guest:' . $guest['session_hash'],
+                        'user:' . $userId)) {
+                    return false;
+                }
+                return $this->store->delete($guest['session_hash']);
+            }
         );
-        if (!$merged['ok']) {
-            return;
+        if (true !== $done) {
+            return; // keep guest row + cookie; next login retries
         }
-        $this->idempotency?->transferScope(
-            'guest:' . $guest['session_hash'], 'user:' . $userId);
-        $this->store->delete($guest['session_hash']);
         self::queueCookie('', time() - 3600);
         self::emitQueuedCookies();
     }
@@ -182,7 +197,15 @@ final class SessionLifecycle
      */
     public function onLogout(): void
     {
-        if (null !== self::requestToken()) {
+        $token = self::requestToken();
+        if (null !== $token) {
+            // Invalidate the guest ROW too (phase6 fix1 #18):
+            // expiring only the client cookie left a replayed
+            // old cookie fully valid.
+            $row = $this->store->findByToken($token);
+            if (null !== $row && null === $row['user_id']) {
+                $this->store->delete($row['session_hash']);
+            }
             self::queueCookie('', time() - 3600);
             self::emitQueuedCookies();
         }

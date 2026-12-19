@@ -9,6 +9,7 @@ declare(strict_types=1);
 defined('ABSPATH') || exit;
 $user = wp_get_current_user();
 ?>
+<?php do_action('woocommerce_before_my_account'); ?>
 <div class="account-intro">
     <h1>سلام <?php echo esc_html($user->display_name); ?></h1>
     <p>از اینجا سفارش‌ها، دانلودها و نشانی‌های خودتان را مدیریت کنید.
@@ -26,3 +27,4 @@ $user = wp_get_current_user();
         <h2>مشخصات حساب</h2><p>نام، ایمیل و رمز عبور</p></a>
 </div>
 <?php do_action('woocommerce_account_dashboard'); ?>
+<?php do_action('woocommerce_after_my_account'); ?>

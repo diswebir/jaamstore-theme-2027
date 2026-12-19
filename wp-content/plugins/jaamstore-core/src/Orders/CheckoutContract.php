@@ -28,6 +28,17 @@ final class CheckoutContract
         // Mode-2 order creation stamps Jaam marker + tracking once.
         add_action('woocommerce_checkout_order_created',
             [PaymentReturnHandler::class, 'onCheckoutOrderCreated']);
+        // Server-side mode enforcement (phase6 fix1 #18): the
+        // render choice is not a gate. Classic checkout and
+        // Store API checkout are closed in inquiry mode
+        // (order-pay stays open in both modes); POST /orders
+        // and /shipping/quote are closed in gateway mode
+        // (RestBootstrap).
+        add_action('woocommerce_checkout_process',
+            [self::class, 'guardClassicCheckout'], 1);
+        add_action(
+            'woocommerce_store_api_checkout_update_order_from_request',
+            [self::class, 'guardStoreCheckout'], 1);
     }
 
     /** Panel order_mode -> theme mode; unknown falls to inquiry. */
@@ -43,6 +54,51 @@ final class CheckoutContract
             }
         }
         return 'online' === $panel ? 'gateway' : 'inquiry';
+    }
+
+    /** Panel order_note_enabled (tab 6); default on. */
+    public static function noteEnabled(): bool
+    {
+        if (class_exists('JaamStoreCore\\Options\\OptionsStore')) {
+            try {
+                $values = \JaamStoreCore\Options\OptionsStore::make()->get();
+                return !array_key_exists('order_note_enabled', $values)
+                    || !empty($values['order_note_enabled']);
+            } catch (\Throwable) {
+            }
+        }
+        return true;
+    }
+
+    /** Classic checkout POST is mode-2 only (order-pay exempt). */
+    public static function guardClassicCheckout(): void
+    {
+        if ('gateway' === self::mode()) {
+            return;
+        }
+        $isPay = function_exists('is_wc_endpoint_url')
+            && is_wc_endpoint_url('order-pay');
+        if (!$isPay && function_exists('wc_add_notice')) {
+            wc_add_notice(
+                'ثبت سفارش از فرم درخواست فروشگاه انجام می‌شود.',
+                'error');
+        }
+    }
+
+    /** Store API checkout is mode-2 only. */
+    public static function guardStoreCheckout(): void
+    {
+        if ('gateway' === self::mode()) {
+            return;
+        }
+        $class = 'Automattic\\WooCommerce\\StoreApi\\Exceptions'
+            . '\\RouteException';
+        if (class_exists($class)) {
+            throw new $class('jaam_checkout_mode',
+                'ثبت سفارش از فرم درخواست فروشگاه انجام می‌شود.', 403);
+        }
+        throw new \RuntimeException(
+            'ثبت سفارش از فرم درخواست فروشگاه انجام می‌شود.');
     }
 
     /**
@@ -84,6 +140,23 @@ final class CheckoutContract
                 $warnings[] = 'برگه سیستمی «' . $label
                     . '» با تنظیمات ووکامرس هم‌گام نیست.';
                 continue;
+            }
+            // A different published page carrying the system
+            // slug means customers land on the wrong page
+            // (phase6 fix1 #16 minor).
+            $slug = [
+                'woocommerce_cart_page_id' => 'cart',
+                'woocommerce_checkout_page_id' => 'checkout',
+                'woocommerce_myaccount_page_id' => 'my-account',
+            ][$option] ?? '';
+            if ('' !== $slug && function_exists('get_page_by_path')) {
+                $other = get_page_by_path($slug);
+                if (is_object($other) && (int) $other->ID !== $id
+                    && 'publish' === (string) ($other->post_status ?? '')) {
+                    $warnings[] = 'برگه منتشرشده دیگری با نشانی «'
+                        . $label . '» هست ولی برگه سیستمی ووکامرس'
+                        . ' برگه دیگری است.';
+                }
             }
             if ('woocommerce_checkout_page_id' === $option
                 && function_exists('get_post_field')) {
@@ -206,9 +279,11 @@ final class CheckoutContract
                               rows="3"></textarea>
                     <span class="form-error" data-error="address"></span>
                 </label>
+                <?php if (self::noteEnabled()) : ?>
                 <label class="full-field">یادداشت (اختیاری)
                     <textarea name="note" maxlength="500" rows="2"></textarea>
                 </label>
+                <?php endif; ?>
                 <label>کد تخفیف (اختیاری)
                     <input name="coupon" dir="ltr" maxlength="64">
                     <span class="form-error" data-error="coupon"></span>

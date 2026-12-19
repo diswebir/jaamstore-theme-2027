@@ -109,6 +109,26 @@ final class IdempotencyStore
                     'response' => is_array($response) ? $response : null,
                     'owner' => null];
         }
+        // in_progress with a bound order that no longer exists
+        // (publish failed after linking and the draft was
+        // deleted, phase6 fix1 #10): the record must not 409
+        // until retention. Once the lease expired, CAS-delete
+        // the orphan record and re-claim from scratch.
+        if ((int) $row['lease_ts'] <= $now && null !== $row['order_id']
+            && function_exists('wc_get_order')
+            && !is_object(wc_get_order((int) $row['order_id']))) {
+            $deleted = $this->db->query($this->db->prepare(
+                "DELETE FROM {$this->table} WHERE scope = %s"
+                . " AND idempotency_key = %s"
+                . " AND status = 'in_progress' AND order_id = %d"
+                . " AND owner_token = %s",
+                $scope, $key, (int) $row['order_id'],
+                (string) $row['owner_token']
+            ));
+            if (1 === (int) $deleted) {
+                return $this->claim($scope, $endpoint, $key, $bodyHash);
+            }
+        }
         // in_progress: take over only an expired lease with no
         // bound order, by CAS on (lease, owner) — one winner.
         if ((int) $row['lease_ts'] <= $now && null === $row['order_id']) {
@@ -194,6 +214,28 @@ final class IdempotencyStore
     }
 
     /**
+     * Release a claim whose bound order was deleted by the
+     * failure path itself (phase6 fix1 #10): only our own
+     * lease, only that order id, only in_progress — a retry
+     * with the same key then executes fresh instead of 409ing
+     * until retention cleanup.
+     */
+    public function releaseDeletedOrder(
+        string $scope,
+        string $key,
+        string $owner,
+        int $orderId
+    ): bool {
+        $ok = $this->db->query($this->db->prepare(
+            "DELETE FROM {$this->table} WHERE scope = %s"
+            . " AND idempotency_key = %s AND owner_token = %s"
+            . " AND status = 'in_progress' AND order_id = %d",
+            $scope, $key, $owner, $orderId
+        ));
+        return 1 === (int) $ok;
+    }
+
+    /**
      * Login scope transfer (§5.2): unexpired guest records move
      * to the user scope atomically; on key collision with the
      * same body the completed record wins, with a different
@@ -201,12 +243,12 @@ final class IdempotencyStore
      * Guest scope is tombstoned by deleting its rows after the
      * move, so the old cookie reaches nothing.
      */
-    public function transferScope(string $from, string $to): void
+    public function transferScope(string $from, string $to): bool
     {
         if ($from === $to) {
-            return;
+            return true;
         }
-        $this->db->query($this->db->prepare(
+        $moved = $this->db->query($this->db->prepare(
             "INSERT IGNORE INTO {$this->table}"
             . " (scope, idempotency_key, endpoint, body_hash, status,"
             . " response_redacted, order_id, code_last4, owner_token,"
@@ -218,8 +260,12 @@ final class IdempotencyStore
             . " WHERE scope = %s AND expires_at > UTC_TIMESTAMP()",
             $to, $from
         ));
-        $this->db->query($this->db->prepare(
+        if (false === $moved) {
+            return false; // caller keeps guest row; retry on login
+        }
+        $deleted = $this->db->query($this->db->prepare(
             "DELETE FROM {$this->table} WHERE scope = %s", $from));
+        return false !== $deleted;
     }
 
     public function cleanupExpired(): int

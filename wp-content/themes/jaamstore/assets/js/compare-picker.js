@@ -12,9 +12,9 @@
 import {
 	addToCompare, faDigits, fetchCatalog, readCompareIds,
 	resolveStore, showToast,
-} from './compare-store.js?ver=1.0.0+d9f0f38d';
+} from './compare-store.js?ver=1.0.0+c5f3b1ae';
 import { COMPARE_PICKER_DEBOUNCE_MS }
-	from './timings.js?ver=1.0.0+d9f0f38d';
+	from './timings.js?ver=1.0.0+c5f3b1ae';
 
 export const PICKER_PER_PAGE = 24;
 export const SUGGESTIONS_MAX = 8;
@@ -25,6 +25,23 @@ export function pickerParams({ q = '', category = '', page = 1 } = {}) {
 	// omit it so a half-typed query still lists products.
 	if (q.trim().length >= 2) params.q = q.trim();
 	if (category) params.category = category;
+	return params;
+}
+
+/** Same-category suggestions (fix round 1 item 18): the
+ * board's first product category_slug, server-rendered as
+ * data-category-slug by template-compare.php. */
+export function boardCategorySlug(doc) {
+	return doc?.querySelector?.('[data-category-slug]')
+		?.dataset?.categorySlug || '';
+}
+
+export function suggestionParams(slug = '') {
+	const params = {
+		context: 'catalog', per_page: PICKER_PER_PAGE, page: 1,
+		in_stock: 1,
+	};
+	if (slug) params.category = slug;
 	return params;
 }
 
@@ -51,6 +68,7 @@ export function initComparePicker(root, options = {}) {
 	const pageEl = dialog.querySelector('[data-picker-page]');
 	let page = 1;
 	let totalPages = 1;
+	let categoryTouched = false;
 	let controller = null;
 	let timer = null;
 	let lastItems = [];
@@ -75,6 +93,18 @@ export function initComparePicker(root, options = {}) {
 
 	function renderItems(items) {
 		lastItems = items;
+		// Focus preservation (fix round 1 item 4): re-render
+		// replaces the focused item/pager button; remember
+		// where focus was and land it deterministically.
+		const active = doc.activeElement;
+		const focusItem = active && dialog.contains?.(active)
+			? active.dataset?.pickerItem : null;
+		const focusPager = active && dialog.contains?.(active)
+			? (active.hasAttribute?.('data-picker-next') ? 'next'
+				: active.hasAttribute?.('data-picker-prev') ? 'prev'
+					: active.hasAttribute?.('data-picker-retry')
+						? 'retry' : null)
+			: null;
 		const selected = new Set(readCompareIds(store));
 		itemsEl.replaceChildren(...items.map((item) => {
 			const btn = doc.createElement('button');
@@ -105,11 +135,27 @@ export function initComparePicker(root, options = {}) {
 		}
 		dialog.querySelector('[data-picker-prev]').disabled = page <= 1;
 		dialog.querySelector('[data-picker-next]').disabled = page >= totalPages;
+		if (focusItem) {
+			const same = itemsEl.querySelector(
+				`[data-picker-item="${focusItem}"]`);
+			(same && !same.disabled ? same
+				: itemsEl.querySelector(
+					'[data-picker-item]:not([disabled])')
+					|| searchEl)?.focus?.();
+		} else if (focusPager) {
+			const pager = dialog.querySelector(
+				`[data-picker-${focusPager}]`);
+			(pager && !pager.disabled ? pager
+				: itemsEl.querySelector(
+					'[data-picker-item]:not([disabled])')
+					|| searchEl)?.focus?.();
+		}
 	}
 
 	async function load() {
 		controller?.abort();
-		controller = new AbortController();
+		const mine = new AbortController();
+		controller = mine;
 		setState('');
 		itemsEl.setAttribute('aria-busy', 'true');
 		if (!lastItems.length) {
@@ -123,7 +169,11 @@ export function initComparePicker(root, options = {}) {
 		try {
 			const data = await fetchCatalog(restBase, pickerParams({
 				q: searchEl?.value || '',
-				category: categoryEl?.value || '',
+				// Default to the board product's category
+				// until the visitor picks a category manually.
+				category: categoryTouched
+					? (categoryEl?.value || '')
+					: (categoryEl?.value || boardCategorySlug(doc)),
 				page,
 			}), { ...options, signal: controller.signal });
 			totalPages = Math.max(1, Number(data.meta?.total_pages) || 1);
@@ -139,7 +189,9 @@ export function initComparePicker(root, options = {}) {
 			setState(globalThis.navigator?.onLine === false
 				? 'اتصال اینترنت قطع است.' : 'بارگذاری محصولات انجام نشد.', true);
 		} finally {
-			itemsEl.removeAttribute('aria-busy');
+			// An aborted request must not clear the fresh
+			// request's aria-busy.
+			if (controller === mine) itemsEl.removeAttribute('aria-busy');
 		}
 	}
 
@@ -170,6 +222,7 @@ export function initComparePicker(root, options = {}) {
 			if (searchEl) searchEl.value = '';
 			page = 1;
 			load();
+			searchEl?.focus?.();
 			return;
 		}
 		if (event.target.closest?.('[data-picker-prev]') && page > 1) {
@@ -187,14 +240,24 @@ export function initComparePicker(root, options = {}) {
 		}
 	});
 	searchEl?.addEventListener('input', schedule);
-	categoryEl?.addEventListener('change', () => { page = 1; load(); });
+	categoryEl?.addEventListener('change', () => {
+		categoryTouched = true; page = 1; load();
+	});
 
 	// Start-state suggestions rail (max 8, available products).
 	const rail = doc.querySelector('[data-compare-suggestions]');
 	if (rail && !rail.children.length) {
-		fetchCatalog(restBase, {
-			context: 'catalog', per_page: PICKER_PER_PAGE, page: 1, in_stock: 1,
-		}, options).then((data) => {
+		const slug = boardCategorySlug(doc);
+		fetchCatalog(restBase, suggestionParams(slug), options)
+			.then(async (data) => {
+				// Same-category first; never an empty rail
+				// when the category has no other product.
+				if (slug && !(data.items || []).length) {
+					return fetchCatalog(
+						restBase, suggestionParams(), options);
+				}
+				return data;
+			}).then((data) => {
 			const selected = new Set(readCompareIds(store));
 			rail.replaceChildren(...(data.items || [])
 				.filter((item) => !selected.has(item.id))
@@ -214,8 +277,23 @@ export function initComparePicker(root, options = {}) {
 		}).catch(() => { rail.hidden = true; });
 		rail.addEventListener('click', async (event) => {
 			const btn = event.target.closest?.('[data-suggestion-item]');
-			if (btn) {
-				await addToCompare(store, Number(btn.dataset.suggestionItem), options);
+			if (btn && !btn.disabled) {
+				btn.disabled = true;
+				const result = await addToCompare(
+					store, Number(btn.dataset.suggestionItem), options);
+				if (result.ok) {
+					// Marked selected in place; a second click
+					// can no longer re-add or just toast.
+					const meta = btn.querySelector('small');
+					if (meta) meta.textContent = 'انتخاب‌شده';
+					btn.setAttribute('aria-pressed', 'true');
+					(rail.querySelector(
+						'[data-suggestion-item]:not([disabled])')
+						|| doc.querySelector('[data-compare-add]'))
+						?.focus?.();
+				} else {
+					btn.disabled = false;
+				}
 			}
 		});
 	}

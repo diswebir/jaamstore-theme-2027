@@ -48,7 +48,11 @@ describe('unified store contract', () => {
 			.resolves.toEqual({ active: true, ids: [7] });
 		await expect(store.toggleCompare(9))
 			.resolves.toEqual({ active: true, ids: [7, 9] });
-		expect(store.state).toBe(store.getState());
+		// Fix round 1 item 2: state is a frozen snapshot copy,
+		// never the live mutable object.
+		expect(store.state).toEqual(store.getState());
+		expect(store.state).not.toBe(store.getState());
+		expect(Object.isFrozen(store.state.wishlist.ids)).toBe(true);
 		expect(store.refreshState).toBe(store.load);
 	});
 

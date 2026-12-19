@@ -38,18 +38,33 @@ final class PaymentReturnHandler
             MerchantNotifications::META_MODE)) {
             return; // already stamped: retry mints nothing new
         }
+        if ('gateway' !== CheckoutContract::mode()) {
+            return; // classic checkout is closed in inquiry mode
+        }
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        $code = '';
+        if (is_object($wpdb)) {
+            $mobile = OrderInput::normalizeMobile(
+                (string) $order->get_billing_phone());
+            $code = TrackingCode::issue(
+                $wpdb, (int) $order->get_id(), $mobile);
+        }
+        if ('' === $code) {
+            // Do not stamp the marker before the code exists
+            // (phase6 fix1 #16 minor): receivedText retries
+            // issuance, so the customer still gets a code.
+            return;
+        }
         $order->update_meta_data(MerchantNotifications::META_MODE, 'online');
         $order->update_meta_data(
             MerchantNotifications::META_FIRST_EVENT_STATE, 'pending');
         $order->save_meta_data();
-        $wpdb = $GLOBALS['wpdb'] ?? null;
-        if (is_object($wpdb)) {
-            $mobile = OrderInput::normalizeMobile(
-                (string) $order->get_billing_phone());
-            // Raw code is not shown here (classic flow); it is
-            // recoverable only via seller reissue. last4 shows on
-            // thankyou/account surfaces.
-            TrackingCode::issue($wpdb, (int) $order->get_id(), $mobile);
+        // Full code reaches the customer on order-received
+        // (phase6 fix1 #18) via the Woo session only — never
+        // stored raw in DB/meta/log.
+        if (function_exists('WC') && WC() && WC()->session) {
+            WC()->session->set(
+                'jaam_full_code_' . (int) $order->get_id(), $code);
         }
     }
 
@@ -79,7 +94,11 @@ final class PaymentReturnHandler
         }
     }
 
-    /** Thankyou text carries last4 only, never the full code. */
+    /**
+     * Thankyou text: full code once from the session (plan
+     * §4.2), else last4. A missing tracking row is issued
+     * here so a failed stamp never strands the customer.
+     */
     public static function receivedText($text, $order = null)
     {
         if (!is_object($order)) {
@@ -89,7 +108,37 @@ final class PaymentReturnHandler
         if (!is_object($wpdb)) {
             return $text;
         }
-        $row = TrackingCode::rowForOrder($wpdb, (int) $order->get_id());
+        $orderId = (int) $order->get_id();
+        $sessionKey = 'jaam_full_code_' . $orderId;
+        $full = '';
+        if (function_exists('WC') && WC() && WC()->session) {
+            $full = (string) WC()->session->get($sessionKey);
+            if ('' !== $full) {
+                WC()->session->set($sessionKey, null);
+            }
+        }
+        $row = TrackingCode::rowForOrder($wpdb, $orderId);
+        if (null === $row && '' === $full) {
+            // Stamp failed earlier (marker intentionally not
+            // set): issue now and stamp, customer gets code.
+            if ('' === (string) $order->get_meta(
+                MerchantNotifications::META_MODE)) {
+                $order->update_meta_data(
+                    MerchantNotifications::META_MODE, 'online');
+                $order->update_meta_data(
+                    MerchantNotifications::META_FIRST_EVENT_STATE,
+                    'pending');
+                $order->save_meta_data();
+            }
+            $full = TrackingCode::issue($wpdb, $orderId,
+                OrderInput::normalizeMobile(
+                    (string) $order->get_billing_phone()));
+            $row = TrackingCode::rowForOrder($wpdb, $orderId);
+        }
+        if ('' !== $full) {
+            return $text . ' کد پیگیری سفارش شما: ' . $full
+                . ' — آن را نگه دارید؛ برای پیگیری لازم است.';
+        }
         if (null === $row) {
             return $text;
         }

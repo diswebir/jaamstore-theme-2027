@@ -63,6 +63,13 @@ final class AuthRateLimit
         add_filter('woocommerce_process_registration_errors',
             [self::class, 'registrationErrors'], 10, 3);
         add_action('lostpassword_post', [self::class, 'lostPassword'], 10, 2);
+        // Uniform recovery answer (phase6 fix1 #11): intercept
+        // before Woo (wp_loaded 20) and wp-login dispatch so
+        // existing/unknown identifiers land identically.
+        add_action('wp_loaded',
+            [self::class, 'handleWooLostPassword'], 19);
+        add_action('login_form_lostpassword',
+            [self::class, 'handleLoginLostPassword']);
         add_filter('send_retrieve_password_email',
             [self::class, 'sendRetrieveEmail'], 10, 3);
         // §2.4 outer auth surface: seller app passwords off, admin
@@ -126,6 +133,9 @@ final class AuthRateLimit
         if ('' === trim($username)) {
             return $user;
         }
+        if ('' === (string) $password) {
+            return $user; // format error path, not an attempt
+        }
         $limiter = self::limiter();
         $account = self::accountKey($username)
             . ':' . self::epochFor($username);
@@ -133,17 +143,34 @@ final class AuthRateLimit
         if (null === $limiter) {
             return self::uniformError();
         }
-        $ipAccount = $limiter->count(
-            "login:ip-account:{$ip}:{$account}", self::LOGIN_WINDOW);
-        $accountFailures = $limiter->count(
-            "login:account:{$account}", self::LOGIN_WINDOW);
+        // Atomic attempt reservation (phase6 fix1 #9): count
+        // BEFORE the password check, so a parallel burst
+        // cannot all pass a check-then-count gate. Success
+        // rotates the epoch (loginSucceeded), so legitimate
+        // logins never accumulate against the next window.
+        $ipAccount = $limiter->hit(
+            "login:ip-account:{$ip}:{$account}",
+            self::LOGIN_LIMIT, self::LOGIN_WINDOW);
+        $accountHit = $limiter->hit(
+            "login:account:{$account}",
+            PHP_INT_MAX, self::LOGIN_WINDOW);
+        $seen = $limiter->hit(
+            "login:account-ip:{$account}:{$ip}",
+            PHP_INT_MAX, self::LOGIN_WINDOW);
         $distinct = $limiter->count(
             "login:account-ips:{$account}", self::LOGIN_WINDOW);
-        if (null === $ipAccount || null === $accountFailures
-            || null === $distinct) {
+        if (1 === $seen['count']) {
+            $distinctHit = $limiter->hit(
+                "login:account-ips:{$account}",
+                PHP_INT_MAX, self::LOGIN_WINDOW);
+            $distinct = $distinctHit['count'];
+        }
+        if ($ipAccount['failed'] || $accountHit['failed']
+            || $seen['failed'] || null === $distinct) {
             return self::uniformError(); // fail closed, no oracle
         }
-        if (self::isLocked($ipAccount, $accountFailures, $distinct)) {
+        if (!$ipAccount['allowed']
+            || self::isLocked(0, $accountHit['count'], $distinct)) {
             self::$lockedAccounts[$account] = true;
             return self::uniformError();
         }
@@ -180,7 +207,10 @@ final class AuthRateLimit
                          'message' => self::UNIFORM_LOGIN_ERROR];
     }
 
-    /** wp_login_failed: count IP+account, account, distinct IPs. */
+    /**
+     * wp_login_failed: attempts were already reserved
+     * atomically in authenticate@5; here only the lock alert.
+     */
     public static function loginFailed($username = ''): void
     {
         $limiter = self::limiter();
@@ -190,25 +220,13 @@ final class AuthRateLimit
         }
         $account = self::accountKey($username)
             . ':' . self::epochFor($username);
-        $ip = BucketLimiter::clientIp($_SERVER ?? []);
-        $limiter->hit("login:ip-account:{$ip}:{$account}",
-            PHP_INT_MAX, self::LOGIN_WINDOW);
-        $total = $limiter->hit("login:account:{$account}",
-            PHP_INT_MAX, self::LOGIN_WINDOW);
-        // Distinct-IP set rides the same table: one bucket per
-        // account+IP; the set size is counted only on first hit.
-        $seen = $limiter->hit("login:account-ip:{$account}:{$ip}",
-            PHP_INT_MAX, self::LOGIN_WINDOW);
-        if (1 === $seen['count']) {
-            $limiter->hit("login:account-ips:{$account}",
-                PHP_INT_MAX, self::LOGIN_WINDOW);
-        }
+        $total = $limiter->count(
+            "login:account:{$account}", self::LOGIN_WINDOW) ?? 0;
         $distinct = $limiter->count(
             "login:account-ips:{$account}", self::LOGIN_WINDOW) ?? 0;
-        if (self::isLocked(0, $total['count'], $distinct)
+        if (self::isLocked(0, $total, $distinct)
             && !isset(self::$lockedAccounts[$account])) {
             self::$lockedAccounts[$account] = true;
-            // Admin alert + audit; recovery is admin-side (§2.4).
             if (function_exists('update_option')) {
                 update_option('jaam_login_lock_alert', [
                     'account' => $account, 'at' => time(),
@@ -265,13 +283,22 @@ final class AuthRateLimit
                 'درخواست‌های زیادی فرستاده شده است؛ کمی بعد دوباره تلاش کنید.');
         }
         $email = is_string($email) ? strtolower(trim($email)) : '';
-        $exists = '' !== $email && function_exists('email_exists')
+        // Strip existence-revealing field errors Woo/WP added
+        // before this filter; format errors stay (they reveal
+        // nothing about existence).
+        $formatErrors = self::stripExistenceErrors($errors);
+        if (null !== $formatErrors) {
+            return $formatErrors;
+        }
+        if ('' === $email
+            || false === filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return self::addError($errors, 'jaam_register_uniform',
+                self::UNIFORM_REGISTER_MESSAGE);
+        }
+        $exists = function_exists('email_exists')
             && email_exists($email);
-        $usernameExists = is_string($username) && '' !== trim($username)
-            && function_exists('username_exists')
-            && username_exists(trim($username));
-        if ($exists || $usernameExists) {
-            if ($exists && function_exists('wp_mail')) {
+        if ($exists) {
+            if (function_exists('wp_mail')) {
                 // Notice to the account owner only, with login /
                 // recovery links; never to the requester (§2.4).
                 $login = function_exists('wp_login_url')
@@ -281,10 +308,87 @@ final class AuthRateLimit
                     . "ورود: {$login}\n"
                     . 'اگر رمز را فراموش کرده‌اید از همان صفحه بازیابی کنید.');
             }
-            return self::addError($errors, 'jaam_register_uniform',
-                self::UNIFORM_REGISTER_MESSAGE);
+        } else {
+            // Fresh email: create the account HERE and still
+            // answer with the same uniform error (phase6 fix1
+            // #11) — same status/message/destination, no
+            // auto-login either way. Username derives from the
+            // email so username probing is not a second oracle.
+            self::createUniformAccount($email);
         }
-        return $errors;
+        return self::addError($errors, 'jaam_register_uniform',
+            self::UNIFORM_REGISTER_MESSAGE);
+    }
+
+    /** @var array<string,true> accounts created this request */
+    private static array $uniformCreated = [];
+
+    private static function createUniformAccount(string $email): void
+    {
+        $key = hash('sha256', $email);
+        if (isset(self::$uniformCreated[$key])
+            || !function_exists('wp_insert_user')) {
+            return;
+        }
+        self::$uniformCreated[$key] = true;
+        $base = function_exists('sanitize_user')
+            ? sanitize_user((string) strstr($email, '@', true), true)
+            : 'user';
+        if ('' === $base) {
+            $base = 'user';
+        }
+        $username = $base;
+        if (function_exists('username_exists')
+            && username_exists($username)) {
+            $username = $base . '-' . substr($key, 0, 6);
+        }
+        $password = isset($_POST['password'])
+            && is_string($_POST['password'])
+            && '' !== $_POST['password']
+            ? $_POST['password']
+            : (function_exists('wp_generate_password')
+                ? wp_generate_password(24, true, true)
+                : bin2hex(random_bytes(16)));
+        $role = function_exists('get_role') && get_role('customer')
+            ? 'customer' : '';
+        $userId = wp_insert_user([
+            'user_login' => $username,
+            'user_email' => $email,
+            'user_pass' => $password,
+            'role' => $role,
+        ]);
+        if (is_int($userId) && $userId > 0
+            && function_exists('wp_new_user_notification')) {
+            wp_new_user_notification($userId, null, 'user');
+        }
+    }
+
+    /**
+     * Remove existence errors from a WP_Error; return it only
+     * when genuine format errors remain, else null.
+     *
+     * @param mixed $errors
+     */
+    private static function stripExistenceErrors($errors): mixed
+    {
+        if (!is_object($errors)
+            || !method_exists($errors, 'get_error_codes')) {
+            return null;
+        }
+        $existence = [
+            'registration-error-email-exists',
+            'registration-error-username-exists',
+            'email_exists', 'username_exists',
+            'existing_user_email', 'existing_user_login',
+        ];
+        foreach ($existence as $code) {
+            if (method_exists($errors, 'remove')) {
+                $errors->remove($code);
+            }
+        }
+        $remaining = array_diff(
+            (array) $errors->get_error_codes(), $existence);
+        return [] !== $remaining ? $errors : null;
     }
 
     /** @param mixed $errors @return mixed */
@@ -309,6 +413,9 @@ final class AuthRateLimit
      */
     public static function lostPassword($errors = null, $userData = null): void
     {
+        if (isset(self::$lockedAccounts['recovery:counted'])) {
+            return; // uniformRecovery already counted this attempt
+        }
         $limiter = self::limiter();
         if (null === $limiter) {
             self::$lockedAccounts['recovery:closed'] = true;
@@ -333,6 +440,86 @@ final class AuthRateLimit
             : ['allowed' => true];
         if (!$byIp['allowed'] || !$byAccount['allowed']) {
             self::$lockedAccounts['recovery:closed'] = true;
+        }
+    }
+
+    /**
+     * Woo lost-password POST (wp_loaded 19, before Woo's 20):
+     * uniform redirect whether the account exists or not;
+     * reset mail only to a real account under the rate cap.
+     */
+    public static function handleWooLostPassword(): void
+    {
+        if (!isset($_POST['wc_reset_password'], $_POST['user_login'])
+            || !is_string($_POST['user_login'])
+            || '' === trim($_POST['user_login'])) {
+            return; // empty = Woo format error, reveals nothing
+        }
+        $nonce = $_REQUEST['woocommerce-lost-password-nonce']
+            ?? $_REQUEST['_wpnonce'] ?? '';
+        if (!function_exists('wp_verify_nonce')
+            || !wp_verify_nonce(
+                is_string($nonce) ? $nonce : '', 'lost_password')) {
+            return; // Woo answers the nonce failure itself
+        }
+        self::uniformRecovery((string) $_POST['user_login']);
+        if (function_exists('wp_safe_redirect')
+            && function_exists('wc_get_account_endpoint_url')) {
+            wp_safe_redirect(add_query_arg(
+                'reset-link-sent', 'true',
+                wc_get_account_endpoint_url('lost-password')));
+            exit;
+        }
+    }
+
+    /** wp-login lostpassword POST: same uniform destination. */
+    public static function handleLoginLostPassword(): void
+    {
+        if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')
+            || !isset($_POST['user_login'])
+            || !is_string($_POST['user_login'])
+            || '' === trim($_POST['user_login'])) {
+            return;
+        }
+        self::uniformRecovery((string) $_POST['user_login']);
+        if (function_exists('wp_safe_redirect')) {
+            wp_safe_redirect('wp-login.php?checkemail=confirm');
+            exit;
+        }
+    }
+
+    /** Rate-count, then mail only a real account; answer never differs. */
+    private static function uniformRecovery(string $identifier): void
+    {
+        $identifier = function_exists('wp_unslash')
+            ? (string) wp_unslash($identifier) : $identifier;
+        $limiter = self::limiter();
+        if (null === $limiter) {
+            return; // fail closed on mail, uniform on answer
+        }
+        $ip = BucketLimiter::clientIp($_SERVER ?? []);
+        $account = self::accountKey($identifier);
+        $byIp = $limiter->hit(
+            "recovery:ip:{$ip}", self::RECOVERY_LIMIT, self::HOUR);
+        $byAccount = $limiter->hit(
+            "recovery:account:{$account}",
+            self::RECOVERY_LIMIT, self::HOUR);
+        if (!$byIp['allowed'] || !$byAccount['allowed']) {
+            return;
+        }
+        $user = null;
+        if (function_exists('get_user_by')) {
+            $user = str_contains($identifier, '@')
+                ? get_user_by('email', strtolower(trim($identifier)))
+                : get_user_by('login', trim($identifier));
+        }
+        if (is_object($user) && !empty($user->ID)
+            && function_exists('retrieve_password')) {
+            // retrieve_password re-fires lostpassword_post;
+            // the counted flag stops double counting there.
+            self::$lockedAccounts['recovery:counted'] = true;
+            retrieve_password((string) $user->user_login);
+            unset(self::$lockedAccounts['recovery:counted']);
         }
     }
 

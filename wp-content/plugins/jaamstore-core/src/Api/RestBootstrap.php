@@ -169,9 +169,16 @@ final class RestBootstrap
             return $served;
         }
         if (headers_sent()) {
-            // Explicit failure, never silent cookie loss (§5.2.4).
+            // Explicit failure, never silent cookie loss
+            // (§5.2.4, phase6 fix1 #16): answer 503 governing
+            // error instead of a success without its cookies.
             error_log('jaamstore rest cookie emission: headers sent');
-            return $served;
+            if (function_exists('status_header')) {
+                status_header(503);
+            }
+            echo (string) json_encode(RestGuard::errorBody(
+                'core_unavailable'));
+            return true;
         }
         foreach ($cookies as $cookie) {
             header('Set-Cookie: ' . $cookie, false);
@@ -303,156 +310,18 @@ final class RestBootstrap
         return (object) ['code' => $code, 'message' => $message];
     }
 
-    /**
-     * Idempotency scope from the session lifecycle (doc 01):
-     * user:{id} or guest:{session_hash}; fallback keeps the
-     * same shape when the session layer is unavailable.
-     */
-    private static function scope(): string
-    {
-        if (class_exists('JaamStoreCore\\Session\\SessionLifecycle')
-            && isset($GLOBALS['wpdb'])) {
-            try {
-                $ensured = \JaamStoreCore\Session\SessionLifecycle
-                    ::fromGlobals()->ensureForMutation();
-                if (is_array($ensured) && !empty($ensured['scope'])) {
-                    return (string) $ensured['scope'];
-                }
-            } catch (\Throwable) {
-                // fall through to the shaped fallback
-            }
-        }
-        $userId = function_exists('get_current_user_id')
-            ? (int) get_current_user_id() : 0;
-        if ($userId > 0) {
-            return 'user:' . $userId;
-        }
-        $seed = (string) ($_COOKIE['jaam_session']
-            ?? $_SERVER['REMOTE_ADDR'] ?? '');
-        return 'guest:' . hash('sha256', $seed);
-    }
-
     public static function handleCreateOrder($request)
     {
-        // REST never starts the Woo session/cart (06/01 §5.2):
-        // without this the order handler sees no cart at all.
-        if (!WooSessionInitializer::init()) {
-            return self::envelope(['status' => 503, 'data' => null,
-                'error' => ['code' => 'core_unavailable',
-                    'message_fa' => 'ثبت سفارش موقتاً در دسترس نیست.']]);
-        }
-        \JaamStoreCore\Orders\OrderCreator::recoverCartClear();
-        $body = is_object($request) && method_exists($request, 'get_json_params')
-            ? (array) ($request->get_json_params() ?? [])
-            : [];
-        if ([] === $body && is_object($request)
-            && method_exists($request, 'get_params')) {
-            $body = (array) $request->get_params();
-        }
-        $result = \JaamStoreCore\Orders\OrderCreator::create($body, [
-            'user_id' => function_exists('get_current_user_id')
-                ? (int) get_current_user_id() : 0,
-            'ip' => \JaamStoreCore\Security\BucketLimiter::clientIp(
-                $_SERVER ?? []),
-            'scope' => self::scope(),
-            'idempotency_key' => is_object($request)
-                && method_exists($request, 'get_header')
-                ? (string) ($request->get_header('idempotency-key') ?? '')
-                : '',
-        ]);
-        return self::envelope($result);
+        return OrderRoutes::handleCreateOrder($request);
     }
 
     public static function handleShippingQuote($request)
     {
-        if (!WooSessionInitializer::init()) {
-            return self::envelope(['status' => 503, 'data' => null,
-                'error' => ['code' => 'core_unavailable',
-                    'message_fa' => 'محاسبه هزینه ارسال موقتاً در'
-                        . ' دسترس نیست.']]);
-        }
-        $province = (string) $request->get_param('province');
-        $city = (string) $request->get_param('city');
-        $postcode = (string) ($request->get_param('postcode') ?? '');
-        $states = function_exists('WC') && WC() && WC()->countries
-            ? (array) WC()->countries->get_states('IR') : [];
-        if (!isset($states[$province])) {
-            return self::envelope(['status' => 400, 'data' => null,
-                'error' => ['code' => 'validation_failed',
-                    'message_fa' => 'استان معتبر نیست.',
-                    'fields' => ['province' => 'استان را انتخاب کنید.']]]);
-        }
-        if (!function_exists('WC') || !WC() || !WC()->cart
-            || WC()->cart->is_empty()) {
-            return self::envelope(['status' => 422, 'data' => null,
-                'error' => ['code' => 'cart_empty',
-                    'message_fa' => 'سبد خرید خالی است.']]);
-        }
-        $limiter = \JaamStoreCore\Security\BucketLimiter::make();
-        if (null !== $limiter) {
-            $ip = \JaamStoreCore\Security\BucketLimiter::clientIp(
-                $_SERVER ?? []);
-            $byIp = $limiter->hit('shipping:ip:' . $ip, 20, 60);
-            $bySession = $limiter->hit(
-                'shipping:session:' . self::scope(), 10, 60);
-            if (!$byIp['allowed'] || !$bySession['allowed']) {
-                $retry = max($byIp['retry_after'],
-                    $bySession['retry_after']);
-                return self::envelope(['status' => 429, 'data' => null,
-                    'error' => ['code' => 'rate_limited',
-                        'message_fa' => 'درخواست‌های زیادی فرستاده شده'
-                            . ' است؛ ' . $retry . ' ثانیه صبر کنید.',
-                        'retry_after' => $retry]]);
-            }
-        }
-        $rates = \JaamStoreCore\Orders\ShippingQuote::quote(
-            $province, $city, $postcode);
-        if (null === $rates) {
-            return self::envelope(['status' => 503, 'data' => null,
-                'error' => ['code' => 'core_unavailable',
-                    'message_fa' => 'محاسبه هزینه ارسال موقتاً در'
-                        . ' دسترس نیست.']]);
-        }
-        return self::envelope(['status' => 200, 'error' => null,
-            'data' => \JaamStoreCore\Orders\ShippingQuote::dto($rates)]);
+        return OrderRoutes::handleShippingQuote($request);
     }
 
     public static function handleTrace($request)
     {
-        $result = OrderTraceEndpoint::handle([
-            'code' => (string) $request->get_param('code'),
-            'mobile' => (string) $request->get_param('mobile'),
-        ], \JaamStoreCore\Security\BucketLimiter::clientIp(
-            $_SERVER ?? []));
-        return self::envelope($result);
-    }
-
-    /** Governing envelope {data,meta} / {error}, private no-store. */
-    private static function envelope(array $result)
-    {
-        $status = (int) ($result['status'] ?? 200);
-        $requestId = function_exists('wp_generate_uuid4')
-            ? wp_generate_uuid4() : bin2hex(random_bytes(16));
-        if (!empty($result['error'])) {
-            $error = $result['error'];
-            $error['request_id'] = $requestId;
-            $payload = ['error' => $error];
-        } else {
-            $payload = [
-                'data' => $result['data'] ?? null,
-                'meta' => ['schema' => 'jaamstore/v1',
-                           'request_id' => $requestId],
-            ];
-        }
-        if (class_exists('WP_REST_Response')) {
-            $response = new \WP_REST_Response($payload, $status);
-            $response->header('Cache-Control', 'private, no-store');
-            if (!empty($result['error']['retry_after'])) {
-                $response->header('Retry-After',
-                    (string) $result['error']['retry_after']);
-            }
-            return $response;
-        }
-        return $payload;
+        return OrderRoutes::handleTrace($request);
     }
 }

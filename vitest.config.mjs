@@ -141,7 +141,9 @@ export default defineConfig({
         // 79.66/68.05, compare 88.78/62.38, tray 96.25/72.34,
         // picker 92.19/73.04, compare-store 77.46/60.43, orders
         // 89.14/62.82). Ratchets, not waivers; raise, never lower.
-        'wp-content/themes/jaamstore/assets/js/store.js': { lines: 55, branches: 49 },
+        // Fix round 1 integration ratchet: store measured
+        // 86.02/70.27 full-suite (floor was 55/49, audit item 19).
+        'wp-content/themes/jaamstore/assets/js/store.js': { lines: 84, branches: 68 },
         'wp-content/themes/jaamstore/assets/js/catalog-client.js': { lines: 77, branches: 65 },
         'wp-content/themes/jaamstore/assets/js/compare.js': { lines: 86, branches: 60 },
         'wp-content/themes/jaamstore/assets/js/compare-tray.js': { lines: 93, branches: 70 },

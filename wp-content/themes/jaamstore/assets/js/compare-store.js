@@ -20,7 +20,7 @@
  */
 
 import { fetchCatalog as fetchCatalogAdapter } from
-	'./catalog-client.js?ver=1.0.0+20befbfd';
+	'./catalog-client.js?ver=1.0.0+c5f3b1ae';
 
 export const COMPARE_MAX = 4;
 
@@ -78,18 +78,20 @@ export function readCompareIds(store) {
  */
 export function subscribeStore(store, onState, win = globalThis.window) {
 	const handler = (state) => onState(compareIdsFrom(state), state);
-	let off = null;
+	// Exactly ONE channel (fix round 1 item 3): main.js both
+	// notifies subscribers and dispatches jaam:store, so
+	// listening to both rendered/rebuilt twice per emit.
 	if (store && typeof store.subscribe === 'function') {
-		off = store.subscribe(handler);
-	} else if (store && typeof store.onChange === 'function') {
-		off = store.onChange(handler);
+		const off = store.subscribe(handler);
+		return () => { if (typeof off === 'function') off(); };
+	}
+	if (store && typeof store.onChange === 'function') {
+		const off = store.onChange(handler);
+		return () => { if (typeof off === 'function') off(); };
 	}
 	const onEvent = (event) => handler(event.detail || {});
 	win?.addEventListener?.('jaam:store', onEvent);
-	return () => {
-		if (typeof off === 'function') off();
-		win?.removeEventListener?.('jaam:store', onEvent);
-	};
+	return () => win?.removeEventListener?.('jaam:store', onEvent);
 }
 
 function isOnline(options) {

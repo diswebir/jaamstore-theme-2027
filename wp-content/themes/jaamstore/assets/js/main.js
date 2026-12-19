@@ -4,7 +4,7 @@
  * jaamstore_front_scripts entry on every front route and is served
  * as type="module" (script_loader_tag via MODULE_ENTRIES), so the
  * imports below run as a native ES module graph.
- * Imports carry ?ver=1.0.0+de2aad9c version> (style.css Version, asserted in
+ * Imports carry ?ver=1.0.0+c5f3b1ae version> (style.css Version, asserted in
  * tests) and Enqueue::modulePreload prints the identical versioned
  * URLs, so an update never mixes a fresh entry with stale cached
  * dependencies (audit r2 SEO §2).
@@ -12,11 +12,11 @@
  * [data-jaam-bar="nav"|"sticky-buy"|"tray"].
  */
 
-import { initModals } from './ui/modal.js?ver=1.0.0+de2aad9c';
-import { createToast } from './ui/toast.js?ver=1.0.0+de2aad9c';
-import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+de2aad9c';
-import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+de2aad9c';
-import { initNavigation } from './navigation.js?ver=1.0.0+de2aad9c';
+import { initModals } from './ui/modal.js?ver=1.0.0+c5f3b1ae';
+import { createToast } from './ui/toast.js?ver=1.0.0+c5f3b1ae';
+import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+c5f3b1ae';
+import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+c5f3b1ae';
+import { initNavigation } from './navigation.js?ver=1.0.0+c5f3b1ae';
 
 const modals = initModals();
 const toast = createToast({ timings: TOAST_TIMINGS });
@@ -33,55 +33,96 @@ const navigation = initNavigation();
 
 window.jaamUi = { modals, toast, bars, navigation, desktopNav: null, headerSearch: null, store: null };
 
-// Phase 6 client Store (wishlist/compare/cart mirror): dynamic
-// import like megamenu/header-search, so the preload graph and
-// its sync test stay untouched. REST base derives from the
-// search form's data-rest-url (rest_url(), never hard-coded);
-// state loads without a page nonce (06/01 §3.2).
-const loadStore = () => import('./store.js?ver=1.0.0+de2aad9c')
-	.then(({ createStore, bindStoreDom, unifyStore }) => {
-		const catalogUrl = document
-			.querySelector('[data-jaam-search]')?.dataset.restUrl || '';
-		const restBase = catalogUrl.replace(/\/catalog\/?$/, '')
-			|| document.querySelector('[data-rest-base]')
-				?.dataset.restBase
-			|| '/wp-json/jaamstore/v1';
-		const store = createStore({ toast, restBase });
-		// ONE contract object for every surface (card/single/
-		// daily/compare/wishlist): jaamStore === jaamUi.store.
-		// Assigned before load() so early consumers resolve it;
-		// jaam:store-ready lets init-time capturers re-resolve,
-		// jaam:store pushes every state change (applyState).
-		const unified = unifyStore(store);
-		window.jaamStore = unified;
-		window.jaamUi.store = unified;
-		bindStoreDom(store, document);
-		store.subscribe((state) => window.dispatchEvent(
-			new CustomEvent('jaam:store', { detail: state })));
-		window.dispatchEvent(new CustomEvent('jaam:store-ready',
-			{ detail: unified }));
-		return store.load();
-	})
-	.catch(() => { /* content works without interactive state */ });
-// Deferred chunk: idle (or first pointer intent on a state
-// button) so the Store is not first-load JS (README §7 caps);
-// badges stay hidden until state lands (§3.2), never a lying 0.
-let storeStarted = false;
+// Phase 6 client Store (wishlist/compare/cart mirror; fix
+// round 1 items 1/2/3/7). Server-injected config only
+// (window.jaamConfig from Enqueue: restBase, loginUrl,
+// stateRoute) — no hard-coded REST path, no URL regex. The
+// Store chunk auto-loads ONLY on state routes, where its
+// bytes are charged to the route JS budget (Enqueue
+// AUTO_CHUNKS + budget test); on stateless routes there is
+// no chunk load and no GET /state. First intent (click /
+// keyboard / focus on a state control) before the chunk
+// lands is QUEUED on the proxy below and replayed in order
+// after load — never lost, never "not ready yet".
+const jaamConfig = window.jaamConfig || {};
+const emptySnapshot = () => ({
+	wishlist: { ids: [], status: 'idle' },
+	compare: { ids: [], status: 'idle' },
+	cart: { data: { items: [], count: 0 }, status: 'idle' },
+	loaded: false,
+});
+let realStore = null;
+let storePromise = null;
+let lastSnapshot = emptySnapshot();
+const proxyListeners = new Set();
 const startStore = () => {
-	if (storeStarted) return;
-	storeStarted = true;
-	loadStore();
+	if (storePromise) return storePromise;
+	if (!jaamConfig.restBase) {
+		storePromise = Promise.reject(new Error(
+			'jaamStore: server config (restBase) missing'));
+		storePromise.catch(() => {});
+		return storePromise;
+	}
+	storePromise = import('./store.js?ver=1.0.0+c5f3b1ae')
+		.then(({ createStore, bindStoreDom, unifyStore }) => {
+			const store = createStore({
+				toast,
+				restBase: jaamConfig.restBase,
+				loginUrl: jaamConfig.loginUrl || '',
+			});
+			realStore = unifyStore(store);
+			bindStoreDom(store, document);
+			store.subscribe((snap) => {
+				lastSnapshot = snap;
+				for (const fn of proxyListeners) fn(snap);
+				window.dispatchEvent(new CustomEvent('jaam:store',
+					{ detail: snap }));
+			});
+			window.dispatchEvent(new CustomEvent('jaam:store-ready',
+				{ detail: window.jaamStore }));
+			return store.load().then(() => realStore);
+		});
+	storePromise.catch(() => {
+		// Content works without interactive state; a later
+		// intent may retry the chunk load.
+		const failed = storePromise;
+		setTimeout(() => {
+			if (storePromise === failed) storePromise = null;
+		}, 0);
+	});
+	return storePromise;
 };
-if ('requestIdleCallback' in window) {
-	requestIdleCallback(startStore, { timeout: 1500 });
-} else {
-	setTimeout(startStore, 300);
+const queued = (method) => (...args) => startStore()
+	.then((store) => store[method](...args));
+window.jaamStore = {
+	get state() { return realStore ? realStore.state : lastSnapshot; },
+	getState: () => (realStore ? realStore.getState() : lastSnapshot),
+	subscribe(fn) {
+		proxyListeners.add(fn);
+		return () => proxyListeners.delete(fn);
+	},
+	// load() joins the initial load (no second GET /state);
+	// refreshState() is the explicit re-read.
+	load: () => startStore().then(() => window.jaamStore.getState()),
+	refreshState: queued('load'),
+	api: queued('api'),
+	toggleWishlist: queued('toggleWishlist'),
+	toggleFavorite: queued('toggleFavorite'),
+	toggleCompare: queued('toggleCompare'),
+	clearWishlist: queued('clearWishlist'),
+	clearCompare: queued('clearCompare'),
+	addToCart: queued('addToCart'),
+	updateCartItem: queued('updateCartItem'),
+};
+window.jaamUi.store = window.jaamStore;
+if (jaamConfig.stateRoute) startStore();
+const STATE_CONTROLS = '[data-jaam-card-action],[data-jaam-favorite],'
+	+ '[data-jaam-compare],[data-jaam-daily-buy],[data-compare-add]';
+for (const type of ['pointerdown', 'focusin', 'keydown', 'click']) {
+	document.addEventListener(type, (event) => {
+		if (event.target.closest?.(STATE_CONTROLS)) startStore();
+	}, { capture: true });
 }
-document.addEventListener('pointerdown', (event) => {
-	if (event.target.closest?.(
-		'[data-jaam-card-action],[data-jaam-favorite],'
-		+ '[data-jaam-compare],[data-jaam-daily-buy]')) startStore();
-}, { capture: true });
 
 // Header search is lazy (phase-4 fix round 2, SEO audit 2): the
 // largest module loads only on search intent (focus/hover of the
@@ -92,7 +133,7 @@ const searchForm = document.querySelector('[data-jaam-search]');
 if (searchForm) {
 	let searchLoading = null;
 	const loadHeaderSearch = () => {
-		searchLoading ??= import('./header-search.js?ver=1.0.0+de2aad9c')
+		searchLoading ??= import('./header-search.js?ver=1.0.0+c5f3b1ae')
 			.then(({ initHeaderSearch }) => {
 				window.jaamUi.headerSearch = initHeaderSearch(document, {
 					debounceMs: HEADER_SEARCH_DEBOUNCE_MS,
@@ -117,7 +158,7 @@ const desktopQuery = window.matchMedia('(min-width: 960px)');
 const loadDesktopNav = () => {
 	if (window.jaamUi.desktopNav
 		|| !document.querySelector('[data-jaam-megamenu] .category-trigger')) return;
-	import('./megamenu.js?ver=1.0.0+de2aad9c')
+	import('./megamenu.js?ver=1.0.0+c5f3b1ae')
 		.then(({ initDesktopNavigation }) => {
 			window.jaamUi.desktopNav = initDesktopNavigation();
 		})
@@ -128,23 +169,21 @@ desktopQuery.addEventListener?.('change', (event) => {
 	if (event.matches) loadDesktopNav();
 });
 
-// Compare tray is lazy (phase 6 doc 02): the archive JS cap has
-// no room for it eagerly, so it loads on the first compare state
-// push or compare click, only where the tray shell rendered
-// (never on the compare page itself).
+// Compare tray is a budgeted lazy chunk (fix round 1 item
+// 1): the shell renders only on tray routes (home/shop/
+// categories/wishlist/daily — footer.php), never on
+// cart/checkout/account/content/compare. The chunk loads on
+// compare intent or when state first shows compare ids;
+// its bytes carry a hard lazy budget in the budget test.
 const trayShell = document.querySelector('[data-compare-tray]');
 if (trayShell) {
 	let trayLoading = null;
 	const loadTray = () => {
-		trayLoading ??= import('./compare-tray.js?ver=1.0.0+de2aad9c')
+		trayLoading ??= import('./compare-tray.js?ver=1.0.0+c5f3b1ae')
 			.catch(() => { trayLoading = null; });
 	};
-	if ((window.jaamStore?.state?.compare?.ids?.length ?? 0) > 0) {
-		loadTray();
-	}
-	window.addEventListener('jaam:store', (event) => {
-		const ids = event.detail?.compare?.ids;
-		if (Array.isArray(ids) && ids.length > 0) loadTray();
+	window.jaamStore.subscribe((snap) => {
+		if ((snap?.compare?.ids?.length ?? 0) > 0) loadTray();
 	});
 	document.addEventListener('click', (event) => {
 		if (event.target.closest?.(

@@ -262,6 +262,25 @@ final class MerchantNotifications
             }
             if ('seller_email' === $channel
                 && [] === (array) $settings['recipients']) {
+                // Never silent (phase6 fix1 #17): a failed
+                // claim row + order note + admin notice, so
+                // the missing recipient is impossible to miss.
+                if (self::insertClaim(
+                    $wpdb, $orderId, $event, $channel, false)) {
+                    $table = (string) $wpdb->prefix
+                        . 'jaam_notification_claims';
+                    $wpdb->query($wpdb->prepare(
+                        "UPDATE {$table} SET status = 'failed',"
+                        . ' lease_expires_at = NULL,'
+                        . " last_error = 'no_recipients',"
+                        . ' updated_at = %s WHERE order_id = %d'
+                        . ' AND event = %s AND channel = %s',
+                        gmdate('Y-m-d H:i:s'), $orderId, $event,
+                        $channel));
+                    $order->add_order_note(
+                        'گیرنده‌ای برای اعلان فروشنده تنظیم نشده'
+                        . ' است؛ ایمیل اعلان ارسال نشد.');
+                }
                 continue;
             }
             if (self::insertClaim($wpdb, $orderId, $event, $channel, false)) {
@@ -342,10 +361,21 @@ final class MerchantNotifications
             $recipients = [(string) $order->get_billing_email()];
             $email = new JaamCustomerEmail();
         }
+        // Per-recipient sub-claims (phase6 fix1 #17): a retry
+        // re-sends ONLY to recipients not yet sent, never a
+        // duplicate copy to everyone.
         $sent = true;
         foreach ($recipients as $to) {
+            $to = (string) $to;
+            if ('seller_email' === $channel
+                && !self::claimRecipient($wpdb, $orderId, $event, $to)) {
+                continue; // already sent to this recipient
+            }
             $ok = function_exists('wp_mail')
-                ? (bool) wp_mail((string) $to, $subject, $body) : false;
+                ? (bool) wp_mail($to, $subject, $body) : false;
+            if ('seller_email' === $channel && $ok) {
+                self::markRecipientSent($wpdb, $orderId, $event, $to);
+            }
             $sent = $sent && $ok;
         }
         $attempts = (int) $wpdb->get_var($wpdb->prepare(
@@ -391,6 +421,56 @@ final class MerchantNotifications
             $order->add_order_note(
                 'ارسال ایمیل اعلان پس از تلاش‌های مجدد ناموفق بود.');
         }
+    }
+
+    private static function recipientChannel(string $email): string
+    {
+        return 'seller_email:'
+            . substr(hash('sha256', strtolower(trim($email))), 0, 16);
+    }
+
+    /**
+     * Claim one recipient: true = send now, false = already
+     * sent (or a live lease owns it). Retry takes over only
+     * an expired lease / failed row, by conditional update.
+     */
+    private static function claimRecipient(
+        object $wpdb,
+        int $orderId,
+        string $event,
+        string $email
+    ): bool {
+        $channel = self::recipientChannel($email);
+        if (self::insertClaim($wpdb, $orderId, $event, $channel, false)) {
+            return true;
+        }
+        $table = (string) $wpdb->prefix . 'jaam_notification_claims';
+        $taken = $wpdb->query($wpdb->prepare(
+            "UPDATE {$table} SET status = 'sending',"
+            . ' lease_expires_at = %s, updated_at = %s'
+            . ' WHERE order_id = %d AND event = %s AND channel = %s'
+            . " AND (status IN ('failed','unknown')"
+            . ' OR lease_expires_at IS NULL'
+            . ' OR lease_expires_at < %s)',
+            gmdate('Y-m-d H:i:s', time() + self::LEASE_SECONDS),
+            gmdate('Y-m-d H:i:s'), $orderId, $event, $channel,
+            gmdate('Y-m-d H:i:s')));
+        return 1 === (int) $taken;
+    }
+
+    private static function markRecipientSent(
+        object $wpdb,
+        int $orderId,
+        string $event,
+        string $email
+    ): void {
+        $table = (string) $wpdb->prefix . 'jaam_notification_claims';
+        $wpdb->query($wpdb->prepare(
+            "UPDATE {$table} SET status = 'sent',"
+            . ' lease_expires_at = NULL, updated_at = %s'
+            . ' WHERE order_id = %d AND event = %s AND channel = %s',
+            gmdate('Y-m-d H:i:s'), $orderId, $event,
+            self::recipientChannel($email)));
     }
 
     private static function last4(object $wpdb, int $orderId): string
@@ -521,6 +601,18 @@ final class MerchantNotifications
                     . '</p></div>';
             }
         }
+        if (current_user_can('jaam_manage_orders')) {
+            $settings = OrderNotificationSettings::load();
+            if (!empty($settings['admin_enabled'])
+                && [] === (array) $settings['recipients']) {
+                echo '<div class="notice notice-error"><p>'
+                    . 'گیرنده‌ای برای ایمیل اعلان سفارش تنظیم نشده'
+                    . ' است؛ فروشنده از سفارش‌های تازه باخبر'
+                    . ' نمی‌شود. در تنظیمات فروشگاه، تب سفارش‌ها،'
+                    . ' گیرنده اضافه کنید.'
+                    . '</p></div>';
+            }
+        }
         if (current_user_can('manage_options')
             && function_exists('get_option')) {
             $alert = get_option('jaam_tracking_reissue_alert');
@@ -637,6 +729,7 @@ final class MerchantNotifications
             "SELECT order_id, event, channel, updated_at FROM {$table}"
             . " WHERE status IN ('unknown','failed')"
             . " AND channel NOT LIKE 'suppress:%'"
+            . " AND channel NOT LIKE 'seller_email:%'"
             . ' AND updated_at < %s LIMIT 50',
             gmdate('Y-m-d H:i:s', time() - 4 * 3600)
         ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A');
@@ -645,6 +738,16 @@ final class MerchantNotifications
                 strtotime((string) $row['updated_at']) ?: time(), time())) {
                 continue;
             }
+            // Marker (phase6 fix1 #17): touch updated_at so
+            // the next reminder is due after another 4
+            // working hours, not every 15-minute sweep.
+            $wpdb->query($wpdb->prepare(
+                "UPDATE {$table} SET updated_at = %s,"
+                . " last_error = 'escalated'"
+                . ' WHERE order_id = %d AND event = %s'
+                . ' AND channel = %s',
+                gmdate('Y-m-d H:i:s'), (int) $row['order_id'],
+                (string) $row['event'], (string) $row['channel']));
             AuditLog::record('notification_escalated', 0,
                 ['event' => (string) $row['event'],
                  'channel' => (string) $row['channel']],
@@ -678,12 +781,21 @@ final class MerchantNotifications
         $tz = new \DateTimeZone('Asia/Tehran');
         $cursor = (new \DateTimeImmutable('@' . $from))->setTimezone($tz);
         $end = (new \DateTimeImmutable('@' . $to))->setTimezone($tz);
+        // Official holidays (Tehran Y-m-d list): panel/owner
+        // supplies via option or filter; empty = Fridays only.
+        $holidays = function_exists('get_option')
+            ? (array) get_option('jaamstore_holidays', []) : [];
+        if (function_exists('apply_filters')) {
+            $holidays = (array) apply_filters(
+                'jaam_working_holidays', $holidays);
+        }
         $seconds = 0;
         $guard = 0;
         while ($cursor < $end && $guard++ < 40) {
             $day = $cursor->setTime(0, 0);
             $weekday = (int) $cursor->format('N'); // 5=Fri
-            if (5 !== $weekday) {
+            if (5 !== $weekday
+                && !in_array($cursor->format('Y-m-d'), $holidays, true)) {
                 $open = $day->setTime(9, 0);
                 $close = $day->setTime(17, 0);
                 $start = max($cursor->getTimestamp(), $open->getTimestamp());

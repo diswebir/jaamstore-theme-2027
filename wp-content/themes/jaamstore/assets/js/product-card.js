@@ -9,7 +9,6 @@
  *   store.toggleCompare(id)  -> Promise<{active:boolean, message?:string}>
  *   store.addToCart(id)      -> Promise<{inCart:true, message?:string,
  *                                        priceLabel?:string}>
- *   refreshState()           -> Promise<void>   (nonce_expired recovery)
  *   toast.show(message, {type})                 (ui/toast.js shape)
  *
  * Rules enforced here: optimistic UI only for favorite/compare —
@@ -58,8 +57,6 @@ export function initProductCards(root, options = {}) {
 		|| (() => globalThis.navigator?.onLine !== false);
 	const navigate = options.navigate
 		|| ((url) => { globalThis.window.location.href = url; });
-	const refreshStateOf = () => options.refreshState
-		|| storeOf().refreshState;
 	// (id:action) -> {seq, pending}; one in-flight op per product+action.
 	const ops = new Map();
 
@@ -157,16 +154,11 @@ export function initProductCards(root, options = {}) {
 					expectedPriceToman: digits ? Number(digits) : undefined,
 				});
 			};
-			let result;
-			try {
-				result = await call();
-			} catch (err) {
-				const expired = err?.code === 'nonce_expired' || err?.status === 403;
-				const refreshState = refreshStateOf();
-				if (!expired || typeof refreshState !== 'function') throw err;
-				await refreshState(); // fresh nonce/state, exactly once
-				result = await call(); // one retry, no loop
-			}
+			// No card-level retry (fix round 1 item 3): the
+			// Store already recovers nonce_expired once with
+			// the same idempotency key; a second call here
+			// would double-add cart / invert a toggle.
+			const result = await call();
 			if (stale()) return;
 			if (action === 'cart') {
 				markInCart(id, result?.priceLabel);

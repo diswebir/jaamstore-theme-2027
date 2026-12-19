@@ -9,6 +9,11 @@ import { initComparePage } from '../../wp-content/themes/jaamstore/assets/js/com
 import { initDailyPrice } from '../../wp-content/themes/jaamstore/assets/js/daily-price.js';
 import { initVariationPicker } from '../../wp-content/themes/jaamstore/assets/js/variation-picker.js';
 import { bindStoreDom, createStore, unifyStore } from '../../wp-content/themes/jaamstore/assets/js/store.js';
+import {
+	addToCompare, clearCompare, compareIdsFrom, readCompareIds,
+	removeFromCompare, showToast, subscribeStore,
+} from '../../wp-content/themes/jaamstore/assets/js/compare-store.js';
+import { normalizeFa } from '../../wp-content/themes/jaamstore/assets/js/compare.js';
 
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 class El {
@@ -50,11 +55,30 @@ class El {
 		if (this._html.includes('data-copy-code')) {
 			const b = new El('button'); b.setAttribute('data-copy-code', ''); this.append(b);
 		}
+		if (this._html.includes('data-cart-discount')) {
+			const b = new El('b'); b.setAttribute('data-cart-discount', ''); this.append(b);
+		}
+		if (this._html.includes('data-cart-empty')) {
+			const p = new El('p'); p.setAttribute('data-cart-empty', ''); this.append(p);
+		}
+		if (this._html.includes('data-wish-retry')) {
+			const b = new El('button'); b.setAttribute('data-wish-retry', ''); this.append(b);
+		}
+		if (this._html.includes('code-box')) {
+			const d = new El('div'); d.className = 'code-box';
+			d.append(new El('strong')); this.append(d);
+		}
 	}
 	get innerHTML() { return this._html || ''; }
 	get childNodes() { return this.children; }
 	append(...kids) { kids.forEach((k) => { k.parentNode = this; this.children.push(k); }); return this; }
 	appendChild(k) { return this.append(k), k; }
+	before(node) {
+		if (!this.parentNode) return;
+		node.parentNode = this.parentNode;
+		const i = this.parentNode.children.indexOf(this);
+		this.parentNode.children.splice(i, 0, node);
+	}
 	replaceChildren(...kids) { this.children = []; this.append(...kids); }
 	remove() {
 		if (this.parentNode) {
@@ -424,13 +448,25 @@ describe('orders client (IIFE)', () => {
 	async function boot(root, fetchFn, extra = {}) {
 		const doc = makeDoc(root);
 		vi.stubGlobal('document', doc);
+		// Fix round 1 item 2: orders.js runs on the ONE real
+		// Store client over the stubbed fetch.
+		const mem = new Map();
+		const realStore = unifyStore(createStore({
+			fetch: fetchFn, restBase: '/r',
+			toast: { show: vi.fn() },
+			storage: {
+				getItem: (k) => mem.get(k) ?? null,
+				setItem: (k, v) => mem.set(k, String(v)),
+				removeItem: (k) => mem.delete(k),
+			},
+		}));
 		vi.stubGlobal('window', {
-			jaamStore: { load: vi.fn(async () => {}) },
+			jaamStore: realStore,
 			crypto: { randomUUID: () => 'uuid-1' },
 			location: { reload: vi.fn() },
 			...extra,
 		});
-		vi.stubGlobal('navigator', { onLine: true, clipboard: { writeText: vi.fn() } });
+		vi.stubGlobal('navigator', { onLine: true, clipboard: { writeText: vi.fn(async () => {}) } });
 		vi.stubGlobal('fetch', fetchFn);
 		vi.resetModules();
 		await import('../../wp-content/themes/jaamstore/assets/js/orders.js');
@@ -456,8 +492,8 @@ describe('orders client (IIFE)', () => {
 		const calls = [];
 		const fetchFn = vi.fn(async (url, opts) => {
 			calls.push([String(url), opts]);
-			if (String(url).endsWith('/state')) return jsonRes({ wishlist_ids: [] });
-			if (String(url).includes('/state/wishlist/toggle')) return jsonRes({ wishlist_ids: [5] });
+			if (String(url).endsWith('/state')) return jsonRes({ wishlist_ids: [], compare_ids: [], cart: { items: [], count: 0 } });
+			if (String(url).includes('/state/wishlist/toggle')) return jsonRes({ ids: [5] });
 			const body = JSON.parse(opts.body);
 			return jsonRes({
 				items: body.quantity > 0
@@ -545,7 +581,7 @@ describe('orders client (IIFE)', () => {
 					totals: { total_toman: 1000, shipping_unknown: true },
 				});
 			}
-			if (u.endsWith('/state')) return jsonRes({ wishlist_ids: wishIds });
+			if (u.endsWith('/state')) return jsonRes({ wishlist_ids: wishIds, compare_ids: [], cart: { items: [], count: 0 } });
 			if (u.includes('/catalog')) {
 				return jsonRes({ items: [
 					{ id: 5, title: 'قابل خرید', url: '/p/5', type: 'simple', purchasable: true, price: { is_inquiry: false, price_toman: 1000 } },
@@ -553,7 +589,7 @@ describe('orders client (IIFE)', () => {
 				] });
 			}
 			if (u.includes('/cart/add')) return jsonRes({ items: [] });
-			if (u.includes('/state/wishlist/toggle')) { wishIds = [6]; return jsonRes({ wishlist_ids: wishIds }); }
+			if (u.includes('/state/wishlist/toggle')) { wishIds = [6]; return jsonRes({ ids: wishIds }); }
 			return jsonRes({});
 		});
 		await boot(root, fetchFn);
@@ -648,5 +684,586 @@ describe('store DOM binding + unified contract', () => {
 		await store.updateCartItem('k1', 3);
 		expect(calls.some(([u]) => u.includes('/cart/update'))).toBe(true);
 		expect(store.refreshState).toBe(store.load);
+	});
+});
+
+/* Fix round 1 integration: coverage for the rewritten client
+ * paths (audit item 19 — floors were red on compare/tray/
+ * picker/compare-store/orders). Behavioural, same harness. */
+describe('compare-store guards', () => {
+	it('toast variants, id shapes, subscribe channels', () => {
+		const fn = vi.fn(); showToast({ toast: fn }, 'پیام', 'success');
+		expect(fn).toHaveBeenCalledWith('پیام', 'success');
+		const obj = { show: vi.fn() }; showToast({ toast: obj }, 'خطا');
+		expect(obj.show).toHaveBeenCalledWith('خطا', { type: 'error' });
+		showToast({}, ''); showToast({ toast: obj }, '');
+		expect(compareIdsFrom({ compare: { ids: [{ id: 5 }, '9', 5, 0, -1] } }))
+			.toEqual([5, 9]);
+		expect(compareIdsFrom({ compareIds: [1, 2, 3, 4, 5] })).toEqual([1, 2, 3, 4]);
+		expect(compareIdsFrom({ compare: 'x' })).toEqual([]);
+		expect(compareIdsFrom(null)).toEqual([]);
+		expect(readCompareIds(null)).toEqual([]);
+		expect(readCompareIds({ getState: () => { throw new Error('x'); } })).toEqual([]);
+		expect(readCompareIds({ state: { compare: { ids: [7] } } })).toEqual([7]);
+		const seen = [];
+		const off1 = subscribeStore(
+			{ onChange: (h) => { h({ compare: { ids: [3] } }); return () => seen.push('off'); } },
+			(ids) => seen.push(ids));
+		off1();
+		let eventFn; const removed = [];
+		const win = {
+			addEventListener: (t, f) => { eventFn = f; },
+			removeEventListener: (t) => removed.push(t),
+		};
+		const off2 = subscribeStore({}, (ids) => seen.push(ids), win);
+		eventFn({ detail: { compare: { ids: [8] } } });
+		eventFn({});
+		off2();
+		expect(seen).toEqual([[3], 'off', [8], []]);
+		expect(removed).toEqual(['jaam:store']);
+	});
+
+	it('add/remove/clear guard rails never call the store blindly', async () => {
+		const toast = { show: vi.fn() };
+		const full = fakeStore([1, 2, 3, 4]);
+		expect(await addToCompare(full, 2, { toast }))
+			.toMatchObject({ ok: false, reason: 'duplicate' });
+		expect(await addToCompare(full, 9, { toast }))
+			.toMatchObject({ ok: false, reason: 'full' });
+		expect(full.toggleCompare).not.toHaveBeenCalled();
+		expect(await removeFromCompare(full, 99, { toast }))
+			.toMatchObject({ ok: true });
+		expect(await addToCompare(null, 5, { toast }))
+			.toMatchObject({ ok: false, reason: 'not-ready' });
+		expect(await addToCompare(fakeStore([]), 5,
+			{ toast, isOnline: () => false }))
+			.toMatchObject({ ok: false, reason: 'offline' });
+		const msgStore = fakeStore([]);
+		msgStore.toggleCompare = vi.fn(async () => ({ message: 'افزوده شد' }));
+		expect((await addToCompare(msgStore, 5, { toast })).ok).toBe(true);
+		for (const err of [{ code: 'compare_full' }, { messageFa: 'سرور' }, {}]) {
+			const s = fakeStore([]);
+			s.toggleCompare = vi.fn(async () => { throw err; });
+			expect((await addToCompare(s, 5,
+				{ toast, isOnline: () => true })).ok).toBe(false);
+		}
+		const offStore = fakeStore([]);
+		offStore.toggleCompare = vi.fn(async () => { throw {}; });
+		expect(await addToCompare(offStore, 5,
+			{ toast, isOnline: () => false }))
+			.toMatchObject({ ok: false, reason: 'offline' });
+		expect(offStore.toggleCompare).not.toHaveBeenCalled();
+		expect(await clearCompare(fakeStore([]), { toast }))
+			.toMatchObject({ ok: true, ids: [] });
+		expect(await clearCompare(fakeStore([1]),
+			{ toast, isOnline: () => false }))
+			.toMatchObject({ ok: false, reason: 'offline' });
+		const toggleOnly = fakeStore([1, 2]); delete toggleOnly.clearCompare;
+		expect((await clearCompare(toggleOnly, { toast })).ok).toBe(true);
+		expect(toggleOnly.ids()).toEqual([]);
+		expect(await clearCompare({ state: { compare: { ids: [1] } } }, { toast }))
+			.toMatchObject({ ok: false, reason: 'not-ready' });
+		const failClear = fakeStore([1]);
+		failClear.clearCompare = vi.fn(async () => { throw { code: 'x' }; });
+		expect(await clearCompare(failClear, { toast }))
+			.toMatchObject({ ok: false, reason: 'x' });
+	});
+});
+
+describe('compare page fix-round paths', () => {
+	it('normalizeFa arabic digits/letters; null page', () => {
+		expect(normalizeFa('١٢٣ يك ة')).toBe('123 یک ه');
+		expect(normalizeFa(null)).toBe('');
+		expect(initComparePage(null, { document: makeDoc(el('div')) })).toBeNull();
+	});
+
+	it('queued rebuild restores focus/group/scroll/filter', async () => {
+		const search = el('input', { 'data-compare-search': '', value: 'باتری' });
+		search.selectionStart = 2; search.setSelectionRange = vi.fn();
+		const diff = el('input', { 'data-compare-diff': '', type: 'checkbox', checked: true });
+		const summary = el('summary', { text: 'نمایشگر' });
+		const group = el('details', { class: 'compare-group' }, [summary]);
+		group.open = true;
+		const board = el('div', { class: 'comparison-board', 'data-board-ids': '5' }, [group]);
+		board.scrollLeft = 42;
+		const dynamic = el('div', { 'data-compare-dynamic': '' }, [search, diff, board]);
+		const page = el('main', { 'data-compare-page': '', 'data-compare-url': 'http://x/compare/?ids=5' }, [dynamic]);
+		const doc = makeDoc(page); doc.activeElement = search;
+		const mkFresh = (ids) => {
+			const s2 = el('input', { 'data-compare-search': '' });
+			s2.setSelectionRange = vi.fn();
+			const d2 = el('input', { 'data-compare-diff': '', type: 'checkbox' });
+			const g2 = el('details', { class: 'compare-group' },
+				[el('summary', { text: 'نمایشگر' })]);
+			const b2 = el('div', { class: 'comparison-board', 'data-board-ids': ids }, [g2]);
+			return { frag: el('div', { 'data-compare-dynamic': '' }, [s2, d2, b2]), s2, d2, g2, b2 };
+		};
+		const fresh1 = mkFresh('5'); const fresh2 = mkFresh('5,9');
+		let release; let call = 0;
+		const urls = [];
+		const fetchFn = vi.fn((url) => {
+			urls.push(String(url)); call += 1;
+			if (call === 1) return new Promise((res) => {
+				release = () => res({ ok: true, text: async () => 'a' });
+			});
+			return Promise.resolve({ ok: true, text: async () => 'b' });
+		});
+		class P { parseFromString(html) {
+			return { querySelector: () => (html === 'a' ? fresh1.frag : fresh2.frag) };
+		} }
+		const handlers = {};
+		vi.stubGlobal('window', { addEventListener: (t, f) => { handlers[t] = f; } });
+		vi.stubGlobal('location', { href: 'http://x/compare/' });
+		vi.stubGlobal('history', { replaceState: vi.fn() });
+		vi.stubGlobal('navigator', { onLine: true });
+		const store = fakeStore([5]);
+		const api = initComparePage(page, {
+			document: doc, store, toast: { show: vi.fn() }, fetch: fetchFn, DOMParser: P,
+		});
+		await flush();
+		const p1 = api.rebuild([5]);
+		const p2 = api.rebuild([5, 9]); // queued, latest wins
+		expect(p2).toBe(p1);
+		release();
+		expect(await p1).toBe(true);
+		expect(urls).toHaveLength(2);
+		expect(urls[1]).toContain('ids=5%2C9');
+		expect(fresh2.s2.value).toBe('باتری');
+		expect(fresh2.d2.checked).toBe(true);
+		expect(fresh2.g2.open).toBe(true);
+		expect(fresh2.b2.scrollLeft).toBe(42);
+		expect(fresh2.s2._focused).toBe(true);
+		expect(fresh2.s2.setSelectionRange).toHaveBeenCalledWith(2, 2);
+		handlers['jaam:store-ready']();
+		await flush();
+		// Empty ids: param deleted, missing fragment keeps board.
+		class P2 { parseFromString() { return { querySelector: () => null }; } }
+		const page2 = el('main', { 'data-compare-page': '', 'data-compare-url': 'http://x/compare/?ids=5' },
+			[el('div', { 'data-board-ids': '5' }), el('div', { 'data-compare-dynamic': '' })]);
+		makeDoc(page2);
+		const toast2 = { show: vi.fn() };
+		const api2 = initComparePage(page2, {
+			document: page2.ownerDocument, store: fakeStore([]), toast: toast2,
+			fetch: vi.fn(async () => ({ ok: true, text: async () => '' })), DOMParser: P2,
+		});
+		expect(await api2.rebuild([])).toBe(false);
+		expect(toast2.show).toHaveBeenCalled();
+	});
+
+	it('add intent lazy-loads picker; cart guards', async () => {
+		const dialog = el('dialog', { 'data-compare-picker': '', 'data-rest-base': '/r' }, [
+			el('input', { 'data-picker-search': '' }),
+			el('select', { 'data-picker-category': '' }),
+			el('div', { 'data-picker-items': '' }),
+			el('div', { 'data-picker-state': '' }),
+			el('span', { 'data-picker-page': '' }),
+			el('button', { 'data-picker-prev': '' }),
+			el('button', { 'data-picker-next': '' }),
+		]);
+		const rail = el('div', { 'data-compare-suggestions': '' });
+		const add = el('button', { 'data-compare-add': '' });
+		const label = el('span', { 'data-price-label': '5', text: '۱۰۰ تومان' });
+		const cartBtn = el('button', { 'data-compare-cart': '5' });
+		const page = el('main', { 'data-compare-page': '', 'data-compare-url': 'http://x/compare/' },
+			[el('div', { 'data-board-ids': '' }), add, rail, dialog, label, cartBtn]);
+		const doc = makeDoc(page);
+		let ioCb;
+		vi.stubGlobal('IntersectionObserver', class {
+			constructor(cb) { ioCb = cb; } observe() {} disconnect() {}
+		});
+		vi.stubGlobal('window', { addEventListener: vi.fn() });
+		vi.stubGlobal('location', { href: 'http://x/compare/' });
+		vi.stubGlobal('navigator', { onLine: true });
+		const fetchFn = vi.fn(async () => okJson({
+			items: [{ id: 7, title: 'پیشنهاد', in_stock: true, price: { price_toman: 1 } }],
+			meta: { total_pages: 1 },
+		}));
+		const store = fakeStore([]);
+		delete store.addToCart;
+		const toast = { show: vi.fn() };
+		initComparePage(page, { document: doc, store, toast, fetch: fetchFn });
+		ioCb([{ isIntersecting: true }]);
+		await flush();
+		expect(rail.textContent).toContain('پیشنهاد');
+		add.dispatch('click');
+		await flush();
+		expect(dialog.open).toBe(true);
+		cartBtn.dispatch('click'); // no addToCart: not-ready toast
+		await flush();
+		expect(toast.show.mock.calls.some(([m]) => String(m).includes('فعال نشده'))).toBe(true);
+		store.addToCart = vi.fn(async () => { throw { priceLabel: '۱۱۰ تومان' }; });
+		cartBtn.dispatch('click');
+		await flush();
+		expect(label.textContent).toBe('۱۱۰ تومان');
+		expect(cartBtn.disabled).toBe(false);
+	});
+});
+
+describe('tray/picker fix-round paths', () => {
+	it('tray: stale catalog, deleted name, focus, clear focus, errors', async () => {
+		const list = el('div', { 'data-tray-products': '' });
+		const toggle = el('button', { 'data-tray-toggle': '' });
+		const clear = el('button', { 'data-tray-clear': '' });
+		const tray = el('section', { 'data-compare-tray': '', 'data-rest-base': '/r' },
+			[list, clear, toggle]);
+		const compareCtl = el('button', { 'data-jaam-compare': '5' });
+		const root = el('div', {}, [tray, compareCtl]);
+		const doc = makeDoc(root);
+		vi.stubGlobal('window', { addEventListener: vi.fn() });
+		const store = fakeStore([5, 9]);
+		let release;
+		const fetchFn = vi.fn(() => new Promise((res) => { release = res; }));
+		const storage = { getItem: () => null, setItem: () => { throw new Error('x'); } };
+		const api = initCompareTray(tray, {
+			document: doc, store, sessionStorage: storage, fetch: fetchFn,
+		});
+		await flush();
+		expect(list.textContent).toContain('محصول ۵');
+		doc.activeElement = list.querySelector('[data-tray-remove="9"]');
+		release({ ok: true, json: async () => ({ data: { items: [
+			{ id: 5, title: 'پنج', image: { src: '/a.jpg' } },
+		] } }) });
+		await flush();
+		expect(list.textContent).toContain('محصول حذف‌شده');
+		expect(list.querySelector('[data-tray-remove="9"]')._focused).toBe(true);
+		toggle.dispatch('click'); // storage throws, still collapses
+		expect(api.collapsed).toBe(true);
+		store.toggleCompare = vi.fn(async () => { throw new Error('x'); });
+		list.querySelector('[data-tray-remove="5"]').dispatch('click');
+		await flush();
+		expect(store.ids()).toEqual([5, 9]);
+		clear.dispatch('click');
+		await flush();
+		expect(tray.hidden).toBe(true);
+		expect(compareCtl._focused).toBe(true);
+		api.destroy();
+		// No list element / no restBase branches.
+		const bare = el('section', { 'data-compare-tray': '' }, []);
+		makeDoc(bare);
+		const api2 = initCompareTray(bare, {
+			document: bare.ownerDocument, store: fakeStore([3]), sessionStorage: null,
+		});
+		await flush();
+		expect(bare.hidden).toBe(false);
+		api2.destroy();
+	});
+
+	it('picker: same-category fallback, focus, empty, offline, cap, modals', async () => {
+		const search = el('input', { 'data-picker-search': '' });
+		const category = el('select', { 'data-picker-category': '' });
+		const items = el('div', { 'data-picker-items': '' });
+		const state = el('div', { 'data-picker-state': '' });
+		const page = el('span', { 'data-picker-page': '' });
+		const prev = el('button', { 'data-picker-prev': '' });
+		const next = el('button', { 'data-picker-next': '' });
+		const dialog = el('dialog', { 'data-compare-picker': '', 'data-rest-base': '/r' },
+			[search, category, items, state, page, prev, next]);
+		const rail = el('div', { 'data-compare-suggestions': '' });
+		const board = el('div', { 'data-category-slug': 'mobile' });
+		const root = el('div', {}, [dialog, rail, board]);
+		const doc = makeDoc(root);
+		vi.stubGlobal('window', { addEventListener: vi.fn() });
+		vi.stubGlobal('navigator', { onLine: true });
+		const store = fakeStore([1, 2, 3]);
+		const urls = [];
+		let mode = 'ok';
+		const fetchFn = vi.fn(async (url) => {
+			urls.push(String(url));
+			if (mode === 'fail') throw new Error('down');
+			if (String(url).includes('category=mobile')) {
+				return okJson({ items: [], meta: { total_pages: 1 } });
+			}
+			if (mode === 'empty') return okJson({ items: [], meta: { total_pages: 1 } });
+			return okJson({ items: [
+				{ id: 4, title: 'چهار', in_stock: true, image: { src: '/4.jpg' }, price: { price_toman: 4 } },
+			], meta: { total_pages: 1 } });
+		});
+		const modals = { open: vi.fn(), close: vi.fn() };
+		const api = initComparePicker(dialog, {
+			document: doc, store, fetch: fetchFn, toast: { show: vi.fn() },
+			debounceMs: 0, modals,
+		});
+		await flush();
+		// Same-category empty -> unfiltered fallback filled the rail.
+		expect(urls.some((u) => u.includes('category=mobile'))).toBe(true);
+		expect(rail.textContent).toContain('چهار');
+		api.open(null);
+		await flush();
+		expect(modals.open).toHaveBeenCalled();
+		// Default category is the board slug until manually changed.
+		expect(urls.at(-1)).toContain('category=mobile');
+		category.value = 'laptop'; category.dispatch('change');
+		await flush();
+		expect(urls.at(-1)).toContain('category=laptop');
+		category.value = ''; category.dispatch('change');
+		await flush();
+		expect(urls.at(-1)).not.toContain('category=');
+		// Focus restore on re-render (item + pager).
+		doc.activeElement = items.querySelector('[data-picker-item="4"]');
+		api.renderItems([{ id: 4, title: 'چهار', in_stock: true, price: { price_toman: 4 } }]);
+		expect(items.querySelector('[data-picker-item="4"]')._focused).toBe(true);
+		doc.activeElement = next;
+		api.renderItems([{ id: 4, title: 'چهار', in_stock: true, price: { price_toman: 4 } }]);
+		// Selecting the 4th closes via modals.
+		doc.dispatch('click', items.querySelector('[data-picker-item="4"]'));
+		await flush();
+		expect(store.ids()).toEqual([1, 2, 3, 4]);
+		expect(modals.close).toHaveBeenCalled();
+		// Empty + offline error states.
+		mode = 'empty'; search.value = 'xyz'; await api.load();
+		expect(state.textContent).toContain('پیدا نشد');
+		search.value = ''; await api.load();
+		expect(state.textContent).toContain('برای انتخاب نیست');
+		mode = 'fail'; vi.stubGlobal('navigator', { onLine: false }); await api.load();
+		expect(state.textContent).toContain('اتصال اینترنت قطع است');
+		expect(initComparePicker(null, { document: makeDoc(el('div')) })).toBeNull();
+		// Suggestion add failure re-enables the button.
+		const railBtn = rail.querySelector('[data-suggestion-item="4"]');
+		railBtn.dispatch('click'); // duplicate now: ok=false
+		await flush();
+		expect(railBtn.disabled).toBe(false);
+	});
+});
+
+describe('orders fix-round paths', () => {
+	async function boot(root, fetchFn, extra = {}) {
+		const doc = makeDoc(root);
+		vi.stubGlobal('document', doc);
+		const mem = new Map();
+		const realStore = unifyStore(createStore({
+			fetch: fetchFn, restBase: '/r', toast: { show: vi.fn() },
+			storage: {
+				getItem: (k) => mem.get(k) ?? null,
+				setItem: (k, v) => mem.set(k, String(v)),
+				removeItem: (k) => mem.delete(k),
+			},
+		}));
+		vi.stubGlobal('window', {
+			jaamStore: realStore,
+			crypto: { randomUUID: () => 'uuid-1' },
+			location: { reload: vi.fn() },
+			...extra,
+		});
+		vi.stubGlobal('navigator', extra.navigator
+			|| { onLine: true, clipboard: { writeText: vi.fn(async () => {}) } });
+		vi.stubGlobal('fetch', fetchFn);
+		vi.resetModules();
+		await import('../../wp-content/themes/jaamstore/assets/js/orders.js');
+		await flush();
+		return doc;
+	}
+	const jsonRes = (data, ok = true, status = 200) => ({
+		ok, status, json: async () => (ok ? { data } : { error: data }),
+	});
+	const cartRow = (key, qty, pid) => el('div', { 'data-cart-item': key }, [
+		el('span', { 'data-cart-qty': '', text: qty }),
+		el('span', { 'data-cart-line': '' }),
+		el('button', { 'data-cart-inc': '' }),
+		el('button', { 'data-cart-dec': '' }),
+		el('button', { 'data-cart-remove': '' }),
+		el('button', { 'data-cart-wishlist': '', 'data-product-id': String(pid) }),
+		el('p', { 'data-cart-error': '' }),
+	]);
+
+	it('cart discount line, dec/remove focus, empty state, errors', async () => {
+		const row1 = cartRow('k1', '۲', 5);
+		const row2 = cartRow('k2', '۱', 9);
+		const itemsBox = el('div', { class: 'cart-items' }, [row1, row2]);
+		const total = el('b', { 'data-cart-total': '' });
+		const costLine = el('div', { class: 'cost-line' }, [total]);
+		const summary = el('div', { class: 'summary-box' },
+			[el('a', { class: 'button', href: '/checkout' })]);
+		const cart = el('div', { id: 'jaam-cart' }, [
+			itemsBox, el('span', { 'data-cart-subtotal': '' }), costLine, summary,
+		]);
+		let step = 0;
+		const fetchFn = vi.fn(async (url, opts) => {
+			const u = String(url);
+			if (u.endsWith('/state')) {
+				return jsonRes({ wishlist_ids: [5], compare_ids: [], cart: { items: [], count: 0 } });
+			}
+			step += 1;
+			if (step === 1) { // dec k1 2->1, discount appears
+				return jsonRes({ items: [
+					{ key: 'k1', quantity: 1, line_total_toman: 1000 },
+					{ key: 'k2', quantity: 1, line_total_toman: null },
+				], subtotal_toman: 2000, discount_toman: 500, total_toman: 1500 });
+			}
+			if (step === 2) { // wish-move k1 (already wishlisted): removed, discount hides
+				return jsonRes({ items: [
+					{ key: 'k2', quantity: 1, line_total_toman: 1000 },
+				], subtotal_toman: 1000, discount_toman: 0, total_toman: 1000 });
+			}
+			if (step === 3) return jsonRes({ message_fa: 'خطای سبد' }, false, 422);
+			return jsonRes({ items: [], subtotal_toman: 0, discount_toman: 0, total_toman: 0 });
+		});
+		const doc = await boot(cart, fetchFn);
+		expect(row2.querySelector('[data-cart-dec]').disabled).toBe(true);
+		row1.querySelector('[data-cart-dec]').dispatch('click');
+		await flush();
+		expect(cart.querySelector('[data-cart-discount]').textContent).toContain('۵۰۰');
+		doc.activeElement = row1.querySelector('[data-cart-wishlist]');
+		row1.querySelector('[data-cart-wishlist]').dispatch('click');
+		await flush();
+		expect(cart.querySelector('[data-cart-item="k1"]')).toBeNull();
+		expect(cart.querySelector('[data-cart-discount]')
+			.closest('.cost-line').hidden).toBe(true);
+		row2.querySelector('[data-cart-inc]').dispatch('click');
+		await flush();
+		expect(row2.querySelector('[data-cart-error]').textContent).toContain('خطای سبد');
+		row2.querySelector('[data-cart-remove]').dispatch('click');
+		await flush();
+		expect(cart.querySelector('[data-cart-empty]')).not.toBeNull();
+		expect(summary.querySelector('a').getAttribute('aria-disabled')).toBe('true');
+		expect(summary.querySelector('a').getAttribute('href')).toBeNull();
+	});
+
+	it('checkout quote states, key rotation, no-code success, copy fallback', async () => {
+		const fields = {};
+		const mk = (name, value = '') => { const i = el('input', { name, value }); fields[name] = i; return i; };
+		const form = el('form', { id: 'jaam-order-form' }, [
+			mk('name', 'رضا'), mk('mobile', '09120000000'), mk('province'),
+			mk('city'), mk('postcode'), mk('address', 'خیابان'),
+			mk('note'), mk('email'), mk('coupon'), mk('honeypot'), mk('form_token', 't'),
+			el('input', { name: 'terms_accepted', type: 'checkbox', checked: true }),
+			el('p', { 'data-error': 'mobile' }), el('p', { 'data-error': 'form' }),
+		]);
+		fields.terms_accepted = form.querySelector('[name="terms_accepted"]');
+		form.elements = { namedItem: (n) => fields[n] || null };
+		const shipping = el('div', { id: 'jaam-shipping-methods' },
+			[el('p', { 'data-shipping-state': '' })]);
+		const submit = el('button', { id: 'jaam-order-submit' });
+		const success = el('div', { id: 'jaam-order-success', hidden: true });
+		const root = el('div', {}, [form, shipping, submit, success]);
+		let quoteMode = 'empty'; let orderMode = 'fail';
+		const keys = [];
+		const fetchFn = vi.fn(async (url, opts) => {
+			const u = String(url);
+			if (u.includes('/shipping/quote')) {
+				if (quoteMode === 'fail') return jsonRes({ message_fa: 'خطای حمل' }, false, 422);
+				if (quoteMode === 'methods') {
+					return jsonRes({ methods: [
+						{ id: 'post', label: 'پست', cost_toman: null },
+						{ id: 'tipax', label: 'تیپاکس', cost_toman: 90000 },
+					], selected_method_id: 'tipax' });
+				}
+				return jsonRes({ methods: [], selected_method_id: null });
+			}
+			keys.push(opts.headers['Idempotency-Key']);
+			if (orderMode === 'fail') {
+				return jsonRes({ message_fa: 'خطا', fields: { mobile: 'موبایل نادرست' } }, false, 422);
+			}
+			return jsonRes({ code: 'JM-9', totals: { total_toman: 100, shipping_unknown: true } });
+		});
+		let uuidN = 0;
+		const doc = await boot(root, fetchFn, {
+			crypto: { randomUUID: () => `uuid-${++uuidN}` },
+			navigator: { onLine: true, clipboard: { writeText: vi.fn(async () => { throw new Error('no'); }) } },
+			getSelection: () => ({ removeAllRanges: vi.fn(), addRange: vi.fn() }),
+		});
+		doc.createRange = () => ({ selectNodeContents: vi.fn() });
+		// No province/city yet: guidance, no request.
+		fields.province.dispatch('change');
+		await flush();
+		expect(shipping.textContent).toContain('پس از انتخاب استان');
+		fields.province.value = 'اصفهان'; fields.city.value = 'اصفهان';
+		fields.city.dispatch('change');
+		await flush();
+		expect(shipping.textContent).toContain('پس از تماس مشخص می‌شود');
+		quoteMode = 'fail';
+		fields.postcode.dispatch('change');
+		await flush();
+		expect(shipping.textContent).toContain('خطای حمل');
+		quoteMode = 'methods';
+		fields.postcode.dispatch('change');
+		await flush();
+		expect(shipping.textContent).toContain('تیپاکس');
+		expect(shipping.textContent).toContain('پس از تماس');
+		form.dispatch('submit');
+		await flush();
+		expect(form.querySelector('[data-error="mobile"]').textContent)
+			.toBe('موبایل نادرست');
+		expect(fields.mobile.getAttribute('aria-invalid')).toBe('true');
+		// Edit after attempt rotates the idempotency key and
+		// clears the field error.
+		fields.mobile.dispatch('input');
+		expect(form.querySelector('[data-error="mobile"]').textContent).toBe('');
+		orderMode = 'code';
+		form.dispatch('submit');
+		await flush();
+		expect(success.innerHTML).toContain('JM-9');
+		expect(keys[0]).not.toBe(keys[1]);
+		// Clipboard rejects -> selection fallback.
+		success.querySelector('[data-copy-code]').dispatch('click');
+		await flush();
+		expect(success.querySelector('[data-copy-code]').textContent)
+			.toContain('دستی کپی کنید');
+	});
+
+	it('trace lock/error; wishlist deleted/variable/retry/errors', async () => {
+		const traceFields = {
+			code: el('input', { name: 'code', value: 'JM-1' }),
+			mobile: el('input', { name: 'mobile', value: '0912' }),
+		};
+		const traceForm = el('form', { id: 'jaam-trace-form' }, [
+			traceFields.code, traceFields.mobile,
+			el('button', { type: 'submit' }), el('p', { 'data-trace-error': '' }),
+		]);
+		traceForm.elements = { namedItem: (n) => traceFields[n] || null };
+		const result = el('div', { 'data-trace-result': '', hidden: true });
+		const grid = el('div', { 'data-wishlist-grid': '' });
+		const wError = el('p', { 'data-wishlist-error': '' });
+		const wishlist = el('div', { id: 'jaam-wishlist' }, [
+			grid, el('p', { 'data-wishlist-empty': '' }), wError,
+		]);
+		const counter = el('span', { 'data-wishlist-count': '' });
+		const h1 = el('h1', { text: 'علاقه‌مندی‌ها' });
+		const root = el('div', {}, [traceForm, result, wishlist, counter, h1]);
+		let catalogFail = true; let toggleFail = false; let traceCalls = 0;
+		const fetchFn = vi.fn(async (url) => {
+			const u = String(url);
+			if (u.includes('/orders/trace')) {
+				traceCalls += 1;
+				return jsonRes({ message_fa: 'یافت نشد' }, false, 404);
+			}
+			if (u.endsWith('/state')) {
+				return jsonRes({ wishlist_ids: [5, 99], compare_ids: [], cart: { items: [], count: 0 } });
+			}
+			if (u.includes('/catalog')) {
+				if (catalogFail) return jsonRes({ message_fa: 'خطای کاتالوگ' }, false, 500);
+				return jsonRes({ items: [
+					{ id: 5, title: 'متغیر', url: '/p/5', type: 'variable', purchasable: true, price: { is_inquiry: false, price_toman: 1000 } },
+				] });
+			}
+			if (u.includes('/state/wishlist/toggle')) {
+				if (toggleFail) return jsonRes({ message_fa: 'خطای حذف' }, false, 422);
+				return jsonRes({ ids: [5] });
+			}
+			return jsonRes({});
+		});
+		await boot(root, fetchFn);
+		await flush();
+		expect(wError.innerHTML).toContain('خطای کاتالوگ');
+		catalogFail = false;
+		wError.querySelector('[data-wish-retry]').dispatch('click');
+		await flush();
+		expect(counter.textContent).toBe('۲');
+		expect(grid.children.map((c) => c.innerHTML).join('')).toContain('دیگر در دسترس نیست');
+		expect(grid.querySelector('[data-wish-add="5"]')).toBeNull(); // variable
+		toggleFail = true;
+		grid.querySelector('[data-wish-remove="99"]').dispatch('click');
+		await flush();
+		expect(wError.textContent).toContain('خطای حذف');
+		toggleFail = false;
+		grid.querySelector('[data-wish-remove="99"]').dispatch('click');
+		grid.querySelector('[data-wish-remove="99"]').dispatch('click'); // busy lock
+		await flush();
+		expect(counter.textContent).toBe('۱');
+		traceForm.dispatch('submit');
+		traceForm.dispatch('submit'); // pending lock
+		await flush();
+		expect(traceCalls).toBe(1);
+		expect(traceForm.querySelector('[data-trace-error]').textContent)
+			.toContain('یافت نشد');
 	});
 });

@@ -1,25 +1,31 @@
 /**
- * Floating compare tray (JS-P6-T15; plan 06/02 §2.1). Reads the
- * list only from the phase-6 Store; visible with >=1 product and
- * never on the compare page (server does not render it there).
- * Collapsed/expanded is a per-browser-session preference: adding
- * a product never re-expands a tray the user collapsed. Stacking
- * above mobile nav / sticky buy is the phase-1 bars contract
- * (ui/bars.js + --jaam-*-h); this file only reports preference.
+ * Floating compare tray (JS-P6-T15; plan 06/02 §2.1; fix
+ * round 1 items 1/4). Reads the list only from the phase-6
+ * Store; visible with >=1 product, shell rendered only on
+ * tray routes (home/shop/categories/wishlist/daily — never
+ * cart/checkout/account/content/compare). Collapsed/expanded
+ * is a per-browser-session preference: adding a product
+ * never re-expands a tray the user collapsed. Stacking above
+ * mobile nav / sticky buy is the phase-1 bars contract
+ * (ui/bars.js + --jaam-*-h); this file only reports
+ * preference. No compare-store/catalog-client imports: the
+ * tray is a budgeted lazy chunk and talks to the Store +
+ * catalog ids endpoint directly (ids capped at 4 here too).
  */
 
-import {
-	clearCompare, faDigits, fetchCatalog, readCompareIds,
-	removeFromCompare, resolveStore, subscribeStore,
-} from './compare-store.js?ver=1.0.0+d9f0f38d';
-
 const PREF_KEY = 'jaam-compare-tray-capsule';
+const faDigits = (value) => String(value)
+	.replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 
 export function initCompareTray(root, options = {}) {
 	const doc = options.document || root?.ownerDocument || globalThis.document;
 	const el = root || doc?.querySelector('[data-compare-tray]');
 	if (!el) return null;
-	let store = resolveStore(options);
+	const store = options.store || globalThis.window?.jaamStore || null;
+	const restBase = options.restBase
+		|| globalThis.window?.jaamConfig?.restBase
+		|| el.dataset.restBase || '';
+	const fetchFn = options.fetch || globalThis.fetch;
 	const storage = options.sessionStorage || globalThis.sessionStorage;
 	const listEl = el.querySelector('[data-tray-products]');
 	const counterEl = el.querySelector('[data-tray-counter]');
@@ -28,6 +34,13 @@ export function initCompareTray(root, options = {}) {
 	try { collapsed = storage?.getItem(PREF_KEY) === '1'; } catch { /* private mode */ }
 	let lastKey = '';
 	let cards = new Map();
+	let catalogKnown = false;
+
+	const readIds = () => {
+		const ids = store?.getState?.()?.compare?.ids
+			?? store?.state?.compare?.ids ?? [];
+		return Array.isArray(ids) ? ids.slice(0, 4) : [];
+	};
 
 	function applyCollapsed() {
 		el.classList.toggle('is-user-capsule', collapsed);
@@ -39,6 +52,11 @@ export function initCompareTray(root, options = {}) {
 
 	function renderCards(ids) {
 		if (!listEl) return;
+		// Focus survives re-render: same remove button, else
+		// the next one, else the tray toggle (never body).
+		const active = doc.activeElement;
+		const focusId = active && el.contains?.(active)
+			? active.dataset?.trayRemove : null;
 		listEl.replaceChildren(...ids.map((id) => {
 			const card = cards.get(id);
 			const item = doc.createElement('div');
@@ -53,7 +71,12 @@ export function initCompareTray(root, options = {}) {
 				item.append(img);
 			}
 			const name = doc.createElement('span');
-			name.textContent = card?.short_name || card?.title || '';
+			// Never an empty label: before the catalog answers
+			// (or for a deleted product) the id names it, and
+			// it stays removable either way.
+			name.textContent = card?.short_name || card?.title
+				|| (catalogKnown ? 'محصول حذف‌شده'
+					: `محصول ${faDigits(id)}`);
 			const remove = doc.createElement('button');
 			remove.type = 'button';
 			remove.dataset.trayRemove = String(id);
@@ -63,6 +86,11 @@ export function initCompareTray(root, options = {}) {
 			item.append(name, remove);
 			return item;
 		}));
+		if (focusId) {
+			(el.querySelector(`[data-tray-remove="${focusId}"]`)
+				|| el.querySelector('[data-tray-remove]')
+				|| toggleEl)?.focus?.();
+		}
 	}
 
 	async function render(ids) {
@@ -79,16 +107,23 @@ export function initCompareTray(root, options = {}) {
 		}
 		lastKey = key;
 		renderCards(ids); // names fill in when the catalog answers
+		if (!restBase || !fetchFn) return;
 		try {
-			const data = await fetchCatalog(
-				el.dataset.restBase || '', { context: 'catalog', ids },
-				options);
+			const response = await fetchFn(
+				`${restBase.replace(/\/$/, '')}/catalog`
+				+ `?context=catalog&ids=${encodeURIComponent(ids.join(','))}`,
+				{ headers: { Accept: 'application/json' },
+					credentials: 'same-origin' });
+			if (!response.ok) throw new Error('catalog failed');
+			const payload = await response.json();
 			if (key !== lastKey) return; // stale response
-			cards = new Map((data.items || []).map((item) => [item.id, item]));
+			cards = new Map(((payload.data || payload).items || [])
+				.map((item) => [item.id, item]));
+			catalogKnown = true;
 			renderCards(ids);
 		} catch {
-			// Tray stays usable (counter + remove by id); the next
-			// Store change retries. No fake names are invented.
+			// Tray stays usable (counter + remove by id); the
+			// next Store change retries. No fake names.
 			if (key === lastKey) lastKey = '';
 		}
 	}
@@ -96,13 +131,23 @@ export function initCompareTray(root, options = {}) {
 	el.addEventListener('click', async (event) => {
 		const removeBtn = event.target.closest?.('[data-tray-remove]');
 		if (removeBtn) {
-			await removeFromCompare(store, Number(removeBtn.dataset.trayRemove), options);
-			render(readCompareIds(store));
+			removeBtn.disabled = true;
+			try {
+				await store?.toggleCompare?.(
+					Number(removeBtn.dataset.trayRemove));
+			} catch { /* Store toasted + rolled back */ }
+			render(readIds());
 			return;
 		}
 		if (event.target.closest?.('[data-tray-clear]')) {
-			await clearCompare(store, options);
-			render(readCompareIds(store));
+			try { await store?.clearCompare?.(); } catch { /* toasted */ }
+			render(readIds());
+			// Clear button may now be in a hidden tray: land
+			// focus on the toggle if the tray emptied.
+			if (el.hidden) {
+				doc.querySelector('[data-jaam-compare],'
+					+ '[data-jaam-card-action="compare"]')?.focus?.();
+			}
 			return;
 		}
 		if (event.target.closest?.('[data-tray-toggle]')) {
@@ -113,12 +158,11 @@ export function initCompareTray(root, options = {}) {
 		}
 	});
 
-	const unsubscribe = subscribeStore(store, (ids) => render(ids));
-	globalThis.window?.addEventListener?.('jaam:store-ready', () => {
-		store = resolveStore(options);
-		render(readCompareIds(store));
-	});
-	render(readCompareIds(store));
+	const unsubscribe = store?.subscribe
+		? store.subscribe((snap) => render(
+			(snap?.compare?.ids || []).slice(0, 4)))
+		: () => {};
+	render(readIds());
 	return {
 		render,
 		destroy: unsubscribe,

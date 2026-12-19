@@ -12,9 +12,13 @@ use JaamStoreCore\Security\BucketLimiter;
  * POST /orders/trace only (JS-P6-T25, doc 03 §5): no GET route
  * exists, so code+mobile never land in URL/logs/history/Referer.
  * Uniform 404 for unknown code / wrong mobile / other order,
- * constant-time mobile compare, rate 5 failed/15min per IP and
- * per code (governing §5.4), success resets the code counter
- * epoch. Response is the minimal OrderDTO, private no-store.
+ * constant-time mobile compare. Origin + wp_rest nonce gate
+ * like every mutation (phase6 fix1 #18). Rate is an atomic
+ * attempt reservation (hit before lookup, phase6 fix1 #9):
+ * parallel guesses cannot all pass a check-then-count gate.
+ * Buckets are per IP and per code+IP, so burning a code from
+ * one IP never locks the legitimate owner out from theirs.
+ * Response is the minimal OrderDTO, private no-store.
  */
 final class OrderTraceEndpoint
 {
@@ -22,10 +26,11 @@ final class OrderTraceEndpoint
     public const RATE_WINDOW = 900;
     public const UNIFORM_MESSAGE = 'سفارشی با این مشخصات یافت نشد.';
 
-    /** Public route; rate limit lives in the handler (§5 table). */
-    public static function canTrace($request = null): bool
+    /** Origin + nonce gate, same as state/cart mutations. */
+    public static function canTrace($request = null): mixed
     {
-        return true;
+        return is_object($request)
+            ? StateEndpoint::mutationGate($request) : false;
     }
 
     /** @return array{status:int,data:?array,error:?array} */
@@ -40,22 +45,27 @@ final class OrderTraceEndpoint
                 'تلاش‌های زیادی انجام شده است؛ کمی بعد دوباره تلاش کنید.',
                 self::RATE_WINDOW);
         }
-        $codeBucket = 'trace:code:' . hash('sha256', $code);
+        // Atomic reservation: count the attempt FIRST on both
+        // buckets; the (limit+1)-th parallel attempt is the
+        // first rejected, no check-then-hit window.
+        $codeBucket = 'trace:code-ip:' . hash('sha256', $code)
+            . ':' . $ip;
         $ipBucket = 'trace:ip:' . $ip;
-        $codeCount = $limiter->count($codeBucket, self::RATE_WINDOW);
-        $ipCount = $limiter->count($ipBucket, self::RATE_WINDOW);
-        if (null === $codeCount || null === $ipCount
-            || $codeCount >= self::RATE_LIMIT
-            || $ipCount >= self::RATE_LIMIT) {
+        $codeHit = $limiter->hit(
+            $codeBucket, self::RATE_LIMIT, self::RATE_WINDOW);
+        $ipHit = $limiter->hit(
+            $ipBucket, self::RATE_LIMIT, self::RATE_WINDOW);
+        if (!$codeHit['allowed'] || !$ipHit['allowed']) {
             return self::error(429, 'rate_limited',
                 'تلاش‌های زیادی انجام شده است؛ '
                 . $limiter->retryAfter(self::RATE_WINDOW)
                 . ' ثانیه صبر کنید.',
                 $limiter->retryAfter(self::RATE_WINDOW));
         }
-        $fail = static function () use ($limiter, $codeBucket, $ipBucket): array {
-            $limiter->hit($codeBucket, PHP_INT_MAX, self::RATE_WINDOW);
-            $limiter->hit($ipBucket, PHP_INT_MAX, self::RATE_WINDOW);
+        $fail = static function (): array {
+            // Dummy constant-time compare keeps the malformed
+            // path's shape close to the lookup path.
+            hash_equals(str_repeat('0', 11), str_repeat('0', 11));
             return self::error(404, 'not_found', self::UNIFORM_MESSAGE);
         };
         if (!TrackingCode::isWellFormed($code) || '' === $mobile) {

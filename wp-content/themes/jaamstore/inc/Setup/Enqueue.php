@@ -159,13 +159,11 @@ final class Enqueue
      * against the importer, query stripped, contained to theme
      * .js paths, cycles visited once. Bare specifiers are not
      * theme files and are not charged here. Dynamic import()
-     * chunks are NOT in this graph (phase-6 integration): every
-     * dynamic import in the front graph is deferred — header
-     * search on intent, megamenu desktop-only, archive render
-     * on first filter, compare tray on first compare state,
-     * Store on idle — so none of them is first-load JS under
-     * the README §7 route caps. Their sizes stay recorded in
-     * js-manifest.json; caps are unchanged.
+     * chunks are NOT in this graph (fix round 1 item 1):
+     * the auto Store chunk is charged via AUTO_CHUNKS under
+     * the same caps; intent/data-conditional chunks carry
+     * LAZY_JS_BUDGETS caps + fixed session ceilings in the
+     * budget test. Stateless routes load no Store at all.
      *
      * @return string[] theme-relative paths
      */
@@ -332,6 +330,16 @@ final class Enqueue
         'base' => 17408,
     ];
 
+    /** Auto-loaded on state routes, charged like static entries
+     *  (item 1, caps unchanged). @var string[] */
+    public const AUTO_CHUNKS = ['assets/js/store.js'];
+    /** Lazy-chunk gzip budgets (ADR-032). @var array<string,int> */
+    public const LAZY_JS_BUDGETS = [
+        'assets/js/header-search.js' => 4600, 'assets/js/megamenu.js' => 1900,
+        'assets/js/archive-render.js' => 2900, 'assets/js/compare-tray.js' => 1900,
+        'assets/js/compare-picker.js' => 2700,
+    ];
+
     /** Handles that must NEVER be dequeued (step 1 §4 warning list). */
     public const NEVER_DEQUEUE = [
         'jquery',
@@ -363,7 +371,7 @@ final class Enqueue
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+de2aad9c';
+    public const ASSET_VERSION = '1.0.0+c5f3b1ae';
 
     /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';
@@ -538,15 +546,16 @@ final class Enqueue
     public static function routeScripts(string $route, string $context): array
     {
         // Compare tray is lazy-loaded by main.js on first compare
-        // state/click (archive JS cap has no room for it eagerly);
-        // compare page gets board + picker entries, no tray.
+        // state/click and the picker by compare.js on add intent
+        // (fix round 1 item 1: both carry LAZY_JS_BUDGETS caps);
+        // compare page first load is board + Store auto chunk.
         $extra = match ($context) {
             'home' => ['hero-slider', 'product-card', 'sliders'],
             'archive' => ['archive-filters', 'product-card'],
             'single' => ['variation-picker', 'gallery', 'sticky-buy',
                 'reviews', 'product-card'],
             'daily' => ['daily-price'],
-            'compare' => ['compare', 'compare-picker'],
+            'compare' => ['compare'], // picker: lazy chunk, see below
             'orders' => ['orders'],
             default => [],
         };
@@ -593,6 +602,7 @@ final class Enqueue
         // Budget drops recorded on front requests surface here.
         add_action('admin_notices', [self::class, 'budget_admin_notice']);
         add_filter('script_loader_tag', [self::class, 'module_tag'], 10, 3);
+        add_filter('wp_robots', [ClientConfig::class, 'robots']);
         add_action('wp_head', [self::class, 'fontPreload'], 1);
         add_action('wp_head', [self::class, 'modulePreload'], 2);
         add_action('wp_head', [self::class, 'favicon'], 5);
@@ -1660,6 +1670,20 @@ final class Enqueue
                 $validated['deps'],
                 $validated['module'] ? self::ASSET_VERSION : (string) filemtime($path),
                 ['in_footer' => true, 'strategy' => 'defer']);
+        }
+        // Auto chunks charge the same pool (item 1).
+        if (ClientConfig::isStateRoute($route, $context)) {
+            foreach (self::AUTO_CHUNKS as $chunk) {
+                self::chargeJsGraph($route, $chunk, 'js-auto', true);
+            }
+        }
+        // Injected config; main.js reads window.jaamConfig only.
+        if (isset($seenHandles['jaamstore-main'])
+            && function_exists('wp_add_inline_script')) {
+            wp_add_inline_script('jaamstore-main',
+                'window.jaamConfig = '
+                . wp_json_encode(ClientConfig::clientConfig()) . ';',
+                'before');
         }
     }
 

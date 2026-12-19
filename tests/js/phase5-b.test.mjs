@@ -84,18 +84,18 @@ describe('product card actions', () => {
 		expect(toast.show).toHaveBeenCalled();
 	});
 
-	it('cart ticks only after server confirm; nonce_expired retries once', async () => {
+	it('cart ticks only after server confirm; no card-level retry', async () => {
+		// Fix round 1 item 3: nonce recovery lives in the
+		// Store (same idempotency key); the card must never
+		// call addToCart a second time (double-add).
 		const root = new El(); const a = card(9); root.append(a.c);
-		const err = Object.assign(new Error('expired'), { code: 'nonce_expired', status: 403 });
-		const addToCart = vi.fn().mockRejectedValueOnce(err)
+		const addToCart = vi.fn()
 			.mockResolvedValue({ inCart: true, priceLabel: '۱۲٬۵۰۰٬۰۰۰' });
-		const refreshState = vi.fn().mockResolvedValue(undefined);
-		initProductCards(root, { store: { addToCart }, refreshState, toast: { show: vi.fn() }, isOnline: () => true });
+		initProductCards(root, { store: { addToCart }, toast: { show: vi.fn() }, isOnline: () => true });
 		a.cart.dispatch('click');
 		expect(a.cart.dataset.state).toBe('pending'); // not ticked yet
 		await vi.waitFor(() => expect(a.cart.dataset.state).toBe('added'));
-		expect(addToCart).toHaveBeenCalledTimes(2);
-		expect(refreshState).toHaveBeenCalledTimes(1);
+		expect(addToCart).toHaveBeenCalledTimes(1);
 		expect(a.c.querySelector('.money b').textContent).toBe('۱۲٬۵۰۰٬۰۰۰');
 	});
 

@@ -9,6 +9,7 @@ defined('ABSPATH') || exit;
 $page_title = ('billing' === $load_address)
     ? __('نشانی صورت‌حساب', 'jaamstore')
     : __('نشانی ارسال', 'jaamstore');
+do_action('woocommerce_before_edit_account_address_form');
 do_action('woocommerce_before_edit_address_form');
 ?>
 <form method="post" class="form-panel">
@@ -29,3 +30,4 @@ do_action('woocommerce_before_edit_address_form');
     </div>
 </form>
 <?php do_action('woocommerce_after_edit_address_form'); ?>
+<?php do_action('woocommerce_after_edit_account_address_form'); ?>

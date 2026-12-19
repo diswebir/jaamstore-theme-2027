@@ -40,10 +40,17 @@ final class OrderCreator
         if (WC()->countries) {
             $states = (array) WC()->countries->get_states('IR');
         }
+        // Server-side checkout mode (phase6 fix1 #18): mode-1
+        // order creation is closed in gateway mode even when
+        // called directly, not only via RestBootstrap.
+        if ('gateway' === CheckoutContract::mode()) {
+            return self::error(403, 'forbidden',
+                'ثبت درخواست در حالت پرداخت آنلاین فعال نیست.');
+        }
         $termsRequired = (int) get_option('woocommerce_terms_page_id', 0) > 0;
         $valid = OrderInput::validate($body, $states, [
             'terms_required' => $termsRequired,
-            'note_enabled' => true,
+            'note_enabled' => CheckoutContract::noteEnabled(),
         ]);
         if (!$valid['ok']) {
             return self::error(400, 'validation_failed',
@@ -140,6 +147,7 @@ final class OrderCreator
             $wallId = $parentId > 0 ? $parentId : $pid;
             if (InquiryWall::isInquiryProduct(
                     $product, $wallId, (string) $product->get_type())
+                || InquiryWall::priceModeInquiry($pid)
                 || !$product->is_purchasable()) {
                 return self::fail($wpdb, $ctx, 422, 'not_purchasable',
                     'یکی از اقلام سبد قابل خرید نیست: '
@@ -225,9 +233,21 @@ final class OrderCreator
         $counted = false;
         try {
             foreach ($cart->get_cart() as $item) {
+                // Carry the cart line totals (coupon already
+                // allocated by Woo) into add_product itself:
+                // calculate_totals derives discount_total from
+                // subtotal-total, so a coupon item alone reads
+                // as zero discount and every coupon order
+                // drift-fails (live probe fix1: cart 1000 vs
+                // order 0; get_item() reloads from DB and the
+                // in-memory item cache keeps the old total).
+                $args = ['variation' => $item['variation'] ?? []];
+                if (isset($item['line_subtotal'], $item['line_total'])) {
+                    $args['subtotal'] = (string) $item['line_subtotal'];
+                    $args['total'] = (string) $item['line_total'];
+                }
                 $order->add_product(
-                    $item['data'], (int) $item['quantity'],
-                    ['variation' => $item['variation'] ?? []]);
+                    $item['data'], (int) $item['quantity'], $args);
             }
             [$first, $last] = OrderInput::splitName((string) $data['name']);
             $address = [
@@ -302,7 +322,9 @@ final class OrderCreator
                 count($couponRows))) {
                 throw new OrderAbort(422, 'coupon_invalid',
                     'مبلغ تخفیف تغییر کرده است؛ سبد را بازبینی کنید.',
-                    ['reason' => 'invalid']);
+                    ['reason' => 'invalid',
+                     'cart_discount' => $cartDiscount,
+                     'order_discount' => (float) $order->get_discount_total()]);
             }
             // Aggregate cap before publication.
             $aggregate = CouponUsageGuard::aggregateDecision(
@@ -336,7 +358,7 @@ final class OrderCreator
                 try {
                     foreach ($couponRows as $row) {
                         self::assertCouponUsage(
-                            $wpdb, $row, $data, $ctx);
+                            $wpdb, $row, $data, $ctx, $orderId);
                     }
                     if (function_exists('wc_update_coupon_usage_counts')) {
                         wc_update_coupon_usage_counts($orderId);
@@ -349,19 +371,13 @@ final class OrderCreator
             // Publication: ONE transition (dispatcher notifies).
             $order->update_status(OrderStatusRegistrar::STATUS,
                 'درخواست سفارش ثبت شد؛ در انتظار تماس و تأیید.');
-            // Step 8: clear cart with recovery marker.
-            self::clearCartWithMarker($orderId);
-            $dto = OrderDto::fromOrder(
-                $order, $code, TrackingCode::last4($code), false);
-            self::completeIdempotency($wpdb, $ctx, $dto, $orderId);
-            return ['status' => 201, 'data' => $dto, 'error' => null];
         } catch (OrderAbort $abort) {
-            self::discardDraft($wpdb, $order, $counted);
+            self::discardDraft($wpdb, $order, $counted, $ctx);
             return self::fail($wpdb, $ctx, $abort->status,
                 $abort->errorCode, $abort->getMessage(), null,
                 $abort->details);
         } catch (\Throwable $e) {
-            self::discardDraft($wpdb, $order, $counted);
+            self::discardDraft($wpdb, $order, $counted, $ctx);
             $stock = str_contains(strtolower($e->getMessage()), 'stock');
             return self::fail($wpdb, $ctx,
                 $stock ? 409 : 500,
@@ -370,6 +386,22 @@ final class OrderCreator
                     ? 'موجودی یکی از اقلام کافی نیست.'
                     : 'ثبت سفارش انجام نشد؛ دوباره تلاش کنید.');
         }
+        // Post-publication steps are idempotent and OUTSIDE
+        // the discard boundary (phase6 fix1 #16): a failure
+        // here never deletes a published order; the sweep
+        // completes the idempotency record instead.
+        try {
+            self::clearCartWithMarker($orderId);
+        } catch (\Throwable) {
+            // Marker recovery on the next /orders request.
+        }
+        $dto = OrderDto::fromOrder(
+            $order, $code, TrackingCode::last4($code), false);
+        if (!self::completeIdempotency($wpdb, $ctx, $dto, $orderId)) {
+            error_log('jaamstore order idempotency complete failed'
+                . ' for order ' . $orderId);
+        }
+        return ['status' => 201, 'data' => $dto, 'error' => null];
     }
 
     /** Usage-limit check inside the coupon lock (§4.1). */
@@ -377,42 +409,19 @@ final class OrderCreator
         object $wpdb,
         array $row,
         array $data,
-        array $ctx
+        array $ctx,
+        int $orderId = 0
     ): void {
-        $coupon = $row['coupon'];
-        $limit = (int) $coupon->get_usage_limit();
-        if ($limit > 0 && (int) $coupon->get_usage_count() >= $limit) {
+        // Fresh read INSIDE the lock (phase6 fix1 #14): the
+        // pre-lock object carries stale usage_count/used_by.
+        $coupon = new \WC_Coupon((int) $row['id']);
+        if (CouponUsageGuard::usageExceeded(
+            $wpdb, $coupon, (int) $ctx['user_id'],
+            (string) $data['mobile'], (string) $data['email'],
+            $orderId)) {
             throw new OrderAbort(422, 'coupon_invalid',
                 'سقف مصرف این کوپن تمام شده است.',
                 ['reason' => 'usage_limit']);
-        }
-        $perUser = (int) $coupon->get_usage_limit_per_user();
-        if ($perUser <= 0) {
-            return;
-        }
-        if ((int) $ctx['user_id'] > 0) {
-            $used = count(array_filter(
-                (array) $coupon->get_used_by(),
-                static fn ($id): bool =>
-                    (int) $id === (int) $ctx['user_id']));
-            if ($used >= $perUser) {
-                throw new OrderAbort(422, 'coupon_invalid',
-                    'این کوپن قبلاً برای شما استفاده شده است.',
-                    ['reason' => 'usage_limit']);
-            }
-            return;
-        }
-        $hpos = 'yes' === get_option(
-            'woocommerce_custom_orders_table_enabled');
-        foreach (CouponUsageGuard::guestIdentities(
-            (string) $data['mobile'], (string) $data['email']) as $identity) {
-            if (CouponUsageGuard::countGuestUsage(
-                $wpdb, (string) $row['code'], $identity, $hpos)
-                >= $perUser) {
-                throw new OrderAbort(422, 'coupon_invalid',
-                    'این کوپن قبلاً با این شماره استفاده شده است.',
-                    ['reason' => 'usage_limit']);
-            }
         }
     }
 
@@ -449,24 +458,43 @@ final class OrderCreator
         if (!function_exists('wc_get_orders')) {
             return [0, []];
         }
-        $orders = wc_get_orders([
-            'status' => [OrderStatusRegistrar::STATUS],
-            'limit' => 50,
-            'return' => 'objects',
-        ]);
+        // Query by every written form of the mobile and page
+        // through ALL matches (phase6 fix1 #14): the old
+        // latest-50-awaiting scan let the cap be bypassed
+        // under load and missed formatted numbers.
+        $national = substr($mobile, 1);
+        $forms = CouponUsageGuard::mobileForms($mobile);
+        $seen = [];
         $count = 0;
         $qty = [];
-        foreach ((array) $orders as $order) {
-            if (OrderInput::normalizeMobile(
-                (string) $order->get_billing_phone()) !== $mobile) {
-                continue;
-            }
-            $count++;
-            foreach ($order->get_items() as $item) {
-                $pid = (int) $item->get_product_id();
-                $qty[$pid] = ($qty[$pid] ?? 0)
-                    + (int) $item->get_quantity();
-            }
+        foreach ($forms as $form) {
+            $page = 1;
+            do {
+                $orders = wc_get_orders([
+                    'status' => [OrderStatusRegistrar::STATUS],
+                    'billing_phone' => $form,
+                    'limit' => 100,
+                    'page' => $page,
+                    'return' => 'objects',
+                ]);
+                foreach ((array) $orders as $order) {
+                    $id = (int) $order->get_id();
+                    if (isset($seen[$id])
+                        || OrderInput::normalizeMobile(
+                            (string) $order->get_billing_phone())
+                            !== $mobile) {
+                        continue;
+                    }
+                    $seen[$id] = true;
+                    $count++;
+                    foreach ($order->get_items() as $item) {
+                        $pid = (int) $item->get_product_id();
+                        $qty[$pid] = ($qty[$pid] ?? 0)
+                            + (int) $item->get_quantity();
+                    }
+                }
+                $page++;
+            } while (100 === count((array) $orders));
         }
         return [$count, $qty];
     }
@@ -515,7 +543,8 @@ final class OrderCreator
     private static function discardDraft(
         object $wpdb,
         object $order,
-        bool $couponCounted
+        bool $couponCounted,
+        ?array $ctx = null
     ): void {
         $orderId = (int) $order->get_id();
         try {
@@ -529,6 +558,25 @@ final class OrderCreator
             $order->update_status('cancelled');
         }
         $order->delete(true);
+        // Free the idempotency key bound to the deleted draft
+        // (phase6 fix1 #10): retry executes fresh, no 24h 409.
+        if (null !== $ctx && null !== self::$ownerToken) {
+            $idem = new \JaamStoreCore\Api\IdempotencyStore($wpdb);
+            if (!$idem->releaseDeletedOrder(
+                    (string) $ctx['scope'],
+                    (string) $ctx['idempotency_key'],
+                    self::$ownerToken, $orderId)) {
+                // Failure before the idempotency link (live
+                // probe fix1): the claim is unlinked, so the
+                // plain release frees it — otherwise the key
+                // 409s until retention despite a terminal 422.
+                $idem->release(
+                    (string) $ctx['scope'],
+                    (string) $ctx['idempotency_key'],
+                    self::$ownerToken);
+            }
+            self::$ownerToken = null;
+        }
     }
 
     // --- Idempotency via doc-01 IdempotencyStore (governing
@@ -598,12 +646,12 @@ final class OrderCreator
         array $ctx,
         array $dto,
         int $orderId
-    ): void {
+    ): bool {
         $redacted = $dto;
         $redacted['code'] = null;
         $redacted['code_already_shown'] = true;
         $store = new \JaamStoreCore\Api\IdempotencyStore($wpdb);
-        $store->complete(
+        return $store->complete(
             (string) $ctx['scope'], (string) $ctx['idempotency_key'],
             (string) self::$ownerToken, $redacted,
             $orderId, (string) ($dto['code_last4'] ?? ''));

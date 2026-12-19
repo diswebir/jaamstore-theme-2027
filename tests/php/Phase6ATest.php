@@ -91,6 +91,20 @@ final class Phase6AFakeWpdb
             ];
             return 1;
         }
+        if (str_contains($sql, 'UPDATE wp_jaam_sessions')
+            && str_contains($sql, 'WHERE user_id =')) {
+            // Expired account-row revive (phase6 fix1 #13).
+            foreach ($this->sessions as $hash => $row) {
+                if ($row['user_id'] === $args[2]
+                    && $row['expires_ts'] <= strtotime($args[3])) {
+                    $this->sessions[$hash]['version']++;
+                    $this->sessions[$hash]['expires_ts'] =
+                        strtotime($args[1]);
+                    return 1;
+                }
+            }
+            return 0;
+        }
         if (str_contains($sql, 'UPDATE wp_jaam_sessions')) {
             $hash = $args[4];
             if (!isset($this->sessions[$hash])

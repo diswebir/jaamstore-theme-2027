@@ -31,5 +31,6 @@ do_action('woocommerce_before_add_payment_method_form');
                    value="1">
         </div>
     </div>
+<?php do_action('woocommerce_add_payment_method_form_bottom'); ?>
 </form>
 <?php do_action('woocommerce_after_add_payment_method_form'); ?>

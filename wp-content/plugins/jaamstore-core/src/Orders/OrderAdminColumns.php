@@ -37,7 +37,7 @@ final class OrderAdminColumns
             [self::class, 'columns']);
         add_action('manage_shop_order_posts_custom_column',
             [self::class, 'renderColumn'], 10, 2);
-        add_action('restrict_manage_posts', [self::class, 'awaitingFilter']);
+        add_action('restrict_manage_posts', [self::class, 'awaitingFilter'], 10, 2);
         add_filter('bulk_actions-edit-shop_order',
             [self::class, 'bulkActions']);
         add_filter('handle_bulk_actions-edit-shop_order',
@@ -119,9 +119,13 @@ final class OrderAdminColumns
             : $minutes . ' دقیقه';
     }
 
-    /** Awaiting status filter control (both list tables). */
-    public static function awaitingFilter(): void
+    /** Awaiting status filter control (order list tables only). */
+    public static function awaitingFilter($postType = '', $which = ''): void
     {
+        if ('' !== (string) $postType
+            && 'shop_order' !== (string) $postType) {
+            return;
+        }
         $current = isset($_GET['jaam_status'])
             ? sanitize_text_field(wp_unslash($_GET['jaam_status'])) : '';
         echo '<select name="jaam_status">'
@@ -163,7 +167,27 @@ final class OrderAdminColumns
             $args['post__in'] = [$id > 0 ? $id : 0];
             unset($args['s']);
         } elseif ('mobile' === $kind['kind']) {
-            $args['billing_phone'] = $kind['value'];
+            // Every written form of the mobile (phase6 fix1
+            // #16 minor), exact-normalized afterwards.
+            $ids = [];
+            if (function_exists('wc_get_orders')) {
+                foreach (CouponUsageGuard::mobileForms($kind['value'])
+                         as $form) {
+                    foreach ((array) wc_get_orders([
+                        'billing_phone' => $form,
+                        'limit' => 100, 'return' => 'objects',
+                        'status' => 'any',
+                    ]) as $order) {
+                        if (OrderInput::normalizeMobile(
+                            (string) $order->get_billing_phone())
+                            === $kind['value']) {
+                            $ids[(int) $order->get_id()] = true;
+                        }
+                    }
+                }
+            }
+            $args['post__in'] = [] !== $ids
+                ? array_keys($ids) : [0];
             unset($args['s']);
         }
         if (isset($_GET['jaam_status'])
@@ -189,8 +213,8 @@ final class OrderAdminColumns
         } elseif ('mobile' === $kind['kind']) {
             $vars['meta_query'] = [[
                 'key' => '_billing_phone',
-                'value' => $kind['value'],
-                'compare' => '=',
+                'value' => CouponUsageGuard::mobileForms($kind['value']),
+                'compare' => 'IN',
             ]];
             unset($vars['s']);
         }
@@ -228,11 +252,13 @@ final class OrderAdminColumns
             return $redirect;
         }
         $done = 0;
+        $blocked = 0;
         foreach ((array) $ids as $id) {
             $order = wc_get_order((int) $id);
             if (!is_object($order)
                 || OrderStatusRegistrar::STATUS
                     !== (string) $order->get_status()) {
+                $blocked++;
                 continue;
             }
             $decision = OrderGates::decision(
@@ -240,6 +266,7 @@ final class OrderAdminColumns
                 'jaam_confirm' === $action ? 'on-hold' : 'cancelled',
                 false, true);
             if (!$decision['ok']) {
+                $blocked++;
                 continue;
             }
             $order->update_status(
@@ -248,7 +275,10 @@ final class OrderAdminColumns
                     ? 'تأیید گروهی فروشنده.' : 'لغو گروهی فروشنده.');
             $done++;
         }
-        return add_query_arg('jaam_bulk_done', $done, (string) $redirect);
+        return add_query_arg([
+            'jaam_bulk_done' => $done,
+            'jaam_bulk_blocked' => $blocked,
+        ], (string) $redirect);
     }
 
     /** Reissue form on the order screen (cap + nonce + reason). */

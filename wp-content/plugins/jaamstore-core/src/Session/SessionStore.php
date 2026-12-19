@@ -165,6 +165,23 @@ final class SessionStore
             return $existing;
         }
         $now = $this->now();
+        // Revive an expired-but-not-yet-cleaned account row in
+        // place (phase6 fix1 #13): UNIQUE(user_id) would make a
+        // fresh INSERT IGNORE a no-op and lock the user out
+        // until the daily cron. CAS on the expired predicate;
+        // lists are kept (they are the account's own data).
+        $revived = $this->db->query($this->db->prepare(
+            "UPDATE {$this->table} SET version = version + 1,"
+            . " last_seen_at = %s, expires_at = %s"
+            . " WHERE user_id = %d AND expires_at <= %s",
+            gmdate('Y-m-d H:i:s', $now),
+            gmdate('Y-m-d H:i:s', $now + self::TTL_SECONDS),
+            $userId,
+            gmdate('Y-m-d H:i:s', $now)
+        ));
+        if (1 === (int) $revived) {
+            return $this->findByUser($userId);
+        }
         $ok = $this->db->query($this->db->prepare(
             "INSERT IGNORE INTO {$this->table}"
             . " (session_hash, user_id, wishlist_ids, compare_ids,"
@@ -243,6 +260,34 @@ final class SessionStore
             $sessionHash
         ));
         return false !== $ok;
+    }
+
+    /**
+     * Run $fn inside one DB transaction (login merge + scope
+     * transfer + guest delete, phase6 fix1 #18): any false
+     * return or throw rolls back, so a failed transfer never
+     * leaves the guest row deleted with scope unmoved.
+     *
+     * @template T
+     * @param callable():T $fn
+     * @return T|false false when rolled back
+     */
+    public function transaction(callable $fn): mixed
+    {
+        if (false === $this->db->query('START TRANSACTION')) {
+            return false;
+        }
+        try {
+            $result = $fn();
+        } catch (\Throwable $e) {
+            $this->db->query('ROLLBACK');
+            throw $e;
+        }
+        if (false === $result) {
+            $this->db->query('ROLLBACK');
+            return false;
+        }
+        return false === $this->db->query('COMMIT') ? false : $result;
     }
 
     /** Daily cron: expired sessions + (caller) idempotency rows. */

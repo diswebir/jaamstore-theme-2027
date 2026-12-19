@@ -13,7 +13,7 @@
 import {
 	readCompareIds, removeFromCompare, resolveStore, showToast,
 	subscribeStore,
-} from './compare-store.js?ver=1.0.0+d9f0f38d';
+} from './compare-store.js?ver=1.0.0+c5f3b1ae';
 
 /** Persian search normalization (ی/ي، ک/ك، ZWNJ, digits, case). */
 export function normalizeFa(text) {
@@ -45,6 +45,8 @@ export function initComparePage(root, options = {}) {
 	let store = resolveStore(options);
 	const fetchFn = options.fetch || globalThis.fetch;
 	let rebuilding = false;
+	let queuedIds = null;
+	let rebuildPromise = null;
 
 	const diffEl = () => page.querySelector('[data-compare-diff]');
 	const searchEl = () => page.querySelector('[data-compare-search]');
@@ -81,10 +83,63 @@ export function initComparePage(root, options = {}) {
 		return raw.split(',').map(Number).filter((id) => id > 0);
 	}
 
-	async function rebuild(ids) {
-		if (rebuilding) return false;
-		rebuilding = true;
-		const scrollLeft = boardEl()?.scrollLeft || 0;
+	// Rebuild preserves filter/search values, group open
+	// state, board scroll and focus (fix round 1 item 4):
+	// the controls live inside the replaced fragment, so
+	// their state is captured before and restored after.
+	// A change arriving mid-rebuild is queued (latest ids
+	// win), never dropped.
+	function captureUi() {
+		const active = doc.activeElement;
+		let focus = null;
+		if (active && page.contains?.(active)) {
+			for (const attr of ['data-compare-search', 'data-compare-diff',
+				'data-compare-remove', 'data-compare-cart',
+				'data-compare-add', 'data-compare-filter-clear']) {
+				if (active.hasAttribute?.(attr)) {
+					focus = { attr, value: active.getAttribute(attr),
+						start: active.selectionStart ?? null };
+					break;
+				}
+			}
+		}
+		return {
+			diffOnly: Boolean(diffEl()?.checked),
+			query: searchEl()?.value || '',
+			groups: [...page.querySelectorAll('.compare-group')].map(
+				(g) => [g.querySelector('summary')?.textContent?.trim(), g.open]),
+			scrollLeft: boardEl()?.scrollLeft || 0,
+			focus,
+		};
+	}
+	function restoreUi(ui) {
+		if (diffEl()) diffEl().checked = ui.diffOnly;
+		if (searchEl()) searchEl().value = ui.query;
+		const openByTitle = new Map(ui.groups);
+		for (const group of page.querySelectorAll('.compare-group')) {
+			const title = group.querySelector('summary')
+				?.textContent?.trim();
+			if (openByTitle.has(title)) group.open = openByTitle.get(title);
+		}
+		applyFilters();
+		const board = boardEl();
+		if (board) board.scrollLeft = ui.scrollLeft;
+		if (ui.focus) {
+			const { attr, value, start } = ui.focus;
+			const target = page.querySelector(value
+				? `[${attr}="${value}"]` : `[${attr}]`)
+				|| page.querySelector('[data-compare-remove]')
+				|| page.querySelector('[data-compare-add]')
+				|| board;
+			target?.focus?.();
+			if (start !== null && target?.setSelectionRange) {
+				try { target.setSelectionRange(start, start); } catch { /* noop */ }
+			}
+		}
+	}
+
+	async function rebuildOnce(ids) {
+		const ui = captureUi();
 		try {
 			const url = new URL(page.dataset.compareUrl || globalThis.location.href,
 				globalThis.location?.href || 'http://localhost/');
@@ -101,9 +156,7 @@ export function initComparePage(root, options = {}) {
 			if (!fresh || !current) throw new Error('rebuild failed');
 			current.replaceChildren(...[...fresh.childNodes]
 				.map((node) => doc.importNode(node, true)));
-			applyFilters();
-			const board = boardEl();
-			if (board) board.scrollLeft = scrollLeft;
+			restoreUi(ui);
 			globalThis.history?.replaceState?.(null, '', url.toString());
 			return true;
 		} catch {
@@ -112,9 +165,28 @@ export function initComparePage(root, options = {}) {
 				? 'اتصال اینترنت قطع است'
 				: 'به‌روزرسانی جدول انجام نشد؛ دوباره تلاش کنید');
 			return false;
-		} finally {
-			rebuilding = false;
 		}
+	}
+
+	function rebuild(ids) {
+		if (rebuilding) {
+			queuedIds = ids; // latest intent wins, never lost
+			return rebuildPromise;
+		}
+		rebuilding = true;
+		rebuildPromise = (async () => {
+			let result = await rebuildOnce(ids);
+			while (queuedIds) {
+				const next = queuedIds;
+				queuedIds = null;
+				if (next.join(',') !== renderedIds().join(',')) {
+					result = await rebuildOnce(next);
+				}
+			}
+			rebuilding = false;
+			return result;
+		})();
+		return rebuildPromise;
 	}
 
 	async function syncFromStore(ids) {
@@ -130,7 +202,35 @@ export function initComparePage(root, options = {}) {
 	page.addEventListener('change', (event) => {
 		if (event.target.matches?.('[data-compare-diff]')) applyFilters();
 	});
+	// Picker is a budgeted lazy chunk (fix round 1 item 1):
+	// it loads on first add intent or when the suggestions
+	// rail approaches the viewport, not in first load.
+	let pickerPromise = null;
+	const loadPicker = () => {
+		pickerPromise ??= import('./compare-picker.js?ver=1.0.0+c5f3b1ae')
+			.then(({ initComparePicker }) => initComparePicker(
+				doc.querySelector('[data-compare-picker]'),
+				{ ...options, store }))
+			.catch(() => { pickerPromise = null; return null; });
+		return pickerPromise;
+	};
+	const rail = page.querySelector('[data-compare-suggestions]');
+	if (rail && globalThis.IntersectionObserver) {
+		const observer = new IntersectionObserver((entries) => {
+			if (entries.some((e) => e.isIntersecting)) {
+				observer.disconnect();
+				loadPicker();
+			}
+		}, { rootMargin: '200px' });
+		observer.observe(rail);
+	}
 	page.addEventListener('click', async (event) => {
+		const add = event.target.closest?.('[data-compare-add]');
+		if (add) {
+			const picker = await loadPicker();
+			picker?.open?.(add);
+			return;
+		}
 		const clear = event.target.closest?.('[data-compare-filter-clear]');
 		if (clear) {
 			if (diffEl()) diffEl().checked = false;

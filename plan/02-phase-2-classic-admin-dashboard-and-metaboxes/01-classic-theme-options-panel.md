@@ -99,7 +99,7 @@
 | ساعت کاری فروشگاه (تماس) | 120 گرافم | 120 گرافم، 2 خط | رد ذخیره |
 | فایل SVG آپلودی لوگو (فقط فیلد لوگوی تب ۱) | فقط کانن فاز ۱ گام ۳ بند ۴؛ اینجا عددی تعریف نمی‌شود | نمایش با `<img>` در اندازه مقصد | رد آپلود و حفظ فایل قبلی طبق همان کانن؛ کوچک‌سازی خاموش ممنوع |
 | فاوآیکون (`favicon_image`) | ساختار تصویر (شناسه پیوست یا preset) با alt حداکثر 160 گرافم؛ گالری استودیویی ندارد | اندازه مقصد فاوآیکون | alt بیش‌از سقف یا پیوست نامعتبر رد ذخیره |
-| کلیدهای بولی پنل (`back_to_top_enabled`، `catalog_note_enabled`، `show_inquiry_filter`) | فقط بولی روشن/خاموش، بدون سقف عددی | همان وضعیت | مقدار غیربولی رد ذخیره |
+| کلیدهای بولی پنل (`back_to_top_enabled`، `catalog_note_enabled`، `show_inquiry_filter`، `order_note_enabled`) | فقط بولی روشن/خاموش، بدون سقف عددی | همان وضعیت | مقدار غیربولی رد ذخیره |
 | آیکون زیرفیلدها (`mobile_shortcuts.icon`، `megamenu_groups.icon`، `hero_slides.icon`، `benefits.icon`) | 64 گرافم نام آیکون | آیکون متناظر | رد ذخیره |
 | حالت تولید و شناسه دسته (`megamenu_groups.mode`، `megamenu_groups.category_id`، `megamenu_groups.promo_style`، `category_orbs.category_id`، `category_orbs.cable_complement`، `home_rails.mode`، `home_rails.category_id`) | حالت فقط از فهرست enum اسکیما (auto/manual، استایل‌های پروموی نام‌دار، manual/featured/sale/newest_category)؛ شناسه دسته عدد صحیح از 0 به بالا (0 یعنی بدون دسته)؛ کابل مکمل بولی | همان حالت/دسته | enum ناشناخته یا شناسه منفی/غیرعدد رد ذخیره |
 | بخش‌های صفحه اصلی (`home_sections`، `home_sections.key`، `home_sections.enabled`) | حداکثر 8 بخش؛ کلید فقط از 8 کلید بخش نام‌دار اسکیما؛ فعال بولی | ترتیب و فعال‌بودن همان 8 بخش | بخش اضافه یا کلید ناشناخته رد ذخیره |

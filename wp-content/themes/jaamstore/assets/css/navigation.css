@@ -786,7 +786,7 @@
   box-shadow: 0 -8px 25px var(--c-1217250d);
   border-top: 1px solid var(--line);
 }
-body:has(.compare-tray) .footer {
+body:has(.compare-tray:not([hidden])) .footer {
   padding-bottom: 80px;
 }
 .tray-inner,
@@ -848,8 +848,9 @@ body:has(.compare-tray) .footer {
 }
 .tray-products button {
   color: var(--c-636873);
-  height: 35px;
-  width: 24px;
+  height: 44px;
+  width: 44px;
+  flex: none;
   display: grid;
   place-items: center;
 }
@@ -1195,6 +1196,11 @@ body:has(.compare-tray) .footer {
     font-size: 13px;
   }
   .tray-products {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tray-products span {
     display: none;
   }
   .tray-inner .button {

@@ -166,14 +166,20 @@ final class RestGuard
                 return null;
             }
         }
+        $seen = false;
         foreach (['home', 'siteurl'] as $key) {
             $value = $config[$key] ?? null;
-            if (is_string($value) && '' !== $value
-                && self::normaliseOrigin(rtrim($value, '/')) !== $origin) {
-                return null; // clone/mismatch: no second origin
+            if (is_string($value) && '' !== $value) {
+                $seen = true;
+                if (self::normaliseOrigin(rtrim($value, '/'))
+                    !== $origin) {
+                    return null; // clone/mismatch: no second origin
+                }
             }
         }
-        return $origin;
+        // Both empty = misconfigured deployment: fail closed
+        // (phase6 fix1 #18 minor), never trust the constant.
+        return $seen ? $origin : null;
     }
 
     /** scheme://host[:port] normalised, or null if malformed. */

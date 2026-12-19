@@ -11,11 +11,14 @@
 // with the ?ver= values normalised out so the hash is not self-
 // referential), truncated to 8 hex chars, appended to the semver base:
 //   1.0.0 -> 1.0.0+<hash8>   (build metadata; WP treats it as a string)
-// and writes that one value to all three places that must agree
-// (asserted equal in tests/js/fix-round2-a.test.mjs):
+// and writes that one value to every place that must agree:
 //   - style.css            Version: header
 //   - inc/Setup/Enqueue.php  ASSET_VERSION const
-//   - assets/js/main.js    every ?ver= import specifier
+//   - EVERY file in the derived JS graph: every ?ver= import
+//     specifier (phase-6 fix round 1 item 6: compare modules
+//     carried stale ?ver= values the old main.js-only rewrite
+//     never touched, so returning visitors kept cached code
+//     and timings.js downloaded twice under two URLs)
 // Run it in the same change as any front-JS edit: `npm run sync:version`.
 // `--check` exits 1 when the tree version does not match the content
 // hash; it is gated in the required CI job and the packager refuses a
@@ -133,19 +136,23 @@ export function contentVersion(baseVersion, graphTexts) {
   return `${base}+${hash.digest('hex').slice(0, 8)}`;
 }
 
-export function applyVersion({ styleCss, enqueuePhp, mainJs }, version) {
+export function applyVersion(
+  { styleCss, enqueuePhp, mainJs, graphTexts = [] }, version) {
   const nextStyle = styleCss.replace(/^Version:\s*\S+/m, `Version: ${version}`);
   const nextEnqueue = enqueuePhp.replace(
     /public const ASSET_VERSION = '[^']+';/,
     `public const ASSET_VERSION = '${version}';`);
   const nextMain = mainJs.replace(/\?ver=[^'")\s]+/g, `?ver=${version}`);
+  const nextGraph = graphTexts.map(([rel, text]) => [
+    rel, text.replace(/\?ver=[^'")\s]+/g, `?ver=${version}`)]);
   if (nextStyle === styleCss && !styleCss.includes(`Version: ${version}`)) {
     throw new Error('style.css Version header not found');
   }
   if (!nextEnqueue.includes(`ASSET_VERSION = '${version}'`)) {
     throw new Error('Enqueue.php ASSET_VERSION const not found');
   }
-  return { styleCss: nextStyle, enqueuePhp: nextEnqueue, mainJs: nextMain };
+  return { styleCss: nextStyle, enqueuePhp: nextEnqueue,
+    mainJs: nextMain, graphTexts: nextGraph };
 }
 
 /**
@@ -153,7 +160,8 @@ export function applyVersion({ styleCss, enqueuePhp, mainJs }, version) {
  * writing. Throws (loudly) on any missing marker/file. The packager
  * gates on this so a stale version can never ship.
  */
-export async function checkAssetVersion(themeRoot = THEME_ROOT) {
+export async function checkAssetVersion(
+  themeRoot = THEME_ROOT, { allowStaleGraphVers = false } = {}) {
   const [styleCss, enqueuePhp, mainJs] = await Promise.all([
     readFile(join(themeRoot, 'style.css'), 'utf8'),
     readFile(join(themeRoot, 'inc/Setup/Enqueue.php'), 'utf8'),
@@ -167,22 +175,25 @@ export async function checkAssetVersion(themeRoot = THEME_ROOT) {
     throw new Error(`asset version mismatch: style.css ${current} `
       + `!= Enqueue.php ${enqueueVersion} (run npm run sync:version)`);
   }
-  for (const m of mainJs.matchAll(/\?ver=([^'")\s]+)/g)) {
-    if (m[1] !== current) {
-      throw new Error(`asset version mismatch: main.js ?ver=${m[1]} `
-        + `!= ${current} (run npm run sync:version)`);
-    }
-  }
   const graph = await deriveJsGraph(themeRoot);
   const graphTexts = [];
   for (const rel of graph) {
     graphTexts.push([rel, await readFile(join(themeRoot, rel), 'utf8')]);
   }
+  for (const [rel, text] of graphTexts) {
+    for (const m of text.matchAll(/\?ver=([^'")\s]+)/g)) {
+      if (m[1] !== current && !allowStaleGraphVers) {
+        throw new Error(`asset version mismatch: ${rel} `
+          + `?ver=${m[1]} != ${current} (run npm run sync:version)`);
+      }
+    }
+  }
   // Delivered bytes also depend on the minifier (packager transform).
   graphTexts.push([MINIFIER_REL,
     await readFile(join(scriptDir, 'js-minify-measure.mjs'), 'utf8')]);
   const version = contentVersion(current, graphTexts);
-  return { current, version, graph, styleCss, enqueuePhp, mainJs };
+  return { current, version, graph, styleCss, enqueuePhp,
+    mainJs, graphTexts };
 }
 
 export async function main(argv = process.argv.slice(2), {
@@ -191,8 +202,11 @@ export async function main(argv = process.argv.slice(2), {
   errorLog = (line) => console.error(line),
 } = {}) {
   try {
-    const { current, version, graph, styleCss, enqueuePhp, mainJs } =
-      await checkAssetVersion(themeRoot);
+    const { current, version, graph, styleCss, enqueuePhp,
+      mainJs, graphTexts } = await checkAssetVersion(themeRoot,
+      // Sync rewrites stale graph ?ver= values; --check and
+      // the packager stay strict.
+      { allowStaleGraphVers: !argv.includes('--check') });
     if (argv.includes('--check')) {
       if (current !== version) {
         errorLog(`FAIL asset version ${current} != content version ${version} `
@@ -203,11 +217,16 @@ export async function main(argv = process.argv.slice(2), {
         + `(${graph.length} derived files + minifier)`);
       return 0;
     }
-    const next = applyVersion({ styleCss, enqueuePhp, mainJs }, version);
+    const next = applyVersion(
+      { styleCss, enqueuePhp, mainJs, graphTexts }, version);
     await writeFile(join(themeRoot, 'style.css'), next.styleCss);
     await writeFile(join(themeRoot, 'inc/Setup/Enqueue.php'), next.enqueuePhp);
-    await writeFile(join(themeRoot, ENTRY_JS), next.mainJs);
-    log(`asset version ${current} -> ${version} (style.css, Enqueue.php, main.js)`);
+    for (const [rel, text] of next.graphTexts) {
+      if (rel === MINIFIER_REL) continue; // hashed, not shipped
+      await writeFile(join(themeRoot, rel), text);
+    }
+    log(`asset version ${current} -> ${version} `
+      + `(style.css, Enqueue.php, ${graph.length} graph files)`);
     return 0;
   } catch (e) {
     errorLog(`FAIL ${e.message}`);

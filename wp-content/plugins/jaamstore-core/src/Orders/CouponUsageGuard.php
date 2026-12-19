@@ -57,6 +57,10 @@ final class CouponUsageGuard
         add_filter('woocommerce_rest_pre_insert_shop_coupon_object',
             [self::class, 'restPreInsertCoupon'], 10, 2);
         register_shutdown_function([self::class, 'releaseHeldLocks']);
+        // Normalize billing_phone at write time on mode-2
+        // surfaces so identity counting sees one form.
+        add_filter('woocommerce_checkout_posted_data',
+            [self::class, 'normalizePostedPhone']);
     }
 
     /**
@@ -115,65 +119,161 @@ final class CouponUsageGuard
     }
 
     /**
+     * Every plausible written form of a normalized mobile
+     * (phase6 fix1 #14): prefixes, space/dash grouping and
+     * Persian/Arabic digits — the forms mode-2 checkout and
+     * manual orders actually store in billing_phone.
+     *
+     * @return list<string>
+     */
+    public static function mobileForms(string $mobile): array
+    {
+        $mobile = OrderInput::normalizeMobile($mobile);
+        if ('' === $mobile) {
+            return [];
+        }
+        $national = substr($mobile, 1); // 9xxxxxxxxx
+        $group = static fn (string $head): string => $head . ' '
+            . substr($national, 0, 3) . ' ' . substr($national, 3, 3)
+            . ' ' . substr($national, 6);
+        $forms = [
+            $mobile,
+            '+98' . $national,
+            '0098' . $national,
+            '98' . $national,
+            substr($mobile, 0, 4) . ' ' . substr($mobile, 4, 3)
+                . ' ' . substr($mobile, 7),
+            substr($mobile, 0, 4) . '-' . substr($mobile, 4, 3)
+                . '-' . substr($mobile, 7),
+            $group('+98'),
+            $group('0098'),
+            str_replace(' ', '-', $group('+98')),
+        ];
+        $fa = ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵',
+               '6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹'];
+        $ar = ['0'=>'٠','1'=>'١','2'=>'٢','3'=>'٣','4'=>'٤','5'=>'٥',
+               '6'=>'٦','7'=>'٧','8'=>'٨','9'=>'٩'];
+        foreach ([$mobile, $forms[4], $forms[6]] as $form) {
+            $forms[] = strtr($form, $fa);
+            $forms[] = strtr($form, $ar);
+        }
+        return array_values(array_unique($forms));
+    }
+
+    /**
      * Count prior usage of a coupon code by one identity over
      * counted statuses, through the WooCommerce order API only
-     * (T09: no direct order-table queries in core). Matching is
-     * on the normalized coupon code in the order coupon line
-     * item, so delete+recreate of the same code never wipes
-     * history. Mobile identity queries every written form of
-     * the normalized number and re-verifies normalization on
-     * each returned order. Fail-closed when Woo is unavailable.
+     * (T09: no direct order-table queries in core). Paginated
+     * (never limit=-1 under the coupon lock, phase6 fix1 #14)
+     * and stops as soon as $cap is reached. Mobile identity
+     * queries every written form and re-verifies normalization
+     * on each returned order. Fail-closed without Woo.
      * ($wpdb/$hpos kept for caller compatibility, unused.)
      */
     public static function countGuestUsage(
         object $wpdb,
         string $couponCode,
         string $identity,
-        bool $hpos
+        bool $hpos,
+        int $cap = PHP_INT_MAX,
+        int $excludeOrderId = 0
     ): int {
         if (!function_exists('wc_get_orders')) {
             return PHP_INT_MAX;
         }
-        $base = ['status' => self::COUNTED_STATUSES, 'limit' => -1,
-                 'return' => 'objects'];
-        $orders = [];
+        $base = ['status' => self::COUNTED_STATUSES,
+                 'limit' => 100, 'return' => 'objects'];
+        $queries = [];
         if (str_starts_with($identity, 'mobile:')) {
             $mobile = substr($identity, 7);
-            $national = substr($mobile, 1);
-            foreach ([$mobile, '+98' . $national, '0098' . $national,
-                      '98' . $national] as $form) {
-                foreach ((array) wc_get_orders(
-                    $base + ['billing_phone' => $form]) as $order) {
-                    if (is_object($order)) {
-                        $orders[(int) $order->get_id()] = $order;
-                    }
-                }
+            foreach (self::mobileForms($mobile) as $form) {
+                $queries[] = ['billing_phone' => $form];
             }
-            $orders = array_filter($orders, static fn ($order): bool =>
+            $matches = static fn ($order): bool =>
                 OrderInput::normalizeMobile(
-                    (string) $order->get_billing_phone()) === $mobile);
+                    (string) $order->get_billing_phone()) === $mobile;
         } else {
             $email = substr($identity, 6);
-            foreach ((array) wc_get_orders(
-                $base + ['billing_email' => $email]) as $order) {
-                if (is_object($order)
-                    && strtolower(trim((string)
-                        $order->get_billing_email())) === $email) {
-                    $orders[(int) $order->get_id()] = $order;
-                }
-            }
+            $queries[] = ['billing_email' => $email];
+            $matches = static fn ($order): bool =>
+                strtolower(trim((string)
+                    $order->get_billing_email())) === $email;
         }
+        $seen = [];
         $count = 0;
-        foreach ($orders as $order) {
-            foreach ((array) $order->get_items('coupon') as $item) {
-                if (strtolower(trim((string) $item->get_code()))
-                    === strtolower(trim($couponCode))) {
-                    $count++;
-                    break;
+        foreach ($queries as $query) {
+            $page = 1;
+            do {
+                $orders = (array) wc_get_orders(
+                    $base + $query + ['page' => $page]);
+                foreach ($orders as $order) {
+                    if (!is_object($order)) {
+                        continue;
+                    }
+                    $id = (int) $order->get_id();
+                    if (isset($seen[$id]) || $id === $excludeOrderId
+                        || !$matches($order)) {
+                        continue;
+                    }
+                    $seen[$id] = true;
+                    foreach ((array) $order->get_items('coupon')
+                             as $item) {
+                        if (strtolower(trim((string) $item->get_code()))
+                            === strtolower(trim($couponCode))) {
+                            $count++;
+                            if ($count >= $cap) {
+                                return $count;
+                            }
+                            break;
+                        }
+                    }
                 }
-            }
+                $page++;
+            } while (100 === count($orders));
         }
         return $count;
+    }
+
+    /**
+     * Usage-limit verdict for one coupon + identity, fresh
+     * coupon object assumed (caller re-reads inside the lock).
+     * Shared by mode-1, mode-2 classic and Store API so the
+     * guest-mobile rule has one meaning (phase6 fix1 #14).
+     */
+    public static function usageExceeded(
+        object $wpdb,
+        object $coupon,
+        int $userId,
+        string $mobile,
+        string $email,
+        int $excludeOrderId = 0
+    ): bool {
+        $limit = (int) $coupon->get_usage_limit();
+        if ($limit > 0
+            && (int) $coupon->get_usage_count() >= $limit) {
+            return true;
+        }
+        $perUser = (int) $coupon->get_usage_limit_per_user();
+        if ($perUser <= 0) {
+            return false;
+        }
+        if ($userId > 0) {
+            $used = count(array_filter(
+                (array) $coupon->get_used_by(),
+                static fn ($id): bool => (int) $id === $userId));
+            return $used >= $perUser;
+        }
+        $hpos = function_exists('get_option')
+            && 'yes' === get_option(
+                'woocommerce_custom_orders_table_enabled');
+        foreach (self::guestIdentities($mobile, $email) as $identity) {
+            if (self::countGuestUsage(
+                $wpdb, (string) $coupon->get_code(), $identity,
+                $hpos, $perUser, $excludeOrderId) >= $perUser) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -306,6 +406,19 @@ final class CouponUsageGuard
             : 'مجموع تخفیف کوپن‌ها از سقف مجاز فروشگاه بیشتر است.';
     }
 
+    /** woocommerce_checkout_posted_data: canonical mobile. */
+    public static function normalizePostedPhone($data)
+    {
+        if (is_array($data) && !empty($data['billing_phone'])) {
+            $normalized = OrderInput::normalizeMobile(
+                (string) $data['billing_phone']);
+            if ('' !== $normalized) {
+                $data['billing_phone'] = $normalized;
+            }
+        }
+        return $data;
+    }
+
     /** Mode-2: lock cart coupons before order creation. */
     public static function checkoutProcess(): void
     {
@@ -321,11 +434,37 @@ final class CouponUsageGuard
                 $ids[] = (int) $coupon->get_id();
             }
         }
-        if ([] !== $ids && !self::acquireLocks($wpdb, $ids)) {
+        if ([] === $ids) {
+            return;
+        }
+        if (!self::acquireLocks($wpdb, $ids)) {
             if (function_exists('wc_add_notice')) {
                 wc_add_notice(
                     'ثبت سفارش موقتاً ممکن نیست؛ دوباره تلاش کنید.',
                     'error');
+            }
+            return;
+        }
+        // Guest-mobile usage check inside the lock (phase6
+        // fix1 #14): Woo's native hold keys on email/user
+        // only, so a second email with the same mobile
+        // re-used a one-time coupon in mode 2.
+        $mobile = isset($_POST['billing_phone'])
+            ? (string) wp_unslash($_POST['billing_phone']) : '';
+        $email = isset($_POST['billing_email'])
+            ? (string) wp_unslash($_POST['billing_email']) : '';
+        $userId = function_exists('get_current_user_id')
+            ? (int) get_current_user_id() : 0;
+        foreach ($ids as $id) {
+            $fresh = new \WC_Coupon($id); // fresh inside lock
+            if (self::usageExceeded(
+                $wpdb, $fresh, $userId, $mobile, $email)) {
+                if (function_exists('wc_add_notice')) {
+                    wc_add_notice(
+                        'سقف مصرف این کوپن برای شما تمام شده است.',
+                        'error');
+                }
+                return; // locks released on order_created/shutdown
             }
         }
     }
@@ -376,6 +515,24 @@ final class CouponUsageGuard
                 (int) $order->get_customer_id(), [],
                 'order', (int) $order->get_id());
             self::storeApiReject(self::aggregateMessage());
+        }
+        // Guest-mobile usage inside the lock (phase6 fix1 #14).
+        if (is_object($wpdb)) {
+            foreach ($ids as $id) {
+                if ($id <= 0) {
+                    continue;
+                }
+                $fresh = new \WC_Coupon($id);
+                if (self::usageExceeded(
+                    $wpdb, $fresh, (int) $order->get_customer_id(),
+                    (string) $order->get_billing_phone(),
+                    (string) $order->get_billing_email(),
+                    (int) $order->get_id())) {
+                    self::releaseHeldLocks();
+                    self::storeApiReject(
+                        'سقف مصرف این کوپن برای شما تمام شده است.');
+                }
+            }
         }
     }
 

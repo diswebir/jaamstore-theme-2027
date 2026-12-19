@@ -37,6 +37,11 @@ final class OrderStatusRegistrar
             [self::class, 'reportStatuses']);
         add_filter('woocommerce_reserved_stock_order_statuses',
             [self::class, 'reservedStockStatuses']);
+        // WooCommerce Analytics revenue excludes awaiting
+        // (phase6 fix1 #16): reports filter alone does not
+        // cover the Analytics data store.
+        add_filter('woocommerce_analytics_excluded_order_statuses',
+            [self::class, 'analyticsExcludedStatuses']);
     }
 
     /** register_post_status args (compatibility storage). */
@@ -117,6 +122,17 @@ final class OrderStatusRegistrar
     {
         return array_values(array_diff(
             $statuses, [self::STATUS, self::FULL_SLUG, 'wc-' . self::STATUS]));
+    }
+
+    /** Analytics: awaiting is never definite revenue. */
+    public static function analyticsExcludedStatuses(array $statuses): array
+    {
+        foreach ([self::STATUS, self::FULL_SLUG] as $slug) {
+            if (!in_array($slug, $statuses, true)) {
+                $statuses[] = $slug;
+            }
+        }
+        return array_values($statuses);
     }
 
     /** Reservation keeps counting after publication (§7.1). */

@@ -475,7 +475,7 @@ export function initArchiveFilters(root, deps = {}) {
 	async function request(rawNext, { push = true, scroll = false } = {}) {
 		const nextState = applyForced(rawNext, forced);
 		const mySequence = ++sequence;
-		const renderMod = import('./archive-render.js');
+		const renderMod = import('./archive-render.js?ver=1.0.0+c5f3b1ae');
 		controller?.abort();
 		controller = typeof AbortController !== 'undefined'
 			? new AbortController() : null;

@@ -701,7 +701,7 @@ final class Phase2PanelTest extends TestCase
         $schema = 'JaamStoreCore\\Options\\OptionsSchema';
         self::assertTrue(class_exists($schema), 'core schema must load');
         $fields = $schema::fields();
-        self::assertCount(60, $fields); // +order caps (phase 6 C) +spec alias/priority (phase 6 E)
+        self::assertCount(61, $fields); // +order caps (phase 6 C) +spec alias/priority (phase 6 E) +order_note_enabled (phase 6 fix1)
         foreach ($fields as $field) {
             self::assertNotSame('', trim((string) ($field['description'] ?? '')), $field['key']);
             foreach (array_merge([$field], $field['subfields'] ?? []) as $node) {

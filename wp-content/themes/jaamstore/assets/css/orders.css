@@ -640,3 +640,30 @@
     font-size: 17px;
   }
 }
+
+/* Phase 6 fix round 1 item 5: wishlist grid (was unstyled,
+   cards borrowed the cart 3-column layout). */
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.wishlist-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--white);
+}
+.wishlist-card .cart-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.wishlist-card button,
+.wishlist-card .button {
+  min-height: 44px;
+}
+@media (max-width: 560px) {
+  .wishlist-grid { grid-template-columns: 1fr; }
+}

@@ -87,14 +87,13 @@ $jaam_cart_label = $jaam_cart_count > 0
 	<span class="action-divider" aria-hidden="true"></span>
 	<a class="icon-button counter-link" href="<?php echo esc_url($jaam_page_url('wishlist', $args['wishlist_url'] ?? null)); ?>" aria-label="<?php echo esc_attr($jaam_wishlist_label); ?>">
 		<?php echo Icons::get('heart', 23); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG. ?>
-		<?php if ($jaam_wishlist_count > 0) : ?>
-			<i data-jaam-badge="wishlist" aria-hidden="true"><?php echo esc_html($jaam_fa($jaam_wishlist_count)); ?></i>
-		<?php endif; ?>
+		<?php // Always rendered (hidden at 0): the client Store
+		// fills the guest wishlist count after GET /state —
+		// no server filter exists for guests (fix round 1/6). ?>
+		<i data-jaam-badge="wishlist" aria-hidden="true"<?php echo $jaam_wishlist_count > 0 ? '' : ' hidden'; ?>><?php echo esc_html($jaam_fa($jaam_wishlist_count)); ?></i>
 	</a>
 	<a class="icon-button counter-link" href="<?php echo esc_url($jaam_page_url('cart', $args['cart_url'] ?? null)); ?>" aria-label="<?php echo esc_attr($jaam_cart_label); ?>">
 		<?php echo Icons::get('shopping-cart', 23); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG. ?>
-		<?php if ($jaam_cart_count > 0) : ?>
-			<i data-jaam-badge="cart" aria-hidden="true"><?php echo esc_html($jaam_fa($jaam_cart_count)); ?></i>
-		<?php endif; ?>
+		<i data-jaam-badge="cart" aria-hidden="true"<?php echo $jaam_cart_count > 0 ? '' : ' hidden'; ?>><?php echo esc_html($jaam_fa($jaam_cart_count)); ?></i>
 	</a>
 </div>

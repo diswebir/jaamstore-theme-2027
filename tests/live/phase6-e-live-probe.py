@@ -20,6 +20,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import threading
 import uuid
 from pathlib import Path
 
@@ -28,8 +29,8 @@ WP_TEST = Path(os.environ.get(
     "JAAM_WP_TEST", Path.home() / "workspace/wordpress-test"))
 BASE = os.environ.get("JAAM_LIVE_BASE", "http://127.0.0.1:8080").rstrip("/")
 MARKER = Path("/tmp/jaam-live-owner")
-BACKUP = WP_TEST / "jaam-phase6e-backup.sql"
-OUTPUT = REPO / "plan/phase6-execution/E-live-probe.txt"
+BACKUP = WP_TEST / "jaam-phase6-fix1-backup.sql"
+OUTPUT = REPO / "plan/phase6-execution/fix-round-1/live-probe.txt"
 PHP = WP_TEST / "runtime/php/php"
 SENTINEL = "987654321"
 LEAKS = [SENTINEL, "987,654,321", "۹۸۷٬۶۵۴٬۳۲۱", "۹۸۷۶۵۴۳۲۱"]
@@ -90,6 +91,30 @@ def http(method, path, body=None, headers=None, cookies=True):
     return status, text, hdrs
 
 
+def http_jar(method, path, jar, body=None, headers=None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(BASE + path, data=data, method=method)
+    req.add_header("Origin", BASE)
+    if data is not None:
+        req.add_header("Content-Type", "application/json")
+    if jar:
+        req.add_header("Cookie", "; ".join(f"{k}={v}" for k, v in jar.items()))
+    for k, v in (headers or {}).items():
+        req.add_header(k, v)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            status, text, hdrs = resp.status, resp.read().decode("utf-8", "replace"), resp.headers
+    except urllib.error.HTTPError as e:
+        status, text, hdrs = e.code, e.read().decode("utf-8", "replace"), e.headers
+    for raw in hdrs.get_all("Set-Cookie") or []:
+        pair = raw.split(";", 1)[0]
+        if "=" in pair:
+            k, v = pair.split("=", 1)
+            if v:
+                jar[k.strip()] = v.strip()
+    return status, text
+
+
 def env_file():
     out = {}
     for line in (WP_TEST / ".env").read_text().splitlines():
@@ -131,20 +156,62 @@ $inquiry = $mk('محصول استعلامی پروب ۶', 'probe6-inquiry', 'sim
 update_post_meta($inquiry, '_regular_price', '987654321');
 update_post_meta($inquiry, '_price', '987654321');
 update_post_meta($inquiry, '_jaam_price_mode', 'inquiry');
+$cat = wp_insert_term('دسته پروب', 'product_cat', ['slug' => 'probe6-cat']);
+$cat_id = is_array($cat) ? (int) $cat['term_id'] : 0;
+wp_set_object_terms($normal, [$cat_id], 'product_cat');
+wp_set_object_terms($inquiry, [$cat_id], 'product_cat');
+$variable = $mk('محصول متغیر استعلامی پروب ۶', 'probe6-variable', 'variable');
+update_post_meta($variable, '_jaam_price_mode', 'inquiry');
+$variation = wp_insert_post([
+    'post_type' => 'product_variation', 'post_status' => 'publish',
+    'post_title' => 'واریانت پروب', 'post_parent' => $variable,
+]);
+update_post_meta($variation, '_regular_price', '987654321');
+update_post_meta($variation, '_price', '987654321');
+update_post_meta($variation, '_stock_status', 'instock');
 $grouped = $mk('محصول گروهی پروب ۶', 'probe6-grouped', 'grouped');
 update_post_meta($grouped, '_children', [$normal, $inquiry]);
-foreach ([$normal, $inquiry, $grouped] as $pid) {
+foreach ([$normal, $inquiry, $grouped, $variable] as $pid) {
     do_action('save_post_product', $pid);
     if (function_exists('wc_delete_product_transients')) {
         wc_delete_product_transients($pid);
     }
 }
+// Real shipping zone so quote methods>0 (fix1 #19).
+$zone = new WC_Shipping_Zone();
+$zone->set_zone_name('پروب ایران');
+$zone->add_location('IR', 'country');
+$zone->save();
+$instance = $zone->add_shipping_method('flat_rate');
+update_option('woocommerce_flat_rate_' . $instance . '_settings', [
+    'title' => 'پست پروب', 'tax_status' => 'none', 'cost' => '50000',
+]);
+// One-time coupon for guest-mobile count check.
+$coupon = new WC_Coupon();
+$coupon->set_code('probe6once');
+$coupon->set_discount_type('fixed_cart');
+$coupon->set_amount(1000);
+$coupon->set_usage_limit_per_user(1);
+$coupon->save();
+$opts = \JaamStoreCore\Options\OptionsStore::make();
+$opts->save_tab('orders', [
+    'notification_recipients' => [['email' => 'probe-seller@example.test']],
+], $opts->revision_token(), 1);
+global $wpdb;
+$hpos_tables = (int) $wpdb->get_var($wpdb->prepare(
+    'SELECT COUNT(*) FROM information_schema.TABLES'
+    . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s',
+    $wpdb->prefix . 'wc_orders'));
 $system = \JaamStoreCore\Support\SystemTools::runSystemPages();
 flush_rewrite_rules(false);
 echo json_encode([
     'normal_id' => $normal, 'inquiry_id' => $inquiry,
     'grouped_id' => $grouped,
     'system_ok' => is_array($system) ? !empty($system['ok']) : true,
+    'coupon_id' => (int) $coupon->get_id(),
+    'variable_id' => $variable, 'variation_id' => (int) $variation,
+    'hpos_tables' => $hpos_tables,
+    'hpos' => get_option('woocommerce_custom_orders_table_enabled'),
     'system_detail' => is_array($system)
         ? (string) ($system['message'] ?? '') : (string) $system,
 ], JSON_UNESCAPED_UNICODE) . "\n";
@@ -197,6 +264,16 @@ def main():
                 "require_once ABSPATH . 'wp-settings.php';", 1)
             wp_config.write_text(cfg)
         run([str(WP_TEST / "wp-test.sh"), "restart"])
+        # Mail capture (fix1 #19): mu-plugin logs wp_mail to an
+        # option; removed in finally, DB restore drops option.
+        mu_dir = WP_TEST / "wordpress/wp-content/mu-plugins"
+        mu_dir.mkdir(exist_ok=True)
+        (mu_dir / "jaam-probe-mail.php").write_text(
+            "<?php add_filter('pre_wp_mail', static function ($pre, $atts) {"
+            " $log = get_option('jaam_probe_mail', []);"
+            " $log[] = [$atts['to'] ?? '', $atts['subject'] ?? ''];"
+            " update_option('jaam_probe_mail', $log, false);"
+            " return true; }, 10, 2);")
         wp("theme", "activate", "jaamstore")
         wp("plugin", "activate", "jaamstore-core")
         with tempfile.NamedTemporaryFile(
@@ -298,7 +375,8 @@ def main():
              "postcode": "1234567890"}, auth)
         quote = jload(text).get("data") or {}
         check("shipping-quote", status == 200
-              and "methods" in quote and leak_free(text),
+              and len(quote.get("methods") or []) > 0
+              and leak_free(text),
               f"status={status} methods={len(quote.get('methods') or [])}")
         method = ""
         if quote.get("methods"):
@@ -312,7 +390,7 @@ def main():
             "name": "کاربر پروب", "mobile": mobile,
             "province": province, "city": "اصفهان",
             "postcode": "1234567890", "address": "خیابان پروب پلاک ۱",
-            "note": "", "email": "", "coupon": "",
+            "note": "", "email": "probe-customer@example.test", "coupon": "probe6once",
             "shipping_method": method, "terms_accepted": True,
             "honeypot": "", "form_token": form_token,
         }
@@ -323,7 +401,7 @@ def main():
         code = order.get("code") or ""
         check("order-mode1-created", status in (200, 201)
               and code.startswith("JM") and leak_free(text),
-              f"status={status} code_last4={order.get('code_last4')}")
+              f"status={status} body={text[:600]}")
         status, text, _ = http("POST", f"{rest}/orders", body,
                                {**auth, "Idempotency-Key": key})
         replay = jload(text).get("data") or {}
@@ -341,17 +419,17 @@ def main():
         # Trace: correct pair answers; wrong pair uniform 404;
         # GET on trace route is not a trace read.
         status, text, _ = http("POST", f"{rest}/orders/trace",
-                               {"code": code, "mobile": mobile})
+                               {"code": code, "mobile": mobile}, auth)
         trace = jload(text).get("data") or {}
         check("trace-post-ok", status == 200
               and bool(trace.get("status_label")) and leak_free(text),
               f"status={status} body={text[:160]}")
         status_wrong, text_wrong, _ = http(
             "POST", f"{rest}/orders/trace",
-            {"code": code, "mobile": "09120000000"})
+            {"code": code, "mobile": "09120000000"}, auth)
         status_bad, text_bad, _ = http(
             "POST", f"{rest}/orders/trace",
-            {"code": "JM-000000", "mobile": mobile})
+            {"code": "JM-000000", "mobile": mobile}, auth)
         check("trace-uniform-404",
               status_wrong == 404 and status_bad == 404
               and (jload(text_wrong).get("error") or {}).get("code")
@@ -363,6 +441,265 @@ def main():
         status, text, _ = http("GET", f"{rest}/orders/trace")
         check("trace-get-rejected", status in (404, 405),
               f"status={status}")
+        # Session-create cap: cookieless invalid orders mint
+        # no jaam_sessions rows (fix1 #8).
+        def session_count():
+            return int(wp("eval",
+                "global $wpdb; echo (int) $wpdb->get_var("
+                "'SELECT COUNT(*) FROM ' . $wpdb->prefix"
+                " . 'jaam_sessions');").stdout.strip() or 0)
+        before_sessions = session_count()
+        for _i in range(5):
+            http("POST", f"{rest}/orders", {"name": ""},
+                 {**auth, "Idempotency-Key": str(uuid.uuid4())},
+                 cookies=False)
+        check("invalid-orders-mint-no-session",
+              session_count() == before_sessions,
+              f"before={before_sessions} after={session_count()}")
+        # Parallel same-key cart/add: exactly one effect.
+        status, text, _ = http("GET", f"{rest}/state")
+        cart_before = (jload(text).get("data") or {}).get(
+            "cart", {}).get("count", 0)
+        burst_key = str(uuid.uuid4())
+        burst = []
+        def burst_add():
+            burst.append(http(
+                "POST", f"{rest}/cart/add",
+                {"product_id": normal, "quantity": 1},
+                {**auth, "Idempotency-Key": burst_key})[0])
+        threads = [threading.Thread(target=burst_add)
+                   for _i in range(6)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        status, text, _ = http("GET", f"{rest}/state")
+        cart_after = (jload(text).get("data") or {}).get(
+            "cart", {}).get("count", 0)
+        check("parallel-claim-one-effect",
+              cart_after == cart_before + 1
+              and all(s in (200, 409) for s in burst),
+              f"before={cart_before} after={cart_after} {burst}")
+        # Email end-to-end: seller mail captured for the order
+        # (recipients may be empty in fixture; then claim row
+        # must be failed/no_recipients, never silent).
+        mail_log = wp("eval",
+            "echo json_encode(get_option('jaam_probe_mail', []));"
+        ).stdout.strip()
+        claim_state = wp("eval",
+            "global $wpdb; echo (string) $wpdb->get_var($wpdb->prepare("
+            "'SELECT status FROM ' . $wpdb->prefix"
+            " . 'jaam_notification_claims WHERE channel LIKE %s'"
+            " . ' ORDER BY order_id DESC LIMIT 1', 'seller_email%'));").stdout.strip()
+        check("email-captured-end-to-end",
+              "probe-seller@example.test" in mail_log,
+              f"mail={mail_log[:160]} claim={claim_state}")
+        # HPOS storage reported; guest coupon count runs on
+        # whichever storage is active (run probe in both).
+        guest_count = wp("eval",
+            "global $wpdb; echo \\JaamStoreCore\\Orders\\"
+            "CouponUsageGuard::countGuestUsage($wpdb, 'probe6once',"
+            " 'mobile:' . '" + mobile + "',"
+            " 'yes' === get_option("
+            "'woocommerce_custom_orders_table_enabled'), 1);"
+        ).stdout.strip()
+        check("coupon-guest-count-storage",
+              guest_count == "1",
+              f"hpos={fx.get('hpos')} count={guest_count}")
+
+        # Guest badge rendered hidden + noindex state pages.
+        status, home_html, _ = http("GET", "/", cookies=False)
+        check("guest-badge-rendered",
+              status == 200 and 'data-jaam-badge="wishlist"' in home_html
+              and 'data-jaam-badge="cart"' in home_html,
+              f"status={status}")
+        noindex = {}
+        for slug in ["compare", "wishlist", "tracing", "cart", "checkout", "my-account"]:
+            st, html, _ = http("GET", f"/{slug}/", cookies=False)
+            noindex[slug] = st in (200, 302) and (
+                "noindex" in html or st == 302)
+        check("state-pages-noindex", all(noindex.values()), str(noindex))
+        # Sentinel on every surface: catalog DTO (inquiry +
+        # variation), product pages, compare board slug wiring.
+        status, text, _ = http(
+            "GET", f"{rest}/catalog?context=catalog&ids="
+            f"{normal},{inquiry},{fx['variable_id']}", cookies=False)
+        check("sentinel-catalog-dto", status == 200 and leak_free(text),
+              f"status={status}")
+        for name, path in [("sentinel-product-page", "/product/probe6-inquiry/"),
+                           ("sentinel-variable-page", "/product/probe6-variable/")]:
+            st, html, _ = http("GET", path, cookies=False)
+            check(name, st == 200 and leak_free(html), f"status={st}")
+        status, compare_html, _ = http(
+            "GET", f"/compare/?ids={normal},{inquiry}", cookies=False)
+        check("compare-category-slug-wired",
+              'data-category-slug="probe6-cat"' in compare_html,
+              f"status={status}")
+        status, text, _ = http(
+            "POST", f"{rest}/cart/add",
+            {"product_id": fx["variable_id"],
+             "variation_id": fx["variation_id"], "quantity": 1},
+            {**auth, "Idempotency-Key": str(uuid.uuid4())})
+        check("cart-reject-inquiry-variation",
+              status >= 400 and leak_free(text), f"status={status}")
+        status, text, _ = http("GET", f"{rest}/state")
+        cart_now = (jload(text).get("data") or {}).get("cart") or {}
+        check("cart-totals-no-sentinel",
+              leak_free(text)
+              and cart_now.get("total_toman", 0) < 100000000,
+              f"total={cart_now.get('total_toman')}")
+        # Trace gate: no nonce / bad Origin rejected, recovery
+        # via fresh /state nonce then trace succeeds.
+        status, text, _ = http("POST", f"{rest}/orders/trace",
+                               {"code": code, "mobile": mobile}, {})
+        gate1 = status == 403
+        req = urllib.request.Request(
+            BASE + f"{rest}/orders/trace",
+            data=json.dumps({"code": code, "mobile": mobile}).encode(),
+            method="POST")
+        req.add_header("Origin", "https://evil.example")
+        req.add_header("Content-Type", "application/json")
+        req.add_header("X-WP-Nonce", nonce)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                gate2_status = resp.status
+        except urllib.error.HTTPError as e:
+            gate2_status = e.code
+        status, text, _ = http("GET", f"{rest}/state")
+        fresh_nonce = (jload(text).get("data") or {}).get("nonce") or nonce
+        status, text, _ = http("POST", f"{rest}/orders/trace",
+                               {"code": code, "mobile": mobile},
+                               {"X-WP-Nonce": fresh_nonce})
+        check("trace-nonce-origin-gate-recovery",
+              gate1 and gate2_status == 403 and status == 200,
+              f"nononce={gate1} badorigin={gate2_status} recovered={status}")
+        auth = {"X-WP-Nonce": fresh_nonce}
+        nonce = fresh_nonce
+        # CAS burst: parallel wishlist toggles, no 5xx, state sane.
+        cas = []
+        def cas_toggle():
+            cas.append(http("POST", f"{rest}/state/wishlist/toggle",
+                            {"product_id": normal}, auth)[0])
+        threads = [threading.Thread(target=cas_toggle) for _ in range(6)]
+        for t in threads: t.start()
+        for t in threads: t.join()
+        status, text, _ = http("GET", f"{rest}/state")
+        check("parallel-cas-toggle",
+              all(s < 500 for s in cas) and status == 200,
+              f"statuses={cas}")
+        # Coupon lock burst: 4 fresh sessions, same guest
+        # mobile + one-time coupon, different keys -> one win.
+        def fresh_session_order(mobile_x, coupon_x, key_x=None):
+            jar = {}
+            st, tx = http_jar("GET", f"{rest}/state", jar)
+            n = (jload(tx).get("data") or {}).get("nonce") or ""
+            h = {"X-WP-Nonce": n}
+            http_jar("POST", f"{rest}/cart/add", jar,
+                     {"product_id": normal, "quantity": 1},
+                     {**h, "Idempotency-Key": str(uuid.uuid4())})
+            st, html = http_jar("GET", "/checkout/", jar)
+            tm = re.search(r'name="form_token"\s+value="([^"]+)"', html)
+            pm = re.search(r'name="province"[^>]*>.*?<option value="([^"]+)"',
+                           html, re.S)
+            return jar, h, (tm.group(1) if tm else ""), (pm.group(1) if pm else "")
+        def order_body(mobile_x, coupon_x, token_x, province_x):
+            return {"name": "کاربر پروب", "mobile": mobile_x,
+                    "province": province_x, "city": "اصفهان",
+                    "postcode": "1234567890", "address": "خیابان پروب",
+                    "note": "", "email": "", "coupon": coupon_x,
+                    "shipping_method": method, "terms_accepted": True,
+                    "honeypot": "", "form_token": token_x}
+        def clear_rate():
+            wp("eval", "global $wpdb; $wpdb->query('DELETE FROM '"
+               " . $wpdb->prefix . 'jaam_rate_limits');")
+        clear_rate()
+        mobile2 = "0913" + str(int(time.time()) % 10000000).zfill(7)
+        sessions = [fresh_session_order(mobile2, "probe6once")
+                    for _ in range(4)]
+        time.sleep(3.2)
+        coupon_results = []
+        def coupon_order(sess):
+            jar, h, token_x, province_x = sess
+            coupon_results.append(http_jar(
+                "POST", f"{rest}/orders", jar,
+                order_body(mobile2, "probe6once", token_x, province_x),
+                {**h, "Idempotency-Key": str(uuid.uuid4())})[0])
+        threads = [threading.Thread(target=coupon_order, args=(s,))
+                   for s in sessions]
+        for t in threads: t.start()
+        for t in threads: t.join()
+        wins = sum(1 for s in coupon_results if s in (200, 201))
+        guest2 = wp("eval",
+            "global $wpdb; echo \\JaamStoreCore\\Orders\\"
+            "CouponUsageGuard::countGuestUsage($wpdb, 'probe6once',"
+            " 'mobile:' . '" + mobile2 + "',"
+            " 'yes' === get_option("
+            "'woocommerce_custom_orders_table_enabled'), 1);"
+        ).stdout.strip()
+        check("parallel-coupon-lock-one-win",
+              wins == 1 and guest2 == "1",
+              f"statuses={coupon_results} count={guest2}")
+        # Same-key order burst: one row, one reservation.
+        clear_rate()
+        mobile3 = "0914" + str(int(time.time()) % 10000000).zfill(7)
+        jar, h, token_x, province_x = fresh_session_order(mobile3, "")
+        time.sleep(3.2)
+        same_key = str(uuid.uuid4())
+        order_results = []
+        def same_order():
+            order_results.append(http_jar(
+                "POST", f"{rest}/orders", jar,
+                order_body(mobile3, "", token_x, province_x),
+                {**h, "Idempotency-Key": same_key})[0])
+        threads = [threading.Thread(target=same_order) for _ in range(6)]
+        for t in threads: t.start()
+        for t in threads: t.join()
+        rows3 = wp("eval",
+            "echo count(wc_get_orders(['limit' => -1,"
+            " 'billing_phone' => '" + mobile3 + "',"
+            " 'return' => 'ids']));").stdout.strip()
+        reserved = wp("eval",
+            "global $wpdb; echo (int) $wpdb->get_var($wpdb->prepare("
+            "'SELECT COUNT(*) FROM ' . $wpdb->prefix"
+            " . 'wc_reserved_stock WHERE product_id = %d', "
+            + str(normal) + "));").stdout.strip()
+        check("parallel-order-claim-reservation",
+              rows3 == "1" and all(s < 500 for s in order_results)
+              and int(reserved or 0) >= 1,
+              f"rows={rows3} statuses={order_results} reserved={reserved}")
+        # HPOS both storages: flip authoritative storage,
+        # create + trace an order there, count coupon there.
+        if fx.get("hpos_tables"):
+            flipped = "no" if fx.get("hpos") == "yes" else "yes"
+            wp("eval",
+               "update_option('woocommerce_custom_orders_table_data_sync_enabled', 'yes');"
+               "$sync = wc_get_container()->get(\\Automattic\\WooCommerce\\Internal\\DataStores\\Orders\\DataSynchronizer::class);"
+               "for ($i = 0; $i < 30 && $sync->has_orders_pending_sync(); $i++) {"
+               " $batch = $sync->get_next_batch_to_process(50);"
+               " if (!$batch) break; $sync->process_batch($batch); }"
+               "echo $sync->get_current_orders_pending_sync_count();")
+            clear_rate()
+            wp("eval",
+               "update_option('woocommerce_custom_orders_table_enabled', '"
+               + flipped + "');"
+               "update_option('woocommerce_custom_orders_table_data_sync_enabled', 'yes');")
+            mobile4 = "0915" + str(int(time.time()) % 10000000).zfill(7)
+            jar, h, token_x, province_x = fresh_session_order(mobile4, "")
+            time.sleep(3.2)
+            st, tx = http_jar(
+                "POST", f"{rest}/orders", jar,
+                order_body(mobile4, "", token_x, province_x),
+                {**h, "Idempotency-Key": str(uuid.uuid4())})
+            code4 = (jload(tx).get("data") or {}).get("code") or ""
+            st2, tx2 = http_jar("POST", f"{rest}/orders/trace", jar,
+                                {"code": code4, "mobile": mobile4}, h)
+            check("hpos-both-storages",
+                  st in (200, 201) and code4.startswith("JM")
+                  and st2 == 200,
+                  f"from={fx.get('hpos')} to={flipped} order={st} trace={st2}")
+        else:
+            log("CARRY hpos-both-storages: wc_orders table absent "
+                "in test env, switch impossible")
         status, home, _ = http("GET", "/")
         check("home-200-no-leak", status == 200 and leak_free(home),
               f"status={status}")
@@ -385,6 +722,8 @@ def main():
             if prior_core:
                 core_link.symlink_to(prior_core)
             wp_config.write_bytes(wp_config_bytes)
+            (WP_TEST / "wordpress/wp-content/mu-plugins"
+             / "jaam-probe-mail.php").unlink(missing_ok=True)
             run([str(WP_TEST / "wp-test.sh"), "restart"])
             status, _b, _h = http("GET", "/", cookies=False)
             count = wp("eval",

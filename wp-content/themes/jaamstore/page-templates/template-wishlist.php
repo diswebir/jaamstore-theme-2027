@@ -19,9 +19,8 @@ get_header();
 ?>
 <main id="main" class="site-main order-page" tabindex="-1">
     <h1><?php the_title(); ?></h1>
-    <p><span data-wishlist-count>۰</span> محصول در علاقه‌مندی‌ها</p>
-    <div id="jaam-wishlist" data-rest-base="<?php echo esc_url(rest_url('jaamstore/v1')); ?>" data-nonce="<?php echo esc_attr(
-        wp_create_nonce('wp_rest')); ?>">
+    <p><span data-wishlist-count>…</span> محصول در علاقه‌مندی‌ها</p>
+    <div id="jaam-wishlist">
         <div class="wishlist-grid" data-wishlist-grid></div>
         <div data-wishlist-empty hidden>
             <?php get_template_part('template-parts/ui/empty-state', null, [

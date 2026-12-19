@@ -12,8 +12,11 @@
 //  4. The four service page templates exist in
 //     page-templates/ with Template Name headers (T47: the
 //     classic #page_template dropdown renders only then).
+//  5. Client JS import graph is acyclic (phase-6 fix round
+//     1 item 7): a cycle in assets/js means module direction
+//     is broken even when the browser happens to tolerate it.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -76,6 +79,51 @@ export function checkArchitecture(baseDir = root) {
         + 'Template Name header (T47)');
     }
   }
+  // Rule 5: JS import cycles (static + dynamic relative
+  // specifiers, query stripped, comments ignored).
+  const jsRoot = join(theme, 'assets/js');
+  const jsFiles = [];
+  const walkJs = (dir) => {
+    if (!existsSync(dir)) return;
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, e.name);
+      if (e.isDirectory()) walkJs(abs);
+      else if (e.name.endsWith('.js')) jsFiles.push(abs);
+    }
+  };
+  walkJs(jsRoot);
+  const edges = new Map();
+  for (const abs of jsFiles) {
+    const relPath = relative(theme, abs).split(sep).join('/');
+    const text = readFileSync(abs, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    const deps = [];
+    const re = /(?:from\s*|import\s*\(\s*|import\s+)'?(\.[^'")\s]+)'?/g;
+    for (const m of text.matchAll(re)) {
+      const spec = m[1].split(/[?#]/)[0];
+      if (!spec.endsWith('.js')) continue;
+      deps.push(posix.normalize(
+        posix.join(posix.dirname(relPath), spec)));
+    }
+    edges.set(relPath, deps);
+  }
+  const visiting = new Set();
+  const visited = new Set();
+  const dfs = (node, path) => {
+    if (visited.has(node)) return;
+    if (visiting.has(node)) {
+      failures.push(`JS import cycle: ${[...path, node].join(' -> ')}`);
+      return;
+    }
+    visiting.add(node);
+    for (const dep of edges.get(node) || []) {
+      if (edges.has(dep)) dfs(dep, [...path, node]);
+    }
+    visiting.delete(node);
+    visited.add(node);
+  };
+  for (const node of edges.keys()) dfs(node, []);
+
   return failures;
 }
 

@@ -69,9 +69,22 @@ final class ShippingQuote
         $session = WC()->session;
         $chosenBefore = $session
             ? $session->get('chosen_shipping_methods') : null;
+        $contents = [];
+        foreach ((array) $cart->get_cart() as $key => $item) {
+            $product = $item['data'] ?? null;
+            if (is_object($product)
+                && method_exists($product, 'needs_shipping')
+                && !$product->needs_shipping()) {
+                continue; // virtual/downloadable: not in package
+            }
+            $contents[$key] = $item;
+        }
         $package = [
-            'contents' => $cart->get_cart(),
-            'contents_cost' => $cart->get_subtotal(),
+            'contents' => $contents,
+            // Woo semantics (phase6 fix1 #16): sum of
+            // line_total over shippable items (post-discount),
+            // not cart subtotal (pre-discount, incl. virtual).
+            'contents_cost' => self::contentsCost($contents),
             'applied_coupons' => $cart->get_applied_coupons(),
             'user' => ['ID' => function_exists('get_current_user_id')
                 ? (int) get_current_user_id() : 0],
@@ -83,24 +96,52 @@ final class ShippingQuote
                 'address' => '',
                 'address_2' => '',
             ],
-            'cart_subtotal' => $cart->get_subtotal(),
+            'cart_subtotal' => self::contentsCost($contents),
         ];
         $packages = WC()->shipping()->calculate_shipping([$package]);
         if ($session) {
             $session->set('chosen_shipping_methods', $chosenBefore);
         }
-        $rates = [];
-        foreach ((array) ($packages[0]['rates'] ?? []) as $rate) {
-            $rates[] = [
-                'id' => (string) $rate->get_id(),
-                'label' => (string) $rate->get_label(),
-                'cost' => (float) $rate->get_cost(),
-                'taxes' => (array) $rate->get_taxes(),
-                'method_id' => (string) $rate->get_method_id(),
-                'instance_id' => (int) $rate->get_instance_id(),
-            ];
+        // Merge rates across ALL packages (split shipments):
+        // same method id sums its per-package costs.
+        $byId = [];
+        foreach ((array) $packages as $pkg) {
+            foreach ((array) ($pkg['rates'] ?? []) as $rate) {
+                $id = (string) $rate->get_id();
+                if (!isset($byId[$id])) {
+                    $byId[$id] = [
+                        'id' => $id,
+                        'label' => (string) $rate->get_label(),
+                        'cost' => 0.0,
+                        'taxes' => [],
+                        'method_id' => (string) $rate->get_method_id(),
+                        'instance_id' => (int) $rate->get_instance_id(),
+                    ];
+                }
+                $byId[$id]['cost'] += (float) $rate->get_cost();
+                foreach ((array) $rate->get_taxes() as $taxId => $tax) {
+                    $byId[$id]['taxes'][$taxId] =
+                        ($byId[$id]['taxes'][$taxId] ?? 0.0)
+                        + (float) $tax;
+                }
+            }
         }
-        return $rates;
+        return array_values($byId);
+    }
+
+    /**
+     * Package contents cost, Woo semantics: sum of line_total
+     * (post-discount) over the given (shippable) contents.
+     *
+     * @param array<string,array<string,mixed>> $contents
+     */
+    public static function contentsCost(array $contents): float
+    {
+        $cost = 0.0;
+        foreach ($contents as $item) {
+            $cost += (float) ($item['line_total'] ?? 0);
+        }
+        return $cost;
     }
 
     /** Find the chosen rate in a fresh quote; null = re-choose. */

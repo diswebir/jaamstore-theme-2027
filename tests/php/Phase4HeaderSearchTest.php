@@ -58,7 +58,7 @@ final class Phase4HeaderSearchTest extends TestCase
 		self::assertStringContainsString('<svg', $html); // diamond mark fallback
 	}
 
-	public function testActionsBadgesOnlyWhenPositiveWithTextualLabels(): void
+	public function testActionsBadgesAlwaysRenderedHiddenAtZeroWithTextualLabels(): void
 	{
 		$empty = $this->render('header-actions', [
 			'account_url' => 'https://shop.example/my_account/',
@@ -67,7 +67,12 @@ final class Phase4HeaderSearchTest extends TestCase
 			'cart_count' => 0,
 			'wishlist_count' => 0,
 		]);
-		self::assertStringNotContainsString('data-jaam-badge', $empty);
+		// Guest badge always rendered, hidden at 0, so the
+		// Store can fill it after GET /state (fix round 1/6).
+		self::assertStringContainsString(
+			'data-jaam-badge="wishlist" aria-hidden="true" hidden>۰</i>', $empty);
+		self::assertStringContainsString(
+			'data-jaam-badge="cart" aria-hidden="true" hidden>۰</i>', $empty);
 		self::assertStringContainsString('aria-label="سبد خرید"', $empty);
 
 		$full = $this->render('header-actions', [

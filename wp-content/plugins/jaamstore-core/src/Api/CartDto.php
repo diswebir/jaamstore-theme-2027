@@ -9,8 +9,11 @@ use JaamStoreCore\Catalog\InquiryWall;
  * CartDTO / CartItemDTO builder (00/04 §4). Every number is
  * read from WC()->cart — the single cart truth; the client
  * Store is only a mirror of this response. Inquiry wall
- * (phase 5): an inquiry item exposes unit/line price null,
- * never the stored price, and is not purchasable.
+ * (phase 5 + phase6 fix1 #12): an inquiry item (parent OR
+ * variation OR grouped descendant) exposes unit/line price
+ * null, and cart totals are recomputed over purchasable
+ * lines only, so the raw Woo subtotal/total can never leak
+ * an inquiry line's stored price by subtraction.
  */
 final class CartDto
 {
@@ -40,13 +43,47 @@ final class CartDto
             ];
             break; // DTO mirrors the applied coupon; core never applies via REST
         }
+        $hasInquiry = false;
+        foreach ($items as $item) {
+            if (null === $item['unit_price_toman']) {
+                $hasInquiry = true;
+                break;
+            }
+        }
+        if (!$hasInquiry) {
+            return [
+                'items' => $items,
+                'count' => (int) $cart->get_cart_contents_count(),
+                'subtotal_toman' => (int) round((float) $cart->get_subtotal()),
+                'discount_toman' => (int) round(
+                    (float) $cart->get_discount_total()),
+                'total_toman' => (int) round((float) $cart->get_total('edit')),
+                'coupon' => $coupon,
+            ];
+        }
+        // Masked totals: purchasable lines only. Coupon
+        // discount is capped at the purchasable subtotal so
+        // it cannot encode the inquiry line either.
+        $subtotal = 0;
+        $lineTotal = 0;
+        foreach ($items as $item) {
+            if (null !== $item['line_total_toman']) {
+                $subtotal += $item['unit_price_toman']
+                    * $item['quantity'];
+                $lineTotal += $item['line_total_toman'];
+            }
+        }
+        $discount = max(0, $subtotal - $lineTotal);
+        if (null !== $coupon) {
+            $coupon['discount_toman'] = min(
+                $coupon['discount_toman'], $discount);
+        }
         return [
             'items' => $items,
             'count' => (int) $cart->get_cart_contents_count(),
-            'subtotal_toman' => (int) round((float) $cart->get_subtotal()),
-            'discount_toman' => (int) round(
-                (float) $cart->get_discount_total()),
-            'total_toman' => (int) round((float) $cart->get_total('edit')),
+            'subtotal_toman' => $subtotal,
+            'discount_toman' => $discount,
+            'total_toman' => $lineTotal,
             'coupon' => $coupon,
         ];
     }
@@ -59,11 +96,19 @@ final class CartDto
         $product = $line['data'] ?? null;
         $parent = $variationId > 0 && function_exists('wc_get_product')
             ? wc_get_product($productId) : $product;
-        $inquiry = is_object($parent)
+        $inquiry = (is_object($parent)
             && InquiryWall::isInquiryProduct(
                 $parent, $productId,
                 method_exists($parent, 'get_type')
-                    ? (string) $parent->get_type() : '');
+                    ? (string) $parent->get_type() : ''))
+            || ($variationId > 0
+                && InquiryWall::priceModeInquiry($variationId))
+            || (is_object($product) && $product !== $parent
+                && InquiryWall::isInquiryProduct(
+                    $product,
+                    $variationId > 0 ? $variationId : $productId,
+                    method_exists($product, 'get_type')
+                        ? (string) $product->get_type() : ''));
         $unit = null;
         if (!$inquiry && is_object($product)
             && method_exists($product, 'get_price')) {

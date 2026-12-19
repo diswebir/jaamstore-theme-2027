@@ -95,8 +95,12 @@ final class CartEndpoint
             return $result['error'];
         }
         $payload = ['data' => $result['cart']];
-        $this->idempotency->complete(
-            $scope, $key, $claim['owner'], $payload);
+        if (!$this->idempotency->complete(
+            $scope, $key, $claim['owner'], $payload)) {
+            // Cart effect already happened; a failed complete
+            // is logged, never silently ignored (fix1 #10).
+            error_log('jaamstore cart idempotency complete failed');
+        }
         return RestGuard::respond($payload);
     }
 

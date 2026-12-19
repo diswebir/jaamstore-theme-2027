@@ -63,6 +63,9 @@ if ([] !== $jaam_ids
         ->build($jaam_products, $jaam_config);
 }
 $jaam_cols = count($jaam_board['products']);
+// Same-category picker suggestions (fix round 1 item 18):
+// first board product's category_slug for compare-picker.js.
+$jaam_suggest_slug = (string) ($jaam_board['products'][0]['category_slug'] ?? '');
 $jaam_rendered_ids = implode(',', array_column($jaam_board['products'], 'id'));
 
 // Parent categories for the picker filter (dynamic, classic).
@@ -72,6 +75,12 @@ if (!is_array($jaam_parent_cats)) {
     $jaam_parent_cats = [];
 }
 
+// ?ids= is a shared-link render only: canonical is the bare
+// permalink and Enqueue::robots sends noindex,follow, so
+// id combinations never become indexable URLs (item 6).
+add_filter('get_canonical_url',
+    static fn (): string => (string) get_permalink(
+        get_queried_object_id()));
 get_header();
 ?>
 <main id="main" class="site-main comparison-page" tabindex="-1"
@@ -128,12 +137,13 @@ get_header();
                 <?php esc_html_e('برای دیدن بقیه ستون‌ها جدول را بکشید', 'jaamstore'); ?>
             </p>
             <div class="comparison-board" data-board-ids="<?php echo esc_attr($jaam_rendered_ids); ?>"
-                tabindex="0" role="region"
+                data-category-slug="<?php echo esc_attr($jaam_suggest_slug); ?>"
+                tabindex="0" role="table"
                 aria-label="<?php esc_attr_e('جدول مقایسه محصولات', 'jaamstore'); ?>">
                 <div class="compare-table cols-<?php echo (int) $jaam_cols; ?>"
                     style="--cols:<?php echo (int) $jaam_cols; ?>">
-                    <div class="comp-line compare-intro">
-                        <div class="comparison-key">
+                    <div class="comp-line compare-intro" role="row">
+                        <div class="comparison-key" role="columnheader">
                             <strong><?php esc_html_e('مقایسه', 'jaamstore'); ?></strong>
                             <small><?php
                                 echo esc_html(sprintf(
@@ -143,7 +153,7 @@ get_header();
                             ?></small>
                         </div>
                         <?php foreach ($jaam_board['products'] as $jaam_p) : ?>
-                            <div class="compare-product">
+                            <div class="compare-product" role="columnheader">
                                 <button type="button" class="icon-button"
                                     data-compare-remove="<?php echo (int) $jaam_p['id']; ?>"
                                     aria-label="<?php echo esc_attr(sprintf(
@@ -197,21 +207,25 @@ get_header();
                         <?php endforeach; ?>
                     </div>
                     <?php foreach ($jaam_board['groups'] as $jaam_group) : ?>
-                        <details class="compare-group" open>
+                        <details class="compare-group" open role="rowgroup">
                             <summary><span><?php echo esc_html((string) $jaam_group['title']); ?></span></summary>
                             <?php foreach ($jaam_group['rows'] as $jaam_row) : ?>
-                                <div class="comp-line compare-spec<?php echo !empty($jaam_row['diff']) ? ' show-diff' : ''; ?>"
+                                <div class="comp-line compare-spec<?php echo !empty($jaam_row['diff']) ? ' show-diff' : ''; ?>" role="row"
                                     data-diff="<?php echo !empty($jaam_row['diff']) ? '1' : '0'; ?>"
                                     data-search="<?php echo esc_attr((string) $jaam_row['label'] . ' '
                                         . implode(' ', array_map('strval', $jaam_row['values']))); ?>">
-                                    <div class="comparison-key"><span>
+                                    <div class="comparison-key" role="rowheader"><span>
                                         <?php echo esc_html((string) $jaam_row['label']); ?>
                                         <?php if (!empty($jaam_row['diff'])) : ?>
                                             <small class="diff-badge"><?php esc_html_e('متفاوت', 'jaamstore'); ?></small>
                                         <?php endif; ?>
                                     </span></div>
-                                    <?php foreach ($jaam_row['values'] as $jaam_value) : ?>
-                                        <div class="compare-value"><bdi><?php echo esc_html((string) $jaam_value); ?></bdi></div>
+                                    <?php foreach ($jaam_row['values'] as $jaam_i => $jaam_value) : ?>
+                                        <div class="compare-value" role="cell"
+                                            aria-label="<?php echo esc_attr(
+                                                (string) ($jaam_board['products'][$jaam_i]['short_name'] ?? '')
+                                                . '، ' . (string) $jaam_row['label']
+                                                . ': ' . (string) $jaam_value); ?>"><bdi><?php echo esc_html((string) $jaam_value); ?></bdi></div>
                                     <?php endforeach; ?>
                                 </div>
                             <?php endforeach; ?>
