@@ -72,7 +72,25 @@ jobs:
           php-version: '8.3'
           tools: composer:v2
       - run: composer install --no-interaction --prefer-dist
-      - run: vendor/bin/phpcs --standard=phpcs.xml.dist
+      - name: PHPCS (WordPress standard)
+        run: |
+          code=0
+          vendor/bin/phpcs --standard=phpcs.xml.dist --report=emacs > /tmp/phpcs.txt || code=$?
+          python3 - <<'PY'
+          import re
+          pat = re.compile(r'^(.+):(\d+):(\d+): (error|warning) - (.+) \(([^)]+)\)$')
+          for raw in open('/tmp/phpcs.txt', encoding='utf-8', errors='replace'):
+              m = pat.match(raw.strip())
+              if not m:
+                  continue
+              f, ln, col, sev, msg, rule = m.groups()
+              lvl = 'error' if sev == 'error' else 'warning'
+              print(f"::{lvl} file={f},line={ln},col={col},title={rule}::{msg.replace('%', '%25')}")
+          PY
+          if [ "$code" != "0" ]; then
+            tail -5 /tmp/phpcs.txt | while IFS= read -r l; do echo "::error title=phpcs-tail::$(printf '%s' "$l" | cut -c1-300 | sed 's/%/%25/g')"; done
+          fi
+          exit $code
 
   phpstan:
     name: PHPStan
