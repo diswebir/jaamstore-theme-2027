@@ -171,8 +171,8 @@ trait FieldRenderer {
 	 * @return string
 	 */
 	protected function field_image( string $name, string $label, string $value = '', string $description = '' ): string {
-		$url  = StudioPresets::resolve_image_value( $value );
-		$html = '<div class="jaam-field jaam-image-field" data-jaam-image-field>';
+		$url   = StudioPresets::resolve_image_value( $value );
+		$html  = '<div class="jaam-field jaam-image-field" data-jaam-image-field>';
 		$html .= '<span class="jaam-field-label">' . esc_html( $label ) . '</span>';
 		$html .= '<input type="hidden" name="' . $this->esc_attr_str( $name ) . '" class="jaam-image-value" value="' . $this->esc_attr_str( $value ) . '">';
 		$html .= '<img class="jaam-image-preview" src="' . esc_url( $url ) . '" alt="">';

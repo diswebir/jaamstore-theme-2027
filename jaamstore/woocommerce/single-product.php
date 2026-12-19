@@ -124,7 +124,7 @@ if ( '' !== $primary_cat ) {
 			'limit'    => 40,
 		)
 	);
-	$related = ProductAdapter::related_from(
+	$related        = ProductAdapter::related_from(
 		isset( $related_result['products'] ) && is_array( $related_result['products'] ) ? $related_result['products'] : array(),
 		$dto
 	);

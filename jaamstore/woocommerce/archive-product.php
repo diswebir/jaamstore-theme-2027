@@ -31,7 +31,7 @@ $queried_term = null;
 if ( function_exists( 'is_product_category' ) && is_product_category() ) {
 	$queried = get_queried_object();
 	if ( $queried && isset( $queried->term_id ) ) {
-		$queried_term = $queried;
+		$queried_term    = $queried;
 		$raw['category'] = (string) $queried_term->slug;
 	}
 } elseif ( function_exists( 'is_tax' ) && is_tax() ) {
@@ -53,7 +53,7 @@ $products      = isset( $result['products'] ) && is_array( $result['products'] )
 $total         = isset( $result['total'] ) ? (int) $result['total'] : 0;
 $archive_page  = isset( $result['page'] ) ? (int) $result['page'] : 1;
 $archive_pages = isset( $result['pages'] ) ? (int) $result['pages'] : 1;
-$facets   = array(
+$facets        = array(
 	'brands'  => isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : array(),
 	'storage' => isset( $result['storage'] ) && is_array( $result['storage'] ) ? $result['storage'] : array(),
 	'ram'     => isset( $result['ram'] ) && is_array( $result['ram'] ) ? $result['ram'] : array(),
@@ -380,7 +380,7 @@ $count_html = (string) ob_get_clean();
 								?>
 					<a
 						href="<?php echo esc_url( $build_url( array( 'page' => (string) $item ) ) ); ?>"
-							<?php echo (int) $item === $archive_page ? 'aria-current="page"' : ''; ?>
+								<?php echo (int) $item === $archive_page ? 'aria-current="page"' : ''; ?>
 					><?php echo esc_html( Normalizer::fa( (string) $item ) ); ?></a>
 								<?php
 							}

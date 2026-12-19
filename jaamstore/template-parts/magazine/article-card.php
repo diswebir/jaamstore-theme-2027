@@ -15,8 +15,8 @@ use JaamStore\Catalog\Normalizer;
 use JaamStore\Magazine\ArticlePresenter;
 use JaamStore\UI\Icons;
 
-$card_post_id  = isset( $args['post_id'] ) ? (int) $args['post_id'] : ( function_exists( 'get_the_ID' ) ? (int) get_the_ID() : 0 );
-$featured = ! empty( $args['featured'] );
+$card_post_id = isset( $args['post_id'] ) ? (int) $args['post_id'] : ( function_exists( 'get_the_ID' ) ? (int) get_the_ID() : 0 );
+$featured     = ! empty( $args['featured'] );
 
 if ( $card_post_id <= 0 ) {
 	return;

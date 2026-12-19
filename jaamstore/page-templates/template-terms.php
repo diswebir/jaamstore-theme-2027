@@ -15,8 +15,8 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$terms_post_id     = get_the_ID();
-$notice_text = trim( ServicePagesMetaBox::terms_notice( $terms_post_id ) );
+$terms_post_id = get_the_ID();
+$notice_text   = trim( ServicePagesMetaBox::terms_notice( $terms_post_id ) );
 if ( '' === $notice_text ) {
 	$notice_text = __( 'ثبت درخواست در این نسخه به معنای رزرو کالا یا پرداخت وجه نیست. متن زیر قوانین منتشرشده در فروشگاه اصلی است.', 'jaamstore' );
 }

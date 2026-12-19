@@ -68,8 +68,8 @@ class ArticleMetaBox {
 		$id = (int) $post->ID;
 		wp_nonce_field( 'jaam_article_meta', 'jaam_article_nonce' );
 
-		$i    = new self();
-		$html = '<div class="jaam-metabox">';
+		$i     = new self();
+		$html  = '<div class="jaam-metabox">';
 		$html .= $i->field_toggle( '_jaam_is_featured_post', __( 'مقاله ویژه بالای مجله جم', 'jaamstore' ), '1' === self::safe_str( self::meta( $id, '_jaam_is_featured_post' ) ), __( 'در کارت عریض طلایی بالای صفحه /blog نمایش داده می‌شود.', 'jaamstore' ) );
 		$html .= $i->field_text( '_jaam_menu_short_title', __( 'عنوان کوتاه در مگامنو', 'jaamstore' ), self::safe_str( self::meta( $id, '_jaam_menu_short_title' ) ), array(), __( 'اختیاری؛ برای نمایش خلاصه‌تر در ستون مقالات مگامنو.', 'jaamstore' ) );
 		$html .= $i->field_text(

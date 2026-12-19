@@ -23,7 +23,7 @@ $landline_raw  = (string) jaam_option( 'contact', 'phone', '' );
 $email         = (string) jaam_option( 'contact', 'email', '' );
 $instagram_url = (string) jaam_option( 'contact', 'social_instagram', '' );
 
-$quick_menu = wp_nav_menu(
+$quick_menu   = wp_nav_menu(
 	array(
 		'theme_location' => 'footer_quick',
 		'container'      => false,

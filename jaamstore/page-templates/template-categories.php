@@ -57,8 +57,8 @@ $head_actions = (string) ob_get_clean();
 		<div class="family-cards">
 			<?php
 			foreach ( $families as $family ) {
-				$family_term     = $family['term'];
-				$term_url = get_term_link( $family_term );
+				$family_term = $family['term'];
+				$term_url    = get_term_link( $family_term );
 				if ( is_wp_error( $term_url ) ) {
 					continue;
 				}

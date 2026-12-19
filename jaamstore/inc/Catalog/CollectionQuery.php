@@ -335,9 +335,9 @@ class CollectionQuery {
 			);
 		} else {
 			list( $group_orderby, $group_meta_key ) = self::group_order( $params['sort'] );
-			$args['orderby']  = $group_orderby;
-			$args['meta_key'] = $group_meta_key; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
-			$clause           = 'a' === $group
+			$args['orderby']                        = $group_orderby;
+			$args['meta_key']                       = $group_meta_key; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
+			$clause                                 = 'a' === $group
 				? array(
 					'key'     => '_jaam_can_order',
 					'value'   => '1',

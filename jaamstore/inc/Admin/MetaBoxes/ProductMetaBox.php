@@ -110,8 +110,8 @@ class ProductMetaBox {
 				if ( '' === $hex ) {
 					$hex = '#242630';
 				}
-				$base     = '_jaam_colors[' . $idx . ']';
-				$row_html = '<div class="jaam-field jaam-color-row">';
+				$base      = '_jaam_colors[' . $idx . ']';
+				$row_html  = '<div class="jaam-field jaam-color-row">';
 				$row_html .= '<input type="text" name="' . esc_attr( $base . '[name]' ) . '" class="jaam-color-name" value="' . esc_attr( $name ) . '" placeholder="' . esc_attr__( 'نام رنگ (مثل مشکی)', 'jaamstore' ) . '" data-jaam-item-title-source="1">';
 				$row_html .= '<input type="color" name="' . esc_attr( $base . '[hex]' ) . '" class="jaam-color-hex" value="' . esc_attr( $hex ) . '">';
 				$row_html .= '<span></span></div>';

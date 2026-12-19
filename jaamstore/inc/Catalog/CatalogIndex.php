@@ -302,8 +302,8 @@ final class CatalogIndex {
 		if ( ! $wpdb || $id <= 0 || ! method_exists( $wpdb, 'replace' ) ) {
 			return false;
 		}
-		$now = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
-		$row = array(
+		$now    = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
+		$row    = array(
 			'product_id'  => $id,
 			'brand'       => (string) ( $dto['brand'] ?? '' ),
 			'brand_key'   => self::brand_key( (string) ( $dto['brand'] ?? '' ) ),
@@ -454,7 +454,7 @@ final class CatalogIndex {
 			return null;
 		}
 		list( $sql, $args ) = self::build_query( $filters );
-		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ sniff منشأ $sql را نمی‌شناسد.
+		$ids                = $wpdb->get_col( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ sniff منشأ $sql را نمی‌شناسد.
 		if ( ! is_array( $ids ) ) {
 			return null;
 		}
