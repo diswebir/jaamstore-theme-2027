@@ -1,0 +1,470 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, dom, xml, curl
+          tools: composer:v2
+      - name: Install dev tools
+        run: composer install --no-interaction --prefer-dist
+      - name: Run PHPUnit (Unit + Integration)
+        run: |
+          set +e
+          vendor/bin/phpunit --configuration jaamstore/tests/phpunit.xml.dist --log-junit /tmp/junit.xml 2>&1 | tee /tmp/phpunit.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          def esc(s):
+              return s.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          try:
+              tree = ET.parse('/tmp/junit.xml')
+          except Exception as e:
+              print('::error title=phpunit-junit::' + esc(f'junit parse failed: {e}'))
+              raise SystemExit
+          root = tree.getroot()
+          summ = ' '.join(f"{k}={v}" for k, v in root.attrib.items())
+          print('::error title=phpunit-junit-summary::' + esc(summ))
+          shown = 0
+          for tc in tree.iter('testcase'):
+              for child in tc:
+                  if child.tag in ('failure', 'error'):
+                      text = ((child.text or '')[:1500])
+                      print('::error title=' + (tc.get('classname') or 'test').replace(':', '-') + '::' + esc(text))
+                      shown += 1
+                      if shown >= 8:
+                          break
+              if shown >= 8:
+                  break
+          if shown == 0:
+              print('::error title=phpunit-summary::no junit failures parsed; raw junit head follows')
+              try:
+                  print('::error title=phpunit-junit-raw::' + esc(open('/tmp/junit.xml').read()[:2000]))
+              except Exception as e:
+                  print('::error title=phpunit-junit-raw-unreadable::' + esc(str(e)))
+          PY
+          grep -vE '^\s*$' /tmp/phpunit.log | tail -10 | while IFS= read -r line; do
+            printf '::error title=phpunit-tail::%s\n' "$(printf '%s' "$line" | cut -c1-300 | sed 's/%/%25/g')"
+          done
+          fi
+          exit $status
+
+  phpcs:
+    name: PHPCS (WordPress standard)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - name: PHPCS (WordPress standard)
+        run: |
+          code=0
+          vendor/bin/phpcs --standard=phpcs.xml.dist --report=json > /tmp/phpcs.json || code=$?
+          python3 - <<'PY'
+          import collections, json, os
+          prefix = os.getcwd() + '/'
+          try:
+              data = json.load(open('/tmp/phpcs.json', encoding='utf-8', errors='replace'))
+          except Exception as e:
+              print(f'::error title=phpcs-parse::json parse failed: {e}')
+              raise SystemExit(0)
+          per_file = collections.Counter()
+          per_rule = collections.Counter()
+          per_fr = collections.Counter()
+          samples = {}
+          ref_lines = collections.defaultdict(list)
+          emitted = 0
+          for path, fdata in (data.get('files') or {}).items():
+              f = path[len(prefix):] if path.startswith(prefix) else path
+              for m in fdata.get('messages', []):
+                  rule = m.get('source') or 'unknown'
+                  msg = (m.get('message') or '').replace('%', '%25')
+                  per_file[f] += 1
+                  per_rule[rule] += 1
+                  per_fr[(f, rule)] += 1
+                  samples.setdefault(rule, f'{f}:{m.get("line")}:{m.get("column")} {msg}')
+                  if 'ScopeIndent' in rule or 'FunctionCallSignature' in rule or 'EscapeOutput' in rule or 'MultipleStatementAlignment' in rule or 'GlobalVariablesOverride' in rule:
+                      ref_lines[rule].append(f'{f}:{m.get("line")} [{msg[:90]}]')
+                  if emitted < 40:
+                    lvl = 'error' if m.get('type') == 'error' else 'warning'
+                    print(f"::{lvl} file={f},line={m.get('line')},col={m.get('column')},title={rule}::{msg}")
+                    emitted += 1
+          total = sum(per_file.values())
+          if total:
+              all_rules = '; '.join(f'{r}={c} <{samples[r][:160]}>' for r, c in per_rule.most_common())
+              print(f'::error title=phpcs-summary::total={total} files={len(per_file)} per_rule=[{all_rules}]')
+              fr = '; '.join(f'{f}#{r}={c}' for (f, r), c in sorted(per_fr.items()))
+              print(f'::error title=phpcs-byfile-rule::{fr[:6500]}')
+              for r, refs in ref_lines.items():
+                  print(f'::error title=phpcs-lines::{r} :: {"; ".join(refs)[:6000]}')
+          PY
+          exit $code
+      - name: Upload PHPCS report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpcs-report
+          path: /tmp/phpcs.json
+          retention-days: 3
+
+  phpstan:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpstan analyse --configuration phpstan.neon --no-progress
+
+  assets:
+    name: Store JS + CSS build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run store JS tests
+        run: node tools/test-store-js.mjs
+      - name: Rebuild CSS bundles
+        run: node tools/build-css.mjs
+      - name: CSS bundles must be committed & in sync
+        run: git diff --exit-code
+
+  wordpress-integration:
+    name: WordPress integration (WP 7.2 + WooCommerce, MySQL 8.4, PHP 8.4)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      WP_PATH: /tmp/wordpress
+      BASE_URL: http://127.0.0.1:8917
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mysqli, mbstring, intl, curl, gd, zip
+          tools: wp-cli
+
+      - name: Install WordPress 7.2 (WP_DEBUG on)
+        run: |
+          # هر زیرفرمان با عنوان مشخص اجرا و خروجی خطایش annotation می‌شود (لاگ کامل در دسترس نیست).
+          run_ann() {
+            local title="$1"; shift
+            echo "+ $title"
+            if ! "$@" > /tmp/step.log 2>&1; then
+              local msg
+              msg=$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')
+              echo "::error title=${title}::${msg}"
+              cat /tmp/step.log
+              exit 1
+            fi
+            cat /tmp/step.log
+          }
+          run_ann wp-version wp --version
+          # دانلود وردپرس از wordpress.org گاه 502 گذرا می‌دهد؛ چند تلاش با مکث.
+          downloaded=""
+          for attempt in 1 2 3 4; do
+            echo "core download attempt $attempt"
+            if wp core download --path="$WP_PATH" --version=7.2 > /tmp/step.log 2>&1; then
+              downloaded=1; cat /tmp/step.log; break
+            fi
+            cat /tmp/step.log; sleep 8
+          done
+          if [ -z "$downloaded" ]; then
+            msg=$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')
+            echo "::error title=core-download::${msg}"
+            exit 1
+          fi
+          run_ann config-create wp config create --path="$WP_PATH" \
+            --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
+          run_ann config-debug wp config set WP_DEBUG true --path="$WP_PATH"
+          run_ann config-debug-log wp config set WP_DEBUG_LOG true --path="$WP_PATH"
+          # تلاش مجدد نصب: MySQL سرویس ممکن است در لحظه اول TCP بپذیرد ولی کامل آماده نباشد.
+          installed=""
+          for attempt in 1 2 3 4 5; do
+            if wp core install --path="$WP_PATH" --url="$BASE_URL" --title=JaamStore \
+                --admin_user=admin --admin_password=adminpass123 \
+                --admin_email=admin@example.com > /tmp/step.log 2>&1; then
+              installed=1; cat /tmp/step.log; break
+            fi
+            echo "core install attempt $attempt failed; retrying in 5s"
+            sleep 5
+          done
+          if [ -z "$installed" ]; then
+            msg=$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')
+            echo "::error title=core-install::${msg}"
+            cat /tmp/step.log
+            exit 1
+          fi
+          # پیوندهای زیبا برای تست رندر قالب‌ها (حالت پیش‌فرض نصب plain است).
+          wp rewrite structure '/%postname%/' --hard --path="$WP_PATH"
+
+      - name: Install + activate WooCommerce
+        run: |
+          installed=""
+          for attempt in 1 2 3 4; do
+            if wp plugin install woocommerce --activate --path="$WP_PATH" > /tmp/step.log 2>&1; then
+              installed=1; cat /tmp/step.log; break
+            fi
+            cat /tmp/step.log; sleep 8
+          done
+          if [ -z "$installed" ]; then
+            msg=$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')
+            echo "::error title=plugin-woocommerce::${msg}"
+            exit 1
+          fi
+          # ووکامرس تازه‌نصب از نسخه ۹.۶ به بعد Coming Soon را پیش‌فرض روشن می‌کند
+          # و صفحه فروشگاه را با قالب coming-soon جایگزین می‌کند؛ برای تست رندر
+          # فروشگاه آن را خاموش می‌کنیم (همان اثری که پایان ویزارد نصب دارد).
+          echo "::warning title=coming-soon-before::$(wp option get woocommerce_coming_soon --path="$WP_PATH" 2>/dev/null || echo none)"
+          wp option update woocommerce_coming_soon no --path="$WP_PATH"
+          echo "::warning title=coming-soon-after::$(wp option get woocommerce_coming_soon --path="$WP_PATH" 2>/dev/null || echo none)"
+
+      # فعال‌سازی قالب: برگه‌های سیستمی و جدول ایندکس کاتالوگ خودکار ساخته می‌شوند
+      # (ساخت برگه‌ها برنامه‌ای با wp_insert_post است؛ نیازی به Gutenberg نیست).
+      - name: Activate JaamStore theme
+        run: |
+          cp -r jaamstore "$WP_PATH/wp-content/themes/jaamstore"
+          ls "$WP_PATH/wp-content/themes/jaamstore" | head -8 | tr '\n' '|' | sed 's/%/%25/g' | while IFS= read -r l; do echo "::warning title=theme-files::${l}"; done
+          wp theme activate jaamstore --path="$WP_PATH" > /tmp/step.log 2>&1 || true
+          echo "::warning title=activate-cli-out::$(tail -c 1200 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')"
+          echo "::warning title=stylesheet-after-cli-activate::$(wp option get stylesheet --path="$WP_PATH" | sed 's/%/%25/g')"
+          # اگر فعال‌سازی CLI نچسبید، با API هسته switch_theme می‌کنیم (قطعی و بدون ابهام).
+          if [ "$(wp option get stylesheet --path="$WP_PATH")" != "jaamstore" ]; then
+            out=$(wp eval 'switch_theme("jaamstore"); echo "stylesheet=" . get_option("stylesheet");' --path="$WP_PATH" 2>&1)
+            echo "::warning title=switch-theme-eval::$(printf '%s' "$out" | tr '\n' '|' | sed 's/%/%25/g')"
+          fi
+          echo "::warning title=stylesheet-final::$(wp option get stylesheet --path="$WP_PATH" | sed 's/%/%25/g')"
+          wp theme list --path="$WP_PATH" --fields=name,status | grep -i jaam | sed 's/%/%25/g' | while IFS= read -r l; do echo "::warning title=theme-list::${l}"; done
+          [ "$(wp option get stylesheet --path="$WP_PATH")" = "jaamstore" ] || { echo "::error title=theme-not-active::stylesheet is not jaamstore after activation attempts"; exit 1; }
+
+      - name: Custom order status wc-jaam-awaiting is registered
+        run: |
+          JAAM_CI_PHASE=statuses wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-statuses::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
+
+      - name: System pages auto-created + catalog index table exists
+        run: |
+          JAAM_CI_PHASE=pages wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-pages::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
+          JAAM_CI_PHASE=table wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-table::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
+
+      - name: Start local server
+        run: |
+          nohup wp server --path="$WP_PATH" --host=127.0.0.1 --port=8917 > /tmp/wp-server.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -fsS -o /dev/null "$BASE_URL/"; then echo "server up"; break; fi
+            sleep 2
+          done
+          curl -fsS -o /dev/null "$BASE_URL/" || { cat /tmp/wp-server.log; exit 1; }
+
+      - name: Render templates (empty store, no fatals)
+        run: |
+          check_url() {
+            local path="$1" expect="$2" needle="${3:-}"
+            local code
+            code=$(curl -sL -o /tmp/body.html -w '%{http_code}' "$BASE_URL$path")
+            if [ "$code" != "$expect" ]; then
+              echo "FAIL $path -> HTTP $code (expected $expect)"; echo "::error title=render-empty-http::path=$path code=$code expected=$expect body=$(head -c 700 /tmp/body.html | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
+            fi
+            if grep -qiE 'Fatal error|Parse error|Uncaught' /tmp/body.html; then
+              echo "FAIL $path -> fatal error in body"; echo "::error title=render-empty-fatal::path=$path body=$(grep -iE 'Fatal error|Parse error|Uncaught' /tmp/body.html | head -2 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
+            fi
+            if [ -n "$needle" ] && ! grep -q "$needle" /tmp/body.html; then
+              echo "FAIL $path -> missing '$needle'"; echo "::error title=render-empty-needle::path=$path needle=$needle"; exit 1
+            fi
+            echo "OK $path -> $code"
+          }
+          check_url "/" 200
+          check_url "/shop/" 200
+          check_url "/cart/" 200
+          check_url "/checkout/" 200
+          check_url "/my-account/" 200
+          check_url "/tracing/" 200
+          check_url "/compare/" 200
+          check_url "/blog/" 200
+          check_url "/?s=JM" 200
+          check_url "/no-such-page-xyz/" 404
+
+      - name: Seed product + post and rebuild catalog index
+        run: |
+          JAAM_CI_PHASE=seed wp eval-file tools/ci/integration.php --path="$WP_PATH" 2>&1 | tee /tmp/seed.txt || { echo "::error title=eval-seed::$(tail -c 2500 /tmp/seed.txt | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          grep -q '^PRODUCT_ID=' /tmp/seed.txt
+          echo "PRODUCT_ID=$(grep '^PRODUCT_ID=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
+          echo "PRODUCT_URL=$(grep '^PRODUCT_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
+          echo "POST_URL=$(grep '^POST_URL=' /tmp/seed.txt | cut -d= -f2)" >> "$GITHUB_ENV"
+
+      - name: REST endpoints respond (state/products/catalog/compare)
+        run: |
+          rest_get() {
+            local name="$1" path="$2" outfile="$3" code
+            code=$(curl -s -o "$outfile" -w '%{http_code}' "$BASE_URL$path")
+            echo "::warning title=rest-${name}::$code"
+            if [ "$code" != "200" ]; then
+              echo "::error title=rest-${name}-http::code=$code body=$(head -c 900 "$outfile" | tr '\n' '|' | sed 's/%/%25/g')"
+              return 1
+            fi
+          }
+          rest_get state "/wp-json/jaamstore/v1/state" /tmp/state.json || exit 1
+          rest_get products "/wp-json/jaamstore/v1/products" /tmp/products.json || exit 1
+          # بدون q/category پاسخ کاتالوگ عمداً خالی است (مسیر کوتاه)؛ با q جستجو می‌کنیم.
+          rest_get catalog "/wp-json/jaamstore/v1/catalog?q=JM" /tmp/catalog.json || exit 1
+          grep -q 'JM CI Product' /tmp/catalog.json || { echo "FAIL catalog missing seeded product"; echo "::error title=rest-catalog-needle::body=$(head -c 1200 /tmp/catalog.json | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          rest_get compare "/wp-json/jaamstore/v1/compare?ids=$PRODUCT_ID" /tmp/compare.json || exit 1
+          echo "OK REST listings"
+
+      - name: REST order creation is rate limited (429)
+        run: |
+          codes=""
+          for i in 1 2 3 4 5 6 7; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$BASE_URL/wp-json/jaamstore/v1/orders" \
+              -H 'Content-Type: application/json' -d '{}')
+            codes="$codes $c"
+          done
+          echo "burst responses:$codes"
+          case "$codes" in *" 429"*) ;; *) echo "FAIL expected a 429 in burst"; echo "::error title=ratelimit-burst::codes=$codes"; exit 1;; esac
+          wp eval '\JaamStore\Orders\RateLimiter::reset("orders_create", "127.0.0.1");' --path="$WP_PATH"
+
+      - name: Create JM order via REST + tracking lookup
+        run: |
+          resp=$(curl -s -w '\n%{http_code}' -X POST "$BASE_URL/wp-json/jaamstore/v1/orders" \
+            -H 'Content-Type: application/json' \
+            -d "{\"name\":\"مشتری تست\",\"phone\":\"09123456789\",\"address\":\"تهران، خیابان تست، پلاک ۱۲، واحد ۳\",\"items\":[{\"id\":$PRODUCT_ID,\"quantity\":1}]}")
+          http_code=$(printf '%s' "$resp" | tail -1)
+          resp=$(printf '%s' "$resp" | sed '$d')
+          echo "order response ($http_code): $resp"
+          if [ "$http_code" != "200" ]; then
+            echo "::error title=order-create-http::code=$http_code body=$(printf '%s' "$resp" | head -c 900 | tr '\n' '|' | sed 's/%/%25/g')"
+            exit 1
+          fi
+          code=$(printf '%s' "$resp" | grep -oE 'JM[0-9A-Z]+' | head -1)
+          [ -n "$code" ] || { echo "FAIL no JM tracking code in response"; echo "::error title=order-create-nocode::body=$(printf '%s' "$resp" | head -c 900 | sed 's/%/%25/g')"; exit 1; }
+          echo "TRACKING_CODE=$code" >> "$GITHUB_ENV"
+          JAAM_CI_PHASE=order JAAM_CI_CODE="$code" wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-order::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
+          curl -s -o /tmp/tracking.json -w '%{http_code}' "$BASE_URL/wp-json/jaamstore/v1/orders?code=$code&phone=09123456789" > /tmp/tracking.code
+          echo "::warning title=rest-tracking-http::$(cat /tmp/tracking.code)"
+          grep -q "$code" /tmp/tracking.json || { echo "FAIL tracking response missing code"; echo "::error title=rest-tracking::code=$(cat /tmp/tracking.code) body=$(head -c 1200 /tmp/tracking.json | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          echo "OK order + tracking ($code)"
+
+      - name: Render templates (with product, no fatals)
+        run: |
+          check_url() {
+            local path="$1" expect="$2" needle="${3:-}"
+            local code url="$path"
+            case "$url" in http*) ;; *) url="$BASE_URL$url";; esac
+            code=$(curl -sL -o /tmp/body.html -w '%{http_code}' "$url")
+            if [ "$code" != "$expect" ]; then
+              echo "FAIL $path -> HTTP $code (expected $expect)"; echo "::error title=render-product-http::path=$path code=$code expected=$expect body=$(head -c 700 /tmp/body.html | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
+            fi
+            if grep -qiE 'Fatal error|Parse error|Uncaught' /tmp/body.html; then
+              echo "FAIL $path -> fatal error in body"; echo "::error title=render-product-fatal::path=$path body=$(grep -iE 'Fatal error|Parse error|Uncaught' /tmp/body.html | head -2 | tr '\n' '|' | sed 's/%/%25/g')"; exit 1
+            fi
+            if [ -n "$needle" ] && ! grep -q "$needle" /tmp/body.html; then
+              echo "FAIL $path -> missing '$needle'"; echo "::error title=render-product-needle::path=$path needle=$needle cards=$(grep -c 'product-card' /tmp/body.html || true) excerpt=$(grep -oE '.{0,60}product-grid.{0,160}|.{0,60}همه محصولات.{0,100}' /tmp/body.html | head -2 | tr '\n' '|' | sed 's/%/%25/g' | cut -c1-600)"; exit 1
+            fi
+            echo "OK $path -> $code"
+          }
+          check_url "/" 200
+          check_url "/shop/" 200 "JM CI Product"
+          check_url "$PRODUCT_URL" 200 "JM CI Product"
+          check_url "$POST_URL" 200 "JM CI Post"
+          check_url "/cart/" 200
+          check_url "/checkout/" 200
+          check_url "/tracing/" 200
+          check_url "/compare/" 200
+          check_url "/my-account/" 200
+
+      - name: Yoast SEO suppresses internal meta/schema
+        run: |
+          installed=""
+          for attempt in 1 2 3 4; do
+            if wp plugin install wordpress-seo --activate --path="$WP_PATH" > /tmp/step.log 2>&1; then installed=1; cat /tmp/step.log; break; fi
+            cat /tmp/step.log; sleep 8
+          done
+          [ -n "$installed" ] || { echo "::error title=plugin-yoast::$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          JAAM_CI_PHASE=seo wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-seo-yoast::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
+          wp plugin deactivate wordpress-seo --path="$WP_PATH"
+          wp plugin delete wordpress-seo --path="$WP_PATH"
+
+      - name: Rank Math suppresses internal meta/schema
+        run: |
+          installed=""
+          for attempt in 1 2 3 4; do
+            if wp plugin install seo-by-rank-math --activate --path="$WP_PATH" > /tmp/step.log 2>&1; then installed=1; cat /tmp/step.log; break; fi
+            cat /tmp/step.log; sleep 8
+          done
+          [ -n "$installed" ] || { echo "::error title=plugin-rankmath::$(tail -c 3000 /tmp/step.log | tr '\n' '|' | sed 's/%/%25/g')"; exit 1; }
+          JAAM_CI_PHASE=seo wp eval-file tools/ci/integration.php --path="$WP_PATH" > /tmp/eval.log 2>&1 || { echo "::error title=eval-seo-rankmath::$(tail -c 2500 /tmp/eval.log | tr '\n' '|' | sed 's/%/%25/g')"; cat /tmp/eval.log; exit 1; }
+          cat /tmp/eval.log
+
+      - name: Theme zip builds without tests/
+        run: |
+          node tools/build-zip.mjs "$RUNNER_TEMP/jaamstore.zip"
+          python3 - "$RUNNER_TEMP/jaamstore.zip" <<'PY'
+          import sys, zipfile
+          z = zipfile.ZipFile(sys.argv[1])
+          names = z.namelist()
+          assert z.testzip() is None, "crc failure"
+          assert not any("/tests/" in n for n in names), "tests/ leaked into zip"
+          assert "jaamstore/functions.php" in names
+          assert "jaamstore/screenshot.jpg" in names
+          print(f"OK zip: {len(names)} entries, no tests/")
+          PY
+
+      - name: Stop local server
+        if: always()
+        run: |
+          fuser -k 8917/tcp 2>/dev/null || true
+          pkill -f 'wp server' 2>/dev/null || true
+
+      # هنگام شکست، خلاصه وضعیت محیط را annotation می‌کند تا بدون لاگ کامل علت ریشه‌ای دیده شود.
+      - name: Dump failure diagnostics
+        if: failure()
+        run: |
+          dump() {
+            local title="$1"; shift
+            local msg
+            msg=$("$@" 2>&1 | tail -c 2500 | tr '\n' '|' | sed 's/%/%25/g' || true)
+            echo "::error title=${title}::${msg}"
+          }
+          dump php-version php -v
+          dump wp-version wp --version
+          dump wp-path-listing ls -la "$WP_PATH"
+          dump wp-debug-log tail -50 "$WP_PATH/wp-content/debug.log"
+          dump server-log tail -50 /tmp/wp-server.log
+          dump mysql-probe wp db tables --path="$WP_PATH"
+          true

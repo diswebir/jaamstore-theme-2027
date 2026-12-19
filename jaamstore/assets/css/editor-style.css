@@ -1,0 +1,148 @@
+/*
+ * editor-style.css — استایل داخل ویرایشگر کلاسیک TinyMCE
+ *
+ * هدف: متنی که مدیر هنگام نوشتن مقاله یا توضیحات محصول در ویرایشگر کلاسیک
+ * می‌بیند دقیقاً هم‌شکل خروجی سایت باشد (فونت وزیرمتن، RTL، فاصله خطوط ۲،
+ * تیترهای H2/H3 هم‌اندازه .article-body در content.css).
+ * فونت‌ها به صورت لوکال از ../fonts/vazirmatn/ خوانده می‌شوند.
+ */
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../fonts/vazirmatn/vazirmatn-arabic-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(../fonts/vazirmatn/vazirmatn-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html {
+  background: #fff;
+}
+
+body.jaam-classic-editor,
+body#tinymce {
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
+  font-size: 15px;
+  line-height: 2;
+  color: #303239;
+  direction: rtl;
+  text-align: right;
+  padding: 10px 18px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.jaam-classic-editor p,
+body#tinymce p {
+  line-height: 2;
+  margin: 18px 0;
+  color: #303239;
+}
+
+body.jaam-classic-editor h2,
+body#tinymce h2 {
+  font-size: 21px;
+  font-weight: 850;
+  line-height: 1.85;
+  color: #141519;
+  margin: 32px 0 17px;
+}
+
+body.jaam-classic-editor h3,
+body#tinymce h3 {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.85;
+  color: #141519;
+  margin: 26px 0 12px;
+}
+
+body.jaam-classic-editor h4,
+body#tinymce h4 {
+  font-size: 15px;
+  font-weight: 750;
+  margin: 20px 0 10px;
+}
+
+body.jaam-classic-editor ul,
+body.jaam-classic-editor ol,
+body#tinymce ul,
+body#tinymce ol {
+  line-height: 2;
+  margin: 14px 0;
+  padding-inline-start: 26px;
+}
+
+body.jaam-classic-editor blockquote,
+body#tinymce blockquote {
+  background: #fff9df;
+  border-inline-start: 4px solid #ffda20;
+  border-radius: 10px;
+  margin: 20px 0;
+  padding: 14px 18px;
+  color: #615120;
+}
+
+body.jaam-classic-editor table,
+body#tinymce table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+body.jaam-classic-editor th,
+body.jaam-classic-editor td,
+body#tinymce th,
+body#tinymce td {
+  border: 1px solid #e6e7eb;
+  padding: 9px 12px;
+  text-align: right;
+}
+
+body.jaam-classic-editor th,
+body#tinymce th {
+  background: #f5f6f8;
+  font-weight: 750;
+}
+
+body.jaam-classic-editor img,
+body#tinymce img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+body.jaam-classic-editor figure,
+body#tinymce figure {
+  margin: 20px 0;
+}
+
+body.jaam-classic-editor figcaption,
+body#tinymce figcaption {
+  font-size: 13px;
+  color: #62666f;
+  text-align: center;
+  margin-top: 8px;
+}
+
+body.jaam-classic-editor a,
+body#tinymce a {
+  color: #816300;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+body.jaam-classic-editor strong,
+body#tinymce strong {
+  font-weight: 750;
+}
