@@ -130,7 +130,15 @@ $jaam_price_text = static function () use ($jaam_state, $jaam_status): void {
             <?php endforeach; ?>
             <label class="single-product__qty">
                 <?php echo esc_html__('تعداد', 'jaamstore'); ?>
-                <input type="number" name="quantity" value="1" min="1" max="20"
+                <?php $jaam_qty_min = max(1, (int) ($jaam_state['qty_min'] ?? 1));
+                $jaam_qty_max = isset($jaam_state['qty_max'])
+                    && (int) $jaam_state['qty_max'] > 0
+                    ? (int) $jaam_state['qty_max'] : null; ?>
+                <input type="number" name="quantity"
+                       value="<?php echo esc_attr((string) $jaam_qty_min); ?>"
+                       min="<?php echo esc_attr((string) $jaam_qty_min); ?>"
+                       <?php echo null !== $jaam_qty_max
+                           ? 'max="' . esc_attr((string) $jaam_qty_max) . '"' : ''; ?>
                        inputmode="numeric">
             </label>
             <button type="submit" class="single-product__buy" data-jaam-buy

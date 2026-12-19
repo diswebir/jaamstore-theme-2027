@@ -716,6 +716,7 @@ add_action(
 	// Phase 5 builder D: daily-price freshness stamp + stale notice.
 	\JaamStoreCore\Pricing\PriceFreshness::register();
 	\JaamStoreCore\Catalog\ReviewGuard::register();
+	\JaamStoreCore\Catalog\DailyPriceQueryService::register();
 		\JaamStoreCore\Support\CatalogCliCommand::register();
 		// Fix round 2 (architect B6): cheap version check on
 		// every init (front-end REST/cron included), plus a

@@ -106,7 +106,7 @@ trait PriceGuardClassicArchive
                 return true;
             }
         }
-        return false;
+        if (!function_exists('wc_get_product')) { return false; } foreach ($children as $childId) { if (!is_object(wc_get_product((int) $childId))) { return false; } } return \JaamStoreCore\Catalog\InquiryWall::isInquiryProduct($product, method_exists($product, 'get_id') ? (int) $product->get_id() : 0, 'grouped');
     }
 
     /* ---- V1: classic HTML / JSON-LD / variation JSON ---- */

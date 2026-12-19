@@ -37,7 +37,9 @@ $jaam_rows = class_exists('\\JaamStoreCore\\Catalog\\HomepageQueryService')
     ? \JaamStoreCore\Catalog\HomepageQueryService::wpProductRows($jaam_home['rails']) : [];
 $jaam_rail_items = [];
 foreach ($jaam_home['rails'] as $jaam_i => $jaam_rail) {
-    $jaam_ids = \JaamStoreCore\Catalog\HomepageQueryService::railIds($jaam_rail, $jaam_rows);
+    $jaam_ids = class_exists('\\JaamStoreCore\\Catalog\\HomepageQueryService')
+        ? \JaamStoreCore\Catalog\HomepageQueryService::railIds($jaam_rail, $jaam_rows)
+        : [];
     // Card DTOs from core (phase 5 E); without core the rail is
     // omitted rather than rendered by a second fallback card.
     $jaam_cards = apply_filters('jaamstore_homepage_cards', [], $jaam_ids);
@@ -49,6 +51,21 @@ get_header();
 ?>
 <main id="main" class="site-main home-wrap" tabindex="-1">
 <?php
+// Exactly one h1: hero first-slide title, else site/brand name.
+$jaam_hero_h1 = '';
+foreach ($jaam_home['sections'] as $jaam_section) {
+    if ('hero' === $jaam_section['key']) {
+        $jaam_hero_h1 = trim((string) ($jaam_home['hero_slides'][0]['title'] ?? ''));
+    }
+}
+if ('' === $jaam_hero_h1) :
+    $jaam_site_name = trim((string) ($jaam_options['brand_name'] ?? ''))
+        ?: (function_exists('get_bloginfo') ? (string) get_bloginfo('name') : '');
+    if ('' !== $jaam_site_name) : ?>
+    <h1 class="visually-hidden"><?php echo esc_html($jaam_site_name); ?></h1>
+    <?php endif;
+endif;
+
 foreach ($jaam_home['sections'] as $jaam_section) {
     switch ($jaam_section['key']) {
         case 'hero':
@@ -67,7 +84,9 @@ foreach ($jaam_home['sections'] as $jaam_section) {
             break;
         case 'category_orbs':
             get_template_part('template-parts/home/category-row', null, [
-                'items' => \JaamStoreCore\Catalog\HomepageQueryService::wpCategoryOrbs($jaam_home['category_orbs']),
+                'items' => class_exists('\\JaamStoreCore\\Catalog\\HomepageQueryService')
+                    ? \JaamStoreCore\Catalog\HomepageQueryService::wpCategoryOrbs($jaam_home['category_orbs'])
+                    : [],
                 'all_url' => (string) apply_filters('jaamstore_all_categories_url', $jaam_shop_url),
             ]);
             break;
@@ -87,13 +106,17 @@ foreach ($jaam_home['sections'] as $jaam_section) {
         case 'brands':
             $jaam_brands = apply_filters('jaamstore_homepage_brands', []);
             get_template_part('template-parts/home/brand-tiles', null, [
-                'items' => \JaamStoreCore\Catalog\HomepageQueryService::brandTiles(
-                    is_array($jaam_brands) ? $jaam_brands : [], $jaam_shop_url, $jaam_home['brand_keys'])]);
+                'items' => class_exists('\\JaamStoreCore\\Catalog\\HomepageQueryService')
+                    ? \JaamStoreCore\Catalog\HomepageQueryService::brandTiles(
+                        is_array($jaam_brands) ? $jaam_brands : [], $jaam_shop_url,
+                        $jaam_home['brand_keys'], $jaam_home['brand_items'] ?? [])
+                    : []]);
             break;
         case 'magazine_benefits':
             get_template_part('template-parts/home/magazine-strip', null, [
                 'title' => $jaam_home['magazine_title'],
-                'items' => \JaamStoreCore\Catalog\HomepageQueryService::wpMagazine()]);
+                'items' => class_exists('\\JaamStoreCore\\Catalog\\HomepageQueryService')
+                    ? \JaamStoreCore\Catalog\HomepageQueryService::wpMagazine() : []]);
             get_template_part('template-parts/home/benefits', null, [
                 'benefits' => $jaam_home['benefits'], 'dual_banners' => []]);
             break;

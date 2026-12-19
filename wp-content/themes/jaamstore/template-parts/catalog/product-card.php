@@ -157,12 +157,14 @@ $jaam_external_url = 'external' === $jaam_type
 	? esc_url($jaam_str($args['external_url'] ?? null)) : '';
 $jaam_view_url = '' !== $jaam_external_url ? $jaam_external_url : $jaam_url;
 $jaam_level = in_array($args['heading_level'] ?? null, [2, 3, 4], true) ? $args['heading_level'] : 3;
+$jaam_eager = true === ($args['eager'] ?? null);
+$jaam_priority = true === ($args['fetch_priority'] ?? null);
 ?>
 <article class="product-card" data-jaam-product-card data-product-id="<?php echo esc_attr((string) $jaam_id); ?>" data-card-state="<?php echo esc_attr($jaam_state); ?>"<?php echo '' !== $jaam_cart_url ? ' data-cart-url="' . esc_attr($jaam_cart_url) . '"' : ''; ?>>
 	<div class="card-visual">
 		<a class="product-image" href="<?php echo esc_url($jaam_url); ?>" tabindex="-1" aria-hidden="true">
 			<?php if ('' !== $jaam_src) : ?>
-				<img src="<?php echo esc_url($jaam_src); ?>"<?php echo [] !== $jaam_srcset ? ' srcset="' . esc_attr(implode(', ', $jaam_srcset)) . '" sizes="(max-width: 650px) 45vw, 300px"' : ''; ?> alt="<?php echo esc_attr('' !== $jaam_alt ? $jaam_alt : $jaam_title); ?>" width="600" height="600" loading="lazy" decoding="async">
+				<img src="<?php echo esc_url($jaam_src); ?>"<?php echo [] !== $jaam_srcset ? ' srcset="' . esc_attr(implode(', ', $jaam_srcset)) . '" sizes="(max-width: 650px) 45vw, 300px"' : ''; ?> alt="<?php echo esc_attr('' !== $jaam_alt ? $jaam_alt : $jaam_title); ?>" width="600" height="600" loading="<?php echo $jaam_eager ? 'eager' : 'lazy'; ?>"<?php echo $jaam_priority ? ' fetchpriority="high"' : ''; ?> decoding="async">
 			<?php else : ?>
 				<span class="card-placeholder"><?php echo Icons::get('smartphone', 44); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG. ?></span>
 			<?php endif; ?>
@@ -191,7 +193,7 @@ $jaam_level = in_array($args['heading_level'] ?? null, [2, 3, 4], true) ? $args[
 			<p class="card-subtitle"><?php echo esc_html($jaam_subtitle); ?></p>
 		<?php endif; ?>
 		<?php if ($jaam_show_rating) : ?>
-			<p class="card-rating" aria-label="<?php echo esc_attr('امتیاز ' . $jaam_fa((int) round((float) $jaam_rating_avg)) . ' از ۵، ' . $jaam_fa($jaam_rating_count) . ' دیدگاه'); ?>"><?php echo esc_html(strtr(number_format((float) $jaam_rating_avg, 1, '٫', ''), ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹'])); ?> <small>(<?php echo esc_html($jaam_fa($jaam_rating_count)); ?> دیدگاه)</small></p>
+			<p class="card-rating" role="img" aria-label="<?php echo esc_attr('امتیاز ' . $jaam_fa((int) round((float) $jaam_rating_avg)) . ' از ۵، ' . $jaam_fa($jaam_rating_count) . ' دیدگاه'); ?>"><?php echo esc_html(strtr(number_format((float) $jaam_rating_avg, 1, '٫', ''), ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹'])); ?> <small>(<?php echo esc_html($jaam_fa($jaam_rating_count)); ?> دیدگاه)</small></p>
 		<?php endif; ?>
 	</div>
 	<div class="product-bottom">

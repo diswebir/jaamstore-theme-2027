@@ -42,6 +42,12 @@ final class ReviewGuard
         if (!in_array($type, ['', 'comment', 'review'], true)) {
             return $commentData; // Ping/trackback are not reviews.
         }
+        if (!self::isStorefrontSubmission()) {
+            // wp-admin reply, REST and programmatic wp_new_comment
+            // carry no storefront nonce and must not break
+            // (phase5 fix1 #7); they have their own auth/caps.
+            return $commentData;
+        }
         if ($productId <= 0 || !function_exists('get_post_type')
             || 'product' !== get_post_type($productId)) {
             return $commentData;
@@ -63,6 +69,11 @@ final class ReviewGuard
         }
         return $commentData;
     }
+
+    public static function isStorefrontSubmission(): bool
+    { return ReviewPolicy::isStorefrontSubmission(); }
+    public static function canReview(int $productId, int $userId): bool
+    { return ReviewPolicy::canReview($productId, $userId); }
 
     /** @param array<string,mixed> $commentData */
     private static function fail(int $productId, array $commentData, string $code): never

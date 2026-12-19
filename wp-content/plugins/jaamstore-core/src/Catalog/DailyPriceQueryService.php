@@ -19,6 +19,15 @@ use JaamStoreCore\Pricing\PriceFreshness;
 final class DailyPriceQueryService
 {
     public const MAX_VISIBLE_ROWS = 100;
+    /** Hard row cap for the whole island (phase5 fix1 #9):
+     * query, HTML and JSON never grow past this, however large
+     * the catalog gets. Client show-more pages within the cap. */
+    public const MAX_ROWS = 500;
+    public const CACHE_TTL = DailyPriceCache::TTL;
+
+    public static function register(): void { DailyPriceCache::register(); }
+    public static function invalidate(mixed $arg = null): void
+    { DailyPriceCache::invalidate($arg); }
 
     /**
      * Pure row builder (unit-testable without WordPress).
@@ -40,6 +49,11 @@ final class DailyPriceQueryService
         foreach ($products as $product) {
             if (!is_array($product) || (int) ($product['id'] ?? 0) <= 0) {
                 continue;
+            }
+            if (isset($product['visibility'])
+                && !in_array((string) $product['visibility'],
+                    ['visible', 'catalog'], true)) {
+                continue; // search-only/hidden: never a daily row
             }
             $stamp = isset($product['updated_at']) && is_numeric($product['updated_at'])
                 && (int) $product['updated_at'] > 0 ? (int) $product['updated_at'] : null;
@@ -146,25 +160,39 @@ final class DailyPriceQueryService
             ? max(10, min(self::MAX_VISIBLE_ROWS, (int) $options['daily_price_per_page']))
             : self::MAX_VISIBLE_ROWS;
         $empty = ['rows' => [], 'brands' => [], 'updated_at' => null,
-            'per_page' => $perPage];
+            'per_page' => $perPage, 'total' => 0, 'capped' => false];
         if (!function_exists('wc_get_product') || !function_exists('get_posts')) {
             return $empty;
+        }
+        $cacheKey = DailyPriceCache::key($options);
+        if (function_exists('get_transient')) {
+            $cached = get_transient($cacheKey);
+            if (is_array($cached) && isset($cached['rows'], $cached['brands'])) {
+                return $cached;
+            }
         }
         $categoryId = isset($options['daily_price_category_id'])
             && is_numeric($options['daily_price_category_id'])
             ? (int) $options['daily_price_category_id'] : 0;
-        $args = [
-            'post_type' => 'product', 'post_status' => 'publish',
-            'posts_per_page' => -1, 'fields' => 'ids',
-            'orderby' => 'title', 'order' => 'ASC',
-            'no_found_rows' => true,
-        ];
+        // Catalog-visible only: search-only (exclude-from-catalog)
+        // and hidden never enter the daily table (fix1 #1).
+        $taxQuery = [[
+            'taxonomy' => 'product_visibility', 'field' => 'slug',
+            'terms' => ['exclude-from-catalog'], 'operator' => 'NOT IN',
+        ]];
         if ($categoryId > 0) {
-            $args['tax_query'] = [[
+            $taxQuery[] = [
                 'taxonomy' => 'product_cat', 'field' => 'term_id',
                 'terms' => [$categoryId], 'include_children' => true,
-            ]];
+            ];
         }
+        $args = [
+            'post_type' => 'product', 'post_status' => 'publish',
+            // Cap+1 probe: capped flag is honest, never silent.
+            'posts_per_page' => self::MAX_ROWS + 1, 'fields' => 'ids',
+            'orderby' => 'title', 'order' => 'ASC',
+            'no_found_rows' => true, 'tax_query' => $taxQuery,
+        ];
         $ids = array_map('intval', (array) get_posts($args));
         if ([] === $ids) {
             return $empty;
@@ -175,19 +203,24 @@ final class DailyPriceQueryService
         if (function_exists('update_object_term_cache')) {
             update_object_term_cache($ids, 'product');
         }
+        $capped = count($ids) > self::MAX_ROWS;
+        $ids = array_slice($ids, 0, self::MAX_ROWS);
         $products = [];
         foreach ($ids as $id) {
             $product = wc_get_product($id);
-            if (!is_object($product)) {
-                continue;
-            }
-            if (method_exists($product, 'get_catalog_visibility')
-                && 'hidden' === (string) $product->get_catalog_visibility()) {
+            if (!is_object($product)
+                || !IndexWooSource::catalogVisible($product)) {
                 continue;
             }
             $products[] = self::productArray($product, $options);
         }
-        return self::buildRows($products) + ['per_page' => $perPage];
+        $result = self::buildRows($products) + [
+            'per_page' => $perPage, 'total' => count($products),
+            'capped' => $capped];
+        if (function_exists('set_transient')) {
+            set_transient($cacheKey, $result, DailyPriceCache::TTL);
+        }
+        return $result;
     }
 
     /**
@@ -198,8 +231,9 @@ final class DailyPriceQueryService
     {
         $id = (int) $product->get_id();
         $type = method_exists($product, 'get_type') ? (string) $product->get_type() : 'simple';
-        $inquiry = function_exists('get_post_meta')
-            && 'inquiry' === (string) get_post_meta($id, '_jaam_price_mode', true);
+        // Same inquiry wall as the index (grouped child bad =>
+        // parent inquiry, synced min price never renders).
+        $inquiry = IndexWooSource::isInquiryProduct($product, $id, $type);
         $imageId = method_exists($product, 'get_image_id') ? (int) $product->get_image_id() : 0;
         $image = null;
         if ($imageId > 0 && function_exists('wp_get_attachment_image_src')) {

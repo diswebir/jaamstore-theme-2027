@@ -20,6 +20,8 @@ export function initGallery(root) {
 		? [...dialog.querySelectorAll('[data-jaam-dialog-thumb]')] : [];
 	const images = thumbs.map((t) => ({
 		src: t.dataset.full || t.dataset.src || '',
+		srcset: t.dataset.srcset || '',
+		sizes: t.dataset.sizes || '',
 		alt: t.dataset.alt || '',
 	}));
 	if (!images.length && main?.src) {
@@ -31,10 +33,18 @@ export function initGallery(root) {
 	function show(next) {
 		if (!images.length) return index;
 		index = ((next % images.length) + images.length) % images.length;
-		if (main) { main.src = images[index].src; main.alt = images[index].alt; }
+		if (main) {
+			main.src = images[index].src; main.alt = images[index].alt;
+			if (images[index].srcset) {
+				main.srcset = images[index].srcset;
+				main.sizes = images[index].sizes || main.sizes;
+			} else main.removeAttribute?.('srcset');
+		}
 		if (dialogImage) {
 			dialogImage.src = images[index].src;
 			dialogImage.alt = images[index].alt;
+			if (images[index].srcset) dialogImage.srcset = images[index].srcset;
+			else dialogImage.removeAttribute?.('srcset');
 		}
 		thumbs.forEach((t, i) => {
 			t.classList.toggle('is-active', i === index);

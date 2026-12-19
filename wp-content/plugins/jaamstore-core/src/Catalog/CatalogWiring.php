@@ -133,15 +133,29 @@ final class CatalogWiring
         // null + guardPrice) and one brand facet source (typed
         // index aggregate) — theme templates never query either.
         if (function_exists('add_filter')) {
-            add_filter('jaamstore_homepage_cards',
-                static fn (mixed $cards, mixed $ids = []): array =>
-                    self::cardsForIds(is_array($ids) ? $ids : []), 10, 2);
-            add_filter('jaamstore_product_cards',
-                static fn (mixed $cards, mixed $ids = []): array =>
-                    self::cardsForIds(is_array($ids) ? $ids : []), 10, 2);
+            // Degrade, never fatal the home/single page when the
+            // catalog seam throws (phase5 fix1 #10).
+            $cardsFilter = static function (mixed $cards, mixed $ids = []): array {
+                try {
+                    return self::cardsForIds(is_array($ids) ? $ids : []);
+                } catch (\Throwable $e) {
+                    error_log('[jaamstore] cards filter failed: '
+                        . $e->getMessage());
+                    return is_array($cards) ? $cards : [];
+                }
+            };
+            add_filter('jaamstore_homepage_cards', $cardsFilter, 10, 2);
+            add_filter('jaamstore_product_cards', $cardsFilter, 10, 2);
             add_filter('jaamstore_homepage_brands',
-                static fn (mixed $brands): array =>
-                    HomepageQueryService::wpBrandFacet(), 10, 1);
+                static function (mixed $brands): array {
+                    try {
+                        return HomepageQueryService::wpBrandFacet();
+                    } catch (\Throwable $e) {
+                        error_log('[jaamstore] brands filter failed: '
+                            . $e->getMessage());
+                        return is_array($brands) ? $brands : [];
+                    }
+                }, 10, 1);
         }
         // Daily cache cleanup (fix round 1, builder B): expired
         // transient-ledger/lock/degrade/rate rows. register() +
@@ -240,6 +254,45 @@ final class CatalogWiring
     }
 
     /**
+     * THE DTO provider factory (phase5 fix1 #10): REST, archive
+     * and card rails all build the provider here, with identical
+     * dependencies, so card DTO == REST DTO by construction.
+     */
+    public static function dtoProvider(
+        IndexService $service, ?IndexWooSource &$source = null
+    ): DtoCatalogProvider {
+        $source = new IndexWooSource();
+        return new DtoCatalogProvider(
+            $source, $service->adapter(), self::configProvider(),
+            self::brandCounter(), self::categoryResolver(),
+            $service->selfHeal(),
+            static fn (array $ids): array => $source->productsBatch($ids),
+            self::brandCountsBatch(),
+            self::categoryCountsBatch());
+    }
+
+    /** THE query-collection factory (same labels/cache/registry). */
+    public static function queryCollection(array $labels): QueryCollection
+    {
+        $wpdb = $GLOBALS['wpdb'] ?? null;
+        $cache = self::$cache ?? (is_object($wpdb)
+            ? new CacheCatalog(new CacheWpStore($wpdb),
+                new CacheSqlGenerations($wpdb)) : null);
+        return new QueryCollection(
+            new QuerySqlIndex($wpdb, true), $cache, $labels,
+            static fn (): array => self::registries()[1]);
+    }
+
+    /** THE query-params factory (lazy live registries). */
+    public static function queryParams(): QueryParams
+    {
+        return new QueryParams([], [], static function (): array {
+            $registries = self::registries();
+            return [$registries[0], $registries[2]];
+        });
+    }
+
+    /**
      * ProductCardDTO arrays for explicit ids, input order kept,
      * missing/invalid dropped (no backfill). Same provider +
      * price guard as the archive/REST path, so an inquiry
@@ -257,13 +310,7 @@ final class CatalogWiring
         if ([] === $ids || null === $service) {
             return [];
         }
-        $source = new IndexWooSource();
-        $dtos = new DtoCatalogProvider(
-            $source, $service->adapter(), self::configProvider(),
-            null, null, $service->selfHeal(),
-            static fn (array $batch): array =>
-                $source->productsBatch($batch),
-            self::brandCountsBatch());
+        $dtos = self::dtoProvider($service);
         $cards = $dtos->cards($ids);
         $out = [];
         foreach ($ids as $id) {
@@ -304,24 +351,9 @@ final class CatalogWiring
         // get_terms at all.
         [, $labels] = self::extraAttrSlugsAndLabels($configValues);
         $extraAttrSlugs = array_keys($labels);
-        $cache = self::$cache ?? (is_object($wpdb)
-            ? new CacheCatalog(new CacheWpStore($wpdb),
-                new CacheSqlGenerations($wpdb)) : null);
-        $query = new QueryCollection(
-            new QuerySqlIndex($wpdb, true), $cache, $labels,
-            static fn (): array => self::registries()[1]);
-        $source = new IndexWooSource();
-        $dtos = new DtoCatalogProvider(
-            $source, $service->adapter(), $config,
-            self::brandCounter(), self::categoryResolver(),
-            $service->selfHeal(),
-            // Fix round 1 batch DTO supply (no N+1 in production):
-            // one primed light-card batch load, one aggregate
-            // brand-count query, one aggregate category-count
-            // query per page (builder B contract).
-            static fn (array $ids): array => $source->productsBatch($ids),
-            self::brandCountsBatch(),
-            self::categoryCountsBatch());
+        $query = self::queryCollection($labels);
+        $source = null;
+        $dtos = self::dtoProvider($service, $source);
         $trusted = defined('JAAMSTORE_TRUSTED_PROXIES')
             && is_array(JAAMSTORE_TRUSTED_PROXIES)
             ? array_values(array_filter(
@@ -330,10 +362,7 @@ final class CatalogWiring
             ? (int) get_option(Registry::VERSION_OPTION, Registry::version())
             : Registry::version();
         return new RestCatalogEndpoint(
-            new QueryParams([], [], static function (): array {
-                $registries = self::registries();
-                return [$registries[0], $registries[2]];
-            }),
+            self::queryParams(),
             $query, $dtos,
             new RateLimit(new RateLimitSqlStore($wpdb), $trusted),
             max(1, $schema),
@@ -532,11 +561,14 @@ final class CatalogWiring
             $prefix = (string) ($wpdb->prefix ?? 'wp_');
             $ph = implode(',', array_fill(0, count($brandKeys), '%s'));
             $rows = $wpdb->get_results($wpdb->prepare(
-                "SELECT brand_key, COUNT(*) AS cnt"
-                . " FROM `{$prefix}jaam_catalog_index`"
-                . " WHERE brand_key IN ({$ph})"
-                . " AND visibility IN ('visible','catalog')"
-                . ' GROUP BY brand_key',
+                "SELECT c.brand_key, COUNT(*) AS cnt"
+                . " FROM `{$prefix}jaam_catalog_index` c"
+                . " JOIN `{$wpdb->posts}` p ON p.ID = c.product_id"
+                . " AND p.post_type = 'product'"
+                . " AND p.post_status = 'publish'"
+                . " WHERE c.brand_key IN ({$ph})"
+                . " AND c.visibility IN ('visible','catalog')"
+                . ' GROUP BY c.brand_key',
                 ...array_values($brandKeys)
             ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
             $out = [];
@@ -597,9 +629,12 @@ final class CatalogWiring
             }
             $prefix = (string) ($wpdb->prefix ?? 'wp_');
             return (int) $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM `{$prefix}jaam_catalog_index`"
-                . " WHERE brand_key = %s"
-                . " AND visibility IN ('visible','catalog')",
+                "SELECT COUNT(*) FROM `{$prefix}jaam_catalog_index` c"
+                . " JOIN `{$wpdb->posts}` p ON p.ID = c.product_id"
+                . " AND p.post_type = 'product'"
+                . " AND p.post_status = 'publish'"
+                . " WHERE c.brand_key = %s"
+                . " AND c.visibility IN ('visible','catalog')",
                 $brandKey));
         };
     }

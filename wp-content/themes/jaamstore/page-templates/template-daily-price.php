@@ -188,6 +188,12 @@ get_header();
         </div>
         <p data-jaam-daily-empty hidden>
             <?php echo esc_html__('مدلی با این جستجو پیدا نشد.', 'jaamstore'); ?></p>
+        <?php if (!empty($jaam_data['capped'])) : ?>
+            <p class="daily-price__capped" role="status"><?php echo esc_html(sprintf(
+                /* translators: %s: row cap */
+                __('نمایش %s مدل اول؛ برای مدل‌های بیشتر از فروشگاه جستجو کنید یا استعلام تلفنی بگیرید.', 'jaamstore'),
+                number_format_i18n(count($jaam_rows)))); ?></p>
+        <?php endif; ?>
         <button type="button" class="daily-price__more" data-jaam-daily-more
                 <?php echo count($jaam_rows) > $jaam_per_page ? '' : 'hidden'; ?>>
             <?php echo esc_html__('نمایش بیشتر', 'jaamstore'); ?></button>

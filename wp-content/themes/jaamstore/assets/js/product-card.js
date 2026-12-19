@@ -29,6 +29,7 @@ const ACTIONS = {
 const MESSAGES = {
 	offline: 'اتصال اینترنت قطع است',
 	error: 'انجام نشد؛ دوباره تلاش کنید',
+	notReady: 'این قابلیت هنوز فعال نشده است',
 	compareFull: 'سقف مقایسه ۴ محصول است',
 	added: 'به سبد خرید اضافه شد',
 };
@@ -57,13 +58,25 @@ export function initProductCards(root, options = {}) {
 
 	const cardsOf = (id) => [...scope.querySelectorAll('[data-jaam-product-card]')]
 		.filter((c) => c.dataset.productId === String(id));
-	const buttonsOf = (id, action) => cardsOf(id)
-		.flatMap((c) => [...c.querySelectorAll(`[data-jaam-card-action="${action}"]`)]);
+	const buttonsOf = (id, action) => [
+		...cardsOf(id).flatMap((c) =>
+			[...c.querySelectorAll(`[data-jaam-card-action="${action}"]`)]),
+		// Single-product gallery/buy-box standalone buttons (#3).
+		...scope.querySelectorAll(`[data-jaam-${action}="${id}"]`),
+	];
 
 	function setPressed(id, action, active) {
 		buttonsOf(id, action).forEach((b) => {
 			b.setAttribute('aria-pressed', active ? 'true' : 'false');
 			b.classList.toggle('is-active', active);
+			const swap = (text) => active
+				? text.replace('افزودن', 'حذف')
+				: text.replace('حذف', 'افزودن');
+			const label = b.getAttribute?.('aria-label');
+			if (label) b.setAttribute('aria-label', swap(label));
+			if (b.children?.length === 0 && /افزودن|حذف/.test(b.textContent || '')) {
+				b.textContent = swap(b.textContent);
+			}
 		});
 	}
 	function setPending(id, action, pending) {
@@ -110,7 +123,8 @@ export function initProductCards(root, options = {}) {
 		}
 		const method = store[ACTIONS[action]];
 		if (typeof method !== 'function') {
-			showToast(toastOf(), MESSAGES.error);
+			// Phase-6 Store not wired yet: honest, no retry promise.
+			showToast(toastOf(), MESSAGES.notReady);
 			return;
 		}
 		const wasActive = button.getAttribute('aria-pressed') === 'true';
@@ -156,13 +170,28 @@ export function initProductCards(root, options = {}) {
 
 	function onClick(event) {
 		const button = event.target?.closest?.('[data-jaam-card-action]');
-		if (!button) return;
-		const action = button.dataset.jaamCardAction;
-		const card = button.closest?.('[data-jaam-product-card]');
-		const id = Number(card?.dataset.productId);
-		if (!ACTIONS[action] || !Number.isInteger(id) || id <= 0) return;
+		if (button) {
+			const action = button.dataset.jaamCardAction;
+			const card = button.closest?.('[data-jaam-product-card]');
+			const id = Number(card?.dataset.productId);
+			if (!ACTIONS[action] || !Number.isInteger(id) || id <= 0) return;
+			event.preventDefault?.();
+			run(id, action, button);
+			return;
+		}
+		// Standalone single-product compare/favorite (#3).
+		const standalone = event.target?.closest?.(
+			'[data-jaam-favorite], [data-jaam-compare]');
+		if (!standalone) return;
+		const action = standalone.dataset.jaamFavorite !== undefined
+			&& standalone.hasAttribute?.('data-jaam-favorite')
+			? 'favorite' : 'compare';
+		const id = Number(action === 'favorite'
+			? standalone.dataset.jaamFavorite
+			: standalone.dataset.jaamCompare);
+		if (!Number.isInteger(id) || id <= 0) return;
 		event.preventDefault?.();
-		run(id, action, button);
+		run(id, action, standalone);
 	}
 
 	scope.addEventListener?.('click', onClick);
@@ -172,8 +201,11 @@ export function initProductCards(root, options = {}) {
 			for (const [action, ids] of [['favorite', state.favorites], ['compare', state.compare]]) {
 				if (!Array.isArray(ids)) continue;
 				const set = new Set(ids.map(String));
-				scope.querySelectorAll(`[data-jaam-card-action="${action}"]`).forEach((b) => {
-					const id = b.closest?.('[data-jaam-product-card]')?.dataset.productId;
+				scope.querySelectorAll(
+					`[data-jaam-card-action="${action}"], [data-jaam-${action}]`
+				).forEach((b) => {
+					const id = b.closest?.('[data-jaam-product-card]')?.dataset.productId
+						?? b.dataset[action === 'favorite' ? 'jaamFavorite' : 'jaamCompare'];
 					b.setAttribute('aria-pressed', set.has(String(id)) ? 'true' : 'false');
 					b.classList.toggle('is-active', set.has(String(id)));
 				});
@@ -189,6 +221,7 @@ export function initProductCards(root, options = {}) {
 // window.jaamStore (no URL/nonce in this file). Without it a
 // click answers with the error toast, never a dead button.
 if (typeof document !== 'undefined'
-	&& document.querySelector('[data-jaam-product-card]')) {
+	&& document.querySelector(
+		'[data-jaam-product-card], [data-jaam-favorite], [data-jaam-compare]')) {
 	initProductCards(document);
 }

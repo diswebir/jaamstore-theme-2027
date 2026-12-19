@@ -20,11 +20,14 @@ if ($jaam_slides === [] && $jaam_side === []) {
 }
 $jaam_img = static function (array $item, bool $first): string {
     $url = esc_url((string) ($item['image']['url'] ?? ''));
-    if ($url === '' && (int) ($item['image']['id'] ?? 0) > 0 && function_exists('wp_get_attachment_image')) {
+    // Attachment path carries srcset/sizes (LCP on mobile);
+    // raw URL is only for images with no attachment id.
+    if ((int) ($item['image']['id'] ?? 0) > 0 && function_exists('wp_get_attachment_image')) {
         return (string) wp_get_attachment_image((int) $item['image']['id'], 'large', false, [
             'class' => 'studio', 'alt' => (string) ($item['image']['alt'] ?? ''),
             'loading' => $first ? 'eager' : 'lazy',
             'fetchpriority' => $first ? 'high' : 'auto',
+            'sizes' => '(max-width: 768px) 100vw, 1200px',
         ]);
     }
     if ($url === '') {
@@ -48,8 +51,8 @@ $jaam_img = static function (array $item, bool $first): string {
                 <?php echo $jaam_i > 0 && $jaam_url !== '' ? 'tabindex="-1"' : ''; ?>>
                 <?php echo $jaam_img($jaam_slide, $jaam_i === 0); // phpcs:ignore -- escaped in builder above. ?>
                 <span class="hero-copy">
-                    <?php if ($jaam_i === 0) : ?><h1><?php echo esc_html((string) ($jaam_slide['title'] ?? '')); ?></h1>
-                    <?php else : ?><span class="hero-title"><?php echo esc_html((string) ($jaam_slide['title'] ?? '')); ?></span><?php endif; ?>
+                    <?php if ($jaam_i === 0 && '' !== trim((string) ($jaam_slide['title'] ?? ''))) : ?><h1><?php echo esc_html((string) $jaam_slide['title']); ?></h1>
+                    <?php elseif ('' !== trim((string) ($jaam_slide['title'] ?? ''))) : ?><span class="hero-title"><?php echo esc_html((string) $jaam_slide['title']); ?></span><?php endif; ?>
                     <?php if (($jaam_slide['subtitle'] ?? '') !== '') : ?><p><?php echo esc_html((string) $jaam_slide['subtitle']); ?></p><?php endif; ?>
                     <?php if (($jaam_slide['button_text'] ?? '') !== '' && $jaam_url !== '') : ?><span class="button"><?php echo esc_html((string) $jaam_slide['button_text']); ?></span><?php endif; ?>
                 </span>

@@ -78,6 +78,9 @@ final class VariationStateService
                 'purchasable' => !$this->inquiry && (bool) ($v['purchasable'] ?? false),
                 'enabled' => (bool) ($v['enabled'] ?? true),
                 'sku' => trim((string) ($v['sku'] ?? '')),
+                'qty_min' => max(1, (int) ($v['qty_min'] ?? 1)),
+                'qty_max' => isset($v['qty_max']) && (int) $v['qty_max'] > 0
+                    ? (int) $v['qty_max'] : null,
                 'image' => is_array($v['image'] ?? null)
                     && '' !== trim((string) ($v['image']['src'] ?? ''))
                     ? ['src' => (string) $v['image']['src'],
@@ -170,6 +173,7 @@ final class VariationStateService
             'price_toman' => null, 'regular_price_toman' => null,
             'price_min' => null, 'price_max' => null, 'in_stock' => false,
             'can_buy' => false, 'reason' => null, 'sku' => null,
+            'qty_min' => 1, 'qty_max' => null,
             'image' => null, 'first_incomplete' => $this->firstIncomplete($selection)];
         if ($this->inquiry) {
             return ['status' => 'inquiry'] + $base;
@@ -202,6 +206,7 @@ final class VariationStateService
             'price_min' => $chosen['price'], 'price_max' => $chosen['price'],
             'in_stock' => $chosen['in_stock'], 'can_buy' => $buyable,
             'reason' => $reason, 'sku' => '' !== $chosen['sku'] ? $chosen['sku'] : null,
+            'qty_min' => $chosen['qty_min'], 'qty_max' => $chosen['qty_max'],
             'image' => $chosen['image']] + $base;
     }
 
@@ -262,6 +267,7 @@ final class VariationStateService
                     'in_stock' => $v['in_stock'],
                     'purchasable' => $v['purchasable'],
                     'enabled' => $v['enabled'], 'sku' => $v['sku'],
+                    'qty_min' => $v['qty_min'], 'qty_max' => $v['qty_max'],
                     'image' => $v['image'],
                 ], $this->variations),
         ];
@@ -437,10 +443,46 @@ final class VariationStateService
                     || 'publish' === (string) $variation->get_status(),
                 'sku' => method_exists($variation, 'get_sku')
                     ? (string) $variation->get_sku() : '',
+                ...self::qtyLimits($variation),
                 'image' => $image,
             ];
         }
         return new self($groups, $variations, $inquiry);
+    }
+
+    /**
+     * Woo purchase-quantity truth (phase5 fix1 #8): min/max
+     * purchase quantity, sold-individually (=1) and managed
+     * stock without backorders cap the max. No hardcoded cap.
+     *
+     * @return array{qty_min:int,qty_max:?int}
+     */
+    public static function qtyLimits(object $product): array
+    {
+        if (method_exists($product, 'is_sold_individually')
+            && $product->is_sold_individually()) {
+            return ['qty_min' => 1, 'qty_max' => 1];
+        }
+        $min = method_exists($product, 'get_min_purchase_quantity')
+            ? max(1, (int) $product->get_min_purchase_quantity()) : 1;
+        $max = method_exists($product, 'get_max_purchase_quantity')
+            ? (int) $product->get_max_purchase_quantity() : -1;
+        $max = $max > 0 ? $max : null;
+        if (method_exists($product, 'managing_stock')
+            && $product->managing_stock()
+            && method_exists($product, 'get_stock_quantity')
+            && !(method_exists($product, 'backorders_allowed')
+                && $product->backorders_allowed())) {
+            $stock = $product->get_stock_quantity();
+            if (is_numeric($stock) && (int) $stock > 0) {
+                $max = null === $max ? (int) $stock
+                    : min($max, (int) $stock);
+            }
+        }
+        if (null !== $max && $max < $min) {
+            $min = $max;
+        }
+        return ['qty_min' => $min, 'qty_max' => $max];
     }
 
     /** @param array<string,mixed> $raw @return array<string,string> */

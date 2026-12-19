@@ -48,6 +48,7 @@ final class HomepageSettings
             'rails' => self::rails($options['home_rails'] ?? null, $warnings),
             'dual_banners' => $dual,
             'brand_keys' => self::brandKeys($options['brand_items'] ?? null, $warnings),
+            'brand_items' => self::brandItems($options['brand_items'] ?? null, $warnings),
             'benefits' => $benefits,
             'magazine_title' => is_string($options['magazine_title'] ?? null) ? trim($options['magazine_title']) : '',
             'warnings' => $warnings,
@@ -148,7 +149,7 @@ final class HomepageSettings
             }
             $out[] = ['title' => is_string($row['title'] ?? null) ? trim($row['title']) : '',
                 'mode' => $mode, 'category_id' => max(0, (int) ($row['category_id'] ?? 0)),
-                'product_ids' => array_slice($ids, 0, 12)];
+                'product_ids' => array_slice($ids, 0, 48)]; // reserves: rail backfills to cap 12
             if (count($out) === 2) {
                 break;
             }
@@ -174,6 +175,42 @@ final class HomepageSettings
             if (!in_array($key, $out, true)) {
                 $out[] = $key;
             }
+        }
+        return array_slice($out, 0, 8);
+    }
+
+    /**
+     * Panel brand rows with effective name/url/image overrides
+     * (phase5 fix1 #12): merchant-entered label/link/logo are
+     * honoured by brandTiles; key still must be canonical.
+     *
+     * @param list<string> $warnings
+     * @return list<array{key:string,name:string,url:string,image:array{id:int,url:string,alt:string}}>
+     */
+    private static function brandItems(mixed $raw, array &$warnings): array
+    {
+        $out = [];
+        foreach (is_array($raw) ? $raw : [] as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $key = is_string($row['brand_key'] ?? null)
+                ? trim($row['brand_key']) : '';
+            if ('' === $key
+                || 1 !== preg_match('/^[a-z0-9][a-z0-9-]*$/', $key)) {
+                continue; // brandKeys() already warned
+            }
+            $image = is_array($row['image'] ?? null) ? $row['image'] : [];
+            $out[] = ['key' => $key,
+                'name' => is_string($row['name'] ?? null)
+                    ? trim($row['name']) : '',
+                'url' => self::httpUrl(is_string($row['url'] ?? null)
+                    ? $row['url'] : ''),
+                'image' => ['id' => max(0, (int) ($image['id'] ?? 0)),
+                    'url' => self::httpUrl(is_string($image['url'] ?? null)
+                        ? $image['url'] : ''),
+                    'alt' => is_string($image['alt'] ?? null)
+                        ? trim($image['alt']) : '']];
         }
         return array_slice($out, 0, 8);
     }

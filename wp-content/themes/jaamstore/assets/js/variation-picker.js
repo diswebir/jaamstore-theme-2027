@@ -52,6 +52,7 @@ export function computeState(payload, selection = {}) {
 		regularPriceToman: null, priceMin: null, priceMax: null,
 		inStock: false, canBuy: false, reason: null, sku: null, image: null,
 		firstIncomplete: groups.find((g) => !clean[g.key])?.key ?? null,
+		qtyMin: 1, qtyMax: null,
 	};
 	if (payload.inquiry) return { ...base, status: 'inquiry' };
 	if (!groups.length) {
@@ -66,6 +67,8 @@ export function computeState(payload, selection = {}) {
 			priceMin: simple.price_toman ?? null,
 			priceMax: simple.price_toman ?? null,
 			inStock: !!simple.in_stock, canBuy,
+			qtyMin: Math.max(1, Number(simple.qty_min) || 1),
+			qtyMax: Number(simple.qty_max) > 0 ? Number(simple.qty_max) : null,
 			reason: canBuy ? null : !(simple.price_toman > 0) ? 'no_price'
 				: !simple.in_stock ? 'out_of_stock' : 'not_purchasable',
 		};
@@ -93,6 +96,8 @@ export function computeState(payload, selection = {}) {
 			: !(chosen.price_toman > 0) ? 'no_price'
 			: !chosen.in_stock ? 'out_of_stock' : 'not_purchasable'),
 		sku: chosen.sku || null, image: chosen.image || null,
+		qtyMin: Math.max(1, Number(chosen.qty_min) || 1),
+		qtyMax: Number(chosen.qty_max) > 0 ? Number(chosen.qty_max) : null,
 	};
 }
 
@@ -209,6 +214,16 @@ export function initVariationPicker(root, options = {}) {
 		}
 		message(state.status === 'unavailable' || state.status === 'invalid'
 			? REASON_TEXT[state.reason] || '' : '');
+		const qtyEl = form?.querySelector?.('[name="quantity"]');
+		if (qtyEl) {
+			qtyEl.min = String(Math.max(1, Number(state.qtyMin) || 1));
+			if (Number(state.qtyMax) > 0) qtyEl.max = String(state.qtyMax);
+			else qtyEl.removeAttribute?.('max');
+			const current = Number(qtyEl.value) || Number(qtyEl.min);
+			qtyEl.value = String(Math.min(
+				Number(state.qtyMax) > 0 ? Number(state.qtyMax) : current,
+				Math.max(Number(qtyEl.min), current)));
+		}
 		root.dataset.variationState = state.status;
 		return state;
 	}
@@ -271,8 +286,13 @@ export function initVariationPicker(root, options = {}) {
 			form?.submit?.();
 			return;
 		}
-		const quantity = Math.max(1, Math.min(20,
-			Number(form.querySelector('[name="quantity"]')?.value) || 1));
+		const qtyInput = form.querySelector('[name="quantity"]');
+		const qtyMin = Math.max(1, Number(state.qtyMin) || Number(qtyInput?.min) || 1);
+		const qtyMax = Number(state.qtyMax) > 0 ? Number(state.qtyMax)
+			: (Number(qtyInput?.max) > 0 ? Number(qtyInput.max) : null);
+		let quantity = Math.max(qtyMin,
+			Number(qtyInput?.value) || qtyMin);
+		if (qtyMax !== null) quantity = Math.min(qtyMax, quantity);
 		// Governing body only: never a price (05/04 §2.2).
 		const body = {
 			product_id: Number(form.dataset.productId),

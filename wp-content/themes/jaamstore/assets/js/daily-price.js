@@ -51,6 +51,15 @@ export function filterRows(rows, { q = '', brand = '', sort = 'default' } = {}) 
 	return out;
 }
 
+/** Same URL policy as archive-filters safeUrl (fix1 #13). */
+export function safeUrl(url) {
+	const raw = String(url || '').trim();
+	if (/[\x00-\x20\x7f\\]/.test(raw)) return '';
+	if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
+	if (/^https?:\/\//i.test(raw)) return raw;
+	return '';
+}
+
 export function priceLabel(row) {
 	if (row.price_state === 'inquiry' || row.is_inquiry) return 'استعلام قیمت';
 	if (row.price_state === 'range') {
@@ -62,7 +71,7 @@ export function priceLabel(row) {
 	return formatToman(row.price_toman);
 }
 
-export function initDailyPrice(root) {
+export function initDailyPrice(root, options = {}) {
 	if (!root) return null;
 	const doc = root.ownerDocument || globalThis.document;
 	const island = root.querySelector('[data-jaam-daily-data]');
@@ -94,9 +103,10 @@ export function initDailyPrice(root) {
 			tr.dataset.productId = String(row.id);
 			const nameTd = doc.createElement('td');
 			nameTd.className = 'daily-price__name';
-			if (row.image?.src) {
+			const imageSrc = safeUrl(row.image?.src);
+			if (imageSrc) {
 				const img = doc.createElement('img');
-				img.src = row.image.src;
+				img.src = imageSrc;
 				img.alt = row.image.alt || '';
 				img.loading = 'lazy';
 				img.width = 48;
@@ -104,7 +114,7 @@ export function initDailyPrice(root) {
 				nameTd.append(img);
 			}
 			const link = doc.createElement('a');
-			link.href = row.url || '#';
+			link.href = safeUrl(row.url) || '#';
 			link.textContent = row.title;
 			nameTd.append(link);
 			if (!row.in_stock && !row.is_inquiry) {
@@ -146,6 +156,33 @@ export function initDailyPrice(root) {
 		render();
 	}
 
+	// Compare: real Store toggle when wired, honest message
+	// until phase 6 — never a dead button (fix1 #3).
+	root.addEventListener?.('click', async (event) => {
+		const btn = event.target?.closest?.('[data-jaam-compare]');
+		if (!btn) return;
+		const id = Number(btn.dataset.jaamCompare);
+		if (!Number.isInteger(id) || id <= 0) return;
+		const store = options.store || globalThis.window?.jaamStore;
+		const toast = options.toast || globalThis.window?.jaamUi?.toast;
+		if (typeof store?.toggleCompare !== 'function') {
+			toast?.show?.('این قابلیت هنوز فعال نشده است', { type: 'error' });
+			return;
+		}
+		try {
+			const result = await store.toggleCompare(id);
+			const active = result?.active
+				?? btn.getAttribute('aria-pressed') !== 'true';
+			for (const b of root.querySelectorAll(
+				`[data-jaam-compare="${id}"]`)) {
+				b.setAttribute('aria-pressed', active ? 'true' : 'false');
+				b.textContent = active ? 'حذف از مقایسه' : 'افزودن به مقایسه';
+			}
+			if (result?.message) toast?.show?.(result.message);
+		} catch {
+			toast?.show?.('انجام نشد؛ دوباره تلاش کنید', { type: 'error' });
+		}
+	});
 	search?.addEventListener('input', refresh);
 	brandSelect?.addEventListener('change', refresh);
 	sortSelect?.addEventListener('change', refresh);

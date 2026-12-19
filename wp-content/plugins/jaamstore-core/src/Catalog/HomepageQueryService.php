@@ -63,106 +63,12 @@ final class HomepageQueryService
             && (string) ($row['password'] ?? '') === '';
     }
 
-    /**
-     * Brand tiles only from the brand facet / panel brand_key DTOs
-     * {key,label,source,count}; count = visible+catalog from index,
-     * zero-count dropped, link is shop ?brand={key} — never a
-     * category archive (05/01 §2.1, negative test in Phase5HomepageTest).
-     *
-     * @param list<array<string,mixed>> $brands
-     * @param list<string> $panelKeys when non-empty, restrict+order by panel selection
-     * @return list<array{key:string,label:string,source:string,count:int,url:string}>
-     */
-    public static function brandTiles(array $brands, string $shopUrl, array $panelKeys = []): array
-    {
-        $shopUrl = HomepageSettings::httpUrl($shopUrl);
-        $byKey = [];
-        foreach ($brands as $b) {
-            $key = is_string($b['key'] ?? null) ? $b['key'] : '';
-            $source = is_string($b['source'] ?? null) ? $b['source'] : '';
-            if (preg_match('/^[a-z0-9][a-z0-9-]*$/', $key) !== 1
-                || !in_array($source, ['manual', 'taxonomy', 'attribute', 'title'], true)
-                || (int) ($b['count'] ?? 0) < 1
-                || trim((string) ($b['label'] ?? '')) === '') {
-                continue;
-            }
-            $byKey[$key] = ['key' => $key, 'label' => trim((string) $b['label']), 'source' => $source,
-                'count' => (int) $b['count'],
-                'url' => $shopUrl === '' ? '' : $shopUrl . (str_contains($shopUrl, '?') ? '&' : '?') . 'brand=' . rawurlencode($key)];
-        }
-        $ordered = $panelKeys === [] ? array_values($byKey)
-            : array_values(array_filter(array_map(static fn (string $k): ?array => $byKey[$k] ?? null, $panelKeys)));
-        return array_slice($ordered, 0, 8);
-    }
-
-    /**
-     * Brand facet DTOs from index aggregate rows
-     * {brand_key,brand_source,cnt} (visible+catalog only, caller
-     * SQL): counts sum per key, dominant valid source wins, label
-     * only from the canonical alias table — a brand with no known
-     * Persian label or only an ambiguous source never becomes a
-     * tile with an invented label (05/01 §2.1).
-     *
-     * @param list<array<string,mixed>> $rows
-     * @return list<array{key:string,label:string,source:string,count:int}>
-     */
+    public static function brandTiles(array $brands, string $shopUrl, array $panelKeys = [], array $panelItems = []): array
+    { return HomepageBrandTiles::tiles($brands, $shopUrl, $panelKeys, $panelItems); }
     public static function brandFacetDtos(array $rows): array
-    {
-        $labels = [];
-        foreach (BrandAliases::table() as [$key, $label]) {
-            $labels[$key] ??= $label;
-        }
-        $byKey = [];
-        foreach ($rows as $row) {
-            $key = is_string($row['brand_key'] ?? null)
-                ? $row['brand_key'] : '';
-            $source = is_string($row['brand_source'] ?? null)
-                ? $row['brand_source'] : '';
-            $cnt = (int) ($row['cnt'] ?? 0);
-            if (!isset($labels[$key]) || $cnt < 1
-                || !in_array($source,
-                    ['manual', 'taxonomy', 'attribute', 'title'], true)) {
-                continue;
-            }
-            $byKey[$key] ??= ['key' => $key, 'label' => $labels[$key],
-                'source' => $source, 'count' => 0, 'best' => 0];
-            $byKey[$key]['count'] += $cnt;
-            if ($cnt > $byKey[$key]['best']) {
-                $byKey[$key]['best'] = $cnt;
-                $byKey[$key]['source'] = $source;
-            }
-        }
-        $out = array_values($byKey);
-        usort($out, static fn (array $a, array $b): int =>
-            ($b['count'] <=> $a['count']) ?: strcmp($a['key'], $b['key']));
-        return array_map(static fn (array $r): array => [
-            'key' => $r['key'], 'label' => $r['label'],
-            'source' => $r['source'], 'count' => $r['count']], $out);
-    }
-
-    /**
-     * Live brand facet: ONE aggregate over the typed index,
-     * visible+catalog only (search-only brands get no tile, so a
-     * tile never links to the unknown-brand 404).
-     *
-     * @return list<array{key:string,label:string,source:string,count:int}>
-     */
+    { return HomepageBrandTiles::facetDtos($rows); }
     public static function wpBrandFacet(): array
-    {
-        $wpdb = $GLOBALS['wpdb'] ?? null;
-        if (!is_object($wpdb) || !method_exists($wpdb, 'get_results')) {
-            return [];
-        }
-        $prefix = (string) ($wpdb->prefix ?? 'wp_');
-        $rows = $wpdb->get_results(
-            "SELECT brand_key, brand_source, COUNT(*) AS cnt"
-            . " FROM `{$prefix}jaam_catalog_index`"
-            . " WHERE brand_key IS NOT NULL AND brand_key <> ''"
-            . " AND visibility IN ('visible','catalog')"
-            . ' GROUP BY brand_key, brand_source',
-            defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
-        return self::brandFacetDtos(is_array($rows) ? $rows : []);
-    }
+    { return HomepageBrandTiles::wpFacet(); }
 
     /**
      * WP adapter: batch-fetch product rows for both rails in ONE query
@@ -180,13 +86,37 @@ final class HomepageQueryService
         foreach ($rails as $rail) {
             $manualIds = array_merge($manualIds, array_map('intval', (array) ($rail['product_ids'] ?? [])));
         }
+        $manualIds = array_values(array_unique(array_filter(
+            array_map('intval', $manualIds),
+            static fn (int $id): bool => $id > 0)));
         $posts = get_posts([
             'post_type' => 'product', 'post_status' => 'publish',
-            'posts_per_page' => $manualIds !== [] && count($rails) === 1 ? count($manualIds) : 200,
-            'post__in' => $manualIds !== [] && count($rails) === 1 ? $manualIds : [],
+            'posts_per_page' => 200,
             'orderby' => 'date', 'order' => 'DESC', 'no_found_rows' => true,
             'ignore_sticky_posts' => true,
         ]);
+        if ([] !== $manualIds) {
+            // Manual picks (incl. reserves past the cap) are
+            // fetched explicitly so backfill works even when a
+            // pick is older than the recent-200 pool (#12).
+            $manualPosts = get_posts([
+                'post_type' => 'product',
+                'post_status' => ['publish', 'draft', 'private', 'pending'],
+                'posts_per_page' => min(96, count($manualIds)),
+                'post__in' => array_slice($manualIds, 0, 96),
+                'orderby' => 'post__in', 'no_found_rows' => true,
+                'ignore_sticky_posts' => true,
+            ]);
+            $seen = [];
+            foreach ((array) $posts as $post) {
+                $seen[(int) $post->ID] = true;
+            }
+            foreach ((array) $manualPosts as $post) {
+                if (!isset($seen[(int) $post->ID])) {
+                    $posts[] = $post;
+                }
+            }
+        }
         $rows = [];
         foreach (is_array($posts) ? $posts : [] as $post) {
             $product = wc_get_product($post->ID);

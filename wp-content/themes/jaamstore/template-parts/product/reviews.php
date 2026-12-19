@@ -24,41 +24,36 @@ if ($jaam_product_id <= 0) {
 $jaam_per_page = max(1, (int) get_option('comments_per_page', 10));
 $jaam_page = max(1, (int) get_query_var('cpage'));
 $jaam_user_id = get_current_user_id();
-$jaam_comments = get_comments([
+// Reviews + legacy plain comments together (mixed stores keep
+// both); type__in is the Woo/WP way to ask for both.
+$jaam_comment_args = [
     'post_id' => $jaam_product_id,
     'status' => 'approve',
     'number' => $jaam_per_page,
     'offset' => ($jaam_page - 1) * $jaam_per_page,
     'orderby' => 'comment_date_gmt',
     'order' => 'DESC',
-    'type' => 'review',
-]);
-if ([] === $jaam_comments) {
-    // Older Woo stored reviews as plain comments; accept both.
-    $jaam_comments = get_comments([
-        'post_id' => $jaam_product_id, 'status' => 'approve',
-        'number' => $jaam_per_page,
-        'offset' => ($jaam_page - 1) * $jaam_per_page,
-        'orderby' => 'comment_date_gmt', 'order' => 'DESC',
-    ]);
-}
+    'type__in' => ['review', 'comment'],
+];
+$jaam_comments = get_comments($jaam_comment_args);
 $jaam_pending = [];
-if ($jaam_user_id > 0) {
+if ($jaam_user_id > 0 && 1 === $jaam_page) {
+    // Own pending review shows once (first page), not on every
+    // cpage (phase5 fix1 #7).
     $jaam_pending = get_comments([
         'post_id' => $jaam_product_id, 'status' => 'hold',
         'user_id' => $jaam_user_id, 'number' => 5,
+        'type__in' => ['review', 'comment'],
     ]);
 }
 $jaam_total = (int) get_comments([
     'post_id' => $jaam_product_id, 'status' => 'approve',
-    'count' => true, 'type' => 'review',
+    'count' => true, 'type__in' => ['review', 'comment'],
 ]);
-if (0 === $jaam_total) {
-    $jaam_total = (int) get_comments([
-        'post_id' => $jaam_product_id, 'status' => 'approve', 'count' => true,
-    ]);
-}
 $jaam_pages = (int) ceil($jaam_total / $jaam_per_page);
+$jaam_can_review = !class_exists('JaamStoreCore\\Catalog\\ReviewGuard')
+    || \JaamStoreCore\Catalog\ReviewGuard::canReview(
+        $jaam_product_id, $jaam_user_id);
 $jaam_error = isset($_GET['review_error']) && is_scalar($_GET['review_error'])
     ? sanitize_key((string) $_GET['review_error']) : '';
 $jaam_draft = class_exists('JaamStoreCore\\Catalog\\ReviewGuard')
@@ -124,13 +119,19 @@ $jaam_rating_required = function_exists('wc_review_ratings_required')
     <?php endif; ?>
 
     <?php if (comments_open($jaam_product_id)) : ?>
-        <?php if (get_option('comment_registration') && $jaam_user_id <= 0) : ?>
+        <?php if (!$jaam_can_review) : ?>
+            <p><?php echo esc_html__(
+                'فقط خریداران تأییدشده این محصول می‌توانند دیدگاه ثبت کنند.',
+                'jaamstore'); ?></p>
+        <?php elseif (get_option('comment_registration') && $jaam_user_id <= 0) : ?>
             <p><?php echo esc_html__('برای ثبت دیدگاه وارد حساب کاربری شوید.', 'jaamstore'); ?>
                 <a href="<?php echo esc_url(wp_login_url(get_permalink($jaam_product_id) . '#reviews')); ?>">
                     <?php echo esc_html__('ورود', 'jaamstore'); ?></a></p>
         <?php else : ?>
+            <?php do_action('comment_form_before'); ?>
             <form method="post" action="<?php echo esc_url(site_url('/wp-comments-post.php')); ?>"
-                  class="single-product__review-form">
+                  class="single-product__review-form" id="commentform">
+                <?php do_action('comment_form_top'); ?>
                 <fieldset>
                     <legend><?php echo esc_html__('امتیاز شما', 'jaamstore'); ?></legend>
                     <div class="single-product__rating">
@@ -165,8 +166,13 @@ $jaam_rating_required = function_exists('wc_review_ratings_required')
                         \JaamStoreCore\Catalog\ReviewGuard::nonceAction($jaam_product_id),
                         '_jaam_review_nonce');
                 endif; ?>
+                <?php
+                // Captcha/anti-spam plugins hook here (fix1 #7).
+                do_action('comment_form', $jaam_product_id);
+                ?>
                 <button type="submit"><?php echo esc_html__('ثبت دیدگاه', 'jaamstore'); ?></button>
             </form>
+            <?php do_action('comment_form_after'); ?>
         <?php endif; ?>
     <?php endif; ?>
 </div>

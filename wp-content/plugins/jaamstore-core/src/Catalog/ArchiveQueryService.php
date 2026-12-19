@@ -52,30 +52,12 @@ final class ArchiveQueryService
             $configValues = [];
         }
         [, $labels] = CatalogWiring::extraAttrSlugsAndLabels($configValues);
-        $query = new QueryCollection(
-            new QuerySqlIndex($wpdb, true),
-            CatalogWiring::cache(),
-            $labels,
-            static fn (): array => CatalogWiring::registries()[1]
-        );
-        $source = new IndexWooSource();
-        $dtos = new DtoCatalogProvider(
-            $source,
-            $service->adapter(),
-            $config,
-            null,
-            null,
-            $service->selfHeal(),
-            static fn (array $ids): array => $source->productsBatch($ids),
-            self::brandCountsBatch()
-        );
+        // One factory for provider/collection/params (fix1 #10):
+        // archive DTOs are REST DTOs by construction.
         return new self(
-            new QueryParams([], [], static function (): array {
-                $registries = CatalogWiring::registries();
-                return [$registries[0], $registries[2]];
-            }),
-            $query,
-            $dtos
+            CatalogWiring::queryParams(),
+            CatalogWiring::queryCollection($labels),
+            CatalogWiring::dtoProvider($service)
         );
     }
 
@@ -268,36 +250,4 @@ final class ArchiveQueryService
         return $families;
     }
 
-    /**
-     * Aggregate brand counts for DTO parity with REST (one
-     * GROUP BY; same basis as CatalogWiring's batch counter).
-     *
-     * @return callable(list<string>): array<string, int>
-     */
-    private static function brandCountsBatch(): callable
-    {
-        return static function (array $brandKeys): array {
-            $wpdb = $GLOBALS['wpdb'] ?? null;
-            if ([] === $brandKeys || !is_object($wpdb)
-                || !method_exists($wpdb, 'get_results')
-                || !method_exists($wpdb, 'prepare')) {
-                return [];
-            }
-            $prefix = (string) ($wpdb->prefix ?? 'wp_');
-            $ph = implode(',', array_fill(0, count($brandKeys), '%s'));
-            $rows = $wpdb->get_results($wpdb->prepare(
-                "SELECT brand_key, COUNT(*) AS cnt"
-                . " FROM `{$prefix}jaam_catalog_index`"
-                . " WHERE brand_key IN ({$ph})"
-                . " AND visibility IN ('visible','catalog')"
-                . ' GROUP BY brand_key',
-                ...array_values($brandKeys)
-            ), defined('ARRAY_A') ? ARRAY_A : 'ARRAY_A') ?: [];
-            $out = [];
-            foreach ($rows as $row) {
-                $out[(string) $row['brand_key']] = (int) $row['cnt'];
-            }
-            return $out;
-        };
-    }
 }

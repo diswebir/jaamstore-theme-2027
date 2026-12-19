@@ -61,6 +61,74 @@ if (null === $jaam_term && null !== $jaam_landing
         $jaam_term = is_object($jaam_found) ? $jaam_found : null;
     }
 }
+
+// --- Taxonomy archives (phase5 fix1 #5): product_tag /
+// product_brand / pa_* render this template too. Brand and
+// registered attributes map onto the catalog engine as a
+// forced filter (path = term archive, chip not removable);
+// tag and unregistered attributes fall back to the classic
+// Woo loop, which the WP main query already taxonomy-filters
+// — never the whole shop.
+$jaam_tax_term = null;
+$jaam_forced = [];
+$jaam_classic_taxonomy = false;
+$jaam_extra_slugs = class_exists(CatalogCanonicalUrl::class)
+    ? CatalogCanonicalUrl::extraAttrSlugs() : [];
+if (null === $jaam_term && null === $jaam_landing
+    && function_exists('is_tax') && is_tax()
+    && function_exists('get_queried_object')) {
+    $jaam_queried = get_queried_object();
+    if (is_object($jaam_queried) && isset($jaam_queried->term_id)) {
+        $jaam_tax_term = $jaam_queried;
+        $jaam_taxonomy = (string) ($jaam_queried->taxonomy ?? '');
+        $jaam_term_row = ['term_id' => (int) $jaam_queried->term_id,
+            'slug' => (string) $jaam_queried->slug,
+            'name' => (string) $jaam_queried->name];
+        $jaam_options = class_exists('JaamStoreCore\\Options\\OptionsStore')
+            ? \JaamStoreCore\Options\OptionsStore::make()->get() : [];
+        $jaam_brand_key = static function () use ($jaam_term_row): ?string {
+            if (!class_exists('JaamStoreCore\\Catalog\\BrandResolver')) {
+                return null;
+            }
+            $resolved = (new \JaamStoreCore\Catalog\BrandResolver())
+                ->resolve(null, [$jaam_term_row], [], '');
+            return $resolved['key'] ?? null;
+        };
+        if ('product_brand' === $jaam_taxonomy
+            || $jaam_taxonomy === (string) ($jaam_options['attr_brand'] ?? '')) {
+            $jaam_key = $jaam_brand_key();
+            if (null !== $jaam_key) {
+                $jaam_forced['brand'] = $jaam_key;
+            } else {
+                $jaam_classic_taxonomy = true;
+            }
+        } elseif ($jaam_taxonomy === (string) ($jaam_options['attr_storage'] ?? '')
+            || $jaam_taxonomy === (string) ($jaam_options['attr_ram'] ?? '')) {
+            $jaam_param = $jaam_taxonomy === (string) ($jaam_options['attr_storage'] ?? '')
+                ? 'attr_storage' : 'attr_ram';
+            $jaam_mb = class_exists('JaamStoreCore\\Catalog\\AttributeCapacity')
+                ? \JaamStoreCore\Catalog\AttributeCapacity::parse(
+                    (string) $jaam_queried->name)
+                    ?? \JaamStoreCore\Catalog\AttributeCapacity::parse(
+                        (string) $jaam_queried->slug)
+                : null;
+            if (null !== $jaam_mb) {
+                $jaam_forced[$jaam_param] = (string) $jaam_mb;
+            } else {
+                $jaam_classic_taxonomy = true;
+            }
+        } elseif ($jaam_taxonomy === (string) ($jaam_options['attr_color'] ?? '')) {
+            $jaam_forced['attr_color'] = (string) $jaam_queried->slug;
+        } elseif (str_starts_with($jaam_taxonomy, 'pa_')
+            && in_array(substr($jaam_taxonomy, 3), $jaam_extra_slugs, true)) {
+            $jaam_forced['attr_' . substr($jaam_taxonomy, 3)]
+                = (string) $jaam_queried->slug;
+        } else {
+            $jaam_classic_taxonomy = true; // product_tag etc.
+        }
+    }
+}
+
 $jaam_shop_url = function_exists('wc_get_page_permalink')
     ? (string) wc_get_page_permalink('shop') : home_url('/shop/');
 if (null !== $jaam_landing) {
@@ -68,6 +136,10 @@ if (null !== $jaam_landing) {
         . trim((string) ($jaam_landing['slug'] ?? '')) . '/';
 } elseif (null !== $jaam_term && function_exists('get_term_link')) {
     $jaam_link = get_term_link($jaam_term);
+    $jaam_base_path = is_string($jaam_link)
+        ? (string) wp_parse_url($jaam_link, PHP_URL_PATH) : '/shop/';
+} elseif (null !== $jaam_tax_term && function_exists('get_term_link')) {
+    $jaam_link = get_term_link($jaam_tax_term);
     $jaam_base_path = is_string($jaam_link)
         ? (string) wp_parse_url($jaam_link, PHP_URL_PATH) : '/shop/';
 } else {
@@ -104,12 +176,19 @@ if (null !== $jaam_landing) {
         }
     }
 }
-$jaam_extra_slugs = class_exists(CatalogCanonicalUrl::class)
-    ? CatalogCanonicalUrl::extraAttrSlugs() : [];
+// Forced taxonomy filter wins over request params.
+foreach ($jaam_forced as $jaam_fkey => $jaam_fvalue) {
+    $jaam_existing = isset($jaam_params[$jaam_fkey])
+        ? explode(',', is_array($jaam_params[$jaam_fkey])
+            ? implode(',', $jaam_params[$jaam_fkey])
+            : (string) $jaam_params[$jaam_fkey]) : [];
+    $jaam_params[$jaam_fkey] = implode(',', array_unique(
+        array_merge([$jaam_fvalue], array_filter($jaam_existing))));
+}
 
 // --- Query (same engine as REST catalog). ----------------------
 $jaam_archive = null;
-if (class_exists(ArchiveQueryService::class)) {
+if (!$jaam_classic_taxonomy && class_exists(ArchiveQueryService::class)) {
     try {
         $jaam_service = ArchiveQueryService::live();
         if (null !== $jaam_service) {
@@ -154,7 +233,10 @@ if (null === $jaam_archive) {
     ?>
     <div class="page-head"><div class="page-head-text">
         <h1><?php echo esc_html(null !== $jaam_term
-            ? (string) $jaam_term->name : __('همه محصولات', 'jaamstore')); ?></h1>
+            ? (string) $jaam_term->name
+            : (null !== $jaam_tax_term
+                ? (string) $jaam_tax_term->name
+                : __('همه محصولات', 'jaamstore'))); ?></h1>
     </div></div>
     <?php
     if (function_exists('woocommerce_product_loop')
@@ -203,6 +285,8 @@ if (null === $jaam_archive) {
             __('نتایج جستجو برای «%s»', 'jaamstore'), $jaam_search);
     } elseif (null !== $jaam_term) {
         $jaam_title = (string) $jaam_term->name;
+    } elseif (null !== $jaam_tax_term) {
+        $jaam_title = (string) $jaam_tax_term->name;
     } else {
         $jaam_title = __('همه محصولات', 'jaamstore');
     }
@@ -222,6 +306,8 @@ if (null === $jaam_archive) {
             }
         }
         $jaam_crumbs[] = ['label' => (string) $jaam_term->name, 'url' => ''];
+    } elseif (null !== $jaam_tax_term) {
+        $jaam_crumbs[] = ['label' => (string) $jaam_tax_term->name, 'url' => ''];
     } elseif (null !== $jaam_landing) {
         $jaam_crumbs[] = ['label' => $jaam_title, 'url' => ''];
     } else {
@@ -417,6 +503,7 @@ if (null === $jaam_archive) {
          data-rest-url="<?php echo esc_url(rest_url('jaamstore/v1/catalog')); ?>"
          data-base-path="<?php echo esc_attr($jaam_base_path); ?>"
          data-category="<?php echo esc_attr((string) $jaam_category_slug); ?>"
+         data-forced="<?php echo esc_attr((string) wp_json_encode($jaam_forced)); ?>"
          data-extra-attrs="<?php echo esc_attr(implode(',', $jaam_extra_slugs)); ?>">
         <div class="page-head"><div class="page-head-text">
             <h1><?php echo esc_html($jaam_title); ?></h1>
@@ -447,9 +534,29 @@ if (null === $jaam_archive) {
         </nav>
         <?php endif; ?>
         <div class="applied-filters" data-archive-chips
-             <?php echo [] === $jaam_archive['chips'] ? 'hidden' : ''; ?>>
+             <?php echo count($jaam_archive['chips']) <= count($jaam_forced)
+                 ? 'hidden' : ''; ?>>
             <?php
-            $jaam_chips = $jaam_archive['chips'];
+            // Forced taxonomy chip is the archive itself: not removable.
+            $jaam_chips = array_values(array_filter(
+                $jaam_archive['chips'],
+                static function (array $chip) use ($jaam_forced): bool {
+                    foreach ($jaam_forced as $fkey => $fvalue) {
+                        $facet = 'brand' === $fkey ? 'brand'
+                            : (str_starts_with($fkey, 'attr_')
+                                ? substr($fkey, 5) : $fkey);
+                        if (($chip['facet_key'] ?? '') === $facet
+                            && (string) ($chip['value'] ?? '') === $fvalue) {
+                            return false;
+                        }
+                        if (str_starts_with((string) ($chip['facet_key'] ?? ''), 'attr:')
+                            && 'attr_' . substr((string) $chip['facet_key'], 5) === $fkey
+                            && (string) ($chip['value'] ?? '') === $fvalue) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }));
             $jaam_visible_chips = count($jaam_chips) > 8
                 ? array_slice($jaam_chips, 0, 7) : $jaam_chips;
             foreach ($jaam_visible_chips as $jaam_chip) : ?>
@@ -560,14 +667,52 @@ if (null === $jaam_archive) {
                     echo 'list' === $jaam_view ? ' as-list' : ''; ?>"
                      data-archive-grid
                      <?php echo 0 === $jaam_total ? 'hidden' : ''; ?>>
-                    <?php foreach ($jaam_archive['items'] as $jaam_card) :
+                    <?php foreach ($jaam_archive['items'] as $jaam_i => $jaam_card) :
+                        // Woo shop-loop hook per product (plugins);
+                        // global product is the card's product.
+                        if (function_exists('wc_get_product')) {
+                            $GLOBALS['product'] = wc_get_product(
+                                (int) ($jaam_card['id'] ?? 0));
+                        }
+                        do_action('woocommerce_shop_loop');
                         get_template_part(
                             'template-parts/catalog/product-card',
                             null, ['card' => $jaam_card,
+                                // First row eager; first card LCP.
+                                'eager' => $jaam_i < 4,
+                                'fetch_priority' => 0 === $jaam_i,
                                 'cart_url' => function_exists('wc_get_cart_url')
                                     ? (string) wc_get_cart_url() : '']);
                     endforeach; ?>
                 </div>
+                <?php // AJAX card skeleton: JS clones + fills this
+                // exact card B markup (parity without a second
+                // DOM builder in the JS budget). ?>
+                <template data-jaam-card-template>
+                    <article class="product-card" data-jaam-product-card>
+                        <div class="card-visual">
+                            <a class="product-image" tabindex="-1" aria-hidden="true"><img width="600" height="600" decoding="async" alt=""><span class="card-placeholder" aria-hidden="true"><?php echo Icons::get('smartphone', 44); // phpcs:ignore -- registry SVG ?></span></a>
+                            <span class="card-badge"></span>
+                            <div class="swatches" role="img"></div>
+                            <div class="card-actions">
+                                <button type="button" class="icon-button favorite-action" data-jaam-card-action="favorite" aria-pressed="false"><?php echo Icons::get('heart', 20); // phpcs:ignore -- registry SVG ?></button>
+                                <button type="button" class="icon-button compare-action" data-jaam-card-action="compare" aria-pressed="false"><?php echo Icons::get('arrow-right-left', 20); // phpcs:ignore -- registry SVG ?></button>
+                            </div>
+                        </div>
+                        <div class="card-data">
+                            <h3><a></a></h3>
+                            <p class="card-subtitle"></p>
+                            <p class="card-rating" role="img"><span data-rating-value></span> <small></small></p>
+                        </div>
+                        <div class="product-bottom">
+                            <span class="money money--inquiry" data-state-label></span>
+                            <span class="card-price"><span class="card-price-from">از</span><span class="money"><b></b><small>تومان</small></span><s class="card-regular"><span class="money"><b></b><small>تومان</small></span></s></span>
+                            <button type="button" class="add-button" data-jaam-card-action="cart"><?php echo Icons::get('shopping-cart', 20); // phpcs:ignore -- registry SVG ?></button>
+                            <a class="go-detail card-choose">انتخاب گزینه‌ها</a>
+                            <a class="go-detail" data-detail-link><?php echo Icons::get('arrow-left', 20); // phpcs:ignore -- registry SVG ?></a>
+                        </div>
+                    </article>
+                </template>
                 <div data-archive-empty <?php echo $jaam_total > 0 ? 'hidden' : ''; ?>>
                     <?php get_template_part('template-parts/ui/empty-state',
                         null, [
@@ -608,10 +753,11 @@ if (null === $jaam_archive) {
                 <?php do_action('woocommerce_after_shop_loop'); ?>
             </section>
         </div>
-        <?php if (null !== $jaam_term
-            && '' !== trim((string) $jaam_term->description)) : ?>
+        <?php $jaam_desc_term = $jaam_term ?? $jaam_tax_term;
+        if (null !== $jaam_desc_term
+            && '' !== trim((string) $jaam_desc_term->description)) : ?>
         <div class="archive-description">
-            <?php echo wp_kses_post(wpautop((string) $jaam_term->description)); ?>
+            <?php echo wp_kses_post(wpautop((string) $jaam_desc_term->description)); ?>
         </div>
         <?php endif; ?>
         <dialog class="filter-sheet modal" data-filter-sheet

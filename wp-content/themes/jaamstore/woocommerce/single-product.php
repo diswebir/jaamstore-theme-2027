@@ -36,7 +36,13 @@ $jaam_type = method_exists($jaam_product, 'get_type')
 $jaam_permalink = (string) get_permalink($jaam_id);
 $jaam_options = class_exists('JaamStoreCore\\Options\\OptionsStore')
     ? \JaamStoreCore\Options\OptionsStore::make()->get() : [];
-$jaam_inquiry = 'inquiry' === (string) get_post_meta($jaam_id, '_jaam_price_mode', true);
+// THE inquiry wall (core): grouped parent with a bad child
+// (inquiry/hidden/search-only/non-public) is inquiry here too.
+$jaam_inquiry = class_exists('JaamStoreCore\\Catalog\\IndexWooSource')
+    ? \JaamStoreCore\Catalog\IndexWooSource::isInquiryProduct(
+        $jaam_product, $jaam_id, $jaam_type)
+    : 'inquiry' === (string) get_post_meta($jaam_id, '_jaam_price_mode', true);
+$GLOBALS['product'] = $jaam_product; // Woo hooks/structured data
 $jaam_money = static function (object $p, string $method): ?int {
     $value = method_exists($p, $method) ? $p->$method() : null;
     return is_numeric($value) && (float) $value > 0 ? (int) round((float) $value) : null;
@@ -68,32 +74,42 @@ if (null !== $jaam_service) {
     $jaam_option_states = $jaam_service->optionStates($jaam_selection);
     $jaam_payload = $jaam_service->payload();
 } elseif ('grouped' === $jaam_type && method_exists($jaam_product, 'get_children')) {
-    $jaam_prices = [];
-    foreach ((array) $jaam_product->get_children() as $jaam_child_id) {
-        $jaam_child = wc_get_product((int) $jaam_child_id);
-        if (!is_object($jaam_child) || 'publish' !== (string) $jaam_child->get_status()) {
-            continue;
+    if ($jaam_inquiry) {
+        // Child list/prices never render for a walled parent.
+        $jaam_state = ['status' => 'inquiry', 'price_toman' => null,
+            'price_min' => null, 'price_max' => null,
+            'in_stock' => false, 'can_buy' => false,
+            'variation_id' => null, 'qty_min' => 1, 'qty_max' => null];
+        $jaam_payload['inquiry'] = true;
+    } else {
+        $jaam_prices = [];
+        foreach ((array) $jaam_product->get_children() as $jaam_child_id) {
+            $jaam_child = wc_get_product((int) $jaam_child_id);
+            if (!is_object($jaam_child)
+                || (class_exists('JaamStoreCore\\Catalog\\IndexWooSource')
+                    && !\JaamStoreCore\Catalog\IndexWooSource::childListable($jaam_child))) {
+                continue; // hidden/search-only child never listed
+            }
+            $jaam_child_price = $jaam_money($jaam_child, 'get_price');
+            if (null !== $jaam_child_price) {
+                $jaam_prices[] = $jaam_child_price;
+            }
+            $jaam_grouped_children[] = [
+                'title' => (string) $jaam_child->get_name(),
+                'url' => (string) get_permalink((int) $jaam_child_id),
+                'price_toman' => $jaam_child_price,
+                'is_inquiry' => null === $jaam_child_price,
+                'in_stock' => (bool) $jaam_child->is_in_stock(),
+            ];
         }
-        $jaam_child_inquiry = 'inquiry' === (string) get_post_meta(
-            (int) $jaam_child_id, '_jaam_price_mode', true);
-        $jaam_child_price = $jaam_child_inquiry ? null : $jaam_money($jaam_child, 'get_price');
-        if (null !== $jaam_child_price) {
-            $jaam_prices[] = $jaam_child_price;
-        }
-        $jaam_grouped_children[] = [
-            'title' => (string) $jaam_child->get_name(),
-            'url' => (string) get_permalink((int) $jaam_child_id),
-            'price_toman' => $jaam_child_price,
-            'is_inquiry' => $jaam_child_inquiry || null === $jaam_child_price,
-            'in_stock' => (bool) $jaam_child->is_in_stock(),
-        ];
+        $jaam_state = ['status' => [] === $jaam_prices ? 'inquiry' : 'unavailable',
+            'price_toman' => null,
+            'price_min' => [] === $jaam_prices ? null : min($jaam_prices),
+            'price_max' => [] === $jaam_prices ? null : max($jaam_prices),
+            'in_stock' => [] !== $jaam_prices, 'can_buy' => false,
+            'variation_id' => null, 'qty_min' => 1, 'qty_max' => null];
+        $jaam_payload['inquiry'] = 'inquiry' === $jaam_state['status'];
     }
-    $jaam_state = ['status' => [] === $jaam_prices ? 'inquiry' : 'unavailable',
-        'price_toman' => null,
-        'price_min' => [] === $jaam_prices ? null : min($jaam_prices),
-        'price_max' => [] === $jaam_prices ? null : max($jaam_prices),
-        'in_stock' => [] !== $jaam_prices, 'can_buy' => false, 'variation_id' => null];
-    $jaam_payload['inquiry'] = 'inquiry' === $jaam_state['status'];
 } else {
     $jaam_price = $jaam_inquiry ? null : $jaam_money($jaam_product, 'get_price');
     $jaam_regular = $jaam_inquiry ? null : $jaam_money($jaam_product, 'get_regular_price');
@@ -101,14 +117,18 @@ if (null !== $jaam_service) {
     $jaam_purchasable = !$jaam_inquiry && null !== $jaam_price
         && (bool) $jaam_product->is_purchasable();
     $jaam_can_buy = $jaam_purchasable && $jaam_in_stock;
+    $jaam_qty = class_exists('JaamStoreCore\\Catalog\\VariationStateService')
+        ? \JaamStoreCore\Catalog\VariationStateService::qtyLimits($jaam_product)
+        : ['qty_min' => 1, 'qty_max' => null];
     $jaam_state = ['status' => $jaam_inquiry ? 'inquiry'
             : ($jaam_can_buy ? 'matched' : 'unavailable'),
         'price_toman' => $jaam_price, 'regular_price_toman' => $jaam_regular,
         'price_min' => $jaam_price, 'price_max' => $jaam_price,
-        'in_stock' => $jaam_in_stock, 'can_buy' => $jaam_can_buy, 'variation_id' => null];
+        'in_stock' => $jaam_in_stock, 'can_buy' => $jaam_can_buy,
+        'variation_id' => null] + $jaam_qty;
     $jaam_payload['simple'] = ['price_toman' => $jaam_price,
         'regular_price_toman' => $jaam_regular, 'in_stock' => $jaam_in_stock,
-        'purchasable' => $jaam_purchasable];
+        'purchasable' => $jaam_purchasable] + $jaam_qty;
 }
 add_filter('get_canonical_url', static fn (): string => $jaam_permalink);
 // Route CSS/JS (single-product + variation/gallery/sticky/
@@ -126,6 +146,10 @@ foreach (array_slice(array_values(array_unique($jaam_image_ids)), 0, 10) as $jaa
     $jaam_src = wp_get_attachment_image_src($jaam_iid, 'large');
     if (is_array($jaam_src) && '' !== (string) ($jaam_src[0] ?? '')) {
         $jaam_images[] = ['src' => (string) $jaam_src[0],
+            'srcset' => function_exists('wp_get_attachment_image_srcset')
+                ? (string) wp_get_attachment_image_srcset($jaam_iid, 'large') : '',
+            'sizes' => function_exists('wp_get_attachment_image_sizes')
+                ? (string) wp_get_attachment_image_sizes($jaam_iid, 'large') : '',
             'alt' => (string) get_post_meta($jaam_iid, '_wp_attachment_image_alt', true),
             'width' => (int) ($jaam_src[1] ?? 800), 'height' => (int) ($jaam_src[2] ?? 800)];
     }
@@ -183,11 +207,8 @@ $jaam_reviews_enabled = 'yes' === (string) get_option('woocommerce_enable_review
 $jaam_review_count = 0;
 if ($jaam_reviews_enabled) {
     $jaam_review_count = (int) get_comments(['post_id' => $jaam_id,
-        'status' => 'approve', 'count' => true, 'type' => 'review']);
-    if (0 === $jaam_review_count) {
-        $jaam_review_count = (int) get_comments(['post_id' => $jaam_id,
-            'status' => 'approve', 'count' => true]);
-    }
+        'status' => 'approve', 'count' => true,
+        'type__in' => ['review', 'comment']]);
 }
 $jaam_phone = (string) ($jaam_options['consult_mobile']
     ?? $jaam_options['landline_phone'] ?? '');
@@ -211,8 +232,9 @@ if (is_array($jaam_cat_ids) && [] !== $jaam_cat_ids) {
     ]) as $jaam_rid) {
         $jaam_rel = wc_get_product((int) $jaam_rid);
         if (!is_object($jaam_rel)
-            || 'hidden' === (string) $jaam_rel->get_catalog_visibility()) {
-            continue;
+            || !in_array((string) $jaam_rel->get_catalog_visibility(),
+                ['visible', 'catalog'], true)) {
+            continue; // hidden AND search-only stay out of the rail
         }
         $jaam_related_ids[] = (int) $jaam_rid;
         if (count($jaam_related_ids) >= 8) {
@@ -224,6 +246,25 @@ if (is_array($jaam_cat_ids) && [] !== $jaam_cat_ids) {
     $jaam_related = is_array($jaam_cards) ? $jaam_cards : [];
 }
 get_header();
+// Woo summary hooks fire (structured data + plugins); the
+// default callbacks this template renders itself are removed
+// so nothing duplicates and no inquiry price can print.
+foreach ([
+    ['woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10],
+    ['woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20],
+    ['woocommerce_single_product_summary', 'woocommerce_template_single_title', 5],
+    ['woocommerce_single_product_summary', 'woocommerce_template_single_rating', 10],
+    ['woocommerce_single_product_summary', 'woocommerce_template_single_price', 10],
+    ['woocommerce_single_product_summary', 'woocommerce_template_single_excerpt', 20],
+    ['woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30],
+    ['woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40],
+    ['woocommerce_single_product_summary', 'woocommerce_template_single_sharing', 50],
+    ['woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10],
+    ['woocommerce_after_single_product_summary', 'woocommerce_upsell_display', 15],
+    ['woocommerce_after_single_product_summary', 'woocommerce_output_related_products', 20],
+] as [$jaam_hook, $jaam_cb, $jaam_prio]) {
+    remove_action($jaam_hook, $jaam_cb, $jaam_prio);
+}
 ?>
 <main id="main" class="site-main single-product" tabindex="-1">
     <?php do_action('woocommerce_before_main_content'); ?>
@@ -234,6 +275,7 @@ get_header();
             echo wp_json_encode($jaam_payload,
                 JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
         ?></script>
+        <?php do_action('woocommerce_before_single_product_summary'); ?>
         <div class="single-product__grid">
             <?php get_template_part('template-parts/product/gallery', null, [
                 'images' => $jaam_images, 'product_id' => $jaam_id,
@@ -273,6 +315,7 @@ get_header();
                             'مشاهده همه مشخصات فنی', 'jaamstore'); ?></a>
                     <?php endif; ?>
                 <?php endif; ?>
+                <?php do_action('woocommerce_single_product_summary'); ?>
             </div>
             <?php get_template_part('template-parts/product/buy-box', null, [
                 'product_id' => $jaam_id, 'type' => $jaam_type,
@@ -335,6 +378,7 @@ get_header();
         </div>
         <?php get_template_part('template-parts/product/related', null,
             ['items' => $jaam_related]); ?>
+        <?php do_action('woocommerce_after_single_product_summary'); ?>
         <?php get_template_part('template-parts/product/sticky-buy', null,
             ['state' => $jaam_state, 'consult_phone' => $jaam_phone]); ?>
     </article>

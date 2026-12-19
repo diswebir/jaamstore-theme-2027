@@ -1,0 +1,208 @@
+/**
+ * Archive AJAX render helpers (phase5 fix1 #2/#4), loaded by
+ * dynamic import() only on the first filter request so the
+ * initial archive route stays inside the §7 JS budget; the
+ * server-rendered first page needs none of this.
+ */
+
+// Card B parity (#2): clone the server card skeleton
+// (<template data-jaam-card-template>) and fill it; without
+// a template, a minimal honest card. State machine matches
+// product-card.php; inquiry never shows a number.
+export function cardEl(item, index, { doc, cardTpl, cartUrl, safeUrl, faNumber }) {
+	const title = String(item.title || '');
+	const url = safeUrl(item.url);
+	const price = item.price || {};
+	const amount = Number.isInteger(price.price_toman)
+		&& price.price_toman > 0 ? price.price_toman : null;
+	let regular = Number.isInteger(price.regular_price_toman)
+		? price.regular_price_toman : null;
+	const type = ['variable', 'grouped', 'external'].includes(item.type)
+		? item.type : 'simple';
+	const state = price.is_inquiry || amount === null ? 'inquiry'
+		: item.in_stock === false || item.purchasable === false
+			? 'unavailable'
+			: type === 'variable' ? 'variable'
+				: type !== 'simple' ? 'detail'
+					: price.on_sale && regular > amount ? 'sale' : 'priced';
+	if (state !== 'sale') regular = null;
+	const tpl = cardTpl?.content?.firstElementChild
+		|| cardTpl?.firstElementChild;
+	if (!tpl?.cloneNode) {
+		const a = doc.createElement('article');
+		a.className = 'product-card';
+		a.setAttribute('data-jaam-product-card', '');
+		a.dataset.productId = String(item.id ?? '');
+		a.dataset.cardState = state;
+		a.textContent = `${title} ${state === 'inquiry'
+			? 'استعلام قیمت' : state === 'unavailable' ? 'ناموجود'
+				: `${faNumber(amount)} تومان`}`;
+		return a;
+	}
+	const el = tpl.cloneNode(true);
+	const q = (sel) => el.querySelector(sel);
+	const drop = (sel) => q(sel)?.remove?.();
+	el.dataset.productId = String(item.id ?? '');
+	el.dataset.cardState = state;
+	if (cartUrl) el.dataset.cartUrl = cartUrl;
+	const link = q('.product-image');
+	if (url) link.href = url;
+	const src = safeUrl(item.image?.src);
+	if (src) {
+		drop('.card-placeholder');
+		const img = q('img');
+		img.src = src;
+		const srcset = String(item.image?.srcset || '').split(',')
+			.map((part) => {
+				const bits = part.trim().split(/\s+/);
+				const u = safeUrl(bits[0]);
+				return u ? u + (/^\d+(?:\.\d+)?[wx]$/.test(bits[1] || '')
+					? ` ${bits[1]}` : '') : '';
+			}).filter(Boolean).join(', ');
+		if (srcset) {
+			img.srcset = srcset;
+			img.sizes = '(max-width: 650px) 45vw, 300px';
+		}
+		img.alt = item.image?.alt || title;
+		img.loading = index < 4 ? 'eager' : 'lazy';
+		if (index === 0) img.setAttribute('fetchpriority', 'high');
+	} else drop('img');
+	const discount = state === 'sale'
+		? Math.floor(((regular - amount) * 100) / regular) : 0;
+	const badge = discount >= 1 ? `٪${faNumber(discount)} تخفیف`
+		: state !== 'inquiry' && state !== 'unavailable'
+			&& (item.badges || []).some((b) => b?.key === 'new')
+			? 'جدید' : '';
+	if (badge) {
+		const b = q('.card-badge');
+		b.textContent = badge;
+		if (discount >= 1) b.className += ' card-badge--sale';
+	} else drop('.card-badge');
+	const colors = (item.colors || []).filter((c) =>
+		/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(c?.hex || ''));
+	if (colors.length) {
+		const sw = q('.swatches');
+		sw.setAttribute('aria-label', `رنگ‌ها: ${colors
+			.map((c) => c.label).filter(Boolean).join('، ')}`);
+		for (const c of colors.slice(0, 4)) {
+			const dot = doc.createElement('span');
+			dot.setAttribute('style', `background:${c.hex}`);
+			dot.setAttribute('aria-hidden', 'true');
+			if (c.label) dot.title = c.label;
+			sw.append(dot);
+		}
+		if (colors.length > 4) {
+			const more = doc.createElement('small');
+			more.setAttribute('aria-hidden', 'true');
+			more.textContent = `+${faNumber(colors.length - 4)}`;
+			sw.append(more);
+		}
+	} else drop('.swatches');
+	for (const [action, label] of [
+		['favorite', `افزودن «${title}» به علاقه‌مندی‌ها`],
+		['compare', `افزودن «${title}» به مقایسه`],
+	]) {
+		q(`[data-jaam-card-action="${action}"]`)
+			?.setAttribute('aria-label', label);
+	}
+	const titleLink = q('h3 a');
+	titleLink.textContent = title;
+	titleLink.setAttribute('aria-label', title);
+	if (url) titleLink.href = url;
+	if (item.brand?.label) q('.card-subtitle').textContent = item.brand.label;
+	else drop('.card-subtitle');
+	const avg = Number(item.rating?.avg);
+	const count = Number(item.rating?.count) || 0;
+	if (count > 0 && avg > 0 && avg <= 5) {
+		const r = q('.card-rating');
+		r.setAttribute('aria-label',
+			`امتیاز ${faNumber(Math.round(avg))} از ۵، ${faNumber(count)} دیدگاه`);
+		q('[data-rating-value]').textContent = faNumber(avg.toFixed(1));
+		r.querySelector('small').textContent
+			= `(${faNumber(count)} دیدگاه)`;
+	} else drop('.card-rating');
+	if (state === 'inquiry' || state === 'unavailable') {
+		drop('.card-price');
+		const label = q('[data-state-label]');
+		label.className = state === 'inquiry'
+			? 'money money--inquiry' : 'inquiry card-state-label';
+		label.textContent = state === 'inquiry'
+			? 'استعلام قیمت' : 'ناموجود';
+	} else {
+		drop('[data-state-label]');
+		if (state !== 'variable') drop('.card-price-from');
+		q('.card-price .money b').textContent = faNumber(amount);
+		if (state === 'sale') {
+			q('.card-regular b').textContent = faNumber(regular);
+		} else drop('.card-regular');
+	}
+	if (state === 'priced' || state === 'sale') {
+		drop('.card-choose'); drop('[data-detail-link]');
+		q('[data-jaam-card-action="cart"]')?.setAttribute(
+			'aria-label', `افزودن «${title}» به سبد خرید`);
+	} else if (state === 'variable') {
+		drop('[data-jaam-card-action="cart"]');
+		drop('[data-detail-link]');
+		const a = q('.card-choose');
+		if (url) a.href = url;
+		a.setAttribute('aria-label', `انتخاب گزینه‌های «${title}»`);
+	} else {
+		drop('[data-jaam-card-action="cart"]'); drop('.card-choose');
+		const a = q('[data-detail-link]');
+		if (url) a.href = url;
+		a.setAttribute('aria-label', `مشاهده «${title}»`);
+	}
+	return el;
+}
+
+// Focus descriptor [kind,form,group,a,b] survives the
+// replaceChildren re-render (#4).
+export function captureFocus({ doc, root, forms }) {
+	const el = doc.activeElement;
+	if (!el || el === doc.body || !root.contains?.(el)) return null;
+	const box = el.closest?.('[data-facet-group]');
+	const at = [forms.indexOf(el.closest?.('[data-filter-form]')),
+		box?.dataset.facetGroup];
+	if (el.matches?.('input[type="checkbox"]')) {
+		return ['f', ...at, el.name, el.value];
+	}
+	if (el.dataset?.chipKey) {
+		return ['c', el.dataset.chipKey, el.dataset.chipValue];
+	}
+	if (el.dataset?.page) return ['p', el.dataset.page];
+	if (el.matches?.('[data-group-search]')) {
+		return ['s', ...at, el.selectionStart, el.selectionEnd];
+	}
+	if (el.matches?.('[data-show-more]')) return ['m', ...at];
+	return null;
+}
+export function restoreFocus(d, { forms, chipsEl, pagesEl, totalEl }) {
+	if (!d) return;
+	let t = null;
+	if ('fsm'.includes(d[0])) {
+		const box = (forms[d[1]] || forms[0])?.querySelector(
+			`[data-facet-group="${d[2]}"]`);
+		t = d[0] === 'f'
+			? [...(box?.querySelectorAll('input[type="checkbox"]') || [])]
+				.find((i) => i.name === d[3] && i.value === d[4])
+			: d[0] === 's' ? box?.querySelector('[data-group-search]')
+				: box?.querySelector('[data-show-more]:not([hidden])')
+					|| box?.querySelector('input[type="checkbox"]');
+	} else if (d[0] === 'c') {
+		t = [...(chipsEl?.querySelectorAll('[data-chip-key]') || [])]
+			.find((b) => b.dataset.chipKey === d[1]
+				&& b.dataset.chipValue === d[2])
+			|| chipsEl?.querySelector('[data-chip-key], [data-clear-all]')
+			|| totalEl;
+	} else {
+		t = pagesEl?.querySelector(`[data-page="${d[1]}"]`)
+			|| pagesEl?.querySelector('[aria-current="page"]');
+	}
+	if (!t?.focus) return;
+	if (t === totalEl) t.setAttribute('tabindex', '-1');
+	t.focus();
+	if (d[0] === 's' && Number.isInteger(d[3])) {
+		try { t.setSelectionRange?.(d[3], d[4]); } catch { /* noop */ }
+	}
+}
+

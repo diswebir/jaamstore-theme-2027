@@ -138,7 +138,7 @@ function el(tag, attrs = {}, kids = []) {
 	e.append(...kids);
 	return e;
 }
-const flush = async () => { for (let i = 0; i < 8; i += 1) await Promise.resolve(); };
+const flush = async () => { for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0)); for (let i = 0; i < 8; i += 1) await Promise.resolve(); }; // dynamic-import render settles
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -235,7 +235,8 @@ describe('reviews + sticky', () => {
 			parseFromString() {
 				return {
 					querySelector: (sel) => (sel.includes('list')
-						? { innerHTML: 'fresh' } : { innerHTML: 'nav2' }),
+						? { childNodes: [el('li', { text: 'fresh' })] }
+						: { childNodes: [el('a', { href: '/p/?cpage=2' })] }),
 				};
 			}
 		}
@@ -245,7 +246,7 @@ describe('reviews + sticky', () => {
 		});
 		link.dispatch('click');
 		await flush();
-		expect(list.innerHTML).toBe('fresh');
+		expect(list.textContent).toContain('fresh'); // node adoption, no innerHTML
 		expect(win.scrollTo).toHaveBeenCalledWith(0, 42);
 		const failing = initReviews(root, {
 			window: win, DOMParser: FakeParser,

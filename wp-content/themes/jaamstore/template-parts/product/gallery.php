@@ -30,6 +30,10 @@ $jaam_title = (string) ($args['title'] ?? '');
     <?php else : ?>
         <img class="single-product__main" data-jaam-main-image
              src="<?php echo esc_url($jaam_images[0]['src']); ?>"
+             <?php echo '' !== (string) ($jaam_images[0]['srcset'] ?? '')
+                 ? 'srcset="' . esc_attr((string) $jaam_images[0]['srcset']) . '"'
+                     . ' sizes="' . esc_attr((string) ($jaam_images[0]['sizes'] ?? '(max-width: 768px) 100vw, 600px')) . '"'
+                 : ''; ?>
              alt="<?php echo esc_attr($jaam_images[0]['alt'] ?: $jaam_title); ?>"
              width="<?php echo esc_attr((string) max(1, (int) ($jaam_images[0]['width'] ?? 800))); ?>"
              height="<?php echo esc_attr((string) max(1, (int) ($jaam_images[0]['height'] ?? 800))); ?>"
@@ -56,6 +60,8 @@ $jaam_title = (string) ($args['title'] ?? '');
                 <?php foreach ($jaam_images as $jaam_i => $jaam_image) : ?>
                     <button type="button" data-jaam-thumb
                             data-full="<?php echo esc_url($jaam_image['src']); ?>"
+                            data-srcset="<?php echo esc_attr((string) ($jaam_image['srcset'] ?? '')); ?>"
+                            data-sizes="<?php echo esc_attr((string) ($jaam_image['sizes'] ?? '')); ?>"
                             data-alt="<?php echo esc_attr($jaam_image['alt'] ?: $jaam_title); ?>"
                             <?php echo 0 === $jaam_i ? 'aria-current="true" class="is-active"' : ''; ?>
                             aria-label="<?php echo esc_attr(sprintf(
@@ -83,6 +89,9 @@ $jaam_title = (string) ($args['title'] ?? '');
             </div>
             <img data-jaam-dialog-image
                  src="<?php echo esc_url($jaam_images[0]['src']); ?>"
+                 <?php echo '' !== (string) ($jaam_images[0]['srcset'] ?? '')
+                     ? 'srcset="' . esc_attr((string) $jaam_images[0]['srcset']) . '" sizes="100vw"'
+                     : ''; ?>
                  alt="<?php echo esc_attr($jaam_images[0]['alt'] ?: $jaam_title); ?>">
             <?php if (count($jaam_images) > 1) : ?>
                 <div class="single-product__thumbs" role="group"

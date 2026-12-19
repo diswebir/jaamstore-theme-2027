@@ -141,7 +141,7 @@ export function stateFromUrl(url, extraSlugs = []) {
 }
 
 /** REST catalog params for a state. Never `limit`, never `view`. */
-export function restParams(state, categorySlug = '', extraSlugs = []) {
+export function restParams(state, categorySlug = '', extraSlugs = [], forced = {}) {
 	const s = normalizeState(state, extraSlugs);
 	const params = new URLSearchParams();
 	params.set('context', 'catalog');
@@ -159,14 +159,23 @@ export function restParams(state, categorySlug = '', extraSlugs = []) {
 	if (s.in_stock) params.set('in_stock', '1');
 	if (s.inquiry) params.set('inquiry', '1');
 	if (s.orderby !== 'popularity') params.set('orderby', s.orderby);
+	// Forced taxonomy-archive filter (brand/attribute path):
+	// merged into REST, never into the page URL (path carries it).
+	for (const [key, value] of Object.entries(forced || {})) {
+		if (!value) continue;
+		const existing = params.get(key);
+		const values = [...new Set([String(value),
+			...(existing ? existing.split(',') : [])])];
+		params.set(key, values.join(','));
+	}
 	params.set('page', String(s.page));
 	params.set('per_page', String(s.per_page));
 	return params;
 }
 
-export function buildRestUrl(restUrl, state, categorySlug = '', extraSlugs = []) {
+export function buildRestUrl(restUrl, state, categorySlug = '', extraSlugs = [], forced = {}) {
 	const sep = restUrl.includes('?') ? '&' : '?';
-	return `${restUrl}${sep}${restParams(state, categorySlug, extraSlugs)}`;
+	return `${restUrl}${sep}${restParams(state, categorySlug, extraSlugs, forced)}`;
 }
 
 /** Removing a chip = removing its param/value (phase-3 contract). */
@@ -218,6 +227,13 @@ export function initArchiveFilters(root, deps = {}) {
 	const categorySlug = root.dataset.category || '';
 	const extraSlugs = (root.dataset.extraAttrs || '')
 		.split(',').map((s) => s.trim()).filter(Boolean);
+	let forced = {};
+	try { forced = JSON.parse(root.dataset.forced || '{}'); } catch { forced = {}; }
+	const cartUrl = safeUrl(root.dataset.cartUrl || '');
+	// Show-more / group-search state survives re-renders (#4).
+	const expandedGroups = new Set();
+	const groupSearch = new Map();
+	const cardTpl = root.querySelector('[data-jaam-card-template]');
 
 	const grid = root.querySelector('[data-archive-grid]');
 	const main = root.querySelector('[data-archive-main]');
@@ -295,72 +311,9 @@ export function initArchiveFilters(root, deps = {}) {
 		if (grid) grid.classList.toggle('as-list', state.view === 'list');
 	}
 
-	function cardEl(item) {
-		const article = doc.createElement('article');
-		article.className = 'product-card';
-		article.dataset.productId = String(item.id ?? '');
-		const url = safeUrl(item.url);
-		const visual = doc.createElement('div');
-		visual.className = 'card-visual';
-		const link = doc.createElement('a');
-		link.className = 'product-image';
-		if (url) link.href = url;
-		const src = safeUrl(item.image?.src);
-		if (src) {
-			const img = doc.createElement('img');
-			img.src = src;
-			if (item.image?.srcset) img.srcset = item.image.srcset;
-			img.alt = item.image?.alt || item.title || '';
-			img.loading = 'lazy';
-			img.width = 300;
-			img.height = 300;
-			link.append(img);
-		}
-		visual.append(link);
-		const data = doc.createElement('div');
-		data.className = 'card-data';
-		const h3 = doc.createElement('h3');
-		const titleLink = doc.createElement('a');
-		if (url) titleLink.href = url;
-		titleLink.textContent = item.title || '';
-		h3.append(titleLink);
-		data.append(h3);
-		if (item.brand?.label) {
-			const brand = doc.createElement('p');
-			brand.className = 'card-brand';
-			brand.textContent = item.brand.label;
-			data.append(brand);
-		}
-		const bottom = doc.createElement('div');
-		bottom.className = 'product-bottom';
-		const price = item.price || {};
-		if (price.is_inquiry || price.price_toman === null
-			|| price.price_toman === undefined) {
-			const span = doc.createElement('span');
-			span.className = 'money inquiry';
-			span.textContent = 'استعلام قیمت';
-			bottom.append(span);
-		} else if (item.in_stock === false) {
-			const span = doc.createElement('span');
-			span.className = 'money out-of-stock';
-			span.textContent = 'ناموجود';
-			bottom.append(span);
-		} else {
-			const span = doc.createElement('span');
-			span.className = 'money';
-			const b = doc.createElement('b');
-			b.textContent = faNumber(price.price_toman);
-			const small = doc.createElement('small');
-			small.textContent = 'تومان';
-			span.append(b, small);
-			bottom.append(span);
-		}
-		article.append(visual, data, bottom);
-		return article;
-	}
 
 	function renderFacets(facets) {
-		for (const form of forms) {
+		forms.forEach((form, formIndex) => {
 			for (const group of facets || []) {
 				const param = GROUP_PARAM[group.key]
 					|| (group.key?.startsWith('attr:')
@@ -373,12 +326,18 @@ export function initArchiveFilters(root, deps = {}) {
 				box.hidden = options.length === 0;
 				const list = box.querySelector('.filter-options');
 				if (!list) continue;
+				const groupId = `${formIndex}:${group.key}`;
+				const expanded = expandedGroups.has(groupId);
+				const needle = (groupSearch.get(groupId) || '').trim();
 				list.replaceChildren();
 				options.forEach((option, index) => {
 					const label = doc.createElement('label');
 					if (index >= MAX_VISIBLE_OPTIONS) {
-						label.hidden = true;
 						label.dataset.moreOption = '1';
+						label.hidden = !expanded;
+					}
+					if (needle && !String(option.label).includes(needle)) {
+						label.hidden = true;
 					}
 					const input = doc.createElement('input');
 					input.type = 'checkbox';
@@ -391,17 +350,31 @@ export function initArchiveFilters(root, deps = {}) {
 					list.append(label);
 				});
 				const more = box.querySelector('[data-show-more]');
-				if (more) more.hidden = options.length <= MAX_VISIBLE_OPTIONS;
+				if (more) {
+					more.hidden = options.length <= MAX_VISIBLE_OPTIONS || expanded;
+				}
 				const search = box.querySelector('[data-group-search]');
-				if (search) search.hidden = options.length <= MAX_VISIBLE_OPTIONS;
+				if (search) {
+					search.hidden = options.length <= MAX_VISIBLE_OPTIONS;
+					if (doc.activeElement !== search && needle) {
+						search.value = needle;
+					}
+				}
 			}
-		}
+		});
 	}
 
 	function renderChips(chips) {
 		if (!chipsEl) return;
 		chipsEl.replaceChildren();
-		const list = chips || [];
+		const list = (chips || []).filter((chip) => !Object.entries(forced)
+			.some(([key, value]) => {
+				const facet = key === 'brand' ? 'brand'
+					: key.startsWith('attr_') ? key.slice(5) : key;
+				return String(chip.value) === String(value)
+					&& (chip.facet_key === facet
+						|| chip.facet_key === `attr:${key.slice(5)}`);
+			}));
 		chipsEl.hidden = list.length === 0;
 		const visible = list.length > MAX_VISIBLE_CHIPS
 			? list.slice(0, MAX_VISIBLE_CHIPS - 1) : list;
@@ -459,9 +432,13 @@ export function initArchiveFilters(root, deps = {}) {
 		}
 	}
 
-	function render(data) {
+
+	function render(data, mod) {
+		const focusDesc = mod.captureFocus({ doc, root, forms });
 		if (grid) {
-			grid.replaceChildren(...(data.items || []).map(cardEl));
+			grid.replaceChildren(
+				...(data.items || []).map((item, i) => mod.cardEl(item, i,
+				{ doc, cardTpl, cartUrl, safeUrl, faNumber })));
 		}
 		if (emptyEl) emptyEl.hidden = (data.items || []).length > 0;
 		if (grid) grid.hidden = (data.items || []).length === 0;
@@ -472,11 +449,13 @@ export function initArchiveFilters(root, deps = {}) {
 		renderChips(data.chips);
 		renderPages(data.meta);
 		syncForms();
+		mod.restoreFocus(focusDesc, { forms, chipsEl, pagesEl, totalEl });
 		announce(`${faNumber(data.meta?.total)} محصول یافت شد.`);
 	}
 
 	async function request(nextState, { push = true, scroll = false } = {}) {
 		const mySequence = ++sequence;
+		const renderMod = import('./archive-render.js');
 		controller?.abort();
 		controller = typeof AbortController !== 'undefined'
 			? new AbortController() : null;
@@ -486,7 +465,7 @@ export function initArchiveFilters(root, deps = {}) {
 				throw new Error('offline');
 			}
 			const response = await fetchImpl(
-				buildRestUrl(restUrl, nextState, categorySlug, extraSlugs),
+				buildRestUrl(restUrl, nextState, categorySlug, extraSlugs, forced),
 				{ headers: { Accept: 'application/json' },
 					signal: controller?.signal });
 			const body = await response.json().catch(() => null);
@@ -498,7 +477,9 @@ export function initArchiveFilters(root, deps = {}) {
 					{ status: response.status });
 			}
 			state = normalizeState(nextState, extraSlugs);
-			render(body.data);
+			const mod = await renderMod;
+			if (mySequence !== sequence) return false;
+			render(body.data, mod);
 			const url = buildPageUrl(basePath, state, extraSlugs);
 			if (push) win.history.pushState({ jaamArchive: true }, '', url);
 			else win.history.replaceState({ jaamArchive: true }, '', url);
@@ -557,16 +538,24 @@ export function initArchiveFilters(root, deps = {}) {
 			const more = event.target.closest('[data-show-more]');
 			if (more) {
 				const box = more.closest('[data-facet-group]');
+				expandedGroups.add(
+					`${forms.indexOf(form)}:${box?.dataset.facetGroup}`);
+				let first = null;
 				for (const label of box.querySelectorAll('[data-more-option]')) {
 					label.hidden = false;
+					first ??= label.querySelector('input[type="checkbox"]');
 				}
 				more.hidden = true;
+				first?.focus?.(); // button hides: focus must not die
 			}
 		});
 		form.addEventListener('input', (event) => {
 			if (!event.target.matches('[data-group-search]')) return;
 			const box = event.target.closest('[data-facet-group]');
 			const needle = event.target.value.trim();
+			groupSearch.set(
+				`${forms.indexOf(form)}:${box?.dataset.facetGroup}`,
+				event.target.value);
 			for (const label of box.querySelectorAll('.filter-options label')) {
 				label.hidden = needle !== ''
 					&& !label.textContent.includes(needle);
@@ -583,7 +572,7 @@ export function initArchiveFilters(root, deps = {}) {
 		try {
 			const draft = stateFromForm(form);
 			const response = await fetchImpl(
-				buildRestUrl(restUrl, draft, categorySlug, extraSlugs),
+				buildRestUrl(restUrl, draft, categorySlug, extraSlugs, forced),
 				{ headers: { Accept: 'application/json' } });
 			const body = await response.json().catch(() => null);
 			if (mySequence !== previewSequence) return;

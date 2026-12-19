@@ -179,33 +179,19 @@ final class IndexWooSource implements TypedIndexSource
             . " WHERE post_type = 'product' AND post_status = 'publish'");
     }
 
-    /** Fix8: grouped parent price aggregates children, so a
-     * bad (inquiry/hidden/non-public/missing) child makes the
-     * parent inquiry in the index (no price_min/max oracle). */
     private function isInquiry(object $product, int $id, string $type): bool
     {
-        if ('inquiry' === $this->meta($id, '_jaam_price_mode')) {
-            return true;
-        }
-        if ('grouped' !== $type || !method_exists($product, 'get_children')) {
-            return false;
-        }
-        foreach ((array) $product->get_children() as $childId) {
-            $childId = (int) $childId;
-            if ('inquiry' === $this->meta($childId, '_jaam_price_mode')) {
-                return true;
-            }
-            $child = wc_get_product($childId);
-            if (!is_object($child)
-                || (method_exists($child, 'get_status')
-                    && 'publish' !== (string) $child->get_status())
-                || (method_exists($child, 'get_catalog_visibility')
-                    && 'hidden' === (string) $child->get_catalog_visibility())) {
-                return true;
-            }
-        }
-        return false;
+        return self::isInquiryProduct($product, $id, $type);
     }
+
+    public static function isInquiryProduct(object $product, int $id, string $type): bool
+    { return InquiryWall::isInquiryProduct($product, $id, $type); }
+    public static function priceModeInquiry(int $id): bool
+    { return InquiryWall::priceModeInquiry($id); }
+    public static function catalogVisible(object $product): bool
+    { return InquiryWall::catalogVisible($product); }
+    public static function childListable(object $child): bool
+    { return InquiryWall::childListable($child); }
 
     /** Fix8: grouped parents listing $productId in the
      * serialized `_children` meta (child change re-index).

@@ -350,7 +350,7 @@ final class Enqueue
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+3a75809e';
+    public const ASSET_VERSION = '1.0.0+9a1e5485';
 
     /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';
@@ -442,7 +442,8 @@ final class Enqueue
         if (is_front_page()) {
             $route = 'home';
         } elseif ((function_exists('is_shop') && (is_shop() || is_product_category()
-                || is_product_tag() || is_product()))
+                || is_product_tag() || is_product()
+                || self::isProductTaxonomyArchive()))
             || is_page_template(self::ROUTE_PAGE_TEMPLATES['shop'])) {
             $route = 'shop'; // storefront forbidden here; card style is in globals
         } elseif (is_search()) {
@@ -466,6 +467,19 @@ final class Enqueue
         return is_string($filtered) && in_array($filtered, self::ROUTES, true)
             ? $filtered
             : $route;
+    }
+
+    /** product_brand / pa_* archives render archive-product.php. */
+    private static function isProductTaxonomyArchive(): bool
+    {
+        if (!function_exists('is_tax') || !is_tax()
+            || !function_exists('get_queried_object')) {
+            return false;
+        }
+        $term = get_queried_object();
+        $taxonomy = is_object($term) ? (string) ($term->taxonomy ?? '') : '';
+        return 'product_brand' === $taxonomy
+            || str_starts_with($taxonomy, 'pa_');
     }
 
     /**

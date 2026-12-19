@@ -22,6 +22,11 @@ if ($jaam_items === []) {
     <div>
         <?php foreach ($jaam_items as $jaam_item) : ?>
             <a href="<?php echo esc_url((string) $jaam_item['url']); ?>" data-brand-key="<?php echo esc_attr((string) $jaam_item['key']); ?>">
+                <?php if ('' !== (string) ($jaam_item['image'] ?? '')) : ?>
+                    <img src="<?php echo esc_url((string) $jaam_item['image']); ?>"
+                         alt="<?php echo esc_attr((string) $jaam_item['label']); ?>"
+                         width="96" height="48" loading="lazy" decoding="async">
+                <?php endif; ?>
                 <b><?php echo esc_html((string) $jaam_item['label']); ?></b>
                 <span><?php echo esc_html(sprintf(_n('%s محصول', '%s محصول', (int) $jaam_item['count'], 'jaamstore'), number_format_i18n((int) $jaam_item['count']))); ?></span>
             </a>
