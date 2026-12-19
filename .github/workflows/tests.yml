@@ -100,7 +100,7 @@ jobs:
                   per_fr[(f, rule)] += 1
                   samples.setdefault(rule, f'{f}:{m.get("line")}:{m.get("column")} {msg}')
                   if 'ScopeIndent' in rule or 'FunctionCallSignature' in rule or 'EscapeOutput' in rule or 'MultipleStatementAlignment' in rule or 'GlobalVariablesOverride' in rule:
-                      ref_lines[rule].append(f'{f}:{m.get("line")}')
+                      ref_lines[rule].append(f'{f}:{m.get("line")} [{msg[:90]}]')
                   if emitted < 40:
                     lvl = 'error' if m.get('type') == 'error' else 'warning'
                     print(f"::{lvl} file={f},line={m.get('line')},col={m.get('column')},title={rule}::{msg}")

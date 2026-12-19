@@ -40,8 +40,8 @@ $first_art = $slides ? (string) $slides[0]['art'] : '';
 			data-jaam-art="<?php echo esc_attr( $slide['art'] ); ?>"
 			src="<?php echo esc_url( $slide['image_url'] ); ?>"
 			alt="<?php echo esc_attr( $slide['alt'] ); ?>"
-			<?php echo 0 === $i ? 'fetchpriority="high"' : 'loading="lazy"'; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی. ?>
-			<?php echo $i > 0 ? 'hidden' : ''; ?>
+				<?php echo 0 === $i ? 'fetchpriority="high"' : 'loading="lazy"'; // phpcs:ignore WordPress.Security.EscapeOutput -- مقدار ثابت داخلی. ?>
+				<?php echo $i > 0 ? 'hidden' : ''; ?>
 		>
 			<?php endif; ?>
 		<div
@@ -55,7 +55,7 @@ $first_art = $slides ? (string) $slides[0]['art'] : '';
 				<?php echo Icons::get( (string) $slide['icon'], 34, array( 'class' => 'apple-mark' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 			<?php endif; ?>
 			<?php if ( '' !== $slide['title'] ) : ?>
-			<?php if ( 0 === $i ) : ?>
+				<?php if ( 0 === $i ) : ?>
 			<h1><?php echo esc_html( $slide['title'] ); ?></h1>
 			<?php else : ?>
 			<h2><?php echo esc_html( $slide['title'] ); ?></h2>

@@ -33,8 +33,8 @@ $children_html = isset( $args['children_html'] ) ? (string) $args['children_html
 ?>
 <div class="empty-state">
 	<div class="empty-symbol">
-		<?php if ( '' !== $icon_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
-			<?php echo $icon_html; ?>
+		<?php if ( '' !== $icon_html ) : ?>
+			<?php echo $icon_html; // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 		<?php else : ?>
 			<?php echo Icons::get( $icon, 33 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php endif; ?>
@@ -43,8 +43,8 @@ $children_html = isset( $args['children_html'] ) ? (string) $args['children_html
 	<?php if ( '' !== $text ) : ?>
 		<p><?php echo esc_html( $text ); ?></p>
 	<?php endif; ?>
-	<?php if ( '' !== $children_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- HTML خود قالب. ?>
-		<?php echo $children_html; ?>
+	<?php if ( '' !== $children_html ) : ?>
+		<?php echo $children_html; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML خود قالب. ?>
 	<?php elseif ( '' !== $empty_action ) : ?>
 		<a href="<?php echo esc_url( $href ); ?>" class="button yellow">
 			<?php echo esc_html( $empty_action ); ?>

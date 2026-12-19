@@ -27,7 +27,7 @@ $home_url   = isset( $args['home_url'] ) ? (string) $args['home_url'] : home_url
 
 if ( ! $items && $auto && function_exists( 'is_singular' ) ) {
 	// زنجیره [label, url] از ریشه تا نزدیک‌ترین والد (بدون آیتم جاری).
-	$chain  = static function ( array $term_ids, string $taxonomy ) use ( &$chain ): array {
+	$chain = static function ( array $term_ids, string $taxonomy ) use ( &$chain ): array {
 		$pairs = array();
 		foreach ( $term_ids as $term_id ) {
 			$crumb_term = function_exists( 'get_term' ) ? get_term( (int) $term_id, $taxonomy ) : null;

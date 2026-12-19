@@ -28,8 +28,8 @@ $content_html = isset( $args['content_html'] ) ? (string) $args['content_html'] 
 				<?php echo Icons::get( 'x', 22 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			</button>
 		</div>
-		<?php if ( '' !== $content_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- HTML خود قالب. ?>
-			<?php echo $content_html; ?>
+		<?php if ( '' !== $content_html ) : ?>
+			<?php echo $content_html; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML خود قالب. ?>
 		<?php endif; ?>
 	</div>
 </dialog>

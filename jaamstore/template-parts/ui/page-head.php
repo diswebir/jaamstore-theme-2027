@@ -23,7 +23,7 @@ $actions_html = isset( $args['actions_html'] ) ? (string) $args['actions_html'] 
 			<p><?php echo esc_html( $description ); ?></p>
 		<?php endif; ?>
 	</div>
-	<?php if ( '' !== $actions_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- HTML تولیدشده توسط خود قالب. ?>
-		<?php echo $actions_html; ?>
+	<?php if ( '' !== $actions_html ) : ?>
+		<?php echo $actions_html; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML تولیدشده توسط خود قالب. ?>
 	<?php endif; ?>
 </div>

@@ -528,7 +528,7 @@ if ( $all_images ) {
 		<?php endforeach; ?>
 	</div>
 	<?php endif; ?>
-<?php
+	<?php
 }
 $viewer_html = (string) ob_get_clean();
 

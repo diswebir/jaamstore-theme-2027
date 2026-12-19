@@ -104,8 +104,8 @@ $head_actions = (string) ob_get_clean();
 						foreach ( array( __( 'مک‌بوک ایر', 'jaamstore' ), __( 'مک‌بوک پرو', 'jaamstore' ) ) as $model_label ) {
 							?>
 					<a href="<?php echo esc_url( add_query_arg( 'q', $model_label, (string) $term_url ) ); ?>">
-						<?php echo esc_html( $model_label ); ?>
-						<?php echo Icons::get( 'chevron-left', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
+							<?php echo esc_html( $model_label ); ?>
+							<?php echo Icons::get( 'chevron-left', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 							<?php
 						}

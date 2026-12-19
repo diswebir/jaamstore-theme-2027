@@ -59,7 +59,7 @@ if ( ! is_string( $base ) || '' === $base ) {
 }
 
 $build_url = static function ( array $changes ) use ( $base, $raw ): string {
-	$params   = array();
+	$params = array();
 	foreach ( array( 'q', 'brand', 'sort' ) as $key ) {
 		if ( isset( $raw[ $key ] ) && '' !== (string) $raw[ $key ] ) {
 			$params[ $key ] = (string) $raw[ $key ];
@@ -227,37 +227,37 @@ $head_actions = (string) ob_get_clean();
 					<?php } ?>
 				</div>
 
-				<?php if ( $daily_pages > 1 ) : ?>
+					<?php if ( $daily_pages > 1 ) : ?>
 				<nav class="pages-links" aria-label="<?php esc_attr_e( 'صفحه‌بندی', 'jaamstore' ); ?>">
-					<?php if ( $daily_page > 1 ) : ?>
+						<?php if ( $daily_page > 1 ) : ?>
 					<a href="<?php echo esc_url( $build_url( array( 'page' => (string) ( $daily_page - 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه قبل', 'jaamstore' ); ?>">
-						<?php echo Icons::get( 'chevron-right', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
+							<?php echo Icons::get( 'chevron-right', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 					<?php endif; ?>
-					<?php
-					foreach ( ArchivePresenter::pager_items( $daily_page, $daily_pages ) as $item ) {
-						if ( '…' === $item ) {
-							?>
+						<?php
+						foreach ( ArchivePresenter::pager_items( $daily_page, $daily_pages ) as $item ) {
+							if ( '…' === $item ) {
+								?>
 					<span>…</span>
-							<?php
-						} else {
-							?>
+								<?php
+							} else {
+								?>
 					<a
 						href="<?php echo esc_url( $build_url( array( 'page' => (string) $item ) ) ); ?>"
-						<?php echo (int) $item === $daily_page ? 'aria-current="page"' : ''; ?>
+							<?php echo (int) $item === $daily_page ? 'aria-current="page"' : ''; ?>
 					><?php echo esc_html( Normalizer::fa( (string) $item ) ); ?></a>
-							<?php
+								<?php
+							}
 						}
-					}
-					?>
-					<?php if ( $daily_page < $daily_pages ) : ?>
+						?>
+						<?php if ( $daily_page < $daily_pages ) : ?>
 					<a href="<?php echo esc_url( $build_url( array( 'page' => (string) ( $daily_page + 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه بعد', 'jaamstore' ); ?>">
-						<?php echo Icons::get( 'chevron-left', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
+							<?php echo Icons::get( 'chevron-left', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 					<?php endif; ?>
 				</nav>
 				<?php endif; ?>
-				<?php
+					<?php
 				else :
 					get_template_part(
 						'template-parts/ui/empty-state',

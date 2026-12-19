@@ -228,7 +228,7 @@ class ProductMetaBox {
 			return array();
 		}
 		$clean_text = static function ( $value ): string {
-			$value     = is_scalar( $value ) ? (string) $value : '';
+			$value = is_scalar( $value ) ? (string) $value : '';
 			return function_exists( 'sanitize_text_field' ) ? sanitize_text_field( $value ) : trim( strip_tags( $value ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- مسیر جایگزین فقط وقتی sanitize_text_field در دسترس نیست.
 		};
 		$out        = array();

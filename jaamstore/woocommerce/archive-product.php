@@ -73,7 +73,7 @@ if ( $queried_term ) {
 
 // ساخت URL با حفظ پارامترهای فعلی (+ حذف page مثل رفتار رفرنس).
 $build_url = static function ( array $changes ) use ( $base, $raw ): string {
-	$params   = array();
+	$params = array();
 	foreach ( array( 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'sort', 'view' ) as $key ) {
 		if ( isset( $raw[ $key ] ) && '' !== (string) $raw[ $key ] ) {
 			$params[ $key ] = (string) $raw[ $key ];
@@ -363,32 +363,32 @@ $count_html = (string) ob_get_clean();
 					?>
 				</div>
 
-				<?php if ( $archive_pages > 1 ) : ?>
+					<?php if ( $archive_pages > 1 ) : ?>
 				<nav class="pages-links" aria-label="<?php esc_attr_e( 'صفحه‌بندی', 'jaamstore' ); ?>">
-					<?php if ( $archive_page > 1 ) : ?>
+						<?php if ( $archive_page > 1 ) : ?>
 					<a href="<?php echo esc_url( $build_url( array( 'page' => (string) ( $archive_page - 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه قبل', 'jaamstore' ); ?>">
-						<?php echo Icons::get( 'chevron-right', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
+							<?php echo Icons::get( 'chevron-right', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 					<?php endif; ?>
-					<?php
-					foreach ( ArchivePresenter::pager_items( $archive_page, $archive_pages ) as $item ) {
-						if ( '…' === $item ) {
-							?>
+						<?php
+						foreach ( ArchivePresenter::pager_items( $archive_page, $archive_pages ) as $item ) {
+							if ( '…' === $item ) {
+								?>
 					<span>…</span>
-							<?php
-						} else {
-							?>
+								<?php
+							} else {
+								?>
 					<a
 						href="<?php echo esc_url( $build_url( array( 'page' => (string) $item ) ) ); ?>"
-						<?php echo (int) $item === $archive_page ? 'aria-current="page"' : ''; ?>
+							<?php echo (int) $item === $archive_page ? 'aria-current="page"' : ''; ?>
 					><?php echo esc_html( Normalizer::fa( (string) $item ) ); ?></a>
-							<?php
+								<?php
+							}
 						}
-					}
-					?>
-					<?php if ( $archive_page < $archive_pages ) : ?>
+						?>
+						<?php if ( $archive_page < $archive_pages ) : ?>
 					<a href="<?php echo esc_url( $build_url( array( 'page' => (string) ( $archive_page + 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'صفحه بعد', 'jaamstore' ); ?>">
-						<?php echo Icons::get( 'chevron-left', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
+							<?php echo Icons::get( 'chevron-left', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 					</a>
 					<?php endif; ?>
 				</nav>
@@ -397,7 +397,7 @@ $count_html = (string) ob_get_clean();
 				<p class="catalog-note">
 					<?php esc_html_e( 'قیمت‌ها آرشیوی‌اند و پیش از سفارش نیاز به تأیید دارند. برخی تصاویر، نمایشی‌اند.', 'jaamstore' ); ?>
 				</p>
-				<?php
+					<?php
 				elseif ( $has_filters ) :
 					get_template_part(
 						'template-parts/ui/empty-state',
@@ -433,7 +433,7 @@ $count_html = (string) ob_get_clean();
 					if ( is_string( $description ) && '' !== trim( $description ) ) {
 						?>
 				<div class="article-body term-description">
-					<?php echo $description; // phpcs:ignore WordPress.Security.EscapeOutput -- توضیح دسته از مدیر فروشگاه (ورودی مطمئن). ?>
+						<?php echo $description; // phpcs:ignore WordPress.Security.EscapeOutput -- توضیح دسته از مدیر فروشگاه (ورودی مطمئن). ?>
 				</div>
 						<?php
 					}

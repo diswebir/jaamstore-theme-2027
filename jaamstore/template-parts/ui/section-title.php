@@ -27,14 +27,14 @@ $actions_html = isset( $args['actions_html'] ) ? (string) $args['actions_html'] 
 ?>
 <div class="section-heading">
 	<h2>
-		<?php if ( '' !== $icon_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
-			<?php echo $icon_html; ?>
+		<?php if ( '' !== $icon_html ) : ?>
+			<?php echo $icon_html; // phpcs:ignore WordPress.Security.EscapeOutput -- SVG داخلی قالب. ?>
 		<?php endif; ?>
 		<?php echo esc_html( $section_title ); ?>
 	</h2>
 	<div class="section-actions">
-		<?php if ( '' !== $actions_html ) : // phpcs:ignore WordPress.Security.EscapeOutput -- HTML خود قالب. ?>
-			<?php echo $actions_html; ?>
+		<?php if ( '' !== $actions_html ) : ?>
+			<?php echo $actions_html; // phpcs:ignore WordPress.Security.EscapeOutput -- HTML خود قالب. ?>
 		<?php endif; ?>
 		<?php if ( '' !== $href ) : ?>
 			<a class="all-link" href="<?php echo esc_url( $href ); ?>">
