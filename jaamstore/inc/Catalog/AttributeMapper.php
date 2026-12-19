@@ -182,7 +182,7 @@ class AttributeMapper {
 	 * ادغام رنگ‌های ویژگی ووکامرس و متاباکس محصول به [[hex، name]...] یکتا بر اساس hex.
 	 * رنگ‌های متاباکس (با کد دلخواه Color Picker) اولویت نمایش دارند.
 	 *
-	 * @param array        $attribute_color_names نام‌های رنگ از ویژگی رنگ ووکامرس.
+	 * @param array<mixed> $attribute_color_names نام‌های رنگ از ویژگی رنگ ووکامرس.
 	 * @param array<mixed> $meta_colors خروجی متاباکس: [['name'=>، 'hex'=>]...].
 	 * @return array<int, array{0:string,1:string}>
 	 */
@@ -325,7 +325,7 @@ class AttributeMapper {
 	 *
 	 * @param array<int,array<string,mixed>> $attributes ویژگی‌های نرمال‌شده محصول.
 	 * @param string                         $configured مقدار تب ۵ (نامک تاکسونومی مثل pa_brand یا نام نمایشی؛ '' یعنی خودکار)
-	 * @param array                          $aliases نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند)
+	 * @param string[]                          $aliases نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند)
 	 * @return array<mixed>|null خود ویژگی یا null
 	 */
 	public static function find_attribute( array $attributes, string $configured, array $aliases ) {

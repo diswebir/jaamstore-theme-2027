@@ -73,8 +73,8 @@ final class HomepageResolver {
 			'side_banners' => self::resolve_side_banners( isset( $h['side_banners'] ) && is_array( $h['side_banners'] ) ? $h['side_banners'] : array() ),
 			'categories'   => self::resolve_category_row( isset( $h['category_row'] ) && is_array( $h['category_row'] ) ? $h['category_row'] : array() ),
 			'rails'        => array(
-				'rail1'       => self::resolve_rail( isset( $h['rail1'] ) && is_array( $h['rail1'] ) ? $h['rail1'] : array() ),
-				'rail2'       => self::resolve_rail( isset( $h['rail2'] ) && is_array( $h['rail2'] ) ? $h['rail2'] : array() ),
+				'rail1' => self::resolve_rail( isset( $h['rail1'] ) && is_array( $h['rail1'] ) ? $h['rail1'] : array() ),
+				'rail2' => self::resolve_rail( isset( $h['rail2'] ) && is_array( $h['rail2'] ) ? $h['rail2'] : array() ),
 			),
 			'decision' => self::resolve_decision( isset( $h['decision'] ) && is_array( $h['decision'] ) ? $h['decision'] : array() ),
 			'brands'   => self::resolve_brands( isset( $h['brands'] ) && is_array( $h['brands'] ) ? $h['brands'] : array() ),

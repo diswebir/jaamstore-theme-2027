@@ -62,8 +62,8 @@ class CatalogController {
 			'jaamstore/v1',
 			'/catalog',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( __CLASS__, 'handle_catalog' ),
+				'methods'  => 'GET',
+				'callback' => array( __CLASS__, 'handle_catalog' ),
 				'permission_callback' => static function (): bool {
 					return true;
 				},

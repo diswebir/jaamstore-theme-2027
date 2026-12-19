@@ -59,8 +59,8 @@ class OrdersController {
 					'permission_callback' => $permission,
 					'args'                => array(
 						'code'               => array(
-							'type'              => 'string',
-							'default'           => '',
+							'type'    => 'string',
+							'default' => '',
 						),
 						'phone'    => array(
 							'type'    => 'string',

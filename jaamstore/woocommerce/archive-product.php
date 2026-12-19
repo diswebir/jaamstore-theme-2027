@@ -254,9 +254,9 @@ $count_html = (string) ob_get_clean();
 						'action'    => $base,
 						'clear_url' => $clear_url,
 						'keep'      => array(
-							'q'        => $q,
-							'sort'     => 'default' === $sort ? '' : $sort,
-							'view'     => $is_list ? 'list' : '',
+							'q'    => $q,
+							'sort' => 'default' === $sort ? '' : $sort,
+							'view' => $is_list ? 'list' : '',
 						),
 						'mobile'    => false,
 					)
@@ -444,9 +444,9 @@ get_template_part(
 		'action'    => $base,
 		'clear_url' => $clear_url,
 		'keep'      => array(
-			'q'        => $q,
-			'sort'     => 'default' === $sort ? '' : $sort,
-			'view'     => $is_list ? 'list' : '',
+			'q'    => $q,
+			'sort' => 'default' === $sort ? '' : $sort,
+			'view' => $is_list ? 'list' : '',
 		),
 		'mobile'    => true,
 	)

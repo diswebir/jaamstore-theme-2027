@@ -434,11 +434,11 @@ final class OptionsSanitizer {
 						'auto_category_id' => isset( $row['auto_category_id'] ) ? self::id_value( $row['auto_category_id'] ) : 0,
 						'columns'          => $columns,
 						'promo'            => array(
-							'label'           => isset( $promo_in['label'] ) ? self::text( $promo_in['label'] ) : '',
-							'title'           => isset( $promo_in['title'] ) ? self::text( $promo_in['title'] ) : '',
-							'image'           => isset( $promo_in['image'] ) ? self::sanitize_image_value( $promo_in['image'] ) : '',
-							'style'           => $promo_style,
-							'href'            => isset( $promo_in['href'] ) ? self::url( $promo_in['href'] ) : '',
+							'label' => isset( $promo_in['label'] ) ? self::text( $promo_in['label'] ) : '',
+							'title' => isset( $promo_in['title'] ) ? self::text( $promo_in['title'] ) : '',
+							'image' => isset( $promo_in['image'] ) ? self::sanitize_image_value( $promo_in['image'] ) : '',
+							'style' => $promo_style,
+							'href'  => isset( $promo_in['href'] ) ? self::url( $promo_in['href'] ) : '',
 						),
 					);
 				}
@@ -708,9 +708,9 @@ final class OptionsSanitizer {
 			'slides'         => $slides,
 			'side_banners'   => $side_banners,
 			'category_row'   => array(
-				'enabled'       => self::bool_value( $cat_in, 'enabled', 1, $from_form ),
-				'mode'          => isset( $cat_in['mode'] ) && 'manual' === self::key( $cat_in['mode'] ) ? 'manual' : 'auto',
-				'items'         => $cat_items,
+				'enabled' => self::bool_value( $cat_in, 'enabled', 1, $from_form ),
+				'mode'    => isset( $cat_in['mode'] ) && 'manual' === self::key( $cat_in['mode'] ) ? 'manual' : 'auto',
+				'items'   => $cat_items,
 			),
 			'rail1'       => self::sanitize_rail( $rail1_in, $default['rail1'], $from_form ),
 			'decision'    => array(
@@ -835,10 +835,10 @@ final class OptionsSanitizer {
 
 		return array(
 			'attribute_map' => array(
-				'brand'        => $map_field( 'brand' ),
-				'storage'      => $map_field( 'storage' ),
-				'ram'          => $map_field( 'ram' ),
-				'color'        => $map_field( 'color' ),
+				'brand'   => $map_field( 'brand' ),
+				'storage' => $map_field( 'storage' ),
+				'ram'     => $map_field( 'ram' ),
+				'color'   => $map_field( 'color' ),
 			),
 			'spec_groups'  => $spec_groups,
 			'daily_price'  => array(

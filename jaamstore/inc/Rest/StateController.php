@@ -83,8 +83,8 @@ class StateController {
 				'permission_callback' => $permission,
 				'args'                => array(
 					'ids'                => array(
-						'type'              => 'string',
-						'default'           => '',
+						'type'    => 'string',
+						'default' => '',
 					),
 				),
 			)

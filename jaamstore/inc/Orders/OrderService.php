@@ -235,6 +235,7 @@ final class OrderService {
 	 * @param string                                                        $phone Phone.
 	 * @param string                                                        $address Address.
 	 * @param array<int,array{id:int,name:string,price:float,quantity:int}> $items Items.
+	 * @return int|\WP_Error شناسه سفارش یا خطا.
 	 * @param float                                                         $total Total.
 	 * @param string                                                        $code Code.
 	 * @param int                                                           $customer_id Customer id.

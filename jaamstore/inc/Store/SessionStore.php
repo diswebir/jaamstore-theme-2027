@@ -291,6 +291,7 @@ final class SessionStore {
 	 * @param array<mixed>       $data Data.
 	 * @param callable(int):bool $exists محصول منتشرشده وجود دارد؟.
 	 * @param callable(int):bool $can_order محصول قابل سفارش است؟.
+	 * @return array{favorites:int[],compare:int[],cart:array<int,array{id:int,quantity:int}>}
 	 */
 	public static function normalize_refs( array $data, callable $exists, callable $can_order ): array {
 		$ids   = static function ( $refs, int $limit ) use ( $exists ): array {

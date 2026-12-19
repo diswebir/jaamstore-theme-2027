@@ -120,10 +120,10 @@ final class OptionsDefaults {
 			'homepage'       => self::default_homepage(),
 			'shop'           => array(
 				'attribute_map' => array(
-					'brand'        => '',
-					'storage'      => '',
-					'ram'          => '',
-					'color'        => '',
+					'brand'   => '',
+					'storage' => '',
+					'ram'     => '',
+					'color'   => '',
 				),
 				'spec_groups'  => AttributeMapper::default_spec_groups(),
 				'daily_price'  => array(
@@ -427,8 +427,8 @@ final class OptionsDefaults {
 				),
 			),
 			'category_row' => array(
-				'enabled'     => 1,
-				'mode'        => 'manual',
+				'enabled' => 1,
+				'mode'    => 'manual',
 				'items'       => array(
 					array(
 						'label' => 'گوشی موبایل',

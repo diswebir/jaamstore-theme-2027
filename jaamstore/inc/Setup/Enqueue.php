@@ -172,8 +172,8 @@ class Enqueue {
 			'jaamstore-navigation',
 			'jaamNav',
 			array(
-				'restUrl'      => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/catalog' ) : '/wp-json/jaamstore/v1/catalog',
-				'shopUrl'      => function_exists( 'jaam_page_url' ) ? jaam_page_url( 'shop', '/shop' ) : home_url( '/shop' ),
+				'restUrl' => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/catalog' ) : '/wp-json/jaamstore/v1/catalog',
+				'shopUrl' => function_exists( 'jaam_page_url' ) ? jaam_page_url( 'shop', '/shop' ) : home_url( '/shop' ),
 				'i18n'         => array(
 					'loading'     => __( 'در حال جستجو…', 'jaamstore' ),
 					'retry'       => __( 'تلاش دوباره', 'jaamstore' ),
@@ -301,8 +301,8 @@ class Enqueue {
 			array(
 				// nonce پنل فقط برای دارندگان manage_options لوکالایز می‌شود؛ صفحات
 				// ویرایش محصول/نوشته برای کاربران کم‌اختیارتر nonce معتبر نمی‌گیرند.
-				'nonce'           => current_user_can( 'manage_options' ) ? wp_create_nonce( 'jaam_admin_nonce' ) : '',
-				'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
+				'nonce'   => current_user_can( 'manage_options' ) ? wp_create_nonce( 'jaam_admin_nonce' ) : '',
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'i18n'            => array(
 					'saving'         => __( 'در حال ذخیره…', 'jaamstore' ),
 					'saved'          => __( 'ذخیره شد.', 'jaamstore' ),

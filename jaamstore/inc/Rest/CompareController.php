@@ -48,8 +48,8 @@ class CompareController {
 			'jaamstore/v1',
 			'/compare',
 			array(
-				'methods'             => 'GET',
-				'callback'            => array( __CLASS__, 'handle_compare' ),
+				'methods'  => 'GET',
+				'callback' => array( __CLASS__, 'handle_compare' ),
 				'permission_callback' => static function (): bool {
 					return true;
 				},

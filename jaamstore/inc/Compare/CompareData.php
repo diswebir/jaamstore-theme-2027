@@ -165,7 +165,7 @@ final class CompareData {
 	/**
 	 * سطرهای یک گروه: مقدار هر محصول + فلگ تفاوت.
 	 *
-	 * @param array                          $keys Keys.
+	 * @param array<int,string>             $keys Keys.
 	 * @param array<int,array<string,mixed>> $products خلاصه‌های آماده‌شده.
 	 * @param array<int,array<string,mixed>> $dtos DTOهای کامل (برای specs).
 	 * @return array<int,array{key:string,values:string[],differs:bool}>
