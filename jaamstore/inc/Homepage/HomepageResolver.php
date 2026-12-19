@@ -76,10 +76,10 @@ final class HomepageResolver {
 				'rail1' => self::resolve_rail( isset( $h['rail1'] ) && is_array( $h['rail1'] ) ? $h['rail1'] : array() ),
 				'rail2' => self::resolve_rail( isset( $h['rail2'] ) && is_array( $h['rail2'] ) ? $h['rail2'] : array() ),
 			),
-			'decision' => self::resolve_decision( isset( $h['decision'] ) && is_array( $h['decision'] ) ? $h['decision'] : array() ),
-			'brands'   => self::resolve_brands( isset( $h['brands'] ) && is_array( $h['brands'] ) ? $h['brands'] : array() ),
-			'magazine' => self::resolve_magazine( isset( $h['magazine'] ) && is_array( $h['magazine'] ) ? $h['magazine'] : array() ),
-			'benefits' => self::resolve_benefits( isset( $h['benefits'] ) && is_array( $h['benefits'] ) ? $h['benefits'] : array() ),
+			'decision'     => self::resolve_decision( isset( $h['decision'] ) && is_array( $h['decision'] ) ? $h['decision'] : array() ),
+			'brands'       => self::resolve_brands( isset( $h['brands'] ) && is_array( $h['brands'] ) ? $h['brands'] : array() ),
+			'magazine'     => self::resolve_magazine( isset( $h['magazine'] ) && is_array( $h['magazine'] ) ? $h['magazine'] : array() ),
+			'benefits'     => self::resolve_benefits( isset( $h['benefits'] ) && is_array( $h['benefits'] ) ? $h['benefits'] : array() ),
 		);
 	}
 
@@ -282,7 +282,7 @@ final class HomepageResolver {
 		$compare = isset( $decision['compare'] ) && is_array( $decision['compare'] ) ? $decision['compare'] : array();
 		$price   = isset( $decision['price'] ) && is_array( $decision['price'] ) ? $decision['price'] : array();
 		return array(
-			'compare'     => array(
+			'compare' => array(
 				'title'      => self::str( $compare['title'] ?? '' ),
 				'text'       => self::str( $compare['text'] ?? '' ),
 				'link_text'  => self::str( $compare['link_text'] ?? '' ),
@@ -290,7 +290,7 @@ final class HomepageResolver {
 				'image2_url' => StudioPresets::resolve_image_value( self::str( $compare['image2'] ?? '' ) ),
 				'url'        => self::url( self::str( $compare['url'] ?? '' ) ),
 			),
-			'price'      => array(
+			'price'   => array(
 				'title'     => self::str( $price['title'] ?? '' ),
 				'text'      => self::str( $price['text'] ?? '' ),
 				'link_text' => self::str( $price['link_text'] ?? '' ),

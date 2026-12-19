@@ -307,9 +307,9 @@ class CollectionQuery {
 		do {
 			$args['paged'] = $paged;
 			$query         = new \WP_Query( $args ); // phpcs:ignore WordPress.DB.SlowDBQuery -- مسیر fallback کاتالوگ بدون ایندکس (رجوع به داک‌بلاک فایل).
-			$batch       = array_map( 'intval', (array) $query->posts );
-			$ids         = array_merge( $ids, $batch );
-			$batch_count = count( $batch );
+			$batch         = array_map( 'intval', (array) $query->posts );
+			$ids           = array_merge( $ids, $batch );
+			$batch_count   = count( $batch );
 			++$paged;
 		} while ( self::ID_CHUNK === $batch_count );
 		return $ids;
@@ -870,10 +870,10 @@ class CollectionQuery {
 		}
 
 		$base_args = array(
-			'post_type'     => 'product',
-			'post_status'   => 'publish',
-			'fields'        => 'ids',
-			'no_found_rows' => false,
+			'post_type'              => 'product',
+			'post_status'            => 'publish',
+			'fields'                 => 'ids',
+			'no_found_rows'          => false,
 			// خروجی فقط شناسه است؛ prime کش متا/ترم در WP_Query بیهوده است (متا برای برش صفحه و facets جدا prime می‌شود).
 			'update_post_meta_cache' => false,
 			'update_post_term_cache' => false,

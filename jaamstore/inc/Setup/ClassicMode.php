@@ -112,7 +112,7 @@ class ClassicMode {
 		$init['language']       = 'fa';
 		$init['body_class']     = 'jaam-classic-editor';
 		// سرفصل‌های آماده برای مقالات مجله و توضیحات محصول (H2/H3 مبنای TOC فاز ۷ است).
-		$init['block_formats'] = 'بند=p; تیتر اصلی=h2; تیتر فرعی=h3; نقل قول=blockquote';
+		$init['block_formats']  = 'بند=p; تیتر اصلی=h2; تیتر فرعی=h3; نقل قول=blockquote';
 		return $init;
 	}
 }

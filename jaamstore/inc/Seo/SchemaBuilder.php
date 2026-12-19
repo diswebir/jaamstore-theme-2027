@@ -311,9 +311,9 @@ final class SchemaBuilder {
 		}
 
 		$schema = array(
-			'@context' => 'https://schema.org',
-			'@type'    => 'Article',
-			'headline' => $title,
+			'@context'         => 'https://schema.org',
+			'@type'            => 'Article',
+			'headline'         => $title,
 			'mainEntityOfPage' => array(
 				'@type' => 'WebPage',
 				'@id'   => function_exists( 'get_permalink' ) ? (string) get_permalink( $post_id ) : '',
@@ -356,8 +356,8 @@ final class SchemaBuilder {
 					continue;
 				}
 				$entities[] = array(
-					'@type' => 'Question',
-					'name'  => $question,
+					'@type'          => 'Question',
+					'name'           => $question,
 					'acceptedAnswer' => array(
 						'@type' => 'Answer',
 						'text'  => $answer,

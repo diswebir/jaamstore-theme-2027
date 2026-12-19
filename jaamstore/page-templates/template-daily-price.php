@@ -22,7 +22,7 @@ $shop_settings = OptionsStorage::get_section( 'shop' );
 $daily         = isset( $shop_settings['daily_price'] ) && is_array( $shop_settings['daily_price'] ) ? $shop_settings['daily_price'] : array();
 $contact       = OptionsStorage::get_section( 'contact' );
 
-$per_page = isset( $daily['per_page'] ) ? max( 1, min( 500, (int) $daily['per_page'] ) ) : 100;
+$per_page    = isset( $daily['per_page'] ) ? max( 1, min( 500, (int) $daily['per_page'] ) ) : 100;
 $banner_text = trim( (string) ( $daily['banner_text'] ?? '' ) );
 
 // لیست قیمت روز فقط کالاهای قابل سفارش را نشان می‌دهد (عین daily رفرنس:
@@ -45,10 +45,10 @@ $page     = isset( $result['page'] ) ? (int) $result['page'] : 1;
 $pages    = isset( $result['pages'] ) ? (int) $result['pages'] : 1;
 $brands   = isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : array();
 
-$q = isset( $state['q'] ) ? (string) $state['q'] : '';
+$q              = isset( $state['q'] ) ? (string) $state['q'] : '';
 $brand_selected = (string) ( $state['brand'] ?? '' );
-$sort = (string) ( $state['sort'] ?? 'default' );
-$tel_href = MegaMenuResolver::tel_href( (string) ( $contact['phone'] ?? '' ) );
+$sort           = (string) ( $state['sort'] ?? 'default' );
+$tel_href       = MegaMenuResolver::tel_href( (string) ( $contact['phone'] ?? '' ) );
 
 $base = get_permalink();
 if ( ! is_string( $base ) || '' === $base ) {
@@ -182,12 +182,12 @@ $head_actions = (string) ob_get_clean();
 					</div>
 					<?php
 					foreach ( $products as $product ) {
-						$p_url = (string) ( $product['url'] ?? '#' );
-						$p_name = (string) ( $product['short_name'] ?? ( $product['name'] ?? '' ) );
-						$p_caption = (string) ( $product['caption'] ?? '' );
-						$p_image = (string) ( $product['image'] ?? '' );
+						$p_url      = (string) ( $product['url'] ?? '#' );
+						$p_name     = (string) ( $product['short_name'] ?? ( $product['name'] ?? '' ) );
+						$p_caption  = (string) ( $product['caption'] ?? '' );
+						$p_image    = (string) ( $product['image'] ?? '' );
 						$p_fallback = (string) ( $product['fallback_image'] ?? '' );
-						$p_price = (float) ( $product['price'] ?? 0 );
+						$p_price    = (float) ( $product['price'] ?? 0 );
 						?>
 					<div class="daily-line">
 						<a href="<?php echo esc_url( $p_url ); ?>">

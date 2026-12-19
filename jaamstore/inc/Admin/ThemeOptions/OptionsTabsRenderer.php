@@ -329,8 +329,8 @@ trait OptionsTabsRenderer {
 
 		$side          = isset( $o['side_banners'] ) && is_array( $o['side_banners'] ) ? $o['side_banners'] : array();
 		$banner_fields = static function ( string $which, string $heading ) use ( $i, $p, $side ): string {
-			$row          = isset( $side[ $which ] ) && is_array( $side[ $which ] ) ? $side[ $which ] : array();
-			$base         = $p . '[side_banners][' . $which . ']';
+			$row  = isset( $side[ $which ] ) && is_array( $side[ $which ] ) ? $side[ $which ] : array();
+			$base = $p . '[side_banners][' . $which . ']';
 			return '<div class="jaam-subsection"><h3>' . esc_html( $heading ) . '</h3>'
 				. $i->field_text( $base . '[title]', __( 'عنوان دسکتاپ', 'jaamstore' ), self::safe_str( $row['title'] ?? '' ) )
 				. $i->field_text( $base . '[mobile_label]', __( 'برچسب کوتاه موبایل', 'jaamstore' ), self::safe_str( $row['mobile_label'] ?? '' ) )

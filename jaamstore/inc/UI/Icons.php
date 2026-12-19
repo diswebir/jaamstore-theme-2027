@@ -122,9 +122,9 @@ class Icons {
 		'sliders'             => '<path d="M10 8h4" /> <path d="M12 21v-9" /> <path d="M12 8V3" /> <path d="M17 16h4" /> <path d="M19 12V3" /> <path d="M19 21v-5" /> <path d="M3 14h4" /> <path d="M5 10V3" /> <path d="M5 21v-7" />',
 		'circle-help'         => '<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" />',
 
-		'clock-3' => '<circle cx="12" cy="12" r="10" /> <path d="M12 6v6h4" />',
-		'trash-2' => '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
-		'share-2' => '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
+		'clock-3'             => '<circle cx="12" cy="12" r="10" /> <path d="M12 6v6h4" />',
+		'trash-2'             => '<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
+		'share-2'             => '<circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />',
 	);
 
 	/**
@@ -226,9 +226,9 @@ class Icons {
 		'sliders'             => 'اسلایدرها',
 		'circle-help'         => 'راهنما',
 
-		'clock-3' => 'ساعت',
-		'trash-2' => 'حذف',
-		'share-2' => 'اشتراک',
+		'clock-3'             => 'ساعت',
+		'trash-2'             => 'حذف',
+		'share-2'             => 'اشتراک',
 	);
 
 	/** ساختار مسیر لوگ جنگی برند — عین کامپوننت Brand در رفرنس (navigation.tsx). */

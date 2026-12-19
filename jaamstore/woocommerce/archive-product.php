@@ -47,13 +47,13 @@ if ( $per_page < 1 ) {
 }
 $raw['limit'] = $per_page;
 
-$result = CollectionQuery::query( $raw );
-$state = CollectionQuery::normalize_params( $raw );
+$result   = CollectionQuery::query( $raw );
+$state    = CollectionQuery::normalize_params( $raw );
 $products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : array();
-$total = isset( $result['total'] ) ? (int) $result['total'] : 0;
-$page = isset( $result['page'] ) ? (int) $result['page'] : 1;
-$pages = isset( $result['pages'] ) ? (int) $result['pages'] : 1;
-$facets = array(
+$total    = isset( $result['total'] ) ? (int) $result['total'] : 0;
+$page     = isset( $result['page'] ) ? (int) $result['page'] : 1;
+$pages    = isset( $result['pages'] ) ? (int) $result['pages'] : 1;
+$facets   = array(
 	'brands'  => isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : array(),
 	'storage' => isset( $result['storage'] ) && is_array( $result['storage'] ) ? $result['storage'] : array(),
 	'ram'     => isset( $result['ram'] ) && is_array( $result['ram'] ) ? $result['ram'] : array(),

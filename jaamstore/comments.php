@@ -70,12 +70,12 @@ if ( post_password_required() ) {
 				esc_html__( 'وارد شده‌اید با نام %s.', 'jaamstore' ),
 				'<a href="' . esc_url( admin_url( 'profile.php' ) ) . '">' . esc_html( wp_get_current_user()->display_name ) . '</a>'
 			) . '</p>',
-			'must_log_in'          => '<p class="must-log-in">' . sprintf(
+			'must_log_in'       => '<p class="must-log-in">' . sprintf(
 				/* translators: %s: URL صفحه ورود */
 				esc_html__( 'برای دیدگاه گذاشتن باید <a href="%s">وارد شوید</a>.', 'jaamstore' ),
 				esc_url( wp_login_url( get_permalink() ) )
 			) . '</p>',
-			'login_required'       => true,
+			'login_required'    => true,
 		)
 	);
 	?>

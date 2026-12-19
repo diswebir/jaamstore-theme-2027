@@ -315,8 +315,8 @@ final class OrderService {
 							'value' => $code,
 						),
 					),
-					'limit'  => 10,
-					'return' => 'ids',
+					'limit'      => 10,
+					'return'     => 'ids',
 				)
 			);
 			foreach ( (array) $ids as $id ) {

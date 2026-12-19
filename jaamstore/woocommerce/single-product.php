@@ -34,9 +34,9 @@ if ( '' === $shop_url ) {
 	$shop_url = home_url( '/shop' );
 }
 
-$brand = (string) ( $dto['brand'] ?? '' );
+$brand     = (string) ( $dto['brand'] ?? '' );
 $brand_url = '' !== $brand ? add_query_arg( 'brand', $brand, $shop_url ) : '';
-$sku = (string) ( $dto['sku'] ?? '' );
+$sku       = (string) ( $dto['sku'] ?? '' );
 if ( '' === $sku ) {
 	$sku = (string) $product->get_id();
 }
@@ -44,19 +44,19 @@ $title = (string) ( $dto['short_name'] ?? '' );
 if ( '' === $title ) {
 	$title = (string) $dto['name'];
 }
-$caption = (string) ( $dto['caption'] ?? '' );
+$caption           = (string) ( $dto['caption'] ?? '' );
 $can_order         = ! empty( $dto['can_order'] );
 $in_stock          = ! empty( $dto['in_stock'] );
 $image_is_original = ! empty( $dto['image_is_original'] );
 
-$phone_raw = (string) ( $contact['phone'] ?? '' );
+$phone_raw   = (string) ( $contact['phone'] ?? '' );
 $tel_href    = MegaMenuResolver::tel_href( $phone_raw );
 $phone_label = MegaMenuResolver::phone_label( $phone_raw );
 
 // گالری: تصویر اصلی + بندانگشتی‌های گالری ووکامرس (اگر بیش از یکی باشد).
-$main_image = (string) ( $dto['image'] ?? '' );
+$main_image     = (string) ( $dto['image'] ?? '' );
 $fallback_image = (string) ( $dto['fallback_image'] ?? '' );
-$gallery = array();
+$gallery        = array();
 if ( method_exists( $product, 'get_gallery_image_ids' ) ) {
 	foreach ( (array) $product->get_gallery_image_ids() as $attachment_id ) {
 		$full  = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'large' ) : '';
@@ -86,8 +86,8 @@ foreach ( (array) ( $dto['details'] ?? array() ) as $row ) {
 $summary = array_slice( $summary, 0, 6 );
 
 // گروه‌های مشخصات و مشخصات خام برای تب‌ها.
-$groups = isset( $dto['groups'] ) && is_array( $dto['groups'] ) ? $dto['groups'] : array();
-$specs = isset( $dto['specs'] ) && is_array( $dto['specs'] ) ? $dto['specs'] : array();
+$groups   = isset( $dto['groups'] ) && is_array( $dto['groups'] ) ? $dto['groups'] : array();
+$specs    = isset( $dto['specs'] ) && is_array( $dto['specs'] ) ? $dto['specs'] : array();
 $warranty = (string) ( $dto['warranty'] ?? '' );
 if ( '' === $warranty && isset( $specs['گارانتی'] ) ) {
 	$warranty = (string) $specs['گارانتی'];
@@ -102,7 +102,7 @@ $colors = isset( $dto['colors'] ) && is_array( $dto['colors'] ) ? $dto['colors']
 
 // محصولات مشابه: خانواده دسته (دسته مادر یا خود دسته) عین relatedProducts
 // رفرنس؛ پالایش/مرتب‌سازی/حذف تکراری تصویر در ProductAdapter::related_from.
-$related = array();
+$related     = array();
 $primary_cat = (string) ( $dto['category'] ?? '' );
 if ( '' !== $primary_cat ) {
 	$family_param = $primary_cat;

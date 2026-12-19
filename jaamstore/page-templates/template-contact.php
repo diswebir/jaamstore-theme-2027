@@ -27,7 +27,7 @@ $map_iframe  = ServicePagesMetaBox::contact_map_iframe( $post_id );
 // کانال‌ها: متاباکس در اولویت؛ وگرنه تب تماس (عین کارت‌های رفرنس).
 $channels = array();
 foreach ( ServicePagesMetaBox::contact_channels( $post_id ) as $channel ) {
-	$url = (string) ( $channel['url'] ?? '' );
+	$url  = (string) ( $channel['url'] ?? '' );
 	$icon = 'headset';
 	if ( 0 === strpos( $url, 'tel:' ) ) {
 		$icon = 'phone';

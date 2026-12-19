@@ -36,7 +36,7 @@ ob_start();
 			<?php foreach ( $badges as $badge ) : ?>
 				<?php
 				$badge_title = (string) ( $badge['title'] ?? '' );
-				$badge_html = (string) ( $badge['html'] ?? '' );
+				$badge_html  = (string) ( $badge['html'] ?? '' );
 				$badge_image = isset( $badge['image'] ) ? StudioPresets::resolve_image_value( $badge['image'] ) : '';
 				?>
 				<div class="license-badge">

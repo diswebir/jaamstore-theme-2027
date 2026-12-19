@@ -14,7 +14,7 @@
 use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
-$step = isset( $args['step'] ) ? max( 0, min( 2, (int) $args['step'] ) ) : 0;
+$step   = isset( $args['step'] ) ? max( 0, min( 2, (int) $args['step'] ) ) : 0;
 $labels = array(
 	__( 'سبد خرید', 'jaamstore' ),
 	__( 'مشخصات تحویل', 'jaamstore' ),

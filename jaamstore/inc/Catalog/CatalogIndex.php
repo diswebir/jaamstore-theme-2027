@@ -302,8 +302,8 @@ final class CatalogIndex {
 		if ( ! $wpdb || $id <= 0 || ! method_exists( $wpdb, 'replace' ) ) {
 			return false;
 		}
-		$now    = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
-		$row    = array(
+		$now = function_exists( 'current_time' ) ? (string) current_time( 'mysql' ) : gmdate( 'Y-m-d H:i:s' );
+		$row = array(
 			'product_id'  => $id,
 			'brand'       => (string) ( $dto['brand'] ?? '' ),
 			'brand_key'   => self::brand_key( (string) ( $dto['brand'] ?? '' ) ),

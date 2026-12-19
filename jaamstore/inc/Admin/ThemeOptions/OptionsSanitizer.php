@@ -712,10 +712,10 @@ final class OptionsSanitizer {
 				'mode'    => isset( $cat_in['mode'] ) && 'manual' === self::key( $cat_in['mode'] ) ? 'manual' : 'auto',
 				'items'   => $cat_items,
 			),
-			'rail1'       => self::sanitize_rail( $rail1_in, $default['rail1'], $from_form ),
-			'decision'    => array(
-				'enabled'    => self::bool_value( $dec_in, 'enabled', 1, $from_form ),
-				'compare'    => array(
+			'rail1'          => self::sanitize_rail( $rail1_in, $default['rail1'], $from_form ),
+			'decision'       => array(
+				'enabled' => self::bool_value( $dec_in, 'enabled', 1, $from_form ),
+				'compare' => array(
 					'title'     => isset( $compare_in['title'] ) ? self::text( $compare_in['title'] ) : $default['decision']['compare']['title'],
 					'text'      => isset( $compare_in['text'] ) ? self::text( $compare_in['text'] ) : $default['decision']['compare']['text'],
 					'link_text' => isset( $compare_in['link_text'] ) ? self::text( $compare_in['link_text'] ) : $default['decision']['compare']['link_text'],
@@ -723,7 +723,7 @@ final class OptionsSanitizer {
 					'image2'    => isset( $compare_in['image2'] ) ? self::sanitize_image_value( $compare_in['image2'] ) : $default['decision']['compare']['image2'],
 					'url'       => isset( $compare_in['url'] ) ? self::url( $compare_in['url'] ) : $default['decision']['compare']['url'],
 				),
-				'price'      => array(
+				'price'   => array(
 					'title'     => isset( $price_in['title'] ) ? self::text( $price_in['title'] ) : $default['decision']['price']['title'],
 					'text'      => isset( $price_in['text'] ) ? self::text( $price_in['text'] ) : $default['decision']['price']['text'],
 					'link_text' => isset( $price_in['link_text'] ) ? self::text( $price_in['link_text'] ) : $default['decision']['price']['link_text'],
@@ -731,7 +731,7 @@ final class OptionsSanitizer {
 					'url'       => isset( $price_in['url'] ) ? self::url( $price_in['url'] ) : $default['decision']['price']['url'],
 				),
 			),
-			'brands'              => array(
+			'brands'         => array(
 				'enabled'            => self::bool_value( $brands_in, 'enabled', 1, $from_form ),
 				'title'              => isset( $brands_in['title'] ) ? self::text( $brands_in['title'] ) : $default['brands']['title'],
 				'url'                => isset( $brands_in['url'] ) ? self::url( $brands_in['url'] ) : $default['brands']['url'],
@@ -739,8 +739,8 @@ final class OptionsSanitizer {
 				'parent_category_id' => isset( $brands_in['parent_category_id'] ) ? self::id_value( $brands_in['parent_category_id'] ) : 0,
 				'items'              => $brands_items,
 			),
-			'rail2'        => self::sanitize_rail( $rail2_in, $default['rail2'], $from_form ),
-			'magazine'     => array(
+			'rail2'          => self::sanitize_rail( $rail2_in, $default['rail2'], $from_form ),
+			'magazine'       => array(
 				'enabled'     => self::bool_value( $mag_in, 'enabled', 1, $from_form ),
 				'title'       => isset( $mag_in['title'] ) ? self::text( $mag_in['title'] ) : $default['magazine']['title'],
 				'count'       => $mag_count,
@@ -840,8 +840,8 @@ final class OptionsSanitizer {
 				'ram'     => $map_field( 'ram' ),
 				'color'   => $map_field( 'color' ),
 			),
-			'spec_groups'  => $spec_groups,
-			'daily_price'  => array(
+			'spec_groups'   => $spec_groups,
+			'daily_price'   => array(
 				'category_id' => isset( $daily_in['category_id'] ) ? self::id_value( $daily_in['category_id'] ) : 0,
 				'per_page'    => $per_page,
 				'banner_text' => isset( $daily_in['banner_text'] ) ? self::text( $daily_in['banner_text'] ) : '',

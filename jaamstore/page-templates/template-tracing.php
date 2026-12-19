@@ -15,7 +15,7 @@ get_header();
 // کد پیش‌فرض از لینک موفقیت (?code=JM...) — فقط برای مقدار اولیه input.
 $default_code = '';
 if ( isset( $_GET['code'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- فقط خواندن مقدار اولیه فرم عمومی است.
-	$raw_code = wp_unslash( $_GET['code'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- بلافاصله sanitize می‌شود.
+	$raw_code     = wp_unslash( $_GET['code'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- بلافاصله sanitize می‌شود.
 	$default_code = function_exists( 'sanitize_text_field' )
 		? sanitize_text_field( (string) $raw_code )
 		: trim( (string) $raw_code );

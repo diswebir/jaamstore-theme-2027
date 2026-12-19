@@ -288,8 +288,8 @@ class ProductMetaBox {
 		$caption    = isset( $_POST['_jaam_caption'] ) && ! is_array( $_POST['_jaam_caption'] ) ? sanitize_text_field( wp_unslash( $_POST['_jaam_caption'] ) ) : '';
 		$price_mode = isset( $_POST['_jaam_price_mode'] ) && ! is_array( $_POST['_jaam_price_mode'] ) ? sanitize_text_field( wp_unslash( $_POST['_jaam_price_mode'] ) ) : 'auto';
 		$colors     = isset( $_POST['_jaam_colors'] ) && is_array( $_POST['_jaam_colors'] ) ? self::sanitize_colors( wp_unslash( $_POST['_jaam_colors'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- پاک‌سازی تک‌تک فیلدها در sanitize_colors انجام می‌شود.
-		$warranty = isset( $_POST['_jaam_warranty'] ) && ! is_array( $_POST['_jaam_warranty'] ) ? sanitize_text_field( wp_unslash( $_POST['_jaam_warranty'] ) ) : '';
-		$in_box   = isset( $_POST['_jaam_in_box'] ) && ! is_array( $_POST['_jaam_in_box'] ) ? sanitize_text_field( wp_unslash( $_POST['_jaam_in_box'] ) ) : '';
+		$warranty   = isset( $_POST['_jaam_warranty'] ) && ! is_array( $_POST['_jaam_warranty'] ) ? sanitize_text_field( wp_unslash( $_POST['_jaam_warranty'] ) ) : '';
+		$in_box     = isset( $_POST['_jaam_in_box'] ) && ! is_array( $_POST['_jaam_in_box'] ) ? sanitize_text_field( wp_unslash( $_POST['_jaam_in_box'] ) ) : '';
 
 		update_post_meta( $post_id, '_jaam_short_name', $short_name );
 		update_post_meta( $post_id, '_jaam_caption', $caption );

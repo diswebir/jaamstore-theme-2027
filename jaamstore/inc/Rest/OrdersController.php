@@ -58,11 +58,11 @@ class OrdersController {
 					'callback'            => array( __CLASS__, 'handle_tracking' ),
 					'permission_callback' => $permission,
 					'args'                => array(
-						'code'               => array(
+						'code'  => array(
 							'type'    => 'string',
 							'default' => '',
 						),
-						'phone'    => array(
+						'phone' => array(
 							'type'    => 'string',
 							'default' => '',
 						),

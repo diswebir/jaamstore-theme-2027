@@ -82,7 +82,7 @@ class StateController {
 				'callback'            => array( __CLASS__, 'handle_products' ),
 				'permission_callback' => $permission,
 				'args'                => array(
-					'ids'                => array(
+					'ids' => array(
 						'type'    => 'string',
 						'default' => '',
 					),

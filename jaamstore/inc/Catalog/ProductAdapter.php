@@ -181,8 +181,8 @@ class ProductAdapter {
 
 		$progress            = self::rebuild_progress();
 		$progress['indexed'] = (int) ( $progress['indexed'] ?? 0 ) + $count;
-		$progress['paged'] = $next_paged;
-		$total             = (int) $progress['indexed'];
+		$progress['paged']   = $next_paged;
+		$total               = (int) $progress['indexed'];
 		if ( $done ) {
 			$progress = array(
 				'paged'   => 1,
