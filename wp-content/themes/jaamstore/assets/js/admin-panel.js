@@ -295,7 +295,7 @@
       sync(); baseline = hidden.value; hidden.disabled = false; ready = true; dirty.delete(key); markDirty();
     }
     render(structuredClone(initial));
-    editors.set(key,{render,hidden});
+    editors.set(key,{render,hidden,schema});
     if (key === 'category' && document.querySelector('#addtag')) {
       $(document).ajaxComplete((_,xhr,settings) => {
         if (String(settings.data).includes('action=add-tag') && xhr.responseXML?.querySelector('term_id,term') && !xhr.responseXML.querySelector('wp_error')) render(structuredClone(initial));
@@ -362,7 +362,13 @@
         }
         const {settings:data,revision} = await request(op,{tab,json});
         const keys = op === 'import' ? [...editors.keys()] : [tab];
-        if (!revision || typeof revision !== 'string' || keys.some(key => !data?.[key] || typeof data[key] !== 'object'))
+        if (!revision || typeof revision !== 'string' || keys.some(key => {
+          const tabData = data?.[key];
+          const {schema} = editors.get(key);
+          return !tabData || typeof tabData !== 'object' || Array.isArray(tabData) ||
+            Object.keys(schema).some(field => !Object.hasOwn(tabData, field)) ||
+            (key === 'home' && Object.keys(tabData).some(field => !Object.hasOwn(schema, field)));
+        }))
           throw Error(__('پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید.','jaamstore'));
         config.revision = revision;
         for (const key of op === 'import' ? Object.keys(data) : [tab]) editors.get(key)?.render(data[key]);

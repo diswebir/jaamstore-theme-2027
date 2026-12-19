@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, renameSync, rmSync, readdirSync } from 'node:fs';
+import { mkdtempSync, renameSync, statSync, rmSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -19,7 +19,8 @@ function files(directory) {
 }
 const entries = files('jaamstore').sort();
 for (const required of ['style.css', 'index.php', 'functions.php', 'languages/jaamstore.pot']) {
-  if (!entries.includes(join('jaamstore', required))) throw Error(`Missing theme file: ${required}`);
+  const name = join('jaamstore', required);
+  if (!entries.includes(name) || !statSync(join(cwd, name)).size) throw Error(`Missing theme file: ${required}`);
 }
 // Stage on the same filesystem so a failed build cannot replace the last good package.
 const stage = mkdtempSync(join(root, '.jaam-zip-'));

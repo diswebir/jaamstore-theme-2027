@@ -466,7 +466,7 @@ msgstr ""
 msgid "تنظیمات"
 msgstr ""
 
-#: assets/js/admin-panel.js:370
+#: assets/js/admin-panel.js:376
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr ""
 
@@ -1736,7 +1736,7 @@ msgstr ""
 msgid "پاسخ"
 msgstr ""
 
-#: assets/js/admin-panel.js:24 assets/js/admin-panel.js:366
+#: assets/js/admin-panel.js:24 assets/js/admin-panel.js:372
 msgid "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 msgstr ""
 

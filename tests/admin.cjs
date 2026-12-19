@@ -54,9 +54,9 @@ assert.match(one('[data-tab=brand] .jaam-fields > input').value, /store\//);
   const hidden = one('[data-tab=brand] .jaam-fields > input');
   const original = hidden.value;
   w.JaamAdmin.revision = 'original';
-  for (const ok of [false, true]) {
+  for (const [ok, settings] of [[false, {brand:JSON.parse(original)}], [true, {}], [true, {brand:[]}], [true, {brand:{}}]]) {
     w.fetch = async () => ({ ok, json: async () => ({ success: true, data: {
-      revision: 'unexpected', settings: ok ? {} : { brand: JSON.parse(original) },
+      revision: 'unexpected', settings,
     } }) });
     await one('[data-tab=brand] [data-tool=save]').onclick();
     assert.equal(w.JaamAdmin.revision, 'original');
@@ -64,5 +64,8 @@ assert.match(one('[data-tab=brand] .jaam-fields > input').value, /store\//);
     assert.equal(one('.j-layout').inert, false);
     assert.equal(one('.j-status').hidden, false);
   }
+  w.fetch = async () => ({ok:true, json:async () => ({success:true, data:{revision:"saved", settings:{brand:JSON.parse(original)}}})});
+  await one("[data-tab=brand] [data-tool=save]").onclick();
+  assert.equal(w.JaamAdmin.revision, "saved");
   console.log('Seven tabs, serialized home order, gallery and failed saves OK');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());

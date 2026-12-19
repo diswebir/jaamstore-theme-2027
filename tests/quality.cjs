@@ -17,7 +17,7 @@ const variant = {
   max_qty: 2,
 };
 $('form').dataset.product_variations = JSON.stringify([
-  null, {}, { ...variant, attributes: {}, variation_is_active: false },
+  null, {}, { ...variant, attributes: [], variation_id: 99 }, { ...variant, attributes: {}, variation_is_active: false },
   variant,
   { ...variant, attributes: { attribute_color: 'blue' }, variation_id: 13, is_in_stock: false },
 ]);
@@ -35,6 +35,9 @@ assert.ok(!buy.disabled);
 assert.equal($('.color-options button').getAttribute('aria-pressed'), 'true');
 $('.color-options button:last-child').click();
 assert.ok(buy.disabled);
+$('select').value = '';
+$('select').dispatchEvent(new w.Event('change', { bubbles:true }));
+assert.equal($('[name=quantity]').max, '');
 $('.reset_variations').click();
 assert.equal($('.price').textContent, 'base');
 assert.equal($('[name=variation_id]').value, '0');

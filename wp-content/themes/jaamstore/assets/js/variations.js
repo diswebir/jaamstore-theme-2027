@@ -5,7 +5,8 @@ for (const form of document.querySelectorAll('.variations_form')) {
   try { variants = JSON.parse(form.dataset.product_variations || 'false'); }
   catch { variants = false; }
   const validVariant = v => Number.isSafeInteger(v?.variation_id) && v.variation_id > 0 &&
-    v.attributes && typeof v.attributes === 'object';
+    v.attributes && typeof v.attributes === 'object' && !Array.isArray(v.attributes) &&
+    Object.values(v.attributes).every(value => typeof value === 'string');
   if (Array.isArray(variants)) variants = variants.filter(validVariant);
   else variants = false;
   const summary = form.closest('.summary');
@@ -77,6 +78,10 @@ for (const form of document.querySelectorAll('.variations_form')) {
     submit.disabled = true;
     submit.classList.add('disabled');
     id.value = '0';
+    if (quantity) {
+      quantity.min = initialQuantity.min;
+      quantity.max = initialQuantity.max;
+    }
     status.textContent = '';
     status.setAttribute('aria-live', 'polite');
     if (price) price.innerHTML = original;

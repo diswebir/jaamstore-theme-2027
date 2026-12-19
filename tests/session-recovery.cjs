@@ -37,7 +37,7 @@ w.fetch = async (_, options) => {
   await tick();
   assert.deepEqual(seen, [4], 'late recovery must not overwrite a newer edit');
   const key = 'jaam-store-v1';
-  for (const newValue of ['null', '{}', '{"favorites":[null],"compare":[],"cart":[]}']) {
+  for (const newValue of [JSON.stringify(snapshot([2,2])), JSON.stringify({...snapshot([]),compare:snapshot([1,2,3,4,5]).favorites}), 'null', '{}', '{"favorites":[null],"compare":[],"cart":[]}']) {
     w.localStorage.setItem(key, newValue);
     w.dispatchEvent(new w.StorageEvent('storage', { key, newValue }));
     assert.equal(J.data.favorites.length, 4, 'invalid storage event ignored');
@@ -60,5 +60,19 @@ w.fetch = async (_, options) => {
   await tick();
   assert.deepEqual(migrated, { compare: [1,2,3,4] });
   guest.close();
+  const {window: slow} = new JSDOM('<div id="jaam-api" data-user="1" data-api="/api/"></div>', {
+    url:'https://store.test/', runScripts:'outside-only',
+  });
+  let calls = 0;
+  slow.fetch = async (_, options) => {
+    if (++calls === 1) throw Error('offline');
+    return response(options.body ? JSON.parse(options.body).favorites : [1]);
+  };
+  slow.eval(source);
+  slow.jaam.toggle('favorites', {id:2});
+  await tick();
+  assert.equal(calls, 3);
+  assert.deepEqual(Array.from(slow.jaam.data.favorites, p => p.id), [1,2]);
+  slow.close();
   console.log('Session hydration, delayed recovery, malformed storage and links OK');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => w.close());

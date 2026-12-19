@@ -122,9 +122,10 @@ if (config) {
   }
   function validState(next) {
     const product = p => Number.isSafeInteger(p?.id) && p.id > 0;
-    return Array.isArray(next?.favorites) && next.favorites.every(product) &&
-      Array.isArray(next.compare) && next.compare.every(product) &&
-      Array.isArray(next.cart) && next.cart.every(line => product(line?.product) && Number.isFinite(line.quantity));
+    const list = (items, limit) => Array.isArray(items) && items.length <= limit && items.every(product) &&
+      new Set(items.map(p => p.id)).size === items.length;
+    return list(next?.favorites, 100) && list(next.compare, 4) &&
+      Array.isArray(next.cart) && next.cart.every(line => product(line?.product) && Number.isFinite(line.quantity) && line.quantity > 0 && typeof line.key === 'string' && line.key.length > 0);
   }
   function publish(next) {
     if (!validState(next)) throw Error('اطلاعات نامعتبر است');
@@ -173,7 +174,7 @@ if (config) {
   function toggle(name, p) {
     if (!hydrated) {
       pending.push([name, p]);
-      if (!loading) hydrate();
+      if (!loading) hydrate(undefined, false);
       return;
     }
     const items = data[name];
@@ -238,9 +239,15 @@ if (config) {
     }
     if (previous !== config.user) localStorage.removeItem(key);
   } catch {}
-  function hydrate(body) {
+  function hydrate(body, retry = true) {
     loading = true;
-    sync(body).finally(() => { loading = false; });
+    sync(body).finally(() => {
+      loading = false;
+      if (!hydrated && pending.length) {
+        if (retry) hydrate(undefined, false);
+        else pending.length = 0; // Never replay failed clicks during an unrelated later refresh.
+      }
+    });
   }
   hydrate(migrate && Object.keys(migrate).length ? migrate : undefined);
   window.dispatchEvent(new Event('jaam:ready'));

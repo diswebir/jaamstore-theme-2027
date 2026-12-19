@@ -21,6 +21,9 @@ try {
   const files = execFileSync('unzip', ['-Z1',output], { encoding:'utf8' }).trim().split('\n');
   assert.equal(files.length,5);
   assert.ok(files.includes('jaamstore/assets/LICENSE-lucide'));
+  fs.truncateSync(path.join(theme,'index.php'));
+  assert.throws(build, /Missing theme file/);
+  assert.deepEqual(fs.readFileSync(output),archive);
   fs.unlinkSync(path.join(theme,'index.php'));
   assert.throws(build, /Missing theme file/);
   assert.deepEqual(fs.readFileSync(output),archive);
