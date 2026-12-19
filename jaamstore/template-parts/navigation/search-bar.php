@@ -12,7 +12,7 @@
 
 use JaamStore\UI\Icons;
 
-$shop_url  = jaam_page_url( 'shop', '/shop' );
+$shop_url    = jaam_page_url( 'shop', '/shop' );
 $placeholder = (string) jaam_option( 'header', 'search_placeholder', __( 'جستجو در محصولات، برندها و دسته‌بندی‌ها…', 'jaamstore' ) );
 $suggestions = jaam_option( 'header', 'search_suggestions', array() );
 if ( ! is_array( $suggestions ) ) {

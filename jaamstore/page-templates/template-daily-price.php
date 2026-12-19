@@ -19,8 +19,8 @@ use JaamStore\UI\Icons;
 get_header();
 
 $shop_settings = OptionsStorage::get_section( 'shop' );
-$daily = isset( $shop_settings['daily_price'] ) && is_array( $shop_settings['daily_price'] ) ? $shop_settings['daily_price'] : array();
-$contact = OptionsStorage::get_section( 'contact' );
+$daily         = isset( $shop_settings['daily_price'] ) && is_array( $shop_settings['daily_price'] ) ? $shop_settings['daily_price'] : array();
+$contact       = OptionsStorage::get_section( 'contact' );
 
 $per_page = isset( $daily['per_page'] ) ? max( 1, min( 500, (int) $daily['per_page'] ) ) : 100;
 $banner_text = trim( (string) ( $daily['banner_text'] ?? '' ) );
@@ -38,12 +38,12 @@ if ( ! empty( $daily['category_id'] ) ) {
 	$raw['category'] = (string) (int) $daily['category_id'];
 }
 
-$result = CollectionQuery::query( $raw );
-$state = CollectionQuery::normalize_params( $raw );
+$result   = CollectionQuery::query( $raw );
+$state    = CollectionQuery::normalize_params( $raw );
 $products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : array();
-$page = isset( $result['page'] ) ? (int) $result['page'] : 1;
-$pages = isset( $result['pages'] ) ? (int) $result['pages'] : 1;
-$brands = isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : array();
+$page     = isset( $result['page'] ) ? (int) $result['page'] : 1;
+$pages    = isset( $result['pages'] ) ? (int) $result['pages'] : 1;
+$brands   = isset( $result['brands'] ) && is_array( $result['brands'] ) ? $result['brands'] : array();
 
 $q = isset( $state['q'] ) ? (string) $state['q'] : '';
 $brand_selected = (string) ( $state['brand'] ?? '' );
@@ -56,7 +56,7 @@ if ( ! is_string( $base ) || '' === $base ) {
 }
 
 $build_url = static function ( array $changes ) use ( $base, $raw ): string {
-	$params = array();
+	$params   = array();
 	foreach ( array( 'q', 'brand', 'sort' ) as $key ) {
 		if ( isset( $raw[ $key ] ) && '' !== (string) $raw[ $key ] ) {
 			$params[ $key ] = (string) $raw[ $key ];

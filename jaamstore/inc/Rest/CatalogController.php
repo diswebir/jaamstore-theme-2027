@@ -67,7 +67,7 @@ class CatalogController {
 				'permission_callback' => static function (): bool {
 					return true;
 				},
-				'args'                => array(
+				'args'      => array(
 					'q'        => array(
 						'type'    => 'string',
 						'default' => '',
@@ -153,7 +153,7 @@ class CatalogController {
 	/**
 	 * برش DTO محصول به فیلدهای نمایش در نتایج جستجوی زنده (خالص).
 	 *
-	 * @param array<string,mixed> $dto
+	 * @param array<string,mixed> $dto Dto.
 	 * @return array<string,mixed>
 	 */
 	public static function shape_product( array $dto ): array {

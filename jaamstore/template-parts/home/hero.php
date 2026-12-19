@@ -15,7 +15,7 @@
 use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
-$slides = isset( $args['slides'] ) && is_array( $args['slides'] ) ? $args['slides'] : array();
+$slides  = isset( $args['slides'] ) && is_array( $args['slides'] ) ? $args['slides'] : array();
 $banners = isset( $args['side_banners'] ) && is_array( $args['side_banners'] ) ? $args['side_banners'] : array();
 if ( ! $slides && ! $banners ) {
 	return;

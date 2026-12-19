@@ -246,8 +246,8 @@ final class SchemaBuilder {
 	/**
 	 * اسکیمای محصول از DTO ووکامرس. قیمت تومان ×۱۰ = ریال (IRR).
 	 *
-	 * @param array<string,mixed> $dto
-	 * @param string       $url Url.
+	 * @param array<string,mixed> $dto Dto.
+	 * @param string              $url Url.
 	 * @return array<mixed>
 	 */
 	public static function product( array $dto, string $url ): array {
@@ -315,8 +315,8 @@ final class SchemaBuilder {
 			'@type'            => 'Article',
 			'headline'         => $title,
 			'mainEntityOfPage' => array(
-				'@type' => 'WebPage',
-				'@id'   => function_exists( 'get_permalink' ) ? (string) get_permalink( $post_id ) : '',
+				'@type'           => 'WebPage',
+				'@id'             => function_exists( 'get_permalink' ) ? (string) get_permalink( $post_id ) : '',
 			),
 		);
 		if ( '' !== $image ) {
@@ -359,8 +359,8 @@ final class SchemaBuilder {
 					'@type'          => 'Question',
 					'name'           => $question,
 					'acceptedAnswer' => array(
-						'@type' => 'Answer',
-						'text'  => $answer,
+						'@type'         => 'Answer',
+						'text'          => $answer,
 					),
 				);
 			}

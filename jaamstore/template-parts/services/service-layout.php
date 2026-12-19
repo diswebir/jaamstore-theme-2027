@@ -14,7 +14,7 @@
 
 use JaamStore\UI\Icons;
 
-$kind = isset( $args['kind'] ) ? (string) $args['kind'] : '';
+$kind         = isset( $args['kind'] ) ? (string) $args['kind'] : '';
 $content_html = isset( $args['content_html'] ) ? (string) $args['content_html'] : '';
 
 $links = array(

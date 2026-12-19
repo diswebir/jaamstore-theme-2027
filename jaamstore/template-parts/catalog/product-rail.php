@@ -23,9 +23,9 @@ if ( ! $products ) {
 }
 
 $title = isset( $args['title'] ) ? (string) $args['title'] : '';
-$href = isset( $args['href'] ) ? (string) $args['href'] : '';
+$href  = isset( $args['href'] ) ? (string) $args['href'] : '';
 $label = isset( $args['label'] ) ? (string) $args['label'] : __( 'مشاهده همه', 'jaamstore' );
-$icon = isset( $args['icon'] ) ? (string) $args['icon'] : '';
+$icon  = isset( $args['icon'] ) ? (string) $args['icon'] : '';
 
 $arrows_html = '';
 if ( count( $products ) > 5 ) {

@@ -85,8 +85,8 @@ final class FrontendPerformance {
 	/**
 	 * افزودن defer به تگ اسکریپت‌های قالب (همه jaamstore-*).
 	 *
-	 * @param string $tag    تگ اسکریپت ساخته‌شده توسط وردپرس
-	 * @param string $handle هندل اسکریپت
+	 * @param string $tag تگ اسکریپت ساخته‌شده توسط وردپرس.
+	 * @param string $handle هندل اسکریپت.
 	 * @return string
 	 */
 	public static function add_defer( string $tag, string $handle ): string {

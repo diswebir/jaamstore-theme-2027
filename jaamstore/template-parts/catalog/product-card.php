@@ -21,17 +21,17 @@ if ( ! $p ) {
 	return;
 }
 
-$eager = ! empty( $args['eager'] );
-$url = isset( $p['url'] ) ? (string) $p['url'] : '#';
-$id = isset( $p['id'] ) ? (int) $p['id'] : 0;
-$name = isset( $p['name'] ) ? (string) $p['name'] : '';
+$eager      = ! empty( $args['eager'] );
+$url        = isset( $p['url'] ) ? (string) $p['url'] : '#';
+$id         = isset( $p['id'] ) ? (int) $p['id'] : 0;
+$name       = isset( $p['name'] ) ? (string) $p['name'] : '';
 $short_name = isset( $p['short_name'] ) && '' !== (string) $p['short_name'] ? (string) $p['short_name'] : $name;
-$caption = isset( $p['caption'] ) ? (string) $p['caption'] : '';
-$image = isset( $p['image'] ) ? (string) $p['image'] : '';
-$fallback = isset( $p['fallback_image'] ) ? (string) $p['fallback_image'] : '';
-$can_order = ! empty( $p['can_order'] );
-$in_stock = ! empty( $p['in_stock'] );
-$colors = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : array();
+$caption    = isset( $p['caption'] ) ? (string) $p['caption'] : '';
+$image      = isset( $p['image'] ) ? (string) $p['image'] : '';
+$fallback   = isset( $p['fallback_image'] ) ? (string) $p['fallback_image'] : '';
+$can_order  = ! empty( $p['can_order'] );
+$in_stock   = ! empty( $p['in_stock'] );
+$colors     = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : array();
 ?>
 <article class="product-card" data-jaam-product-id="<?php echo esc_attr( $id ); ?>">
 	<div class="card-visual">
@@ -79,7 +79,7 @@ $colors = isset( $p['colors'] ) && is_array( $p['colors'] ) ? $p['colors'] : arr
 					break;
 				}
 				// ساختار DTO: [hex => [hex, name]].
-				$hex = is_array( $color ) ? (string) ( $color[0] ?? '' ) : (string) $color;
+				$hex   = is_array( $color ) ? (string) ( $color[0] ?? '' ) : (string) $color;
 				$cname = is_array( $color ) ? (string) ( $color[1] ?? '' ) : '';
 				if ( '' === $hex ) {
 					continue;

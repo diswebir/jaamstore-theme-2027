@@ -265,8 +265,8 @@ class Normalizer {
 	/**
 	 * نام کوتاه کارت (shortName در رفرنس، بدون نگاشت هاردکد آی‌دی‌های آرشیو).
 	 *
-	 * @param string $title          عنوان کامل محصول.
-	 * @param string $category_slug  اسلاگ دسته اصلی (برای پسوند کارکرده).
+	 * @param string $title عنوان کامل محصول.
+	 * @param string $category_slug اسلاگ دسته اصلی (برای پسوند کارکرده).
 	 * @return string
 	 */
 	public static function short_name( string $title, string $category_slug = '' ): string {

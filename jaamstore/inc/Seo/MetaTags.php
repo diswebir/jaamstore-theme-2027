@@ -44,7 +44,7 @@ final class MetaTags {
 	/**
 	 * ساخت فهرست متاتگ‌ها از بافت نرمال‌شده (خالص و قابل تست).
 	 *
-	 * @param array{title?:string,description?:string,canonical?:string,type?:string,image?:string,site_name?:string,noindex?:bool} $ctx
+	 * @param array{title?:string,description?:string,canonical?:string,type?:string,image?:string,site_name?:string,noindex?:bool} $ctx Ctx.
 	 * @return array<int, array{attr:string,key:string,content:string}>
 	 */
 	public static function build_for( array $ctx ): array {

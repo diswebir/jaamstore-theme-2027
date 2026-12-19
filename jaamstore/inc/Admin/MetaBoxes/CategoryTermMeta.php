@@ -76,8 +76,8 @@ class CategoryTermMeta {
 	 * @return string
 	 */
 	private static function fields_html( int $term_id ): string {
-		$i     = new self();
-		$html  = '<div class="jaam-metabox">';
+		$i    = new self();
+		$html = '<div class="jaam-metabox">';
 		$html .= wp_nonce_field( 'jaam_cat_meta', 'jaam_cat_nonce', true, false );
 		$html .= $i->field_image( '_jaam_cat_art', __( 'تصویر گرافیکی دسته / گوی', 'jaamstore' ), self::safe_str( self::meta( $term_id, '_jaam_cat_art' ) ), __( 'از رسانه وردپرس یا یکی از ۲۳ آرت‌ورک استودیویی آماده قالب.', 'jaamstore' ) );
 		$html .= $i->field_select( '_jaam_orb_style', __( 'استایل پس‌زمینه گوی دسته‌بندی', 'jaamstore' ), self::sanitize_orb_style( self::safe_str( self::meta( $term_id, '_jaam_orb_style' ) ) ), self::orb_styles() );

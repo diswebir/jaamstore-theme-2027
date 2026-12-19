@@ -14,7 +14,7 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$mode = (string) jaam_option( 'orders', 'mode', 'request' );
+$mode        = (string) jaam_option( 'orders', 'mode', 'request' );
 $online_cart = null;
 if ( 'online' === $mode && function_exists( 'WC' ) && WC() && isset( WC()->cart ) && WC()->cart ) {
 	$online_cart = WC()->cart;
@@ -86,10 +86,10 @@ $head_actions = (string) ob_get_clean();
 								if ( ! $product || ! $product->exists() ) {
 									continue;
 								}
-								$product_url  = $product->get_permalink();
-								$qty_value    = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 1;
-								$line_amount  = (float) $product->get_price() * $qty_value;
-								$remove_url   = $online_cart->get_remove_url( $cart_key );
+								$product_url = $product->get_permalink();
+								$qty_value   = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 1;
+								$line_amount = (float) $product->get_price() * $qty_value;
+								$remove_url  = $online_cart->get_remove_url( $cart_key );
 								?>
 								<article class="cart-item">
 									<a class="cart-thumb" href="<?php echo esc_url( $product_url ); ?>">
@@ -212,7 +212,7 @@ $head_actions = (string) ob_get_clean();
 				);
 
 				$suggestions_result = CollectionQuery::query( array( 'source' => 'featured', 'limit' => 10, 'page' => 1 ) );
-				$suggestions = isset( $suggestions_result['products'] ) && is_array( $suggestions_result['products'] )
+				$suggestions        = isset( $suggestions_result['products'] ) && is_array( $suggestions_result['products'] )
 					? $suggestions_result['products']
 					: array();
 				get_template_part(

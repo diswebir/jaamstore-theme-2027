@@ -16,13 +16,13 @@
 
 use JaamStore\UI\Icons;
 
-$title = isset( $args['title'] ) ? (string) $args['title'] : '';
+$title     = isset( $args['title'] ) ? (string) $args['title'] : '';
 $icon_html = isset( $args['icon_html'] ) ? (string) $args['icon_html'] : '';
 if ( '' === $icon_html && isset( $args['icon'] ) && '' !== (string) $args['icon'] ) {
 	$icon_html = Icons::get( (string) $args['icon'], isset( $args['icon_size'] ) ? (int) $args['icon_size'] : 20 );
 }
-$href = isset( $args['href'] ) ? (string) $args['href'] : '';
-$label = isset( $args['label'] ) ? (string) $args['label'] : __( 'مشاهده همه', 'jaamstore' );
+$href         = isset( $args['href'] ) ? (string) $args['href'] : '';
+$label        = isset( $args['label'] ) ? (string) $args['label'] : __( 'مشاهده همه', 'jaamstore' );
 $actions_html = isset( $args['actions_html'] ) ? (string) $args['actions_html'] : '';
 ?>
 <div class="section-heading">

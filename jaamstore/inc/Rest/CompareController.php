@@ -53,8 +53,8 @@ class CompareController {
 				'permission_callback' => static function (): bool {
 					return true;
 				},
-				'args'                => array(
-					'ids' => array(
+				'args'      => array(
+					'ids'      => array(
 						'type'    => 'string',
 						'default' => '',
 					),
@@ -66,7 +66,7 @@ class CompareController {
 	/**
 	 * هندلر برد مقایسه.
 	 *
-	 * @param \WP_REST_Request $request
+	 * @param \WP_REST_Request $request Request.
 	 * @return array{products:array<mixed>,groups:array<mixed>,min_price_id:int}
 	 */
 	public static function handle_compare( $request ): array {

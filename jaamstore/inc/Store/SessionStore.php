@@ -253,9 +253,7 @@ final class SessionStore {
 	 * ذخیره (replace) داده نشست؛ user_id جاری هم مهر می‌شود.
 	 *
 	 * @param string       $id Value.
-	 *
 	 * @param array<mixed> $data Data.
-	 *
 	 * @param int          $user_id User id.
 	 *
 	 * @return bool
@@ -290,16 +288,12 @@ final class SessionStore {
 	 * برش سقف پیش از فیلتر وجود انجام می‌شود؛ شناسه‌ها یکتا می‌مانند؛ سبد فقط
 	 * کالاهای موجود و قابل سفارش را نگه می‌دارد و تعداد را در ۱..۲۰ کلمپ می‌کند.
 	 *
-	 * @param callable(int):bool $exists محصول منتشرشده وجود دارد؟
-	 *
-	 * @param callable(int):bool $can_order محصول قابل سفارش است؟
-	 *
-	 * @return array{favorites:int[],compare:int[],cart:array<int,array{id:int,quantity:int}>}
-	 *
-	 * @param array<mixed> $data Data.
+	 * @param array<mixed>       $data Data.
+	 * @param callable(int):bool $exists محصول منتشرشده وجود دارد؟.
+	 * @param callable(int):bool $can_order محصول قابل سفارش است؟.
 	 */
 	public static function normalize_refs( array $data, callable $exists, callable $can_order ): array {
-		$ids = static function ( $refs, int $limit ) use ( $exists ): array {
+		$ids   = static function ( $refs, int $limit ) use ( $exists ): array {
 			$out  = array();
 			$seen = array();
 			$refs = is_array( $refs ) ? array_slice( $refs, 0, $limit ) : array();

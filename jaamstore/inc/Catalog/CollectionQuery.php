@@ -74,11 +74,11 @@ class CollectionQuery {
 
 		// جداکننده هزارگان (۵۰٬۰۰۰ / 50,000) پیش از تبدیل عددی حذف می‌شود.
 		$parse_money = static function ( $value ): float {
-			$digits = str_replace( array( ',', '٬' ), '', Normalizer::latin_digits( (string) $value ) );
+			$digits     = str_replace( array( ',', '٬' ), '', Normalizer::latin_digits( (string) $value ) );
 			return (float) $digits;
 		};
-		$min         = isset( $raw['min'] ) ? $parse_money( $raw['min'] ) : 0.0;
-		$max         = isset( $raw['max'] ) ? $parse_money( $raw['max'] ) : 0.0;
+		$min = isset( $raw['min'] ) ? $parse_money( $raw['min'] ) : 0.0;
+		$max = isset( $raw['max'] ) ? $parse_money( $raw['max'] ) : 0.0;
 		if ( $min < 0 ) {
 			$min = 0.0;
 		}
@@ -206,9 +206,7 @@ class CollectionQuery {
 	 * Cache set.
 	 *
 	 * @param string $key Key.
-	 *
 	 * @param mixed  $value Value.
-	 *
 	 * @param int    $ttl Ttl.
 	 *
 	 * @return void
@@ -223,9 +221,7 @@ class CollectionQuery {
 	 * Cache key.
 	 *
 	 * @param array<mixed> $params Params.
-	 *
 	 * @param string       $kind Kind.
-	 *
 	 * @param mixed        $extra_category_ids Extra category ids.
 	 *
 	 * @return string
@@ -311,9 +307,9 @@ class CollectionQuery {
 		do {
 			$args['paged'] = $paged;
 			$query         = new \WP_Query( $args ); // phpcs:ignore WordPress.DB.SlowDBQuery -- مسیر fallback کاتالوگ بدون ایندکس (رجوع به داک‌بلاک فایل).
-			$batch         = array_map( 'intval', (array) $query->posts );
-			$ids           = array_merge( $ids, $batch );
-			$batch_count   = count( $batch );
+			$batch       = array_map( 'intval', (array) $query->posts );
+			$ids         = array_merge( $ids, $batch );
+			$batch_count = count( $batch );
 			++$paged;
 		} while ( self::ID_CHUNK === $batch_count );
 		return $ids;
@@ -324,9 +320,7 @@ class CollectionQuery {
 	 * c=هنوز ایندکس نشده (بدون متای _jaam_can_order، بر اساس تاریخ در انتها).
 	 *
 	 * @param array<mixed> $base_args Base args.
-	 *
 	 * @param array<mixed> $params Params.
-	 *
 	 * @param string       $group Group.
 	 *
 	 * @return array<mixed>
@@ -342,9 +336,9 @@ class CollectionQuery {
 			);
 		} else {
 			list( $group_orderby, $group_meta_key ) = self::group_order( $params['sort'] );
-			$args['orderby']                        = $group_orderby;
-			$args['meta_key']                       = $group_meta_key;
-			$clause                                 = 'a' === $group
+			$args['orderby']  = $group_orderby;
+			$args['meta_key'] = $group_meta_key;
+			$clause           = 'a' === $group
 				? array(
 					'key'     => '_jaam_can_order',
 					'value'   => '1',
@@ -383,15 +377,10 @@ class CollectionQuery {
 	 * برش صفحه جاری از روی شمارنده گروه‌ها؛ هر کوئری حداکثر به اندازه سهم همان صفحه.
 	 *
 	 * @param array<mixed> $base_args Base args.
-	 *
 	 * @param array<mixed> $params Params.
-	 *
 	 * @param bool         $is_new Is new.
-	 *
 	 * @param array<mixed> $counts Counts.
-	 *
 	 * @param int          $page Page.
-	 *
 	 * @param int          $limit Limit.
 	 *
 	 * @return array<mixed>
@@ -448,11 +437,8 @@ class CollectionQuery {
 	 * فیلترهای فرعی، رفتار فعلی) و در مسیر slug/new از کوئری facets جدا می‌آید.
 	 *
 	 * @param array<mixed> $base_args Base args.
-	 *
 	 * @param array<mixed> $params Params.
-	 *
 	 * @param array<mixed> $q_terms Q terms.
-	 *
 	 * @param bool         $is_new Is new.
 	 *
 	 * @return array<mixed>
@@ -494,9 +480,7 @@ class CollectionQuery {
 	 * کوئری مجموعه facets («جستجو+دسته» بدون فیلترهای فرعی) — مسیرهای slug و new؛ واکشی تکه‌ای.
 	 *
 	 * @param array<mixed> $base_args Base args.
-	 *
 	 * @param array<mixed> $params Params.
-	 *
 	 * @param array<mixed> $q_terms Q terms.
 	 *
 	 * @return array<mixed>
@@ -596,7 +580,6 @@ class CollectionQuery {
 	 * و لیست‌های دستی؛ کوئری WP با meta ordering همین منطق را روی دیتابیس اجرا می‌کند.
 	 *
 	 * @param array<mixed> $dtos Dtos.
-	 *
 	 * @param string       $sort Sort.
 	 *
 	 * @return array<mixed>
@@ -690,7 +673,6 @@ class CollectionQuery {
 	 * Build meta query.
 	 *
 	 * @param array<mixed> $params Params.
-	 *
 	 * @param bool         $with_facets With facets.
 	 *
 	 * @return array<mixed>
@@ -888,10 +870,10 @@ class CollectionQuery {
 		}
 
 		$base_args = array(
-			'post_type'              => 'product',
-			'post_status'            => 'publish',
-			'fields'                 => 'ids',
-			'no_found_rows'          => false,
+			'post_type'     => 'product',
+			'post_status'   => 'publish',
+			'fields'        => 'ids',
+			'no_found_rows' => false,
 			// خروجی فقط شناسه است؛ prime کش متا/ترم در WP_Query بیهوده است (متا برای برش صفحه و facets جدا prime می‌شود).
 			'update_post_meta_cache' => false,
 			'update_post_term_cache' => false,

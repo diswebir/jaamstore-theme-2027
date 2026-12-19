@@ -24,10 +24,10 @@ final class RateLimiter {
 	/**
 	 * ثبت یک تلاش و بررسی سقف در پنجره زمانی.
 	 *
-	 * @param string $bucket    نام عملیات (مثلاً orders_create / orders_track)
-	 * @param string $ip        آی‌پی کلاینت
-	 * @param int    $limit     حداکثر تلاش مجاز در پنجره
-	 * @param int    $window    طول پنجره (ثانیه)
+	 * @param string $bucket نام عملیات (مثلاً orders_create / orders_track)
+	 * @param string $ip آی‌پی کلاینت.
+	 * @param int    $limit حداکثر تلاش مجاز در پنجره.
+	 * @param int    $window طول پنجره (ثانیه)
 	 * @return bool true اگر تلاش مجاز است، false اگر از سقف رد شده
 	 */
 	public static function hit( string $bucket, string $ip, int $limit, int $window ): bool {

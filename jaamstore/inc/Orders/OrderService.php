@@ -162,7 +162,7 @@ final class OrderService {
 	/**
 	 * تبدیل اقلام خام ارسالی کلاینت به اسنپ‌شات سفارش با بررسی زنده موجودی/قیمت.
 	 *
-	 * @param mixed $raw_items
+	 * @param mixed $raw_items Raw items.
 	 * @return array{ok:bool,error:?string,items:array<int,array{id:int,name:string,price:float,quantity:int}>,total:float}
 	 */
 	public static function resolve_items( $raw_items ): array {
@@ -231,14 +231,13 @@ final class OrderService {
 	/**
 	 * ساخت سفارش ووکامرسِ درخواستی.
 	 *
-	 * @param array<int,array{id:int,name:string,price:float,quantity:int}> $items
-	 * @return int|\WP_Error شناسه سفارش یا خطا.
-	 * @param string       $name Name.
-	 * @param string       $phone Phone.
-	 * @param string       $address Address.
-	 * @param float        $total Total.
-	 * @param string       $code Code.
-	 * @param int          $customer_id Customer id.
+	 * @param string                                                        $name Name.
+	 * @param string                                                        $phone Phone.
+	 * @param string                                                        $address Address.
+	 * @param array<int,array{id:int,name:string,price:float,quantity:int}> $items Items.
+	 * @param float                                                         $total Total.
+	 * @param string                                                        $code Code.
+	 * @param int                                                           $customer_id Customer id.
 	 */
 	public static function create_order( string $name, string $phone, string $address, array $items, float $total, string $code, int $customer_id = 0 ) {
 		if ( ! function_exists( 'wc_create_order' ) ) {
@@ -315,8 +314,8 @@ final class OrderService {
 							'value' => $code,
 						),
 					),
-					'limit'      => 10,
-					'return'     => 'ids',
+					'limit'  => 10,
+					'return' => 'ids',
 				)
 			);
 			foreach ( (array) $ids as $id ) {

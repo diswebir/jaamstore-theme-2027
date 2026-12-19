@@ -171,8 +171,8 @@ trait FieldRenderer {
 	 * @return string
 	 */
 	protected function field_image( string $name, string $label, string $value = '', string $description = '' ): string {
-		$url   = StudioPresets::resolve_image_value( $value );
-		$html  = '<div class="jaam-field jaam-image-field" data-jaam-image-field>';
+		$url  = StudioPresets::resolve_image_value( $value );
+		$html = '<div class="jaam-field jaam-image-field" data-jaam-image-field>';
 		$html .= '<span class="jaam-field-label">' . esc_html( $label ) . '</span>';
 		$html .= '<input type="hidden" name="' . $this->esc_attr_str( $name ) . '" class="jaam-image-value" value="' . $this->esc_attr_str( $value ) . '">';
 		$html .= '<img class="jaam-image-preview" src="' . esc_url( $url ) . '" alt="">';
@@ -254,10 +254,10 @@ trait FieldRenderer {
 	/**
 	 * ساختار تکرارگر مرتب‌شونده.
 	 *
-	 * @param callable $item_renderer fn(string $index, array<mixed> $item): string — بدنه آیتم
 	 * @param string       $id Value.
 	 * @param string       $title Title.
 	 * @param array<mixed> $items Items.
+	 * @param callable     $item_renderer fn(string $index, array<mixed> $item): string — بدنه آیتم.
 	 * @param string       $add_label Add label.
 	 * @param array<mixed> $empty_item Empty item.
 	 * @param bool         $nested Nested.

@@ -85,8 +85,8 @@ class AttributeMapper {
 	 * گروه‌بندی مشخصات موجود (productGroups در رفرنس برای یک یا چند محصول).
 	 * گروه خالی حذف می‌شود؛ کلیدهای ناشناخته در «سایر مشخصات» می‌آیند.
 	 *
-	 * @param array<string,string> $specs  نقشه برچسب=>مقدار
-	 * @param array<mixed>|null           $groups پیکربندی گروه‌ها از پنل (null = پیش‌فرض)
+	 * @param array<string,string> $specs نقشه برچسب=>مقدار.
+	 * @param array<mixed>|null    $groups پیکربندی گروه‌ها از پنل (null = پیش‌فرض)
 	 * @return array<int, array{name:string, keys:string[]}>
 	 */
 	public static function group_specs( array $specs, $groups = null ): array {
@@ -182,8 +182,8 @@ class AttributeMapper {
 	 * ادغام رنگ‌های ویژگی ووکامرس و متاباکس محصول به [[hex، name]...] یکتا بر اساس hex.
 	 * رنگ‌های متاباکس (با کد دلخواه Color Picker) اولویت نمایش دارند.
 	 *
-	 * @param string[] $attribute_color_names نام‌های رنگ از ویژگی رنگ ووکامرس
-	 * @param array<mixed>    $meta_colors           خروجی متاباکس: [['name'=>، 'hex'=>]...]
+	 * @param array        $attribute_color_names نام‌های رنگ از ویژگی رنگ ووکامرس.
+	 * @param array<mixed> $meta_colors خروجی متاباکس: [['name'=>، 'hex'=>]...].
 	 * @return array<int, array{0:string,1:string}>
 	 */
 	public static function merge_colors( array $attribute_color_names, array $meta_colors ): array {
@@ -323,9 +323,9 @@ class AttributeMapper {
 	/**
 	 * پیدا کردن ویژگی هدف از روی نگاشت پنل یا نام‌های مستعار هوشمند.
 	 *
-	 * @param array<int,array<string,mixed>> $attributes ویژگی‌های نرمال‌شده محصول
+	 * @param array<int,array<string,mixed>> $attributes ویژگی‌های نرمال‌شده محصول.
 	 * @param string                         $configured مقدار تب ۵ (نامک تاکسونومی مثل pa_brand یا نام نمایشی؛ '' یعنی خودکار)
-	 * @param string[]                       $aliases    نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند)
+	 * @param array                          $aliases نام‌های پذیرفته‌شده (نرمال‌شده مقایسه می‌شوند)
 	 * @return array<mixed>|null خود ویژگی یا null
 	 */
 	public static function find_attribute( array $attributes, string $configured, array $aliases ) {
@@ -428,10 +428,10 @@ class AttributeMapper {
 	 * برند محصول: نگاشت دستی پنل ← ویژگی برند/شرکت سازنده ← تاکسونومی product_brand
 	 * ← تشخیص از عنوان ← نام دسته (حذف پیشوند «گوشی ») ← «سایر برندها».
 	 *
-	 * @param array<mixed>  $attributes   ویژگی‌های نرمال‌شده
-	 * @param array<mixed>  $category_names نام دسته‌های محصول (به ترتیب)
-	 * @param string $title        عنوان محصول
-	 * @param array<mixed>  $map          نگاشت تب ۵: ['brand'=>...]
+	 * @param array<mixed> $attributes ویژگی‌های نرمال‌شده.
+	 * @param array<mixed> $category_names نام دسته‌های محصول (به ترتیب)
+	 * @param string       $title عنوان محصول.
+	 * @param array<mixed> $map نگاشت تب ۵: ['brand'=>...].
 	 * @return string
 	 */
 	public static function resolve_brand( array $attributes, array $category_names, string $title, array $map ): string {

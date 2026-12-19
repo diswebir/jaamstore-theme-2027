@@ -57,7 +57,7 @@ $head_actions = (string) ob_get_clean();
 		<div class="family-cards">
 			<?php
 			foreach ( $families as $family ) {
-				$term = $family['term'];
+				$term     = $family['term'];
 				$term_url = get_term_link( $term );
 				if ( is_wp_error( $term_url ) ) {
 					continue;
@@ -87,7 +87,7 @@ $head_actions = (string) ob_get_clean();
 					<?php
 					foreach ( $family['children'] as $child ) {
 						$child_term = $child['term'];
-						$child_url = get_term_link( $child_term );
+						$child_url  = get_term_link( $child_term );
 						if ( is_wp_error( $child_url ) ) {
 							continue;
 						}

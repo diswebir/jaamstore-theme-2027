@@ -17,7 +17,7 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$mode = (string) jaam_option( 'orders', 'mode', 'request' );
+$mode     = (string) jaam_option( 'orders', 'mode', 'request' );
 $cart_url = jaam_page_url( 'cart', '/cart' );
 
 $success_message = (string) jaam_option( 'orders', 'success_message', '' );
@@ -27,13 +27,13 @@ if ( '' === trim( $success_message ) ) {
 
 // حالت آنلاین: سفارش برگشتی از درگاه (order-received) کد پیگیری دارد.
 $received_code = '';
-$online_cart = null;
+$online_cart   = null;
 if ( 'online' === $mode ) {
 	if ( function_exists( 'WC' ) && WC() && isset( WC()->cart ) && WC()->cart ) {
 		$online_cart = WC()->cart;
 	}
 	if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) && function_exists( 'get_query_var' ) && function_exists( 'wc_get_order' ) ) {
-		$received = get_query_var( 'order-received' );
+		$received    = get_query_var( 'order-received' );
 		$received_id = is_array( $received ) ? (int) ( $received[0] ?? 0 ) : (int) $received;
 		if ( $received_id > 0 ) {
 			$received_order = wc_get_order( $received_id );

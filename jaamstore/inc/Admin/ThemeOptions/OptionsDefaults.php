@@ -40,7 +40,7 @@ final class OptionsDefaults {
 	 */
 	private static function build_defaults(): array {
 		return array(
-			'general'  => array(
+			'general'               => array(
 				'brand_name'           => 'جم استور',
 				'logo_url'             => '',
 				'logo_id'              => 0,
@@ -51,7 +51,7 @@ final class OptionsDefaults {
 				'catalog_note_enabled' => 1,
 				'catalog_note_text'    => 'قیمت‌ها مربوط به آرشیو فروشگاه هستند. پیش از خرید، قیمت و موجودی روز را استعلام کنید.',
 			),
-			'contact'  => array(
+			'contact'           => array(
 				'mobile'           => '09138008763',
 				'phone'            => '03132245500',
 				'email'            => 'hamrahjaam@gmail.com',
@@ -64,7 +64,7 @@ final class OptionsDefaults {
 				'social_eita'      => '',
 				'social_rubika'    => '',
 			),
-			'header'   => array(
+			'header'              => array(
 				'search_placeholder' => 'جستجو در محصولات، برندها و دسته‌بندی‌ها…',
 				'search_suggestions' => array(
 					array(
@@ -117,22 +117,22 @@ final class OptionsDefaults {
 				),
 				'megamenu'           => self::default_megamenu(),
 			),
-			'homepage' => self::default_homepage(),
-			'shop'     => array(
+			'homepage'       => self::default_homepage(),
+			'shop'           => array(
 				'attribute_map' => array(
-					'brand'   => '',
-					'storage' => '',
-					'ram'     => '',
-					'color'   => '',
+					'brand'        => '',
+					'storage'      => '',
+					'ram'          => '',
+					'color'        => '',
 				),
-				'spec_groups'   => AttributeMapper::default_spec_groups(),
-				'daily_price'   => array(
+				'spec_groups'  => AttributeMapper::default_spec_groups(),
+				'daily_price'  => array(
 					'category_id' => 0,
 					'per_page'    => 100,
 					'banner_text' => '',
 				),
 			),
-			'orders'   => array(
+			'orders'                => array(
 				'mode'                 => 'request',
 				'buy_box_note'         => '',
 				'shipping_note'        => '',
@@ -177,7 +177,7 @@ final class OptionsDefaults {
 						),
 					),
 				),
-				'promo'            => array(
+				'promo'  => array(
 					'label' => 'خانواده اپل',
 					'title' => 'سری آیفون ۱۷',
 					'image' => 'store:orange',
@@ -209,7 +209,7 @@ final class OptionsDefaults {
 						),
 					),
 				),
-				'promo'            => array(
+				'promo'  => array(
 					'label' => 'گجت‌های پوشیدنی',
 					'title' => 'ساعت هوشمند',
 					'image' => 'store:ultra',
@@ -249,7 +249,7 @@ final class OptionsDefaults {
 						),
 					),
 				),
-				'promo'            => array(
+				'promo'  => array(
 					'label' => 'سبک و قدرتمند',
 					'title' => 'مک‌بوک ایر',
 					'image' => 'store:air',
@@ -281,7 +281,7 @@ final class OptionsDefaults {
 						),
 					),
 				),
-				'promo'            => array(
+				'promo'  => array(
 					'label' => 'خرید اقتصادی',
 					'title' => 'آیفون کارکرده',
 					'image' => 'store:blue',
@@ -307,7 +307,7 @@ final class OptionsDefaults {
 						),
 					),
 				),
-				'promo'            => array(
+				'promo'  => array(
 					'label' => 'از مجله جم',
 					'title' => 'مجله جم را بخوانید',
 					'image' => 'store:buds',
@@ -411,14 +411,14 @@ final class OptionsDefaults {
 				),
 			),
 			'side_banners'   => array(
-				'top'    => array(
+				'top'           => array(
 					'title'        => 'هدفون و هندزفری',
 					'mobile_label' => 'ایرپاد',
 					'image'        => 'store:max',
 					'url'          => '/shop?q=ایرپاد',
 					'background'   => '',
 				),
-				'bottom' => array(
+				'bottom'        => array(
 					'title'        => 'ساعت هوشمند',
 					'mobile_label' => '',
 					'image'        => 'store:ultra',
@@ -426,10 +426,10 @@ final class OptionsDefaults {
 					'background'   => '',
 				),
 			),
-			'category_row'   => array(
-				'enabled' => 1,
-				'mode'    => 'manual',
-				'items'   => array(
+			'category_row' => array(
+				'enabled'     => 1,
+				'mode'        => 'manual',
+				'items'       => array(
 					array(
 						'label' => 'گوشی موبایل',
 						'url'   => '/shop?q=گوشی',
@@ -488,7 +488,7 @@ final class OptionsDefaults {
 					),
 				),
 			),
-			'rail1'          => array(
+			'rail1'        => array(
 				'enabled'     => 1,
 				'title'       => 'پیشنهادهای ویژه جم',
 				'icon'        => 'zap',
@@ -498,9 +498,9 @@ final class OptionsDefaults {
 				'category_id' => 0,
 				'manual_ids'  => array(),
 			),
-			'decision'       => array(
-				'enabled' => 1,
-				'compare' => array(
+			'decision'    => array(
+				'enabled'    => 1,
+				'compare'    => array(
 					'title'     => 'مقایسه محصولات',
 					'text'      => 'تفاوت‌های چهار مدل را کنار هم ببینید.',
 					'link_text' => 'شروع مقایسه',
@@ -508,7 +508,7 @@ final class OptionsDefaults {
 					'image2'    => 'store:sage',
 					'url'       => '/compare',
 				),
-				'price'   => array(
+				'price'      => array(
 					'title'     => 'لیست قیمت موبایل',
 					'text'      => 'بر اساس برند و بودجه انتخاب کنید.',
 					'link_text' => 'مشاهده قیمت‌ها',
@@ -516,7 +516,7 @@ final class OptionsDefaults {
 					'url'       => '/daily-price',
 				),
 			),
-			'brands'         => array(
+			'brands'              => array(
 				'enabled'            => 1,
 				'title'              => 'خرید بر اساس برند',
 				'url'                => '/categories',
@@ -524,7 +524,7 @@ final class OptionsDefaults {
 				'parent_category_id' => 0,
 				'items'              => array(),
 			),
-			'rail2'          => array(
+			'rail2'        => array(
 				'enabled'     => 1,
 				'title'       => 'لوازم جانبی منتخب',
 				'icon'        => 'sparkles',
@@ -534,7 +534,7 @@ final class OptionsDefaults {
 				'category_id' => 0,
 				'manual_ids'  => array(),
 			),
-			'magazine'       => array(
+			'magazine'     => array(
 				'enabled'     => 1,
 				'title'       => 'تازه‌های مجله جم',
 				'count'       => 3,

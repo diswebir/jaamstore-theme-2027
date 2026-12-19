@@ -26,14 +26,14 @@ $favicon_type = array(
 	'ico'  => 'image/x-icon',
 )[ $favicon_ext ] ?? '';
 
-$mega           = MegaMenuResolver::resolve();
-$bar_items      = isset( $mega['bar'] ) && is_array( $mega['bar'] ) ? $mega['bar'] : array();
-$account_url    = jaam_page_url( 'account', '/my-account' );
-$wishlist_url   = jaam_page_url( 'wishlist', '/wishlist' );
-$cart_url       = jaam_page_url( 'cart', '/cart' );
-$support_raw    = (string) jaam_option( 'contact', 'mobile', '' );
-$support_label  = MegaMenuResolver::phone_label( $support_raw );
-$support_href   = MegaMenuResolver::tel_href( $support_raw );
+$mega          = MegaMenuResolver::resolve();
+$bar_items     = isset( $mega['bar'] ) && is_array( $mega['bar'] ) ? $mega['bar'] : array();
+$account_url   = jaam_page_url( 'account', '/my-account' );
+$wishlist_url  = jaam_page_url( 'wishlist', '/wishlist' );
+$cart_url      = jaam_page_url( 'cart', '/cart' );
+$support_raw   = (string) jaam_option( 'contact', 'mobile', '' );
+$support_label = MegaMenuResolver::phone_label( $support_raw );
+$support_href  = MegaMenuResolver::tel_href( $support_raw );
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>

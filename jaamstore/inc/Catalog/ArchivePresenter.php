@@ -84,9 +84,9 @@ final class ArchivePresenter {
 	/**
 	 * چیپ‌های فیلتر فعال: هر کدام ['key','label','url'] — url همان صفحه بدون آن فیلتر.
 	 *
-	 * @param array<mixed>  $state خروجی normalize_params (+ کلید q خام).
-	 * @param string $base  نشانی صفحه جاری (بدون کوئری)؛ خالی یعنی فقط برچسب (url خالی).
-	 * @param array<mixed>  $extra پارامترهای نمایشی حفظ‌شدنی (مثل view) که در URL حذف نمی‌شوند.
+	 * @param array<mixed> $state خروجی normalize_params (+ کلید q خام).
+	 * @param string       $base نشانی صفحه جاری (بدون کوئری)؛ خالی یعنی فقط برچسب (url خالی).
+	 * @param array<mixed> $extra پارامترهای نمایشی حفظ‌شدنی (مثل view) که در URL حذف نمی‌شوند.
 	 * @return array<mixed>
 	 */
 	public static function chips( array $state, string $base = '', array $extra = array() ): array {

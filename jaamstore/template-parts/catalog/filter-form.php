@@ -20,16 +20,16 @@ use JaamStore\Catalog\ArchivePresenter;
 use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
-$state = isset( $args['state'] ) && is_array( $args['state'] ) ? $args['state'] : array();
-$facets = isset( $args['facets'] ) && is_array( $args['facets'] ) ? $args['facets'] : array();
-$action = isset( $args['action'] ) ? (string) $args['action'] : home_url( '/shop' );
+$state     = isset( $args['state'] ) && is_array( $args['state'] ) ? $args['state'] : array();
+$facets    = isset( $args['facets'] ) && is_array( $args['facets'] ) ? $args['facets'] : array();
+$action    = isset( $args['action'] ) ? (string) $args['action'] : home_url( '/shop' );
 $clear_url = isset( $args['clear_url'] ) ? (string) $args['clear_url'] : $action;
-$keep = isset( $args['keep'] ) && is_array( $args['keep'] ) ? $args['keep'] : array();
+$keep      = isset( $args['keep'] ) && is_array( $args['keep'] ) ? $args['keep'] : array();
 $is_mobile = ! empty( $args['mobile'] );
 
-$brands = isset( $facets['brands'] ) && is_array( $facets['brands'] ) ? $facets['brands'] : array();
+$brands         = isset( $facets['brands'] ) && is_array( $facets['brands'] ) ? $facets['brands'] : array();
 $storage_values = isset( $facets['storage'] ) && is_array( $facets['storage'] ) ? $facets['storage'] : array();
-$ram_values = isset( $facets['ram'] ) && is_array( $facets['ram'] ) ? $facets['ram'] : array();
+$ram_values     = isset( $facets['ram'] ) && is_array( $facets['ram'] ) ? $facets['ram'] : array();
 
 $min_display = ! empty( $state['min'] ) ? Normalizer::format_price( (float) $state['min'] ) : '';
 $max_display = ! empty( $state['max'] ) ? Normalizer::format_price( (float) $state['max'] ) : '';

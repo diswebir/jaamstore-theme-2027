@@ -54,8 +54,8 @@ final class FrontCache {
 	/**
 	 * خواندن از کش یا تولید و ذخیره.
 	 *
-	 * @param string   $bucket   نام باکت (megamenu|families)
-	 * @param callable $producer سازنده مقدار در نبود کش
+	 * @param string   $bucket نام باکت (megamenu|families)
+	 * @param callable $producer سازنده مقدار در نبود کش.
 	 * @return mixed
 	 */
 	public static function remember( string $bucket, callable $producer ) {

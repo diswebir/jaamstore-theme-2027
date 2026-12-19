@@ -31,22 +31,22 @@ if ( function_exists( 'get_option' ) ) {
 while ( have_posts() ) :
 	the_post();
 	$post_id = get_the_ID();
-	$title = get_the_title();
+	$title   = get_the_title();
 
 	$raw_content = get_the_content();
 	$toc_enabled = ArticleMetaBox::toc_enabled( $post_id );
-	$toc = $toc_enabled ? ContentParser::toc_from_content( $raw_content ) : array();
-	$body_html = $toc
+	$toc         = $toc_enabled ? ContentParser::toc_from_content( $raw_content ) : array();
+	$body_html   = $toc
 		? ContentParser::add_heading_ids( $raw_content, $toc )
 		: $raw_content;
 	if ( function_exists( 'apply_filters' ) ) {
 		$body_html = (string) apply_filters( 'the_content', $body_html );
 	}
 
-	$category = ArticlePresenter::primary_category( $post_id );
-	$date_label = ArticlePresenter::date_label( $post_id );
+	$category        = ArticlePresenter::primary_category( $post_id );
+	$date_label      = ArticlePresenter::date_label( $post_id );
 	$reading_minutes = ContentParser::reading_time( $post_id, $raw_content );
-	$related_ids = ArticlePresenter::related_post_ids( $post_id, 3 );
+	$related_ids     = ArticlePresenter::related_post_ids( $post_id, 3 );
 	?>
 	<main id="main-content">
 		<div class="wrap inner-page article-page">

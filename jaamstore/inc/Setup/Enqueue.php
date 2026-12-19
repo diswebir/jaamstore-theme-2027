@@ -172,9 +172,9 @@ class Enqueue {
 			'jaamstore-navigation',
 			'jaamNav',
 			array(
-				'restUrl' => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/catalog' ) : '/wp-json/jaamstore/v1/catalog',
-				'shopUrl' => function_exists( 'jaam_page_url' ) ? jaam_page_url( 'shop', '/shop' ) : home_url( '/shop' ),
-				'i18n'    => array(
+				'restUrl'      => function_exists( 'rest_url' ) ? rest_url( 'jaamstore/v1/catalog' ) : '/wp-json/jaamstore/v1/catalog',
+				'shopUrl'      => function_exists( 'jaam_page_url' ) ? jaam_page_url( 'shop', '/shop' ) : home_url( '/shop' ),
+				'i18n'         => array(
 					'loading'     => __( 'در حال جستجو…', 'jaamstore' ),
 					'retry'       => __( 'تلاش دوباره', 'jaamstore' ),
 					'empty'       => __( 'نتیجه‌ای پیدا نشد. نام دیگری را امتحان کنید.', 'jaamstore' ),
@@ -207,8 +207,8 @@ class Enqueue {
 				'shopUrl'     => function_exists( 'jaam_page_url' ) ? jaam_page_url( 'shop', '/shop' ) : home_url( '/shop' ),
 				'mode'        => 'online' === $orders_mode ? 'online' : 'request',
 				// همگام‌سازی بهترین‌تلاش سبد ووکامرس در حالت آنلاین (سبد استاندارد مرجع نهایی است).
-				'wcAjaxBase'  => 'online' === $orders_mode ? home_url( '/?wc-ajax=' ) : '',
-				'wcAddNonce'  => 'online' === $orders_mode && function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'woocommerce-add-to-cart' ) : '',
+				'wcAjaxBase' => 'online' === $orders_mode ? home_url( '/?wc-ajax=' ) : '',
+				'wcAddNonce' => 'online' === $orders_mode && function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'woocommerce-add-to-cart' ) : '',
 			)
 		);
 
@@ -301,9 +301,9 @@ class Enqueue {
 			array(
 				// nonce پنل فقط برای دارندگان manage_options لوکالایز می‌شود؛ صفحات
 				// ویرایش محصول/نوشته برای کاربران کم‌اختیارتر nonce معتبر نمی‌گیرند.
-				'nonce'   => current_user_can( 'manage_options' ) ? wp_create_nonce( 'jaam_admin_nonce' ) : '',
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'i18n'    => array(
+				'nonce'           => current_user_can( 'manage_options' ) ? wp_create_nonce( 'jaam_admin_nonce' ) : '',
+				'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
+				'i18n'            => array(
 					'saving'         => __( 'در حال ذخیره…', 'jaamstore' ),
 					'saved'          => __( 'ذخیره شد.', 'jaamstore' ),
 					'error'          => __( 'خطا در ذخیره؛ دوباره تلاش کنید.', 'jaamstore' ),

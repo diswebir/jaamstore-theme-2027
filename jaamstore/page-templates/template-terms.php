@@ -15,7 +15,7 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$post_id = get_the_ID();
+$post_id     = get_the_ID();
 $notice_text = trim( ServicePagesMetaBox::terms_notice( $post_id ) );
 if ( '' === $notice_text ) {
 	$notice_text = __( 'ثبت درخواست در این نسخه به معنای رزرو کالا یا پرداخت وجه نیست. متن زیر قوانین منتشرشده در فروشگاه اصلی است.', 'jaamstore' );
@@ -54,7 +54,7 @@ ob_start();
 	<?php else : ?>
 		<?php
 		$editor_content = get_the_content();
-		$groups = '' !== trim( $editor_content )
+		$groups         = '' !== trim( $editor_content )
 			? ContentParser::accordion_groups_from_content( (string) apply_filters( 'the_content', $editor_content ) )
 			: array();
 

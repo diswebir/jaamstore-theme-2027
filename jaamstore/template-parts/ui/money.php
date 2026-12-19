@@ -11,7 +11,7 @@
  * @package JaamStore
  */
 
-$amount = isset( $args['amount'] ) ? (float) $args['amount'] : 0.0;
+$amount   = isset( $args['amount'] ) ? (float) $args['amount'] : 0.0;
 $in_toman = ! empty( $args['amount_in_toman'] );
 $currency = isset( $args['currency'] ) ? (string) $args['currency'] : '';
 if ( '' === $currency && function_exists( 'get_woocommerce_currency' ) ) {

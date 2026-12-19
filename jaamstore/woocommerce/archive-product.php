@@ -20,7 +20,7 @@ use JaamStore\UI\Icons;
 get_header();
 
 $whitelist = array( 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'sort', 'page', 'view' );
-$raw = array();
+$raw       = array();
 foreach ( $whitelist as $key ) {
 	if ( isset( $_GET[ $key ] ) ) {
 		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
@@ -31,7 +31,7 @@ $term = null;
 if ( function_exists( 'is_product_category' ) && is_product_category() ) {
 	$queried = get_queried_object();
 	if ( $queried && isset( $queried->term_id ) ) {
-		$term = $queried;
+		$term            = $queried;
 		$raw['category'] = (string) $term->slug;
 	}
 } elseif ( function_exists( 'is_tax' ) && is_tax() ) {
@@ -73,7 +73,7 @@ if ( $term ) {
 
 // ساخت URL با حفظ پارامترهای فعلی (+ حذف page مثل رفتار رفرنس).
 $build_url = static function ( array $changes ) use ( $base, $raw ): string {
-	$params = array();
+	$params   = array();
 	foreach ( array( 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', 'sort', 'view' ) as $key ) {
 		if ( isset( $raw[ $key ] ) && '' !== (string) $raw[ $key ] ) {
 			$params[ $key ] = (string) $raw[ $key ];
@@ -89,8 +89,8 @@ $build_url = static function ( array $changes ) use ( $base, $raw ): string {
 	return $params ? $base . '?' . http_build_query( $params ) : $base;
 };
 
-$q = isset( $state['q'] ) ? (string) $state['q'] : '';
-$sort = isset( $state['sort'] ) ? (string) $state['sort'] : 'default';
+$q       = isset( $state['q'] ) ? (string) $state['q'] : '';
+$sort    = isset( $state['sort'] ) ? (string) $state['sort'] : 'default';
 $is_list = ( isset( $raw['view'] ) && 'list' === $raw['view'] );
 
 if ( '' !== $q ) {
@@ -117,7 +117,7 @@ $clear_url = $build_url(
 	)
 );
 
-$chips = ArchivePresenter::chips( $state, $base, $is_list ? array( 'view' => 'list' ) : array() );
+$chips       = ArchivePresenter::chips( $state, $base, $is_list ? array( 'view' => 'list' ) : array() );
 $has_filters = ArchivePresenter::has_active_filters( $state );
 
 // نوار دسته: زیردسته‌های جاری؛ در آخرین سطح هم‌سطح‌ها (خواهرها) با aria-current.
@@ -147,8 +147,8 @@ $child_terms = static function ( int $parent_id ): array {
 
 if ( $term ) {
 	$parent_term = (int) $term->parent > 0 && function_exists( 'get_term' ) ? get_term( (int) $term->parent, 'product_cat' ) : null;
-	$shorten = $parent_term && ! is_wp_error( $parent_term ) && 'mobile-phone' === $parent_term->slug;
-	$children = $child_terms( (int) $term->term_id );
+	$shorten     = $parent_term && ! is_wp_error( $parent_term ) && 'mobile-phone' === $parent_term->slug;
+	$children    = $child_terms( (int) $term->term_id );
 	if ( $children ) {
 		foreach ( $children as $child ) {
 			$link = get_term_link( $child );
@@ -230,7 +230,7 @@ $count_html = (string) ob_get_clean();
 			}
 			if ( ! $term ) {
 				$categories_page = function_exists( 'get_page_by_path' ) ? get_page_by_path( 'categories' ) : null;
-				$categories_url = $categories_page ? (string) get_permalink( $categories_page ) : home_url( '/categories' );
+				$categories_url  = $categories_page ? (string) get_permalink( $categories_page ) : home_url( '/categories' );
 				?>
 			<a href="<?php echo esc_url( $categories_url ); ?>">
 				<?php esc_html_e( 'همه دسته‌بندی‌ها', 'jaamstore' ); ?>
@@ -254,9 +254,9 @@ $count_html = (string) ob_get_clean();
 						'action'    => $base,
 						'clear_url' => $clear_url,
 						'keep'      => array(
-							'q'    => $q,
-							'sort' => 'default' === $sort ? '' : $sort,
-							'view' => $is_list ? 'list' : '',
+							'q'        => $q,
+							'sort'     => 'default' === $sort ? '' : $sort,
+							'view'     => $is_list ? 'list' : '',
 						),
 						'mobile'    => false,
 					)
@@ -399,7 +399,7 @@ $count_html = (string) ob_get_clean();
 						);
 					} else {
 						$categories_page = function_exists( 'get_page_by_path' ) ? get_page_by_path( 'categories' ) : null;
-						$categories_url = $categories_page ? (string) get_permalink( $categories_page ) : home_url( '/categories' );
+						$categories_url  = $categories_page ? (string) get_permalink( $categories_page ) : home_url( '/categories' );
 						get_template_part(
 							'template-parts/ui/empty-state',
 							null,
@@ -444,9 +444,9 @@ get_template_part(
 		'action'    => $base,
 		'clear_url' => $clear_url,
 		'keep'      => array(
-			'q'    => $q,
-			'sort' => 'default' === $sort ? '' : $sort,
-			'view' => $is_list ? 'list' : '',
+			'q'        => $q,
+			'sort'     => 'default' === $sort ? '' : $sort,
+			'view'     => $is_list ? 'list' : '',
 		),
 		'mobile'    => true,
 	)

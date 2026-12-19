@@ -16,16 +16,16 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$data = HomepageResolver::resolve();
+$data    = HomepageResolver::resolve();
 $general = OptionsStorage::get_section( 'general' );
 
 $categories_page = function_exists( 'get_page_by_path' ) ? get_page_by_path( 'categories' ) : null;
-$categories_url = $categories_page ? (string) get_permalink( $categories_page ) : home_url( '/categories' );
+$categories_url  = $categories_page ? (string) get_permalink( $categories_page ) : home_url( '/categories' );
 
 // رندر یک ریل محصول صفحه اصلی (+ راهنمای مدیر وقتی خالی است).
 $render_rail = static function ( array $rail, bool $is_first ) use ( $general ): void {
-	$result = CollectionQuery::query( (array) ( $rail['query'] ?? array() ) );
-	$products = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : array();
+	$result     = CollectionQuery::query( (array) ( $rail['query'] ?? array() ) );
+	$products   = isset( $result['products'] ) && is_array( $result['products'] ) ? $result['products'] : array();
 
 	if ( $products ) {
 		get_template_part(

@@ -12,7 +12,7 @@
  */
 
 $magazine = isset( $args['magazine'] ) && is_array( $args['magazine'] ) ? $args['magazine'] : array();
-$count = isset( $magazine['count'] ) ? max( 1, (int) $magazine['count'] ) : 3;
+$count    = isset( $magazine['count'] ) ? max( 1, (int) $magazine['count'] ) : 3;
 
 $query_args = array(
 	'post_type'           => 'post',

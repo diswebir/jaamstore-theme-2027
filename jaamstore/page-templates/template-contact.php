@@ -17,12 +17,12 @@ use JaamStore\UI\Icons;
 
 get_header();
 
-$post_id = get_the_ID();
-$address = (string) jaam_option( 'contact', 'address', '' );
-$postal = (string) jaam_option( 'contact', 'postal_code', '' );
-$maps_url = (string) jaam_option( 'contact', 'maps_url', '' );
+$post_id     = get_the_ID();
+$address     = (string) jaam_option( 'contact', 'address', '' );
+$postal      = (string) jaam_option( 'contact', 'postal_code', '' );
+$maps_url    = (string) jaam_option( 'contact', 'maps_url', '' );
 $store_image = StudioPresets::resolve_image_value( ServicePagesMetaBox::contact_image_value( $post_id ) );
-$map_iframe = ServicePagesMetaBox::contact_map_iframe( $post_id );
+$map_iframe  = ServicePagesMetaBox::contact_map_iframe( $post_id );
 
 // کانال‌ها: متاباکس در اولویت؛ وگرنه تب تماس (عین کارت‌های رفرنس).
 $channels = array();
@@ -44,8 +44,8 @@ foreach ( ServicePagesMetaBox::contact_channels( $post_id ) as $channel ) {
 
 if ( ! $channels ) {
 	$landline_raw = (string) jaam_option( 'contact', 'phone', '' );
-	$mobile_raw = (string) jaam_option( 'contact', 'mobile', '' );
-	$email = (string) jaam_option( 'contact', 'email', '' );
+	$mobile_raw   = (string) jaam_option( 'contact', 'mobile', '' );
+	$email        = (string) jaam_option( 'contact', 'email', '' );
 
 	if ( '' !== MegaMenuResolver::tel_href( $landline_raw ) ) {
 		$channels[] = array(

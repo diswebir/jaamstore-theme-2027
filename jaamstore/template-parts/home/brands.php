@@ -11,7 +11,7 @@
 use JaamStore\UI\Icons;
 
 $brands = isset( $args['brands'] ) && is_array( $args['brands'] ) ? $args['brands'] : array();
-$items = isset( $brands['items'] ) && is_array( $brands['items'] ) ? $brands['items'] : array();
+$items  = isset( $brands['items'] ) && is_array( $brands['items'] ) ? $brands['items'] : array();
 if ( ! $items ) {
 	return;
 }

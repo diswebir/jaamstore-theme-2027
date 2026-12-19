@@ -11,8 +11,8 @@
  *
  * @package JaamStore
  */
-$title = isset( $args['title'] ) ? (string) $args['title'] : '';
-$description = isset( $args['description'] ) ? (string) $args['description'] : '';
+$title        = isset( $args['title'] ) ? (string) $args['title'] : '';
+$description  = isset( $args['description'] ) ? (string) $args['description'] : '';
 $actions_html = isset( $args['actions_html'] ) ? (string) $args['actions_html'] : '';
 ?>
 <div class="page-head">

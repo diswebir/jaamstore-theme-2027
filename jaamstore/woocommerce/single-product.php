@@ -24,10 +24,10 @@ if ( ! $product ) {
 	return;
 }
 
-$dto = ProductAdapter::to_dto( $product );
+$dto     = ProductAdapter::to_dto( $product );
 $general = OptionsStorage::get_section( 'general' );
 $contact = OptionsStorage::get_section( 'contact' );
-$orders = OptionsStorage::get_section( 'orders' );
+$orders  = OptionsStorage::get_section( 'orders' );
 
 $shop_url = function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'shop' ) : home_url( '/shop' );
 if ( '' === $shop_url ) {
@@ -45,12 +45,12 @@ if ( '' === $title ) {
 	$title = (string) $dto['name'];
 }
 $caption = (string) ( $dto['caption'] ?? '' );
-$can_order = ! empty( $dto['can_order'] );
-$in_stock = ! empty( $dto['in_stock'] );
+$can_order         = ! empty( $dto['can_order'] );
+$in_stock          = ! empty( $dto['in_stock'] );
 $image_is_original = ! empty( $dto['image_is_original'] );
 
 $phone_raw = (string) ( $contact['phone'] ?? '' );
-$tel_href = MegaMenuResolver::tel_href( $phone_raw );
+$tel_href    = MegaMenuResolver::tel_href( $phone_raw );
 $phone_label = MegaMenuResolver::phone_label( $phone_raw );
 
 // گالری: تصویر اصلی + بندانگشتی‌های گالری ووکامرس (اگر بیش از یکی باشد).
@@ -59,7 +59,7 @@ $fallback_image = (string) ( $dto['fallback_image'] ?? '' );
 $gallery = array();
 if ( method_exists( $product, 'get_gallery_image_ids' ) ) {
 	foreach ( (array) $product->get_gallery_image_ids() as $attachment_id ) {
-		$full = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'large' ) : '';
+		$full  = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'large' ) : '';
 		$thumb = function_exists( 'wp_get_attachment_image_url' ) ? wp_get_attachment_image_url( (int) $attachment_id, 'thumbnail' ) : '';
 		if ( $full ) {
 			$gallery[] = array( 'full' => (string) $full, 'thumb' => (string) ( $thumb ?: $full ) );
@@ -127,7 +127,7 @@ $related_url = '';
 if ( ! empty( $dto['primary_category_id'] ) ) {
 	$cat_term = function_exists( 'get_term' ) ? get_term( (int) $dto['primary_category_id'], 'product_cat' ) : null;
 	if ( $cat_term && ! is_wp_error( $cat_term ) ) {
-		$link = get_term_link( $cat_term );
+		$link        = get_term_link( $cat_term );
 		$related_url = is_string( $link ) ? $link : $shop_url;
 	}
 }
@@ -140,14 +140,14 @@ $crumbs = array( array( __( 'فروشگاه', 'jaamstore' ), $shop_url ) );
 if ( ! empty( $dto['primary_category_id'] ) ) {
 	$cat_term = function_exists( 'get_term' ) ? get_term( (int) $dto['primary_category_id'], 'product_cat' ) : null;
 	if ( $cat_term && ! is_wp_error( $cat_term ) ) {
-		$link = get_term_link( $cat_term );
+		$link     = get_term_link( $cat_term );
 		$crumbs[] = is_string( $link ) ? array( (string) $cat_term->name, $link ) : (string) $cat_term->name;
 	}
 }
 $crumbs[] = $title;
 
 $compare_page = function_exists( 'get_page_by_path' ) ? get_page_by_path( 'compare' ) : null;
-$compare_url = $compare_page ? (string) get_permalink( $compare_page ) : home_url( '/compare' );
+$compare_url  = $compare_page ? (string) get_permalink( $compare_page ) : home_url( '/compare' );
 
 $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 ?>
@@ -255,7 +255,7 @@ $buy_box_note = trim( (string) ( $orders['buy_box_note'] ?? '' ) );
 					<?php
 					$color_index = 0;
 					foreach ( $colors as $color ) {
-						$hex = is_array( $color ) ? (string) ( $color[0] ?? '' ) : (string) $color;
+						$hex        = is_array( $color ) ? (string) ( $color[0] ?? '' ) : (string) $color;
 						$color_name = is_array( $color ) ? (string) ( $color[1] ?? '' ) : '';
 						if ( '' === $hex ) {
 							continue;

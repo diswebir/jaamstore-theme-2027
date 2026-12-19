@@ -125,7 +125,7 @@ if ( $has_term ) {
 			'template-parts/ui/page-head',
 			null,
 			array(
-				'title' => __( 'نتایج جستجو', 'jaamstore' ),
+				'title'       => __( 'نتایج جستجو', 'jaamstore' ),
 				'description' => sprintf(
 					/* translators: %s: عبارت جستجو */
 					__( 'نتایج برای «%s»', 'jaamstore' ),

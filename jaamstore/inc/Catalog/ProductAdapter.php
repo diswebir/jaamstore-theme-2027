@@ -181,8 +181,8 @@ class ProductAdapter {
 
 		$progress            = self::rebuild_progress();
 		$progress['indexed'] = (int) ( $progress['indexed'] ?? 0 ) + $count;
-		$progress['paged']   = $next_paged;
-		$total               = (int) $progress['indexed'];
+		$progress['paged'] = $next_paged;
+		$total             = (int) $progress['indexed'];
 		if ( $done ) {
 			$progress = array(
 				'paged'   => 1,
@@ -668,8 +668,8 @@ class ProductAdapter {
 	/**
 	 * تبدیل هر محصول شبه‌ووکامرسی (WC_Product یا شیء هم‌قرارداد در تست‌ها) به DTO.
 	 *
-	 * @param object $product محصول ووکامرس
-	 * @param array<mixed>  $options 'attribute_map'، 'spec_groups'، 'currency' (برای تست/override)
+	 * @param object       $product محصول ووکامرس.
+	 * @param array<mixed> $options 'attribute_map'، 'spec_groups'، 'currency' (برای تست/override)
 	 * @return array<mixed>
 	 */
 	public static function to_dto( $product, array $options = array() ): array {
@@ -903,8 +903,8 @@ class ProductAdapter {
 	 * مرتب‌سازی «هم‌دسته ← قابل‌سفارش ← هم‌برند» و سقف ۸.
 	 * محدوده خانواده (دسته مادر) را فراخواننده با کوئری تعیین می‌کند.
 	 *
-	 * @param array<int,array<string,mixed>> $candidates DTOهای نامزد
-	 * @param array<string,mixed>            $current    DTO محصول جاری
+	 * @param array<int,array<string,mixed>> $candidates DTOهای نامزد.
+	 * @param array<string,mixed>            $current DTO محصول جاری.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function related_from( array $candidates, array $current ): array {

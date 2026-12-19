@@ -15,9 +15,9 @@
 
 use JaamStore\UI\Icons;
 
-$id = isset( $args['id'] ) ? (string) $args['id'] : '';
-$title = isset( $args['title'] ) ? (string) $args['title'] : '';
-$class = isset( $args['class'] ) ? (string) $args['class'] : '';
+$id           = isset( $args['id'] ) ? (string) $args['id'] : '';
+$title        = isset( $args['title'] ) ? (string) $args['title'] : '';
+$class        = isset( $args['class'] ) ? (string) $args['class'] : '';
 $content_html = isset( $args['content_html'] ) ? (string) $args['content_html'] : '';
 ?>
 <dialog class="modal<?php echo '' !== $class ? ' ' . esc_attr( $class ) : ''; ?>"<?php echo '' !== $id ? ' id="' . esc_attr( $id ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $title ); ?>">

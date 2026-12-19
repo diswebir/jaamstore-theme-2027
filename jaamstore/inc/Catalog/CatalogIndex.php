@@ -343,7 +343,7 @@ final class CatalogIndex {
 	/**
 	 * ساخت SQL کوئری شناسه‌ها از روی فیلترها.
 	 *
-	 * @param array{terms?:string[],brand?:string,storage?:string,ram?:string,min?:float,max?:float,available?:bool,require_orderable?:bool,source?:string,force_brand_apple?:bool} $filters
+	 * @param array{terms?:string[],brand?:string,storage?:string,ram?:string,min?:float,max?:float,available?:bool,require_orderable?:bool,source?:string,force_brand_apple?:bool} $filters Filters.
 	 * @return array{0:string,1:array<mixed>} [meta-sql با placeholder، آرگومان‌ها]
 	 */
 	public static function build_query( array $filters ): array {

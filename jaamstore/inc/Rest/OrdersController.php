@@ -58,11 +58,11 @@ class OrdersController {
 					'callback'            => array( __CLASS__, 'handle_tracking' ),
 					'permission_callback' => $permission,
 					'args'                => array(
-						'code'  => array(
-							'type'    => 'string',
-							'default' => '',
+						'code'               => array(
+							'type'              => 'string',
+							'default'           => '',
 						),
-						'phone' => array(
+						'phone'    => array(
 							'type'    => 'string',
 							'default' => '',
 						),
@@ -76,7 +76,7 @@ class OrdersController {
 	 * POST orders: ثبت درخواست.
 	 * ترتیب بررسی عین رفرنس: اول اقلام (موجودی/قابل‌سفارش)، بعد فیلدهای مشتری.
 	 *
-	 * @param \WP_REST_Request $request
+	 * @param \WP_REST_Request $request Request.
 	 * @return array<mixed>|\WP_Error
 	 */
 	public static function handle_create( $request ) {
@@ -121,7 +121,7 @@ class OrdersController {
 	/**
 	 * GET orders: پیگیری با کد + موبایل.
 	 *
-	 * @param \WP_REST_Request $request
+	 * @param \WP_REST_Request $request Request.
 	 * @return array<mixed>|\WP_Error
 	 */
 	public static function handle_tracking( $request ) {

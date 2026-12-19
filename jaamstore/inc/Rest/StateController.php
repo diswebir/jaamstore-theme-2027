@@ -82,9 +82,9 @@ class StateController {
 				'callback'            => array( __CLASS__, 'handle_products' ),
 				'permission_callback' => $permission,
 				'args'                => array(
-					'ids' => array(
-						'type'    => 'string',
-						'default' => '',
+					'ids'                => array(
+						'type'              => 'string',
+						'default'           => '',
 					),
 				),
 			)
@@ -116,7 +116,7 @@ class StateController {
 	/**
 	 * POST state: نرمال‌سازی و ذخیره شناسه‌ها.
 	 *
-	 * @param \WP_REST_Request $request
+	 * @param \WP_REST_Request $request Request.
 	 * @return array<mixed>|\WP_Error
 	 */
 	public static function handle_post_state( $request ) {
@@ -149,7 +149,7 @@ class StateController {
 	/**
 	 * GET products: DTO کامل یک فهرست شناسه (برای هیدریشن تنبل کارت‌ها در کلاینت).
 	 *
-	 * @param \WP_REST_Request $request
+	 * @param \WP_REST_Request $request Request.
 	 * @return array{products:array<int,array<string,mixed>>}
 	 */
 	public static function handle_products( $request ): array {
@@ -182,7 +182,7 @@ class StateController {
 	 * @return array<mixed>
 	 */
 	public static function hydrate( array $normalized ): array {
-		$map = static function ( array $ids ): array {
+		$map  = static function ( array $ids ): array {
 			$out = array();
 			foreach ( $ids as $id ) {
 				$dto = self::dto_for_id( (int) $id );

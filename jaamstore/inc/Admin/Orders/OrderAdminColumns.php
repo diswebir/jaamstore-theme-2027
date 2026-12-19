@@ -49,7 +49,7 @@ class OrderAdminColumns {
 	/**
 	 * افزودن ستون‌ها بعد از «سفارش».
 	 *
-	 * @param array<string,string> $columns
+	 * @param array<string,string> $columns Columns.
 	 * @return array<string,string>
 	 */
 	public static function add_columns( array $columns ): array {
@@ -75,8 +75,8 @@ class OrderAdminColumns {
 	/**
 	 * رندر سلول در جدول کلاسیک (شناسه پست).
 	 *
-	 * @param string $column
-	 * @param int    $post_id
+	 * @param string $column Column.
+	 * @param int    $post_id Post id.
 	 * @return void
 	 */
 	public static function render_classic_column( string $column, int $post_id ): void {
@@ -90,7 +90,7 @@ class OrderAdminColumns {
 	/**
 	 * رندر سلول در جدول HPOS (آبجکت سفارش).
 	 *
-	 * @param string $column
+	 * @param string $column Column.
 	 * @param mixed  $order آبجکت WC_Order.
 	 * @return void
 	 */

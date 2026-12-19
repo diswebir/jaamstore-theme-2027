@@ -17,18 +17,18 @@
 
 use JaamStore\UI\Icons;
 
-$icon = isset( $args['icon'] ) ? (string) $args['icon'] : 'search-x';
+$icon      = isset( $args['icon'] ) ? (string) $args['icon'] : 'search-x';
 $icon_html = isset( $args['icon_html'] ) ? (string) $args['icon_html'] : '';
-$title = isset( $args['title'] ) ? (string) $args['title'] : __( 'چیزی پیدا نشد', 'jaamstore' );
-$text = isset( $args['text'] ) ? (string) $args['text'] : '';
-$href = isset( $args['href'] ) ? (string) $args['href'] : '';
+$title     = isset( $args['title'] ) ? (string) $args['title'] : __( 'چیزی پیدا نشد', 'jaamstore' );
+$text      = isset( $args['text'] ) ? (string) $args['text'] : '';
+$href      = isset( $args['href'] ) ? (string) $args['href'] : '';
 if ( '' === $href ) {
 	$href = function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'shop' ) : home_url( '/shop' );
 	if ( '' === $href ) {
 		$href = home_url( '/shop' );
 	}
 }
-$action = isset( $args['action'] ) ? (string) $args['action'] : __( 'رفتن به فروشگاه', 'jaamstore' );
+$action        = isset( $args['action'] ) ? (string) $args['action'] : __( 'رفتن به فروشگاه', 'jaamstore' );
 $children_html = isset( $args['children_html'] ) ? (string) $args['children_html'] : '';
 ?>
 <div class="empty-state">

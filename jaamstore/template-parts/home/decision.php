@@ -11,8 +11,8 @@
 use JaamStore\UI\Icons;
 
 $decision = isset( $args['decision'] ) && is_array( $args['decision'] ) ? $args['decision'] : array();
-$compare = isset( $decision['compare'] ) && is_array( $decision['compare'] ) ? $decision['compare'] : array();
-$price = isset( $decision['price'] ) && is_array( $decision['price'] ) ? $decision['price'] : array();
+$compare  = isset( $decision['compare'] ) && is_array( $decision['compare'] ) ? $decision['compare'] : array();
+$price    = isset( $decision['price'] ) && is_array( $decision['price'] ) ? $decision['price'] : array();
 if ( ! $compare && ! $price ) {
 	return;
 }

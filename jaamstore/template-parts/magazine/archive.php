@@ -27,8 +27,8 @@ if ( function_exists( 'get_option' ) ) {
 }
 
 $is_category_archive = function_exists( 'is_category' ) && is_category();
-$queried_term = null;
-$archive_title = __( 'مجله جم', 'jaamstore' );
+$queried_term        = null;
+$archive_title       = __( 'مجله جم', 'jaamstore' );
 $archive_description = __( 'راهنمای خرید، مقایسه و بررسی تخصصی محصولات دیجیتال', 'jaamstore' );
 if ( $is_category_archive && function_exists( 'get_queried_object' ) ) {
 	$queried_term = get_queried_object();
@@ -57,7 +57,7 @@ if ( function_exists( 'get_categories' ) ) {
 }
 
 // مقاله ویژه: صفحه اول بدون دسته.
-$paged = function_exists( 'get_query_var' ) ? max( 1, (int) get_query_var( 'paged' ) ) : 1;
+$paged       = function_exists( 'get_query_var' ) ? max( 1, (int) get_query_var( 'paged' ) ) : 1;
 $featured_id = 0;
 if ( ! $is_category_archive && 1 === $paged && isset( $wp_query->posts ) && is_array( $wp_query->posts ) ) {
 	$candidate_ids = array();
@@ -112,7 +112,7 @@ $head_actions = (string) ob_get_clean();
 			$term_url = '';
 			if ( function_exists( 'get_term_link' ) ) {
 				$term_link = get_term_link( $strip_term );
-				$term_url = is_string( $term_link ) ? $term_link : '';
+				$term_url  = is_string( $term_link ) ? $term_link : '';
 			}
 			$is_active = $queried_term && isset( $strip_term->term_id, $queried_term->term_id )
 				&& (int) $strip_term->term_id === (int) $queried_term->term_id;

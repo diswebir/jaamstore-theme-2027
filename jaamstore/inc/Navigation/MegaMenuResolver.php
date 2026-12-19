@@ -79,9 +79,9 @@ class MegaMenuResolver {
 	/**
 	 * ساخت یک گروه نرمال‌شده از ردیف تنظیمات.
 	 *
-	 * @param array<int|string,mixed> $raw         ردیف گروه در تنظیمات.
-	 * @param int                     $index       شماره گروه (برای id پایدار).
-	 * @param array<int,object>       $terms       همه دسته‌های محصول.
+	 * @param array<int|string,mixed> $raw ردیف گروه در تنظیمات.
+	 * @param int                     $index شماره گروه (برای id پایدار).
+	 * @param array<int,object>       $terms همه دسته‌های محصول.
 	 * @param array<string,int>       $slug_counts نگاشت اسلاگ به شمارنده محصول.
 	 * @return array<string,mixed>
 	 */
@@ -363,8 +363,8 @@ class MegaMenuResolver {
 	/**
 	 * ساخت یک ستون از ردیف لینک‌های خام (خالص؛ بدون وابستگی به وردپرس).
 	 *
-	 * @param array<int,array{label?:string,url?:string,count?:int|string}> $links
-	 * @param string       $title Title.
+	 * @param array<int,array{label?:string,url?:string,count?:int|string}> $links Links.
+	 * @param string                                                        $title Title.
 	 * @return array<mixed>
 	 */
 	public static function column_from_links( array $links, string $title ): array {
@@ -390,7 +390,7 @@ class MegaMenuResolver {
 	/**
 	 * نرمال‌سازی ستون‌های دستی تنظیمات به شکل خروجی یکدست (بدون پرچم empty).
 	 *
-	 * @param array<int,mixed> $columns
+	 * @param array<int,mixed> $columns Columns.
 	 * @return array<int,array{title:string,links:array<int,array{label:string,url:string,empty:bool}>}>
 	 */
 	private static function normalize_columns( array $columns ): array {
@@ -427,7 +427,7 @@ class MegaMenuResolver {
 	/**
 	 * پرچم «بدون محصول» لینک‌های دستی بر اساس اسلاگ دسته در URL (خالص).
 	 *
-	 * @param array<int,array{title:string,links:array<int,array{label:string,url:string,empty:bool}>}> $columns
+	 * @param array<int,array{title:string,links:array<int,array{label:string,url:string,empty:bool}>}> $columns Columns.
 	 * @param array<string,int>                                                                         $slug_counts نگاشت اسلاگ دسته به شمارنده محصول.
 	 * @return array<mixed>
 	 */
@@ -499,7 +499,7 @@ class MegaMenuResolver {
 	/**
 	 * نگاشت اسلاگ دسته به شمارنده محصول.
 	 *
-	 * @param array<int,object> $terms
+	 * @param array<int,object> $terms همه دسته‌های محصول.
 	 * @return array<string,int>
 	 */
 	private static function slug_count_map( array $terms ): array {

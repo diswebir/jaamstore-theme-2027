@@ -135,7 +135,7 @@ final class ArticlePresenter {
 	/**
 	 * اولین مقاله ویژه (متای `_jaam_is_featured_post`) در میان نامزدها؛ ۰ اگر هیچ‌کدام.
 	 *
-	 * @param array<int,mixed> $candidate_ids
+	 * @param array<int,mixed> $candidate_ids Candidate ids.
 	 * @return int
 	 */
 	public static function featured_post_id( array $candidate_ids ): int {

@@ -29,10 +29,10 @@ if ( post_password_required() ) {
 			<?php
 			wp_list_comments(
 				array(
-					'style'      => 'ol',
-					'short_ping' => true,
+					'style'       => 'ol',
+					'short_ping'  => true,
 					'avatar_size' => 48,
-					'format'     => 'html5',
+					'format'      => 'html5',
 				)
 			);
 			?>
@@ -59,13 +59,13 @@ if ( post_password_required() ) {
 
 	comment_form(
 		array(
-			'title_reply'          => __( 'دیدگاهتان را بنویسید', 'jaamstore' ),
-			'title_reply_to'       => __( 'پاسخ به دیدگاه %s', 'jaamstore' ),
-			'cancel_reply_link'    => __( 'لغو پاسخ', 'jaamstore' ),
-			'label_submit'         => __( 'ثبت دیدگاه', 'jaamstore' ),
-			'class_submit'         => 'button yellow',
-			'comment_field'        => '<p class="comment-form-comment"><label for="comment">' . esc_html__( 'دیدگاه', 'jaamstore' ) . '</label><textarea id="comment" name="comment" rows="5" required></textarea></p>',
-			'logged_in_as'         => '<p class="logged-in-as">' . sprintf(
+			'title_reply'       => __( 'دیدگاهتان را بنویسید', 'jaamstore' ),
+			'title_reply_to'    => __( 'پاسخ به دیدگاه %s', 'jaamstore' ),
+			'cancel_reply_link' => __( 'لغو پاسخ', 'jaamstore' ),
+			'label_submit'      => __( 'ثبت دیدگاه', 'jaamstore' ),
+			'class_submit'      => 'button yellow',
+			'comment_field'     => '<p class="comment-form-comment"><label for="comment">' . esc_html__( 'دیدگاه', 'jaamstore' ) . '</label><textarea id="comment" name="comment" rows="5" required></textarea></p>',
+			'logged_in_as'      => '<p class="logged-in-as">' . sprintf(
 				/* translators: %s: نام کاربر واردشده */
 				esc_html__( 'وارد شده‌اید با نام %s.', 'jaamstore' ),
 				'<a href="' . esc_url( admin_url( 'profile.php' ) ) . '">' . esc_html( wp_get_current_user()->display_name ) . '</a>'

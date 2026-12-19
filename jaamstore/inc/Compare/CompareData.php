@@ -29,7 +29,7 @@ final class CompareData {
 	/**
 	 * ساخت برد مقایسه از DTO محصولات.
 	 *
-	 * @param array<int,array<string,mixed>>                $dtos
+	 * @param array<int,array<string,mixed>>                $dtos Dtos.
 	 * @param array<int,array{name?:string,keys?:string[]}> $spec_groups تنظیمات گروه‌های تب ۵.
 	 * @return array{products:array<int,array<string,mixed>>,groups:array<int,array{name:string,rows:array<int,array{key:string,values:string[],differs:bool}>}>,min_price_id:int}
 	 */
@@ -108,8 +108,8 @@ final class CompareData {
 	 * کلیدهای هر گروه به آن‌هایی محدود می‌شود که در اجتماع باشند؛ بقیه در
 	 * «سایر مشخصات»؛ گروه خالی حذف می‌شود.
 	 *
-	 * @param array<int,array<string,mixed>>                $dtos
-	 * @param array<int,array{name?:string,keys?:string[]}> $spec_groups
+	 * @param array<int,array<string,mixed>>                $dtos Dtos.
+	 * @param array<int,array{name?:string,keys?:string[]}> $spec_groups تنظیمات گروه‌های تب ۵.
 	 * @return array<int,array{name:string,keys:string[]}>
 	 */
 	public static function spec_groups_union( array $dtos, array $spec_groups ): array {
@@ -165,7 +165,7 @@ final class CompareData {
 	/**
 	 * سطرهای یک گروه: مقدار هر محصول + فلگ تفاوت.
 	 *
-	 * @param string[]                       $keys
+	 * @param array                          $keys Keys.
 	 * @param array<int,array<string,mixed>> $products خلاصه‌های آماده‌شده.
 	 * @param array<int,array<string,mixed>> $dtos DTOهای کامل (برای specs).
 	 * @return array<int,array{key:string,values:string[],differs:bool}>

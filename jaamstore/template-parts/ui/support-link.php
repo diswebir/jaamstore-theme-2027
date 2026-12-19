@@ -11,7 +11,7 @@ use JaamStore\Navigation\MegaMenuResolver;
 use JaamStore\UI\Icons;
 
 $mobile_raw = (string) jaam_option( 'contact', 'mobile', '' );
-$href = MegaMenuResolver::tel_href( $mobile_raw );
+$href       = MegaMenuResolver::tel_href( $mobile_raw );
 
 if ( '' === $href ) {
 	return;
