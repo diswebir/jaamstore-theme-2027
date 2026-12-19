@@ -24,6 +24,10 @@ if (!is_array($jaam_dto) && class_exists('JaamStoreCore\\Support\\MegaMenuCache'
 }
 $jaam_sections = is_array($jaam_dto['sections'] ?? null) ? $jaam_dto['sections'] : [];
 $jaam_nav = is_array($jaam_args['nav_links'] ?? null) ? $jaam_args['nav_links'] : [];
+// Classic-menu submenu children render at every level (fix round 2).
+if (class_exists('JaamStore\\Navigation\\ShellNav')) {
+    $jaam_nav = \JaamStore\Navigation\ShellNav::flattenLinks($jaam_nav);
+}
 $jaam_consult = is_array($jaam_args['consult'] ?? null) ? $jaam_args['consult'] : [];
 $jaam_compare = is_array($jaam_args['compare'] ?? null) ? $jaam_args['compare'] : [];
 $jaam_all_url = (string) ($jaam_args['all_categories_url']
@@ -57,7 +61,10 @@ $jaam_phone = trim((string) ($jaam_consult['phone'] ?? ''));
                     && '' !== trim((string) ($jaam_link['url'] ?? ''))) : ?>
             <a href="<?php echo $jaam_u((string) $jaam_link['url']); ?>"
                 <?php if ('_blank' === ($jaam_link['target'] ?? '')) : ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>
-                <?php if ('' !== (string) ($jaam_link['class'] ?? '')) : ?>class="<?php echo $jaam_e((string) $jaam_link['class']); ?>"<?php endif; ?>><?php
+                <?php $jaam_cls = trim((string) ($jaam_link['class'] ?? '')
+                    . ((int) ($jaam_link['depth'] ?? 0) > 0 ? ' is-submenu' : '')); ?>
+                <?php if ('' !== $jaam_cls) : ?>class="<?php echo $jaam_e($jaam_cls); ?>"<?php endif; ?>
+                <?php if ((int) ($jaam_link['depth'] ?? 0) > 0) : ?>data-jaam-depth="<?php echo (int) $jaam_link['depth']; ?>"<?php endif; ?>><?php
                 echo $jaam_e((string) $jaam_link['label']); ?></a>
                 <?php endif; ?>
             <?php endforeach; ?>

@@ -593,11 +593,11 @@
   max-height: 100%;
   height: 100%;
 }
-.phone-drawer .modal-title h2 {
+.phone-drawer .modal-title h2, .phone-drawer .modal-title .drawer-title {
   font-size: 20px;
   font-weight: 900;
 }
-.phone-drawer .modal-title h2:before {
+.phone-drawer .modal-title h2:before, .phone-drawer .modal-title .drawer-title:before {
   content: '◆';
   color: var(--c-ffd000);
   margin-left: 7px;

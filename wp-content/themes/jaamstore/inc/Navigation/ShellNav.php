@@ -110,7 +110,7 @@ final class ShellNav
      */
     public static function menuLinks(array $items, array $aliases, string $homeHost): array
     {
-        $links = [];
+        $flat = [];
         foreach ($items as $item) {
             $label = is_object($item) ? (string) ($item->title ?? '')
                 : (string) (is_array($item) ? ($item['label'] ?? $item['title'] ?? '') : '');
@@ -146,9 +146,106 @@ final class ShellNav
             if ('' !== $badge) {
                 $link['badge'] = $badge;
             }
-            $links[] = $link;
+            // Panel rows may carry nested children directly.
+            if (is_array($item) && [] !== (array) ($item['children'] ?? [])) {
+                $kids = self::menuLinks((array) $item['children'], $aliases, $homeHost);
+                if ([] !== $kids) {
+                    $link['children'] = $kids;
+                }
+            }
+            $id = is_object($item) ? (int) ($item->ID ?? $item->id ?? 0)
+                : (int) (is_array($item) ? ($item['ID'] ?? $item['id'] ?? 0) : 0);
+            $parent = is_object($item) ? (int) ($item->menu_item_parent ?? 0)
+                : (int) (is_array($item)
+                    ? ($item['menu_item_parent'] ?? $item['parent'] ?? 0) : 0);
+            $flat[] = [$id, $parent, $link];
         }
-        return $links;
+        return self::menuTree($flat);
+    }
+
+    /**
+     * Classic-menu hierarchy (phase-4 fix round 2, WP audit 2):
+     * menu_item_parent nests children at EVERY level, in menu
+     * order; orphans (parent deleted/filtered) and cycle members
+     * are promoted to top level instead of vanishing. Items
+     * without ids (panel rows) stay flat roots.
+     *
+     * @param list<array{0:int,1:int,2:array<string,mixed>}> $flat
+     * @return list<array<string,mixed>>
+     */
+    private static function menuTree(array $flat): array
+    {
+        $known = [];
+        foreach ($flat as [$id]) {
+            if ($id > 0) {
+                $known[$id] = true;
+            }
+        }
+        $reached = [];
+        $build = static function (int $parentId, array $seen) use (&$build, $flat, &$reached): array {
+            $out = [];
+            foreach ($flat as $i => [$id, $parent, $link]) {
+                if ($parent !== $parentId || isset($reached[$i])
+                    || ($id > 0 && isset($seen[$id]))) {
+                    continue;
+                }
+                $reached[$i] = true;
+                if ($id > 0) {
+                    $kids = array_column($build($id, $seen + [$id => true]), 1);
+                    if ([] !== $kids) {
+                        $link['children'] = array_merge(
+                            (array) ($link['children'] ?? []), $kids);
+                    }
+                }
+                $out[] = [$i, $link];
+            }
+            return $out;
+        };
+        $rootPairs = $build(0, []);
+        foreach ($flat as $i => [$id, $parent, $link]) {
+            if (isset($reached[$i])) {
+                continue;
+            }
+            // Orphan/cycle: promote, keeping its own subtree.
+            $reached[$i] = true;
+            if ($id > 0) {
+                $kids = array_column($build($id, [$id => true]), 1);
+                if ([] !== $kids) {
+                    $link['children'] = array_merge(
+                        (array) ($link['children'] ?? []), $kids);
+                }
+            }
+            $rootPairs[] = [$i, $link];
+        }
+        // Top level keeps original menu order, orphans included.
+        usort($rootPairs, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
+        return array_column($rootPairs, 1);
+    }
+
+    /**
+     * Depth-first flatten for templates: every level renders,
+     * each row carries 'depth' (0 = top) for submenu indent,
+     * target/class/icon/badge untouched.
+     *
+     * @param array<int,mixed> $links
+     * @return list<array<string,mixed>>
+     */
+    public static function flattenLinks(array $links, int $depth = 0): array
+    {
+        $out = [];
+        foreach ($links as $link) {
+            if (!is_array($link)) {
+                continue;
+            }
+            $children = (array) ($link['children'] ?? []);
+            unset($link['children']);
+            $link['depth'] = $depth;
+            $out[] = $link;
+            foreach (self::flattenLinks($children, $depth + 1) as $kid) {
+                $out[] = $kid;
+            }
+        }
+        return $out;
     }
 
     /** Link URL safe to render: no javascript:/data:/backslash tricks. */

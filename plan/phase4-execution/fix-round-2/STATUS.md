@@ -1,0 +1,18 @@
+# فاز ۴ اصلاح راند ۲ (HEAD 5cd89dd، بدون کامیت، refrence دست‌نخورده: ۰ فایل)
+## بسته شد (نقص اثبات‌شده ممیزی دور۲)
+- پیکر دسته مجله (فروشنده م۵/م۶): نوع جدا `magazine` — FieldRenderer برای `magazine_category_id` پیکر `magazine` می‌دهد و نام فعلی را از تاکسونومی `category` می‌خواند؛ PanelSearch آن را به `category` می‌فرستد؛ `ProductSearch::categoryQueryArgs` تاکسونومی allowlist دارد (product_cat/category). متن هشدار گروه خودکار: «دسته مادر یا دسته مجله برگزینید».
+- لینک دستی معتبر داخلی (WP۱): `safeUrl` زنده‌بودن را روی مسیر می‌سنجد (کوئری/فرگمنت حفظ می‌شود، traversal رد)؛ `MegaMenuResolver::referencedLiveUrls` لینک ارجاعی را به پست/برگه منتشرشده، آرشیو ترم هر تاکسونومی عمومی (product-category/category) و اندپوینت حساب وو (orders و…) حل می‌کند؛ fromWordPress و هشدار پنل هر دو از همین استفاده می‌کنند و لینک دستی حذف‌شده با نام در هشدار سلامت پنل می‌آید.
+- منوی کلاسیک (WP۲): `ShellNav::menuLinks` سلسله‌مراتب `menu_item_parent` را در همه سطوح می‌سازد (یتیم/چرخه به سطح بالا می‌آید، ترتیب منو حفظ) و فرزندان ردیف پنل را نگه می‌دارد؛ `flattenLinks` با depth در نوار دسکتاپ، فوتر (quick+service) و دراور (میانبر+خدمات) رندر می‌شود — target=_blank/class در همه سطوح و همه قالب‌ها.
+- مقاله زیردسته مجله (WP۳): منبع `magazine_category_ids` دسته انتخابی+نوادگان (get_term_children) را حمل می‌کند و فیلتر withMagazine اشتراک با آن مجموعه را می‌پذیرد.
+- رقابت ابطال کش (WP۴): invalidate دیگر skip نمی‌کند — زیر قفل current+1، و اگر قفل دست بمپر هم‌زمان است نسل یکتای microtime+random (>current) در همان store نوشته می‌شود؛ بازنویسی بعدی فقط کلید را یتیم و بازسازی اجباری می‌کند، DTO کهنه زنده نمی‌شود.
+- transition برگه (امنیت): `transition_post_status` برای page هم bump می‌کند؛ برگه publish→draft/private پرمالینکش در DTO کش‌شده نمی‌ماند (زنده اثبات شد). گارد YEAR_IN_SECONDS در store هم اضافه شد.
+- SEO جزئی: تیتر دراور `p.drawer-title` شد (h2 قبل از h1 رفت، CSS هم‌نام)؛ fetchpriority=high از لوگوی تزئینی حذف شد؛ header-search تنبل شد — dynamic import روی focusin/pointerover فرم جستجو، بدون modulepreload، متن تایپ‌شده قبل از لود replay می‌شود و فرم بدون JS همچنان GET کار می‌کند.
+## اعداد
+- هدفمند اول: Phase4Fix2Test ‏7 تست (قرمز ۶ شکست+۱ خطا → سبز، 56 assertion) + phase4-fix2.test.mjs ‏2 تست.
+- سوئیت کامل PHPUnit: **1056/1056** (16742 assertion). Vitest: **568/568** (41 فایل).
+- check:architecture/css-bundles (۱۸، بدون drift)/version (1.0.0+c7206420)/growth-cap سبز (Panel ‏+21، PanelSearch ‏+3 از سقف +50)؛ build:css+sync:version+build:js انجام شد.
+- پروب زنده در ریپو: `tests/live/phase4-live-probe.py` (مارکر اتمیک /tmp/jaam-live-owner، بکاپ DB ‏2896242 بایت، تعویض سیم‌لینک قالب+core، فیکسچر مگامنوی پیکربندی‌شده+منوهای کلاسیک زیرمنودار، بازگردانی کامل DB+سیم‌لینک+ری‌استارت، مارکر حذف): **20/20 PASS** با نام هر چک؛ خروجی در `fix-round-2/live-probe-output.txt`؛ بعد بازگردانی خانه ۲۰۰/۶ محصول. دو اجرای اول پروب به باگ خود اسکریپت خورد (--allow-root و escape اسلش JSON) و هر دو با بازگردانی کامل تمام شد؛ اجرای نهایی 20/20 است.
+## تعویق صریح axe/CWV (تصمیم ثبت‌شده)
+- سؤال تعویق از رضا بی‌جواب ماند؛ طبق قانون ۱۰ دقیقه بهترین گزینه انتخاب و ثبت شد: **اجرای axe/بصری T12/T32 و سنجش CWV/Lighthouse به CI/محیط مالک موکول است و باید پیش از تحویل نهایی انجام شود** (اسپک `tests/e2e/phase4-shell.spec.mjs` با JAAM_PHASE4_BASE_URL؛ Lighthouse روی خانه+فروشگاه با مگامنوی پیکربندی‌شده). تا آن اجرا گیت بصری/axe و CWV بسته ادعا نمی‌شود؛ اگر قرمز شود برگشت به اصلاح. مالک: CI/مالک، مهلت: قبل از تحویل نهایی.
+- مسئولیت متا/OG/اسکیما (SEO۵): در قالب نیست؛ مالک آن افزونه SEO/فاز لانچ است و در همین تعویق پیش از تحویل نهایی تعیین تکلیف می‌شود — قالب متای تکراری تولید نمی‌کند.
+- بج مقایسه/علاقه‌مندی تا فاز ۶ صفر/مخفی (از قبل پذیرفته). کامیت نشده (دستور)؛ plan/WATCHDOG-LOG.md تغییر واچ‌داگ است.

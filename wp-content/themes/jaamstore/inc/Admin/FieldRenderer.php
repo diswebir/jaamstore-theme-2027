@@ -194,8 +194,11 @@ final class FieldRenderer
             return '';
         }
         $title = '';
-        if ('category' === $type && function_exists('get_term')) {
-            $term = get_term($id, 'product_cat');
+        if (('category' === $type || 'magazine' === $type)
+            && function_exists('get_term')) {
+            // Magazine picker reads article categories, product
+            // picker product categories (phase-4 fix round 2, m5).
+            $term = get_term($id, 'magazine' === $type ? 'category' : 'product_cat');
             if (is_object($term) && isset($term->name)) {
                 $title = (string) $term->name;
             }
@@ -305,8 +308,9 @@ final class FieldRenderer
                 $fieldKey = (string) ($field['key'] ?? '');
                 // Read-only fields get no editable picker (r6):
                 // choosing would dirty a value save then rejects.
-                $itemType = str_ends_with($fieldKey, 'category_id') ? 'category'
-                    : (str_ends_with($fieldKey, 'product_id') ? 'product' : '');
+                $itemType = str_ends_with($fieldKey, 'magazine_category_id') ? 'magazine'
+                    : (str_ends_with($fieldKey, 'category_id') ? 'category'
+                    : (str_ends_with($fieldKey, 'product_id') ? 'product' : ''));
                 $picker = $readonly || '' === $itemType ? ''
                     : ' data-jaam-item-search="' . $itemType . '"'
                         . self::currentItemTitle($itemType, $value);

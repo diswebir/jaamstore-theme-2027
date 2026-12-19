@@ -4,7 +4,7 @@
  * jaamstore_front_scripts entry on every front route and is served
  * as type="module" (script_loader_tag via MODULE_ENTRIES), so the
  * imports below run as a native ES module graph.
- * Imports carry ?ver=1.0.0+551178bd version> (style.css Version, asserted in
+ * Imports carry ?ver=1.0.0+c7206420 version> (style.css Version, asserted in
  * tests) and Enqueue::modulePreload prints the identical versioned
  * URLs, so an update never mixes a fresh entry with stale cached
  * dependencies (audit r2 SEO §2).
@@ -12,12 +12,11 @@
  * [data-jaam-bar="nav"|"sticky-buy"|"tray"].
  */
 
-import { initModals } from './ui/modal.js?ver=1.0.0+551178bd';
-import { createToast } from './ui/toast.js?ver=1.0.0+551178bd';
-import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+551178bd';
-import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+551178bd';
-import { initHeaderSearch } from './header-search.js?ver=1.0.0+551178bd';
-import { initNavigation } from './navigation.js?ver=1.0.0+551178bd';
+import { initModals } from './ui/modal.js?ver=1.0.0+c7206420';
+import { createToast } from './ui/toast.js?ver=1.0.0+c7206420';
+import { createBarsCoordinator } from './ui/bars.js?ver=1.0.0+c7206420';
+import { HEADER_SEARCH_DEBOUNCE_MS, TOAST_TIMINGS } from './timings.js?ver=1.0.0+c7206420';
+import { initNavigation } from './navigation.js?ver=1.0.0+c7206420';
 
 const modals = initModals();
 const toast = createToast({ timings: TOAST_TIMINGS });
@@ -31,11 +30,33 @@ const bars = createBarsCoordinator({
 bars.observe();
 
 const navigation = initNavigation();
-const headerSearch = initHeaderSearch(document, {
-	debounceMs: HEADER_SEARCH_DEBOUNCE_MS,
-});
 
-window.jaamUi = { modals, toast, bars, navigation, desktopNav: null, headerSearch };
+window.jaamUi = { modals, toast, bars, navigation, desktopNav: null, headerSearch: null };
+
+// Header search is lazy (phase-4 fix round 2, SEO audit 2): the
+// largest module loads only on search intent (focus/hover of the
+// search form); without it the form still submits as plain GET.
+// Text typed before the module lands is replayed as an input
+// event so no keystroke is lost.
+const searchForm = document.querySelector('[data-jaam-search]');
+if (searchForm) {
+	let searchLoading = null;
+	const loadHeaderSearch = () => {
+		searchLoading ??= import('./header-search.js?ver=1.0.0+c7206420')
+			.then(({ initHeaderSearch }) => {
+				window.jaamUi.headerSearch = initHeaderSearch(document, {
+					debounceMs: HEADER_SEARCH_DEBOUNCE_MS,
+				});
+				const input = searchForm.querySelector('#jaam-search-input');
+				if (input && input.value) {
+					input.dispatchEvent(new Event('input', { bubbles: true }));
+				}
+			})
+			.catch(() => { searchLoading = null; });
+	};
+	searchForm.addEventListener('focusin', loadHeaderSearch, { once: true });
+	searchForm.addEventListener('pointerover', loadHeaderSearch, { once: true });
+}
 
 // Desktop megamenu is lazy (phase-4 fix round 1, SEO audit 2):
 // mobile never downloads/parses it. It loads only when the
@@ -46,7 +67,7 @@ const desktopQuery = window.matchMedia('(min-width: 960px)');
 const loadDesktopNav = () => {
 	if (window.jaamUi.desktopNav
 		|| !document.querySelector('[data-jaam-megamenu] .category-trigger')) return;
-	import('./megamenu.js?ver=1.0.0+551178bd')
+	import('./megamenu.js?ver=1.0.0+c7206420')
 		.then(({ initDesktopNavigation }) => {
 			window.jaamUi.desktopNav = initDesktopNavigation();
 		})

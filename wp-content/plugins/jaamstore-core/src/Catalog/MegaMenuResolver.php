@@ -152,6 +152,182 @@ final class MegaMenuResolver
         return '' !== $icon && in_array($icon, $allow, true) ? $icon : null;
     }
 
+    /**
+     * Manual links whose internal URL resolves to nothing live
+     * are dropped by safeUrl — name them instead of silence
+     * (phase-4 fix round 2, WP audit 1). External https and
+     * typed (category/article/brand) links are not judged here.
+     *
+     * @param list<string> $liveUrls
+     * @return list<string>
+     */
+    private static function droppedLinkWarnings(array $group, string $title, array $liveUrls): array
+    {
+        $livePaths = [];
+        $liveHosts = [];
+        foreach ($liveUrls as $u) {
+            $livePaths[rtrim((string) parse_url((string) $u, PHP_URL_PATH), '/')] = true;
+            $liveHosts[strtolower((string) parse_url((string) $u, PHP_URL_HOST))] = true;
+        }
+        $out = [];
+        foreach ((array) ($group['columns'] ?? []) as $col) {
+            foreach ((array) ($col['links'] ?? []) as $link) {
+                if (!is_array($link) || '' === trim((string) ($link['url'] ?? ''))
+                    || !empty($link['category_id']) || !empty($link['article_id'])
+                    || !empty($link['brand_key'])) {
+                    continue;
+                }
+                $url = trim((string) $link['url']);
+                $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+                if ('' !== $host && !isset($liveHosts[$host])) {
+                    continue; // external https: merchant's choice
+                }
+                $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+                if (!isset($livePaths[$path])) {
+                    $out[] = sprintf(
+                        'لینک «%s» در گروه «%s» به نشانی زنده‌ای نمی‌رسد و در سایت نشان داده نمی‌شود؛ نشانی آن را بررسی کنید.',
+                        trim((string) ($link['label'] ?? '')), $title);
+                }
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Live URLs for every internal URL the config references
+     * (view-all, promo, manual links): published post/page/
+     * product, term archive (product_cat/category/any public
+     * taxonomy), WooCommerce account endpoint — a valid manual
+     * link to any of those must survive safeUrl (fix round 2).
+     *
+     * @param list<mixed> $groups
+     * @return list<string>
+     */
+    public static function referencedLiveUrls(array $groups, string $homeUrl): array
+    {
+        $home = rtrim($homeUrl, '/');
+        $refs = [];
+        foreach ($groups as $group) {
+            if (!is_array($group)) {
+                continue;
+            }
+            foreach (['view_all_url', 'promo_url'] as $k) {
+                if ('' !== trim((string) ($group[$k] ?? ''))) {
+                    $refs[] = (string) $group[$k];
+                }
+            }
+            foreach ((array) ($group['columns'] ?? []) as $col) {
+                foreach ((array) ($col['links'] ?? []) as $link) {
+                    if (is_array($link) && '' !== trim((string) ($link['url'] ?? ''))) {
+                        $refs[] = (string) $link['url'];
+                    }
+                }
+            }
+        }
+        $out = [];
+        foreach (array_unique($refs) as $ref) {
+            $live = self::refLiveUrl($ref, $home);
+            if (null !== $live) {
+                $out[$live] = $live;
+            }
+        }
+        return array_values($out);
+    }
+
+    /** One referenced internal URL => its live URL or null. */
+    private static function refLiveUrl(string $ref, string $home): ?string
+    {
+        $ref = trim($ref);
+        if ('' === $ref || preg_match('/[\x00-\x20\x7f\\\\]/', $ref)) {
+            return null;
+        }
+        $parts = parse_url($ref);
+        if (false === $parts) {
+            return null;
+        }
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if ('' !== $scheme && !in_array($scheme, ['http', 'https'], true)) {
+            return null;
+        }
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if ('' !== $host && $host !== strtolower((string) parse_url($home, PHP_URL_HOST))) {
+            return null; // external: safeUrl's https rule decides
+        }
+        $path = '/' . ltrim((string) ($parts['path'] ?? '/'), '/');
+        if ('/' === $path) {
+            return $home . '/';
+        }
+        $segments = array_values(array_filter(explode('/', trim($path, '/'))));
+        // WooCommerce account endpoint (/my-account/orders/):
+        // url_to_postid resolves it to the account page, so the
+        // endpoint shape is judged first, against the real
+        // account page + configured endpoint slugs.
+        if (count($segments) >= 2 && function_exists('url_to_postid')) {
+            $endpoint = rawurldecode((string) end($segments));
+            $known = ['orders', 'downloads', 'edit-address', 'edit-account',
+                'customer-logout', 'lost-password', 'payment-methods',
+                'add-payment-method'];
+            foreach (['orders', 'downloads', 'edit-address', 'edit-account',
+                      'customer-logout', 'lost-password', 'payment-methods',
+                      'add-payment-method'] as $key) {
+                $opt = function_exists('get_option')
+                    ? get_option('woocommerce_myaccount_' . $key . '_endpoint') : false;
+                if (is_string($opt) && '' !== $opt) {
+                    $known[] = $opt;
+                }
+            }
+            if (in_array($endpoint, $known, true)) {
+                $parent = '/' . implode('/', array_slice($segments, 0, -1)) . '/';
+                $parentId = (int) url_to_postid($home . $parent);
+                $accountId = function_exists('wc_get_page_id')
+                    ? (int) wc_get_page_id('myaccount') : 0;
+                $isAccount = $accountId > 0 ? $parentId === $accountId
+                    : in_array(rawurldecode((string) $segments[count($segments) - 2]),
+                        ['my-account', 'my_account'], true);
+                if ($isAccount && $parentId > 0 && function_exists('get_post_status')
+                    && 'publish' === get_post_status($parentId)) {
+                    return $home . $path;
+                }
+            }
+        }
+        // Term archive (/product-category/phones/, /category/news/).
+        if (count($segments) >= 2 && function_exists('get_taxonomies')
+            && function_exists('get_term_by')) {
+            $taxonomies = get_taxonomies(['public' => true], 'objects');
+            foreach (is_array($taxonomies) ? $taxonomies : [] as $taxonomy => $obj) {
+                $slug = is_object($obj) && is_array($obj->rewrite ?? null)
+                    ? (string) ($obj->rewrite['slug'] ?? '') : '';
+                if ('' === $slug) {
+                    $slug = 'category' === $taxonomy ? 'category'
+                        : ('product_cat' === $taxonomy ? 'product-category' : (string) $taxonomy);
+                }
+                $slugSegs = array_values(array_filter(explode('/', trim($slug, '/'))));
+                if (count($segments) <= count($slugSegs)
+                    || array_map('rawurldecode', array_slice($segments, 0, count($slugSegs)))
+                        !== $slugSegs) {
+                    continue;
+                }
+                $term = get_term_by('slug',
+                    rawurldecode((string) end($segments)), (string) $taxonomy);
+                if (is_object($term)) {
+                    $link = function_exists('get_term_link') ? get_term_link($term) : '';
+                    return is_string($link) && '' !== $link ? $link : $home . $path;
+                }
+            }
+        }
+        // Published post/page/product.
+        if (function_exists('url_to_postid')) {
+            $id = (int) url_to_postid($home . $path);
+            if ($id > 0 && function_exists('get_post_status')
+                && 'publish' === get_post_status($id)) {
+                $permalink = function_exists('get_permalink') ? get_permalink($id) : '';
+                return is_string($permalink) && '' !== $permalink
+                    ? $permalink : $home . $path;
+            }
+        }
+        return null;
+    }
+
     /** @return list<array>|null null = over-cap, group rejected */
     private function autoColumns(array $group, array $caps, string $title): ?array
     {
@@ -224,7 +400,13 @@ final class MegaMenuResolver
      * @param list<mixed> $groups tab-3 megamenu_groups
      * @return list<string>
      */
-    public static function configWarnings(array $groups): array
+    /**
+     * @param list<mixed> $groups
+     * @param list<string>|null $liveUrls referenced live URLs
+     *        (referencedLiveUrls); null = config-only check
+     * @return list<string>
+     */
+    public static function configWarnings(array $groups, ?array $liveUrls = null): array
     {
         $caps = self::caps();
         $out = [];
@@ -254,7 +436,12 @@ final class MegaMenuResolver
                     $out[] = sprintf('گروه «%s» دستی است ولی ستون/لینک یا دسته مجله ندارد و در سایت نشان داده نمی‌شود.', $title);
                 }
             } elseif ((int) ($group['category_id'] ?? 0) <= 0 && !$magazine) {
-                $out[] = sprintf('گروه «%s» دسته مادر انتخاب نشده و در سایت نشان داده نمی‌شود؛ در تب هدر برایش دسته مادر برگزینید.', $title);
+                $out[] = sprintf('گروه «%s» دسته مادر یا دسته مجله انتخاب نشده و در سایت نشان داده نمی‌شود؛ در تب هدر برایش دسته مادر یا دسته مجله برگزینید.', $title);
+            }
+            if (null !== $liveUrls) {
+                foreach (self::droppedLinkWarnings($group, $title, $liveUrls) as $w) {
+                    $out[] = $w;
+                }
             }
         }
         return $out;
@@ -318,10 +505,19 @@ final class MegaMenuResolver
         if ([] === $topicIds) {
             return $columns;
         }
+        // Subcategory articles count (fix round 2, WP audit 3):
+        // the WP fetch ('category' => cid) already includes
+        // descendants, so the filter must accept the chosen
+        // category plus its descendants, not the exact id only.
+        $allowed = $topicIds;
+        foreach ($topicIds as $tid) {
+            $allowed = array_merge($allowed, array_map('intval',
+                (array) ($this->source['magazine_category_ids'][$tid] ?? [])));
+        }
         $articles = array_values(array_filter(
             (array) ($this->source['articles'] ?? []),
             static fn ($a): bool => is_array($a) && 'publish' === ($a['status'] ?? '')
-                && [] !== array_intersect($topicIds, array_map('intval', (array) ($a['category_ids'] ?? [])))));
+                && [] !== array_intersect($allowed, array_map('intval', (array) ($a['category_ids'] ?? [])))));
         usort($articles, static fn (array $a, array $b): int =>
             strcmp((string) ($b['date'] ?? ''), (string) ($a['date'] ?? '')));
         $limit = max(1, min($caps['links'], (int) ($group['article_limit'] ?? $caps['links'])));
@@ -414,6 +610,9 @@ final class MegaMenuResolver
             return 'https' === $scheme ? $url : null; // external: https only
         }
         $path = '/' . ltrim((string) ($parts['path'] ?? '/'), '/');
+        if (preg_match('#(^|/)\.\.(/|$)#', rawurldecode($path))) {
+            return null; // traversal never renders
+        }
         parse_str((string) ($parts['query'] ?? ''), $query);
         if (rtrim($path, '/') . '/' === rtrim($shopPath, '/') . '/' && [] !== $query) {
             // Shop filter link: canonical params/order only, real brand.
@@ -426,21 +625,32 @@ final class MegaMenuResolver
             }
             return $this->shopUrl($query);
         }
+        $fragment = (string) ($parts['fragment'] ?? '');
         $absolute = $home . $path . ([] !== $query
-            ? '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) : '');
+            ? '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) : '')
+            . ('' !== $fragment ? '#' . $fragment : '');
         $live = (array) ($this->source['live_urls'] ?? []);
         if ([] !== $live) {
-            $known = array_map(static fn ($u): string => rtrim((string) $u, '/'), $live);
+            // Liveness is judged on the PATH: a query/fragment
+            // variant of a live page (/compare/?ids=1,2) is the
+            // same live target (fix round 2, WP audit 1).
+            $known = [];
+            $addPath = static function (string $u) use (&$known): void {
+                $known[rtrim((string) parse_url($u, PHP_URL_PATH), '/')] = true;
+            };
+            foreach ($live as $u) {
+                $addPath((string) $u);
+            }
             foreach ($this->categories as $cat) {
-                $known[] = rtrim((string) $cat['url'], '/');
+                $addPath((string) $cat['url']);
             }
             foreach ((array) ($this->source['articles'] ?? []) as $article) {
                 if (is_array($article) && 'publish' === ($article['status'] ?? '')) {
-                    $known[] = rtrim((string) ($article['url'] ?? ''), '/');
+                    $addPath((string) ($article['url'] ?? ''));
                 }
             }
-            if (!in_array(rtrim($absolute, '/'), $known, true)) {
-                return null; // deleted/draft target: drop silently
+            if (!isset($known[rtrim($path, '/')])) {
+                return null; // deleted/draft target: drop + panel warning
             }
         }
         return $absolute;
@@ -580,7 +790,7 @@ final class MegaMenuResolver
             }
         }
         // What the config references — the only things fetched.
-        $roots = $autoParents = $magazineCats = $articleIds = $refUrls = [];
+        $roots = $autoParents = $magazineCats = $articleIds = [];
         foreach ($groups as $group) {
             if (!is_array($group)) {
                 continue;
@@ -601,11 +811,6 @@ final class MegaMenuResolver
                     $magazineCats[(int) $cid] = (int) $cid;
                 }
             }
-            foreach (['view_all_url', 'promo_url'] as $k) {
-                if ('' !== trim((string) ($group[$k] ?? ''))) {
-                    $refUrls[] = (string) $group[$k];
-                }
-            }
             foreach ((array) ($group['columns'] ?? []) as $col) {
                 foreach ((array) ($col['links'] ?? []) as $link) {
                     if (!is_array($link)) {
@@ -617,9 +822,6 @@ final class MegaMenuResolver
                     if ((int) ($link['article_id'] ?? 0) > 0) {
                         $articleIds[(int) $link['article_id']] = (int) $link['article_id'];
                     }
-                    if ('' !== trim((string) ($link['url'] ?? ''))) {
-                        $refUrls[] = (string) $link['url'];
-                    }
                 }
             }
         }
@@ -628,13 +830,17 @@ final class MegaMenuResolver
             $found = get_terms(['taxonomy' => 'product_cat',
                 'hide_empty' => false, 'include' => array_values($roots)]);
             foreach (is_array($found) ? $found : [] as $term) {
-                $terms[(int) $term->term_id] = $term;
+                if (is_object($term) && isset($term->term_id)) {
+                    $terms[(int) $term->term_id] = $term;
+                }
             }
             foreach ($autoParents as $parent) {
                 $kids = get_terms(['taxonomy' => 'product_cat',
                     'hide_empty' => false, 'child_of' => $parent]);
                 foreach (is_array($kids) ? $kids : [] as $term) {
-                    $terms[(int) $term->term_id] = $term;
+                    if (is_object($term) && isset($term->term_id)) {
+                        $terms[(int) $term->term_id] = $term;
+                    }
                 }
             }
             $counts = self::categoryCounts(array_keys($terms));
@@ -649,20 +855,34 @@ final class MegaMenuResolver
             }
         }
         $source['brands'] = self::brandKeys();
+        // Chosen magazine category + descendants, so subcategory
+        // articles survive the resolver filter (fix round 2).
+        $source['magazine_category_ids'] = [];
+        foreach ($magazineCats as $cid) {
+            $descendants = function_exists('get_term_children')
+                ? get_term_children($cid, 'category') : [];
+            $source['magazine_category_ids'][$cid] = array_values(array_unique(
+                array_merge([$cid], array_map('intval',
+                    is_array($descendants) ? $descendants : []))));
+        }
         $posts = [];
         if (function_exists('get_posts')) {
             foreach ($magazineCats as $cid) {
                 foreach (get_posts(['post_type' => 'post', 'post_status' => 'publish',
                     'category' => $cid, 'posts_per_page' => max(1, $caps['links']),
                     'orderby' => 'date', 'order' => 'DESC']) as $post) {
-                    $posts[(int) $post->ID] = $post;
+                    if (is_object($post) && isset($post->ID)) {
+                        $posts[(int) $post->ID] = $post;
+                    }
                 }
             }
             if ([] !== $articleIds) {
                 foreach (get_posts(['post_type' => 'post', 'post_status' => 'publish',
                     'post__in' => array_slice(array_values($articleIds), 0, 96),
                     'posts_per_page' => 96]) as $post) {
-                    $posts[(int) $post->ID] = $post;
+                    if (is_object($post) && isset($post->ID)) {
+                        $posts[(int) $post->ID] = $post;
+                    }
                 }
             }
         }
@@ -685,18 +905,11 @@ final class MegaMenuResolver
                 'date' => (string) $post->post_date];
             $source['live_urls'][] = $url;
         }
-        // Referenced internal URLs: live only if they resolve to
-        // a published post/page/product right now.
-        foreach (array_unique($refUrls) as $ref) {
-            $path = (string) parse_url(trim($ref), PHP_URL_PATH);
-            if ('' === $path || '/' === $path || !function_exists('url_to_postid')) {
-                continue;
-            }
-            $id = (int) url_to_postid($source['home_url'] . $path);
-            if ($id > 0 && function_exists('get_post_status')
-                && 'publish' === get_post_status($id)) {
-                $source['live_urls'][] = (string) get_permalink($id);
-            }
+        // Referenced internal URLs: live when they resolve to a
+        // published post/page/product, a term archive or a Woo
+        // account endpoint right now (fix round 2, WP audit 1).
+        foreach (self::referencedLiveUrls($groups, $source['home_url']) as $liveUrl) {
+            $source['live_urls'][] = $liveUrl;
         }
         $source['live_urls'][] = $source['home_url'] . '/';
         $source['live_urls'][] = $source['shop_url'];

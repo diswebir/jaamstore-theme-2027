@@ -66,7 +66,8 @@ if (!function_exists('wc_get_product')) {
 if (!function_exists('get_term')) {
     function get_term($id, $taxonomy = '')
     {
-        return $GLOBALS['jaam_d_terms'][(int) $id] ?? null;
+        return $GLOBALS['jaam_test_terms_tax'][$taxonomy . ':' . (int) $id]
+            ?? $GLOBALS['jaam_d_terms'][(int) $id] ?? null;
     }
 }
 if (!function_exists('get_template_directory_uri')) {

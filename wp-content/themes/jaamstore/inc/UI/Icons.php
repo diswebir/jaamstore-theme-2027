@@ -163,8 +163,9 @@ final class Icons
 			// srcset candidates pass the SAME logo-path policy
 			// per candidate (phase-4 fix round 1, SEO audit 5:
 			// thumbnail + srcset instead of a 300px medium for
-			// a 52x47 slot; fetchpriority for the LCP-adjacent
-			// header mark).
+			// a 52x47 slot). No fetchpriority: the decorative
+			// mark must not compete with the page LCP image
+			// (fix round 2, SEO audit 4).
 			$srcset = '';
 			foreach (explode(',', $str($args['logo_srcset'] ?? null)) as $candidate) {
 				$parts = preg_split('/\s+/', trim($candidate)) ?: [];
@@ -179,7 +180,7 @@ final class Icons
 			$mark = '<img class="brand-logo" src="' . self::esc($logo_url) . '"'
 				. ('' !== $srcset
 					? ' srcset="' . self::esc($srcset) . '" sizes="52px"' : '')
-				. ' alt="" width="52" height="47" fetchpriority="high" decoding="async">';
+				. ' alt="" width="52" height="47" decoding="async">';
 		} else {
 			$mark = self::brand_mark(52);
 		}

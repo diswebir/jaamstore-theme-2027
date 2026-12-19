@@ -98,8 +98,11 @@ $jaam_has_grid = $jaam_cols > 0;
                 <?php if ([] !== $jaam_quick) : ?>
                     <nav aria-label="<?php esc_attr_e('دسترسی سریع', 'jaamstore'); ?>">
                         <p class="shell-title"><?php esc_html_e('دسترسی سریع', 'jaamstore'); ?></p>
-                        <?php foreach ($jaam_quick as $jaam_link) : ?>
-                            <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"><?php echo esc_html((string) $jaam_link['label']); ?></a>
+                        <?php foreach (ShellNav::flattenLinks($jaam_quick) as $jaam_link) : ?>
+                            <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"
+                                <?php if ('_blank' === ($jaam_link['target'] ?? '')) : ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>
+                                <?php if ('' !== (string) ($jaam_link['class'] ?? '')) : ?>class="<?php echo esc_attr((string) $jaam_link['class']); ?>"<?php endif; ?>
+                                <?php if ((int) ($jaam_link['depth'] ?? 0) > 0) : ?>style="padding-inline-start:<?php echo (int) $jaam_link['depth'] * 16; ?>px"<?php endif; ?>><?php echo esc_html((string) $jaam_link['label']); ?></a>
                         <?php endforeach; ?>
                     </nav>
                 <?php endif; ?>
@@ -107,8 +110,11 @@ $jaam_has_grid = $jaam_cols > 0;
                 <?php if ([] !== $jaam_service) : ?>
                     <nav aria-label="<?php esc_attr_e('خدمات مشتریان', 'jaamstore'); ?>">
                         <p class="shell-title"><?php esc_html_e('خدمات مشتریان', 'jaamstore'); ?></p>
-                        <?php foreach ($jaam_service as $jaam_link) : ?>
-                            <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"><?php echo esc_html((string) $jaam_link['label']); ?></a>
+                        <?php foreach (ShellNav::flattenLinks($jaam_service) as $jaam_link) : ?>
+                            <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"
+                                <?php if ('_blank' === ($jaam_link['target'] ?? '')) : ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>
+                                <?php if ('' !== (string) ($jaam_link['class'] ?? '')) : ?>class="<?php echo esc_attr((string) $jaam_link['class']); ?>"<?php endif; ?>
+                                <?php if ((int) ($jaam_link['depth'] ?? 0) > 0) : ?>style="padding-inline-start:<?php echo (int) $jaam_link['depth'] * 16; ?>px"<?php endif; ?>><?php echo esc_html((string) $jaam_link['label']); ?></a>
                         <?php endforeach; ?>
                     </nav>
                 <?php endif; ?>

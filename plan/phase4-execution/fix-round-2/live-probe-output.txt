@@ -1,0 +1,24 @@
+DB backup jaam-phase4-fix2-backup.sql 2896242 bytes
+fixture {"parent": 28, "child": 29, "mag": 30, "compare": 1593, "child_link": "/product-category/probe-parent/probe-empty-child/", "mag_link": "/category/probe-mag/", "account_path": "/my-account/", "picker_magazine": true, "picker_title": true, "search_has_mag": true, "warn_gone": true, "warn_compare": false}
+[PASS] home-200 — status=200
+[PASS] shop-200 — status=200
+[PASS] megamenu-auto-group
+[PASS] empty-badge
+[PASS] magazine-subcategory-article
+[PASS] manual-compare-query-link
+[PASS] manual-product-category-archive
+[PASS] manual-account-orders-endpoint
+[PASS] manual-category-archive
+[PASS] gone-link-absent
+[PASS] classic-menu-child-desktop
+[PASS] classic-menu-grandchild-class
+[PASS] footer-menu-target-class
+[PASS] drawer-service-child-class
+[PASS] drawer-title-not-h2
+[PASS] no-lazy-modulepreload — http://127.0.0.1:8080/wp-content/themes/jaamstore/assets/js/main.js?ver=1.0.0%2Bc7206420,http://127.0.0.1:8080/wp-content/themes/jaamstore/assets/js/timings.js?ver=1.0.0+c7206420,http://127.0.0.1:8080/wp-content/themes/jaamstore/assets/js/ui/modal.js?ver=1.0.0+c7206420,http://127.0.0.1:8080/wp-content/themes/jaamstore/assets/js/ui/toast.js?ver=1.0.0+c7206420,http://127.0.0.1:8080/wp-content/themes/jaamstore/assets/js/ui/bars.js?ver=1.0.0+c7206420,http://127.0.0.1:8080/wp-content/themes/jaamstore/assets/js/navigation.js?ver=1.0.0+c7206420
+[PASS] logo-no-fetchpriority-high
+[PASS] magazine-picker-category-taxonomy — {"parent": 28, "child": 29, "mag": 30, "compare": 1593, "child_link": "/product-category/probe-parent/probe-empty-child/", "mag_link": "/category/probe-mag/", "account_path": "/my-account/", "picker_magazine": true, "picker_title": true, "search_has_mag": true, "warn_gone": true, "warn_compare": false}
+[PASS] config-warning-names-gone-only
+[PASS] page-transition-invalidates-dto — {"before": true, "after": false}
+[PASS] restore home=200 products=6
+RESULT 20/20

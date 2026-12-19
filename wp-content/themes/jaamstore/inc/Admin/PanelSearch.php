@@ -36,7 +36,8 @@ final class PanelSearch
             ? sanitize_text_field(wp_unslash((string) $_POST['q'])) : '';
         $type = isset($_POST['type']) && is_scalar($_POST['type'])
             ? sanitize_text_field(wp_unslash((string) $_POST['type'])) : 'product';
-        $items = self::searchItems($query, 'category' === $type ? 'category' : 'product');
+        $items = self::searchItems($query,
+            in_array($type, ['category', 'magazine'], true) ? $type : 'product');
         if (!function_exists('wp_send_json_success')) {
             throw new \RuntimeException('search unavailable');
         }
@@ -92,19 +93,21 @@ final class PanelSearch
         if ([] === $variants) {
             return [];
         }
-        if ('category' === $type) {
+        if ('category' === $type || 'magazine' === $type) {
             if (!function_exists('get_terms')) {
                 return [];
             }
             $found = [];
             foreach ($variants as $variant) {
                 $terms = get_terms(
-                    \JaamStoreCore\Support\ProductSearch::categoryQueryArgs($variant)
+                    \JaamStoreCore\Support\ProductSearch::categoryQueryArgs(
+                        $variant,
+                        'magazine' === $type ? 'category' : 'product_cat')
                 );
                 foreach (is_array($terms) ? $terms : [] as $id => $name) {
                     $found[(int) $id] ??= [
                         'id' => (int) $id,
-                        'title' => (string) $name, 'type' => 'category',
+                        'title' => (string) $name, 'type' => $type,
                     ];
                 }
                 if (count($found) >= \JaamStoreCore\Support\ProductSearch::LIMIT) {

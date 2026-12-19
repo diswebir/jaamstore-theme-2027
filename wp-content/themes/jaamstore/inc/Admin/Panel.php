@@ -458,7 +458,10 @@ final class Panel
             'megamenu_warnings' => $fullPage
                 && class_exists('JaamStoreCore\\Catalog\\MegaMenuResolver')
                 ? \JaamStoreCore\Catalog\MegaMenuResolver::configWarnings(
-                    (array) ($values['values']['megamenu_groups'] ?? []))
+                    (array) ($values['values']['megamenu_groups'] ?? []),
+                    \JaamStoreCore\Catalog\MegaMenuResolver::referencedLiveUrls(
+                        (array) ($values['values']['megamenu_groups'] ?? []),
+                        function_exists('home_url') ? home_url() : ''))
                 : [],
             'lazy_tabs' => $fullPage,
             // Lazy tab 5 (fix round 2, seo-perf §3): the price

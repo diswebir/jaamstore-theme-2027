@@ -192,10 +192,14 @@ final class ProductSearch
      *
      * @return array<string,mixed>
      */
-    public static function categoryQueryArgs(string $variant): array
-    {
+    public static function categoryQueryArgs(
+        string $variant,
+        string $taxonomy = 'product_cat'
+    ): array {
         return [
-            'taxonomy' => 'product_cat',
+            // Allowlist: product categories vs magazine (article)
+            // categories — never an arbitrary taxonomy (fix round 2).
+            'taxonomy' => 'category' === $taxonomy ? 'category' : 'product_cat',
             'hide_empty' => false,
             'search' => $variant,
             'number' => self::LIMIT,

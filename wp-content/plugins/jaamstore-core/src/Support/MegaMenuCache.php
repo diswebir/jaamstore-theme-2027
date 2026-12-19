@@ -154,9 +154,18 @@ final class MegaMenuCache
     /** Event invalidation: bump generation (old key orphaned, TTL'd). */
     public function invalidate(string $reason = ''): void
     {
-        // Coalesce concurrent bumps under the atomic lock: the
-        // loser skips because the winner's bump already orphans
-        // the old key (generation only needs to move, not count).
+        // Never skip (phase-4 fix round 2, WP audit 4): a loser
+        // that skips assumes the winner's bump covers its change,
+        // but its change may postdate the winner's bump AND the
+        // DTO rebuilt on the new generation — staleness would
+        // then live out the 12h TTL. The generation lives in the
+        // same store key() reads (transient/object cache), so
+        // the bump is: under the lock, current+1; lock held by a
+        // concurrent bumper, still write a fresh unique
+        // generation (microtime+random, > current). Any later
+        // overwrite only orphans a key and forces a rebuild —
+        // it can never resurrect a stale DTO, whose key is a
+        // generation nobody points at anymore.
         $lock = 'jaam_lock_megamenu_generation';
         $token = bin2hex(random_bytes(8));
         if ($this->store->add($lock, $token, self::LOCK_TTL)) {
@@ -168,6 +177,12 @@ final class MegaMenuCache
                     $this->store->delete($lock);
                 }
             }
+        } else {
+            $current = (int) ($this->store->get(self::GENERATION_KEY) ?? 0);
+            $unique = (int) (microtime(true) * 1000) * 1000000
+                + random_int(0, 999999);
+            $this->store->set(self::GENERATION_KEY,
+                max($current + 1, $unique), 0);
         }
         if (function_exists('do_action')) {
             do_action('jaam_megamenu_invalidated', $reason);
@@ -212,7 +227,8 @@ final class MegaMenuCache
                 if (function_exists('wp_using_ext_object_cache') && wp_using_ext_object_cache()) {
                     return (bool) wp_cache_set($k, $v, 'jaamstore', $ttl);
                 }
-                return (bool) set_transient($k, $v, $ttl > 0 ? $ttl : YEAR_IN_SECONDS);
+                return (bool) set_transient($k, $v, $ttl > 0 ? $ttl
+                    : (defined('YEAR_IN_SECONDS') ? YEAR_IN_SECONDS : 31536000));
             }
             public function add(string $k, mixed $v, int $ttl): bool
             {
@@ -305,10 +321,14 @@ final class MegaMenuCache
             add_action('update_option_' . $option,
                 static fn () => $bump('option_' . $option));
         }
-        // Product/article publish-state changes + page slug edits.
+        // Product/article/page publish-state changes + slug edits.
+        // Page included (fix round 2, security): a referenced page
+        // moved publish->draft/private must not keep its permalink
+        // in the cached DTO for anonymous visitors (12h TTL).
         add_action('transition_post_status',
             static function ($new, $old, $post) use ($bump): void {
-                if (is_object($post) && in_array($post->post_type, ['product', 'post'], true)
+                if (is_object($post)
+                    && in_array($post->post_type, ['product', 'post', 'page'], true)
                     && ('publish' === $new) !== ('publish' === $old)) {
                     $bump('post_status');
                 }

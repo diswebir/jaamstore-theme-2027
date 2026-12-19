@@ -1,14 +1,9 @@
 {
   "files": {
-    "assets/js/header-search.js": {
-      "bytes": 18067,
-      "sha256": "51f7bc08ebf31da5a7967d865162b41eb43f3184b3d7ab61c402b22cf34808a8",
-      "gzip": 4339
-    },
     "assets/js/main.js": {
-      "bytes": 2529,
-      "sha256": "ab501b27117149e9973e8aa8920662ec6c8d3d7f145e9917c91d2e49954efe20",
-      "gzip": 571
+      "bytes": 3402,
+      "sha256": "020895b8d8ef1ab5d2266da3e83de7722dab0f686a6077f6028cab8ddd1e8902",
+      "gzip": 720
     },
     "assets/js/navigation.js": {
       "bytes": 4504,

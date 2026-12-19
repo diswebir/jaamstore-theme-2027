@@ -31,13 +31,13 @@ $jaam_mobile = trim((string) ($jaam_ctx['consult_mobile'] ?? ''));
 <dialog class="modal phone-drawer" id="jaam-mobile-drawer" aria-labelledby="jaam-drawer-title">
     <div class="modal-inside">
         <div class="modal-title">
-            <h2 id="jaam-drawer-title"><?php
+            <p class="drawer-title" id="jaam-drawer-title"><?php
                 echo esc_html(sprintf(
                     /* translators: %s: brand name from the panel. */
                     __('منوی %s', 'jaamstore'),
                     '' !== $jaam_brand ? $jaam_brand : __('فروشگاه', 'jaamstore')
                 ));
-            ?></h2>
+            ?></p>
             <button type="button" class="icon-button modal-close" data-modal-close
                 aria-label="<?php esc_attr_e('بستن منو', 'jaamstore'); ?>">
                 <?php echo Icons::get('x', 22); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG. ?>
@@ -46,9 +46,11 @@ $jaam_mobile = trim((string) ($jaam_ctx['consult_mobile'] ?? ''));
         <div class="drawer-body">
             <?php if ([] !== $jaam_shortcuts) : ?>
                 <nav class="drawer-shortcuts" aria-label="<?php esc_attr_e('میانبرهای سریع', 'jaamstore'); ?>">
-                    <?php foreach ($jaam_shortcuts as $jaam_link) : ?>
+                    <?php foreach (ShellNav::flattenLinks($jaam_shortcuts) as $jaam_link) : ?>
                         <a href="<?php echo esc_url((string) $jaam_link['url']); ?>"
-                            <?php if ('_blank' === ($jaam_link['target'] ?? '')) : ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>>
+                            <?php if ('_blank' === ($jaam_link['target'] ?? '')) : ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>
+                            <?php if ('' !== (string) ($jaam_link['class'] ?? '')) : ?>class="<?php echo esc_attr((string) $jaam_link['class']); ?>"<?php endif; ?>
+                            <?php if ((int) ($jaam_link['depth'] ?? 0) > 0) : ?>style="padding-inline-start:<?php echo (int) $jaam_link['depth'] * 16; ?>px"<?php endif; ?>>
                             <?php if ('' !== (string) ($jaam_link['icon'] ?? '')) : ?>
                                 <?php echo Icons::get((string) $jaam_link['icon'], 18); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG; unknown name renders empty. ?>
                             <?php endif; ?>
@@ -123,8 +125,11 @@ $jaam_mobile = trim((string) ($jaam_ctx['consult_mobile'] ?? ''));
             <?php if ([] !== $jaam_service) : ?>
                 <p class="shell-title"><?php esc_html_e('خدمات مشتریان', 'jaamstore'); ?></p>
                 <nav aria-label="<?php esc_attr_e('خدمات مشتریان', 'jaamstore'); ?>">
-                    <?php foreach ($jaam_service as $jaam_link) : ?>
-                        <a class="drawer-info" href="<?php echo esc_url((string) $jaam_link['url']); ?>">
+                    <?php foreach (ShellNav::flattenLinks($jaam_service) as $jaam_link) : ?>
+                        <a class="drawer-info<?php echo '' !== (string) ($jaam_link['class'] ?? '') ? ' ' . esc_attr((string) $jaam_link['class']) : ''; ?>"
+                            href="<?php echo esc_url((string) $jaam_link['url']); ?>"
+                            <?php if ('_blank' === ($jaam_link['target'] ?? '')) : ?>target="_blank" rel="noopener noreferrer"<?php endif; ?>
+                            <?php if ((int) ($jaam_link['depth'] ?? 0) > 0) : ?>style="padding-inline-start:<?php echo (int) $jaam_link['depth'] * 16; ?>px"<?php endif; ?>>
                             <span><?php echo esc_html((string) $jaam_link['label']); ?></span>
                             <?php echo Icons::get('chevron-left', 16); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registry SVG. ?>
                         </a>

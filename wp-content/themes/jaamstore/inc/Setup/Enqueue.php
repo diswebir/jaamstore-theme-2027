@@ -331,7 +331,7 @@ final class Enqueue
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+551178bd';
+    public const ASSET_VERSION = '1.0.0+c7206420';
 
     /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';
@@ -345,11 +345,12 @@ final class Enqueue
         'assets/js/ui/modal.js',
         'assets/js/ui/toast.js',
         'assets/js/ui/bars.js',
-        'assets/js/header-search.js',
         'assets/js/navigation.js',
-        // megamenu.js is intentionally NOT preloaded: main.js
-        // dynamic-imports it only on desktop viewports with a
-        // configured trigger (phase-4 fix round 1, SEO audit 2).
+        // megamenu.js + header-search.js are intentionally NOT
+        // preloaded: main.js dynamic-imports megamenu only on
+        // desktop viewports with a configured trigger (fix
+        // round 1) and header-search only on search intent
+        // (focus/hover, fix round 2 SEO audit 2).
     ];
 
     /** Base CSS bundle on every front route, in cascade order. */
