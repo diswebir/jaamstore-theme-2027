@@ -148,7 +148,7 @@ msgstr "اسپیکر"
 msgid "اطلاعات"
 msgstr "اطلاعات"
 
-#: inc/Commerce/Sessions.php:191
+#: inc/Commerce/Sessions.php:192
 msgid "اطلاعات نامعتبر است"
 msgstr "اطلاعات نامعتبر است"
 
@@ -325,11 +325,11 @@ msgstr "برچسب پرومو"
 msgid "برگه"
 msgstr "برگه"
 
-#: inc/Setup/Permalinks.php:148
+#: inc/Setup/Permalinks.php:158
 msgid "برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند."
 msgstr "برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند."
 
-#: inc/Setup/Permalinks.php:147
+#: inc/Setup/Permalinks.php:157
 msgid "برگه‌های سیستمی"
 msgstr "برگه‌های سیستمی"
 
@@ -780,7 +780,7 @@ msgid "دسترسی سریع"
 msgstr "دسترسی سریع"
 
 #: inc/Admin/ThemeOptions/AjaxHandlers.php:30
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:165
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:175
 msgid "دسترسی غیرمجاز"
 msgstr "دسترسی غیرمجاز"
 
@@ -851,7 +851,7 @@ msgstr "دیدگاه شما"
 msgid "دیدگاه‌ها"
 msgstr "دیدگاه‌ها"
 
-#: inc/Commerce/Sessions.php:384
+#: inc/Commerce/Sessions.php:385
 msgid "ذخیره انجام نشد"
 msgstr "ذخیره انجام نشد"
 
@@ -966,7 +966,7 @@ msgstr "زیرعنوان مجله"
 msgid "زیرعنوان • پیش‌فرض از حافظه و رم"
 msgstr "زیرعنوان • پیش‌فرض از حافظه و رم"
 
-#: inc/Setup/Permalinks.php:153
+#: inc/Setup/Permalinks.php:163
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr "ساخت/تکمیل برگه‌های سیستمی قالب"
 
@@ -1383,7 +1383,7 @@ msgstr "مجوزهای فروشگاه"
 msgid "محصول"
 msgstr "محصول"
 
-#: inc/Commerce/Sessions.php:270
+#: inc/Commerce/Sessions.php:271
 msgid "محصول قابل خرید نیست"
 msgstr "محصول قابل خرید نیست"
 
@@ -1579,7 +1579,7 @@ msgstr "مقصد پرومو"
 msgid "منبع محصولات"
 msgstr "منبع محصولات"
 
-#: inc/Setup/Permalinks.php:157
+#: inc/Setup/Permalinks.php:167
 msgid "منتشر نشده"
 msgstr "منتشر نشده"
 
@@ -1620,7 +1620,7 @@ msgstr "موبایل مشتری"
 msgid "موجود"
 msgstr "موجود"
 
-#: inc/Commerce/Orders.php:211 inc/Commerce/Sessions.php:275
+#: inc/Commerce/Orders.php:211 inc/Commerce/Sessions.php:276
 msgid "موجودی کافی نیست"
 msgstr "موجودی کافی نیست"
 
@@ -2137,3 +2137,7 @@ msgstr "یادداشت کاتالوگ"
 #: inc/Admin/ThemeOptions/OptionsSchema.php:105
 msgid "یاسی"
 msgstr "یاسی"
+
+#: inc/Setup/Permalinks.php:217
+msgid "این نامک متعلق به برگه دیگری است"
+msgstr "این نامک متعلق به برگه دیگری است"

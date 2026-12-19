@@ -30,6 +30,27 @@ const path = require('node:path');
       await page.screenshot({path:path.join(process.env.JAAM_SHOTS,(clean?'empty-':'')+name+'.jpg'),quality:88,fullPage:true});
       console.log(name, res.status(), await page.title(), 'overflow=0');
     }
+    if (!clean) {
+      const base = 'http://127.0.0.1:8898/';
+      const matches = [];
+      for (const q of ['iphone17','ایفون ۱۷','گلکسی']) {
+        const rest = await page.request.get(base+'wp-json/jaamstore/v1/catalog',{params:{q}});
+        assert.equal(rest.status(),200,q);
+        const {total,products} = await rest.json();
+        assert.equal(total,1,q);
+        assert.equal(products.length,1,q);
+        const html = await page.goto(base+'?s='+encodeURIComponent(q),{waitUntil:'networkidle'});
+        assert.equal(html.status(),200,q);
+        assert.equal(new URL(page.url()).searchParams.get('s'),q);
+        const ids = await page.locator('main .shop-product-grid .product-card [data-product_id]').evaluateAll(
+          nodes => nodes.map(node => Number(node.getAttribute('data-product_id'))));
+        assert.deepEqual(ids,products.map(product=>product.id),`native vs REST: ${q}, IDs ${ids} vs ${products[0].id}`);
+        matches.push(ids[0]);
+      }
+      assert.equal(matches[0],matches[1]);
+      assert.notEqual(matches[0],matches[2]);
+      console.log(`::notice::Native ?s= and REST: 3/3 exact matches, IDs ${matches}`);
+    }
     assert.deepEqual(errors,[]);
     console.log(`::notice::Chrome ${clean?'empty/plain':'six products/pretty'}: 5 direct HTTP 200, zero JS/console errors, no horizontal overflow`);
   } finally { await browser.close(); }

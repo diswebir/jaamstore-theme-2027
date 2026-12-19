@@ -55,6 +55,11 @@ final class Permalinks {
 
 	/** Resolve a system page by stored ID or slug. */
 	public static function find( string $key ): int {
+		$conflict = '';
+		return self::resolve( $key, $conflict );
+	}
+
+	private static function resolve( string $key, string &$conflict ): int {
 		if ( ! isset( self::pages()[ $key ] ) ) {
 			return 0;
 		}
@@ -65,13 +70,17 @@ final class Permalinks {
 				return (int) $id;
 			}
 		}
+		$template = self::template( $key );
 		foreach ( array_filter( array( $key, self::ALIASES[ $key ] ?? null ) ) as $path ) {
 			$page = get_page_by_path( $path, OBJECT, array( 'page' ) );
 			if ( $page && 'trash' !== $page->post_status ) {
-				return $page->ID;
+				$assigned = get_page_template_slug( $page );
+				if ( ( $template && $assigned === $template ) || ( ! $assigned && '' === trim( $page->post_content ) ) ) {
+					return $page->ID;
+				}
+				$conflict = $path;
 			}
 		}
-		$template = self::template( $key );
 		if ( ! $template ) {
 			return 0;
 		}
@@ -138,6 +147,7 @@ final class Permalinks {
 
 	/** Register the system page creation action. */
 	public static function admin(): void {
+		add_action( 'admin_notices', array( self::class, 'notices' ) );
 		add_action( 'admin_post_jaam_pages', array( self::class, 'create' ) );
 	}
 
@@ -183,11 +193,31 @@ final class Permalinks {
 		self::provision( true );
 	}
 
+	/** Show provisioning failures once, only to administrators. */
+	public static function notices(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$errors = get_transient( 'jaam_page_errors' );
+		if ( is_array( $errors ) ) {
+			delete_transient( 'jaam_page_errors' );
+			foreach ( $errors as $message ) {
+				echo '<div class="notice notice-error"><p>' . esc_html( $message ) . '</p></div>';
+			}
+		}
+	}
+
 	private static function provision( bool $activation ): void {
-		$ids = (array) get_option( 'jaam_pages', array() );
+		$errors = array();
+		$ids    = (array) get_option( 'jaam_pages', array() );
 		foreach ( self::pages() as $key => $title ) {
-			$existing = self::find( $key );
-			$id       = \JaamStore\Meta::populated( $existing ) ?? wp_insert_post(
+			$conflict = '';
+			$existing = self::resolve( $key, $conflict );
+			if ( ! $existing && $conflict ) {
+				$errors[] = $title . ': ' . __( 'این نامک متعلق به برگه دیگری است', 'jaamstore' ) . ' (' . $conflict . ')';
+				continue;
+			}
+			$id = \JaamStore\Meta::populated( $existing ) ?? wp_insert_post(
 				array(
 					'post_type'   => 'page',
 					'post_title'  => $title,
@@ -197,7 +227,10 @@ final class Permalinks {
 				true
 			);
 			if ( is_wp_error( $id ) ) {
-				wp_die( esc_html( $id->get_error_message() ) );
+				$message = $title . ': ' . sanitize_text_field( $id->get_error_message() );
+				error_log( 'JaamStore: ' . $message );
+				$errors[] = $message;
+				continue;
 			}
 			if ( ! $activation && ! current_user_can( 'edit_post', $id ) ) {
 				continue;
@@ -208,9 +241,15 @@ final class Permalinks {
 				update_post_meta( $id, '_wp_page_template', $template );
 			}
 			if ( isset( self::OPTIONS[ $key ] ) && get_post_status( $id ) === 'publish' ) {
-				update_option( self::OPTIONS[ $key ], $id );
+				$current = get_option( self::OPTIONS[ $key ] );
+				if ( ! is_numeric( $current ) || (int) $current <= 0 || 'page' !== get_post_type( (int) $current ) || 'publish' !== get_post_status( (int) $current ) ) {
+					update_option( self::OPTIONS[ $key ], $id );
+				}
 			}
 		}
 		update_option( 'jaam_pages', $ids );
+		if ( $errors ) {
+			set_transient( 'jaam_page_errors', $errors, DAY_IN_SECONDS );
+		}
 	}
 }

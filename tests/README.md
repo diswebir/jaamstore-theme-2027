@@ -2,7 +2,8 @@
 
 - `php tests/catalog.php` runs without WordPress. Enable SQLite3 for the SQL assertions.
 - `wp eval-file /path/to/tests/wordpress-smoke.php` checks an installed site after creating its structural pages. It does not create products.
-- **Disposable, empty database only**: `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-integration.php --user=fixture`, then `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-admin.php --user=fixture`. This creates pages and test products, changes options and drops/rebuilds the three derived tables. Never run on a store. See `.github/workflows/theme.yml` for the complete sequence.
+- **Populated staging smoke**: with `WP_ENVIRONMENT_TYPE=staging`, run `JAAM_STAGING=1 wp eval-file /path/to/tests/wordpress-integration.php --user=administrator-login`. This branch compares the real catalog with REST and returns before all fixture writes, table drops and page changes. Normal WordPress caches and theme index maintenance still run. Do not run the subsequent destructive scripts on staging.
+- **Disposable, empty database named `jaam_tests` only** (a repeat on a populated catalog selects the smoke path): `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-integration.php --user=fixture`, then `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-admin.php --user=fixture`. This creates pages and test products, changes options and drops/rebuilds the three derived tables. Never run on a store. See `.github/workflows/theme.yml` for the complete sequence.
 - `node tools/build-css.mjs` rebuilds the shipped minified bundles. `bash tools/quality-stubs.sh` fetches pinned symbol stubs for `phpstan analyse --debug --memory-limit=3G`. `bash tools/wpcs.sh` checks the theme.
 
 ## Runtime boundaries
@@ -28,3 +29,5 @@ With `playwright-core` installed, run `WP_CORE_DIR=/path/to/site CHROMIUM_PATH=/
 ### WooCommerce compatibility registry
 
 `FeaturesUtil` resolves WordPress **plugin** IDs, not theme paths. The optional `wp-content/plugins/jaamstore-orders` integration preserves tracking-code search when switching themes. It is distributed separately from the standalone theme. Activate it before running `JAAM_TEST_ORDER_LOOKUP=1 wp eval-file tests/wordpress-commerce.php --user=fixture` on the disposable fixture. CI requires explicit declarations for both feature IDs from the WooCommerce controller, without resolving uncertain defaults. This does not enable block editing or replace classic checkout, and is not an end-to-end block checkout test.
+
+To regenerate both WordPress Jed filenames after updating `fa_IR.po`, install `polib==1.2.0` in a Python virtual environment and run `python tools/script-translations.py`. `node tests/package.cjs` compares every JS message to the actual ZIP.

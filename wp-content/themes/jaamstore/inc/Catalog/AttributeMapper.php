@@ -56,12 +56,16 @@ final class AttributeMapper {
 		if ( taxonomy_exists( 'product_brand' ) ) {
 			$brands = get_the_terms( $product->get_id(), 'product_brand' );
 			if ( is_array( $brands ) && $brands ) {
-				return $brands[0]->name;
+				return self::canonical_brand( $brands[0]->name );
 			}
 		}
 		if ( '' !== trim( $attribute ) ) {
-			return trim( $attribute );
+			return self::canonical_brand( $attribute );
 		}
+		return self::canonical_brand( $product->get_name(), true );
+	}
+
+	private static function canonical_brand( string $value, bool $title = false ): string {
 		$dictionary = array(
 			'mobo'     => 'موبو',
 			'موبو'     => 'موبو',
@@ -78,15 +82,17 @@ final class AttributeMapper {
 			'honor'    => 'آنر',
 			'huawei'   => 'هواوی',
 		);
-		foreach (
-			explode( ' ', Normalizer::search( $product->get_name() ) )
-			as $token
-		) {
+		// Only match entire labels in brand fields: e.g. Apple Tree is a distinct brand.
+		$tokens = $title ? explode( ' ', Normalizer::search( $value ) ) : explode( '|', str_replace( array( '،', ',', '/' ), '|', $value ) );
+		foreach ( $tokens as $token ) {
+			if ( ! $title ) {
+				$token = Normalizer::search( $token );
+			}
 			if ( isset( $dictionary[ $token ] ) ) {
 				return $dictionary[ $token ];
 			}
 		}
-		return '';
+		return $title ? '' : trim( $value );
 	}
 
 	/**

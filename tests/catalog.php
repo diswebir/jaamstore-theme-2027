@@ -86,6 +86,22 @@ $meta[1]['_jaam_price_mode'] = 'auto';
 $card = ProductAdapter::card($products[1]);
 check($card['brand'],'اپل');
 $brandFixture = clone $products[1];
+foreach (['MacBook Air'=>'اپل','iPhone17'=>'اپل','Galaxy S26'=>'سامسونگ'] as $name=>$expected) {
+    $named = new class(8,100) extends WC_Product {
+        public string $name;
+        public function get_name(){ return $this->name; }
+    };
+    $named->name=$name;
+    check(ProductAdapter::card($named)['brand'],$expected);
+}
+foreach (['آیفون | Apple'=>'اپل','Galaxy / Samsung'=>'سامسونگ','Apple Tree'=>'Apple Tree','نوآور | Nova'=>'نوآور | Nova'] as $label=>$expected) {
+    $brandFixture->values['برند']=$label;
+    check(ProductAdapter::card($brandFixture)['brand'],$expected);
+    $terms['product_brand']=[(object)['name'=>$label]];
+    $brandFixture->values['برند']='ignored';
+    check(ProductAdapter::card($brandFixture)['brand'],$expected);
+    unset($terms);
+}
 $brandFixture->values['برند']='Attribute';
 check(ProductAdapter::card($brandFixture)['brand'],'Attribute');
 $terms['product_brand']=[(object)['name'=>'Taxonomy']];

@@ -3,6 +3,10 @@ import { mkdtempSync, renameSync, statSync, rmSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
+import { createHash } from 'node:crypto';
+
+const hash = createHash('md5').update('assets/js/admin-panel.js').digest('hex');
+const translations = ['fa_IR.po', 'fa_IR.mo', `fa_IR-${hash}.json`, `jaamstore-fa_IR-${hash}.json`];
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cwd = join(root, 'wp-content/themes');
 const output = join(root, 'jaamstore.zip');
@@ -14,11 +18,11 @@ function files(directory) {
     // Only shipped runtime files and license notices belong in the distribution.
     const runtime = /\.(php|css|js|pot|po|mo|woff2|webp|png|jpe?g|svg)$/i.test(entry.name);
     const license = /^LICENSE(?:-[a-z]+)?$/i.test(entry.name);
-    return entry.isFile() && (runtime || license) ? [name] : [];
+    return entry.isFile() && (runtime || license || (directory === join('jaamstore','languages') && translations.includes(entry.name))) ? [name] : [];
   });
 }
 const entries = files('jaamstore').sort();
-for (const required of ['style.css', 'index.php', 'functions.php', 'languages/jaamstore.pot']) {
+for (const required of ['style.css', 'index.php', 'functions.php', 'languages/jaamstore.pot', ...translations.map(file => join('languages', file))]) {
   const name = join('jaamstore', required);
   if (!entries.includes(name) || !statSync(join(cwd, name)).size) throw Error(`Missing theme file: ${required}`);
 }

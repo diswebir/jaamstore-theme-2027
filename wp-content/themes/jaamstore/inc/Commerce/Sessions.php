@@ -60,10 +60,11 @@ final class Sessions {
 	/** Create or migrate the required database tables. */
 	public static function install(): void {
 		global $wpdb;
-		if ( get_option( 'jaam_session_schema' ) !== '1' ) {
+		$table = $wpdb->prefix . 'jaam_sessions';
+		if ( get_option( 'jaam_session_schema' ) !== '1' || $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 			dbDelta(
-				"CREATE TABLE {$wpdb->prefix}jaam_sessions (
+				"CREATE TABLE $table (
                 session_key char(64) NOT NULL,
                 user_id bigint unsigned NOT NULL,
                 payload longtext NOT NULL,

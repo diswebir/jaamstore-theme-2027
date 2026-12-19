@@ -107,6 +107,7 @@ jobs:
           fi
           wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
           echo "::notice::$(grep -Eo '[0-9]+ integration checks passed' "$RUNNER_TEMP/wp-cli-main.log"); 36 exact recovery probes"
+          wp eval-file "$root/tests/wordpress-integration.php" --user=fixture
           if [[ '${{ matrix.wp }}' == '7.2' ]]; then
             wp rewrite structure '/%postname%/'
             NODE_PATH="$RUNNER_TEMP/browser/node_modules" node "$root/tests/clean-browser.cjs" || { tail -50 "$RUNNER_TEMP/server.log"; exit 1; }

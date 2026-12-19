@@ -1,18 +1,41 @@
 <?php
-/** Destructive fixtures. Run ONLY in a fresh, disposable WordPress installation. */
+/** Smoke test populated staging sites; destructive fixtures require a dedicated disposable DB. */
 use JaamStore\Admin\ThemeOptions\OptionsSchema;
 use JaamStore\Catalog\{CollectionQuery,IndexStore,ProductIndex,ProductAdapter};
 use JaamStore\Setup\Permalinks;
 
-if (!defined('ABSPATH') || getenv('JAAM_DISPOSABLE') !== '1' || !current_user_can('manage_options')) {
-    throw new RuntimeException('Expected a disposable site and administrator');
+if (!defined('WP_CLI') || !WP_CLI || !current_user_can('manage_options')) {
+    throw new RuntimeException('WP-CLI administrator required');
 }
-if ((int)wp_count_posts('product')->publish !== 0) { throw new RuntimeException('Use an empty catalog'); }
+$disposable = getenv('JAAM_DISPOSABLE')==='1' && DB_NAME==='jaam_tests';
+$staging = getenv('JAAM_STAGING')==='1' && wp_get_environment_type()==='staging';
+if (!$staging && !$disposable) throw new RuntimeException('Expected a staging smoke test or disposable jaam_tests database');
 $checks = 0;
 $expect = static function ($condition,$description) use (&$checks) {
     if (!$condition) { throw new RuntimeException($description); }
     $checks++;
 };
+// Never run fixture creation, page writes, or DROP/TRUNCATE on a populated site.
+if (getenv('JAAM_STAGING')==='1' || (int)wp_count_posts('product')->publish > 0) {
+    $before = wp_count_posts('product')->publish;
+    $expect((int)$before>0, 'staging smoke requires published products');
+    $pages = get_option('jaam_pages');
+    $options = get_option(OptionsSchema::KEY);
+    foreach (['','iphone17','ایفون ۱۷','گلکسی'] as $phrase) {
+        $params = ['q'=>$phrase,'limit'=>5];
+        $request = new WP_REST_Request('GET','/jaamstore/v1/catalog');
+        $request->set_query_params($params);
+        $response = rest_do_request($request);
+        $expect($response->get_status()===200,'staging REST status');
+        $data = $response->get_data();
+        $catalog = CollectionQuery::run($params);
+        $expect($data['total']===$catalog['total'] && count($data['products'])===min(5,$data['total']), 'staging pagination');
+        $expect(array_column($data['products'],'id')===array_column($catalog['products'],'id'),'staging catalog IDs');
+    }
+    $expect($before===wp_count_posts('product')->publish && $pages===get_option('jaam_pages') && $options===get_option(OptionsSchema::KEY),'site unchanged');
+    echo "::notice::$checks populated catalog checks passed; no destructive fixtures\n";
+    return;
+}
 foreach (['woocommerce_shop_order_search_fields','woocommerce_order_table_search_query_meta_keys'] as $filter) {
     $tracking = JaamStore\Commerce\Orders::META;
     $keys = apply_filters($filter, [$tracking]);
@@ -28,6 +51,33 @@ $expect(get_post_field('post_content',$pages['faq'])==='Customer copy' && wp_cou
 wp_update_post(['ID'=>$pages['faq'],'post_content'=>'']);
 Permalinks::ensure_pages();
 $expect(count(array_unique($pages)) === 14 && $pages === get_option('jaam_pages'),'page creation not idempotent');
+// Unlink two system pages. Simulate an editorial collision and a failed insert.
+$partial = $pages;
+unset($partial['faq'],$partial['licenses'],$partial['contact']);
+update_option('jaam_pages',$partial);
+$faqSlug = get_post_field('post_name',$pages['faq']);
+wp_update_post(['ID'=>$pages['faq'],'post_name'=>'moved-faq','page_template'=>'default']);
+wp_update_post(['ID'=>$pages['licenses'],'post_content'=>'Merchant copy','page_template'=>'default']);
+$deny = static fn($empty,$post) => ($post['post_type']??'')==='page' || $empty;
+add_filter('wp_insert_post_empty_content',$deny,10,2);
+Permalinks::activate();
+remove_filter('wp_insert_post_empty_content',$deny,10);
+$after = get_option('jaam_pages');
+$expect(!isset($after['faq']) && !isset($after['licenses']) && $after['contact']===$pages['contact'],'failed page must not abort provisioning');
+$expect(!Permalinks::find('licenses') && !get_page_template_slug($pages['licenses']) && get_post_field('post_content',$pages['licenses'])==='Merchant copy','slug conflict preserved');
+$expect(count(get_transient('jaam_page_errors'))===2,'both provisioning issues reported');
+ob_start(); Permalinks::notices(); $notice = ob_get_clean();
+$expect(substr_count($notice,'notice-error')===2 && !get_transient('jaam_page_errors'),'one-time admin notices');
+wp_update_post(['ID'=>$pages['faq'],'post_name'=>$faqSlug,'page_template'=>'page-templates/template-faq.php']);
+wp_update_post(['ID'=>$pages['licenses'],'post_content'=>'','page_template'=>'page-templates/template-licenses.php']);
+update_option('jaam_pages',$pages);
+$manualCart = wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'Custom cart','post_content'=>'Merchant cart']);
+update_option('woocommerce_cart_page_id',$manualCart);
+Permalinks::activate();
+$expect((int)get_option('woocommerce_cart_page_id')===$manualCart && !get_page_template_slug($manualCart),'preserve merchant cart');
+update_option('woocommerce_cart_page_id',$pages['cart']);
+update_option('jaam_pages',$pages);
+wp_delete_post($manualCart,true);
 foreach (['مقایسه'=>'compare','وبلاگ'=>'blog','لیست-علاقه-مندی'=>'wishlist','سوالات-متداول'=>'faq',
           'قوانین-و-مقررات'=>'terms','مجوز-ها'=>'licenses','ارتباط-با-ما'=>'contact'] as $path=>$key) {
     $expect(Permalinks::route('/'.rawurlencode($path).'/') === $key && jaam_page_url($key),'alias '.$path);

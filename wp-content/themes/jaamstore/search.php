@@ -13,7 +13,7 @@ $articles   = new WP_Query();
 if ( '' !== $normalized && function_exists( 'wc_get_product' ) ) {
 	$catalog = CollectionQuery::run(
 		array(
-			'q'    => $normalized,
+			'q'    => $phrase,
 			'page' => Storefront::input( 'catalog_page' ),
 		),
 		jaam_settings( 'shop' )['page_size']

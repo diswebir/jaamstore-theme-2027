@@ -2,7 +2,7 @@
 use JaamStore\Commerce\{Orders, Sessions};
 use JaamStore\Catalog\CollectionQuery;
 use JaamStore\Admin\ThemeOptions\OptionsSchema;
-if (!defined('ABSPATH') || getenv('JAAM_DISPOSABLE') !== '1' || !current_user_can('manage_options')) {
+if (!defined('ABSPATH') || getenv('JAAM_DISPOSABLE') !== '1' || DB_NAME!=='jaam_tests' || !current_user_can('manage_options')) {
     throw new RuntimeException('Use only a disposable site');
 }
 $count = 0;
@@ -12,6 +12,13 @@ $expect = static function ($ok, $label) use (&$count) {
     }
     $count++;
 };
+global $wpdb;
+$sessionTable = $wpdb->prefix.'jaam_sessions';
+$expect(get_option('jaam_session_schema')==='1','session schema installed');
+$expect(false!==$wpdb->query($wpdb->prepare('DROP TABLE %i',$sessionTable)), 'drop disposable session table');
+$expect(get_option('jaam_session_schema')==='1', 'schema option survived DROP');
+Sessions::install();
+$expect(!$wpdb->last_error && $sessionTable===$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($sessionTable))), 'session table recovered');
 if (getenv('JAAM_TEST_ORDER_LOOKUP') === '1' || defined('JaamStore\\OrderLookup\\PLUGIN_FILE')) {
     $expect(did_action('before_woocommerce_init') > 0, 'WooCommerce initialization hook ran');
     $expect(has_action('before_woocommerce_init', [JaamStore\Bootstrap::class, 'declare_compatibility']) !== false, 'theme registers declarations');
@@ -57,7 +64,6 @@ $saved = $call('state', ['favorites' => [$fixture, $fixture], 'compare' => array
 $expect($saved->get_status() === 200, 'state save ' . wp_json_encode($saved->get_data()));
 $read = $call('state')->get_data();
 $expect(count($read['favorites']) === 1 && count($read['compare']) === 2, 'roundtrip');
-global $wpdb;
 $table = $wpdb->prefix.'jaam_sessions';
 $accountKey = Sessions::key();
 $wpdb->update($table, ['payload'=>wp_json_encode([
