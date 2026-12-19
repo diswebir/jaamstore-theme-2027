@@ -9,6 +9,7 @@ final class Audit {
 		add_action( 'admin_menu', array( Panel::class, 'menu' ) );
 		add_action( 'admin_post_jaam_staff', array( Panel::class, 'save' ) );
 		Bale::register();
+		Owner::register();
 		Guard::register();
 		add_action(
 			'wp_login',

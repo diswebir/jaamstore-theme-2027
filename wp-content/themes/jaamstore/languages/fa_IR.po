@@ -792,7 +792,7 @@ msgstr "دسترسی سریع"
 
 #: inc/Admin/ThemeOptions/AjaxHandlers.php:30
 #: inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:175
-#: inc/Staff/Panel.php:14
+#: inc/Staff/Panel.php:17
 msgid "دسترسی غیرمجاز"
 msgstr "دسترسی غیرمجاز"
 
@@ -2966,14 +2966,28 @@ msgstr "کوچک"
 msgid "گوشه گرد"
 msgstr "گوشه گرد"
 
-#: inc/Staff/Panel.php:20
+#: inc/Staff/Panel.php:23
 msgid "توکن یا شناسه گفت‌وگو معتبر نیست."
 msgstr "توکن یا شناسه گفت‌وگو معتبر نیست."
 
-#: inc/Staff/Panel.php:8
+#: inc/Staff/Panel.php:11
 msgid "مدیریت کارمندان"
 msgstr "مدیریت کارمندان"
 
-#: inc/Staff/Guard.php:95
+#: inc/Staff/Guard.php:96
 msgid "تغییر متوقف شد؛ ارسال هشدار به همه مدیران قبلی بله تأیید نشد."
 msgstr "تغییر متوقف شد؛ ارسال هشدار به همه مدیران قبلی بله تأیید نشد."
+
+#: inc/Staff/Owner.php:26
+msgid "دسترسی ویژه مالک"
+msgstr "دسترسی ویژه مالک"
+
+#: inc/Staff/Approval.php:20
+msgid ""
+"عملیات متوقف شد. مالک باید پیام بله را بررسی کند؛ پس از تأیید، همین عملیات "
+"را در همین نشست تکرار کنید. در صورت نبود پیام، اتصال و تنظیمات مالک را بررسی"
+" کنید."
+msgstr ""
+"عملیات متوقف شد. مالک باید پیام بله را بررسی کند؛ پس از تأیید، همین عملیات "
+"را در همین نشست تکرار کنید. در صورت نبود پیام، اتصال و تنظیمات مالک را بررسی"
+" کنید."

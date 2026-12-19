@@ -78,6 +78,7 @@ final class Guard {
 	}
 
 	public static function require_notice( string $event ): void {
+		Approval::check( $event );
 		$ids = Bale::settings()['ids'];
 		if ( ! $ids || ! Bale::token() || ( defined( 'JAAM_BALE_RECOVERY' ) && true === constant( 'JAAM_BALE_RECOVERY' ) ) ) {
 			return;

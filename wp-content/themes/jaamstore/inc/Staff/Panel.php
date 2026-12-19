@@ -5,12 +5,15 @@ namespace JaamStore\Staff;
 /** Separate from portable theme settings: credentials are never in the export. */
 final class Panel {
 	public static function menu(): void {
+		if ( ! Approval::allowed() ) {
+			return;
+		}
 		$title = __( 'مدیریت کارمندان', 'jaamstore' );
 		add_menu_page( $title, $title, 'manage_options', 'jaam-staff', array( self::class, 'render' ), 'dashicons-groups', 59 );
 	}
 
 	public static function save(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! Approval::allowed() ) {
 			wp_die( esc_html__( 'دسترسی غیرمجاز', 'jaamstore' ) );
 		}
 		check_admin_referer( 'jaam_staff' );
@@ -60,7 +63,7 @@ final class Panel {
 
 	public static function render(): void {
 		global $wpdb;
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! Approval::allowed() ) {
 			return;
 		}
 		$s      = Bale::settings();
@@ -119,6 +122,7 @@ final class Panel {
 		<?php foreach ( $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}jaam_delivery ORDER BY id DESC LIMIT 15" ) as $job ) : ?>
 		<p><?php echo esc_html( $job->ref . ' | …' . substr( $job->recipient, -4 ) . ' | ' . ( $job->sent ? 'ارسال شد ' . wp_date( 'Y-m-d H:i', (int) $job->sent ) : ( $job->tries >= 5 ? 'ناموفق' : 'در صف' ) ) . ' | تلاش: ' . $job->tries ); ?></p>
 		<?php endforeach; ?></details>
+		<?php Owner::sessions(); ?>
 		<h2>دفتر فعالیت‌ها</h2>
 		<form method="get"><input type="hidden" name="page" value="jaam-staff">
 		<input type="number" name="actor" aria-label="شناسه کارمند" placeholder="شناسه کارمند" value="<?php echo esc_attr( (string) ( $actor ? $actor : '' ) ); ?>">
@@ -135,6 +139,7 @@ final class Panel {
 			'post'              => 'نوشته',
 			'page'              => 'برگه',
 			'term'              => 'طبقه‌بندی',
+			'security'          => 'امنیت و دسترسی',
 			'plugin'            => 'افزونه',
 		) as $key => $label ) :
 			?>
