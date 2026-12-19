@@ -59,7 +59,7 @@ trait OptionsTabsRenderer {
 		self::open_form( 'contact', __( 'اطلاعات تماس، مشاوره و شبکه‌های اجتماعی', 'jaamstore' ), __( 'این اطلاعات در نوار منو، باکس خرید محصول، سبد خرید، دراور موبایل، فوتر و صفحه «ارتباط با ما» نمایش داده می‌شود.', 'jaamstore' ) );
 		$p = 'jaam_options[contact]';
 		$i = self::instance();
-		echo $i->field_text( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->field_text(
 			$p . '[mobile]',
 			__( 'شماره موبایل مشاوره خرید', 'jaamstore' ),
 			self::safe_str( $o['mobile'] ?? '' ),
@@ -68,7 +68,8 @@ trait OptionsTabsRenderer {
 				'dir'  => 'ltr',
 			)
 		);
-		echo $i->field_text( // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->field_text(
 			$p . '[phone]',
 			__( 'شماره تلفن ثابت دفتر فروش', 'jaamstore' ),
 			self::safe_str( $o['phone'] ?? '' ),
@@ -77,7 +78,8 @@ trait OptionsTabsRenderer {
 				'dir'  => 'ltr',
 			)
 		);
-		echo $i->field_text( // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->field_text(
 			$p . '[email]',
 			__( 'آدرس ایمیل فروشگاه', 'jaamstore' ),
 			self::safe_str( $o['email'] ?? '' ),
@@ -86,10 +88,11 @@ trait OptionsTabsRenderer {
 				'dir'  => 'ltr',
 			)
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_textarea( $p . '[address]', __( 'نشانی فیزیکی فروشگاه', 'jaamstore' ), self::safe_str( $o['address'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_text( $p . '[postal_code]', __( 'کد پستی', 'jaamstore' ), self::safe_str( $o['postal_code'] ?? '' ), array( 'dir' => 'ltr' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_text( $p . '[maps_url]', __( 'لینک مسیریابی (Google Maps)', 'jaamstore' ), self::safe_str( $o['maps_url'] ?? '' ), array( 'type' => 'url' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->subsection( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->subsection(
 			__( 'شبکه‌های اجتماعی', 'jaamstore' ),
 			$i->field_text( $p . '[social_instagram]', __( 'اینستاگرام', 'jaamstore' ), self::safe_str( $o['social_instagram'] ?? '' ), array( 'type' => 'url' ) )
 			. $i->field_text( $p . '[social_telegram]', __( 'تلگرام', 'jaamstore' ), self::safe_str( $o['social_telegram'] ?? '' ), array( 'type' => 'url' ) )
@@ -97,6 +100,7 @@ trait OptionsTabsRenderer {
 			. $i->field_text( $p . '[social_eita]', __( 'ایتا', 'jaamstore' ), self::safe_str( $o['social_eita'] ?? '' ), array( 'type' => 'url' ) )
 			. $i->field_text( $p . '[social_rubika]', __( 'روبیکا', 'jaamstore' ), self::safe_str( $o['social_rubika'] ?? '' ), array( 'type' => 'url' ) )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 		self::close_form();
 	}
 
@@ -116,7 +120,7 @@ trait OptionsTabsRenderer {
 
 		echo $i->field_text( $p . '[search_placeholder]', __( 'متن راهنمای باکس جستجوی هدر', 'jaamstore' ), self::safe_str( $o['search_placeholder'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-search-suggestions',
 			__( 'جستجوهای پیشنهادی (کپسول‌های زیر باکس جستجو)', 'jaamstore' ),
 			(array) ( $o['search_suggestions'] ?? array() ),
@@ -128,8 +132,9 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن پیشنهاد', 'jaamstore' )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-desktop-bar',
 			__( 'آیتم‌های نوار منوی دسکتاپ', 'jaamstore' ),
 			(array) ( $o['desktop_bar_items'] ?? array() ),
@@ -142,9 +147,10 @@ trait OptionsTabsRenderer {
 			__( 'افزودن آیتم منو', 'jaamstore' ),
 			array( 'enabled' => 1 )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		echo $i->subsection( __( 'مگامنو ساز کلاسیک', 'jaamstore' ), '' ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-megamenu-groups',
 			__( 'گروه‌های مگامنو', 'jaamstore' ),
 			(array) ( $o['megamenu'] ?? array() ),
@@ -219,6 +225,7 @@ trait OptionsTabsRenderer {
 			__( 'افزودن گروه مگامنو', 'jaamstore' ),
 			array( 'enabled' => 1 )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		self::close_form();
 	}
@@ -295,7 +302,7 @@ trait OptionsTabsRenderer {
 		$p = 'jaam_options[homepage]';
 		$i = self::instance();
 
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-home-sections-order',
 			__( 'ترتیب و فعال‌سازی بخش‌های صفحه اصلی', 'jaamstore' ),
 			(array) ( $o['sections_order'] ?? array() ),
@@ -308,8 +315,9 @@ trait OptionsTabsRenderer {
 			__( 'افزودن بخش', 'jaamstore' ),
 			array( 'enabled' => 1 )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-home-slides',
 			__( 'اسلایدر اصلی هیرو', 'jaamstore' ),
 			(array) ( $o['slides'] ?? array() ),
@@ -326,6 +334,7 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن اسلاید', 'jaamstore' )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		$side          = isset( $o['side_banners'] ) && is_array( $o['side_banners'] ) ? $o['side_banners'] : array();
 		$banner_fields = static function ( string $which, string $heading ) use ( $i, $p, $side ): string {
@@ -345,7 +354,7 @@ trait OptionsTabsRenderer {
 		$cat_row = isset( $o['category_row'] ) && is_array( $o['category_row'] ) ? $o['category_row'] : array();
 		echo $i->subsection( __( 'ردیف گوی‌های دسته‌بندی سریع', 'jaamstore' ), '' ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_toggle( $p . '[category_row][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $cat_row['enabled'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_select( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->field_select(
 			$p . '[category_row][mode]',
 			__( 'حالت گوی‌ها', 'jaamstore' ),
 			self::safe_str( $cat_row['mode'] ?? 'auto' ),
@@ -355,7 +364,8 @@ trait OptionsTabsRenderer {
 			),
 			__( 'در حالت خودکار، دسته‌هایی نمایش داده می‌شوند که در صفحه ویرایش دسته، تیک «نمایش در گوی‌های صفحه اصلی» خورده باشد.', 'jaamstore' )
 		);
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-home-catrow',
 			__( 'گوی‌های دستی', 'jaamstore' ),
 			isset( $cat_row['items'] ) && is_array( $cat_row['items'] ) ? $cat_row['items'] : array(),
@@ -383,13 +393,14 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن گوی', 'jaamstore' )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		echo $i->subsection( __( 'ریل اول محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail1]', (array) ( $o['rail1'] ?? array() ), 'jaam-home-rail1-manual' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 
 		$dec     = isset( $o['decision'] ) && is_array( $o['decision'] ) ? $o['decision'] : array();
 		$compare = isset( $dec['compare'] ) && is_array( $dec['compare'] ) ? $dec['compare'] : array();
 		$price   = isset( $dec['price'] ) && is_array( $dec['price'] ) ? $dec['price'] : array();
-		echo $i->subsection( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->subsection(
 			__( 'بنرهای دوگانه تصمیم‌گیری', 'jaamstore' ),
 			$i->field_toggle( $p . '[decision][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $dec['enabled'] ) )
 			. $i->field_text( $p . '[decision][compare][title]', __( 'عنوان کارت مقایسه', 'jaamstore' ), self::safe_str( $compare['title'] ?? '' ) )
@@ -404,10 +415,11 @@ trait OptionsTabsRenderer {
 			. $i->field_image( $p . '[decision][price][image]', __( 'تصویر کارت لیست قیمت', 'jaamstore' ), self::safe_str( $price['image'] ?? '' ) )
 			. $i->field_text( $p . '[decision][price][url]', __( 'مقصد کارت لیست قیمت', 'jaamstore' ), self::safe_str( $price['url'] ?? '' ) )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		$brands    = isset( $o['brands'] ) && is_array( $o['brands'] ) ? $o['brands'] : array();
 		$parent_id = isset( $brands['parent_category_id'] ) ? (int) $brands['parent_category_id'] : 0;
-		echo $i->subsection( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->subsection(
 			__( 'خرید بر اساس برند', 'jaamstore' ),
 			$i->field_toggle( $p . '[brands][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $brands['enabled'] ) )
 			. $i->field_text( $p . '[brands][title]', __( 'عنوان بخش', 'jaamstore' ), self::safe_str( $brands['title'] ?? '' ) )
@@ -423,7 +435,8 @@ trait OptionsTabsRenderer {
 			)
 			. $i->field_ajax_select( $p . '[brands][parent_category_id]', __( 'دسته مادر (حالت خودکار)', 'jaamstore' ), 'categories', $parent_id, self::term_title( $parent_id ) )
 		);
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-home-brands',
 			__( 'برندهای دستی', 'jaamstore' ),
 			isset( $brands['items'] ) && is_array( $brands['items'] ) ? $brands['items'] : array(),
@@ -436,11 +449,12 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن برند', 'jaamstore' )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		echo $i->subsection( __( 'ریل دوم محصولات', 'jaamstore' ), self::rail_fields( $i, $p . '[rail2]', (array) ( $o['rail2'] ?? array() ), 'jaam-home-rail2-manual' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 
 		$mag = isset( $o['magazine'] ) && is_array( $o['magazine'] ) ? $o['magazine'] : array();
-		echo $i->subsection( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->subsection(
 			__( 'تازه‌های مجله جم', 'jaamstore' ),
 			$i->field_toggle( $p . '[magazine][enabled]', __( 'فعال', 'jaamstore' ), ! empty( $mag['enabled'] ) )
 			. $i->field_text( $p . '[magazine][title]', __( 'عنوان بخش', 'jaamstore' ), self::safe_str( $mag['title'] ?? '' ) )
@@ -459,8 +473,9 @@ trait OptionsTabsRenderer {
 			. '</div>'
 			. $i->field_text( $p . '[magazine][url]', __( 'لینک «همه مقاله‌ها»', 'jaamstore' ), self::safe_str( $mag['url'] ?? '' ) )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-home-benefits',
 			__( 'نوار ۴ مزیت پایانی صفحه', 'jaamstore' ),
 			(array) ( $o['benefits'] ?? array() ),
@@ -473,6 +488,7 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن مزیت', 'jaamstore' )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		self::close_form();
 	}
@@ -516,7 +532,7 @@ trait OptionsTabsRenderer {
 		echo $i->field_select( $p . '[attribute_map][ram]', __( 'ویژگی حافظه رم (برای فیلتر سایدبار و زیرعنوان کارت)', 'jaamstore' ), self::safe_str( $map['ram'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_select( $p . '[attribute_map][color]', __( 'ویژگی رنگ‌بندی (برای دایره‌های رنگ کارت و صفحه محصول)', 'jaamstore' ), self::safe_str( $map['color'] ?? '' ), $map_options ); // phpcs:ignore WordPress.Security.EscapeOutput
 
-		echo $i->repeater( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->repeater(
 			'jaam-spec-groups',
 			__( 'گروه‌های مشخصات فنی صفحه محصول و جدول مقایسه', 'jaamstore' ),
 			(array) ( $o['spec_groups'] ?? array() ),
@@ -533,11 +549,12 @@ trait OptionsTabsRenderer {
 			},
 			__( 'افزودن گروه مشخصات', 'jaamstore' )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 		echo '<p class="description">' . esc_html__( 'هر ویژگی جدیدی که بسازید و در هیچ گروهی نباشد، خودکار در گروه «سایر مشخصات» نمایش داده می‌شود و هرگز گم نمی‌شود.', 'jaamstore' ) . '</p>';
 
 		$daily     = isset( $o['daily_price'] ) && is_array( $o['daily_price'] ) ? $o['daily_price'] : array();
 		$daily_cat = isset( $daily['category_id'] ) && is_scalar( $daily['category_id'] ) ? (int) $daily['category_id'] : 0;
-		echo $i->subsection( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->subsection(
 			__( 'لیست قیمت روز (/daily-price)', 'jaamstore' ),
 			$i->field_ajax_select( $p . '[daily_price][category_id]', __( 'دسته‌بندی پیش‌فرض لیست قیمت', 'jaamstore' ), 'categories', $daily_cat, self::term_title( $daily_cat ) )
 			. $i->field_text(
@@ -552,6 +569,7 @@ trait OptionsTabsRenderer {
 			)
 			. $i->field_text( $p . '[daily_price][banner_text]', __( 'متن بنر بالای جدول', 'jaamstore' ), self::safe_str( $daily['banner_text'] ?? '' ) )
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 
 		self::close_form();
 	}
@@ -569,7 +587,7 @@ trait OptionsTabsRenderer {
 		self::open_form( 'orders', __( 'تنظیمات سبد خرید، ثبت سفارش و پیگیری', 'jaamstore' ), __( 'حالت پیش‌فرض دقیقاً مثل رفرنس است: ثبت درخواست بدون پرداخت آنلاین با کد پیگیری JM… و ثبت سفارش واقعی در ووکامرس با وضعیت «در انتظار تماس و تأیید».', 'jaamstore' ) );
 		$p = 'jaam_options[orders]';
 		$i = self::instance();
-		echo $i->field_select( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->field_select(
 			$p . '[mode]',
 			__( 'حالت عملکرد سفارش در سایت', 'jaamstore' ),
 			self::safe_str( $o['mode'] ?? '' ),
@@ -578,11 +596,12 @@ trait OptionsTabsRenderer {
 				'online'  => 'پرداخت آنلاین با درگاه‌های ووکامرس',
 			)
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_text( $p . '[buy_box_note]', __( 'متن راهنمای باکس خرید محصول', 'jaamstore' ), self::safe_str( $o['buy_box_note'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_text( $p . '[shipping_note]', __( 'متن هزینه / شیوه ارسال', 'jaamstore' ), self::safe_str( $o['shipping_note'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_textarea( $p . '[checkout_notice_text]', __( 'متن هشدار بالای فرم ثبت سفارش', 'jaamstore' ), self::safe_str( $o['checkout_notice_text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo $i->field_textarea( $p . '[success_message]', __( 'پیام موفقیت ثبت سفارش', 'jaamstore' ), self::safe_str( $o['success_message'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
-		echo $i->field_text( // phpcs:ignore WordPress.Security.EscapeOutput
+		$jaam_html = $i->field_text(
 			$p . '[main_store_url]',
 			__( 'نشانی ورود / حساب فروشگاه اصلی', 'jaamstore' ),
 			self::safe_str( $o['main_store_url'] ?? '' ),
@@ -591,6 +610,7 @@ trait OptionsTabsRenderer {
 				'dir'  => 'ltr',
 			)
 		);
+		echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 		self::close_form();
 	}
 
@@ -623,7 +643,7 @@ trait OptionsTabsRenderer {
 			</div>
 
 			<?php
-			echo $i->subsection( // phpcs:ignore WordPress.Security.EscapeOutput
+			$jaam_html = $i->subsection(
 				__( 'پشتیبان‌گیری تنظیمات (JSON)', 'jaamstore' ),
 				'<div class="jaam-field"><label for="jaam-options-json">' . esc_html__( 'خروجی فعلی تنظیمات / برای درون‌ریزی اینجا بچسبانید', 'jaamstore' ) . '</label>'
 				. '<textarea id="jaam-options-json" dir="ltr" style="text-align:left;min-height:180px">' . esc_textarea( OptionsSchema::export_json() ) . '</textarea></div>'
@@ -635,6 +655,7 @@ trait OptionsTabsRenderer {
 				. '</div>'
 				. '<span class="jaam-form-status" role="status" aria-live="polite"></span>'
 			);
+			echo $jaam_html; // phpcs:ignore WordPress.Security.EscapeOutput
 			?>
 		</div>
 		<?php
