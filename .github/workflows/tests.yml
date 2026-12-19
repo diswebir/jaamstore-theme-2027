@@ -75,41 +75,40 @@ jobs:
       - name: PHPCS (WordPress standard)
         run: |
           code=0
-          vendor/bin/phpcs --standard=phpcs.xml.dist --report=emacs > /tmp/phpcs.txt || code=$?
+          vendor/bin/phpcs --standard=phpcs.xml.dist --report=json > /tmp/phpcs.json || code=$?
           python3 - <<'PY'
-          import collections, os, re
-          pat = re.compile(r'^(.+):(\d+):(\d+): (error|warning) - (.+?)(?: \(([^)]+)\))?$')
+          import collections, json, os
           prefix = os.getcwd() + '/'
+          try:
+              data = json.load(open('/tmp/phpcs.json', encoding='utf-8', errors='replace'))
+          except Exception as e:
+              print(f'::error title=phpcs-parse::json parse failed: {e}')
+              raise SystemExit(0)
           per_file = collections.Counter()
           per_rule = collections.Counter()
           per_fr = collections.Counter()
+          samples = {}
           emitted = 0
-          for raw in open('/tmp/phpcs.txt', encoding='utf-8', errors='replace'):
-              m = pat.match(raw.strip())
-              if not m:
-                  continue
-              f, ln, col, sev, msg, rule = m.groups()
-              if f.startswith(prefix):
-                  f = f[len(prefix):]
-              rule = rule or 'unknown'
-              per_file[f] += 1
-              per_rule[rule] += 1
-              per_fr[(f, rule)] += 1
-              if emitted < 10:
-                  lvl = 'error' if sev == 'error' else 'warning'
-                  print(f"::{lvl} file={f},line={ln},col={col},title={rule}::{msg.replace('%', '%25')}")
-                  emitted += 1
+          for path, fdata in (data.get('files') or {}).items():
+              f = path[len(prefix):] if path.startswith(prefix) else path
+              for m in fdata.get('messages', []):
+                  rule = m.get('source') or 'unknown'
+                  msg = (m.get('message') or '').replace('%', '%25')
+                  per_file[f] += 1
+                  per_rule[rule] += 1
+                  per_fr[(f, rule)] += 1
+                  samples.setdefault(rule, f'{f}:{m.get("line")}:{m.get("column")} {msg}')
+                  if emitted < 12:
+                      lvl = 'error' if m.get('type') == 'error' else 'warning'
+                      print(f"::{lvl} file={f},line={m.get('line')},col={m.get('column')},title={rule}::{msg}")
+                      emitted += 1
           total = sum(per_file.values())
           if total:
-              all_files = '; '.join(f'{f}={c}' for f, c in sorted(per_file.items()))
-              all_rules = '; '.join(f'{r}={c}' for r, c in per_rule.most_common())
-              print(f'::error title=phpcs-summary::total={total} files={len(per_file)} per_file=[{all_files}] per_rule=[{all_rules}]')
-              fr = '; '.join(f'{f}#{r}={c}' for (f, r), c in sorted(per_fr.items()) if c >= 1)
-              print(f'::error title=phpcs-byfile-rule::{fr[:6000]}')
+              all_rules = '; '.join(f'{r}={c} <{samples[r][:160]}>' for r, c in per_rule.most_common())
+              print(f'::error title=phpcs-summary::total={total} files={len(per_file)} per_rule=[{all_rules}]')
+              fr = '; '.join(f'{f}#{r}={c}' for (f, r), c in sorted(per_fr.items()))
+              print(f'::error title=phpcs-byfile-rule::{fr[:6500]}')
           PY
-          if [ "$code" != "0" ]; then
-            tail -5 /tmp/phpcs.txt | while IFS= read -r l; do echo "::error title=phpcs-tail::$(printf '%s' "$l" | cut -c1-300 | sed 's/%/%25/g')"; done
-          fi
           exit $code
 
   phpstan:
