@@ -38,10 +38,16 @@ $jaam_options = class_exists('JaamStoreCore\\Options\\OptionsStore')
     ? \JaamStoreCore\Options\OptionsStore::make()->get() : [];
 // THE inquiry wall (core): grouped parent with a bad child
 // (inquiry/hidden/search-only/non-public) is inquiry here too.
+// Without core the wall cannot be verified, so a grouped
+// product with children fails closed (inquiry, no price) —
+// never fail-open on the synced aggregate (fix round 2).
 $jaam_inquiry = class_exists('JaamStoreCore\\Catalog\\IndexWooSource')
     ? \JaamStoreCore\Catalog\IndexWooSource::isInquiryProduct(
         $jaam_product, $jaam_id, $jaam_type)
-    : 'inquiry' === (string) get_post_meta($jaam_id, '_jaam_price_mode', true);
+    : ('inquiry' === (string) get_post_meta($jaam_id, '_jaam_price_mode', true)
+        || ('grouped' === $jaam_type
+            && method_exists($jaam_product, 'get_children')
+            && [] !== (array) $jaam_product->get_children()));
 $GLOBALS['product'] = $jaam_product; // Woo hooks/structured data
 $jaam_money = static function (object $p, string $method): ?int {
     $value = method_exists($p, $method) ? $p->$method() : null;
@@ -144,8 +150,13 @@ foreach ((array) $jaam_product->get_gallery_image_ids() as $jaam_gid) {
 $jaam_images = [];
 foreach (array_slice(array_values(array_unique($jaam_image_ids)), 0, 10) as $jaam_iid) {
     $jaam_src = wp_get_attachment_image_src($jaam_iid, 'large');
+    $jaam_thumb = wp_get_attachment_image_src($jaam_iid, 'thumbnail');
     if (is_array($jaam_src) && '' !== (string) ($jaam_src[0] ?? '')) {
         $jaam_images[] = ['src' => (string) $jaam_src[0],
+            'thumb_src' => is_array($jaam_thumb)
+                ? (string) ($jaam_thumb[0] ?? '') : '',
+            'thumb_srcset' => function_exists('wp_get_attachment_image_srcset')
+                ? (string) wp_get_attachment_image_srcset($jaam_iid, 'thumbnail') : '',
             'srcset' => function_exists('wp_get_attachment_image_srcset')
                 ? (string) wp_get_attachment_image_srcset($jaam_iid, 'large') : '',
             'sizes' => function_exists('wp_get_attachment_image_sizes')

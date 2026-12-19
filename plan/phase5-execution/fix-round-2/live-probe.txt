@@ -1,0 +1,23 @@
+fixture {"outer_id": 1596, "inner_id": 1595, "grand_id": 1592, "probe_ids": [1592, 1593, 1594, 1595, 1596], "outer_path": "/product/probe-outer-group/", "normal_id": 11, "normal_path": "/product/apple-iphone-17-256-ch-not-active/", "brand": "anker", "tag_path": "/product-tag/probe-tag/", "pa_path": "/pa_probe-color/red/", "outer_index": null, "probe_index": [], "save_ok": true, "system_ok": true, "warnings": ["برند «برند صفر پروب» هنوز محصول قابل‌نمایشی ندارد و در صفحه اصلی نشان داده نمی‌شود؛ با افزودن محصول، خودش ظاهر می‌شود."]}
+[PASS] fixture-options-save
+[PASS] fixture-daily-system-page
+[PASS] zero-brand-panel-warning — warnings=['برند «برند صفر پروب» هنوز محصول قابل\u200cنمایشی ندارد و در صفحه اصلی نشان داده نمی\u200cشود؛ با افزودن محصول، خودش ظاهر می\u200cشود.']
+[PASS] home-200-one-h1 — status=200 h1=1
+[PASS] home-nested-outer-inquiry-no-leak
+[PASS] home-catalog-note-renders
+[PASS] shop-inquiry-outer-no-leak — status=200
+[PASS] rest-nested-outer-price-null — price_toman=None
+[PASS] single-nested-outer-inquiry-no-leak — status=200
+[PASS] single-one-h1 — h1=1
+[PASS] single-normal-200 — status=200
+[PASS] gallery-dialog-lazy
+[PASS] gallery-thumb-srcset-64px
+[PASS] tag-archive-index-canonical-no-leak — status=200 path=/product-tag/probe-tag/
+[PASS] tag-archive-filtered-noindex — status=200
+[PASS] tag-archive-presentation-index — status=200
+[PASS] pa-archive-200-no-leak — status=200 path=/pa_probe-color/red/
+[PASS] brand-archive-200-no-leak — status=200
+[PASS] daily-200-no-leak — status=200 leaks=[] ctx=''
+cleanup _jaam_* meta for probe ids done
+[PASS] restore home=200 products=6
+RESULT 19/19

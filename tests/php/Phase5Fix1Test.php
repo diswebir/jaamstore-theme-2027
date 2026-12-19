@@ -210,13 +210,17 @@ final class Phase5Fix1Test extends TestCase
             'comment_content' => 'پاسخ مدیر', 'comment_parent' => 5];
         // Programmatic wp_new_comment: no POST, no URI.
         self::assertSame($data, ReviewGuard::guard($data));
-        // Moderator (wp-admin reply) even with POST shape.
+        // Moderator (wp-admin reply) even with POST shape:
+        // admin-ajax is is_admin() in real WP; the exemption is
+        // by channel, not role (fix round 2).
         $_POST = ['comment_post_ID' => '40'];
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_SERVER['REQUEST_URI'] = '/wp-admin/admin-ajax.php';
+        $GLOBALS['jaam_fix1_is_admin'] = true;
         $GLOBALS['jaam_a_caps'] = ['moderate_comments'];
         $GLOBALS['jaam_c_test_caps'] = ['moderate_comments'];
         self::assertSame($data, ReviewGuard::guard($data));
+        $GLOBALS['jaam_fix1_is_admin'] = false;
         // Storefront form with valid nonce passes.
         $GLOBALS['jaam_a_caps'] = [];
         $GLOBALS['jaam_c_test_caps'] = [];

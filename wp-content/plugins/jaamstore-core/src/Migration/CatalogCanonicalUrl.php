@@ -327,7 +327,13 @@ final class CatalogCanonicalUrl
     }
 
     /**
-     * Current catalog context, or null outside shop/category archive.
+     * Current catalog context, or null outside a catalog archive.
+     * Taxonomy archives (product_tag / product_brand / pa_*)
+     * render the same archive template with a forced filter in
+     * the path, so they sit in the same canonical/robots matrix
+     * (fix round 2): plain term archive index,follow with the
+     * term link as canonical; any extra facet/search parameter
+     * is noindex,follow exactly like shop/category.
      *
      * @return array{base:string,params:array<string,mixed>,page:int}|null
      */
@@ -335,11 +341,16 @@ final class CatalogCanonicalUrl
     {
         $isShop = function_exists('is_shop') && is_shop();
         $isCategory = function_exists('is_product_category') && is_product_category();
-        if (!$isShop && !$isCategory) {
+        $isTaxonomy = !$isCategory && function_exists('is_tax') && is_tax()
+            && function_exists('get_queried_object')
+            && is_object(get_queried_object())
+            && isset(get_queried_object()->term_id);
+        if (!$isShop && !$isCategory && !$isTaxonomy) {
             return null;
         }
         $base = '';
-        if ($isCategory && function_exists('get_queried_object')
+        if (($isCategory || $isTaxonomy)
+            && function_exists('get_queried_object')
             && function_exists('get_term_link')) {
             $term = get_queried_object();
             $link = is_object($term) ? get_term_link($term) : '';
@@ -363,7 +374,9 @@ final class CatalogCanonicalUrl
         }
         $page = function_exists('get_query_var')
             ? max(1, (int) get_query_var('paged')) : 1;
-        return ['base' => $base, 'params' => $params, 'page' => $page];
+        return ['base' => $base, 'params' => $params, 'page' => $page,
+            'kind' => $isTaxonomy ? 'taxonomy'
+                : ($isCategory ? 'category' : 'shop')];
     }
 
     public static function printCanonical(): void

@@ -3,11 +3,9 @@ declare(strict_types=1);
 
 namespace JaamStoreCore\Security;
 
-/**
- * StoreApiPriceGuard seam: classic (non-REST) price surfaces
+/** StoreApiPriceGuard seam: classic (non-REST) price surfaces
  * (archive oracle, HTML/JSON-LD/variation, widget bounds,
- * shortcode/widget ordering oracles). ADR-027 capped seam.
- */
+ * shortcode/widget ordering oracles). ADR-027 capped seam. */
 trait PriceGuardClassicArchive
 {
     /** Meta keys whose presence in a query sorts/filters by price. */
@@ -106,15 +104,22 @@ trait PriceGuardClassicArchive
                 return true;
             }
         }
-        if (!function_exists('wc_get_product')) { return false; } foreach ($children as $childId) { if (!is_object(wc_get_product((int) $childId))) { return false; } } return \JaamStoreCore\Catalog\InquiryWall::isInquiryProduct($product, method_exists($product, 'get_id') ? (int) $product->get_id() : 0, 'grouped');
+        // Missing child = bad here too (fix round 2): one wall.
+        if (!function_exists('wc_get_product')) { return true; }
+        foreach ($children as $childId) {
+            if (!is_object(wc_get_product((int) $childId))) { return true; }
+        }
+        return \JaamStoreCore\Catalog\InquiryWall::isInquiryProduct($product,
+            method_exists($product, 'get_id') ? (int) $product->get_id() : 0,
+            'grouped');
     }
 
     /* ---- V1: classic HTML / JSON-LD / variation JSON ---- */
 
-    /** `woocommerce_get_price_html` (PHP_INT_MAX): the single
-     * filter behind loop/single/widget/shortcode/grouped price
-     * HTML. Inquiry/non-public gets the label, never the amount,
-     * every role (§3.11; no editor exemption). */
+    /** `woocommerce_get_price_html` (PHP_INT_MAX): single filter
+     * behind loop/single/widget/shortcode/grouped price HTML.
+     * Inquiry/non-public gets the label, never the amount, every
+     * role (§3.11; no editor exemption). */
     public static function guardClassicPriceHtml(
         mixed $html, mixed $product = null
     ): mixed {
@@ -125,8 +130,7 @@ trait PriceGuardClassicArchive
             . self::t('قیمت استعلامی') . '</span>';
     }
 
-    /** `woocommerce_structured_data_product`: drop `offers`
-     * (exact stored price) for inquiry/non-public products. */
+    /** Structured data: drop `offers` for inquiry/non-public. */
     public static function guardStructuredDataProduct(
         mixed $markup, mixed $product = null
     ): mixed {
@@ -137,9 +141,8 @@ trait PriceGuardClassicArchive
         return $markup;
     }
 
-    /** `woocommerce_available_variation`: the
-     * `data-product_variations` JSON: neutralise price_html +
-     * display prices when variation/parent is bad. */
+    /** `woocommerce_available_variation`: neutralise price_html
+     * + display prices when variation/parent is bad. */
     public static function guardAvailableVariation(
         mixed $data, mixed $product = null,
         mixed $variation = null
@@ -155,10 +158,8 @@ trait PriceGuardClassicArchive
         return $data;
     }
 
-    /** `woocommerce_is_purchasable` /
-     * `woocommerce_variation_is_purchasable`: inquiry is not
-     * purchasable (§3.11); also closes grouped template label
-     * and every classic add-to-cart button. */
+    /** Purchasable filters: inquiry is not purchasable (§3.11);
+     * also closes grouped label + classic add-to-cart buttons. */
     public static function guardClassicPurchasable(
         mixed $purchasable, mixed $product = null
     ): mixed {
@@ -166,8 +167,7 @@ trait PriceGuardClassicArchive
             ? false : $purchasable;
     }
 
-    /** `woocommerce_product_is_on_sale`: no sale flag (sale
-     * flash / labels) for inquiry/non-public (§3.11). */
+    /** On-sale flag: none for inquiry/non-public (§3.11). */
     public static function guardClassicOnSale(
         mixed $onSale, mixed $product = null
     ): mixed {
@@ -178,9 +178,8 @@ trait PriceGuardClassicArchive
     /* ---- V2: secondary-query price oracles ---- */
 
     /** Arm pre-query inquiry+hidden exclusion for ANY product
-     * query filtering/sorting by price (archive min/max/orderby,
-     * [products] shortcode, widget meta_key=_price, on-sale).
-     * Editors exempt; plain secondary queries untouched. */
+     * query filtering/sorting by price. Editors exempt; plain
+     * secondary queries untouched. */
     public static function guardClassicPriceOracle(mixed $query): void
     {
         if (!is_object($query) || !method_exists($query, 'get')

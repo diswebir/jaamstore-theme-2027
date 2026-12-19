@@ -89,26 +89,26 @@ export function initGallery(root) {
 		doc.body?.classList.remove('jaam-scroll-locked');
 		zoomButton?.focus?.();
 	});
-	dialog?.addEventListener('click', (event) => {
-		if (event.target === dialog) close();
+	dialog?.addEventListener('click', (e) => {
+		if (e.target === dialog) close();
 	});
-	const onKey = (event) => {
-		if (event.key === 'ArrowLeft') { event.preventDefault(); show(index + 1); }
-		if (event.key === 'ArrowRight') { event.preventDefault(); show(index - 1); }
+	const onKey = (e) => {
+		if (e.key === 'ArrowLeft') { e.preventDefault(); show(index + 1); }
+		if (e.key === 'ArrowRight') { e.preventDefault(); show(index - 1); }
 		// Escape is the dialog's native top-layer close; not handled.
 	};
 	dialog?.addEventListener('keydown', onKey);
-	root.addEventListener?.('keydown', (event) => {
-		if (event.target?.closest?.('[data-jaam-thumb]')) onKey(event);
+	root.addEventListener?.('keydown', (e) => {
+		if (e.target?.closest?.('[data-jaam-thumb]')) onKey(e);
 	});
 
 	let touchX = null;
 	const swipeTarget = dialog || root;
-	swipeTarget.addEventListener?.('touchstart', (event) => {
-		touchX = event.changedTouches?.[0]?.clientX ?? null;
+	swipeTarget.addEventListener?.('touchstart', (e) => {
+		touchX = e.changedTouches?.[0]?.clientX ?? null;
 	}, { passive: true });
-	swipeTarget.addEventListener?.('touchend', (event) => {
-		const endX = event.changedTouches?.[0]?.clientX;
+	swipeTarget.addEventListener?.('touchend', (e) => {
+		const endX = e.changedTouches?.[0]?.clientX;
 		if (touchX === null || endX === undefined) return;
 		const delta = endX - touchX;
 		touchX = null;

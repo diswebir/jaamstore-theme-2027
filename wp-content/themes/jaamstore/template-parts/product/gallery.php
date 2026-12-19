@@ -67,9 +67,11 @@ $jaam_title = (string) ($args['title'] ?? '');
                             aria-label="<?php echo esc_attr(sprintf(
                                 /* translators: %d: image number */
                                 __('تصویر %d', 'jaamstore'), $jaam_i + 1)); ?>">
-                        <img src="<?php echo esc_url($jaam_image['src']); ?>"
-                             alt="" width="64" height="64"
-                             loading="<?php echo 0 === $jaam_i ? 'eager' : 'lazy'; ?>"
+                        <img src="<?php echo esc_url(($jaam_image['thumb_src'] ?? '') ?: $jaam_image['src']); ?>"
+                             <?php echo '' !== (string) ($jaam_image['thumb_srcset'] ?? '')
+                                 ? 'srcset="' . esc_attr((string) $jaam_image['thumb_srcset']) . '" sizes="64px"'
+                                 : ''; ?>
+                             alt="" width="64" height="64" loading="lazy"
                              decoding="async">
                     </button>
                 <?php endforeach; ?>
@@ -87,10 +89,11 @@ $jaam_title = (string) ($args['title'] ?? '');
                 <button type="button" data-jaam-dialog-next
                         aria-label="<?php echo esc_attr__('تصویر بعدی', 'jaamstore'); ?>">›</button>
             </div>
-            <img data-jaam-dialog-image
+            <img data-jaam-dialog-image loading="lazy" decoding="async"
                  src="<?php echo esc_url($jaam_images[0]['src']); ?>"
                  <?php echo '' !== (string) ($jaam_images[0]['srcset'] ?? '')
-                     ? 'srcset="' . esc_attr((string) $jaam_images[0]['srcset']) . '" sizes="100vw"'
+                     ? 'srcset="' . esc_attr((string) $jaam_images[0]['srcset'])
+                         . '" sizes="(max-width: 768px) 100vw, 900px"'
                      : ''; ?>
                  alt="<?php echo esc_attr($jaam_images[0]['alt'] ?: $jaam_title); ?>">
             <?php if (count($jaam_images) > 1) : ?>
@@ -102,8 +105,11 @@ $jaam_title = (string) ($args['title'] ?? '');
                                 aria-label="<?php echo esc_attr(sprintf(
                                     /* translators: %d: image number */
                                     __('تصویر %d', 'jaamstore'), $jaam_i + 1)); ?>">
-                            <img src="<?php echo esc_url($jaam_image['src']); ?>" alt=""
-                                 width="64" height="64" loading="lazy" decoding="async">
+                            <img src="<?php echo esc_url(($jaam_image['thumb_src'] ?? '') ?: $jaam_image['src']); ?>"
+                                 <?php echo '' !== (string) ($jaam_image['thumb_srcset'] ?? '')
+                                     ? 'srcset="' . esc_attr((string) $jaam_image['thumb_srcset']) . '" sizes="64px"'
+                                     : ''; ?>
+                                 alt="" width="64" height="64" loading="lazy" decoding="async">
                         </button>
                     <?php endforeach; ?>
                 </div>

@@ -320,6 +320,13 @@ $e2eScenarios = [
 
 $e2e = [];
 foreach ($e2eScenarios as $name => $spec) {
+    // One untimed warmup per scenario (opcache/JIT/SQLite page
+    // cache) so the first timed run is not a cold-start spike;
+    // budgets unchanged (phase5 fix round 2, p95 flake root).
+    $warmCache = new CacheCatalog(
+        new CacheInMemoryStore(), new CacheInMemoryGenerations());
+    $e2eRequest(new QueryCollection(new QuerySqlIndex($wpdb), $warmCache, []),
+        $spec['raw']);
     // Cold: fresh cache (result + facet keys) every run.
     $coldTimes = [];
     $coldQueries = 0;

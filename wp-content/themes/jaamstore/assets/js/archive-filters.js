@@ -160,17 +160,30 @@ export function restParams(state, categorySlug = '', extraSlugs = [], forced = {
 	if (s.inquiry) params.set('inquiry', '1');
 	if (s.orderby !== 'popularity') params.set('orderby', s.orderby);
 	// Forced taxonomy-archive filter (brand/attribute path):
-	// merged into REST, never into the page URL (path carries it).
+	// exclusive in REST (fix round 2 — replaces any same-facet
+	// request value, never merges), never in the page URL
+	// (the path carries it).
 	for (const [key, value] of Object.entries(forced || {})) {
 		if (!value) continue;
-		const existing = params.get(key);
-		const values = [...new Set([String(value),
-			...(existing ? existing.split(',') : [])])];
-		params.set(key, values.join(','));
+		params.set(key, String(value));
 	}
 	params.set('page', String(s.page));
 	params.set('per_page', String(s.per_page));
 	return params;
+}
+
+/** Forced facet is exclusive (fix round 2): same-facet
+ * tick/URL values are stripped from state (the path carries
+ * the forced value; restParams applies it to REST only), so
+ * they never survive into chips, forms or the page URL. */
+export function applyForced(state, forced = {}) {
+	const next = { ...state, attrs: { ...(state.attrs || {}) } };
+	for (const [key, value] of Object.entries(forced || {})) {
+		if (!value) continue;
+		if (Array.isArray(next[key])) next[key] = [];
+		else if (key.startsWith('attr_')) next.attrs[key.slice(5)] = [];
+	}
+	return next;
 }
 
 export function buildRestUrl(restUrl, state, categorySlug = '', extraSlugs = [], forced = {}) {
@@ -245,7 +258,8 @@ export function initArchiveFilters(root, deps = {}) {
 	const sheet = root.querySelector('[data-filter-sheet]');
 	const forms = [...root.querySelectorAll('[data-filter-form]')];
 
-	let state = stateFromUrl(win.location.href, extraSlugs);
+	let state = applyForced(
+		stateFromUrl(win.location.href, extraSlugs), forced);
 	let sequence = 0;
 	let controller = null;
 	let lastGoodUrl = win.location.pathname + win.location.search;
@@ -450,10 +464,16 @@ export function initArchiveFilters(root, deps = {}) {
 		renderPages(data.meta);
 		syncForms();
 		mod.restoreFocus(focusDesc, { forms, chipsEl, pagesEl, totalEl });
+		// Fresh cards carry aria-pressed=false; product-card
+		// re-applies the last Store state on this event
+		// (fix round 2, phase-6 contract).
+		root.dispatchEvent?.(new (win.CustomEvent || CustomEvent)(
+			'jaam:archive-rendered', { bubbles: true }));
 		announce(`${faNumber(data.meta?.total)} محصول یافت شد.`);
 	}
 
-	async function request(nextState, { push = true, scroll = false } = {}) {
+	async function request(rawNext, { push = true, scroll = false } = {}) {
+		const nextState = applyForced(rawNext, forced);
 		const mySequence = ++sequence;
 		const renderMod = import('./archive-render.js');
 		controller?.abort();

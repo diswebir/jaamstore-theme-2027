@@ -16,16 +16,14 @@
 
 export function formatToman(value) {
 	const n = Number(value);
-	if (!Number.isFinite(n) || n <= 0) return '';
-	return `${Math.round(n).toLocaleString('fa-IR')} تومان`;
+	return n > 0 && n < Infinity
+		? `${Math.round(n).toLocaleString('fa-IR')} تومان` : '';
 }
 
 function compatible(payload, selection) {
 	return (payload.variations || []).filter((v) =>
-		Object.entries(selection).every(([key, value]) => {
-			const attr = v.attributes?.[key] ?? '';
-			return attr === '' || attr === value;
-		}));
+		Object.entries(selection).every(([key, value]) =>
+			!v.attributes?.[key] || v.attributes[key] === value));
 }
 
 function priceRange(rows) {

@@ -7,17 +7,21 @@
  * navigation.
  */
 
+// Browsers strip tab/newline/CR inside a scheme, so
+// `java\tscript:` executes; normalise before judging
+// (fix round 2). srcset candidates judged one by one.
 function scrub(root) {
 	for (const tag of ['script', 'iframe', 'object', 'embed',
 		'form', 'link', 'meta', 'base']) {
 		for (const node of root.querySelectorAll(tag)) node.remove?.();
 	}
+	const scheme = /^(javascript|data|vbscript):/i;
 	for (const node of root.querySelectorAll('*')) {
 		for (const attr of [...(node.attributes || [])]) {
 			const name = attr.name.toLowerCase();
-			if (name.startsWith('on')
-				|| ((name === 'href' || name === 'src')
-					&& /^\s*(?:javascript|data|vbscript):/i.test(attr.value))) {
+			if (name.startsWith('on') || (/^(href|src(set)?|xlink:href)$/.test(name)
+				&& String(attr.value || '').replace(/[\x00-\x20\x7f]/g, '')
+					.split(',').some((c) => scheme.test(c)))) {
 				node.removeAttribute(attr.name);
 			}
 		}
@@ -32,28 +36,27 @@ export function initReviews(root, options = {}) {
 	const fetchFn = options.fetchFn || globalThis.fetch?.bind(globalThis);
 	const win = options.window || globalThis.window;
 
-	function adoptInto(target, fresh) {
-		const nodes = [...(fresh.childNodes || [])].map((node) =>
-			doc.importNode ? doc.importNode(node, true) : node);
-		target.replaceChildren(...nodes);
+	const adopt = (target, fresh) => {
+		target.replaceChildren(...[...(fresh.childNodes || [])]
+			.map((n) => doc.importNode ? doc.importNode(n, true) : n));
 		scrub(target);
-	}
+	};
 
 	async function load(url) {
 		const scrollY = win?.scrollY ?? 0;
 		root.setAttribute?.('aria-busy', 'true');
 		try {
-			const response = await fetchFn(url, { credentials: 'same-origin' });
-			if (!response.ok) throw new Error(`reviews ${response.status}`);
-			const html = await response.text();
+			const res = await fetchFn(url, { credentials: 'same-origin' });
+			if (!res.ok) throw new Error(`reviews ${res.status}`);
+			const html = await res.text();
 			const parsed = new (options.DOMParser || globalThis.DOMParser)()
 				.parseFromString(html, 'text/html');
 			const fresh = parsed.querySelector('[data-jaam-review-list]');
 			if (!fresh) throw new Error('reviews list missing');
-			adoptInto(list, fresh);
+			adopt(list, fresh);
 			const freshNav = parsed.querySelector('[data-jaam-review-pagination]');
 			const nav = root.querySelector('[data-jaam-review-pagination]');
-			if (nav && freshNav) adoptInto(nav, freshNav);
+			if (nav && freshNav) adopt(nav, freshNav);
 			bind();
 			win?.scrollTo?.(0, scrollY);
 			// Focus lands on the current page link, not body.
@@ -68,9 +71,9 @@ export function initReviews(root, options = {}) {
 	function bind() {
 		for (const link of root.querySelectorAll(
 			'[data-jaam-review-pagination] a')) {
-			link.addEventListener('click', (event) => {
+			link.addEventListener('click', (e) => {
 				if (!fetchFn) return;
-				event.preventDefault();
+				e.preventDefault();
 				load(link.href).catch(() => {
 					// Keep the previous list; normal navigation.
 					if (win?.location) win.location.href = link.href;

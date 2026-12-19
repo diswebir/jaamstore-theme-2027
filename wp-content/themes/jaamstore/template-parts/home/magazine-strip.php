@@ -22,7 +22,7 @@ if ($jaam_items === []) {
             <article>
                 <a href="<?php echo esc_url((string) $jaam_item['url']); ?>">
                     <?php if (($jaam_item['image'] ?? '') !== '') : ?>
-                        <img src="<?php echo esc_url((string) $jaam_item['image']); ?>" alt="" width="480" height="300" loading="lazy" decoding="async">
+                        <img src="<?php echo esc_url((string) $jaam_item['image']); ?>" alt="<?php echo esc_attr((string) $jaam_item['title']); ?>" width="480" height="300" loading="lazy" decoding="async">
                     <?php endif; ?>
                     <h3><?php echo esc_html((string) $jaam_item['title']); ?></h3>
                 </a>

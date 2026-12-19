@@ -463,6 +463,16 @@ final class Panel
                         (array) ($values['values']['megamenu_groups'] ?? []),
                         function_exists('home_url') ? home_url() : ''))
                 : [],
+            // Zero-product panel brands (fix round 2, merchant):
+            // named here instead of silently getting no tile.
+            'brand_warnings' => $fullPage
+                && class_exists('JaamStoreCore\\Catalog\\HomepageBrandTiles')
+                && class_exists('JaamStoreCore\\Options\\HomepageSettings')
+                ? \JaamStoreCore\Catalog\HomepageBrandTiles::panelWarnings(
+                    (array) (\JaamStoreCore\Options\HomepageSettings::fromOptions(
+                        (array) $values['values'])['brand_items'] ?? []),
+                    \JaamStoreCore\Catalog\HomepageBrandTiles::wpFacet())
+                : [],
             'lazy_tabs' => $fullPage,
             // Lazy tab 5 (fix round 2, seo-perf §3): the price
             // editor (rowsPage + category terms) renders on first
@@ -531,6 +541,15 @@ final class Panel
             }
             $html .= '</ul><p><a class="jaam-touch" href="#jaam-tab-header">'
                 . 'رفتن به تب هدر و مگامنو</a></p></div>';
+        }
+        $brandWarnings = array_values(array_filter(
+            (array) ($ctx['brand_warnings'] ?? []), 'is_string'));
+        if ([] !== $brandWarnings) {
+            $html .= '<div class="notice notice-warning jaam-brand-health" role="alert"><ul>';
+            foreach ($brandWarnings as $warning) {
+                $html .= '<li>' . esc_html($warning) . '</li>';
+            }
+            $html .= '</ul></div>';
         }
         $corrupt = is_array($ctx['corrupt'] ?? null) ? $ctx['corrupt'] : [];
         if ([] !== $corrupt) {

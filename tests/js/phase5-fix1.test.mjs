@@ -275,9 +275,10 @@ describe('archive AJAX card B parity + focus', () => {
 		expect(labels[14].hidden).toBe(false);
 		expect(box.querySelector('[data-show-more]').hidden).toBe(true);
 	});
-	it('forced params merge in buildRestUrl', () => {
-		expect(buildRestUrl('/r', { brand: ['samsung'] }, '', [], { brand: 'apple' }))
-			.toContain('brand=apple%2Csamsung');
+	it('forced params are exclusive in buildRestUrl (fix round 2)', () => {
+		const url = buildRestUrl('/r', { brand: ['samsung'] }, '', [], { brand: 'apple' });
+		expect(url).toContain('brand=apple');
+		expect(url).not.toContain('samsung');
 	});
 });
 

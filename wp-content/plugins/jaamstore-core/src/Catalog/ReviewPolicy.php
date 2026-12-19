@@ -8,7 +8,10 @@ final class ReviewPolicy
 {
     /**
      * Only the classic storefront form (POST to
-     * wp-comments-post.php by a non-moderator) owes our nonce.
+     * wp-comments-post.php) owes our nonce. The exemption is
+     * by channel (wp-admin / REST / programmatic), never by
+     * role: a moderator posting through the storefront form
+     * owes the nonce like anyone else (fix round 2).
      */
     public static function isStorefrontSubmission(): bool
     {
@@ -16,10 +19,6 @@ final class ReviewPolicy
             return false;
         }
         if (defined('REST_REQUEST') && REST_REQUEST) {
-            return false;
-        }
-        if (function_exists('current_user_can')
-            && current_user_can('moderate_comments')) {
             return false;
         }
         $uri = isset($_SERVER['REQUEST_URI'])

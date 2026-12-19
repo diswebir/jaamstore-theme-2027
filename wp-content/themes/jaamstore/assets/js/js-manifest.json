@@ -1,9 +1,14 @@
 {
   "files": {
     "assets/js/archive-filters.js": {
-      "bytes": 33242,
-      "sha256": "305dda8caf022ccb73a6d6110bc17dfcb97b11162bc7ffbc2117635958082edc",
-      "gzip": 8351
+      "bytes": 26445,
+      "sha256": "f21198dd573c28182b9b569cf4e6cf73c95bb33f1ebd3b1d11e8fa14ed7f1771",
+      "gzip": 6369
+    },
+    "assets/js/archive-render.js": {
+      "bytes": 8580,
+      "sha256": "a0d174c90160eff38d6ff15488a0dab71a0f0adc941bca0a14f7313ccba1d1cc",
+      "gzip": 2651
     },
     "assets/js/daily-price.js": {
       "bytes": 7311,
@@ -11,9 +16,9 @@
       "gzip": 2357
     },
     "assets/js/gallery.js": {
-      "bytes": 4809,
-      "sha256": "07c4cfb4471272e7773f21bec55664ec4489fd45b7de7bdc295ed09939ef2ca2",
-      "gzip": 1113
+      "bytes": 4753,
+      "sha256": "cb1f08e8ad2b533f16fbd390303d7b1fcdb4bdc36d42f779fb264683ce7c085d",
+      "gzip": 1108
     },
     "assets/js/header-search.js": {
       "bytes": 18067,
@@ -27,8 +32,8 @@
     },
     "assets/js/main.js": {
       "bytes": 3402,
-      "sha256": "a8d479307396e3caa6e3ad347fc34c6d4a8be4a8e7b2083fd8ae157ff9285639",
-      "gzip": 720
+      "sha256": "9cc0ed4b3cfc273cb9b687b940a9a6205dbcdc3015c52ad71d940127d43b5b7d",
+      "gzip": 718
     },
     "assets/js/megamenu.js": {
       "bytes": 8033,
@@ -41,14 +46,14 @@
       "gzip": 1209
     },
     "assets/js/product-card.js": {
-      "bytes": 8882,
-      "sha256": "2e5b2447a77e60504d054ecc8a3ea13b0dcb54dd99f689f25c8e9280fd249a84",
-      "gzip": 2156
+      "bytes": 8805,
+      "sha256": "ace23810cf88d6259be957af16f6392ffe298a836ba2e32d3be23a3cd822a496",
+      "gzip": 2162
     },
     "assets/js/reviews.js": {
-      "bytes": 2950,
-      "sha256": "fa276fa07e8d1825406d0d88c62021e9f3347d0395dd4d4ae790b1c3068ed133",
-      "gzip": 962
+      "bytes": 3144,
+      "sha256": "a31b8637024093ad80931234ebf3a9bf117de6c2bd0b302be5a1b14f805df219",
+      "gzip": 1006
     },
     "assets/js/sliders.js": {
       "bytes": 3951,
@@ -81,9 +86,9 @@
       "gzip": 2030
     },
     "assets/js/variation-picker.js": {
-      "bytes": 14593,
-      "sha256": "533b6ed908e5b5be226446d0fad55ca32fad5bae27fc047fcd9c331fb73490e1",
-      "gzip": 3780
+      "bytes": 14542,
+      "sha256": "2fd59628e4dfe64ee20b197a351a4e6fa7c59a8d612e488ca06b42b90216904c",
+      "gzip": 3764
     }
   }
 }

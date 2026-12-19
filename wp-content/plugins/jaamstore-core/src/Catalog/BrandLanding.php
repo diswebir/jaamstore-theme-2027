@@ -246,8 +246,9 @@ final class BrandLanding
     private static function resolveCurrent(): ?array
     {
         $context = CatalogCanonicalUrl::currentContext();
-        if (null === $context) {
-            return null;
+        if (null === $context
+            || 'taxonomy' === ($context['kind'] ?? '')) {
+            return null; // brand landing is a shop/category URL
         }
         $normalized = CatalogCanonicalUrl::normalize(
             $context['params'], CatalogCanonicalUrl::extraAttrSlugs());

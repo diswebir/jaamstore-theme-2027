@@ -316,7 +316,8 @@ final class FacetLanding
             return;
         }
         $context = CatalogCanonicalUrl::currentContext();
-        if (null === $context || $context['page'] > 1) {
+        if (null === $context || $context['page'] > 1
+            || 'taxonomy' === ($context['kind'] ?? '')) {
             return;
         }
         $path = (string) parse_url(

@@ -37,9 +37,8 @@ const MESSAGES = {
 function showToast(toast, message, type = 'error') {
 	if (!toast || !message) return;
 	if (typeof toast === 'function') toast(message, type);
-	else if (typeof toast.show === 'function') {
-		toast.show(message, { type: type === 'error' ? 'error' : 'status' });
-	}
+	else toast.show?.(message,
+		{ type: type === 'error' ? 'error' : 'status' });
 }
 
 export function initProductCards(root, options = {}) {
@@ -69,9 +68,8 @@ export function initProductCards(root, options = {}) {
 		buttonsOf(id, action).forEach((b) => {
 			b.setAttribute('aria-pressed', active ? 'true' : 'false');
 			b.classList.toggle('is-active', active);
-			const swap = (text) => active
-				? text.replace('افزودن', 'حذف')
-				: text.replace('حذف', 'افزودن');
+			const swap = (t) => t.replace(active ? 'افزودن' : 'حذف',
+				active ? 'حذف' : 'افزودن');
 			const label = b.getAttribute?.('aria-label');
 			if (label) b.setAttribute('aria-label', swap(label));
 			if (b.children?.length === 0 && /افزودن|حذف/.test(b.textContent || '')) {
@@ -81,10 +79,13 @@ export function initProductCards(root, options = {}) {
 	}
 	function setPending(id, action, pending) {
 		buttonsOf(id, action).forEach((b) => {
-			if (pending) b.dataset.state = 'pending';
-			else if (b.dataset.state === 'pending') b.dataset.state = 'idle';
-			if (pending) b.setAttribute('aria-disabled', 'true');
-			else b.removeAttribute?.('aria-disabled');
+			if (pending) {
+				b.dataset.state = 'pending';
+				b.setAttribute('aria-disabled', 'true');
+			} else {
+				if (b.dataset.state === 'pending') b.dataset.state = 'idle';
+				b.removeAttribute?.('aria-disabled');
+			}
 			b.classList.toggle('is-pending', pending);
 		});
 	}
@@ -100,10 +101,8 @@ export function initProductCards(root, options = {}) {
 			// Server-fresh price, text only — never markup, never a
 			// price the card invented. Inquiry cards have no cart
 			// button, so this path cannot surface an inquiry price.
-			if (priceLabel) {
-				const money = card.querySelector('.money b');
-				if (money) money.textContent = String(priceLabel);
-			}
+			const money = priceLabel && card.querySelector('.money b');
+			if (money) money.textContent = String(priceLabel);
 		});
 	}
 
@@ -155,12 +154,10 @@ export function initProductCards(root, options = {}) {
 		} catch (err) {
 			if (stale()) return;
 			if (optimistic) setPressed(id, action, wasActive); // revert
-			const message = err?.code === 'compare_full'
-				? MESSAGES.compareFull
-				: (err?.code === 'offline' || !isOnline()
-					? MESSAGES.offline
-					: (typeof err?.message === 'string' && err.message
-						? err.message : MESSAGES.error));
+			const message = err?.code === 'compare_full' ? MESSAGES.compareFull
+				: err?.code === 'offline' || !isOnline() ? MESSAGES.offline
+				: typeof err?.message === 'string' && err.message
+					? err.message : MESSAGES.error;
 			showToast(toastOf(), message);
 		} finally {
 			op.pending = false;
@@ -168,51 +165,56 @@ export function initProductCards(root, options = {}) {
 		}
 	}
 
-	function onClick(event) {
-		const button = event.target?.closest?.('[data-jaam-card-action]');
-		if (button) {
-			const action = button.dataset.jaamCardAction;
-			const card = button.closest?.('[data-jaam-product-card]');
-			const id = Number(card?.dataset.productId);
-			if (!ACTIONS[action] || !Number.isInteger(id) || id <= 0) return;
-			event.preventDefault?.();
-			run(id, action, button);
-			return;
-		}
-		// Standalone single-product compare/favorite (#3).
-		const standalone = event.target?.closest?.(
-			'[data-jaam-favorite], [data-jaam-compare]');
-		if (!standalone) return;
-		const action = standalone.dataset.jaamFavorite !== undefined
-			&& standalone.hasAttribute?.('data-jaam-favorite')
-			? 'favorite' : 'compare';
-		const id = Number(action === 'favorite'
-			? standalone.dataset.jaamFavorite
-			: standalone.dataset.jaamCompare);
-		if (!Number.isInteger(id) || id <= 0) return;
-		event.preventDefault?.();
-		run(id, action, standalone);
+	function onClick(e) {
+		const btn = e.target?.closest?.(
+			'[data-jaam-card-action],[data-jaam-favorite],[data-jaam-compare]');
+		if (!btn) return;
+		const action = btn.dataset.jaamCardAction
+			|| (btn.hasAttribute?.('data-jaam-favorite')
+				? 'favorite' : 'compare');
+		const id = Number(btn.closest?.('[data-jaam-product-card]')
+			?.dataset.productId
+			?? btn.dataset[action === 'favorite'
+				? 'jaamFavorite' : 'jaamCompare']);
+		if (!ACTIONS[action] || !Number.isInteger(id) || id <= 0) return;
+		e.preventDefault?.();
+		run(id, action, btn);
 	}
 
 	scope.addEventListener?.('click', onClick);
+	// Last Store truth, re-applied after archive AJAX re-render
+	// replaces the cards (fix round 2): fresh markup starts at
+	// aria-pressed=false and would lose in-cart/favorite/compare.
+	let last = null;
+	function applyState(state = {}) {
+		last = state;
+		for (const [action, ids] of Object.entries(
+			{ favorite: state.favorites, compare: state.compare })) {
+			if (!Array.isArray(ids)) continue;
+			const set = new Set(ids.map(String));
+			for (const b of [...scope.querySelectorAll(
+				`[data-jaam-card-action="${action}"]`),
+				...scope.querySelectorAll(`[data-jaam-${action}]`)]) {
+				const id = b.closest?.('[data-jaam-product-card]')
+					?.dataset.productId
+					?? b.dataset[action === 'favorite'
+						? 'jaamFavorite' : 'jaamCompare'];
+				if (id !== undefined) {
+					setPressed(id, action, set.has(String(id)));
+				}
+			}
+		}
+		state.cart?.forEach?.((id) => markInCart(id));
+	}
+	const onRendered = () => { if (last) applyState(last); };
+	scope.addEventListener?.('jaam:archive-rendered', onRendered);
 	return {
 		/** Phase-6 Store push: reflect server truth on every copy. */
-		applyState(state = {}) {
-			for (const [action, ids] of [['favorite', state.favorites], ['compare', state.compare]]) {
-				if (!Array.isArray(ids)) continue;
-				const set = new Set(ids.map(String));
-				scope.querySelectorAll(
-					`[data-jaam-card-action="${action}"], [data-jaam-${action}]`
-				).forEach((b) => {
-					const id = b.closest?.('[data-jaam-product-card]')?.dataset.productId
-						?? b.dataset[action === 'favorite' ? 'jaamFavorite' : 'jaamCompare'];
-					b.setAttribute('aria-pressed', set.has(String(id)) ? 'true' : 'false');
-					b.classList.toggle('is-active', set.has(String(id)));
-				});
-			}
-			if (Array.isArray(state.cart)) state.cart.forEach((id) => markInCart(id));
+		applyState,
+		destroy() {
+			scope.removeEventListener?.('click', onClick);
+			scope.removeEventListener?.('jaam:archive-rendered', onRendered);
 		},
-		destroy() { scope.removeEventListener?.('click', onClick); },
 	};
 }
 

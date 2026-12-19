@@ -169,6 +169,7 @@ export function captureFocus({ doc, root, forms }) {
 	if (el.dataset?.chipKey) {
 		return ['c', el.dataset.chipKey, el.dataset.chipValue];
 	}
+	if (el.dataset?.clearAll) return ['x'];
 	if (el.dataset?.page) return ['p', el.dataset.page];
 	if (el.matches?.('[data-group-search]')) {
 		return ['s', ...at, el.selectionStart, el.selectionEnd];
@@ -185,9 +186,19 @@ export function restoreFocus(d, { forms, chipsEl, pagesEl, totalEl }) {
 		t = d[0] === 'f'
 			? [...(box?.querySelectorAll('input[type="checkbox"]') || [])]
 				.find((i) => i.name === d[3] && i.value === d[4])
+				// Removed/hidden option: nearest survivor in the
+				// group, else the result count (fix round 2).
+				|| box?.querySelector('input[type="checkbox"]')
+				|| box?.querySelector('[data-group-search]')
+				|| totalEl
 			: d[0] === 's' ? box?.querySelector('[data-group-search]')
+					|| totalEl
 				: box?.querySelector('[data-show-more]:not([hidden])')
-					|| box?.querySelector('input[type="checkbox"]');
+					|| box?.querySelector('input[type="checkbox"]')
+					|| totalEl;
+	} else if (d[0] === 'x') {
+		// Clear-all removes itself: land on the result count.
+		t = chipsEl?.querySelector('[data-clear-all]') || totalEl;
 	} else if (d[0] === 'c') {
 		t = [...(chipsEl?.querySelectorAll('[data-chip-key]') || [])]
 			.find((b) => b.dataset.chipKey === d[1]
@@ -196,7 +207,9 @@ export function restoreFocus(d, { forms, chipsEl, pagesEl, totalEl }) {
 			|| totalEl;
 	} else {
 		t = pagesEl?.querySelector(`[data-page="${d[1]}"]`)
-			|| pagesEl?.querySelector('[aria-current="page"]');
+			|| pagesEl?.querySelector('[aria-current="page"]')
+			// Single-page result: pagination gone, count instead.
+			|| totalEl;
 	}
 	if (!t?.focus) return;
 	if (t === totalEl) t.setAttribute('tabindex', '-1');

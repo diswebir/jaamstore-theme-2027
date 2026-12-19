@@ -64,6 +64,41 @@ final class HomepageBrandTiles
     }
 
     /**
+     * Panel warnings (fix round 2, merchant): a panel brand row
+     * whose brand has no visible/catalog product silently gets
+     * no tile; name it in the panel instead of silence. The
+     * tile appears by itself once a product is added.
+     *
+     * @param list<array<string,mixed>> $panelItems {key,name,...}
+     * @param list<array<string,mixed>> $facetDtos {key,count,...}
+     * @return list<string>
+     */
+    public static function panelWarnings(
+        array $panelItems, array $facetDtos
+    ): array {
+        $counts = [];
+        foreach ($facetDtos as $dto) {
+            $key = is_string($dto['key'] ?? null) ? $dto['key'] : '';
+            if ('' !== $key) {
+                $counts[$key] = (int) ($dto['count'] ?? 0);
+            }
+        }
+        $warnings = [];
+        foreach ($panelItems as $item) {
+            $key = is_string($item['key'] ?? null)
+                ? trim($item['key']) : '';
+            if ('' === $key || ($counts[$key] ?? 0) >= 1) {
+                continue;
+            }
+            $name = trim((string) ($item['name'] ?? ''));
+            $warnings[] = 'برند «' . ('' !== $name ? $name : $key)
+                . '» هنوز محصول قابل‌نمایشی ندارد و در صفحه اصلی'
+                . ' نشان داده نمی‌شود؛ با افزودن محصول، خودش ظاهر می‌شود.';
+        }
+        return $warnings;
+    }
+
+    /**
      * Brand facet DTOs from index aggregate rows
      * {brand_key,brand_source,cnt} (visible+catalog only, caller
      * SQL): counts sum per key, dominant valid source wins, label

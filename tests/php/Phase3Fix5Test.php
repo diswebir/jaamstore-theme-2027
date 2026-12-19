@@ -120,6 +120,13 @@ final class Phase3Fix5Test extends TestCase
         $GLOBALS['jaam_test_post_meta'] = [
             39 => ['_jaam_price_mode' => 'inquiry'],
         ];
+        // Grouped children resolve through wc_get_product;
+        // a missing child walls since phase5 fix round 2, so
+        // the clean child must really exist in the fixture.
+        $GLOBALS['jaam_fix8_products'][39] = $this->inquiry();
+        $GLOBALS['jaam_fix8_products'][40] = $this->normal();
+        $GLOBALS['jaam_d_products'][39] = $this->inquiry();
+        $GLOBALS['jaam_d_products'][40] = $this->normal();
         $this->savedGet = $_GET;
         $_GET = [];
     }

@@ -17,6 +17,23 @@ final class InquiryWall
     public static function isInquiryProduct(
         object $product, int $id, string $type
     ): bool {
+        return self::wall($product, $id, $type, []);
+    }
+
+    /**
+     * Recursive wall (fix round 2, security): a grouped child
+     * that is itself grouped carries its children's prices in
+     * its synced min/max, so a bad grandchild (inquiry / hidden
+     * / search-only / non-public / missing) poisons every
+     * ancestor. $visited breaks A<->B child cycles fail-closed:
+     * revisiting a node means its price aggregate is circular
+     * and unverifiable, so it walls.
+     *
+     * @param array<int,true> $visited
+     */
+    private static function wall(
+        object $product, int $id, string $type, array $visited
+    ): bool {
         if (self::priceModeInquiry($id)) {
             return true;
         }
@@ -26,6 +43,10 @@ final class InquiryWall
                 && method_exists($product, 'get_children')
                 && [] !== (array) $product->get_children();
         }
+        if (isset($visited[$id])) {
+            return true; // cycle: aggregate unverifiable
+        }
+        $visited[$id] = true;
         foreach ((array) $product->get_children() as $childId) {
             $childId = (int) $childId;
             if (self::priceModeInquiry($childId)) {
@@ -33,6 +54,12 @@ final class InquiryWall
             }
             $child = wc_get_product($childId);
             if (!is_object($child) || !self::childListable($child)) {
+                return true;
+            }
+            $childType = method_exists($child, 'get_type')
+                ? (string) $child->get_type() : '';
+            if ('grouped' === $childType
+                && self::wall($child, $childId, $childType, $visited)) {
                 return true;
             }
         }

@@ -76,8 +76,11 @@ foreach ($jaam_home['sections'] as $jaam_section) {
                     ? $jaam_home['side_banners'] : []]);
             break;
         case 'side_banners':
-            if ($jaam_home['hero_slides'] === []
-                || !in_array('hero', array_column($jaam_home['sections'], 'key'), true)) {
+            // Hero case already renders side banners in its row
+            // (even with zero slides); rendering here too doubled
+            // them (fix round 2). Only a hero-less layout needs
+            // this standalone row.
+            if (!in_array('hero', array_column($jaam_home['sections'], 'key'), true)) {
                 get_template_part('template-parts/home/store-hero', null, [
                     'slides' => [], 'side_banners' => $jaam_home['side_banners']]);
             }
@@ -122,6 +125,15 @@ foreach ($jaam_home['sections'] as $jaam_section) {
             break;
     }
 }
+// Catalog note (T04, fix round 2): panel text under the home
+// catalog sections; enabled + non-empty only, plain escaped
+// text — the schema field finally renders.
+$jaam_note = trim((string) ($jaam_options['catalog_note_text'] ?? ''));
+if ((!isset($jaam_options['catalog_note_enabled'])
+    || !empty($jaam_options['catalog_note_enabled']))
+    && '' !== $jaam_note) : ?>
+    <p class="catalog-note"><?php echo esc_html($jaam_note); ?></p>
+<?php endif;
 if ($jaam_both_rails_empty && current_user_can('edit_products')) : ?>
     <p class="home-admin-hint"><?php esc_html_e('هنوز محصولی برای ریل‌های صفحه اصلی نیست؛ اولین محصول را از پیشخوان اضافه کنید.', 'jaamstore'); ?></p>
 <?php endif; ?>

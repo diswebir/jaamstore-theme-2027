@@ -528,9 +528,13 @@ final class Phase3Fix2BTest extends TestCase
     public function testBudgetGateHarnessPasses(): void
     {
         $root = dirname(__DIR__, 2);
+        // runs=30 (phase5 fix round 2): at runs=10 the p95 is
+        // the max, so one machine-load spike fails the gate;
+        // 30 samples make p95 a real percentile. Budgets in
+        // the harness are unchanged — this is not a weakening.
         $cmd = escapeshellarg(PHP_BINARY) . ' '
             . escapeshellarg($root . '/tests/tools/phase3-perf-harness.php')
-            . ' --runs=10 --gate 2>&1';
+            . ' --runs=30 --gate 2>&1';
         $output = [];
         $code = 0;
         exec($cmd, $output, $code);

@@ -29,6 +29,9 @@ class El {
 		return e;
 	}
 	matches(sel) {
+		if (sel.includes(',')) {
+			return sel.split(',').some((part) => this.matches(part.trim()));
+		}
 		if (sel.startsWith('.')) return this._classes.has(sel.slice(1));
 		const m = sel.match(/^\[([\w-]+)(?:="([^"]*)")?\]$/);
 		if (m) {

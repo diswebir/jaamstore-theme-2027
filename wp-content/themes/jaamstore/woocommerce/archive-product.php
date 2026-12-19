@@ -176,14 +176,12 @@ if (null !== $jaam_landing) {
         }
     }
 }
-// Forced taxonomy filter wins over request params.
+// Forced taxonomy filter is exclusive (fix round 2): the
+// archive path IS the filter, so request values for the same
+// facet are replaced, never merged — brand X archive with
+// ?brand=Y shows X only, under the X title.
 foreach ($jaam_forced as $jaam_fkey => $jaam_fvalue) {
-    $jaam_existing = isset($jaam_params[$jaam_fkey])
-        ? explode(',', is_array($jaam_params[$jaam_fkey])
-            ? implode(',', $jaam_params[$jaam_fkey])
-            : (string) $jaam_params[$jaam_fkey]) : [];
-    $jaam_params[$jaam_fkey] = implode(',', array_unique(
-        array_merge([$jaam_fvalue], array_filter($jaam_existing))));
+    $jaam_params[$jaam_fkey] = $jaam_fvalue;
 }
 
 // --- Query (same engine as REST catalog). ----------------------
@@ -252,6 +250,15 @@ if (null === $jaam_archive) {
         }
         woocommerce_product_loop_end();
         do_action('woocommerce_after_shop_loop');
+        // Classic taxonomy archive pagination (fix round 2):
+        // the default pagination callback is removed above for
+        // the catalog engine, so the classic loop renders its
+        // own — products past page 1 stay reachable.
+        if (function_exists('woocommerce_pagination')) {
+            woocommerce_pagination();
+        } elseif (function_exists('paginate_links')) {
+            echo paginate_links(); // phpcs:ignore -- WP-generated links
+        }
     } else {
         if (function_exists('wc_print_notices')) {
             wc_print_notices();
@@ -604,13 +611,10 @@ if (null === $jaam_archive) {
                             'price' => __('ارزان‌ترین', 'jaamstore'),
                             'price-desc' => __('گران‌ترین', 'jaamstore'),
                         ] as $jaam_sort => $jaam_label) : ?>
-                        <a href="<?php echo esc_url($jaam_url(array_merge(
-                                $jaam_flat_params,
-                                ['orderby' => $jaam_sort]))); ?>"
+                        <button type="button"
                            data-orderby="<?php echo esc_attr($jaam_sort); ?>"
                            aria-pressed="<?php echo $jaam_sort === $jaam_orderby
-                               ? 'true' : 'false'; ?>"
-                           role="button"><?php echo esc_html($jaam_label); ?></a>
+                               ? 'true' : 'false'; ?>"><?php echo esc_html($jaam_label); ?></button>
                         <?php endforeach; ?>
                     </div>
                     <label class="mobile-sort">
@@ -641,24 +645,18 @@ if (null === $jaam_archive) {
                     </label>
                     <div class="view-modes" role="group"
                          aria-label="<?php esc_attr_e('نمای نمایش', 'jaamstore'); ?>">
-                        <a class="icon-button" role="button"
-                           href="<?php echo esc_url($jaam_url(array_merge(
-                               $jaam_flat_params, ['view' => 'grid']),
-                               $jaam_page)); ?>"
+                        <button type="button" class="icon-button"
                            data-view-value="grid"
                            aria-pressed="<?php echo 'grid' === $jaam_view
                                ? 'true' : 'false'; ?>"
                            aria-label="<?php esc_attr_e('نمای شبکه‌ای', 'jaamstore'); ?>">
-                            <?php echo Icons::get('layout-grid', 18); // phpcs:ignore -- registry SVG ?></a>
-                        <a class="icon-button" role="button"
-                           href="<?php echo esc_url($jaam_url(array_merge(
-                               $jaam_flat_params, ['view' => 'list']),
-                               $jaam_page)); ?>"
+                            <?php echo Icons::get('layout-grid', 18); // phpcs:ignore -- registry SVG ?></button>
+                        <button type="button" class="icon-button"
                            data-view-value="list"
                            aria-pressed="<?php echo 'list' === $jaam_view
                                ? 'true' : 'false'; ?>"
                            aria-label="<?php esc_attr_e('نمای لیستی', 'jaamstore'); ?>">
-                            <?php echo Icons::get('list', 18); // phpcs:ignore -- registry SVG ?></a>
+                            <?php echo Icons::get('list', 18); // phpcs:ignore -- registry SVG ?></button>
                     </div>
                 </div>
                 <p class="visually-hidden" data-archive-status

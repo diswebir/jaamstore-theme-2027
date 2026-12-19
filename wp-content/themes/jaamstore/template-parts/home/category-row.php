@@ -25,7 +25,7 @@ $jaam_all = esc_url((string) ($args['all_url'] ?? ''));
         <a href="<?php echo $jaam_url; ?>">
             <span class="category-orb">
                 <?php if (($jaam_item['image'] ?? '') !== '') : ?>
-                    <img src="<?php echo esc_url((string) $jaam_item['image']); ?>" alt="" width="108" height="108" loading="lazy" decoding="async">
+                    <img src="<?php echo esc_url((string) $jaam_item['image']); ?>" alt="<?php echo esc_attr((string) $jaam_item['label']); ?>" width="108" height="108" loading="lazy" decoding="async">
                 <?php endif; ?>
             </span>
             <b><?php echo esc_html((string) $jaam_item['label']); ?></b>
