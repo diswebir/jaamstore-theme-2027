@@ -124,10 +124,6 @@ class ServicePagesMetaBox {
 	 *
 	 * @return string
 	 */
-	private static function nonce_html(): string {
-		return wp_nonce_field( 'jaam_service_meta', 'jaam_service_nonce', true, false );
-	}
-
 	/* ---------------- FAQ ---------------- */
 
 	/**
@@ -138,7 +134,7 @@ class ServicePagesMetaBox {
 	 */
 	public static function render_faq( $post ): void {
 		$id = (int) $post->ID;
-		echo self::nonce_html(); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo wp_nonce_field( 'jaam_service_meta', 'jaam_service_nonce', true, false );
 		$note               = self::template_note( $id, 'faq' );
 		$is_active_template = null === $note;
 
@@ -198,7 +194,7 @@ class ServicePagesMetaBox {
 	 */
 	public static function render_terms( $post ): void {
 		$id = (int) $post->ID;
-		echo self::nonce_html(); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo wp_nonce_field( 'jaam_service_meta', 'jaam_service_nonce', true, false );
 		$note               = self::template_note( $id, 'terms' );
 		$is_active_template = null === $note;
 
@@ -242,7 +238,7 @@ class ServicePagesMetaBox {
 	 */
 	public static function render_licenses( $post ): void {
 		$id = (int) $post->ID;
-		echo self::nonce_html(); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo wp_nonce_field( 'jaam_service_meta', 'jaam_service_nonce', true, false );
 		$note               = self::template_note( $id, 'licenses' );
 		$is_active_template = null === $note;
 
@@ -289,7 +285,7 @@ class ServicePagesMetaBox {
 	 */
 	public static function render_contact( $post ): void {
 		$id = (int) $post->ID;
-		echo self::nonce_html(); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo wp_nonce_field( 'jaam_service_meta', 'jaam_service_nonce', true, false );
 		$note               = self::template_note( $id, 'contact' );
 		$is_active_template = null === $note;
 

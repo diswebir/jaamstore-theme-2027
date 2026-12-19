@@ -124,7 +124,7 @@ class StateController {
 		$body = array();
 		if ( is_object( $request ) && method_exists( $request, 'get_json_params' ) ) {
 			$json = $request->get_json_params();
-			$body = is_array( $json ) ? $json : array();
+			$body = (array) $json;
 		}
 
 		$normalized = SessionStore::normalize_refs(
@@ -151,7 +151,7 @@ class StateController {
 	 * @return array{products:array<int,array<string,mixed>>}
 	 */
 	public static function handle_products( $request ): array {
-		$raw = is_object( $request ) ? (string) $request->get_param( 'ids' ) : '';
+		$raw = (string) $request->get_param( 'ids' );
 		$ids = array();
 		foreach ( explode( ',', $raw ) as $part ) {
 			$id = (int) trim( $part );

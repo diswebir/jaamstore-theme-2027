@@ -120,7 +120,7 @@ class CatalogController {
 			)
 		);
 		$products = array();
-		foreach ( (array) ( $result['products'] ?? array() ) as $dto ) {
+		foreach ( (array) $result['products'] as $dto ) {
 			if ( is_array( $dto ) ) {
 				$products[] = self::shape_product( $dto );
 			}
@@ -128,7 +128,7 @@ class CatalogController {
 
 		return array(
 			'q'          => $q,
-			'total'      => (int) ( $result['total'] ?? 0 ),
+			'total'      => (int) $result['total'],
 			'products'   => $products,
 			'categories' => self::match_categories( $q, self::MAX_CATEGORIES ),
 		);

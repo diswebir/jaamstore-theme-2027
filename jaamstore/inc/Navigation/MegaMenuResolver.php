@@ -349,7 +349,7 @@ class MegaMenuResolver {
 	 * @return string
 	 */
 	private static function url_path_key( string $url ): string {
-		$path = parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- تابع خالص بدون وابستگی به وردپرس؛ ورودی مسیر داخلی است.
+		$path = wp_parse_url( $url, PHP_URL_PATH );
 		if ( ! is_string( $path ) ) {
 			$path = $url;
 		}
@@ -445,7 +445,7 @@ class MegaMenuResolver {
 	 * @return string|null
 	 */
 	private static function category_slug_from_url( string $url ): ?string {
-		$path = parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- تابع خالص بدون وابستگی به وردپرس؛ ورودی مسیر داخلی است.
+		$path = wp_parse_url( $url, PHP_URL_PATH );
 		if ( ! is_string( $path ) ) {
 			return null;
 		}

@@ -124,7 +124,7 @@ final class CompareData {
 
 		$known = array();
 		foreach ( $spec_groups as $group ) {
-			if ( is_array( $group ) && isset( $group['keys'] ) && is_array( $group['keys'] ) ) {
+			if ( isset( $group['keys'] ) ) {
 				foreach ( $group['keys'] as $key ) {
 					$known[ (string) $key ] = true;
 				}
@@ -137,7 +137,7 @@ final class CompareData {
 				continue;
 			}
 			$name = isset( $group['name'] ) ? (string) $group['name'] : '';
-			$keys = isset( $group['keys'] ) && is_array( $group['keys'] ) ? array_values( array_intersect( array_map( 'strval', $group['keys'] ), $union_keys ) ) : array();
+			$keys = isset( $group['keys'] ) ? array_values( array_intersect( array_map( 'strval', $group['keys'] ), $union_keys ) ) : array();
 			if ( '' !== $name && $keys ) {
 				$out[] = array(
 					'name' => $name,

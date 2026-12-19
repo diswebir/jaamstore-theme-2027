@@ -86,7 +86,7 @@ class OrdersController {
 		$body = array();
 		if ( is_object( $request ) && method_exists( $request, 'get_json_params' ) ) {
 			$json = $request->get_json_params();
-			$body = is_array( $json ) ? $json : array();
+			$body = (array) $json;
 		}
 
 		$name    = self::str_slice( trim( (string) ( $body['name'] ?? '' ) ), 100 );

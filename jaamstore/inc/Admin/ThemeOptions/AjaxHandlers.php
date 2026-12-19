@@ -63,13 +63,15 @@ class AjaxHandlers {
 	 * @return void
 	 */
 	private static function guard_revision(): void {
-		// نانس در guard() (check_ajax_referer) در همه فراخواننده‌ها پیش از این متد بررسی می‌شود.
+		// نانس در guard() (check_ajax_referer) در همه فراخواننده‌ها پیش از این متد بررسی شده است؛
+		// چک دوباره در این متد هم هست تا مرز امنیتی هر خواندن $_POST مستقل و قابل ممیزی باشد.
+		check_ajax_referer( 'jaam_admin_nonce' );
 		$raw = null;
-		if ( isset( $_POST['revision'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- نانس در guard() بررسی شده است.
+		if ( isset( $_POST['revision'] ) ) {
 			// آرایه هرگز revision معتبر نیست؛ (int)آرایه برابر ۱ می‌شد و در revision=۱ قفل را دور می‌زد.
-			$raw = ! is_array( $_POST['revision'] ) ? sanitize_text_field( wp_unslash( $_POST['revision'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- نانس در guard() بررسی شده است.
-		} elseif ( isset( $_POST['jaam_revision'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- نانس در guard() بررسی شده است.
-			$raw = ! is_array( $_POST['jaam_revision'] ) ? sanitize_text_field( wp_unslash( $_POST['jaam_revision'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- نانس در guard() بررسی شده است.
+			$raw = ! is_array( $_POST['revision'] ) ? sanitize_text_field( wp_unslash( $_POST['revision'] ) ) : null;
+		} elseif ( isset( $_POST['jaam_revision'] ) ) {
+			$raw = ! is_array( $_POST['jaam_revision'] ) ? sanitize_text_field( wp_unslash( $_POST['jaam_revision'] ) ) : null;
 		}
 		$sent = null === $raw ? -1 : (int) $raw;
 		if ( OptionsSchema::revision() !== $sent ) {
@@ -83,7 +85,8 @@ class AjaxHandlers {
 	 * @return string
 	 */
 	private static function post_string( string $key ): string {
-		return isset( $_POST[ $key ] ) && ! is_array( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- نانس در guard() پیش از فراخوانی بررسی شده است.
+		check_ajax_referer( 'jaam_admin_nonce' );
+		return isset( $_POST[ $key ] ) && ! is_array( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 	}
 
 	/**
@@ -93,14 +96,15 @@ class AjaxHandlers {
 	 */
 	public static function save_options(): void {
 		self::guard();
+		check_ajax_referer( 'jaam_admin_nonce' );
 
 		$section = sanitize_key( self::post_string( 'section' ) );
 		if ( ! isset( OptionsSchema::sections()[ $section ] ) || 'tools' === $section ) {
 			wp_send_json_error( array( 'message' => __( 'تب ارسال‌شده معتبر نیست.', 'jaamstore' ) ), 400 );
 		}
 
-		$input = isset( $_POST['jaam_options'][ $section ] ) && is_array( $_POST['jaam_options'][ $section ] ) // phpcs:ignore WordPress.Security.NonceVerification.Missing -- نانس در guard() بررسی شده است.
-			? wp_unslash( $_POST['jaam_options'][ $section ] ) // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- نانس در guard() بررسی و آرایه در sanitize_section پاک‌سازی می‌شود.
+		$input = isset( $_POST['jaam_options'][ $section ] ) && is_array( $_POST['jaam_options'][ $section ] )
+			? wp_unslash( $_POST['jaam_options'][ $section ] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- آرایه در sanitize_section() پاک‌سازی می‌شود.
 			: array();
 
 		self::guard_revision();

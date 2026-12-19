@@ -68,7 +68,7 @@ class CompareController {
 	 * @return array{products:array<mixed>,groups:array<mixed>,min_price_id:int}
 	 */
 	public static function handle_compare( $request ): array {
-		$raw = is_object( $request ) ? (string) $request->get_param( 'ids' ) : '';
+		$raw = (string) $request->get_param( 'ids' );
 		$ids = array();
 		foreach ( explode( ',', $raw ) as $part ) {
 			$id = (int) trim( $part );

@@ -1,10 +1,10 @@
 <?php
 /**
- * تست اعلام سازگاری ووکامرس (Bootstrap): HPOS و بلاک‌های سبد/تسویه روی
- * before_woocommerce_init با FeaturesUtil اعلام می‌شوند.
- *
- * بازبینی دور ۴: این اعلام قبلاً وجود نداشت؛ بدون آن ووکامرس روی سایت
- * هشدار ناسازگاری HPOS می‌دهد.
+ * تست اعلام سازگاری ووکامرس: HPOS و بلاک‌های سبد/تسویه روی
+ * before_woocommerce_init با FeaturesUtil اعلام می‌شوند. این اعلام از
+ * قالب به افزونه مکمل jaamstore-orders منتقل شده است (قالب نباید هوک را
+ * ثبت کند؛ FeaturesUtil::declare_compatibility باید با فایل افزونه صدا
+ * شود، چون ووکامرس مالکیت اعلام را با فایل فراخواننده تطبیق می‌دهد).
  *
  * @package JaamStore\Tests\Integration
  */
@@ -43,6 +43,13 @@ namespace JaamStore\Tests\Integration {
 		}
 
 		public function test_compatibility_declared_on_woocommerce_init(): void {
+			// افزونه مکمل اعلام سازگاری را ثبت می‌کند؛ قالب نباید ثبت کند.
+			if ( ! function_exists( 'jaamstore_orders_declare_compatibility' ) ) {
+				require_once dirname( __DIR__, 3 ) . '/jaamstore-orders/jaamstore-orders.php';
+			} else {
+				add_action( 'before_woocommerce_init', 'jaamstore_orders_declare_compatibility' );
+			}
+
 			Bootstrap::init();
 
 			$callbacks = $GLOBALS['jaam_fake_hooks']['actions']['before_woocommerce_init'] ?? [];
@@ -56,7 +63,7 @@ namespace JaamStore\Tests\Integration {
 			self::assertArrayHasKey( 'cart_checkout_blocks', $declared );
 			self::assertTrue( $declared['custom_order_tables'][1], 'سازگاری HPOS فعال اعلام شود' );
 			self::assertTrue( $declared['cart_checkout_blocks'][1] );
-			self::assertStringEndsWith( 'functions.php', $declared['custom_order_tables'][0] );
+			self::assertStringEndsWith( 'jaamstore-orders.php', $declared['custom_order_tables'][0] );
 		}
 	}
 }

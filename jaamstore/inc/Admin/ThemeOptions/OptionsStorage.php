@@ -66,7 +66,7 @@ final class OptionsStorage {
 			$raw   = get_option( OptionsSchema::OPTION_KEY, array() );
 			$saved = is_array( $raw ) ? $raw : array();
 		}
-		$fingerprint = md5( serialize( $saved ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- فقط اثر انگشت کش درون‌درخواستی است؛ unserialize هرگز انجام نمی‌شود.
+		$fingerprint = md5( (string) wp_json_encode( $saved ) );
 		if ( null !== self::$merged_cache && self::$merged_fingerprint === $fingerprint ) {
 			return self::$merged_cache;
 		}

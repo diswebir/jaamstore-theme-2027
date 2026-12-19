@@ -626,6 +626,12 @@ if ( ! function_exists( 'wp_nonce_field' ) ) {
 		return '<input type="hidden" name="' . $name . '" value="fake-nonce">';
 	}
 }
+if ( ! function_exists( 'wp_parse_url' ) ) {
+	function wp_parse_url( $url, $component = -1 ) { return parse_url( (string) $url, $component ); } // phpcs:ignore -- استاب تست: رفتار WP برای کامپوننت مسیر کافی است.
+}
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	function wp_json_encode( $data ) { return json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); } // phpcs:ignore -- استاب تست.
+}
 if ( ! function_exists( 'wp_verify_nonce' ) ) {
 	function wp_verify_nonce( $nonce, $action ) { return 'fake-nonce' === (string) $nonce; }
 }

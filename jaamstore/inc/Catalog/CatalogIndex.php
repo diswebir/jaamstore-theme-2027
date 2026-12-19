@@ -445,7 +445,6 @@ final class CatalogIndex {
 			return null;
 		}
 		list( $sql, $args ) = self::build_query( $filters );
-		// @phpstan-ignore-next-line -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ منشأ $sql برای استاب literal-string نیست.
 		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- کوئری در build_query فقط با placeholder ساخته می‌شود (نام جدول %i و مقادیر %s/%f)؛ sniff منشأ $sql را نمی‌شناسد.
 		if ( ! is_array( $ids ) ) {
 			return null;
