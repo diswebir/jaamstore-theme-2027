@@ -1,0 +1,2 @@
+# Phase4 audit2 cb3fdde avg 9.3625
+arch9.6 yes-cond, PM9.6 yes-cond, WP9.3 UX9.4 SEO9.3 sec9.4 QA9.2 merch9.1 no. Defects: magazine picker product_cat vs category, safeUrl drops valid manual links, menu submenu/target dropped, article subcategory filtered, invalidate race, page transition cache, probe 1/20 unnamed+script absent, axe/CWV unmeasured. Fix2 lean. Axe/CWV deferral question to Reza; 10-min rule best option defer with owner CI before final delivery.
