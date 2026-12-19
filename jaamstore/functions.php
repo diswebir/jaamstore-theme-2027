@@ -1,5 +1,4 @@
 <?php
-declare( strict_types=1 );
 /**
  * نقطه ورود قالب جم استور.
  *
@@ -8,6 +7,8 @@ declare( strict_types=1 );
  *
  * @package JaamStore
  */
+
+declare( strict_types=1 );
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

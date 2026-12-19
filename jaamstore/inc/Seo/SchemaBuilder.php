@@ -141,8 +141,7 @@ final class SchemaBuilder {
 	/**
 	 * بردکرامب از فهرست آیتم‌ها ([{name,url}]).
 	 *
-	 * @param array<int, array{name:string,url:string}> $items
-	 * @param array<mixed> $items Items.
+	 * @param array<int, array{name:string,url:string}> $items آیتم‌های بردکرامب.
 	 * @return array<mixed>
 	 */
 	public static function breadcrumb( array $items ): array {

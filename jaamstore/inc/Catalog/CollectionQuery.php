@@ -337,7 +337,7 @@ class CollectionQuery {
 		} else {
 			list( $group_orderby, $group_meta_key ) = self::group_order( $params['sort'] );
 			$args['orderby']  = $group_orderby;
-			$args['meta_key'] = $group_meta_key;
+			$args['meta_key'] = $group_meta_key; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 			$clause           = 'a' === $group
 				? array(
 					'key'     => '_jaam_can_order',
@@ -487,7 +487,7 @@ class CollectionQuery {
 	 */
 	private static function query_facet_ids( array $base_args, array $params, array $q_terms ): array {
 		$facet_args = $base_args;
-		unset( $facet_args['orderby'], $facet_args['meta_key'], $facet_args['offset'], $facet_args['paged'] );
+		unset( $facet_args['orderby'], $facet_args['meta_key'], $facet_args['offset'], $facet_args['paged'] ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 		if ( '' !== $params['slug'] ) {
 			unset( $facet_args['post_name__in'] );
 		}
@@ -505,7 +505,7 @@ class CollectionQuery {
 					return array();
 				}
 				$facet_args['post__in'] = $facet_ids;
-				unset( $facet_args['meta_query'] );
+				unset( $facet_args['meta_query'] ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 				return self::fetch_ids_chunked( $facet_args );
 			}
 		}
@@ -520,9 +520,9 @@ class CollectionQuery {
 			);
 		}
 		if ( $facet_meta ) {
-			$facet_args['meta_query'] = $facet_meta;
+			$facet_args['meta_query'] = $facet_meta; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 		} else {
-			unset( $facet_args['meta_query'] );
+			unset( $facet_args['meta_query'] ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 		}
 		return self::fetch_ids_chunked( $facet_args );
 	}
@@ -797,7 +797,7 @@ class CollectionQuery {
 			default:
 				return array(
 					array(
-						'meta_value' => 'DESC',
+						'meta_value' => 'DESC', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 						'date'       => 'DESC',
 					),
 					'_jaam_has_image',
@@ -879,7 +879,7 @@ class CollectionQuery {
 			'update_post_term_cache' => false,
 		);
 		if ( $tax_query ) {
-			$base_args['tax_query'] = $tax_query;
+			$base_args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 		}
 		// مسیر تایپ‌دار (بند B): جستجو و همه فست‌ها از جدول CatalogIndex حل
 		// می‌شوند و به post__in تبدیل می‌گردند؛ meta_query جستجو/فست دیگر ساخته
@@ -932,7 +932,7 @@ class CollectionQuery {
 		if ( ! self::$table_driven ) {
 			$meta_facets = self::build_meta_query( $params, true );
 			if ( $meta_facets ) {
-				$base_args['meta_query'] = $meta_facets;
+				$base_args['meta_query'] = $meta_facets; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 			}
 		}
 		if ( $post__not_in ) {
@@ -947,8 +947,8 @@ class CollectionQuery {
 		// جستجوی airpod فقط برند اپل (عین رفرنس) — در مسیر تایپ‌دار force_brand_apple همین کار را کرد.
 		if ( in_array( 'airpod', $q_terms, true ) && ! self::$table_driven ) {
 			// @phpstan-ignore-next-line -- meta_query ممکن است در مسیر fallback ست نشده باشد؛ این گارد دفاعی عمداً نگه داشته شده است.
-			$base_args['meta_query']   = isset( $base_args['meta_query'] ) && is_array( $base_args['meta_query'] ) ? $base_args['meta_query'] : array( 'relation' => 'AND' );
-			$base_args['meta_query'][] = array(
+			$base_args['meta_query']   = isset( $base_args['meta_query'] ) && is_array( $base_args['meta_query'] ) ? $base_args['meta_query'] : array( 'relation' => 'AND' ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
+			$base_args['meta_query'][] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- مسیر fallback بدون ایندکس (رجوع به داک‌بلاک فایل).
 				'key'     => '_jaam_brand',
 				'value'   => 'اپل',
 				'compare' => '=',

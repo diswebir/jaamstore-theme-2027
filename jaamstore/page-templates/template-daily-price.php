@@ -34,7 +34,7 @@ $raw = array(
 );
 foreach ( array( 'q', 'brand', 'sort', 'page' ) as $key ) {
 	if ( isset( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- فرم GET فقط‌خواندنی (جستجو/فیلتر)؛ تغییر وضعیت ندارد.
-		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
+		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- فرم GET فقط‌خواندنی؛ تغییر وضعیت ندارد.
 	}
 }
 if ( ! empty( $daily['category_id'] ) ) {

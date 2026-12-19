@@ -23,7 +23,7 @@ $whitelist = array( 'q', 'brand', 'available', 'ram', 'storage', 'min', 'max', '
 $raw       = array();
 foreach ( $whitelist as $key ) {
 	if ( isset( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- فرم GET فقط‌خواندنی (جستجو/فیلتر)؛ تغییر وضعیت ندارد.
-		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
+		$raw[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- فرم GET فقط‌خواندنی؛ تغییر وضعیت ندارد.
 	}
 }
 
@@ -124,7 +124,7 @@ $has_filters = ArchivePresenter::has_active_filters( $state );
 $strip_links = array();
 $child_terms = static function ( int $parent_id ): array {
 	if ( ! function_exists( 'get_terms' ) ) {
-		return [];
+		return array();
 	}
 	$terms = get_terms(
 		array(
@@ -134,7 +134,7 @@ $child_terms = static function ( int $parent_id ): array {
 		)
 	);
 	if ( ! is_array( $terms ) ) {
-		return [];
+		return array();
 	}
 	$out = array();
 	foreach ( $terms as $t ) {

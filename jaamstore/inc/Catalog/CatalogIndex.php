@@ -337,7 +337,7 @@ final class CatalogIndex {
 		if ( ! $wpdb || $id <= 0 || ! method_exists( $wpdb, 'delete' ) ) {
 			return;
 		}
-		$wpdb->delete( self::table_name(), array( 'product_id' => $id ), array( '%d' ) );
+		$wpdb->delete( self::table_name(), array( 'product_id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- جدول ایندکس اختصاصی (رجوع به داک‌بلاک فایل).
 	}
 
 	/**
