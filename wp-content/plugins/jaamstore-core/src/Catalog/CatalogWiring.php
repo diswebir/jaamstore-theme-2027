@@ -124,6 +124,25 @@ final class CatalogWiring
         // Brand landing SEO decision (fix round 2, builder C):
         // wp_robots/canonical at priority 20, unknown-brand 404.
         BrandLanding::register();
+        // Facet landing (phase 5 doc 03, builder C): combo-URL
+        // 301 to /shop/landing/{slug}/, landing rewrite/404/SEO.
+        FacetLanding::register();
+        // Phase 5 integration (E): homepage rails / related rail
+        // card DTOs and homepage brand facet DTOs. One card DTO
+        // source (the governing provider, inquiry price already
+        // null + guardPrice) and one brand facet source (typed
+        // index aggregate) — theme templates never query either.
+        if (function_exists('add_filter')) {
+            add_filter('jaamstore_homepage_cards',
+                static fn (mixed $cards, mixed $ids = []): array =>
+                    self::cardsForIds(is_array($ids) ? $ids : []), 10, 2);
+            add_filter('jaamstore_product_cards',
+                static fn (mixed $cards, mixed $ids = []): array =>
+                    self::cardsForIds(is_array($ids) ? $ids : []), 10, 2);
+            add_filter('jaamstore_homepage_brands',
+                static fn (mixed $brands): array =>
+                    HomepageQueryService::wpBrandFacet(), 10, 1);
+        }
         // Daily cache cleanup (fix round 1, builder B): expired
         // transient-ledger/lock/degrade/rate rows. register() +
         // scheduleDaily() are idempotent; unschedule() runs on
@@ -218,6 +237,41 @@ final class CatalogWiring
                 $service->maybeStartBackfill();
             }
         }, 1);
+    }
+
+    /**
+     * ProductCardDTO arrays for explicit ids, input order kept,
+     * missing/invalid dropped (no backfill). Same provider +
+     * price guard as the archive/REST path, so an inquiry
+     * product can never leak a stored price into a rail.
+     *
+     * @param list<mixed> $ids
+     * @return list<array<string,mixed>>
+     */
+    public static function cardsForIds(array $ids): array
+    {
+        $ids = array_slice(array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            static fn (int $id): bool => $id > 0))), 0, 24);
+        $service = self::service();
+        if ([] === $ids || null === $service) {
+            return [];
+        }
+        $source = new IndexWooSource();
+        $dtos = new DtoCatalogProvider(
+            $source, $service->adapter(), self::configProvider(),
+            null, null, $service->selfHeal(),
+            static fn (array $batch): array =>
+                $source->productsBatch($batch),
+            self::brandCountsBatch());
+        $cards = $dtos->cards($ids);
+        $out = [];
+        foreach ($ids as $id) {
+            if (isset($cards[$id])) {
+                $out[] = RestCatalogEndpoint::guardPrice($cards[$id]);
+            }
+        }
+        return $out;
     }
 
     /**

@@ -34,13 +34,15 @@ export const BASE_MODULES = ['fonts', 'tokens', 'reset', 'globals', 'navigation'
 /** Route -> page module (null = base only). Search is a shop route
  *  (README §7 search row = shop caps; css/js inventories agree). */
 export const ROUTES = {
-  home: 'storefront',
-  shop: 'shop',
-  search: 'shop',
-  compare: 'compare',
-  content: 'content',
-  orders: 'orders',
-  base: null,
+  // product-card rides home/shop bundles (phase 5 E); single/
+  // daily CSS is context-conditional in Enqueue::routeStyles.
+  home: ['storefront', 'product-card'],
+  shop: ['shop', 'product-card'],
+  search: ['shop', 'product-card'],
+  compare: ['compare'],
+  content: ['content'],
+  orders: ['orders'],
+  base: [],
 };
 /** Admin panel: fonts + tokens + admin-panel (admin-panel consumes
  *  tokens; 01/02 §6.2 corrected in fix round 1). */
@@ -67,7 +69,7 @@ export const ALLOCATIONS = { fonts: 320, tokens: 2600, card: 1024, reset: 1792 }
 export function modulesForRoute(route, { fontPresent = true } = {}) {
   const page = ROUTES[route];
   if (page === undefined) throw new Error(`unknown route: ${route}`);
-  const mods = page === null ? [...BASE_MODULES] : [...BASE_MODULES, page];
+  const mods = [...BASE_MODULES, ...page];
   return fontPresent ? mods : mods.filter((m) => m !== 'fonts');
 }
 export function modulesForAdmin({ fontPresent = true } = {}) {

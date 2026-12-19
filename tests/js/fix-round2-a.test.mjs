@@ -526,7 +526,9 @@ describe('JS budget: complete graph, route entries, panel JS', () => {
     // (phase-4 fix round 1 lazy desktop load): in the full
     // graph, never preloaded.
     expect(main).toContain("import('./megamenu.js?ver=");
-    const listed = [...enqueuePhp.matchAll(/'(assets\/js\/[^']+)'/g)]
+    const preloadBlock = enqueuePhp.match(
+      /MODULE_PRELOAD\s*=\s*\[([\s\S]*?)\];/)[1];
+    const listed = [...preloadBlock.matchAll(/'(assets\/js\/[^']+)'/g)]
       .map((m) => m[1]).filter((p) => p !== 'assets/js/main.js').sort();
     const graphRel = importGraph(`${theme}/assets/js/main.js`, false)
       .map((f) => f.slice(root.length + 1).replace(`${theme}/`, ''))
@@ -538,7 +540,7 @@ describe('JS budget: complete graph, route entries, panel JS', () => {
 describe('fallback delivery: bundle-only front/admin, complete editor', () => {
   it('front/admin enqueue no per-module CSS when the bundle is missing', () => {
     const front = enqueuePhp.slice(enqueuePhp.indexOf('function front()'));
-    expect(front).toContain("$defaults = is_readable($dir . '/' . $bundle) ? [$bundle] : []");
+    expect(front).toContain('? [$bundle, ...self::routeStyles($route, $context)] : []');
     expect(front).not.toContain('cssModulesForRoute($route)');
     expect(enqueuePhp).toContain("do_action('jaamstore_missing_css_bundle', $route, $bundle)");
     expect(enqueuePhp).toContain("do_action('jaamstore_missing_css_bundle', 'admin', $bundle)");

@@ -1,0 +1,190 @@
+/* Product card + rail additions (JS-P5-T09/T11; plan 05/02 §2.4-2.5).
+   Separate file for phase-5 integration: append to the globals.css
+   card slice (base bundle) so shop/search routes get it too — the
+   .swatches/.product-image/.product-bottom rules below currently
+   exist only in storefront.css (home bundle). Tokens only, no hex. */
+
+.card-badge {
+  position: absolute;
+  inset-inline-start: 2px;
+  bottom: 6px;
+  z-index: var(--z-base);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--light);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.9;
+}
+.card-badge--sale {
+  background: var(--alert);
+  color: var(--white);
+}
+.product-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 7px 17px 4px 16px;
+}
+.product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform var(--motion-base);
+}
+.product-image:hover img {
+  transform: scale(1.05);
+}
+.card-placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--gray);
+}
+.swatches {
+  position: absolute;
+  inset-inline-end: 2px;
+  top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+.swatches > span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--c-191c241a);
+  border-radius: 50%;
+}
+.swatches small {
+  line-height: 1.1;
+  font-size: 11px;
+  color: var(--secondary);
+}
+.card-subtitle {
+  color: var(--secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-rating {
+  color: var(--gold-text);
+  font-weight: 700;
+}
+.card-rating small {
+  color: var(--secondary);
+  font-weight: 500;
+}
+.product-bottom {
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid var(--c-f0f1f3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.card-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+}
+.card-price-from {
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 650;
+}
+.card-regular .money b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray);
+}
+.card-regular .money small {
+  font-size: 11px;
+  color: var(--gray);
+}
+.inquiry {
+  font-size: 14px;
+  color: var(--secondary);
+  font-weight: 650;
+}
+.product-card .card-choose {
+  width: auto;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.product-card .go-detail {
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--ink);
+}
+.product-card [data-state='pending'] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.product-card [data-state='pending'] svg {
+  animation: jaam-card-spin var(--motion-loader) linear infinite;
+}
+@keyframes jaam-card-spin {
+  to { transform: rotate(360deg); }
+}
+.icon-button.favorite-action[aria-pressed='true'],
+.icon-button.favorite-action.is-active {
+  color: var(--c-e04458);
+  background: var(--c-fff2f4);
+}
+.icon-button.compare-action[aria-pressed='true'],
+.icon-button.compare-action.is-active {
+  background: var(--c-fff5b7);
+  color: var(--c-564400);
+}
+.rail-section [data-rail-arrows] {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+}
+.rail-section [data-rail-arrows][hidden] {
+  display: none;
+}
+.rail-section:has([data-rail-arrows]:not([hidden])) .section-actions {
+  margin-inline-end: 104px;
+}
+.rail-arrows button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .card-badge {
+    border: 1px solid ButtonText;
+  }
+  .icon-button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+@media print {
+  .card-actions,
+  .product-card .add-button,
+  .product-card .added,
+  .product-card .go-detail,
+  .rail-arrows {
+    display: none !important;
+  }
+}

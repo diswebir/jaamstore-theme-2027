@@ -141,8 +141,12 @@ describe('skip-link + focusable #main on EVERY front template (audit r3 QA)', ()
   });
   it.each(candidates)('%s renders skip-link (header) to #main[tabindex=-1]', (tpl) => {
     const src = read(tpl);
-    expect(src).toContain('<main id="main" class="site-main" tabindex="-1">');
-    expect(src.match(/<main id="main"/g)).toHaveLength(1);
+    // Extra page class allowed (home-wrap/single-product);
+    // single-product also has a mutually-exclusive degrade
+    // branch main (returns before the real one renders).
+    expect(src).toMatch(/<main id="main" class="site-main[^"]*" tabindex="-1">/);
+    expect(src.match(/<main id="main"/g).length)
+      .toBeLessThanOrEqual(tpl.endsWith('single-product.php') ? 2 : 1);
     // Header (skip-link) before main, so it is first focusable.
     expect(src.indexOf('get_header()')).toBeLessThan(src.indexOf('<main id="main"'));
     // Footer shell before wp_footer, never double-closed.

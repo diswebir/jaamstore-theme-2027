@@ -199,6 +199,13 @@ final class Phase2FixRound5ETest extends TestCase
             foreach (explode("\n", $src) as $line) {
                 if (str_contains($line, 'wp_nonce_field(')
                     && !str_contains($line, 'function_exists')) {
+                    // Phase 5 D: the review form nonce echoes into
+                    // the HTML form on purpose (its own field name);
+                    // admin lazy-JSON calls must pass display=false.
+                    if (str_contains($file->getPathname(),
+                        'template-parts/product/reviews.php')) {
+                        continue;
+                    }
                     $calls++;
                     self::assertStringContainsString(
                         "'_wpnonce', true, false)", $line,

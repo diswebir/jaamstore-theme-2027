@@ -110,6 +110,19 @@ final class Enqueue
      */
     public const MODULE_ENTRIES = [
         'jaamstore-main' => 'assets/js/main.js',
+        // Phase 5 route entries (integration E): every front
+        // module is registered here so the JS manifest/version
+        // graph and the route budget pool cover all of them;
+        // templates never enqueue scripts themselves.
+        'jaamstore-hero-slider' => 'assets/js/hero-slider.js',
+        'jaamstore-product-card' => 'assets/js/product-card.js',
+        'jaamstore-sliders' => 'assets/js/sliders.js',
+        'jaamstore-archive-filters' => 'assets/js/archive-filters.js',
+        'jaamstore-variation-picker' => 'assets/js/variation-picker.js',
+        'jaamstore-gallery' => 'assets/js/gallery.js',
+        'jaamstore-sticky-buy' => 'assets/js/sticky-buy.js',
+        'jaamstore-reviews' => 'assets/js/reviews.js',
+        'jaamstore-daily-price' => 'assets/js/daily-price.js',
     ];
 
     /** @var string[] Module handles declared by validated script entries at enqueue time. */
@@ -323,15 +336,21 @@ final class Enqueue
      *  Search is a shop route (README §7 search row = shop caps;
      *  css/js inventories agree) — not content. */
     private const ROUTE_CSS = [
-        'home' => 'storefront', 'shop' => 'shop', 'search' => 'shop',
-        'compare' => 'compare', 'content' => 'content',
-        'orders' => 'orders', 'base' => null,
+        // product-card rides the home/shop bundles (phase 5 E):
+        // the card renders on home rails, archive and related;
+        // single/daily CSS is context-conditional (routeStyles)
+        // so the archive does not pay for it under the shop cap.
+        'home' => ['storefront', 'product-card'],
+        'shop' => ['shop', 'product-card'],
+        'search' => ['shop', 'product-card'],
+        'compare' => ['compare'], 'content' => ['content'],
+        'orders' => ['orders'], 'base' => [],
     ];
 
     /** Theme asset version: must equal style.css Version (asserted in
      *  tests). main.js imports and modulepreload URLs carry
      *  ?ver=<this>, so entry and dependencies cache-bust together. */
-    public const ASSET_VERSION = '1.0.0+c7206420';
+    public const ASSET_VERSION = '1.0.0+3a75809e';
 
     /** Single variable font file (owner-delivered 2026-12-17, ADR-029). */
     public const FONT_REL = 'assets/fonts/vazirmatn/vazirmatn-variable.woff2';
@@ -371,8 +390,8 @@ final class Enqueue
      */
     public static function cssModulesForRoute(string $route, ?bool $fontPresent = null): array
     {
-        $page = self::ROUTE_CSS[$route] ?? null;
-        $modules = $page === null ? self::BASE_CSS : [...self::BASE_CSS, $page];
+        $page = self::ROUTE_CSS[$route] ?? [];
+        $modules = [...self::BASE_CSS, ...$page];
         if (!($fontPresent ?? self::fontPresent())) {
             $modules = array_values(array_diff($modules, ['fonts']));
         }
@@ -402,15 +421,18 @@ final class Enqueue
      * previously matched dead names (template-price-list /
      * template-all-categories / template-order-tracking) that no plan
      * document defines, so phase-5/6 pages would have fallen to the
-     * content bundle/cap. is_page_template() matches the template
-     * file name wherever it lives under the theme.
+     * content bundle/cap. is_page_template() compares against the
+     * stored _wp_page_template slug, which includes the
+     * page-templates/ directory (phase-5 E live probe proved the
+     * bare file name never matches).
      *
      * @var array<string,string[]>
      */
     public const ROUTE_PAGE_TEMPLATES = [
-        'shop' => ['template-daily-price.php', 'template-categories.php'],
-        'compare' => ['template-compare.php'],
-        'orders' => ['template-tracing.php'],
+        'shop' => ['page-templates/template-daily-price.php',
+            'page-templates/template-categories.php'],
+        'compare' => ['page-templates/template-compare.php'],
+        'orders' => ['page-templates/template-tracing.php'],
     ];
 
     /** Detect the §6.2 matrix route; templates may override via filter. */
@@ -444,6 +466,70 @@ final class Enqueue
         return is_string($filtered) && in_array($filtered, self::ROUTES, true)
             ? $filtered
             : $route;
+    }
+
+    /**
+     * Phase 5 page context inside a matrix route: which route
+     * entries the page actually needs. Unknown = main only.
+     */
+    public static function detectContext(string $route): string
+    {
+        if ('home' === $route) {
+            return 'home';
+        }
+        if (function_exists('is_product') && is_product()) {
+            return 'single';
+        }
+        if (is_page_template('page-templates/template-daily-price.php')) {
+            return 'daily';
+        }
+        if (is_page_template('page-templates/template-categories.php')) {
+            return 'categories';
+        }
+        if (in_array($route, ['shop', 'search'], true)) {
+            return 'archive';
+        }
+        return '';
+    }
+
+    /**
+     * Route JS entries (phase 5 E), charged to the same unified
+     * budget pool in front(). Measured minified gzip incl. the
+     * main graph: home 17.6KB/20KB, archive 21.9KB/22KB (no rail
+     * slider there — it would break the shop cap), single
+     * 21.6KB/22KB, daily 15.7KB/22KB.
+     *
+     * @return list<string>
+     */
+    public static function routeScripts(string $route, string $context): array
+    {
+        $extra = match ($context) {
+            'home' => ['hero-slider', 'product-card', 'sliders'],
+            'archive' => ['archive-filters', 'product-card'],
+            'single' => ['variation-picker', 'gallery', 'sticky-buy',
+                'reviews', 'product-card'],
+            'daily' => ['daily-price'],
+            default => [],
+        };
+        return ['assets/js/main.js',
+            ...array_map(static fn (string $n): string =>
+                "assets/js/$n.js", $extra)];
+    }
+
+    /**
+     * Context CSS delivered beside the route bundle through the
+     * same validated/budget-guarded front() path (single/daily
+     * only; archive/home pay nothing for them).
+     *
+     * @return list<string>
+     */
+    public static function routeStyles(string $route, string $context): array
+    {
+        return match ($context) {
+            'single' => ['assets/css/single-product.css'],
+            'daily' => ['assets/css/daily-price.css'],
+            default => [],
+        };
     }
 
     public static function register(): void
@@ -825,7 +911,9 @@ final class Enqueue
         // them is actually enqueued. If the front-scripts filter removed
         // main.js, printing modulepreloads would fetch modules nothing
         // executes (audit r2 SEO section 2).
-        $scripts = apply_filters('jaamstore_front_scripts', ['assets/js/main.js']);
+        $route = self::detectRoute();
+        $scripts = apply_filters('jaamstore_front_scripts',
+            self::routeScripts($route, self::detectContext($route)));
         $entryEnqueued = false;
         foreach ((array) $scripts as $entry) {
             $validated = self::validateAssetEntry($entry, 'js');
@@ -1427,7 +1515,9 @@ final class Enqueue
         $bundle = self::bundlePath($route);
         // Bundle-only (class docblock): a missing bundle enqueues no
         // theme CSS rather than over-cap per-module files.
-        $defaults = is_readable($dir . '/' . $bundle) ? [$bundle] : [];
+        $context = self::detectContext($route);
+        $defaults = is_readable($dir . '/' . $bundle)
+            ? [$bundle, ...self::routeStyles($route, $context)] : [];
         if ([] === $defaults) {
             do_action('jaamstore_missing_css_bundle', $route, $bundle);
         }
@@ -1498,7 +1588,8 @@ final class Enqueue
         // timings.js), served with type="module" by module_tag() below
         // and defer strategy. Route entries (phases 4-6) append through
         // the same filter.
-        $scripts = apply_filters('jaamstore_front_scripts', ['assets/js/main.js']);
+        $scripts = apply_filters('jaamstore_front_scripts',
+            self::routeScripts($route, $context));
         $seenHandles = [];
         // Runtime JS budget guard, mirroring CSS (architect #5) on
         // the unified pool (fix round 4, architect #3): each entry

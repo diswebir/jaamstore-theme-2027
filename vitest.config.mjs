@@ -118,6 +118,23 @@ export default defineConfig({
         'wp-content/themes/jaamstore/assets/js/timings.js': { lines: 90 },
         'wp-content/themes/jaamstore/assets/js/timings-admin.js': { lines: 90 },
         'scripts/build-css-bundles.mjs': { lines: 80, branches: 65 },
+        // Phase-5 integration E: per-file floors for the nine new
+        // storefront modules, just under the E full-suite measure
+        // (archive 94.09/71.1, daily 95.19/77.64, gallery
+        // 93.33/57.89, hero 96.15/78.57, product-card 81.18/63.88,
+        // reviews 90/58.06, sliders 64.81/42.85, sticky
+        // 82.85/74.19, variation 83.41/67.21). Branch floors under
+        // the governing 70 are ratchets, not waivers: raise as the
+        // phase-5 audit adds branch tests, never lower.
+        'wp-content/themes/jaamstore/assets/js/archive-filters.js': { lines: 92, branches: 69 },
+        'wp-content/themes/jaamstore/assets/js/daily-price.js': { lines: 93, branches: 75 },
+        'wp-content/themes/jaamstore/assets/js/gallery.js': { lines: 91, branches: 55 },
+        'wp-content/themes/jaamstore/assets/js/hero-slider.js': { lines: 94, branches: 76 },
+        'wp-content/themes/jaamstore/assets/js/product-card.js': { lines: 79, branches: 61 },
+        'wp-content/themes/jaamstore/assets/js/reviews.js': { lines: 88, branches: 55 },
+        'wp-content/themes/jaamstore/assets/js/sliders.js': { lines: 62, branches: 40 },
+        'wp-content/themes/jaamstore/assets/js/sticky-buy.js': { lines: 80, branches: 72 },
+        'wp-content/themes/jaamstore/assets/js/variation-picker.js': { lines: 81, branches: 65 },
         'scripts/check-coverage.mjs': { lines: 80, branches: 65 },
         // Phase-2 fix round 4 (QA thin margin 75.75/75):
         // build-path + failure-path tests; measured 90.9

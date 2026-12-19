@@ -43,7 +43,7 @@ final class Registry
     public const HEALTH_OPTION = 'jaam_migration_health';
     public const LOCK_OPTION = 'jaam_upgrade_lock';
     /** Explicit schema version; bump with every new step. */
-    public const SCHEMA_VERSION = 4;
+    public const SCHEMA_VERSION = 5;
     private const LOCK_TTL = 300;
 
     /**
@@ -59,6 +59,11 @@ final class Registry
             '1b5a9d1ce3b6ed64d4df8684b7b3e7612664a032c92960bc3f5e846141296f26',
         '20261218_004_transient_ledger' =>
             'd53806ed5fd1465c13ec2ba007642ba60598a47378e0b1d7b1ff97aed2cfbd0d',
+        // Phase 5 doc 03 (builder C): jaam_landings DDL was
+        // missing entirely — brand/facet landing reads suppressed
+        // the absent table, so no landing could ever exist.
+        '20261219_005_landings' =>
+            '27e06ce645ad7a6a4da6c4d056697ba1cc014da16b9fe1f8f00dc49f28523448',
     ];
 
     private static bool $noticeRegistered = false;
@@ -69,7 +74,7 @@ final class Registry
         return array_merge(
             IndexSchema::suffixes(),
             ['jaam_rate_limits', 'jaam_cache_generations',
-             'jaam_transient_ledger', 'jaam_migrations']
+             'jaam_transient_ledger', 'jaam_landings', 'jaam_migrations']
         );
     }
 
@@ -125,6 +130,35 @@ final class Registry
                     expires_at DATETIME NOT NULL,
                     PRIMARY KEY (transient_key),
                     KEY scope_expires (scope, expires_at)
+                ) ENGINE=InnoDB",
+            ],
+            // Governing schema 00/04 §8 exactly: brand rows keep
+            // slug/base_path/definition/hashes NULL, facet rows
+            // carry all four; active uniqueness rides
+            // active_facet_hash (plain column, transactional).
+            '20261219_005_landings' => [
+                'jaam_landings' => "(
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                    kind ENUM('brand','facet') NOT NULL,
+                    landing_key VARCHAR(191) NOT NULL,
+                    slug VARCHAR(191) NULL,
+                    base_path VARCHAR(191) NULL,
+                    facet_definition JSON NULL,
+                    facet_definition_hash CHAR(64) NULL,
+                    active_facet_hash CHAR(64) NULL,
+                    title VARCHAR(191) NOT NULL DEFAULT '',
+                    body_html TEXT NULL,
+                    logo_attachment_id BIGINT UNSIGNED NULL,
+                    is_active TINYINT(1) NOT NULL DEFAULT 0,
+                    seo_owner_user_id BIGINT UNSIGNED NULL,
+                    review_at DATE NULL,
+                    updated_by BIGINT UNSIGNED NOT NULL DEFAULT 0,
+                    created_at DATETIME NOT NULL,
+                    updated_at DATETIME NOT NULL,
+                    PRIMARY KEY (id),
+                    UNIQUE KEY kind_landing_key (kind, landing_key),
+                    UNIQUE KEY slug (slug),
+                    UNIQUE KEY active_facet_hash (active_facet_hash)
                 ) ENGINE=InnoDB",
             ],
         ];

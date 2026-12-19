@@ -9,11 +9,12 @@
         "reset",
         "globals",
         "navigation",
-        "storefront"
+        "storefront",
+        "product-card"
       ],
-      "bytes": 67704,
-      "gzip": 15892,
-      "sha256": "a18315b8c1d3adf8600d29198a4fff7428df1de161c848ec0bb847701909f81d"
+      "bytes": 70130,
+      "gzip": 16411,
+      "sha256": "d33da3d2328d9e87eb148f684a98544759682a07452cf3735a0ecb414ed57735"
     },
     "bundle-home-nofont.css": {
       "route": "home",
@@ -23,11 +24,12 @@
         "reset",
         "globals",
         "navigation",
-        "storefront"
+        "storefront",
+        "product-card"
       ],
-      "bytes": 67421,
-      "gzip": 15739,
-      "sha256": "cdf229cad73b3d0834f0d20a789a2a32cff6caa3f4855684b871f8a5b6c0d2b6"
+      "bytes": 69847,
+      "gzip": 16260,
+      "sha256": "fad3536898b838c046903cb50350babe890b7c41c3349f2a431a49081131c3fe"
     },
     "bundle-shop.css": {
       "route": "shop",
@@ -38,11 +40,12 @@
         "reset",
         "globals",
         "navigation",
-        "shop"
+        "shop",
+        "product-card"
       ],
-      "bytes": 63950,
-      "gzip": 14859,
-      "sha256": "1584e59272568f25e4690a469ba762d43c1416ed3d34673037e5af7185b7df76"
+      "bytes": 69665,
+      "gzip": 15922,
+      "sha256": "26fe3aa78aa65a01d1ad3e8fee34a208e5aef56f51af5001df1688cb0137ec6b"
     },
     "bundle-shop-nofont.css": {
       "route": "shop",
@@ -52,11 +55,12 @@
         "reset",
         "globals",
         "navigation",
-        "shop"
+        "shop",
+        "product-card"
       ],
-      "bytes": 63667,
-      "gzip": 14706,
-      "sha256": "14fc462c7c97d96b880ed4e7e6ad77025c301412fb9bfd31737c8823b4ebd073"
+      "bytes": 69382,
+      "gzip": 15767,
+      "sha256": "ccca5c54b04bcc53aa20dadd738b1c9866d03747449418e43578aa9cb97843b8"
     },
     "bundle-search.css": {
       "route": "search",
@@ -67,11 +71,12 @@
         "reset",
         "globals",
         "navigation",
-        "shop"
+        "shop",
+        "product-card"
       ],
-      "bytes": 63950,
-      "gzip": 14859,
-      "sha256": "1584e59272568f25e4690a469ba762d43c1416ed3d34673037e5af7185b7df76"
+      "bytes": 69665,
+      "gzip": 15922,
+      "sha256": "26fe3aa78aa65a01d1ad3e8fee34a208e5aef56f51af5001df1688cb0137ec6b"
     },
     "bundle-search-nofont.css": {
       "route": "search",
@@ -81,11 +86,12 @@
         "reset",
         "globals",
         "navigation",
-        "shop"
+        "shop",
+        "product-card"
       ],
-      "bytes": 63667,
-      "gzip": 14706,
-      "sha256": "14fc462c7c97d96b880ed4e7e6ad77025c301412fb9bfd31737c8823b4ebd073"
+      "bytes": 69382,
+      "gzip": 15767,
+      "sha256": "ccca5c54b04bcc53aa20dadd738b1c9866d03747449418e43578aa9cb97843b8"
     },
     "bundle-compare.css": {
       "route": "compare",

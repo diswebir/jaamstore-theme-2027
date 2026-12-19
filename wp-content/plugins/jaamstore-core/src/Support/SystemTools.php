@@ -153,6 +153,44 @@ final class SystemTools
             }
             $created[] = $title;
         }
+        // Phase 5 E: daily-price system page (00/03 reserved slug,
+        // template-daily-price.php). Create published+empty when
+        // absent, adopt a published page at the slug and wire the
+        // template meta only — content is never overwritten; a
+        // draft/trashed slug owner is an honest conflict.
+        $dailyTitle = 'قیمت روز';
+        $dailyOwner = function_exists('get_page_by_path')
+            ? get_page_by_path('daily-price', OBJECT, 'page') : null;
+        $dailyId = is_object($dailyOwner)
+            ? (int) ($dailyOwner->ID ?? 0) : 0;
+        if ($dailyId > 0
+            && 'publish' === ($dailyOwner->post_status ?? '')) {
+            if (function_exists('update_post_meta')) {
+                update_post_meta($dailyId, '_wp_page_template',
+                    'page-templates/template-daily-price.php');
+            }
+            $adopted[] = $dailyTitle;
+        } elseif ($dailyId > 0) {
+            $failed[] = $dailyTitle
+                . ' (نشانی /daily-price/ در اختیار برگه دیگری است)';
+        } else {
+            $newDailyId = wp_insert_post([
+                'post_title' => $dailyTitle,
+                'post_name' => 'daily-price',
+                'post_content' => '',
+                'post_status' => 'publish',
+                'post_type' => 'page',
+            ], true);
+            if (!is_int($newDailyId) || $newDailyId <= 0) {
+                $failed[] = $dailyTitle;
+            } else {
+                if (function_exists('update_post_meta')) {
+                    update_post_meta($newDailyId, '_wp_page_template',
+                        'page-templates/template-daily-price.php');
+                }
+                $created[] = $dailyTitle;
+            }
+        }
         if ([] !== $failed) {
             return ['ok' => false, 'message' => 'ساخت/ترمیم این برگه‌ها انجام نشد: '
                 . implode('، ', $failed)

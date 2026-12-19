@@ -59,7 +59,7 @@ describe('CSS bundle pipeline: delivered file under route cap (T23)', () => {
     expect(home.indexOf('@font-face')).toBeLessThan(home.indexOf('--yellow:'));
     expect(files.get('bundle-search.css')).toBe(files.get('bundle-shop.css'));
     expect(modulesForRoute('search')).toEqual(
-      ['fonts', 'tokens', 'reset', 'globals', 'navigation', 'shop']);
+      ['fonts', 'tokens', 'reset', 'globals', 'navigation', 'shop', 'product-card']); // +card (phase 5 E)
     expect(modulesForRoute('home', { fontPresent: false })).not.toContain('fonts');
   });
   it('minifier keeps calc/media/string semantics', () => {
@@ -81,13 +81,13 @@ describe('CSS bundle pipeline: delivered file under route cap (T23)', () => {
     expect(ev.minifiedTokens).toBeLessThan(ev.tokens);
   });
   it('Enqueue consumes bundle + fallback + font guard + search route', () => {
-    expect(enqueuePhp).toContain("'search' => 'shop'");
+    expect(enqueuePhp).toContain("'search' => ['shop', 'product-card']");
     expect(enqueuePhp).toContain('is_search()');
     expect(enqueuePhp).toContain('bundlePath($route)');
     expect(enqueuePhp).toContain('jaamstore-bundle-');
     // Fix round 2 (A): bundle-only delivery — the per-module fallback
     // summed over the §7 caps, so a missing bundle enqueues no theme CSS.
-    expect(enqueuePhp).toContain("$defaults = is_readable($dir . '/' . $bundle) ? [$bundle] : []");
+    expect(enqueuePhp).toContain('? [$bundle, ...self::routeStyles($route, $context)] : []');
     expect(enqueuePhp).toContain('jaamstore_missing_css_bundle');
     expect(enqueuePhp).toMatch(/fontPresent\(\)[\s\S]*?is_readable/);
     expect(enqueuePhp).toMatch(/fontPreload[\s\S]*?fontPresent/);
@@ -131,7 +131,11 @@ describe('JS budget + modulepreload waterfall (README §7)', () => {
     expect(total).toBeLessThanOrEqual(JS_CAPS[route]);
   });
   it('modulepreload list = STATIC import graph minus entry, printed in head', () => {
-    const listed = [...enqueuePhp.matchAll(/'(assets\/js\/[^']+)'/g)]
+    // Phase 5 E: Enqueue also names route entries; the preload
+    // list is the MODULE_PRELOAD block only.
+    const preloadBlock = enqueuePhp.match(
+      /MODULE_PRELOAD\s*=\s*\[([\s\S]*?)\];/)[1];
+    const listed = [...preloadBlock.matchAll(/'(assets\/js\/[^']+)'/g)]
       .map((m) => m[1]).filter((p) => p !== 'assets/js/main.js');
     // megamenu.js (fix round 1) + header-search.js (phase-4 fix
     // round 2) are dynamic-import only: budgeted in the

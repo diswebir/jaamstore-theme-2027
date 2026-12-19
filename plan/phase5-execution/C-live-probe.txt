@@ -1,0 +1,19 @@
+fixture {"index_rows": 758, "brand": "anker", "cat_slug": "%d9%84%d9%88%d8%a7%d8%b2%d9%85-%d8%ac%d8%a7%d9%86%d8%a8%db%8c", "cat_name": "لوازم جانبی", "cat_path": "/product-category/%d9%84%d9%88%d8%a7%d8%b2%d9%85-%d8%ac%d8%a7%d9%86%d8%a8%db%8c/", "page_id": 1592}
+[PASS] index-rows — 758
+[PASS] shop-200-archive — status=200
+[PASS] parity-server-ajax-ids — server=['15', '14', '13', '12', '11'] rest=['15', '14', '13', '12', '11']
+[PASS] filter-form
+[PASS] js-module
+[PASS] canonical-shop-index
+[PASS] sort-only-index
+[PASS] view-list
+[PASS] known-brand-200-noindex-chip — brand=anker status=200
+[PASS] unknown-brand-404 — status=404
+[PASS] search-noindex
+[PASS] category-archive — status=200
+[PASS] categories-page — status=200
+[PASS] facet-combo-301 — status=301 loc=http://127.0.0.1:8080/shop/landing/probe-facet/
+[PASS] facet-landing-200-index — status=200
+[PASS] unknown-landing-404 — status=404
+[PASS] restore home=200 products=6
+RESULT 16/16

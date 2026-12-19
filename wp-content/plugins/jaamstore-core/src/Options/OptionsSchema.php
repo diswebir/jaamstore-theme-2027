@@ -194,7 +194,9 @@ final class OptionsSchema
 					'image' => ['type' => 'image', 'label' => 'تصویر', 'default' => $img]],
 				'default' => []],
 			'brand_items' => ['type' => 'repeater', 'tab' => 'home', 'label' => 'خرید بر اساس برند', 'max_items' => 8,
-				'item' => ['name' => ['type' => 'string', 'label' => 'نام برند', 'max' => 40, 'default' => ''],
+				'item' => ['brand_key' => ['type' => 'string', 'label' => 'کلید برند (brand_key)', 'max' => 64, 'default' => '',
+						'description' => 'کلید کانونی برند از فست برند (مثل apple)؛ کاشی خانه فقط با همین کلید ساخته می‌شود و به فروشگاه با فیلتر همان برند لینک می‌شود. خالی یعنی این ردیف کاشی نمی‌شود.'],
+					'name' => ['type' => 'string', 'label' => 'نام برند', 'max' => 40, 'default' => ''],
 					'url' => ['type' => 'url', 'label' => 'لینک', 'max' => 2048, 'default' => ''],
 					'image' => ['type' => 'image', 'label' => 'تصویر', 'default' => $img]],
 				'default' => []],
@@ -228,6 +230,7 @@ final class OptionsSchema
 			'daily_price_category_id' => ['type' => 'int', 'tab' => 'shop', 'label' => 'دسته پیش‌فرض لیست قیمت روز', 'min' => 0, 'default' => 0],
 			'daily_price_per_page'    => ['type' => 'int', 'tab' => 'shop', 'label' => 'ردیف در صفحه لیست قیمت', 'min' => 10, 'max_int' => 200, 'default' => 100],
 			'daily_price_banner'      => ['type' => 'string', 'tab' => 'shop', 'label' => 'متن بنر بالای لیست قیمت روز', 'max' => 160, 'default' => ''],
+			'daily_price_stale_hours' => ['type' => 'int', 'tab' => 'shop', 'label' => 'آستانه کهنگی قیمت روز (ساعت)', 'min' => 1, 'max_int' => 720, 'default' => 24],
 		]);
 
 		// Tab 6 — orders + notification settings only (§6). Sensitive
@@ -317,6 +320,7 @@ final class OptionsSchema
 			'daily_price_category_id' => 'دسته‌ای که لیست قیمت روز از آن ساخته می‌شود؛ با جستجو انتخاب کنید.',
 			'daily_price_per_page' => 'تعداد ردیف در هر صفحه لیست قیمت روز.',
 			'daily_price_banner' => 'متن بالای صفحه لیست قیمت روز؛ خالی یعنی بدون بنر.',
+			'daily_price_stale_hours' => 'اگر از آخرین تغییر قیمت بیشتر از این ساعت بگذرد، هشدار کهنگی نشان داده می‌شود.',
 			'order_mode' => 'حالت استعلامی: مشتری درخواست می‌فرستد و فروشگاه تماس می‌گیرد. حالت آنلاین: پرداخت با درگاه.',
 			'buy_box_guide' => 'متن راهنمای باکس خرید محصول؛ خالی یعنی نشان داده نمی‌شود.',
 			'shipping_cost_text' => 'توضیح هزینه ارسال؛ خالی یعنی نشان داده نمی‌شود.',

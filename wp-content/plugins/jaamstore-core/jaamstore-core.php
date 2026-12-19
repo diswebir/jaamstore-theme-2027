@@ -713,6 +713,9 @@ add_action(
 		// URL in core Migration, WP-CLI catalog health commands.
 		\JaamStoreCore\Migration\AliasRedirects::register();
 		\JaamStoreCore\Migration\CatalogCanonicalUrl::register();
+	// Phase 5 builder D: daily-price freshness stamp + stale notice.
+	\JaamStoreCore\Pricing\PriceFreshness::register();
+	\JaamStoreCore\Catalog\ReviewGuard::register();
 		\JaamStoreCore\Support\CatalogCliCommand::register();
 		// Fix round 2 (architect B6): cheap version check on
 		// every init (front-end REST/cron included), plus a

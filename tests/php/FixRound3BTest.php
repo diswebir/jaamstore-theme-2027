@@ -580,10 +580,10 @@ final class FixRound3BTest extends TestCase
 	public function testDetectRouteGoverningTemplateNames(): void
 	{
 		$cases = [
-			'template-daily-price.php' => 'shop',
-			'template-categories.php' => 'shop',
-			'template-compare.php' => 'compare',
-			'template-tracing.php' => 'orders',
+			'page-templates/template-daily-price.php' => 'shop',
+			'page-templates/template-categories.php' => 'shop',
+			'page-templates/template-compare.php' => 'compare',
+			'page-templates/template-tracing.php' => 'orders',
 		];
 		foreach ($cases as $template => $route) {
 			$GLOBALS['jaam_test_page_template'] = $template;
@@ -596,9 +596,11 @@ final class FixRound3BTest extends TestCase
 			$GLOBALS['jaam_test_page_template'] = $dead;
 			self::assertSame('content', Enqueue::detectRoute(), $dead);
 		}
-		// The constant matches the governing plan tree names.
+		// The constant matches the stored _wp_page_template slugs
+		// (page-templates/ prefix; phase-5 E live probe proved the
+		// bare file name never matches is_page_template()).
 		self::assertSame(
-			['template-daily-price.php', 'template-categories.php'],
+			['page-templates/template-daily-price.php', 'page-templates/template-categories.php'],
 			Enqueue::ROUTE_PAGE_TEMPLATES['shop']
 		);
 	}

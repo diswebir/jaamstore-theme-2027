@@ -519,10 +519,11 @@ final class FixRound2CTest extends TestCase
                 '_jaam_fallback_img', '_jaam_contact_store_image']],
             ['راهنمای باکس خرید', [240], ['buy_box_guide', 'shipping_cost_text']],
             ['پیام موفقیت سفارش', [320], ['order_success_message']],
-            ['متن بنر بالای لیست قیمت روز', [160, 10, 200],
-                ['daily_price_banner', 'daily_price_per_page']],
+            ['متن بنر بالای لیست قیمت روز', [160, 10, 200, 720],
+                ['daily_price_banner', 'daily_price_per_page',
+                 'daily_price_stale_hours']], // +stale hours (phase 5 D)
             ['عنوان ریل صفحه اصلی', [48, 12], ['home_rails', 'home_rails.title']],
-            ['تعداد برند', [8, 40], ['brand_items', 'brand_items.name']],
+            ['تعداد برند', [8, 40, 64], ['brand_items', 'brand_items.name', 'brand_items.brand_key']], // +brand_key (phase 5 E, 05/01)
             ['بنرهای دوگانه تصمیم', [48, 96, 24, 2], [
                 'dual_banners', 'dual_banners.title', 'dual_banners.subtitle',
                 'dual_banners.button_text']],

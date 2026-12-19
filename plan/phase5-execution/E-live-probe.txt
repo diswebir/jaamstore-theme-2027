@@ -1,0 +1,23 @@
+fixture {"inquiry_id": 1592, "inquiry_path": "/product/probe-inquiry/", "normal_id": 11, "normal_path": "/product/apple-iphone-17-256-ch-not-active/", "brand": "anker", "inquiry_index": {"product_id": "1592", "visibility": "visible", "stock_status": "instock"}, "save_ok": true, "save_detail": "ok", "system_ok": true, "system_detail": "برگه‌های سیستمی — ساخته شد: قیمت روز؛ از قبل بود و دست نخورد: فروشگاه، سبد خرید، تسویه حساب، حساب کاربری."}
+[PASS] fixture-options-save — ok
+[PASS] fixture-daily-system-page — برگه‌های سیستمی — ساخته شد: قیمت روز؛ از قبل بود و دست نخورد: فروشگاه، سبد خرید، تسویه حساب، حساب کاربری.
+[PASS] home-200-card-rail — status=200
+[PASS] home-brand-tile-link — brand=anker
+[PASS] home-route-js
+[PASS] home-inquiry-label-no-leak
+[PASS] shop-200-archive-card — status=200
+[PASS] shop-route-js
+[PASS] parity-server-rest-ids — server=['15', '14', '13', '12', '11'] rest=['15', '14', '13', '12', '11']
+[PASS] rest-inquiry-price-null — price_toman=None
+[PASS] shop-inquiry-card-no-leak
+[PASS] single-200-buy-box — status=200
+[PASS] single-related-card-b
+[PASS] single-route-js
+[PASS] single-inquiry-200-label — status=200
+[PASS] single-inquiry-no-leak-no-buy
+[PASS] daily-200-table — status=200
+[PASS] daily-canonical-index
+[PASS] daily-route-js
+[PASS] daily-inquiry-no-leak
+[PASS] restore home=200 products=6
+RESULT 20/20

@@ -47,12 +47,22 @@ export function parseModulePreload(enqueuePhp) {
   return [...block[1].matchAll(/'([^']+\.js)'/g)].map((m) => m[1]);
 }
 
+/** Enqueue::MODULE_ENTRIES paths (phase 5 route entries), parsed. */
+export function parseModuleEntries(enqueuePhp) {
+  const block = enqueuePhp.match(/MODULE_ENTRIES\s*=\s*\[([\s\S]*?)\];/);
+  if (!block) throw new Error('Enqueue.php MODULE_ENTRIES const not found');
+  return [...block[1].matchAll(/'([^']+\.js)'/g)].map((m) => m[1]);
+}
+
 /** Static relative imports of one module, resolved theme-relative. */
 export function parseStaticImports(source, fromRel) {
   const out = [];
-  const re = /(?:^|\n)\s*(?:import|export)\s+(?:[^'";]*?\sfrom\s*)?['"](\.[^'"]+)['"]/g;
+  // Static + dynamic imports: dynamic modules are delivered
+  // (minified) too, so the manifest/budget graph must carry
+  // them or Enqueue charges raw gzip and route entries drop.
+  const re = /(?:^|\n)\s*(?:import|export)\s+(?:[^'";]*?\sfrom\s*)?['"](\.[^'"]+)['"]|\bimport\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g;
   for (const m of source.matchAll(re)) {
-    const spec = m[1].split(/[?#]/)[0];
+    const spec = (m[1] || m[2]).split(/[?#]/)[0];
     out.push(posix.normalize(posix.join(posix.dirname(fromRel), spec)));
   }
   return out;
@@ -66,7 +76,8 @@ export function parseStaticImports(source, fromRel) {
 export async function deriveJsGraph(themeRoot, readRel) {
   const read = readRel || ((rel) => readFile(join(themeRoot, rel), 'utf8'));
   const enqueuePhp = await read('inc/Setup/Enqueue.php');
-  const seeds = [ENTRY_JS, ...parseModulePreload(enqueuePhp)];
+  const seeds = [ENTRY_JS, ...parseModulePreload(enqueuePhp),
+    ...parseModuleEntries(enqueuePhp)];
   const seen = new Set();
   const queue = [...seeds];
   while (queue.length) {
@@ -83,7 +94,8 @@ export async function deriveJsGraph(themeRoot, readRel) {
 
 function deriveJsGraphSync(themeRootAbs) {
   const read = (rel) => readFileSync(join(themeRootAbs, rel), 'utf8');
-  const seeds = [ENTRY_JS, ...parseModulePreload(read('inc/Setup/Enqueue.php'))];
+  const seeds = [ENTRY_JS, ...parseModulePreload(read('inc/Setup/Enqueue.php')),
+    ...parseModuleEntries(read('inc/Setup/Enqueue.php'))];
   const seen = new Set();
   const queue = [...seeds];
   while (queue.length) {

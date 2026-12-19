@@ -162,6 +162,35 @@ export function templateHtml(template, routeCss) {
     ...['is_404', 'is_home', 'is_front_page', 'is_page', 'is_category',
       'is_tag', 'is_author', 'is_date', 'is_product', 'is_shop']
       .map((fn) => `function ${fn}() { return false; }`),
+    // Phase-5 template stubs (integration E): archive/single
+    // templates call these; degrade paths render (no core/Woo).
+    `function wp_parse_url($u, $c = -1) { return parse_url($u, $c); }`,
+    `function get_query_var($k) { return 0; }`,
+    `function is_product_category() { return false; }`,
+    `function is_product_tag() { return false; }`,
+    `function get_queried_object() { return null; }`,
+    `function get_term_by() { return false; }`,
+    `function get_term() { return null; }`,
+    `function get_term_link() { return '/shop/'; }`,
+    `function get_terms() { return []; }`,
+    `function get_ancestors() { return []; }`,
+    `function get_children() { return []; }`,
+    `function wc_get_cart_url() { return '/cart/'; }`,
+    `function wp_json_encode($d, $o = 0) { return json_encode($d, $o); }`,
+    `function wp_kses_post($t) { return $t; }`,
+    `function wp_strip_all_tags($t) { return strip_tags($t); }`,
+    `function wp_create_nonce($a) { return 'nonce'; }`,
+    `function get_permalink($id = 0) { return '/product/sample/'; }`,
+    `function get_posts() { return []; }`,
+    `function get_comments() { return 0; }`,
+    `function current_user_can() { return false; }`,
+    `function comments_open() { return false; }`,
+    `function get_the_ID() { return 1; }`,
+    `function wc_get_product() { return null; }`,
+    `function wp_get_attachment_image_src() { return false; }`,
+    `function wp_get_post_terms() { return []; }`,
+    `function add_filter() {} function add_action() {}`,
+    `function remove_action($h) { $GLOBALS['jaam_removed_hooks'][$h] = true; } function remove_filter() {}`,
     // WooCommerce classic-loop stubs (audit r4 UX §5: axe must cover
     // the shop archive + single-product shells, not only index/
     // woo-classic). Markup mirrors the classic loop shape: breadcrumb
@@ -170,6 +199,7 @@ export function templateHtml(template, routeCss) {
     // templates fire standard hooks; WooCompat removes only the
     // duplicate main#main wrapper, breadcrumb/title/sidebar remain).
     `function do_action($hook) {
+       if (!empty($GLOBALS['jaam_removed_hooks'][$hook])) return;
        if ($hook === 'woocommerce_before_main_content') woocommerce_breadcrumb();
        elseif ($hook === 'woocommerce_shop_loop_header') {
          echo '<h1>'; woocommerce_page_title(); echo '</h1>';

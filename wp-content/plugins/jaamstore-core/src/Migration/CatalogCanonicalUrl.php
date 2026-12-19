@@ -161,12 +161,14 @@ final class CatalogCanonicalUrl
     }
 
     /**
-     * Robots decision for a catalog/search URL: search and any
-     * facet/presentation state is noindex,follow; the plain base
-     * (and its pagination) stays index,follow. Brand-landing
-     * indexability needs the landing record + threshold (00/03 §5)
-     * which no phase-3 code owns yet, so a brand filter alone is
-     * honestly noindex here until that record exists.
+     * Robots decision for a catalog/search URL (matrix 08/01
+     * §1.3 via phase-5 doc 03 §2.3): search and any facet filter
+     * is noindex,follow; the plain base, its pagination and
+     * presentation-only state (orderby/view/per_page alone) stay
+     * index,follow with canonical to the base. Brand-landing
+     * indexability needs the landing record + threshold (00/03
+     * §5); BrandLanding overrides at priority 20, so a brand
+     * filter alone is noindex here until eligible.
      *
      * @param array<string,mixed> $params
      * @param list<string> $extraAttrSlugs
@@ -175,6 +177,8 @@ final class CatalogCanonicalUrl
     public static function robots(array $params, array $extraAttrSlugs = []): array
     {
         $normalized = self::normalize($params, $extraAttrSlugs);
+        unset($normalized['orderby'], $normalized['per_page'],
+            $normalized['view']);
         return ['index' => [] === $normalized, 'follow' => true];
     }
 
@@ -391,7 +395,10 @@ final class CatalogCanonicalUrl
             return $robots;
         }
         $decision = self::robots($context['params'], self::extraAttrSlugs());
-        if (!$decision['index']) {
+        if ($decision['index']) {
+            $robots['index'] = true;
+            unset($robots['noindex']);
+        } else {
             $robots['noindex'] = true;
             unset($robots['index']);
         }

@@ -1,0 +1,62 @@
+/* Daily price (JS-P5-T27, 05/04 §3). Separate module enqueued by
+   page-templates/template-daily-price.php; integration folds it
+   into the shop bundle. */
+.daily-price__head {
+  display: flex; flex-wrap: wrap; gap: var(--gap);
+  align-items: center; justify-content: space-between;
+}
+.daily-price__call {
+  display: inline-flex; align-items: center; min-height: 48px;
+  padding: var(--space-2) var(--space-4); border-radius: var(--space-3);
+  background: var(--yellow); color: var(--ink); font-weight: 800;
+  text-decoration: none;
+}
+.daily-price__banner {
+  background: var(--cream); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: var(--space-3) var(--space-4);
+}
+.daily-price__stale {
+  background: var(--cream); border: 1px solid var(--alert);
+  border-radius: var(--radius); padding: var(--space-3) var(--space-4);
+}
+.daily-price__updated { color: var(--secondary); }
+.daily-price__controls {
+  display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0;
+}
+.daily-price__controls label { display: grid; gap: var(--space-1); }
+.daily-price__controls input,
+.daily-price__controls select { min-height: 44px; padding: var(--space-2); }
+.daily-price__table-wrap { overflow-x: auto; }
+.daily-price__table { width: 100%; border-collapse: collapse; background: var(--white); }
+.daily-price__table th, .daily-price__table td {
+  text-align: start; padding: var(--space-3);
+  border-bottom: 1px solid var(--line); vertical-align: middle;
+}
+.daily-price__table thead th { background: var(--light); }
+.daily-price__name { display: flex; align-items: center; gap: var(--space-3); }
+.daily-price__name img { width: 48px; height: 48px; object-fit: contain; }
+.daily-price__badge {
+  background: var(--light); color: var(--secondary);
+  border-radius: 999px; padding: 0 var(--space-2); font-size: .85em;
+}
+.daily-price__price { font-weight: 800; white-space: nowrap; }
+.daily-price__compare {
+  min-height: 44px; border: 1px solid var(--line); cursor: pointer;
+  border-radius: var(--space-3); background: var(--white); color: var(--text);
+  padding: var(--space-2) var(--space-3); white-space: nowrap;
+}
+.daily-price__more {
+  min-height: 48px; margin: var(--space-4) auto; display: block;
+  border: 1px solid var(--line); border-radius: var(--space-3);
+  background: var(--white); padding: var(--space-2) var(--space-4); cursor: pointer;
+}
+.daily-price__more[hidden] { display: none; }
+.daily-price__edit-link { display: inline-flex; min-height: 44px; align-items: center; }
+@media print {
+  .daily-price__controls, .daily-price__compare, .daily-price__more,
+  .daily-price__call, .daily-price__edit-link { display: none !important; }
+  .daily-price__table thead { display: table-header-group; }
+}
+@media (forced-colors: active) {
+  .daily-price__badge { border: 1px solid CanvasText; }
+}

@@ -71,7 +71,8 @@ async function seedTree({ distignore = '/assets-src/\n*.map\n', withDerivatives 
   await mkdir(join(themeRoot, 'inc/Setup'), { recursive: true });
   await writeFile(join(themeRoot, 'inc/Setup/Enqueue.php'),
     `<?php class Enqueue { public const ASSET_VERSION = '${version}'; `
-    + 'public const MODULE_PRELOAD = []; }');
+    + 'public const MODULE_PRELOAD = []; '
+    + "public const MODULE_ENTRIES = ['jaamstore-main' => 'assets/js/main.js']; }");
   // An original that leaked into the theme tree under assets-src/:
   await writeFile(join(themeRoot, 'assets-src/fallbacks/f0.png'), 'original');
   const manifest = manifestFixture();

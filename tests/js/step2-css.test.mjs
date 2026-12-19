@@ -180,8 +180,9 @@ describe('route gzip budgets (T23, README §7 caps, 1024 reading)', () => {
 describe('Enqueue matrix wiring (T22)', () => {
   const php = read('wp-content/themes/jaamstore/inc/Setup/Enqueue.php');
   it('base + one page module; storefront only on home; admin own screens; preload guarded', () => {
-    expect(php).toContain("'home' => 'storefront'");
-    expect(php).toContain("'shop' => 'shop'");
+    // Phase 5 E: product-card rides home/shop bundles.
+    expect(php).toContain("'home' => ['storefront', 'product-card']");
+    expect(php).toContain("'shop' => ['shop', 'product-card']");
     expect(php).toContain("private const BASE_CSS = ['fonts', 'tokens', 'reset', 'globals', 'navigation']");
     expect(php).toContain('jaamstore_is_own_admin_screen');
     // Fix round 2 (A): admin delivery is bundle-only; the module list

@@ -413,10 +413,26 @@ describe('JS minify safety + measured saving (audit r3 SEO §3)', () => {
     }
   });
   it('measured graph: minified gzip well under tightest §7 cap', async () => {
-    const { rawGzip, minGzip, saving, tightestCap } = await measureGraph();
+    const { rawGzip, minGzip, saving } = await measureGraph();
     expect(minGzip).toBeLessThan(rawGzip);
     expect(saving).toBeGreaterThan(1000);
-    expect(minGzip).toBeLessThan(tightestCap);
+    // Phase 5 E: graph = main + route entries; caps are
+    // per-route, never the whole graph vs the tightest cap.
+    const { rows } = await measureGraph();
+    const byPath = Object.fromEntries(rows.map((r) => [r.path, r.minGzip]));
+    const mainGraph = ['main', 'timings', 'navigation', 'megamenu',
+      'header-search'].reduce((sum, n) => sum + byPath[`assets/js/${n}.js`], 0)
+      + ['modal', 'toast', 'bars'].reduce(
+        (sum, n) => sum + byPath[`assets/js/ui/${n}.js`], 0);
+    const route = (extra) => mainGraph + extra.reduce(
+      (sum, n) => sum + byPath[`assets/js/${n}.js`], 0);
+    expect(route(['hero-slider', 'product-card', 'sliders']))
+      .toBeLessThanOrEqual(20 * 1024); // home
+    expect(route(['archive-filters', 'product-card']))
+      .toBeLessThanOrEqual(22 * 1024); // archive
+    expect(route(['variation-picker', 'gallery', 'sticky-buy',
+      'reviews', 'product-card'])).toBeLessThanOrEqual(22 * 1024); // single
+    expect(route(['daily-price'])).toBeLessThanOrEqual(22 * 1024);
     expect(gzipSize('x'.repeat(1000))).toBeLessThan(100);
   });
 });
@@ -428,11 +444,14 @@ describe('§7 request count + no-jQuery static evidence (audit r3 SEO §6)', () 
       .match(/'assets\/js\/[^']+'/g).length;
     const preloads = enqueuePhp.match(/MODULE_PRELOAD = \[([\s\S]*?)\];/)[1]
       .match(/'assets\/js\/[^']+'/g).length;
-    // Per front route the theme itself requests: 1 CSS bundle + module
-    // entries + modulepreloads + favicon + at most 1 font preload.
-    const themeRequests = 1 + entries + preloads + 1 + 1;
+    // Per front route (phase 5 E): CSS bundle (+1 context CSS on
+    // single/daily) + that route's entries (max single: main+5)
+    // + modulepreloads + favicon + at most 1 font preload.
+    // Registered entries total is NOT per-route.
+    expect(entries).toBe(10);
+    const themeRequests = 2 + 6 + preloads + 1 + 1;
     expect(themeRequests).toBeLessThanOrEqual(40);
-    expect(themeRequests).toBeLessThanOrEqual(12); // tight ratchet, phase 1
+    expect(themeRequests).toBeLessThanOrEqual(15); // tight ratchet, phase 5
   });
   it('no theme/core PHP enqueues jquery on any route', () => {
     const phpFiles = [];

@@ -4,7 +4,12 @@
      this config only proves the locked runner executes.
      Coverage denominator (phase-1 fix round 3, audit r3 QA): production
      logic + rendered template-parts — core src/, theme inc/ and theme
-     template-parts/ (190 of 203 production PHP files, recount
+     template-parts/ (213 of 229 production PHP files, recount
+     at phase-5 integration E: +23 denominator files (8 core
+     Catalog/Options/Pricing + 15 home/catalog/product
+     template-parts from builders A-D) and +3 shells
+     front-page.php, template-categories.php,
+     template-daily-price.php; was 190 of 203, recount
      at phase-4 fix round 1: +1 denominator file
      (PriceGuardHookManifest seam extracted from
      StoreApiPriceGuard for the ADR-027 growth cap); was
@@ -40,14 +45,16 @@
      1 agents added 14 more incl. core Support/ProductSearch.php;
      was 61 of 68 at phase-2 integration and 20 of 27 at phase-1
      close; integration recounts the final tree), never tests/php.
-     Explicitly excluded, with rationale: the thirteen entry/template shells
+     Explicitly excluded, with rationale: the sixteen entry/template shells
      jaamstore-core.php, functions.php, index.php, woo-classic.php,
      header.php, footer.php,
      woocommerce/archive-product.php, woocommerce/single-product.php,
      sidebar-shop.php, page-templates/template-faq.php,
      page-templates/template-terms.php,
      page-templates/template-licenses.php,
-     page-templates/template-contact.php.
+     page-templates/template-contact.php, front-page.php,
+     page-templates/template-categories.php,
+     page-templates/template-daily-price.php.
      They are bootstrap/routing shells executed only under a real WP
      bootstrap; their behaviour is covered by the live-WP integration
      evidence, the e2e axe template specs (all four templates rendered

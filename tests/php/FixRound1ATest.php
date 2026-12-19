@@ -475,7 +475,11 @@ final class FixRound1ATest extends TestCase
     public function testModuleRegistryAndTagReplacement(): void
     {
         $e = \JaamStore\Setup\Enqueue::class;
-        self::assertSame(['jaamstore-main' => 'assets/js/main.js'], $e::moduleEntries());
+        // Phase 5 E: main + route entries registered.
+        self::assertSame('assets/js/main.js', $e::moduleEntries()['jaamstore-main']);
+        self::assertSame('assets/js/product-card.js',
+            $e::moduleEntries()['jaamstore-product-card']);
+        self::assertCount(10, $e::moduleEntries());
         $tag = '<script src="https://example.test/main.js" defer></script>';
         $out = $e::module_tag($tag, 'jaamstore-main', 'x');
         self::assertSame(1, substr_count($out, 'type="module"'));

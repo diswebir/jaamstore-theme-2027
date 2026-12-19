@@ -27,7 +27,8 @@ final class IntegrationWiringTest extends TestCase
     public function testEnqueueDefaultsToMainModuleEntry(): void
     {
         $php = file_get_contents($this->root . '/wp-content/themes/jaamstore/inc/Setup/Enqueue.php');
-        self::assertStringContainsString("'jaamstore_front_scripts', ['assets/js/main.js']", $php);
+        // Phase 5 E: route entries, main always first.
+        self::assertStringContainsString('self::routeScripts($route, $context)', $php);
         self::assertStringContainsString("'strategy' => 'defer'", $php);
         self::assertFileExists($this->root . '/wp-content/themes/jaamstore/assets/js/main.js');
     }
