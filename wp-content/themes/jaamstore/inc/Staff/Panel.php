@@ -39,8 +39,8 @@ final class Panel {
 		}
 		$raw_days = filter_var( wp_unslash( $_POST['days'] ?? '90' ), FILTER_UNSAFE_RAW );
 		$raw_hour = filter_var( wp_unslash( $_POST['hour'] ?? '8' ), FILTER_UNSAFE_RAW );
-		$days     = ( is_int( $raw_days ) || is_string( $raw_days ) ) && preg_match( '/^\\d{1,3}$/D', (string) $raw_days ) ? (int) $raw_days : 90;
-		$hour     = ( is_int( $raw_hour ) || is_string( $raw_hour ) ) && preg_match( '/^\\d{1,2}$/D', (string) $raw_hour ) ? min( 23, (int) $raw_hour ) : 8;
+		$days     = is_string( $raw_days ) && preg_match( '/^\\d{1,3}$/D', $raw_days ) ? (int) $raw_days : 90;
+		$hour     = is_string( $raw_hour ) && preg_match( '/^\\d{1,2}$/D', $raw_hour ) ? min( 23, (int) $raw_hour ) : 8;
 		$s        = array(
 			'ids'  => $ids,
 			'hour' => $hour,
