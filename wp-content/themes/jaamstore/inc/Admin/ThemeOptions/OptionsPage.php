@@ -15,6 +15,14 @@ final class OptionsPage {
 			static function () {
 				$icon = 'data:image/svg+xml;base64,' . base64_encode( Icons::get( 'brand' ) );
 				add_menu_page( __( 'داشبورد جم استور', 'jaamstore' ), __( 'جم استور', 'jaamstore' ), 'manage_options', 'jaamstore', array( self::class, 'render' ), $icon, 58 );
+				add_submenu_page(
+					'jaamstore',
+					__( 'استودیو تنظیمات پیشرفته جم استور', 'jaamstore' ),
+					__( 'استودیو تنظیمات', 'jaamstore' ),
+					'manage_options',
+					'jaamstore-studio',
+					array( self::class, 'render_studio' ),
+				);
 			}
 		);
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
@@ -25,7 +33,10 @@ final class OptionsPage {
 	/** Load editor dependencies only on supported admin screens. */
 	public static function assets( string $hook ): void {
 		$screen = get_current_screen();
-		$panel  = 'toplevel_page_jaamstore' === $hook;
+		if ( ! $screen ) {
+			return;
+		}
+		$panel  = in_array( $hook, array( 'toplevel_page_jaamstore', 'jaamstore_page_jaamstore-studio' ), true );
 		$swatch = str_starts_with( (string) $screen->taxonomy, 'pa_' );
 		if ( ! $swatch && ! $panel && ! ( 'post' === $screen->base && in_array( $screen->post_type, array( 'product', 'post', 'page' ), true ) )
 			&& 'product_cat' !== $screen->taxonomy ) {
@@ -61,63 +72,130 @@ final class OptionsPage {
 		);
 	}
 
-	/** Render the settings dashboard. */
+	/** Render the legacy settings dashboard. */
 	public static function render(): void {
+		self::render_screen( false );
+	}
+
+	/** Render the separate advanced settings studio. */
+	public static function render_studio(): void {
+		self::render_screen( true );
+	}
+
+	/** Render either settings experience from the same schema and storage. */
+	private static function render_screen( bool $studio ): void {
 		$schema = OptionsSchema::fields();
+		$tabs   = OptionsSchema::tabs();
+		$hints  = array(
+			'brand'       => __( 'نام فروشگاه، هویت بصری و متن‌های پایه را یک‌جا مدیریت کنید.', 'jaamstore' ),
+			'contact'     => __( 'راه‌های ارتباطی و مقصدهای شبکه‌های اجتماعی در سربرگ و پاورقی استفاده می‌شوند.', 'jaamstore' ),
+			'header'      => __( 'پیشنهادهای جست‌وجو، پیوندها و گروه‌های مگامنو را تنظیم کنید.', 'jaamstore' ),
+			'masthead'    => __( 'چیدمان سربرگ را برای دسکتاپ و موبایل جداگانه بسازید.', 'jaamstore' ),
+			'footbuilder' => __( 'اجزای پاورقی را مرتب کنید و نمایش هر بخش را کنترل کنید.', 'jaamstore' ),
+			'home'        => __( 'ترتیب و محتوای بخش‌های صفحهٔ اصلی را بدون کدنویسی تغییر دهید.', 'jaamstore' ),
+			'variants'    => __( 'ظاهر گزینه‌های متغیر محصول و نگاشت ویژگی‌ها را مشخص کنید.', 'jaamstore' ),
+			'shop'        => __( 'اندازهٔ صفحه، ویژگی‌های قابل فیلتر و مشخصات محصولات را تعیین کنید.', 'jaamstore' ),
+			'orders'      => __( 'روش ثبت سفارش و پیام‌های راهنمای خرید و پیگیری را مدیریت کنید.', 'jaamstore' ),
+			'typography'  => __( 'قلم، اندازه و فاصلهٔ متن‌ها را با پیش‌نمایش زنده تنظیم کنید.', 'jaamstore' ),
+			'appearance'  => __( 'رنگ‌ها، فاصله‌ها، گوشه‌ها و اجزای نمایشی قالب را تغییر دهید.', 'jaamstore' ),
+			'labels'      => __( 'عنوان‌ها و عبارت‌های قابل ویرایش فروشگاه را شخصی‌سازی کنید.', 'jaamstore' ),
+			'placements'  => __( 'بنرها و محتوای سفارشی را در جایگاه‌ها و صفحه‌های دلخواه نمایش دهید.', 'jaamstore' ),
+			'tools'       => __( 'پشتیبان بگیرید، تنظیمات را بازیابی کنید و ایندکس کاتالوگ را بازسازی کنید.', 'jaamstore' ),
+		);
 		?>
-		<div class="wrap jaam-panel" dir="rtl">
-			<h1><?php echo wp_kses( Icons::get( 'brand', 42 ), Icons::allowed() ); ?> <?php esc_html_e( 'داشبورد جم استور', 'jaamstore' ); ?></h1>
+		<div class="wrap jaam-panel<?php echo $studio ? ' jaam-studio' : ''; ?>" dir="rtl">
+			<?php if ( $studio ) : ?>
+				<header class="j-studio-hero">
+					<div class="j-studio-hero-copy">
+						<span class="j-studio-eyebrow"><?php esc_html_e( 'کنترل کامل فروشگاه', 'jaamstore' ); ?></span>
+						<h1><?php echo wp_kses( Icons::get( 'brand', 40 ), Icons::allowed() ); ?> <?php esc_html_e( 'استودیو تنظیمات جم استور', 'jaamstore' ); ?></h1>
+						<p><?php esc_html_e( 'همهٔ قابلیت‌های قالب در یک فضای منظم، جست‌وجوپذیر و امن؛ تغییرات فقط پس از ذخیره اعمال می‌شوند.', 'jaamstore' ); ?></p>
+						<div class="j-studio-actions">
+							<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=jaamstore' ) ); ?>"><?php esc_html_e( 'بازگشت به پنل ساده', 'jaamstore' ); ?></a>
+							<a class="button button-primary" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'مشاهده فروشگاه', 'jaamstore' ); ?> ↗</a>
+						</div>
+					</div>
+					<div class="j-studio-orbit" aria-hidden="true">
+						<span>JAAM / CONTROL</span>
+						<strong><?php echo esc_html( (string) count( $tabs ) ); ?></strong>
+						<span><?php esc_html_e( 'بخش قابل تنظیم', 'jaamstore' ); ?></span>
+						<i></i><i></i><i></i>
+					</div>
+				</header>
+			<?php else : ?>
+				<h1><?php echo wp_kses( Icons::get( 'brand', 42 ), Icons::allowed() ); ?> <?php esc_html_e( 'داشبورد جم استور', 'jaamstore' ); ?></h1>
+			<?php endif; ?>
 			<div class="j-find">
 				<label for="jaam-find"><?php esc_html_e( 'جستجو در تنظیمات', 'jaamstore' ); ?></label>
 				<input type="search" id="jaam-find" autocomplete="off" aria-controls="jaam-matches" placeholder="<?php esc_attr_e( 'مثلاً رنگ اصلی یا متن دکمه', 'jaamstore' ); ?>">
 				<div id="jaam-matches" aria-live="polite" hidden></div>
 			</div>
 			<div class="j-workbench">
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'مشاهده سایت ↗', 'jaamstore' ); ?></a>
-				<span><?php esc_html_e( 'جستجو: Ctrl + K • ذخیره بخش: Ctrl + S', 'jaamstore' ); ?></span>
+				<?php if ( ! $studio ) : ?>
+					<a class="j-studio-link" href="<?php echo esc_url( admin_url( 'admin.php?page=jaamstore-studio' ) ); ?>"><?php esc_html_e( 'ورود به استودیو تنظیمات پیشرفته', 'jaamstore' ); ?> ←</a>
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'مشاهده سایت ↗', 'jaamstore' ); ?></a>
+				<?php else : ?>
+					<span class="j-studio-saving-tip"><?php esc_html_e( 'جستجو: Ctrl + K • ذخیره بخش: Ctrl + S', 'jaamstore' ); ?></span>
+				<?php endif; ?>
 				<div class="j-pending" aria-live="polite"></div>
 				<button type="button" class="button button-primary" data-tool="bulk" disabled><?php esc_html_e( 'ذخیره همه تغییرات', 'jaamstore' ); ?></button>
 			</div>
 			<div class="j-layout">
 				<nav aria-label="<?php esc_attr_e( 'تنظیمات جم استور', 'jaamstore' ); ?>">
-					<?php foreach ( OptionsSchema::tabs() as $key => $label ) : ?>
-						<a href="#<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></a>
+					<?php if ( $studio ) : ?>
+						<strong class="j-nav-title"><?php esc_html_e( 'مرکز کنترل', 'jaamstore' ); ?></strong>
+					<?php endif; ?>
+					<?php foreach ( $tabs as $key => $label ) : ?>
+						<a href="#<?php echo esc_attr( $key ); ?>">
+							<?php
+							if ( $studio ) :
+								?>
+								<span class="j-nav-index"><?php echo esc_html( sprintf( '%02d', array_search( $key, array_keys( $tabs ), true ) + 1 ) ); ?></span><?php endif; ?>
+							<span><?php echo esc_html( $label ); ?></span>
+						</a>
 					<?php endforeach; ?>
 				</nav>
-				<div>
-				<?php foreach ( OptionsSchema::tabs() as $key => $label ) : ?>
-					<section data-tab="<?php echo esc_attr( $key ); ?>" hidden>
-						<h2><?php echo esc_html( $label ); ?></h2>
-						<?php if ( 'tools' === $key ) : ?>
-							<div class="j-tools">
-								<button type="button" class="button" data-tool="export"><?php esc_html_e( 'دانلود پشتیبان JSON', 'jaamstore' ); ?></button>
-								<label class="button"><?php esc_html_e( 'درون‌ریزی JSON', 'jaamstore' ); ?><input type="file" accept=".json" hidden></label>
-								<button type="button" class="button" data-tool="index"><?php esc_html_e( 'پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی', 'jaamstore' ); ?></button>
-							</div>
-							<h3><?php esc_html_e( 'طراحی برگه با المنتور', 'jaamstore' ); ?></h3>
-							<p><?php esc_html_e( 'برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و تسویه را تغییر ندهید.', 'jaamstore' ); ?></p>
-							<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><?php esc_html_e( 'مدیریت برگه‌ها', 'jaamstore' ); ?></a>
-							<?php Permalinks::tools(); ?>
-						<?php else : ?>
-							<?php if ( isset( $schema[ $key ]['desktop']['compact'] ) ) : ?>
-								<p><?php esc_html_e( 'برای جابه‌جایی، نام هر جزء را بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید. پیش‌نمایش، ترتیب اجزا را نشان می‌دهد؛ محتوای خالی نمایش داده نمی‌شود. تغییرات پس از ذخیره اعمال می‌شوند.', 'jaamstore' ); ?></p>
-								<p><?php esc_html_e( 'منوها، اطلاعات تماس و برند از تنظیمات مشترک خوانده می‌شوند. برای فوتر، نمایش را در بخش ظاهر نیز فعال کنید. در ویرایش هر برگه می‌توانید انتخاب عمومی را تغییر دهید.', 'jaamstore' ); ?></p>
+				<div class="j-panel-content">
+					<?php foreach ( $tabs as $key => $label ) : ?>
+						<section data-tab="<?php echo esc_attr( $key ); ?>" hidden>
+							<?php if ( $studio ) : ?>
+								<header class="j-section-heading">
+									<div><span class="j-section-eyebrow"><?php esc_html_e( 'بخش تنظیمات', 'jaamstore' ); ?></span><h2><?php echo esc_html( $label ); ?></h2><p><?php echo esc_html( $hints[ $key ] ?? '' ); ?></p></div>
+									<span class="j-section-counter"><?php echo esc_html( sprintf( '%02d / %02d', array_search( $key, array_keys( $tabs ), true ) + 1, count( $tabs ) ) ); ?></span>
+								</header>
+							<?php else : ?>
+								<h2><?php echo esc_html( $label ); ?></h2>
 							<?php endif; ?>
-							<?php if ( 'variants' === $key ) : ?>
-								<p><?php esc_html_e( 'در محصولات ← ویژگی‌ها، پیکربندی مقادیر را باز کنید و رنگ یا تصویر هر مقدار را ثبت کنید. برای ویژگی محلی، نمونه‌ها را داخل ویرایش محصول تعریف کنید. قیمت، موجودی و تصویر هر ترکیب از بخش متغیرهای ووکامرس خوانده می‌شود. در حالت استعلام از سرور، موجودی پس از تکمیل انتخاب‌ها بررسی می‌شود.', 'jaamstore' ); ?></p>
-								<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=product_attributes' ) ); ?>"><?php esc_html_e( 'مدیریت ویژگی‌های ووکامرس', 'jaamstore' ); ?></a>
+							<?php if ( 'tools' === $key ) : ?>
+								<div class="j-tools">
+									<button type="button" class="button" data-tool="export"><?php esc_html_e( 'دانلود پشتیبان JSON', 'jaamstore' ); ?></button>
+									<label class="button j-file-button"><?php esc_html_e( 'درون‌ریزی JSON', 'jaamstore' ); ?><input type="file" accept=".json" aria-label="<?php esc_attr_e( 'درون‌ریزی JSON', 'jaamstore' ); ?>"></label>
+									<button type="button" class="button" data-tool="index"><?php esc_html_e( 'پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی', 'jaamstore' ); ?></button>
+								</div>
+								<h3><?php esc_html_e( 'طراحی برگه با المنتور', 'jaamstore' ); ?></h3>
+								<p><?php esc_html_e( 'برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و تسویه را تغییر ندهید.', 'jaamstore' ); ?></p>
+								<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><?php esc_html_e( 'مدیریت برگه‌ها', 'jaamstore' ); ?></a>
+								<?php Permalinks::tools(); ?>
+							<?php else : ?>
+								<?php if ( isset( $schema[ $key ]['desktop']['compact'] ) ) : ?>
+									<p class="j-context-note"><?php esc_html_e( 'برای جابه‌جایی، نام هر جزء را بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید. پیش‌نمایش، ترتیب اجزا را نشان می‌دهد؛ محتوای خالی نمایش داده نمی‌شود. تغییرات پس از ذخیره اعمال می‌شوند.', 'jaamstore' ); ?></p>
+									<p class="j-context-note"><?php esc_html_e( 'منوها، اطلاعات تماس و برند از تنظیمات مشترک خوانده می‌شوند. برای فوتر، نمایش را در بخش ظاهر نیز فعال کنید. در ویرایش هر برگه می‌توانید انتخاب عمومی را تغییر دهید.', 'jaamstore' ); ?></p>
+								<?php endif; ?>
+								<?php if ( 'variants' === $key ) : ?>
+									<p class="j-context-note"><?php esc_html_e( 'در محصولات ← ویژگی‌ها، پیکربندی مقادیر را باز کنید و رنگ یا تصویر هر مقدار را ثبت کنید. برای ویژگی محلی، نمونه‌ها را داخل ویرایش محصول تعریف کنید. قیمت، موجودی و تصویر هر ترکیب از بخش متغیرهای ووکامرس خوانده می‌شود. در حالت استعلام از سرور، موجودی پس از تکمیل انتخاب‌ها بررسی می‌شود.', 'jaamstore' ); ?></p>
+									<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=product_attributes' ) ); ?>"><?php esc_html_e( 'مدیریت ویژگی‌های ووکامرس', 'jaamstore' ); ?></a>
+								<?php endif; ?>
+								<?php if ( 'typography' === $key ) : ?>
+									<p class="j-context-note"><?php esc_html_e( 'وزیرمتن و دو فونت نوتو از خود قالب بارگذاری می‌شوند. فونت سیستم و تاهوما به دستگاه کاربر بستگی دارند. پیش‌فرض، قواعد واکنش‌گرای قالب را حفظ می‌کند. نسخ تا وزن ۷۰۰ را پشتیبانی می‌کند.', 'jaamstore' ); ?></p>
+								<?php endif; ?>
+								<?php Fields::render( $key, $schema[ $key ], jaam_settings( $key ) ); ?>
+								<div class="j-bar">
+									<button type="button" class="button button-primary" data-tool="save"><?php esc_html_e( 'ذخیره تغییرات', 'jaamstore' ); ?></button>
+									<button type="button" class="button" data-tool="reset"><?php esc_html_e( 'بازنشانی این بخش', 'jaamstore' ); ?></button>
+								</div>
 							<?php endif; ?>
-							<?php if ( 'typography' === $key ) : ?>
-								<p><?php esc_html_e( 'وزیرمتن و دو فونت نوتو از خود قالب بارگذاری می‌شوند. فونت سیستم و تاهوما به دستگاه کاربر بستگی دارند. پیش‌فرض، قواعد واکنش‌گرای قالب را حفظ می‌کند. نسخ تا وزن ۷۰۰ را پشتیبانی می‌کند.', 'jaamstore' ); ?></p>
-							<?php endif; ?>
-							<?php Fields::render( $key, $schema[ $key ], jaam_settings( $key ) ); ?>
-							<div class="j-bar">
-								<button type="button" data-tool="save"><?php esc_html_e( 'ذخیره تغییرات', 'jaamstore' ); ?></button>
-								<button type="button" data-tool="reset"><?php esc_html_e( 'بازنشانی این بخش', 'jaamstore' ); ?></button>
-							</div>
-						<?php endif; ?>
-					</section>
-				<?php endforeach; ?>
+						</section>
+					<?php endforeach; ?>
 				</div>
 			</div>
 			<div role="status" class="j-status" hidden></div>

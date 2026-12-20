@@ -49,6 +49,34 @@ if (getenv('JAAM_NAV_HTML')) {
     ]));
 }
 $expect(substr_count($panel,'data-tab=') === 14,'rendered tab count');
+$import = new WP_HTML_Tag_Processor($panel);
+$foundImport = false;
+while ($import->next_tag('input')) {
+    if ('file' === $import->get_attribute('type')) {
+        $foundImport = true;
+        break;
+    }
+}
+$expect(
+    $foundImport && 'درون‌ریزی JSON' === $import->get_attribute('aria-label') && null === $import->get_attribute('hidden'),
+    'JSON import input is labelled and keyboard-accessible',
+);
+ob_start();
+JaamStore\Admin\ThemeOptions\OptionsPage::render_studio();
+$studio = ob_get_clean();
+$expect(
+    str_contains($studio, 'jaam-studio') && str_contains($studio, 'استودیو تنظیمات جم استور') &&
+    str_contains($studio, 'page=jaamstore') && substr_count($studio, 'data-tab=') === 14,
+    'separate studio keeps the complete settings schema',
+);
+if (getenv('JAAM_NAV_HTML')) {
+    file_put_contents(getenv('JAAM_NAV_HTML').'.studio.admin', $studio);
+    file_put_contents(getenv('JAAM_NAV_HTML').'.studio.choices', wp_json_encode([
+        'colors'=>OptionsSchema::COLORS,
+        'icons'=>JaamStore\UI\Icons::all_choices(),
+        'images'=>JaamStore\Admin\ThemeOptions\StudioPresets::all(),
+    ]));
+}
 // Exercise WordPress upload handling and attachment cleanup without remote media.
 $tmp = wp_tempnam('jaam.png');
 copy(get_theme_file_path('assets/images/fallbacks/product-xiaomi.png'), $tmp);
@@ -355,6 +383,9 @@ wp_delete_post($draft,true);
 set_current_screen('dashboard');
 JaamStore\Admin\ThemeOptions\OptionsPage::assets('index.php');
 $expect(!wp_script_is('jaam-panel','enqueued'),'dashboard assets isolated');
+set_current_screen('jaamstore_page_jaamstore-studio');
+JaamStore\Admin\ThemeOptions\OptionsPage::assets('jaamstore_page_jaamstore-studio');
+$expect(wp_script_is('jaam-panel','enqueued') && wp_style_is('jaam-panel','enqueued'),'studio screen loads settings assets');
 set_current_screen('page');
 JaamStore\Admin\ThemeOptions\OptionsPage::assets('post.php');
 $scriptData = wp_scripts()->get_data('jaam-panel','data');
@@ -422,6 +453,36 @@ JaamStore\Staff\Panel::render();
 $expect(ob_get_clean()==='','shop manager cannot read staff reports');
 wp_set_current_user($admin);
 $expect(str_contains(JaamStore\Staff\Audit::digest(wp_date('Y-m-d')),'#'.$worker.' '),'daily actor summary');
+$previousStaffSettings = get_option('jaam_staff_settings',null);
+try {
+    update_option('jaam_staff_settings',['daily'=>'false','purchase'=>'1','pending'=>'on','ids'=>'123,456','hour'=>99,'days'=>31],false);
+    $expect(
+        JaamStore\Staff\Bale::settings() === ['daily'=>false,'purchase'=>true,'pending'=>false,'ids'=>[],'hour'=>23,'days'=>90],
+        'malformed staff options are normalized safely',
+    );
+    update_option('jaam_staff_settings',['ids'=>['111','0','-222','111',[],'invalid']],false);
+    $expect(JaamStore\Staff\Bale::settings()['ids'] === ['111','-222'],'staff recipient IDs are validated and deduplicated');
+} finally {
+    if (null === $previousStaffSettings) {
+        delete_option('jaam_staff_settings');
+    } else {
+        update_option('jaam_staff_settings',$previousStaffSettings,false);
+    }
+}
+$previousBaleSecret = get_option('jaam_bale_secret',null);
+try {
+    update_option('jaam_bale_secret',['malformed'],false);
+    ob_start();
+    JaamStore\Staff\Panel::render();
+    $invalidTokenPanel = ob_get_clean();
+    $expect(str_contains($invalidTokenPanel,'<strong class="is-missing">نامعتبر</strong>'),'staff panel reports malformed stored token');
+} finally {
+    if (null === $previousBaleSecret) {
+        delete_option('jaam_bale_secret');
+    } else {
+        update_option('jaam_bale_secret',$previousBaleSecret,false);
+    }
+}
 $messages=[];
 $offline=false;
 $mock=static function($pre,$args,$url) use (&$messages,&$offline){
@@ -445,10 +506,16 @@ $expect(count($messages)===2 && !str_contains(wp_json_encode($messages),'private
 JaamStore\Staff\Bale::tick();
 JaamStore\Staff\Bale::tick();
 $expect(count($messages)===4,'one digest per recipient');
+JaamStore\Staff\Panel::assets('toplevel_page_jaam-staff');
+$expect(wp_style_is('jaam-staff-admin','enqueued'),'staff screen loads its scoped admin styling');
 ob_start();
 JaamStore\Staff\Panel::render();
 $staffPage=ob_get_clean();
-$expect(str_contains($staffPage,'مدیریت کارمندان') && !str_contains($staffPage,'fixture:offlinetest'),'secret not exposed in staff panel');
+$expect(
+    str_contains($staffPage,'مدیریت کارمندان') && str_contains($staffPage,'jaam-staff-filter') &&
+    str_contains($staffPage,'name="test"') && !str_contains($staffPage,'fixture:offlinetest'),
+    'staff interface is enhanced without exposing the secret',
+);
 $offline=true;
 JaamStore\Staff\Bale::queue('daily:2020-01-01');
 JaamStore\Staff\Bale::flush();
@@ -492,6 +559,8 @@ wp_set_current_user($priv);
 $expect(!JaamStore\Staff\Approval::allowed(),'nonowner cannot administer journal');
 $denied=apply_filters('rest_pre_dispatch',null,rest_get_server(),new WP_REST_Request('POST','/wc/v3/payment_gateways/bacs'));
 $expect(is_wp_error($denied) && $denied->get_error_code()==='jaam_owner_only','restrict REST payment writes');
+$deniedFuture=apply_filters('rest_pre_dispatch',null,rest_get_server(),new WP_REST_Request('POST','/wc/v10/payment_gateways/bacs'));
+$expect(is_wp_error($deniedFuture) && $deniedFuture->get_error_code()==='jaam_owner_only','restrict multi-digit WooCommerce REST payment namespaces');
 $blocked(static fn()=>do_action('wp_ajax_woocommerce_toggle_gateway_enabled'));
 $blocked(static fn()=>delete_option('jaam_staff_settings'));
 wp_set_current_user($admin);

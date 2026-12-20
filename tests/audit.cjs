@@ -68,6 +68,7 @@ else {
   const jobs = [
     run('Plan traceability', 'tests/plan-index.cjs'),
     run('Classic admin', 'tests/admin.cjs', fixture),
+    run('Advanced admin studio', 'tests/admin.cjs', fixture + '.studio'),
     run('Design assets', __filename, '--assets'),
     run('Keyboard and navigation', 'tests/navigation.cjs', fixture),
     run('Merchandising', 'tests/storefront.cjs', fixture + '.shop'),

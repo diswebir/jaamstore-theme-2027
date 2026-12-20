@@ -25,20 +25,38 @@ final class Bale {
 		}
 	}
 
-	/** @return array<string,mixed> */
+	/** @return array{daily:bool,purchase:bool,pending:bool,ids:array<int,string>,hour:int,days:int} */
 	public static function settings(): array {
-		return (array) get_option( 'jaam_staff_settings', array() ) + array(
-			'daily'    => false,
-			'purchase' => false,
-			'pending'  => false,
-			'ids'      => array(),
-			'hour'     => 8,
-			'days'     => 90,
+		$stored   = get_option( 'jaam_staff_settings', array() );
+		$stored   = is_array( $stored ) ? $stored : array();
+		$raw      = is_array( $stored['ids'] ?? null ) ? $stored['ids'] : array();
+		$ids      = array_map( static fn( $id ): string => is_int( $id ) || is_string( $id ) ? (string) $id : '', $raw );
+		$ids      = array_values(
+			array_unique(
+				array_filter(
+					$ids,
+					static fn( string $id ): bool => 1 === preg_match( '/^-?[1-9][0-9]{0,19}$/D', $id ),
+				)
+			)
+		);
+		$hour_raw = $stored['hour'] ?? 8;
+		$days_raw = $stored['days'] ?? 90;
+		$hour     = ( is_int( $hour_raw ) || is_string( $hour_raw ) ) && preg_match( '/^\\d{1,2}$/D', (string) $hour_raw ) ? min( 23, (int) $hour_raw ) : 8;
+		$days     = ( is_int( $days_raw ) || is_string( $days_raw ) ) && preg_match( '/^\\d{1,3}$/D', (string) $days_raw ) ? (int) $days_raw : 90;
+		return array(
+			'daily'    => in_array( $stored['daily'] ?? false, array( true, 1, '1' ), true ),
+			'purchase' => in_array( $stored['purchase'] ?? false, array( true, 1, '1' ), true ),
+			'pending'  => in_array( $stored['pending'] ?? false, array( true, 1, '1' ), true ),
+			'ids'      => array_slice( $ids, 0, 20 ),
+			'hour'     => $hour,
+			'days'     => in_array( $days, array( 30, 90, 180, 365 ), true ) ? $days : 90,
 		);
 	}
 
 	public static function token(): string {
-		return defined( 'JAAM_BALE_TOKEN' ) ? (string) constant( 'JAAM_BALE_TOKEN' ) : (string) get_option( 'jaam_bale_secret', '' );
+		$token = defined( 'JAAM_BALE_TOKEN' ) ? constant( 'JAAM_BALE_TOKEN' ) : get_option( 'jaam_bale_secret', '' );
+		// Keep malformed non-string values visible to the fail-closed guards without coercion warnings.
+		return is_string( $token ) ? $token : '!invalid!';
 	}
 
 	public static function send( string $chat, string $text ): bool {
@@ -116,6 +134,7 @@ final class Bale {
 	public static function flush(): void {
 		global $wpdb;
 		$jobs = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}jaam_delivery WHERE sent=0 AND tries<5 AND due<=%d ORDER BY due,id LIMIT 3", time() ) );
+		$jobs = is_array( $jobs ) ? $jobs : array();
 		foreach ( $jobs as $job ) {
 			$claimed = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}jaam_delivery SET tries=tries+1,due=%d WHERE id=%d AND sent=0 AND tries=%d AND due<=%d", time() + 120 * ( 2 ** (int) $job->tries ), $job->id, $job->tries, time() ) );
 			if ( 1 !== $claimed ) {

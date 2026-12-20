@@ -1,6 +1,9 @@
 # JaamStore: regression tests and operational notes
 
 - `php tests/catalog.php` runs without WordPress. Enable SQLite3 for the SQL assertions.
+- `php tests/staff-settings.php` runs without WordPress and checks safe defaults, malformed stored values, recipient validation, and supported notification schedules.
+- `php tests/owner-routes.php` exercises the owner-only payment-route guard with lightweight WordPress hook stubs, including multi-digit REST namespaces.
+- `php tests/staff-query-failures.php` injects empty results from the staff database adapter and ensures report/queue paths fail without PHP warnings.
 - `wp eval-file /path/to/tests/wordpress-smoke.php` checks an installed site after creating its structural pages. It does not create products.
 - **Populated staging smoke**: with `WP_ENVIRONMENT_TYPE=staging`, run `JAAM_STAGING=1 wp eval-file /path/to/tests/wordpress-integration.php --user=administrator-login`. This branch compares the real catalog with REST and returns before all fixture writes, table drops and page changes. Normal WordPress caches and theme index maintenance still run. Do not run the subsequent destructive scripts on staging.
 - **Disposable, empty database named `jaam_tests` only** (a repeat on a populated catalog selects the smoke path): `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-integration.php --user=fixture`, then `JAAM_DISPOSABLE=1 wp eval-file /path/to/tests/wordpress-admin.php --user=fixture`. This creates pages and test products, changes options and drops/rebuilds the three derived tables. Never run on a store. See `.github/workflows/theme.yml` for the complete sequence.

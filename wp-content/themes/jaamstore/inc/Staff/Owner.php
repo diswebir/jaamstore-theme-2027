@@ -22,7 +22,7 @@ final class Owner {
 		add_filter(
 			'rest_pre_dispatch',
 			static function ( $result, $server, $request ) {
-				if ( ! Approval::allowed() && preg_match( '~^/wc/v[1-9]/(?:payment_gateways|settings/payment)(?:/|$)~', $request->get_route() ) ) {
+				if ( ! Approval::allowed() && preg_match( '~^/wc/v[1-9][0-9]*/(?:payment_gateways|settings/payment)(?:/|$)~', $request->get_route() ) ) {
 					return new \WP_Error( 'jaam_owner_only', __( 'دسترسی ویژه مالک', 'jaamstore' ), array( 'status' => 403 ) );
 				}
 				return $result;

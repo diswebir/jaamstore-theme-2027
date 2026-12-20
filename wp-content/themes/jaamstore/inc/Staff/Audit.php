@@ -7,6 +7,7 @@ final class Audit {
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'install' ), 1 );
 		add_action( 'admin_menu', array( Panel::class, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( Panel::class, 'assets' ) );
 		add_action( 'admin_post_jaam_staff', array( Panel::class, 'save' ) );
 		Bale::register();
 		Owner::register();
@@ -237,12 +238,14 @@ final class Audit {
 		global $wpdb;
 		$start = new \DateTimeImmutable( $date, wp_timezone() );
 		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT actor, COUNT(*) AS total, SUM(kind='product' OR kind='product_variation') AS products, SUM(kind='shop_order') AS orders FROM {$wpdb->prefix}jaam_staff WHERE stamp >= %d AND stamp < %d GROUP BY actor ORDER BY total DESC", $start->getTimestamp(), $start->modify( '+1 day' )->getTimestamp() ) );
+		$rows  = is_array( $rows ) ? $rows : array();
 		$text  = 'گزارش فعالیت کارکنان | ' . $date . "\n";
 		foreach ( $rows as $row ) {
 			$name  = get_userdata( (int) $row->actor );
 			$text .= '#' . $row->actor . ' ' . ( $name ? $name->display_name : '' ) . ' | رویداد: ' . $row->total . ' | محصول: ' . $row->products . ' | سفارش: ' . $row->orders . "\n";
 		}
 		$recent = $wpdb->get_results( $wpdb->prepare( "SELECT actor,event,kind,target,stamp FROM {$wpdb->prefix}jaam_staff WHERE stamp >= %d AND stamp < %d AND kind IN ('shop_order','product','product_variation') ORDER BY id DESC LIMIT 12", $start->getTimestamp(), $start->modify( '+1 day' )->getTimestamp() ) );
+		$recent = is_array( $recent ) ? $recent : array();
 		foreach ( $recent as $entry ) {
 			$text .= wp_date( 'H:i', (int) $entry->stamp ) . ' | #' . $entry->actor . ' | ' . $entry->event . ' ' . $entry->kind . ' #' . $entry->target . "\n";
 		}

@@ -148,12 +148,14 @@ function search(box) {
 function mega(nav) {
   const container = nav.querySelector('.mega-container'),
     shade = document.querySelector('.mega-shade');
-  const triggers = [...nav.querySelectorAll('.nav-choice')],
+  const menu = container.querySelector('.mega-menu'),
+    triggers = [...nav.querySelectorAll('.nav-choice')],
     rail = [...nav.querySelectorAll('.mega-rail button')],
     pages = [...nav.querySelectorAll('.mega-content')];
   let timer,
     locked = false,
     owner,
+    activeIndex = -1,
     last = scrollY;
   function close() {
     clearTimeout(timer);
@@ -161,10 +163,12 @@ function mega(nav) {
     container.hidden = shade.hidden = true;
     owner?.setAttribute('aria-expanded', 'false');
     owner = null;
+    activeIndex = -1;
   }
   function show(btn) {
     clearTimeout(timer);
     const index = Number(btn.dataset.group);
+    const changed = container.hidden || activeIndex !== index;
     if (triggers.includes(btn)) {
       owner?.setAttribute('aria-expanded', 'false');
       owner = btn;
@@ -175,6 +179,10 @@ function mega(nav) {
       page.hidden = i !== index;
       rail[i].classList.toggle('chosen', i === index);
     });
+    // The menu is its own vertical scroller. Never carry one category's scroll offset
+    // into another category (or a fresh open), where it looks like the panel jumped.
+    if (changed) menu.scrollTop = 0;
+    activeIndex = index;
   }
   for (const btn of [...triggers, ...rail]) {
     const side = rail.includes(btn);

@@ -40,6 +40,9 @@ jobs:
           bash tools/quality-stubs.sh
           phpstan analyse --no-progress --debug --memory-limit=3G
       - run: php tests/catalog.php
+      - run: php tests/staff-settings.php
+      - run: php tests/owner-routes.php
+      - run: php tests/staff-query-failures.php
       - name: Validate translation template
         run: |
           file=wp-content/themes/jaamstore/languages/jaamstore.pot
