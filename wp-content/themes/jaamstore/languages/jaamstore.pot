@@ -1,16 +1,16 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: JaamStore 1.3.1\n"
+"Project-Id-Version: JaamStore 1.3.2\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: jaamstore\n"
 
-#: assets/js/admin-panel.js:297
+#: assets/js/admin-panel.js:328
 msgid "+ افزودن"
 msgstr ""
 
-#: assets/js/admin-panel.js:585 assets/js/admin-panel.js:590
+#: assets/js/admin-panel.js:620 assets/js/admin-panel.js:625
 msgid "+ افزودن وزن/فرمت"
 msgstr ""
 
@@ -50,15 +50,15 @@ msgstr ""
 msgid "آپلود فونت با فرمت SVG به‌دلیل مخاطرهٔ امنیتی مجاز نیست. از WOFF2، WOFF، TTF، OTF یا EOT استفاده کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:488
+#: assets/js/admin-panel.js:523
 msgid "آپلود فونت با فرمت SVG به‌دلیل مسائل امنیتی مجاز نیست. از WOFF2، WOFF، TTF، OTF یا EOT استفاده کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:408
+#: assets/js/admin-panel.js:443
 msgid "آپلود و مدیریت فونت سفارشی"
 msgstr ""
 
-#: assets/js/admin-panel.js:41
+#: assets/js/admin-panel.js:60
 msgid "آپلود یا پردازش فونت ناموفق بود. دوباره تلاش کنید."
 msgstr ""
 
@@ -230,11 +230,11 @@ msgstr ""
 msgid "امکان تأیید اطلاعات انتشار از گیت‌هاب وجود ندارد؛ برای امنیت بیشتر نصب متوقف شد. دوباره بررسی کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:99
+#: assets/js/admin-panel.js:127
 msgid "انتخاب آیکون"
 msgstr ""
 
-#: assets/js/admin-panel.js:90 woocommerce/single-product.php:35
+#: assets/js/admin-panel.js:118 woocommerce/single-product.php:35
 msgid "انتخاب تصویر"
 msgstr ""
 
@@ -246,11 +246,11 @@ msgstr ""
 msgid "انتخاب محصول"
 msgstr ""
 
-#: assets/js/admin-panel.js:425 assets/js/admin-panel.js:430
+#: assets/js/admin-panel.js:460 assets/js/admin-panel.js:465
 msgid "انتخاب و آپلود فایل فونت"
 msgstr ""
 
-#: assets/js/admin-panel.js:204
+#: assets/js/admin-panel.js:235
 msgid "انجام دوباره"
 msgstr ""
 
@@ -298,23 +298,23 @@ msgstr ""
 msgid "ایمیل"
 msgstr ""
 
-#: assets/js/admin-panel.js:902
+#: assets/js/admin-panel.js:938
 msgid "این بخش بازنشانی شد."
 msgstr ""
 
-#: assets/js/admin-panel.js:640
+#: assets/js/admin-panel.js:675
 msgid "این فایل فونت حذف شود؟"
 msgstr ""
 
-#: assets/js/admin-panel.js:597
+#: assets/js/admin-panel.js:632
 msgid "این فونت و تمام فایل‌های آن حذف شوند؟"
 msgstr ""
 
-#: assets/js/admin-panel.js:186
+#: assets/js/admin-panel.js:217
 msgid "این مورد حذف شود؟"
 msgstr ""
 
-#: inc/Setup/Permalinks.php:217
+#: inc/Setup/Permalinks.php:225
 msgid "این نامک متعلق به برگه دیگری است"
 msgstr ""
 
@@ -346,7 +346,7 @@ msgstr ""
 msgid "باز"
 msgstr ""
 
-#: assets/js/admin-panel.js:879
+#: assets/js/admin-panel.js:915
 msgid "بازسازی کامل شد:"
 msgstr ""
 
@@ -354,7 +354,7 @@ msgstr ""
 msgid "بازنشانی این بخش"
 msgstr ""
 
-#: assets/js/admin-panel.js:673
+#: assets/js/admin-panel.js:708
 msgid "بازنشانی این قلم"
 msgstr ""
 
@@ -498,7 +498,7 @@ msgstr ""
 msgid "برچسب کوتاه گزینه"
 msgstr ""
 
-#: assets/js/admin-panel.js:203
+#: assets/js/admin-panel.js:234
 msgid "برگردان"
 msgstr ""
 
@@ -510,11 +510,11 @@ msgstr ""
 msgid "برگه‌ها"
 msgstr ""
 
-#: inc/Setup/Permalinks.php:158
+#: inc/Setup/Permalinks.php:166
 msgid "برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند."
 msgstr ""
 
-#: inc/Setup/Permalinks.php:157
+#: inc/Setup/Permalinks.php:165
 msgid "برگه‌های سیستمی"
 msgstr ""
 
@@ -530,7 +530,7 @@ msgstr ""
 msgid "بزرگ‌تر"
 msgstr ""
 
-#: assets/js/admin-panel.js:60 inc/UI/paths.php:59 page-templates/template-compare.php:6 template-parts/navigation/desktop-megamenu.php:30 template-parts/navigation/mobile-drawer.php:6 woocommerce/archive-product.php:104 woocommerce/single-product.php:44
+#: assets/js/admin-panel.js:79 inc/UI/paths.php:59 page-templates/template-compare.php:6 template-parts/navigation/desktop-megamenu.php:30 template-parts/navigation/mobile-drawer.php:6 woocommerce/archive-product.php:104 woocommerce/single-product.php:44
 msgid "بستن"
 msgstr ""
 
@@ -554,7 +554,7 @@ msgstr ""
 msgid "بستهٔ به‌روزرسانی متعلق به قالب جم استور نیست."
 msgstr ""
 
-#: assets/js/admin-panel.js:241 template-parts/catalog/product-rail.php:10 template-parts/catalog/showcase.php:27
+#: assets/js/admin-panel.js:272 template-parts/catalog/product-rail.php:10 template-parts/catalog/showcase.php:27
 msgid "بعدی"
 msgstr ""
 
@@ -730,7 +730,7 @@ msgstr ""
 msgid "تغییر تصویر اصلی و بزرگ‌نمایی با تنوع"
 msgstr ""
 
-#: assets/js/admin-panel.js:695
+#: assets/js/admin-panel.js:730
 msgid "تغییر ذخیره‌نشده‌ای ندارید"
 msgstr ""
 
@@ -738,11 +738,11 @@ msgstr ""
 msgid "تغییر متوقف شد؛ ارسال هشدار به همه مدیران قبلی بله تأیید نشد."
 msgstr ""
 
-#: assets/js/admin-panel.js:571
+#: assets/js/admin-panel.js:606
 msgid "تغییر نام"
 msgstr ""
 
-#: assets/js/admin-panel.js:712
+#: assets/js/admin-panel.js:747
 msgid "تغییرات ذخیره‌نشده این بخش لغو شوند؟"
 msgstr ""
 
@@ -786,7 +786,7 @@ msgstr ""
 msgid "تنظیمات"
 msgstr ""
 
-#: assets/js/admin-panel.js:902
+#: assets/js/admin-panel.js:938
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr ""
 
@@ -814,7 +814,7 @@ msgstr ""
 msgid "تنظیمات نمایشی و مشخصات جم استور"
 msgstr ""
 
-#: assets/js/admin-panel.js:820
+#: assets/js/admin-panel.js:856
 msgid "تنظیمی پیدا نشد."
 msgstr ""
 
@@ -910,7 +910,7 @@ msgstr ""
 msgid "جستجو در محصولات، برندها و دسته‌بندی‌ها…"
 msgstr ""
 
-#: assets/js/admin-panel.js:112
+#: assets/js/admin-panel.js:140
 msgid "جستجو یا #شناسه…"
 msgstr ""
 
@@ -958,11 +958,11 @@ msgstr ""
 msgid "حجم تنظیمات بیش از حد مجاز است."
 msgstr ""
 
-#: assets/js/admin-panel.js:22
+#: assets/js/admin-panel.js:41
 msgid "حجم تنظیمات بیشتر از حد مجاز است."
 msgstr ""
 
-#: assets/js/admin-panel.js:500
+#: assets/js/admin-panel.js:535
 msgid "حجم فایل بیش از حد مجاز است:"
 msgstr ""
 
@@ -970,11 +970,11 @@ msgstr ""
 msgid "حجم فایل فونت از حد مجاز سرور بیشتر است."
 msgstr ""
 
-#: assets/js/admin-panel.js:38
+#: assets/js/admin-panel.js:57
 msgid "حجم فایل فونت بیشتر از حد مجاز سرور است."
 msgstr ""
 
-#: assets/js/admin-panel.js:500
+#: assets/js/admin-panel.js:535
 msgid "حداکثر"
 msgstr ""
 
@@ -982,7 +982,7 @@ msgstr ""
 msgid "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
 msgstr ""
 
-#: assets/js/admin-panel.js:881
+#: assets/js/admin-panel.js:917
 msgid "حداکثر حجم فایل یک مگابایت است."
 msgstr ""
 
@@ -990,7 +990,7 @@ msgstr ""
 msgid "حداکثر حجم مجاز برای هر فایل فونت %s مگابایت است."
 msgstr ""
 
-#: assets/js/admin-panel.js:409
+#: assets/js/admin-panel.js:444
 msgid "حداکثر حجم هر فایل:"
 msgstr ""
 
@@ -1002,7 +1002,7 @@ msgstr ""
 msgid "حداکثر عرض سایت"
 msgstr ""
 
-#: assets/js/admin-panel.js:105 assets/js/admin-panel.js:124 assets/js/admin-panel.js:184 inc/UI/paths.php:53
+#: assets/js/admin-panel.js:133 assets/js/admin-panel.js:152 assets/js/admin-panel.js:215 inc/UI/paths.php:53
 msgid "حذف"
 msgstr ""
 
@@ -1014,11 +1014,11 @@ msgstr ""
 msgid "حذف اطلاعات فونت ناموفق بود."
 msgstr ""
 
-#: assets/js/admin-panel.js:639
+#: assets/js/admin-panel.js:674
 msgid "حذف فایل"
 msgstr ""
 
-#: assets/js/admin-panel.js:596
+#: assets/js/admin-panel.js:631
 msgid "حذف فونت"
 msgstr ""
 
@@ -1136,27 +1136,27 @@ msgstr[1] ""
 msgid "در انتظار تماس و تأیید"
 msgstr ""
 
-#: assets/js/admin-panel.js:848
+#: assets/js/admin-panel.js:884
 msgid "در حال آماده‌سازی…"
 msgstr ""
 
-#: assets/js/admin-panel.js:512
+#: assets/js/admin-panel.js:547
 msgid "در حال آپلود"
 msgstr ""
 
-#: assets/js/admin-panel.js:867
+#: assets/js/admin-panel.js:903
 msgid "در حال انجام عملیات…"
 msgstr ""
 
-#: assets/js/admin-panel.js:878
+#: assets/js/admin-panel.js:914
 msgid "در حال بازسازی ایندکس:"
 msgstr ""
 
-#: assets/js/admin-panel.js:850
+#: assets/js/admin-panel.js:886
 msgid "در حال بازسازی…"
 msgstr ""
 
-#: assets/js/admin-panel.js:847
+#: assets/js/admin-panel.js:883
 msgid "در حال بازنشانی…"
 msgstr ""
 
@@ -1164,19 +1164,19 @@ msgstr ""
 msgid "در حال حاضر محتوایی برای نمایش وجود ندارد."
 msgstr ""
 
-#: assets/js/admin-panel.js:849
+#: assets/js/admin-panel.js:885
 msgid "در حال درون‌ریزی…"
 msgstr ""
 
-#: assets/js/admin-panel.js:846
+#: assets/js/admin-panel.js:882
 msgid "در حال ذخیره همه…"
 msgstr ""
 
-#: assets/js/admin-panel.js:845
+#: assets/js/admin-panel.js:881
 msgid "در حال ذخیره…"
 msgstr ""
 
-#: assets/js/admin-panel.js:131
+#: assets/js/admin-panel.js:161
 msgid "در دسترس نیست"
 msgstr ""
 
@@ -1216,7 +1216,7 @@ msgstr ""
 msgid "درخواست نامعتبر است."
 msgstr ""
 
-#: assets/js/admin-panel.js:26
+#: assets/js/admin-panel.js:45
 msgid "درخواست ناموفق بود. صفحه را تازه کنید."
 msgstr ""
 
@@ -1236,7 +1236,7 @@ msgstr ""
 msgid "دسترسی سریع"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:175 inc/Setup/ThemeUpdater.php:304 inc/Staff/Panel.php:27
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:183 inc/Setup/ThemeUpdater.php:304 inc/Staff/Panel.php:27
 msgid "دسترسی غیرمجاز"
 msgstr ""
 
@@ -1348,7 +1348,7 @@ msgstr ""
 msgid "ذخیره دیگری در جریان است."
 msgstr ""
 
-#: assets/js/admin-panel.js:915
+#: assets/js/admin-panel.js:951
 msgid "ذخیره شد"
 msgstr ""
 
@@ -1404,11 +1404,11 @@ msgstr ""
 msgid "ردمی نوت"
 msgstr ""
 
-#: assets/js/admin-panel.js:193
+#: assets/js/admin-panel.js:224
 msgid "ردیف اصلی"
 msgstr ""
 
-#: assets/js/admin-panel.js:193
+#: assets/js/admin-panel.js:224
 msgid "ردیف بالا"
 msgstr ""
 
@@ -1416,11 +1416,11 @@ msgstr ""
 msgid "ردیف در صفحه"
 msgstr ""
 
-#: assets/js/admin-panel.js:194
+#: assets/js/admin-panel.js:225
 msgid "ردیف پایین"
 msgstr ""
 
-#: assets/js/admin-panel.js:89
+#: assets/js/admin-panel.js:117
 msgid "رسانه وردپرس"
 msgstr ""
 
@@ -1556,7 +1556,7 @@ msgstr ""
 msgid "ساحل"
 msgstr ""
 
-#: inc/Setup/Permalinks.php:163
+#: inc/Setup/Permalinks.php:171
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr ""
 
@@ -1600,15 +1600,15 @@ msgstr ""
 msgid "سبز"
 msgstr ""
 
-#: assets/js/admin-panel.js:622
+#: assets/js/admin-panel.js:657
 msgid "سبک فایل"
 msgstr ""
 
-#: assets/js/admin-panel.js:421
+#: assets/js/admin-panel.js:456
 msgid "سبک فایل فونت"
 msgstr ""
 
-#: assets/js/admin-panel.js:422
+#: assets/js/admin-panel.js:457
 msgid "سبک: تشخیص خودکار"
 msgstr ""
 
@@ -1712,7 +1712,7 @@ msgstr ""
 msgid "شماره موبایل معتبر نیست"
 msgstr ""
 
-#: assets/js/admin-panel.js:128
+#: assets/js/admin-panel.js:156
 msgid "شناسه"
 msgstr ""
 
@@ -1788,7 +1788,7 @@ msgstr ""
 msgid "عبارت جستجو"
 msgstr ""
 
-#: assets/js/admin-panel.js:337
+#: assets/js/admin-panel.js:368
 msgid "عدد صحیح بین ۱ تا ۵۰۰ وارد کنید."
 msgstr ""
 
@@ -1864,7 +1864,7 @@ msgstr ""
 msgid "عنوان‌ها و عبارت‌های قابل ویرایش فروشگاه را شخصی‌سازی کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:194 inc/Admin/ThemeOptions/Swatches.php:78 inc/Setup/ThemeUpdater.php:410
+#: assets/js/admin-panel.js:225 inc/Admin/ThemeOptions/Swatches.php:78 inc/Setup/ThemeUpdater.php:410
 msgid "غیرفعال"
 msgstr ""
 
@@ -1884,7 +1884,7 @@ msgstr ""
 msgid "فاصلهٔ بررسی خودکار"
 msgstr ""
 
-#: assets/js/admin-panel.js:530
+#: assets/js/admin-panel.js:565
 msgid "فایل آپلود شد؛ خطا در:"
 msgstr ""
 
@@ -1892,15 +1892,15 @@ msgstr ""
 msgid "فایل آپلودشده معتبر نیست."
 msgstr ""
 
-#: assets/js/admin-panel.js:616
+#: assets/js/admin-panel.js:651
 msgid "فایل روی سرور پیدا نشد"
 msgstr ""
 
-#: assets/js/admin-panel.js:532
+#: assets/js/admin-panel.js:567
 msgid "فایل فونت با موفقیت آپلود شد و اکنون در فهرست فونت‌ها قابل انتخاب است."
 msgstr ""
 
-#: assets/js/admin-panel.js:648
+#: assets/js/admin-panel.js:683
 msgid "فایل فونت حذف شد."
 msgstr ""
 
@@ -1908,7 +1908,7 @@ msgstr ""
 msgid "فایل فونت خالی است."
 msgstr ""
 
-#: assets/js/admin-panel.js:496
+#: assets/js/admin-panel.js:531
 msgid "فایل فونت خالی است:"
 msgstr ""
 
@@ -1916,11 +1916,11 @@ msgstr ""
 msgid "فایل فونت مورد نظر پیدا نشد."
 msgstr ""
 
-#: assets/js/admin-panel.js:886
+#: assets/js/admin-panel.js:922
 msgid "فایل پشتیبان JSON معتبر نیست."
 msgstr ""
 
-#: assets/js/admin-panel.js:875
+#: assets/js/admin-panel.js:911
 msgid "فایل پشتیبان آماده شد."
 msgstr ""
 
@@ -1928,7 +1928,7 @@ msgstr ""
 msgid "فایل کنترل اصالت (SHA-256) برای این انتشار یافت نشد؛ نصب متوقف شد."
 msgstr ""
 
-#: assets/js/admin-panel.js:39
+#: assets/js/admin-panel.js:58
 msgid "فرمت فایل فونت پشتیبانی نمی‌شود یا فایل معتبر نیست."
 msgstr ""
 
@@ -1936,11 +1936,11 @@ msgstr ""
 msgid "فرمت فایل مجاز نیست. فرمت‌های پشتیبانی‌شده: WOFF2، WOFF، TTF، OTF و EOT."
 msgstr ""
 
-#: assets/js/admin-panel.js:492
+#: assets/js/admin-panel.js:527
 msgid "فرمت فایل مجاز نیست:"
 msgstr ""
 
-#: assets/js/admin-panel.js:409
+#: assets/js/admin-panel.js:444
 msgid "فرمت‌های مجاز:"
 msgstr ""
 
@@ -1956,7 +1956,7 @@ msgstr ""
 msgid "فروشگاه در دسترس نیست."
 msgstr ""
 
-#: assets/js/admin-panel.js:395
+#: assets/js/admin-panel.js:430
 msgid "فروشگاه فارسی • انتخاب هوشمند ۱۲۳۴۵۶۷۸۹۰"
 msgstr ""
 
@@ -1988,7 +1988,7 @@ msgstr ""
 msgid "فقط استعلام تلفنی"
 msgstr ""
 
-#: assets/js/admin-panel.js:825
+#: assets/js/admin-panel.js:861
 msgid "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
 msgstr ""
 
@@ -2036,11 +2036,11 @@ msgstr ""
 msgid "فونت سفارشی"
 msgstr ""
 
-#: assets/js/admin-panel.js:533
+#: assets/js/admin-panel.js:568
 msgid "فونت سفارشی با موفقیت آپلود شد."
 msgstr ""
 
-#: assets/js/admin-panel.js:603
+#: assets/js/admin-panel.js:638
 msgid "فونت سفارشی حذف شد."
 msgstr ""
 
@@ -2080,7 +2080,7 @@ msgstr ""
 msgid "قبل از ثبت سفارش قیمت و موجودی را استعلام کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:241 template-parts/catalog/product-rail.php:10 template-parts/catalog/showcase.php:27
+#: assets/js/admin-panel.js:272 template-parts/catalog/product-rail.php:10 template-parts/catalog/showcase.php:27
 msgid "قبلی"
 msgstr ""
 
@@ -2124,7 +2124,7 @@ msgstr ""
 msgid "لغو انتخاب با کلیک دوباره"
 msgstr ""
 
-#: assets/js/admin-panel.js:711
+#: assets/js/admin-panel.js:746
 msgid "لغو تغییرات این بخش"
 msgstr ""
 
@@ -2188,7 +2188,7 @@ msgstr ""
 msgid "مبلغ و قیمت"
 msgstr ""
 
-#: assets/js/admin-panel.js:362
+#: assets/js/admin-panel.js:397
 msgid "متغیر / همه وزن‌ها (۱۰۰–۹۰۰)"
 msgstr ""
 
@@ -2204,7 +2204,7 @@ msgstr ""
 msgid "متن جستجو"
 msgstr ""
 
-#: assets/js/admin-panel.js:393
+#: assets/js/admin-panel.js:428
 msgid "متن دلخواه برای آزمایش فونت"
 msgstr ""
 
@@ -2268,7 +2268,7 @@ msgstr ""
 msgid "مجله و مقاله"
 msgstr ""
 
-#: assets/js/admin-panel.js:23 assets/js/admin-panel.js:40
+#: assets/js/admin-panel.js:42 assets/js/admin-panel.js:59
 msgid "مجوز یا نشست معتبر نیست. صفحه را تازه کنید."
 msgstr ""
 
@@ -2296,7 +2296,7 @@ msgstr ""
 msgid "محدوده نمایش"
 msgstr ""
 
-#: assets/js/admin-panel.js:879 inc/Admin/ThemeOptions/Customization.php:286 inc/Admin/ThemeOptions/OptionsSchema.php:611 page-templates/template-categories.php:25 woocommerce/archive-product.php:68
+#: assets/js/admin-panel.js:915 inc/Admin/ThemeOptions/Customization.php:286 inc/Admin/ThemeOptions/OptionsSchema.php:611 page-templates/template-categories.php:25 woocommerce/archive-product.php:68
 msgid "محصول"
 msgstr ""
 
@@ -2348,7 +2348,7 @@ msgstr ""
 msgid "مدیریت ویژگی‌های ووکامرس"
 msgstr ""
 
-#: inc/Staff/Panel.php:11 inc/Staff/Panel.php:117
+#: inc/Staff/Panel.php:11 inc/Staff/Panel.php:174
 msgid "مدیریت کارمندان"
 msgstr ""
 
@@ -2472,11 +2472,11 @@ msgstr ""
 msgid "معمولی"
 msgstr ""
 
-#: assets/js/admin-panel.js:374
+#: assets/js/admin-panel.js:409
 msgid "معمولی (Normal)"
 msgstr ""
 
-#: assets/js/admin-panel.js:827
+#: assets/js/admin-panel.js:863
 msgid "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
 msgstr ""
 
@@ -2528,7 +2528,7 @@ msgstr ""
 msgid "منبع محصولات"
 msgstr ""
 
-#: inc/Setup/Permalinks.php:167
+#: inc/Setup/Permalinks.php:175
 msgid "منتشر نشده"
 msgstr ""
 
@@ -2592,11 +2592,11 @@ msgstr ""
 msgid "موجودی کافی نیست"
 msgstr ""
 
-#: assets/js/admin-panel.js:349
+#: assets/js/admin-panel.js:384
 msgid "مورب"
 msgstr ""
 
-#: assets/js/admin-panel.js:375
+#: assets/js/admin-panel.js:410
 msgid "مورب (Italic)"
 msgstr ""
 
@@ -2644,7 +2644,7 @@ msgstr ""
 msgid "میانبرهای موبایل • چهار مقصد فعال نخست"
 msgstr ""
 
-#: assets/js/admin-panel.js:213
+#: assets/js/admin-panel.js:244
 msgid "مینیمال"
 msgstr ""
 
@@ -2680,11 +2680,11 @@ msgstr ""
 msgid "نام فروشگاه، هویت بصری و متن‌های پایه را یک‌جا مدیریت کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:570
+#: assets/js/admin-panel.js:605
 msgid "نام فونت"
 msgstr ""
 
-#: assets/js/admin-panel.js:580
+#: assets/js/admin-panel.js:615
 msgid "نام فونت با موفقیت به‌روزرسانی شد."
 msgstr ""
 
@@ -2704,11 +2704,11 @@ msgstr ""
 msgid "نام نشان"
 msgstr ""
 
-#: assets/js/admin-panel.js:415
+#: assets/js/admin-panel.js:450
 msgid "نام نمایشی فونت"
 msgstr ""
 
-#: assets/js/admin-panel.js:414
+#: assets/js/admin-panel.js:449
 msgid "نام نمایشی فونت (مثلاً ایران‌سنس)"
 msgstr ""
 
@@ -2740,7 +2740,7 @@ msgstr ""
 msgid "نتیجه‌ای پیدا نشد"
 msgstr ""
 
-#: assets/js/admin-panel.js:147
+#: assets/js/admin-panel.js:178
 msgid "نتیجه‌ای یافت نشد"
 msgstr ""
 
@@ -2960,7 +2960,7 @@ msgstr ""
 msgid "همهٔ قابلیت‌های قالب در یک فضای منظم، جست‌وجوپذیر و امن؛ تغییرات فقط پس از ذخیره اعمال می‌شوند."
 msgstr ""
 
-#: assets/js/admin-panel.js:560
+#: assets/js/admin-panel.js:595
 msgid "هنوز فونت سفارشی آپلود نشده است."
 msgstr ""
 
@@ -2996,15 +2996,15 @@ msgstr ""
 msgid "ورودی‌های فرم"
 msgstr ""
 
-#: assets/js/admin-panel.js:619
+#: assets/js/admin-panel.js:654
 msgid "وزن فایل"
 msgstr ""
 
-#: assets/js/admin-panel.js:417
+#: assets/js/admin-panel.js:452
 msgid "وزن فایل فونت"
 msgstr ""
 
-#: assets/js/admin-panel.js:633
+#: assets/js/admin-panel.js:668
 msgid "وزن و سبک فایل به‌روزرسانی شد."
 msgstr ""
 
@@ -3012,7 +3012,7 @@ msgstr ""
 msgid "وزن یا سبک فونت نامعتبر است."
 msgstr ""
 
-#: assets/js/admin-panel.js:418
+#: assets/js/admin-panel.js:453
 msgid "وزن: تشخیص خودکار"
 msgstr ""
 
@@ -3024,7 +3024,7 @@ msgstr ""
 msgid "ویترین"
 msgstr ""
 
-#: assets/js/admin-panel.js:307
+#: assets/js/admin-panel.js:338
 msgid "ویرایش طرح ویژه برگه‌ها"
 msgstr ""
 
@@ -3052,7 +3052,7 @@ msgstr ""
 msgid "ویژگی‌های گروه"
 msgstr ""
 
-#: assets/js/admin-panel.js:349
+#: assets/js/admin-panel.js:384
 msgid "پاراگراف"
 msgstr ""
 
@@ -3060,7 +3060,7 @@ msgstr ""
 msgid "پاسخ"
 msgstr ""
 
-#: assets/js/admin-panel.js:25 assets/js/admin-panel.js:897
+#: assets/js/admin-panel.js:44 assets/js/admin-panel.js:933
 msgid "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 msgstr ""
 
@@ -3088,7 +3088,7 @@ msgstr ""
 msgid "پایان مقاله"
 msgstr ""
 
-#: assets/js/admin-panel.js:213
+#: assets/js/admin-panel.js:244
 msgid "پایه"
 msgstr ""
 
@@ -3100,7 +3100,7 @@ msgstr ""
 msgid "پرداخت آنلاین ووکامرس"
 msgstr ""
 
-#: assets/js/admin-panel.js:349
+#: assets/js/admin-panel.js:384
 msgid "پررنگ"
 msgstr ""
 
@@ -3124,7 +3124,7 @@ msgstr ""
 msgid "پرش به محتوا"
 msgstr ""
 
-#: assets/js/admin-panel.js:338
+#: assets/js/admin-panel.js:369
 msgid "پروتکل لینک مجاز نیست."
 msgstr ""
 
@@ -3200,15 +3200,15 @@ msgstr ""
 msgid "پیشنهادی"
 msgstr ""
 
-#: assets/js/admin-panel.js:454 inc/Admin/ThemeOptions/Typography.php:107
+#: assets/js/admin-panel.js:489 inc/Admin/ThemeOptions/Typography.php:107
 msgid "پیش‌فرض قالب"
 msgstr ""
 
-#: assets/js/admin-panel.js:403
+#: assets/js/admin-panel.js:438
 msgid "پیش‌نمایش دسکتاپ"
 msgstr ""
 
-#: assets/js/admin-panel.js:400 assets/js/admin-panel.js:403
+#: assets/js/admin-panel.js:435 assets/js/admin-panel.js:438
 msgid "پیش‌نمایش موبایل"
 msgstr ""
 
@@ -3280,7 +3280,7 @@ msgstr ""
 msgid "کالاهای منتخب"
 msgstr ""
 
-#: assets/js/admin-panel.js:213
+#: assets/js/admin-panel.js:244
 msgid "کامل"
 msgstr ""
 
@@ -3364,11 +3364,11 @@ msgstr ""
 msgid "کپی"
 msgstr ""
 
-#: assets/js/admin-panel.js:216
+#: assets/js/admin-panel.js:247
 msgid "کپی از"
 msgstr ""
 
-#: assets/js/admin-panel.js:672
+#: assets/js/admin-panel.js:707
 msgid "کپی از متن پایه"
 msgstr ""
 
@@ -3440,7 +3440,7 @@ msgstr ""
 msgid "گوی‌ها"
 msgstr ""
 
-#: assets/js/admin-panel.js:431
+#: assets/js/admin-panel.js:466
 msgid "یا فایل‌های فونت را اینجا بکشید و رها کنید. می‌توانید چند وزن/فرمت را هم‌زمان انتخاب کنید تا زیر یک نام گروه‌بندی شوند."
 msgstr ""
 

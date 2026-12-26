@@ -8,6 +8,20 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-26
+
+### Changed
+- Redesigned the Staff Operations Bale bot & daily report settings card (`inc/Staff/Panel.php`, `assets/css/admin-panel.css`) with a structured header status pill, security warning callout, 3 grouped `<fieldset>` sections, titled notification cards, humanized delivery queue items, and a clean empty state.
+- Humanized the Staff Operations activity log table (`دفتر فعالیت‌ها`) for non-technical store owners with quick filter chips (including `فقط تغییرات مهم (بدون بازدیدها)` / `hide_views=1`), relative Persian timestamps, circular user-icon/initial avatars with role labels, semantic action/category pills, and plain-Persian translations of screen IDs, option keys, plugin names, and product/order changes (retaining raw technical strings in hover tooltips).
+- Aligned all 4 Staff Operations filter bar controls at `42px` height with a single vertically centered custom SVG chevron (`::picker-icon` separated from `::-ms-expand` to prevent selector-list invalidation in Chromium).
+
+### Performance
+- Eliminated the per-request `SHOW TABLES LIKE 'wp_jaam_sessions'` query on every `init` by running physical table verification only on `after_switch_theme` (`inc/Commerce/Sessions.php`: `1.56 ms / +1 query` → `0.06 ms / 0 queries`).
+- Primed system page post caches in `Setup\Permalinks::tools()` before rendering URLs (`12.07 ms / +17 queries` → `3.59 ms / +6 queries`).
+- Wrapped static `Vazirmatn` `@font-face` fallbacks in `@supports not (font-variation-settings: normal)` and rebuilt `base.min.css`, cutting font downloads on modern browsers from 12 static+variable files to 2 variable `.woff2` files.
+- Lazy-hydrated `wpColorPicker` Iris instances, preset thumbnail `<img>` tags, and saved ID `lookup` AJAX calls in `assets/js/admin-panel.js` so hidden studio tabs and closed `<details>` rows defer work until opened (`0` Iris pickers and `0` `store/*.webp` downloads on `#brand` load).
+- Removed sticky `backdrop-filter: blur()` from `.jaam-studio .j-workbench` and `.j-bar` to eliminate Chrome scroll compositing jank, primed actor users via `cache_users()` and lazy-loaded `get_plugins()` only when plugin rows exist in `Staff\Panel::render()`, and passed explicit column formats in `Staff\Audit::log()`.
+
 ## [1.3.1] - 2026-12-26
 
 ### Changed

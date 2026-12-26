@@ -9,7 +9,7 @@ final class Sessions {
 
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {
-		add_action( 'after_switch_theme', array( self::class, 'install' ) );
+		add_action( 'after_switch_theme', static fn() => self::install( true ) );
 		add_action( 'init', array( self::class, 'install' ) );
 		// Keep Woo's native cart alive for the same window, including variation data.
 		add_filter( 'wc_session_expiration', static fn() => 90 * DAY_IN_SECONDS );
@@ -58,10 +58,10 @@ final class Sessions {
 		);
 	}
 	/** Create or migrate the required database tables. */
-	public static function install(): void {
+	public static function install( bool $verify = false ): void {
 		global $wpdb;
 		$table = $wpdb->prefix . 'jaam_sessions';
-		if ( get_option( 'jaam_session_schema' ) !== '1' || $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
+		if ( get_option( 'jaam_session_schema' ) !== '1' || ( $verify && $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) ) {
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 			dbDelta(
 				"CREATE TABLE $table (

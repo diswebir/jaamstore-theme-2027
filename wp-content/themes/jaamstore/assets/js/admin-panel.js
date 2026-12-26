@@ -5,6 +5,25 @@
   const editors = new Map();
   const dirty = new Set();
   const panel = document.querySelector('.jaam-panel');
+  const deferred = [];
+  const isVisibleField = node => !panel || (node.isConnected && !node.closest('[data-tab][hidden]') && !node.closest('details:not([open])'));
+  function whenVisible(node, fn) {
+    if (isVisibleField(node)) fn();
+    else deferred.push({ node, fn });
+  }
+  function runDeferred() {
+    for (let i = deferred.length - 1; i >= 0; i--) {
+      const item = deferred[i];
+      if (!item.node.isConnected) { deferred.splice(i, 1); continue; }
+      if (isVisibleField(item.node)) {
+        deferred.splice(i, 1);
+        item.fn();
+      }
+    }
+  }
+  document.addEventListener('toggle', event => {
+    if (event.target?.open) runDeferred();
+  }, true);
   let timer;
   function notify(message, tone = 'info', sticky = false) {
     const status = panel?.querySelector('.j-status');
@@ -77,11 +96,20 @@
         // Only the theme's built-in SVG registry is trusted markup.
         if (config.icons[key]) preview.innerHTML = config.icons[key].svg;
       } else if (url || config.images[key]) {
-        Object.assign(el(preview,'img'), {src:url || config.images[key],alt:box.querySelector('strong').textContent});
+        const src = url || config.images[key];
+        const alt = box.querySelector('strong').textContent;
+        whenVisible(box, () => {
+          if (current !== key) return;
+          preview.replaceChildren();
+          Object.assign(el(preview,'img'), {src,alt,loading:'lazy',decoding:'async'});
+        });
       } else if (key) {
-        request('lookup',{kind:'image',id:key}).then(items => {
-          if (current === key && items[key]) show(key,items[key]);
-        }).catch(() => {});
+        whenVisible(box, () => {
+          if (current !== key) return;
+          request('lookup',{kind:'image',id:key}).then(items => {
+            if (current === key && items[key]) show(key,items[key]);
+          }).catch(() => {});
+        });
       }
     }
     show(initial);
@@ -127,9 +155,12 @@
     if (value) {
       select(value,__('شناسه','jaamstore'));
       const ticket = seq;
-      request('lookup',{kind,id:value}).then(items => {
-        if (seq === ticket) select(value,items[value] || __('در دسترس نیست','jaamstore'));
-      }).catch(() => {});
+      whenVisible(box, () => {
+        if (seq !== ticket) return;
+        request('lookup',{kind,id:value}).then(items => {
+          if (seq === ticket) select(value,items[value] || __('در دسترس نیست','jaamstore'));
+        }).catch(() => {});
+      });
     }
     input.onkeydown = event => {
       if (event.key === 'Enter') event.preventDefault();
@@ -339,7 +370,11 @@
           if (type === 'count' && input.validity.valid) set(Number(input.value));
           else set(type === 'toggle' ? input.checked : input.value);
         };
-        if (type === 'color') $(input).wpColorPicker({palettes: Object.values(config.colors || {}).length ? Object.values(config.colors) : true,change:(_,ui) => set(ui.color.toString()),clear:() => set('')});
+        if (type === 'color') whenVisible(box, () => {
+          if (input.dataset.pickerReady) return;
+          input.dataset.pickerReady = '1';
+          $(input).wpColorPicker({palettes: Object.values(config.colors || {}).length ? Object.values(config.colors) : true,change:(_,ui) => set(ui.color.toString()),clear:() => set('')});
+        });
         if (type === 'spec') {
           const list = el(box,'datalist'); list.id = 'spec-'+Math.random().toString(36).slice(2);
           input.setAttribute('list',list.id);
@@ -791,6 +826,7 @@
     const active = tabs.find(t => '#'+t.dataset.tab === location.hash) || tabs[0];
     tabs.forEach(t => { t.hidden = t !== active; });
     panel.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current',String(a.hash === '#'+active.dataset.tab)));
+    runDeferred();
   }
   window.addEventListener('hashchange',navigate); navigate();
   const finder = panel.querySelector('#jaam-find'), results = panel.querySelector('#jaam-matches');

@@ -153,6 +153,14 @@ final class Permalinks {
 
 	/** Render page provisioning controls and current page URLs. */
 	public static function tools(): void {
+		$page_ids = array_values( (array) get_option( 'jaam_pages', array() ) );
+		foreach ( self::OPTIONS as $option ) {
+			$page_ids[] = get_option( $option, 0 );
+		}
+		$page_ids = array_values( array_unique( array_filter( array_map( 'intval', $page_ids ) ) ) );
+		if ( $page_ids ) {
+			_prime_post_caches( $page_ids, false, true );
+		}
 		?>
 		<div><h3><?php esc_html_e( 'برگه‌های سیستمی', 'jaamstore' ); ?></h3>
 		<p><?php esc_html_e( 'برگه‌های جدید خالی و منتشرشده خواهند بود. محتوای قبلی تغییر نمی‌کند.', 'jaamstore' ); ?></p>

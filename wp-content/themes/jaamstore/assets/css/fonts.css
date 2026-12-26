@@ -1,3 +1,4 @@
+@supports not (font-variation-settings: normal) {
 @font-face { font-family: Vazirmatn; font-display: swap; font-weight: 400; src: url(../fonts/vazirmatn/vazirmatn-arabic-400-normal.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF; }
 @font-face { font-family: Vazirmatn; font-display: swap; font-weight: 400; src: url(../fonts/vazirmatn/vazirmatn-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+2000-200B; }
 @font-face { font-family: Vazirmatn; font-display: swap; font-weight: 500; src: url(../fonts/vazirmatn/vazirmatn-arabic-500-normal.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF; }
@@ -10,6 +11,7 @@
 @font-face { font-family: Vazirmatn; font-display: swap; font-weight: 800; src: url(../fonts/vazirmatn/vazirmatn-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+2000-200B; }
 @font-face { font-family: Vazirmatn; font-display: swap; font-weight: 900; src: url(../fonts/vazirmatn/vazirmatn-arabic-900-normal.woff2) format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF; }
 @font-face { font-family: Vazirmatn; font-display: swap; font-weight: 900; src: url(../fonts/vazirmatn/vazirmatn-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+2000-200B; }
+}
 
 @supports (font-variation-settings: normal) {
 /* vazirmatn-arabic-wght-normal */

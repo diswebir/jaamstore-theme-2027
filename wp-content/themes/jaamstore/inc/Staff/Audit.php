@@ -230,7 +230,8 @@ final class Audit {
 				'kind'   => $kind,
 				'target' => absint( $target ),
 				'detail' => wp_html_excerpt( sanitize_text_field( $detail ), 490 ),
-			)
+			),
+			array( '%d', '%d', '%s', '%s', '%d', '%s' )
 		);
 	}
 
