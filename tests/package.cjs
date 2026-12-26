@@ -48,6 +48,28 @@ try {
   assert.throws(build, /Missing theme file/);
   assert.deepEqual(fs.readFileSync(output),archive);
   console.log('Package filtering, required files and preservation of the previous archive OK');
+
+  // Verify the optional companion plugin package builder with the same isolation guarantees.
+  const pluginDir = path.join(root, 'wp-content/plugins/jaamstore-orders');
+  const pluginBuilder = path.join(root, 'tools/build-plugin-zip.mjs');
+  const pluginOutput = path.join(root, 'jaamstore-orders.zip');
+  fs.copyFileSync('tools/build-plugin-zip.mjs', pluginBuilder);
+  for (const file of ['jaamstore-orders.php','LICENSE','tests/demo.php','notes.txt','demo.js.map','.cache/debug.php']) {
+    fs.mkdirSync(path.dirname(path.join(pluginDir, file)), { recursive: true });
+    fs.writeFileSync(path.join(pluginDir, file), file);
+  }
+  const buildPlugin = () => execFileSync(process.execPath, [pluginBuilder, '--out', pluginOutput], { stdio:'pipe' });
+  buildPlugin();
+  const pluginArchive = fs.readFileSync(pluginOutput);
+  const pluginFiles = execFileSync('unzip', ['-Z1', pluginOutput], { encoding:'utf8' }).trim().split('\n');
+  assert.deepEqual(pluginFiles, ['jaamstore-orders/LICENSE', 'jaamstore-orders/jaamstore-orders.php']);
+  fs.truncateSync(path.join(pluginDir, 'jaamstore-orders.php'));
+  assert.throws(buildPlugin, /Missing plugin file/);
+  assert.deepEqual(fs.readFileSync(pluginOutput), pluginArchive);
+  fs.unlinkSync(path.join(pluginDir, 'jaamstore-orders.php'));
+  assert.throws(buildPlugin, /Missing plugin file/);
+  assert.deepEqual(fs.readFileSync(pluginOutput), pluginArchive);
+  console.log('Plugin package filtering, required files and preservation of the previous archive OK');
 } finally {
   fs.rmSync(root, { recursive:true, force:true });
 }

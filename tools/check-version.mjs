@@ -92,6 +92,8 @@ const notes = notesMatch[2].trim();
 
 if (args.includes('--print')) {
   console.log(styleVersion);
+} else if (args.includes('--print-plugin')) {
+  console.log(pluginVersion);
 } else if (args.includes('--notes')) {
   console.log(notes);
 } else if (args.includes('--prerelease')) {
