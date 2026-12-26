@@ -8,20 +8,30 @@ use JaamStore\UI\Icons;
 
 /** Register the settings dashboard and its screen-specific assets. */
 final class OptionsPage {
+	/** @var list<string> */
+	private static array $hooks = array();
+
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {
 		add_action(
 			'admin_menu',
 			static function () {
-				$icon = 'data:image/svg+xml;base64,' . base64_encode( Icons::get( 'brand' ) );
-				add_menu_page( __( 'داشبورد جم استور', 'jaamstore' ), __( 'جم استور', 'jaamstore' ), 'manage_options', 'jaamstore', array( self::class, 'render' ), $icon, 58 );
-				add_submenu_page(
-					'jaamstore',
-					__( 'استودیو تنظیمات پیشرفته جم استور', 'jaamstore' ),
-					__( 'استودیو تنظیمات', 'jaamstore' ),
-					'manage_options',
-					'jaamstore-studio',
-					array( self::class, 'render_studio' ),
+				$icon        = 'data:image/svg+xml;base64,' . base64_encode( Icons::get( 'brand' ) );
+				self::$hooks = array_values(
+					array_filter(
+						array(
+							add_menu_page( __( 'داشبورد جم استور', 'jaamstore' ), __( 'جم استور', 'jaamstore' ), 'manage_options', 'jaamstore', array( self::class, 'render' ), $icon, 58 ),
+							add_submenu_page(
+								'jaamstore',
+								__( 'استودیو تنظیمات پیشرفته جم استور', 'jaamstore' ),
+								__( 'استودیو تنظیمات', 'jaamstore' ),
+								'manage_options',
+								'jaamstore-studio',
+								array( self::class, 'render_studio' ),
+							),
+						),
+						'is_string',
+					)
 				);
 			}
 		);
@@ -36,7 +46,7 @@ final class OptionsPage {
 		if ( ! $screen ) {
 			return;
 		}
-		$panel  = in_array( $hook, array( 'toplevel_page_jaamstore', 'jaamstore_page_jaamstore-studio' ), true );
+		$panel  = in_array( $hook, self::$hooks, true );
 		$swatch = str_starts_with( (string) $screen->taxonomy, 'pa_' );
 		if ( ! $swatch && ! $panel && ! ( 'post' === $screen->base && in_array( $screen->post_type, array( 'product', 'post', 'page' ), true ) )
 			&& 'product_cat' !== $screen->taxonomy ) {

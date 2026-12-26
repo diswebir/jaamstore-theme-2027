@@ -21,6 +21,9 @@
 .j-field>input:not([type=checkbox]),.j-field>textarea,.j-field>select { width:100%;max-width:none;border:1px solid #bcc1cb;border-radius:8px;padding:6px 10px; }
 .j-field>textarea { min-height:104px; }
 .j-field>input[type=checkbox] { width:20px;height:20px;margin:0; }
+.j-field.j-toggle { display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;align-self:center;gap:10px;min-height:40px; }
+.j-field.j-toggle>strong { display:inline;margin-bottom:0;line-height:1.5; }
+.j-field.j-toggle>input[type=checkbox] { flex:none;margin:0; }
 .j-field>button { margin:4px!important; }
 .j-rows,.j-group,.j-rich,.j-area,.j-badge,.j-map,#side-sortables .j-field,.form-field .j-field { grid-column:1/-1; }
 .j-row { background:#f7f8fa;border:1px solid var(--edge);border-radius:12px;margin-block:10px; }
