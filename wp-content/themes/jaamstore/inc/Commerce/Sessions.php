@@ -20,17 +20,39 @@ final class Sessions {
 				if ( ! $valid || ! self::cart() ) {
 					return $valid;
 				}
-				$target = $variation_id ? $variation_id : $id;
+				$qty = (int) $quantity;
+				if ( $qty < 1 ) {
+					wc_add_notice( __( 'تعداد انتخاب‌شده معتبر نیست.', 'jaamstore' ), 'error' );
+					return false;
+				}
+				$target  = (int) ( $variation_id ? $variation_id : $id );
+				$product = self::product( $target );
+				if ( ! $product || ! ProductAdapter::offer( $product )['canOrder'] ) {
+					wc_add_notice( __( 'این کالا در حال حاضر قابل خرید نیست.', 'jaamstore' ), 'error' );
+					return false;
+				}
+				$stock_id  = $product->get_stock_managed_by_id();
+				$total_qty = $qty;
+				$line_qty  = $qty;
 				foreach ( WC()->cart->get_cart() as $line ) {
-					if ( (int) ( \JaamStore\Meta::populated( $line['variation_id'] ) ?? $line['product_id'] ) === (int) $target ) {
-						$quantity += $line['quantity'];
+					$line_target = (int) ( \JaamStore\Meta::populated( $line['variation_id'] ) ?? $line['product_id'] );
+					if ( $line_target === $target ) {
+						$line_qty += (int) $line['quantity'];
+					}
+					$line_product = self::product( $line_target );
+					if ( $line_product && $line_product->get_stock_managed_by_id() === $stock_id ) {
+						$total_qty += (int) $line['quantity'];
 					}
 				}
-				if ( $quantity <= 20 ) {
-					return true;
+				if ( $line_qty > 20 ) {
+					wc_add_notice( __( 'حداکثر تعداد مجاز هر کالا ۲۰ عدد است', 'jaamstore' ), 'error' );
+					return false;
 				}
-				wc_add_notice( __( 'حداکثر تعداد مجاز هر کالا ۲۰ عدد است', 'jaamstore' ), 'error' );
-				return false;
+				if ( ! Orders::available_stock_ok( $product, $total_qty ) ) {
+					wc_add_notice( __( 'موجودی این کالا کافی نیست.', 'jaamstore' ), 'error' );
+					return false;
+				}
+				return true;
 			},
 			10,
 			4
@@ -216,7 +238,7 @@ final class Sessions {
 				( $qty > 1 && $p->is_sold_individually() ) ||
 				! $p->is_visible() ||
 				! ProductAdapter::offer( $p )['canOrder'] ||
-				! $p->has_enough_stock( $qty )
+				! Orders::available_stock_ok( $p, $qty )
 			) {
 				return self::error();
 			}
@@ -274,7 +296,7 @@ final class Sessions {
 			}
 			$stock            = $p->get_stock_managed_by_id();
 			$totals[ $stock ] = ( $totals[ $stock ] ?? 0 ) + $qty;
-			if ( ! $p->has_enough_stock( $totals[ $stock ] ) ) {
+			if ( ! Orders::available_stock_ok( $p, $totals[ $stock ] ) ) {
 				return self::error( __( 'موجودی کافی نیست', 'jaamstore' ) );
 			}
 		}

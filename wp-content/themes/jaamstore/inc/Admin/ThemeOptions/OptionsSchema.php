@@ -347,7 +347,7 @@ final class OptionsSchema {
 				'mode'              => array(
 					'label'   => __( 'روش ثبت سفارش', 'jaamstore' ),
 					'type'    => 'select',
-					'initial' => 'inquiry',
+					'initial' => 'online',
 					'rules'   => array(
 						'inquiry' => __( 'درخواست استعلام و تأیید تلفنی', 'jaamstore' ),
 						'online'  => __( 'پرداخت آنلاین ووکامرس', 'jaamstore' ),

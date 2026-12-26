@@ -45,11 +45,11 @@ final class Swatches {
 		return array(
 			'layout'  => array(
 				'type'    => 'select',
-				'label'   => __( 'جایگاه و طرح انتخابگر تنوع محصول', 'jaamstore' ),
-				'initial' => 'middle',
+				'label'   => __( 'طرح جعبه خرید صفحه محصول', 'jaamstore' ),
+				'initial' => 'dark',
 				'rules'   => array(
-					'middle' => __( 'طرح ۱: ستون وسط (دایره‌های فشرده + چیپ ویژگی‌ها) • پیشنهادی', 'jaamstore' ),
-					'buybox' => __( 'طرح ۲: داخل باکس خرید (دایره‌های فشرده + منوی کشویی)', 'jaamstore' ),
+					'dark'  => __( 'طرح ۲: سربرگ ذغالی شاخص (هم‌خانواده با پیشنهادهای ویژه)', 'jaamstore' ),
+					'split' => __( 'طرح ۳: دوکارت مجزا (خرید + کارت مشاوره کرم‌طلایی)', 'jaamstore' ),
 				),
 			),
 			'default' => array(

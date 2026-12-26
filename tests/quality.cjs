@@ -199,3 +199,45 @@ qi('.jaam-picker-reset').click();
 assert.equal(imgQtyChanged,true,'panelReset notifies quantity stepper');
 imgWin.close();
 console.log('Middle-column picker panel (Proposal 1), chips, mirror select, empty guard, img.onerror tip, reset qty sync OK');
+// Buy-box Designs 2 & 3 (dark / split): chips for non-swatch attributes + live stock pill/bar/discount updates and reset.
+const {window:bbWin} = new JSDOM(`<div class="detail-layout" data-buy-box="dark">
+<aside class="summary buy-box bb-dark">
+<span data-bb-price-label>قیمت روز</span>
+<span class="bb-stock-pill is-ok" data-bb-stock-pill><i></i><span>موجود</span></span>
+<span class="bb-disc-badge" data-bb-disc hidden></span>
+<div class="price detail-price">base</div>
+<div class="bb-stock-bar is-ok" data-bb-stock-bar><i style="width:100%"></i></div>
+<div class="jaam-color-data" data-key="pa_color"></div>
+<form class="variations_form"><table class="variations"><tbody>
+<tr><th class="label"><label for="d_color">رنگ</label></th><td class="value"><select id="d_color" name="attribute_pa_color"><option value="">choose</option><option value="black">مشکی</option></select></td></tr>
+<tr><th class="label"><label for="d_mem">حافظه</label></th><td class="value"><select id="d_mem" name="attribute_pa_mem"><option value="">choose</option><option value="128">۱۲۸ گیگ</option><option value="256">۲۵۶ گیگ</option></select></td></tr>
+</tbody></table><input name="variation_id"><div class="single_variation"></div><button class="single_add_to_cart_button"></button><a class="reset_variations">پاک کردن</a></form></aside></div>`,{runScripts:'outside-only'});
+const qd = q=>bbWin.document.querySelector(q);
+qd('.jaam-color-data').dataset.colors=JSON.stringify([{title:'مشکی',color:'#242630'}]);
+qd('.jaam-color-data').dataset.config=JSON.stringify({layout:'dark',default:'auto',shape:'round',size:'medium',stock:'show',summary:true,clear:true,attributes:{
+  attribute_pa_color:{kind:'auto',label:'رنگ',options:{}},
+  attribute_pa_mem:{kind:'auto',label:'حافظه',options:{}}
+}});
+qd('form').dataset.product_variations=JSON.stringify([
+  {...variant,attributes:{attribute_pa_color:'black',attribute_pa_mem:'128'},variation_id:401,price_html:'57M',jaam_stock_tone:'low',jaam_stock_qty:2,jaam_stock_label:'تنها ۲ عدد',jaam_discount:8}
+]);
+bbWin.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/variations.js','utf8'));
+assert.equal(qd('[name=attribute_pa_mem]').hidden,true,'non-swatch <=6 auto attribute renders as chips in dark/split buy box');
+assert.equal(qd('.color-options.is-chips button').textContent,'۱۲۸ گیگ');
+qd('.color-options.has-swatches button').click();
+qd('.color-options.is-chips button').click();
+assert.equal(qd('[data-bb-stock-pill]').className,'bb-stock-pill is-low');
+assert.equal(qd('[data-bb-stock-pill] span').textContent,'تنها ۲ عدد');
+assert.equal(qd('[data-bb-disc]').hidden,false);
+assert.equal(qd('[data-bb-disc]').textContent,'−۸٪');
+assert.equal(qd('[data-bb-stock-bar]').className,'bb-stock-bar is-low');
+assert.ok(qd('.color-options.has-swatches .jaam-swatch-check'),'centered checkmark rendered inside swatch');
+assert.equal(qd('.color-options.has-swatches .jaam-swatch-tip bdi').textContent,'مشکی');
+assert.equal(qd('.color-options.has-swatches .jaam-tip-sub').textContent,'موجود');
+assert.ok(qd('.jaam-swatch-pill .jaam-pill-dot'),'active color pill dot rendered in header');
+assert.ok(qd('th.label .reset_variations.jaam-inline-clear'),'inline clear button moved to attribute header');
+qd('.reset_variations').click();
+assert.equal(qd('[data-bb-stock-pill] span').textContent,'موجود');
+assert.equal(qd('[data-bb-disc]').hidden,true);
+bbWin.close();
+console.log('Buy-box dark/split chips, live stock pill/bar, discount badge and reset OK');

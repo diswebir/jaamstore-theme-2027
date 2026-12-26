@@ -7,8 +7,8 @@ use JaamStore\UI\Icons;
 <div class="drawer-body"><div class="drawer-shortcuts"><?php Shell::menu( 'mobile_shortcuts' ); ?></div>
 <?php foreach ( $args['groups'] as $group ) : ?>
 <div class="drawer-group"><button aria-expanded="false"><?php echo wp_kses( Icons::get( $group['icon'] ), \JaamStore\UI\Icons::allowed() ), esc_html( $group['title'] ), wp_kses( Icons::get( 'chevron-down' ), \JaamStore\UI\Icons::allowed() ); ?></button>
-<div class="drawer-child" hidden><a href="<?php echo esc_url( $group['url'] ); ?>"><?php echo esc_html( \JaamStore\Meta::populated( $group['heading'] ?? '' ) ?? ( __( 'مشاهده همه', 'jaamstore' ) . ' ' . $group['title'] ) ); ?></a>
-	<?php get_template_part( 'template-parts/navigation/columns', null, $group ); ?></div></div>
+<div class="drawer-child<?php echo 'promo-support' === ( $group['style'] ?? '' ) ? ' is-contact' : ''; ?>" hidden><a href="<?php echo esc_url( $group['url'] ); ?>"><span><?php echo esc_html( \JaamStore\Meta::populated( $group['heading'] ?? '' ) ?? ( __( 'مشاهده همه', 'jaamstore' ) . ' ' . $group['title'] ) ); ?></span><?php echo wp_kses( Icons::get( 'arrow-left', 16 ), Icons::allowed() ); ?></a>
+	<?php get_template_part( 'template-parts/navigation/columns', null, $group + array( 'drawer' => true ) ); ?></div></div>
 <?php endforeach; ?>
 <h3><?php esc_html_e( 'خدمات مشتریان', 'jaamstore' ); ?></h3><div class="drawer-services"><?php Shell::menu( 'footer_service', array(), true ); ?></div>
 <?php Shell::support_banner(); ?></div></div></dialog>

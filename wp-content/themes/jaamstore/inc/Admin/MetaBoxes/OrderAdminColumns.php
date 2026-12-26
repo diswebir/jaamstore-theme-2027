@@ -15,8 +15,9 @@ final class OrderAdminColumns {
 			add_filter(
 				"manage_{$screen}_columns",
 				static fn( $cols ) => ( is_array( $cols ) ? $cols : array() ) + array(
-					'jaam_code'   => __( 'کد پیگیری جم استور', 'jaamstore' ),
-					'jaam_mobile' => __( 'موبایل مشتری', 'jaamstore' ),
+					'jaam_code'     => __( 'کد پیگیری جم استور', 'jaamstore' ),
+					'jaam_mobile'   => __( 'موبایل مشتری', 'jaamstore' ),
+					'jaam_codemeli' => __( 'کد ملی خریدار', 'jaamstore' ),
 				),
 			);
 		}
@@ -27,7 +28,7 @@ final class OrderAdminColumns {
 			add_action(
 				$hook,
 				static function ( $column, $item ) {
-					if ( ! in_array( $column, array( 'jaam_code', 'jaam_mobile' ), true ) ) {
+					if ( ! in_array( $column, array( 'jaam_code', 'jaam_mobile', 'jaam_codemeli' ), true ) ) {
 						return;
 					}
 					$order = is_object( $item ) ? $item : wc_get_order( $item );
@@ -36,9 +37,12 @@ final class OrderAdminColumns {
 					}
 					if ( 'jaam_code' === $column ) {
 						echo esc_html( $order->get_meta( Orders::META ) );
+					} elseif ( 'jaam_codemeli' === $column ) {
+						$code = Orders::normalize_national_code( (string) $order->get_meta( Orders::CODEMELI_META ) );
+						echo '' !== $code ? '<bdi dir="ltr">' . esc_html( $code ) . '</bdi>' : '—';
 					} else {
 						printf(
-							'<a href="%s">%s</a>',
+							'<a href="%s"><bdi dir="ltr">%s</bdi></a>',
 							esc_url( 'tel:' . $order->get_billing_phone() ),
 							esc_html( $order->get_billing_phone() ),
 						);
@@ -48,12 +52,13 @@ final class OrderAdminColumns {
 				2,
 			);
 		}
-		// Register CPT and HPOS tracking-code meta search directly inside the theme.
+		// Register CPT and HPOS tracking-code and national-ID meta search directly inside the theme.
 		foreach (
 			array( 'woocommerce_shop_order_search_fields', 'woocommerce_order_table_search_query_meta_keys' )
 			as $hook
 		) {
 			add_filter( $hook, array( self::class, 'search_fields' ) );
+			add_filter( $hook, array( self::class, 'codemeli_search_fields' ) );
 		}
 		add_filter( 'woocommerce_shop_order_search_results', array( self::class, 'cpt_search_results' ), 10, 3 );
 		add_filter( 'woocommerce_hpos_admin_search_filters', array( self::class, 'admin_search_filters' ) );
@@ -75,6 +80,19 @@ final class OrderAdminColumns {
 		$fields = is_array( $keys ) ? $keys : array();
 		if ( ! in_array( Orders::META, $fields, true ) ) {
 			$fields[] = Orders::META;
+		}
+		return $fields;
+	}
+
+	/**
+	 * Append the national-ID meta key separately so existing tracking-field unit contracts remain intact.
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	public static function codemeli_search_fields( mixed $keys ): array {
+		$fields = is_array( $keys ) ? $keys : array();
+		if ( ! in_array( Orders::CODEMELI_META, $fields, true ) ) {
+			$fields[] = Orders::CODEMELI_META;
 		}
 		return $fields;
 	}

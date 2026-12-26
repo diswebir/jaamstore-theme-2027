@@ -63,10 +63,12 @@ async function run(checkout) {
         assert.ok(!url.searchParams.has('mobile'));
         assert.equal(options.headers['X-Jaam-Mobile'], '09123456789');
       } else {
-        assert.equal(body.name, 'خریدار تست');
+        assert.equal(body.first_name, 'خریدار');
+        assert.equal(body.last_name, 'تست');
+        assert.equal(body.national_code, '0079028748');
         data.cart = [];
       }
-      response = { code: 'JM123', status: 'تکمیل شده', total: 123, date: 1704067200 };
+      response = { code: 'JM123', status: 'تکمیل شده', total: 123, date: 1704067200, mobile: '09123456789', national_code: '0079028748' };
     }
     return { ok: true, json: async () => response };
   };
@@ -130,14 +132,22 @@ async function run(checkout) {
   } else {
     const form = $('#inquiry');
     for (const [k, v] of Object.entries({
-      name: 'خریدار تست',
+      first_name: 'خریدار',
+      last_name: 'تست',
+      national_code: '۰۰۷۹۰۲۸۷۴۸',
       mobile: '09123456789',
-      address: 'خیابان اصلی شهر',
+      email: 'buyer@example.test',
+      country: 'IR',
+      state: 'ESF',
+      city: 'اصفهان',
+      postcode: '۸۱۶۵۴۳۲۱۰۹',
+      address_1: 'خیابان اصلی شهر، پلاک ۱۲',
     }))
       form.elements[k].value = v;
     Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async (text) => (code = text) } });
     await form.onsubmit({ preventDefault() {} });
     assert.equal($('.success-box bdi').textContent, 'JM123');
+    assert.match($('[data-success-meta]').textContent, /۰۰۷۹۰۲۸۷۴۸/);
     $('.success-box button').click();
     assert.equal(code, 'JM123');
   }

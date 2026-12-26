@@ -33,6 +33,9 @@ final class ProductIndex {
 		foreach ( array( 'woocommerce_product_set_stock', 'woocommerce_variation_set_stock' ) as $hook ) {
 			add_action( $hook, static fn( $product ) => self::queue( $product->get_id() ) );
 		}
+		foreach ( array( 'woocommerce_reduce_order_stock', 'woocommerce_restore_order_stock' ) as $hook ) {
+			add_action( $hook, array( self::class, 'on_order_stock_change' ) );
+		}
 		add_action(
 			'set_object_terms',
 			static function ( $id, $terms, $tt_ids, $taxonomy ) {
@@ -181,6 +184,39 @@ final class ProductIndex {
 		}
 	}
 
+	/** Clear product/variation caches and sync parent variable status right after stock reduction or restoration. */
+	public static function on_order_stock_change( mixed $order ): void {
+		if ( ! ( $order instanceof \WC_Order ) ) {
+			return;
+		}
+		$parents = array();
+		foreach ( $order->get_items() as $item ) {
+			if ( ! ( $item instanceof \WC_Order_Item_Product ) ) {
+				continue;
+			}
+			$product_id   = (int) $item->get_product_id();
+			$variation_id = (int) $item->get_variation_id();
+			if ( $variation_id > 0 && function_exists( 'wc_delete_product_transients' ) ) {
+				wc_delete_product_transients( $variation_id );
+			}
+			if ( $product_id > 0 ) {
+				if ( function_exists( 'wc_delete_product_transients' ) ) {
+					wc_delete_product_transients( $product_id );
+				}
+				if ( $variation_id > 0 ) {
+					$parents[ $product_id ] = true;
+				}
+				self::queue( $product_id );
+			}
+		}
+		foreach ( array_keys( $parents ) as $parent_id ) {
+			$parent = wc_get_product( $parent_id );
+			if ( $parent instanceof \WC_Product_Variable && ! $parent->managing_stock() ) {
+				\WC_Product_Variable::sync_stock_status( $parent, true );
+			}
+		}
+	}
+
 	/** Refresh or remove a single product projection. */
 	public static function sync( int $id ): void {
 		if ( ! function_exists( 'wc_get_product' ) ) {
@@ -193,6 +229,9 @@ final class ProductIndex {
 		$product = wc_get_product( $id );
 		if ( ! $product ) {
 			return;
+		}
+		if ( $product->is_type( 'variable' ) && function_exists( 'wc_delete_product_transients' ) ) {
+			wc_delete_product_transients( $id );
 		}
 		$data  = ProductAdapter::card( $product );
 		$parts = array(

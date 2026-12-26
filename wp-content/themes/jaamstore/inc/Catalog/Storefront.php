@@ -258,6 +258,71 @@ final class Storefront {
 	}
 
 	/**
+	 * Extract structured warranty duration/type lines from product meta and attributes.
+	 *
+	 * @param array<string,mixed> $card
+	 * @return list<array{label:string,value:string}>
+	 */
+	public static function warranty_lines( array $card ): array {
+		$lines    = array();
+		$seen     = array();
+		$push     = static function ( string $label, string $value ) use ( &$lines, &$seen ): void {
+			$clean_val = trim( (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', html_entity_decode( wp_strip_all_tags( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+			if ( '' === $clean_val ) {
+				return;
+			}
+			$fa_val = Normalizer::fa( $clean_val );
+			$norm   = mb_strtolower( $fa_val, 'UTF-8' );
+			if ( isset( $seen[ $norm ] ) ) {
+				return;
+			}
+			$seen[ $norm ] = true;
+			$shown_label   = ( 'گارانتی' === $label && 1 === preg_match( '/^گارانتی(?:\s|:|$)/u', $fa_val ) ) ? '' : $label;
+			$lines[]       = array(
+				'label' => $shown_label,
+				'value' => $fa_val,
+			);
+		};
+		$duration = '';
+		$type     = '';
+		$general  = '';
+		foreach ( is_array( $card['groups'] ?? null ) ? $card['groups'] : array() as $rows ) {
+			if ( ! is_array( $rows ) ) {
+				continue;
+			}
+			foreach ( $rows as $key => $val ) {
+				if ( ! is_string( $key ) || ! is_scalar( $val ) ) {
+					continue;
+				}
+				$val_str = trim( (string) $val );
+				if ( '' === $val_str ) {
+					continue;
+				}
+				if ( '' === $duration && 1 === preg_match( '/(?:مدت|زمان).*(?:گارانتی|ضمانت)/iu', $key ) ) {
+					$duration = $val_str;
+				} elseif ( '' === $type && 1 === preg_match( '/نوع.*(?:گارانتی|ضمانت)/iu', $key ) ) {
+					$type = $val_str;
+				} elseif ( '' === $general && 1 === preg_match( '/گارانتی|ضمانت|warranty/iu', $key ) ) {
+					$general = $val_str;
+				}
+			}
+		}
+		if ( '' !== $duration ) {
+			$push( __( 'مدت گارانتی', 'jaamstore' ), $duration );
+		}
+		if ( '' !== $type ) {
+			$push( __( 'نوع گارانتی', 'jaamstore' ), $type );
+		}
+		if ( ! $lines && '' !== $general ) {
+			$push( __( 'گارانتی', 'jaamstore' ), $general );
+		}
+		if ( ! empty( $card['warranty'] ) && is_string( $card['warranty'] ) ) {
+			$push( __( 'گارانتی', 'jaamstore' ), $card['warranty'] );
+		}
+		return array_slice( $lines, 0, 2 );
+	}
+
+	/**
 	 * Compute the highest discount percentage among active variations (or simple price).
 	 */
 	public static function discount_percent( \WC_Product $product, int $regular = 0, int $price = 0 ): int {

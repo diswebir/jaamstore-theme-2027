@@ -43,6 +43,7 @@ class WC_Product {
     public function get_regular_price(){ return $this->price; }
     public function get_price(){ return $this->price; }
     public function is_purchasable(){ return true; }
+    public function get_children(){ return []; }
     public function get_variation_prices($display){ return ['price'=>[2=>100,3=>230,4=>280]]; }
     public function get_attributes(){ return array_map(fn($key)=>new WC_Product_Attribute($key),array_keys($this->values)); }
     public function get_attribute($key){ return $this->values[$key]; }

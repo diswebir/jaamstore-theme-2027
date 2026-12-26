@@ -118,14 +118,36 @@ $price = $product->get_regular_price();
 $product->set_regular_price('890');
 $product->save();
 $expect($call('state')->get_data()['cart'][0]['product']['price'] === 89, 'live price');
+$options = get_option(OptionsSchema::KEY, []);
+$expect(jaam_settings('orders')['mode'] === 'online', 'default orders mode is online');
+$normalizedPost = apply_filters('woocommerce_checkout_posted_data', [
+    'billing__codemeli' => '۰۰۷۹۰۲۸۷۴۸',
+    'billing_phone'     => '۰۹۱۲۳۴۵۶۷۸۹',
+    'billing_postcode'  => '۸۱۶۵۴-۳۲۱۰۹',
+    'shipping_postcode' => '۱۹۹۹۹ ۹۹۹۹۹',
+]);
+$expect($normalizedPost['billing__codemeli'] === '0079028748' && $normalizedPost['billing_phone'] === '09123456789' && $normalizedPost['billing_postcode'] === '8165432109' && $normalizedPost['shipping_postcode'] === '1999999999', 'normalize Persian digits in WC checkout posted data');
+update_user_meta($admin, Orders::CODEMELI_USER_META, '۰۰۷۹۰۲۸۷۴۸');
+$expect(apply_filters('woocommerce_checkout_get_value', '', Orders::CODEMELI_USER_META) === '0079028748', 'prefill national ID in WC checkout');
+update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'inquiry']] + $options);
 $customer = [
-    'name' => 'مشتری آزمایشی',
+    'first_name' => 'مشتری',
+    'last_name' => 'آزمایشی',
+    'national_code' => '۰۰۷۹۰۲۸۷۴۸',
     'mobile' => '۰۹۱۲۳۴۵۶۷۸۹',
-    'address' => 'تهران، خیابان آزمون، پلاک ۱۲',
+    'email' => 'customer@example.test',
+    'country' => 'IR',
+    'state' => 'THR',
+    'city' => 'تهران',
+    'postcode' => '۱۹۹۹۹۹۹۹۹۹',
+    'address_1' => 'تهران، خیابان آزمون، پلاک ۱۲',
 ];
-foreach (['name' => '', 'mobile' => '091', 'address' => 'x'] as $k => $v) {
+foreach (['first_name' => '', 'national_code' => '1111111111', 'mobile' => '091', 'postcode' => '123', 'address_1' => 'x'] as $k => $v) {
     $expect($call('orders', [$k => $v] + $customer)->get_status() === 400, 'invalid ' . $k);
 }
+wp_set_current_user(0);
+$expect($call('orders', $customer)->get_status() === 401, 'guest order submit requires login');
+wp_set_current_user($admin);
 $product->set_stock_status('outofstock');
 $product->save();
 $expect($call('orders', $customer)->get_status() === 400, 'unavailable');
@@ -140,7 +162,7 @@ update_option($lock, (string)(time()-100));
 $response = $call('orders', $customer);
 $result = $response->get_data();
 $expect($response->get_status() === 201, 'create ' . wp_json_encode($result));
-$expect(str_starts_with($result['code'], 'JM') && WC()->cart->is_empty(), 'code and clear');
+$expect(str_starts_with($result['code'], 'JM') && ($result['national_code'] ?? '') === '0079028748' && WC()->cart->is_empty(), 'code, national id and clear');
 $owner = get_option($lock);
 $expect(is_string($owner) && str_contains($owner,':'), 'expired lease recovered without Cron');
 do_action('jaam_order_unlock',$lock,$oldOwner);
@@ -167,7 +189,6 @@ $expect(
     in_array(Orders::META, apply_filters('woocommerce_shop_order_search_fields', []), true),
     'legacy search',
 );
-$options = get_option(OptionsSchema::KEY, []);
 update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'online']] + $options);
 $expect($call('orders', $customer)->get_status() === 409, 'online guard');
 $checkout = static fn() => true;
@@ -215,13 +236,68 @@ foreach ([1.0, $total - 1.0] as $index => $amount) {
 $expect($paid->has_status('refunded') && !str_contains($thankYou($paid,$paid->get_order_key()),'code-box'),
     'fully refunded order no longer renders a payment success code');
 $paid->delete(true);
-update_option(OptionsSchema::KEY, $options);
+// Store API checkout bypass guards (403 logged-in, 401 guest, 409 inquiry).
+update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'online']] + $options);
+$storeReq = new WP_REST_Request('POST', '/wc/store/v1/checkout');
+$expect(rest_do_request($storeReq)->get_status() === 403, 'Store API checkout blocked for logged-in user');
+wp_set_current_user(0);
+$expect(rest_do_request($storeReq)->get_status() === 401, 'Store API checkout blocked for guest');
+update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'inquiry']] + $options);
+$expect(rest_do_request($storeReq)->get_status() === 409, 'Store API checkout blocked in inquiry mode');
+wp_set_current_user($admin);
+update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'online']] + $options);
+// Zero-total / missing-gateway bypass blocked on classic checkout validation.
+$wcErr = new WP_Error();
+WC()->cart->empty_cart();
+Orders::validate_wc_checkout([
+    'billing_country' => 'IR',
+    'billing_phone' => '09123456789',
+    'billing_postcode' => '8165432109',
+    'payment_method' => '',
+], $wcErr);
+$expect(in_array('jaam_payment_required', $wcErr->get_error_codes(), true), 'zero-total checkout rejected');
+// Stock reduction idempotency & cancellation restore on a managed simple product.
+$stockProduct = new WC_Product_Simple();
+$stockProduct->set_name('آزمون موجودی');
+$stockProduct->set_status('publish');
+$stockProduct->set_regular_price('50000');
+$stockProduct->set_manage_stock(true);
+$stockProduct->set_stock_quantity(3);
+$stockProduct->set_backorders('no');
+$stockPid = $stockProduct->save();
+try {
+    $sOrder = wc_create_order(['customer_id' => $admin]);
+    $sOrder->add_product(wc_get_product($stockPid), 2);
+    $sOrder->calculate_totals();
+    $sOrder->payment_complete('tx-stock-1');
+    $expect((int) wc_get_product($stockPid)->get_stock_quantity() === 1, 'payment reduces stock by qty');
+    $sOrder = wc_get_order($sOrder->get_id());
+    $sOrder->payment_complete('tx-stock-1');
+    $expect((int) wc_get_product($stockPid)->get_stock_quantity() === 1, 'repeated payment_complete never double reduces stock');
+    $sOrder->update_status('cancelled');
+    $expect((int) wc_get_product($stockPid)->get_stock_quantity() === 3, 'cancellation restores stock');
+    $sOrder->delete(true);
+} finally {
+    wp_delete_post($stockPid, true);
+}
+ob_start();
+get_template_part('page-templates/template-checkout');
+$onlineLoggedIn = ob_get_clean();
+$expect(str_contains($onlineLoggedIn, 'woocommerce-checkout') && !str_contains($onlineLoggedIn, 'id="inquiry"') && !str_contains($onlineLoggedIn, 'success-box'), 'online logged-in checkout renders WC checkout without inquiry/success box');
+wp_set_current_user(0);
+ob_start();
+get_template_part('page-templates/template-checkout');
+$onlineGuest = ob_get_clean();
+$expect(str_contains($onlineGuest, 'checkout-auth-card') && !str_contains($onlineGuest, 'form class="checkout woocommerce-checkout"'), 'online guest checkout enforces login gate');
+wp_set_current_user($admin);
+update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'inquiry']] + $options);
 $markup = '';
 foreach (['compare', 'wishlist', 'cart', 'checkout', 'tracing', 'account'] as $page) {
     ob_start();
     get_template_part('page-templates/template-' . $page);
     $markup .= ob_get_clean();
 }
+update_option(OptionsSchema::KEY, $options);
 foreach (
     [
         'id="comparison"',

@@ -6,10 +6,30 @@ use JaamStore\Catalog\{Normalizer, ProductAdapter};
 /** Create and track customer orders through WooCommerce CRUD. */
 final class Orders {
 
-	public const META = '_jaam_tracking';
+	public const META               = '_jaam_tracking';
+	public const CODEMELI_META      = '_billing__codemeli';
+	public const CODEMELI_USER_META = 'billing__codemeli';
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {
 		add_action( 'jaam_order_unlock', array( self::class, 'unlock' ), 10, 2 );
+		add_filter( 'woocommerce_billing_fields', array( self::class, 'billing_fields' ) );
+		add_filter( 'woocommerce_checkout_get_value', array( self::class, 'checkout_prefill_value' ), 10, 2 );
+		add_filter( 'woocommerce_checkout_posted_data', array( self::class, 'normalize_checkout_posted_data' ) );
+		add_filter( 'rest_pre_dispatch', array( self::class, 'guard_store_api_checkout' ), 10, 3 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( self::class, 'guard_store_api_order' ) );
+		add_action( 'woocommerce_check_cart_items', array( self::class, 'validate_cart_items' ) );
+		add_action( 'woocommerce_checkout_process', array( self::class, 'validate_wc_codemeli' ) );
+		add_action( 'woocommerce_after_checkout_validation', array( self::class, 'validate_wc_checkout' ), 20, 2 );
+		add_action( 'woocommerce_before_pay_action', array( self::class, 'validate_order_pay' ) );
+		add_action( 'woocommerce_after_save_address_validation', array( self::class, 'validate_address_codemeli' ), 10, 4 );
+		add_action( 'woocommerce_checkout_create_order', array( self::class, 'attach_wc_order_codemeli' ), 10, 2 );
+		add_action( 'woocommerce_checkout_update_customer', array( self::class, 'save_wc_customer_codemeli' ), 10, 2 );
+		add_action( 'woocommerce_customer_save_address', array( self::class, 'save_address_codemeli' ), 10, 2 );
+		add_filter( 'woocommerce_thankyou_order_received_text', array( self::class, 'thankyou_received_text' ), 10, 2 );
+		add_action( 'woocommerce_order_details_after_customer_details', array( self::class, 'render_order_buyer_meta' ) );
+		add_action( 'woocommerce_admin_order_data_after_billing_address', array( self::class, 'render_admin_order_buyer_meta' ) );
+		add_action( 'woocommerce_email_customer_details', array( self::class, 'render_email_buyer_meta' ), 25, 4 );
+		add_filter( 'woocommerce_registration_redirect', array( self::class, 'registration_redirect' ) );
 		add_action(
 			'init',
 			static function () {
@@ -72,11 +92,19 @@ final class Orders {
 			static function ( $id ) {
 				$order = wc_get_order( $id );
 				$key   = \JaamStore\PublicQuery::values()['key'] ?? '';
-				if ( $order && '' !== $key && $order->is_paid() && $order->key_is_valid( $key ) ) {
-					echo '<p class="code-box">' . esc_html__( 'کد پیگیری:', 'jaamstore' ) . ' ', esc_html( self::code( $order ) ), '</p>';
+				if ( $order instanceof \WC_Order && '' !== $key && $order->is_paid() && $order->key_is_valid( $key ) ) {
+					$tracking_code = self::code( $order );
+					printf(
+						'<div class="code-box"><span>%s</span><bdi dir="ltr">%s</bdi><button type="button" data-copy-code="%s">%s</button></div>',
+						esc_html__( 'کد پیگیری:', 'jaamstore' ),
+						esc_html( $tracking_code ),
+						esc_attr( $tracking_code ),
+						esc_html( jaam_label( 'customer', 'copy' ) )
+					);
 				}
 			}
 		);
+		add_action( 'woocommerce_thankyou', array( self::class, 'render_thankyou_actions' ), 20 );
 	}
 	/** Issue an order tracking code or reuse the existing one. */
 	public static function code( \WC_Order $order ): string {
@@ -94,6 +122,530 @@ final class Orders {
 			'0',
 			preg_replace( '/[\s()-]/', '', Normalizer::latin( $value ) ),
 		);
+	}
+	/** Normalize an Iranian national ID string to ASCII digits only. */
+	public static function normalize_national_code( string $value ): string {
+		return (string) preg_replace( '/[\s-]+/', '', Normalizer::latin( trim( $value ) ) );
+	}
+	/** Validate an Iranian 10-digit national ID using the mod-11 check digit. */
+	public static function valid_national_code( string $value ): bool {
+		$code = self::normalize_national_code( $value );
+		if ( ! preg_match( '/^\d{10}$/D', $code ) || preg_match( '/^(\d)\1{9}$/D', $code ) ) {
+			return false;
+		}
+		$sum = 0;
+		for ( $i = 0; $i < 9; $i++ ) {
+			$sum += ( (int) $code[ $i ] ) * ( 10 - $i );
+		}
+		$rem   = $sum % 11;
+		$check = (int) $code[9];
+		return ( $rem < 2 && $check === $rem ) || ( $rem >= 2 && 11 - $rem === $check );
+	}
+	/**
+	 * Read pre-filled WooCommerce billing/delivery values and Iranian national ID for a user.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function customer_profile( int $user_id ): array {
+		$base_country = function_exists( 'WC' ) && WC()->countries ? (string) WC()->countries->get_base_country() : 'IR';
+		$base_state   = function_exists( 'WC' ) && WC()->countries ? (string) WC()->countries->get_base_state() : 'ESF';
+		$profile      = array(
+			'first_name'    => '',
+			'last_name'     => '',
+			'national_code' => '',
+			'mobile'        => '',
+			'email'         => '',
+			'company'       => '',
+			'country'       => '' !== $base_country ? $base_country : 'IR',
+			'state'         => '' !== $base_state ? $base_state : 'ESF',
+			'city'          => '',
+			'postcode'      => '',
+			'address_1'     => '',
+			'address_2'     => '',
+		);
+		if ( $user_id <= 0 ) {
+			return $profile;
+		}
+		$user = get_userdata( $user_id );
+		if ( class_exists( '\WC_Customer' ) ) {
+			$customer                 = new \WC_Customer( $user_id );
+			$profile['first_name']    = trim( (string) ( $customer->get_billing_first_name() ? $customer->get_billing_first_name() : ( $user ? $user->first_name : '' ) ) );
+			$profile['last_name']     = trim( (string) ( $customer->get_billing_last_name() ? $customer->get_billing_last_name() : ( $user ? $user->last_name : '' ) ) );
+			$profile['company']       = trim( (string) $customer->get_billing_company() );
+			$profile['country']       = trim( (string) ( $customer->get_billing_country() ? $customer->get_billing_country() : $profile['country'] ) );
+			$profile['state']         = trim( (string) ( $customer->get_billing_state() ? $customer->get_billing_state() : ( 'IR' === $profile['country'] ? $profile['state'] : '' ) ) );
+			$profile['city']          = trim( (string) $customer->get_billing_city() );
+			$profile['postcode']      = trim( (string) $customer->get_billing_postcode() );
+			$profile['address_1']     = trim( (string) $customer->get_billing_address_1() );
+			$profile['address_2']     = trim( (string) $customer->get_billing_address_2() );
+			$profile['mobile']        = trim( (string) $customer->get_billing_phone() );
+			$profile['email']         = trim( (string) ( $customer->get_billing_email() ? $customer->get_billing_email() : ( $user ? $user->user_email : '' ) ) );
+			$profile['national_code'] = self::normalize_national_code( (string) $customer->get_meta( self::CODEMELI_USER_META ) );
+		}
+		if ( '' === $profile['national_code'] ) {
+			$profile['national_code'] = self::normalize_national_code( (string) get_user_meta( $user_id, self::CODEMELI_USER_META, true ) );
+		}
+		if ( '' === $profile['mobile'] ) {
+			foreach ( array( 'mobits_mobile_number', 'mobits_mobile' ) as $meta_key ) {
+				$fallback_mobile = self::phone( (string) get_user_meta( $user_id, $meta_key, true ) );
+				if ( '' !== $fallback_mobile ) {
+					$profile['mobile'] = $fallback_mobile;
+					break;
+				}
+			}
+		}
+		return $profile;
+	}
+	/**
+	 * Add Iranian national ID to WooCommerce native billing checkout and My Account address forms.
+	 *
+	 * @param array<string,array<string,mixed>> $fields
+	 * @return array<string,array<string,mixed>>
+	 */
+	public static function billing_fields( array $fields ): array {
+		$fields[ self::CODEMELI_USER_META ] = array(
+			'label'       => __( 'کد ملی', 'jaamstore' ),
+			'placeholder' => __( 'کد ملی ۱۰ رقمی', 'jaamstore' ),
+			'required'    => true,
+			'type'        => 'text',
+			'class'       => array( 'form-row-wide' ),
+			'priority'    => 25,
+			'maxlength'   => 10,
+			'clear'       => true,
+			'input_class' => array( 'ltr-input' ),
+		);
+		return $fields;
+	}
+	/** Pre-fill national ID and fallback mobile number on native WooCommerce checkout. */
+	public static function checkout_prefill_value( mixed $value, string $input ): mixed {
+		if ( ! is_user_logged_in() || ( null !== $value && '' !== $value ) ) {
+			return $value;
+		}
+		$uid = get_current_user_id();
+		if ( self::CODEMELI_USER_META === $input ) {
+			$code = self::normalize_national_code( (string) get_user_meta( $uid, self::CODEMELI_USER_META, true ) );
+			return '' !== $code ? $code : $value;
+		}
+		if ( 'billing_phone' === $input ) {
+			foreach ( array( 'mobits_mobile_number', 'mobits_mobile' ) as $meta_key ) {
+				$mobile = self::phone( (string) get_user_meta( $uid, $meta_key, true ) );
+				if ( '' !== $mobile ) {
+					return $mobile;
+				}
+			}
+		}
+		return $value;
+	}
+	/**
+	 * Normalize Persian/Arabic digits in WooCommerce checkout fields before validation.
+	 *
+	 * @param array<string,mixed> $data
+	 * @return array<string,mixed>
+	 */
+	public static function normalize_checkout_posted_data( array $data ): array {
+		if ( isset( $data[ self::CODEMELI_USER_META ] ) && is_scalar( $data[ self::CODEMELI_USER_META ] ) ) {
+			$data[ self::CODEMELI_USER_META ] = self::normalize_national_code( (string) $data[ self::CODEMELI_USER_META ] );
+		}
+		if ( isset( $data['billing_phone'] ) && is_scalar( $data['billing_phone'] ) ) {
+			$data['billing_phone'] = self::phone( (string) $data['billing_phone'] );
+		}
+		foreach ( array( 'billing_postcode', 'shipping_postcode' ) as $key ) {
+			if ( isset( $data[ $key ] ) && is_scalar( $data[ $key ] ) ) {
+				$data[ $key ] = (string) preg_replace( '/[\s-]+/', '', Normalizer::latin( trim( (string) $data[ $key ] ) ) );
+			}
+		}
+		return $data;
+	}
+	/** Check purchasable stock accounting for pending-order reservations. */
+	public static function available_stock_ok( \WC_Product $product, int $needed_qty, int $exclude_order_id = 0 ): bool {
+		if ( $needed_qty < 1 || ! $product->has_enough_stock( $needed_qty ) ) {
+			return false;
+		}
+		if ( $product->managing_stock() && ! $product->backorders_allowed() ) {
+			$stock = (int) $product->get_stock_quantity();
+			$held  = function_exists( 'wc_get_held_stock_quantity' ) ? (int) wc_get_held_stock_quantity( $product, $exclude_order_id ) : 0;
+			return ( $stock - $held ) >= $needed_qty;
+		}
+		return true;
+	}
+	/** Block direct WooCommerce Store API checkout submissions that bypass classic checkout guards. */
+	public static function guard_store_api_checkout( mixed $result, \WP_REST_Server $server, \WP_REST_Request $request ): mixed {
+		if ( null !== $result ) {
+			return $result;
+		}
+		$route  = $request->get_route();
+		$method = strtoupper( $request->get_method() );
+		if ( ! in_array( $method, array( 'POST', 'PUT' ), true ) || 1 !== preg_match( '#^/wc/store(?:/v\d+)?/checkout(?:/\d+)?$#', $route ) ) {
+			return $result;
+		}
+		if ( 'online' !== jaam_settings( 'orders' )['mode'] ) {
+			return Sessions::error( __( 'ثبت سفارش آنلاین در حال حاضر غیرفعال است.', 'jaamstore' ), 409 );
+		}
+		if ( ! is_user_logged_in() ) {
+			return Sessions::error( __( 'برای ثبت سفارش ابتدا وارد حساب کاربری شوید.', 'jaamstore' ), 401 );
+		}
+		return Sessions::error( __( 'برای تکمیل سفارش از صفحه پرداخت فروشگاه استفاده کنید.', 'jaamstore' ), 403 );
+	}
+	/** Defense-in-depth guard for orders processed via WooCommerce Store API. */
+	public static function guard_store_api_order( \WC_Order $order ): void {
+		if ( 'online' !== jaam_settings( 'orders' )['mode'] ) {
+			throw new \Exception( esc_html__( 'ثبت سفارش آنلاین در حال حاضر غیرفعال است.', 'jaamstore' ) );
+		}
+		if ( ! is_user_logged_in() ) {
+			throw new \Exception( esc_html__( 'برای ثبت سفارش ابتدا وارد حساب کاربری شوید.', 'jaamstore' ) );
+		}
+		if ( (float) $order->get_total() <= 0 || ! $order->needs_payment() ) {
+			throw new \Exception( esc_html__( 'مبلغ سفارش باید بیشتر از صفر باشد و از طریق درگاه پرداخت تسویه شود.', 'jaamstore' ) );
+		}
+		if ( ! self::valid_national_code( (string) $order->get_meta( self::CODEMELI_META ) ) ) {
+			throw new \Exception( esc_html__( 'کد ملی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ) );
+		}
+	}
+	/** Re-validate live cart item orderability, limits, and held stock on cart and checkout. */
+	public static function validate_cart_items(): void {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
+			return;
+		}
+		$totals   = array();
+		$products = array();
+		foreach ( WC()->cart->get_cart() as $line ) {
+			$target_id = (int) ( \JaamStore\Meta::populated( $line['variation_id'] ) ?? $line['product_id'] );
+			$qty       = (int) ( $line['quantity'] ?? 0 );
+			$product   = Sessions::product( $target_id );
+			if ( ! $product || ! ProductAdapter::offer( $product )['canOrder'] ) {
+				$fallback_name = $product ? $product->get_name() : __( 'انتخاب‌شده', 'jaamstore' );
+				/* translators: %s: product name */
+				wc_add_notice( sprintf( __( 'کالای «%s» در حال حاضر قابل خرید نیست. لطفاً آن را از سبد خرید حذف کنید.', 'jaamstore' ), $fallback_name ), 'error' );
+				continue;
+			}
+			if ( $qty < 1 || $qty > 20 || ( $qty > 1 && $product->is_sold_individually() ) ) {
+				/* translators: %s: product name */
+				wc_add_notice( sprintf( __( 'تعداد انتخاب‌شده برای کالای «%s» مجاز نیست.', 'jaamstore' ), $product->get_name() ), 'error' );
+				continue;
+			}
+			$stock_id            = $product->get_stock_managed_by_id();
+			$totals[ $stock_id ] = ( $totals[ $stock_id ] ?? 0 ) + $qty;
+			if ( ! isset( $products[ $stock_id ] ) ) {
+				$products[ $stock_id ] = $product;
+			}
+		}
+		foreach ( $totals as $stock_id => $needed ) {
+			$product = $products[ $stock_id ];
+			if ( ! self::available_stock_ok( $product, $needed ) ) {
+				/* translators: %s: product name */
+				wc_add_notice( sprintf( __( 'موجودی کالای «%s» کافی نیست.', 'jaamstore' ), $product->get_name() ), 'error' );
+			}
+		}
+	}
+	/** Validate mode lock, login requirement, and national ID submitted via classic WooCommerce checkout. */
+	public static function validate_wc_codemeli(): void {
+		if ( 'online' !== jaam_settings( 'orders' )['mode'] ) {
+			wc_add_notice( __( 'ثبت سفارش آنلاین در حال حاضر غیرفعال است.', 'jaamstore' ), 'error' );
+			return;
+		}
+		if ( ! is_user_logged_in() ) {
+			wc_add_notice( __( 'برای ثبت سفارش ابتدا وارد حساب کاربری شوید.', 'jaamstore' ), 'error' );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies checkout nonce before this hook.
+		$raw = isset( $_POST[ self::CODEMELI_USER_META ] ) && is_scalar( $_POST[ self::CODEMELI_USER_META ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ self::CODEMELI_USER_META ] ) ) : '';
+		if ( ! self::valid_national_code( $raw ) ) {
+			wc_add_notice( __( 'کد ملی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ), 'error' );
+		}
+	}
+	/**
+	 * Enforce Iranian phone/postcode, non-zero payable total, and valid enabled payment gateway.
+	 *
+	 * @param array<string,mixed> $data
+	 */
+	public static function validate_wc_checkout( array $data, \WP_Error $errors ): void {
+		if ( 'online' !== jaam_settings( 'orders' )['mode'] ) {
+			return;
+		}
+		$country = strtoupper( trim( (string) ( $data['billing_country'] ?? '' ) ) );
+		if ( '' === $country || 'IR' === $country ) {
+			$mobile = self::phone( (string) ( $data['billing_phone'] ?? '' ) );
+			if ( ! preg_match( '/^09[0-9]{9}$/D', $mobile ) ) {
+				$errors->add( 'jaam_phone', __( 'شماره موبایل ۱۱ رقمی معتبر وارد کنید.', 'jaamstore' ) );
+			}
+			$postcode = (string) preg_replace( '/[\s-]+/', '', Normalizer::latin( trim( (string) ( $data['billing_postcode'] ?? '' ) ) ) );
+			if ( ! preg_match( '/^\d{10}$/D', $postcode ) ) {
+				$errors->add( 'jaam_postcode', __( 'کد پستی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ) );
+			}
+		}
+		if ( ! function_exists( 'WC' ) || ! WC()->cart || (float) WC()->cart->get_total( 'edit' ) <= 0 || ! WC()->cart->needs_payment() ) {
+			$errors->add( 'jaam_payment_required', __( 'مبلغ سفارش باید بیشتر از صفر باشد و از طریق درگاه پرداخت تسویه شود.', 'jaamstore' ) );
+			return;
+		}
+		$gateways = WC()->payment_gateways ? (array) WC()->payment_gateways->get_available_payment_gateways() : array();
+		$method   = is_scalar( $data['payment_method'] ?? null ) ? (string) $data['payment_method'] : '';
+		if ( '' === $method || ! isset( $gateways[ $method ] ) ) {
+			$errors->add( 'jaam_gateway', __( 'لطفاً یک روش پرداخت معتبر انتخاب کنید.', 'jaamstore' ) );
+		}
+	}
+	/** Re-validate mode, login, payable total, and live stock before paying an existing order. */
+	public static function validate_order_pay( \WC_Order $order ): void {
+		$order_id = $order->get_id();
+		$block    = static function ( string $message ) use ( $order_id ): void {
+			wc_add_notice( $message, 'error' );
+			add_filter(
+				'woocommerce_order_needs_payment',
+				static fn( $needs, $target ) => ( $target instanceof \WC_Order && $target->get_id() === $order_id ) ? true : $needs,
+				99,
+				2
+			);
+		};
+		if ( 'online' !== jaam_settings( 'orders' )['mode'] ) {
+			$block( __( 'ثبت سفارش آنلاین در حال حاضر غیرفعال است.', 'jaamstore' ) );
+			return;
+		}
+		if ( ! is_user_logged_in() ) {
+			$block( __( 'برای تکمیل پرداخت ابتدا وارد حساب کاربری شوید.', 'jaamstore' ) );
+			return;
+		}
+		if ( (float) $order->get_total() <= 0 || ! $order->needs_payment() ) {
+			$block( __( 'سفارش بدون مبلغ قابل پرداخت امکان تکمیل ندارد.', 'jaamstore' ) );
+			return;
+		}
+		if ( ! $order->get_data_store()->get_stock_reduced( $order_id ) ) {
+			$totals   = array();
+			$products = array();
+			foreach ( $order->get_items() as $item ) {
+				if ( ! ( $item instanceof \WC_Order_Item_Product ) ) {
+					continue;
+				}
+				$target_id = $item->get_variation_id() ? $item->get_variation_id() : $item->get_product_id();
+				$product   = Sessions::product( (int) $target_id );
+				$qty       = (int) $item->get_quantity();
+				if ( ! $product || ! ProductAdapter::offer( $product )['canOrder'] ) {
+					$name = $product ? $product->get_name() : $item->get_name();
+					/* translators: %s: product name */
+					$block( sprintf( __( 'کالای «%s» در حال حاضر قابل خرید نیست.', 'jaamstore' ), $name ) );
+					return;
+				}
+				$stock_id              = $product->get_stock_managed_by_id();
+				$totals[ $stock_id ]   = ( $totals[ $stock_id ] ?? 0 ) + $qty;
+				$products[ $stock_id ] = $product;
+			}
+			foreach ( $totals as $stock_id => $needed ) {
+				$product = $products[ $stock_id ];
+				if ( ! self::available_stock_ok( $product, $needed, $order_id ) ) {
+					/* translators: %s: product name */
+					$block( sprintf( __( 'موجودی کالای «%s» کافی نیست.', 'jaamstore' ), $product->get_name() ) );
+					return;
+				}
+			}
+		}
+	}
+	/** Replace misleading success message on unpaid pending orders returning to order-received. */
+	public static function thankyou_received_text( string $text, mixed $order ): string {
+		if ( $order instanceof \WC_Order && $order->has_status( 'pending' ) && $order->needs_payment() ) {
+			return __( 'سفارش شما ثبت شده اما هنوز پرداخت نشده است. برای نهایی شدن سفارش، پرداخت آنلاین را تکمیل کنید.', 'jaamstore' );
+		}
+		return $text;
+	}
+	/** Render convenient post-purchase navigation links (and unpaid pay CTA) on Thank-You page. */
+	public static function render_thankyou_actions( mixed $order_id ): void {
+		$order = wc_get_order( $order_id );
+		if ( ! ( $order instanceof \WC_Order ) ) {
+			return;
+		}
+		$key      = \JaamStore\PublicQuery::values()['key'] ?? '';
+		$is_owner = is_user_logged_in() && $order->get_user_id() === get_current_user_id();
+		$is_valid = ( '' !== $key && $order->key_is_valid( $key ) ) || $is_owner;
+		if ( ! $is_valid ) {
+			return;
+		}
+		$is_unpaid_pending = $order->has_status( 'pending' ) && $order->needs_payment();
+		if ( $is_unpaid_pending ) :
+			?>
+			<div class="jaam-unpaid-banner" role="alert">
+				<p><?php esc_html_e( 'سفارش شما تا زمانی که پرداخت در درگاه بانکی تکمیل نشود نهایی نخواهد شد.', 'jaamstore' ); ?></p>
+				<a class="button yellow" href="<?php echo esc_url( $order->get_checkout_payment_url() ); ?>"><?php esc_html_e( 'تکمیل پرداخت آنلاین', 'jaamstore' ); ?></a>
+			</div>
+			<?php
+		endif;
+		?>
+		<div class="jaam-thankyou-actions">
+			<?php if ( $is_owner ) : ?>
+				<a class="button <?php echo $is_unpaid_pending ? 'ghost-btn' : 'yellow'; ?>" href="<?php echo esc_url( $order->get_view_order_url() ); ?>"><?php esc_html_e( 'مشاهده جزئیات سفارش', 'jaamstore' ); ?></a>
+			<?php endif; ?>
+			<a class="button ghost-btn" href="<?php echo esc_url( \JaamStore\Navigation\MegaMenuResolver::route( 'tracing' ) ); ?>"><?php echo esc_html( jaam_label( 'customer', 'track' ) ); ?></a>
+			<a class="button ghost-btn" href="<?php echo esc_url( \JaamStore\Navigation\MegaMenuResolver::route( 'shop' ) ); ?>"><?php esc_html_e( 'بازگشت به فروشگاه', 'jaamstore' ); ?></a>
+		</div>
+		<?php
+	}
+	/** Validate national ID, mobile, and postcode submitted via My Account → Edit billing address. */
+	public static function validate_address_codemeli( int $user_id, string $load_address ): void {
+		if ( 'billing' !== $load_address ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+		$raw = isset( $_POST[ self::CODEMELI_USER_META ] ) && is_scalar( $_POST[ self::CODEMELI_USER_META ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ self::CODEMELI_USER_META ] ) ) : '';
+		if ( ! self::valid_national_code( $raw ) ) {
+			wc_add_notice( __( 'کد ملی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ), 'error' );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+		$country = isset( $_POST['billing_country'] ) && is_scalar( $_POST['billing_country'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_POST['billing_country'] ) ) ) : '';
+		if ( '' === $country || 'IR' === $country ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+			$mobile = self::phone( isset( $_POST['billing_phone'] ) && is_scalar( $_POST['billing_phone'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['billing_phone'] ) ) : '' );
+			if ( ! preg_match( '/^09[0-9]{9}$/D', $mobile ) ) {
+				wc_add_notice( __( 'شماره موبایل ۱۱ رقمی معتبر وارد کنید.', 'jaamstore' ), 'error' );
+			}
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+			$pc_raw   = isset( $_POST['billing_postcode'] ) && is_scalar( $_POST['billing_postcode'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['billing_postcode'] ) ) : '';
+			$postcode = (string) preg_replace( '/[\s-]+/', '', Normalizer::latin( $pc_raw ) );
+			if ( ! preg_match( '/^\d{10}$/D', $postcode ) ) {
+				wc_add_notice( __( 'کد پستی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ), 'error' );
+			}
+		}
+	}
+	/** Attach normalized national ID directly to the WooCommerce order object before save (HPOS & CPT safe). */
+	public static function attach_wc_order_codemeli( \WC_Order $order, array $data ): void {
+		$raw = isset( $data[ self::CODEMELI_USER_META ] ) && is_scalar( $data[ self::CODEMELI_USER_META ] ) ? (string) $data[ self::CODEMELI_USER_META ] : '';
+		if ( '' === $raw ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies checkout nonce before this hook.
+			$raw = isset( $_POST[ self::CODEMELI_USER_META ] ) && is_scalar( $_POST[ self::CODEMELI_USER_META ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ self::CODEMELI_USER_META ] ) ) : '';
+		}
+		$code = self::normalize_national_code( $raw );
+		if ( self::valid_national_code( $code ) ) {
+			$order->update_meta_data( self::CODEMELI_META, $code );
+		}
+	}
+	/** Persist normalized national ID on orders created via native WooCommerce checkout. */
+	public static function save_wc_order_codemeli( int $order_id ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies checkout nonce before this hook.
+		if ( ! isset( $_POST[ self::CODEMELI_USER_META ] ) || ! is_scalar( $_POST[ self::CODEMELI_USER_META ] ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies checkout nonce before this hook.
+		$code = self::normalize_national_code( sanitize_text_field( wp_unslash( (string) $_POST[ self::CODEMELI_USER_META ] ) ) );
+		if ( ! self::valid_national_code( $code ) ) {
+			return;
+		}
+		$order = wc_get_order( $order_id );
+		if ( $order instanceof \WC_Order ) {
+			$order->update_meta_data( self::CODEMELI_META, $code );
+			$order->save_meta_data();
+		}
+	}
+	/** Persist normalized national ID on the customer profile during native checkout. */
+	public static function save_wc_customer_codemeli( \WC_Customer $customer, array $data ): void {
+		$raw = isset( $data[ self::CODEMELI_USER_META ] ) && is_scalar( $data[ self::CODEMELI_USER_META ] ) ? (string) $data[ self::CODEMELI_USER_META ] : '';
+		if ( '' === $raw ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies checkout nonce before this hook.
+			$raw = isset( $_POST[ self::CODEMELI_USER_META ] ) && is_scalar( $_POST[ self::CODEMELI_USER_META ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ self::CODEMELI_USER_META ] ) ) : '';
+		}
+		$code = self::normalize_national_code( $raw );
+		if ( self::valid_national_code( $code ) ) {
+			$customer->update_meta_data( self::CODEMELI_USER_META, $code );
+		}
+	}
+	/** Persist normalized national ID, phone, and postcode when a user edits billing address in My Account. */
+	public static function save_address_codemeli( int $user_id, string $load_address ): void {
+		if ( 'billing' !== $load_address ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+		$raw  = isset( $_POST[ self::CODEMELI_USER_META ] ) && is_scalar( $_POST[ self::CODEMELI_USER_META ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ self::CODEMELI_USER_META ] ) ) : '';
+		$code = self::normalize_national_code( $raw );
+		if ( self::valid_national_code( $code ) ) {
+			update_user_meta( $user_id, self::CODEMELI_USER_META, $code );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+		if ( isset( $_POST['billing_phone'] ) && is_scalar( $_POST['billing_phone'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+			$mobile = self::phone( sanitize_text_field( wp_unslash( (string) $_POST['billing_phone'] ) ) );
+			if ( '' !== $mobile ) {
+				update_user_meta( $user_id, 'billing_phone', $mobile );
+			}
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+		if ( isset( $_POST['billing_postcode'] ) && is_scalar( $_POST['billing_postcode'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies edit-address nonce before this hook.
+			$postcode = (string) preg_replace( '/[\s-]+/', '', Normalizer::latin( sanitize_text_field( wp_unslash( (string) $_POST['billing_postcode'] ) ) ) );
+			if ( '' !== $postcode ) {
+				update_user_meta( $user_id, 'billing_postcode', $postcode );
+			}
+		}
+	}
+	/** Show buyer national ID and mobile on customer order details and thank-you screens. */
+	public static function render_order_buyer_meta( \WC_Order $order ): void {
+		$code   = self::normalize_national_code( (string) $order->get_meta( self::CODEMELI_META ) );
+		$mobile = self::phone( (string) $order->get_billing_phone() );
+		if ( '' === $code && '' === $mobile ) {
+			return;
+		}
+		?>
+		<section class="jaam-order-buyer-meta" aria-label="<?php esc_attr_e( 'اطلاعات هویتی خریدار', 'jaamstore' ); ?>">
+			<h3><?php esc_html_e( 'اطلاعات هویتی و تماس خریدار', 'jaamstore' ); ?></h3>
+			<dl>
+				<?php if ( '' !== $code ) : ?>
+					<div><dt><?php esc_html_e( 'کد ملی خریدار', 'jaamstore' ); ?></dt><dd><bdi dir="ltr"><?php echo esc_html( Normalizer::fa( $code ) ); ?></bdi></dd></div>
+				<?php endif; ?>
+				<?php if ( '' !== $mobile ) : ?>
+					<div><dt><?php esc_html_e( 'شماره موبایل', 'jaamstore' ); ?></dt><dd><bdi dir="ltr"><?php echo esc_html( Normalizer::fa( $mobile ) ); ?></bdi></dd></div>
+				<?php endif; ?>
+			</dl>
+		</section>
+		<?php
+	}
+	/** Show buyer national ID and mobile in WP-Admin order edit screen (CPT and HPOS). */
+	public static function render_admin_order_buyer_meta( \WC_Order $order ): void {
+		$code   = self::normalize_national_code( (string) $order->get_meta( self::CODEMELI_META ) );
+		$mobile = self::phone( (string) $order->get_billing_phone() );
+		if ( '' !== $code ) {
+			printf(
+				'<p><strong>%s:</strong> <bdi dir="ltr">%s</bdi></p>',
+				esc_html__( 'کد ملی خریدار', 'jaamstore' ),
+				esc_html( $code )
+			);
+		}
+		if ( '' !== $mobile ) {
+			printf(
+				'<p><strong>%s:</strong> <a href="%s"><bdi dir="ltr">%s</bdi></a></p>',
+				esc_html__( 'شماره موبایل', 'jaamstore' ),
+				esc_url( 'tel:' . $mobile ),
+				esc_html( $mobile )
+			);
+		}
+	}
+	/** Include buyer national ID and mobile in WooCommerce order emails. */
+	public static function render_email_buyer_meta( \WC_Order $order, bool $sent_to_admin = false, bool $plain_text = false ): void {
+		$code   = self::normalize_national_code( (string) $order->get_meta( self::CODEMELI_META ) );
+		$mobile = self::phone( (string) $order->get_billing_phone() );
+		if ( '' === $code && '' === $mobile ) {
+			return;
+		}
+		if ( $plain_text ) {
+			if ( '' !== $code ) {
+				echo esc_html__( 'کد ملی خریدار', 'jaamstore' ) . ': ' . esc_html( $code ) . "\n";
+			}
+			if ( '' !== $mobile ) {
+				echo esc_html__( 'شماره موبایل', 'jaamstore' ) . ': ' . esc_html( $mobile ) . "\n";
+			}
+			return;
+		}
+		echo '<div style="margin:12px 0;padding:10px 14px;border:1px solid #e5e8ef;border-radius:8px;background:#f8f9fb;">';
+		if ( '' !== $code ) {
+			printf( '<p style="margin:0 0 4px;"><strong>%s:</strong> <span dir="ltr">%s</span></p>', esc_html__( 'کد ملی خریدار', 'jaamstore' ), esc_html( $code ) );
+		}
+		if ( '' !== $mobile ) {
+			printf( '<p style="margin:0;"><strong>%s:</strong> <span dir="ltr">%s</span></p>', esc_html__( 'شماره موبایل', 'jaamstore' ), esc_html( $mobile ) );
+		}
+		echo '</div>';
+	}
+	/** Honor safe local redirect after inline registration on the checkout login gate. */
+	public static function registration_redirect( string $redirect ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies registration nonce before this filter.
+		$raw_redirect = ! empty( $_POST['redirect'] ) && is_scalar( $_POST['redirect'] ) ? esc_url_raw( wp_unslash( (string) $_POST['redirect'] ) ) : '';
+		if ( '' !== $raw_redirect ) {
+			$target = wp_validate_redirect( $raw_redirect, '' );
+			if ( '' !== $target ) {
+				return $target;
+			}
+		}
+		return $redirect;
 	}
 	/**
 	 * Build the customer-facing order status payload.
@@ -163,6 +715,9 @@ final class Orders {
 			return Sessions::error( __( 'کمی بعد دوباره تلاش کنید', 'jaamstore' ), 429 );
 		}
 		set_transient( $limit, $attempts + 1, MINUTE_IN_SECONDS );
+		if ( $post && ! is_user_logged_in() ) {
+			return Sessions::error( __( 'برای ثبت سفارش ابتدا وارد حساب کاربری شوید.', 'jaamstore' ), 401 );
+		}
 		$input  = $post ? $request->get_json_params() : $request->get_query_params();
 		$mobile = self::phone(
 			\JaamStore\Meta::text( $input['mobile'] ?? $request->get_header( 'X-Jaam-Mobile' ) ),
@@ -196,13 +751,67 @@ final class Orders {
 		if ( 'inquiry' !== jaam_settings( 'orders' )['mode'] ) {
 			return Sessions::error( __( 'از درگاه فروشگاه استفاده کنید', 'jaamstore' ), 409 );
 		}
-		$name    = sanitize_text_field( \JaamStore\Meta::text( $input['name'] ?? '' ) );
-		$address = sanitize_textarea_field( \JaamStore\Meta::text( $input['address'] ?? '' ) );
+		$first_name    = sanitize_text_field( \JaamStore\Meta::text( $input['first_name'] ?? '' ) );
+		$last_name     = sanitize_text_field( \JaamStore\Meta::text( $input['last_name'] ?? '' ) );
+		$national_code = self::normalize_national_code( \JaamStore\Meta::text( $input['national_code'] ?? '' ) );
+		$email_raw     = trim( \JaamStore\Meta::text( $input['email'] ?? '' ) );
+		$email         = '' !== $email_raw ? sanitize_email( $email_raw ) : '';
+		$company       = sanitize_text_field( \JaamStore\Meta::text( $input['company'] ?? '' ) );
+		$country       = strtoupper( sanitize_text_field( \JaamStore\Meta::text( $input['country'] ?? 'IR' ) ) );
+		$state         = sanitize_text_field( \JaamStore\Meta::text( $input['state'] ?? '' ) );
+		$city          = sanitize_text_field( \JaamStore\Meta::text( $input['city'] ?? '' ) );
+		$postcode      = (string) preg_replace( '/[\s-]+/', '', Normalizer::latin( sanitize_text_field( \JaamStore\Meta::text( $input['postcode'] ?? '' ) ) ) );
+		$address_1     = sanitize_textarea_field( \JaamStore\Meta::text( $input['address_1'] ?? ( $input['address'] ?? '' ) ) );
+		$address_2     = sanitize_text_field( \JaamStore\Meta::text( $input['address_2'] ?? '' ) );
+		$note          = sanitize_textarea_field( \JaamStore\Meta::text( $input['note'] ?? '' ) );
+
+		$user_obj = wp_get_current_user();
+		if ( '' === $email_raw && $user_obj && is_email( (string) $user_obj->user_email ) ) {
+			$email = (string) $user_obj->user_email;
+		}
+		if ( '' !== $email_raw && ! is_email( $email ) ) {
+			return Sessions::error( __( 'آدرس ایمیل معتبر نیست.', 'jaamstore' ) );
+		}
 		if (
-			! preg_match( '/^\p{L}[\p{L}\p{M}\x{200c} -]{2,99}$/u', $name ) ||
-			! preg_match( '/^.{10,500}$/us', $address )
+			! preg_match( '/^\p{L}[\p{L}\p{M}\x{200c} -]{1,79}$/u', $first_name ) ||
+			! preg_match( '/^\p{L}[\p{L}\p{M}\x{200c} -]{1,79}$/u', $last_name )
 		) {
-			return Sessions::error( __( 'نام و نشانی کامل را وارد کنید', 'jaamstore' ) );
+			return Sessions::error( __( 'نام و نام خانوادگی معتبر را وارد کنید.', 'jaamstore' ) );
+		}
+		if ( ! self::valid_national_code( $national_code ) ) {
+			return Sessions::error( __( 'کد ملی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ) );
+		}
+		$allowed_countries = WC()->countries ? (array) WC()->countries->get_allowed_countries() : array( 'IR' => 'ایران' );
+		if ( '' === $country || ! array_key_exists( $country, $allowed_countries ) ) {
+			return Sessions::error( __( 'کشور انتخاب‌شده معتبر نیست.', 'jaamstore' ) );
+		}
+		$country_states = WC()->countries ? WC()->countries->get_states( $country ) : array();
+		if ( is_array( $country_states ) && $country_states ) {
+			if ( ! array_key_exists( $state, $country_states ) ) {
+				$matched_key = array_search( $state, $country_states, true );
+				if ( false === $matched_key ) {
+					return Sessions::error( __( 'استان انتخاب‌شده معتبر نیست.', 'jaamstore' ) );
+				}
+				$state = (string) $matched_key;
+			}
+		} elseif ( ! preg_match( '/^.{2,100}$/us', $state ) ) {
+			return Sessions::error( __( 'نام استان را وارد کنید.', 'jaamstore' ) );
+		}
+		if ( ! preg_match( '/^.{2,100}$/us', $city ) ) {
+			return Sessions::error( __( 'نام شهر را وارد کنید.', 'jaamstore' ) );
+		}
+		if ( 'IR' === $country ) {
+			if ( ! preg_match( '/^\d{10}$/D', $postcode ) ) {
+				return Sessions::error( __( 'کد پستی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ) );
+			}
+		} elseif ( ! preg_match( '/^[A-Za-z0-9 ]{3,16}$/D', $postcode ) ) {
+			return Sessions::error( __( 'کد پستی معتبر وارد کنید.', 'jaamstore' ) );
+		}
+		if ( ! preg_match( '/^.{8,400}$/us', $address_1 ) ) {
+			return Sessions::error( __( 'نشانی کامل را وارد کنید.', 'jaamstore' ) );
+		}
+		if ( mb_strlen( $company, 'UTF-8' ) > 120 || mb_strlen( $address_2, 'UTF-8' ) > 200 || mb_strlen( $note, 'UTF-8' ) > 500 ) {
+			return Sessions::error( __( 'طول یکی از فیلدهای تکمیلی بیش از حد مجاز است.', 'jaamstore' ) );
 		}
 		if ( ! Sessions::cart() ) {
 			wc_load_cart();
@@ -221,7 +830,7 @@ final class Orders {
 			}
 			$key           = $p->get_stock_managed_by_id();
 			$stock[ $key ] = ( $stock[ $key ] ?? 0 ) + $qty;
-			if ( ! $p->has_enough_stock( $stock[ $key ] ) ) {
+			if ( ! self::available_stock_ok( $p, $stock[ $key ] ) ) {
 				return Sessions::error( __( 'موجودی کافی نیست', 'jaamstore' ) );
 			}
 			$items[] = array( $p, $qty, $line['variation'] );
@@ -248,18 +857,76 @@ final class Orders {
 					throw new \RuntimeException();
 				}
 			}
-			$order->set_billing_first_name( $name );
-			$order->set_billing_address_1( $address );
+			$user_id = get_current_user_id();
+			$order->set_billing_first_name( $first_name );
+			$order->set_billing_last_name( $last_name );
+			$order->set_billing_company( $company );
+			$order->set_billing_country( $country );
+			$order->set_billing_state( $state );
+			$order->set_billing_city( $city );
+			$order->set_billing_postcode( $postcode );
+			$order->set_billing_address_1( $address_1 );
+			$order->set_billing_address_2( $address_2 );
 			$order->set_billing_phone( $mobile );
-			$order->set_shipping_address_1( $address );
-			$order->set_shipping_first_name( $name );
+			if ( '' !== $email ) {
+				$order->set_billing_email( $email );
+			}
+			$order->set_shipping_first_name( $first_name );
+			$order->set_shipping_last_name( $last_name );
+			$order->set_shipping_company( $company );
+			$order->set_shipping_country( $country );
+			$order->set_shipping_state( $state );
+			$order->set_shipping_city( $city );
+			$order->set_shipping_postcode( $postcode );
+			$order->set_shipping_address_1( $address_1 );
+			$order->set_shipping_address_2( $address_2 );
+			if ( method_exists( $order, 'set_shipping_phone' ) ) {
+				$order->set_shipping_phone( $mobile );
+			}
+			$order->update_meta_data( self::CODEMELI_META, $national_code );
+			if ( '' !== $note ) {
+				$order->set_customer_note( $note );
+			}
 			$order->calculate_totals();
 			self::code( $order );
 			$order->set_status( 'jaam-call' );
 			$order->save();
+			if ( $user_id > 0 && class_exists( '\WC_Customer' ) ) {
+				$customer = new \WC_Customer( $user_id );
+				$customer->set_billing_first_name( $first_name );
+				$customer->set_billing_last_name( $last_name );
+				$customer->set_billing_company( $company );
+				$customer->set_billing_country( $country );
+				$customer->set_billing_state( $state );
+				$customer->set_billing_city( $city );
+				$customer->set_billing_postcode( $postcode );
+				$customer->set_billing_address_1( $address_1 );
+				$customer->set_billing_address_2( $address_2 );
+				$customer->set_billing_phone( $mobile );
+				if ( '' !== $email ) {
+					$customer->set_billing_email( $email );
+				}
+				$customer->set_shipping_first_name( $first_name );
+				$customer->set_shipping_last_name( $last_name );
+				$customer->set_shipping_company( $company );
+				$customer->set_shipping_country( $country );
+				$customer->set_shipping_state( $state );
+				$customer->set_shipping_city( $city );
+				$customer->set_shipping_postcode( $postcode );
+				$customer->set_shipping_address_1( $address_1 );
+				$customer->set_shipping_address_2( $address_2 );
+				if ( method_exists( $customer, 'set_shipping_phone' ) ) {
+					$customer->set_shipping_phone( $mobile );
+				}
+				$customer->update_meta_data( self::CODEMELI_USER_META, $national_code );
+				$customer->save();
+			}
 			$cart->empty_cart();
 			return new \WP_REST_Response(
-				self::summary( $order ),
+				self::summary( $order ) + array(
+					'mobile'        => $mobile,
+					'national_code' => $national_code,
+				),
 				201,
 				array(
 					'Cache-Control' => 'private, no-store',

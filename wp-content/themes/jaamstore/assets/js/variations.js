@@ -25,6 +25,111 @@ for (const form of document.querySelectorAll('.variations_form')) {
   const slot = config.layout === 'middle' ? product?.querySelector('[data-variant-slot]') : null;
   const sku = config.sku && product?.querySelector('[data-current-sku]');
   const baseSku = sku?.textContent;
+  const stockPill = product?.querySelector('[data-bb-stock-pill]');
+  const stockBar = product?.querySelector('[data-bb-stock-bar]');
+  const discBadge = product?.querySelector('[data-bb-disc]');
+  const priceLabel = product?.querySelector('[data-bb-price-label]');
+  const initialStock = stockPill && { cls: stockPill.className, text: stockPill.querySelector('span')?.textContent || stockPill.textContent };
+  const initialBar = stockBar && { hidden: stockBar.hidden, cls: stockBar.className, width: stockBar.querySelector('i')?.style.width || '' };
+  const initialDisc = discBadge && { hidden: discBadge.hidden, text: discBadge.textContent };
+  const initialPriceLabel = priceLabel?.textContent;
+  const faNum = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  const restoreMeta = () => {
+    if (stockPill && initialStock) {
+      stockPill.className = initialStock.cls;
+      const t = stockPill.querySelector('span');
+      if (t) t.textContent = initialStock.text;
+    }
+    if (stockBar && initialBar) {
+      stockBar.hidden = initialBar.hidden;
+      stockBar.className = initialBar.cls;
+      const bar = stockBar.querySelector('i');
+      if (bar) bar.style.width = initialBar.width;
+    }
+    if (discBadge && initialDisc) {
+      discBadge.hidden = initialDisc.hidden;
+      discBadge.textContent = initialDisc.text;
+    }
+    if (priceLabel && initialPriceLabel != null) priceLabel.textContent = initialPriceLabel;
+  };
+  const applyVariantMeta = (v) => {
+    if (stockPill && v.jaam_stock_tone && v.jaam_stock_label) {
+      stockPill.className = `bb-stock-pill is-${v.jaam_stock_tone}`;
+      const t = stockPill.querySelector('span');
+      if (t) t.textContent = v.jaam_stock_label;
+    }
+    if (stockBar) {
+      const bar = stockBar.querySelector('i');
+      if (v.jaam_stock_tone === 'ok' || v.jaam_stock_tone === 'low') {
+        stockBar.hidden = false;
+        stockBar.className = `bb-stock-bar is-${v.jaam_stock_tone}`;
+        const pct = typeof v.jaam_stock_qty === 'number' && v.jaam_stock_qty > 0
+          ? Math.min(100, Math.max(14, Math.round((v.jaam_stock_qty / 8) * 100)))
+          : 100;
+        if (bar) bar.style.width = `${pct}%`;
+      } else {
+        stockBar.hidden = true;
+      }
+    }
+    if (discBadge) {
+      if (v.jaam_discount > 0 && v.jaam_stock_tone !== 'out' && v.jaam_stock_tone !== 'inq') {
+        discBadge.hidden = false;
+        discBadge.textContent = `−${faNum(v.jaam_discount)}٪`;
+      } else {
+        discBadge.hidden = true;
+      }
+    }
+    if (priceLabel) {
+      priceLabel.textContent = v.jaam_stock_tone === 'out' || v.jaam_stock_tone === 'inq' ? 'وضعیت موجودی' : 'قیمت روز';
+    }
+  };
+  const isModernBuyBox = config.layout === 'dark' || config.layout === 'split';
+  const isLightColor = (hex) => {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return false;
+    const raw = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
+    const r = parseInt(raw.slice(0, 2), 16);
+    const g = parseInt(raw.slice(2, 4), 16);
+    const b = parseInt(raw.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 168;
+  };
+  const makeCheckSvg = () => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'jaam-swatch-check');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '14');
+    svg.setAttribute('height', '14');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M20 6 9 17l-5-5');
+    svg.append(path);
+    return svg;
+  };
+  const makeResetIcon = () => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '12');
+    svg.setAttribute('height', '12');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.1');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const d of ['M18 6 6 18', 'm6 6 12 12']) {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  };
   const images = config.gallery && product ? [...product.querySelectorAll('img[data-current]')].map(img => ({img,src:img.getAttribute('src'),alt:img.alt})) : [];
   function details(v) {
     if (sku) sku.textContent = v?.sku || baseSku;
@@ -54,6 +159,20 @@ for (const form of document.querySelectorAll('.variations_form')) {
     selectColorMaps.set(select, colors);
   }
   const reset = form.querySelector('.reset_variations');
+  if (reset && isModernBuyBox) {
+    const firstHeader = form.querySelector('table.variations tr th.label');
+    if (firstHeader) {
+      const resetText = reset.textContent?.trim() || 'پاک کردن انتخاب';
+      reset.classList.add('jaam-inline-clear');
+      reset.setAttribute('aria-label', resetText);
+      reset.title = resetText;
+      const sr = document.createElement('span');
+      sr.className = 'screen-reader-text';
+      sr.textContent = resetText;
+      reset.replaceChildren(makeResetIcon(), sr);
+      firstHeader.append(reset);
+    }
+  }
   let panel = null;
   let panelReset = null;
   if (slot) {
@@ -114,7 +233,8 @@ for (const form of document.querySelectorAll('.variations_form')) {
       panel.append(panelGroup);
       selectedLabels.push({ select, el: panelValueBadge });
     }
-    if (kind === 'select' || (inBuyBoxTable && (!kind || kind === 'auto') && !hasAnySwatch)) {
+    const nonEmptyCount = [...select.options].filter((option) => option.value).length;
+    if (kind === 'select' || (inBuyBoxTable && (!kind || kind === 'auto') && !hasAnySwatch && (!isModernBuyBox || nonEmptyCount > 6))) {
       select.classList.add('jaam-compact-select');
       for (const option of select.options) {
         if (!option.value) continue;
@@ -150,12 +270,14 @@ for (const form of document.querySelectorAll('.variations_form')) {
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', displayLabel);
     let valueBadge = null;
-    if (inBuyBoxTable && rowLabel && hasAnySwatch) {
+    if (inBuyBoxTable && rowLabel && (hasAnySwatch || isModernBuyBox)) {
       valueBadge = document.createElement('span');
-      valueBadge.className = 'jaam-selected-value';
+      valueBadge.className = hasAnySwatch && isModernBuyBox ? 'jaam-selected-value jaam-swatch-pill' : 'jaam-selected-value';
       valueBadge.setAttribute('aria-live', 'polite');
-      rowLabel.append(valueBadge);
-      selectedLabels.push({ select, el: valueBadge });
+      const inlineReset = rowLabel.querySelector('.jaam-inline-clear');
+      if (inlineReset) inlineReset.before(valueBadge);
+      else rowLabel.append(valueBadge);
+      selectedLabels.push({ select, el: valueBadge, isColorPill: hasAnySwatch && isModernBuyBox });
     }
     let hasSwatchButton = false;
     for (const option of select.options) {
@@ -172,11 +294,15 @@ for (const form of document.querySelectorAll('.variations_form')) {
       button.setAttribute('aria-label', baseTip);
       const color = item.color || colors.find(c => c.title === option.text)?.color;
       let isSwatchOnly = false;
+      let tipEl = null;
       if (item.image && (!kind || kind === 'image' || kind === 'auto')) {
         const img = document.createElement('img');
         img.src = item.image; img.alt = ''; img.loading = 'lazy';
         img.onerror = () => {
           img.remove();
+          pill.querySelector('.jaam-swatch-check')?.remove();
+          tipEl?.remove();
+          tipEl = null;
           button.classList.remove('is-swatch-only');
           labelText.classList.remove('screen-reader-text');
           delete button.dataset.tip;
@@ -196,23 +322,34 @@ for (const form of document.querySelectorAll('.variations_form')) {
         button.classList.add('is-swatch-only');
         labelText.classList.add('screen-reader-text');
         button.dataset.tip = baseTip;
+        if (inBuyBoxTable) {
+          const check = makeCheckSvg();
+          check.style.color = color ? (isLightColor(color) ? '#18191d' : '#ffffff') : '#ffffff';
+          if (!color) check.classList.add('on-image');
+          pill.append(check);
+          tipEl = document.createElement('span');
+          tipEl.className = 'jaam-swatch-tip';
+          tipEl.setAttribute('aria-hidden', 'true');
+          tipEl.textContent = baseTip;
+        }
       } else {
         button.title = item.hint || option.text;
       }
       button.append(pill);
+      if (tipEl) button.append(tipEl);
       button.onclick = () => {
         select.value = config.clear && select.value === option.value ? '' : option.value;
         select.dispatchEvent(new Event('change',{bubbles:true}));
       };
       group.append(button);
-      buttons.push({ select, button, option, disabled:option.disabled, baseTip, isSwatchOnly });
+      buttons.push({ select, button, option, disabled:option.disabled, baseTip, isSwatchOnly, getTipEl: () => tipEl });
     }
     if (!group.childElementCount) {
       panelGroup?.remove();
       continue;
     }
     if (hasSwatchButton) group.classList.add('has-swatches');
-    else if (panelGroup) group.classList.add('is-chips');
+    else if (panelGroup || isModernBuyBox) group.classList.add('is-chips');
     if (panelGroup) {
       panelGroup.append(group);
     } else {
@@ -240,6 +377,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
         (s) => s === except || !s.value || !v.attributes[s.name] || v.attributes[s.name] === s.value,
       );
     details(null);
+    restoreMeta();
     if (choices) {
       choices.textContent = selects.filter(s => s.value).map(s => {
         const item = sample(s,s.value);
@@ -247,20 +385,35 @@ for (const form of document.querySelectorAll('.variations_form')) {
       }).join(' / ');
       choices.hidden = !choices.textContent || choices.classList.contains('is-redundant');
     }
-    for (const { select, el } of selectedLabels) {
+    for (const { select, el, isColorPill } of selectedLabels) {
       if (!select.value) {
         el.replaceChildren();
         el.hidden = true;
         continue;
       }
       const item = sample(select, select.value);
+      const optText = select.selectedOptions[0]?.text || '';
       const val = document.createElement('bdi');
-      val.textContent = item.caption || select.selectedOptions[0]?.text || '';
-      el.replaceChildren(': ', val);
+      val.textContent = item.caption || optText;
+      if (isColorPill) {
+        const colors = selectColorMaps.get(select) || [];
+        const hex = item.color || colors.find((c) => c.title === optText)?.color;
+        if (hex) {
+          const dot = document.createElement('i');
+          dot.className = 'jaam-pill-dot';
+          dot.style.backgroundColor = hex;
+          if (item.second) dot.style.backgroundImage = `linear-gradient(135deg,${hex} 50%,${item.second} 50%)`;
+          el.replaceChildren(dot, val);
+        } else {
+          el.replaceChildren(val);
+        }
+      } else {
+        el.replaceChildren(': ', val);
+      }
       if (item.hint) el.append(` · ${item.hint}`);
       el.hidden = false;
     }
-    for (const { button, option, select, disabled, baseTip, isSwatchOnly } of buttons) {
+    for (const { button, option, select, disabled, baseTip, isSwatchOnly, getTipEl } of buttons) {
       if (button !== option) button.setAttribute('aria-pressed', String(select.value === option.value));
       button.disabled =
         disabled ||
@@ -274,9 +427,29 @@ for (const form of document.querySelectorAll('.variations_form')) {
           ));
       button.hidden = config.stock === 'hide' && button.disabled && select.value !== option.value;
       if (isSwatchOnly && button.classList.contains('is-swatch-only')) {
+        const isOut =
+          button.disabled ||
+          (!!variants &&
+            !variants.some(
+              (v) =>
+                v.variation_is_active &&
+                v.is_in_stock &&
+                v.is_purchasable &&
+                matches(v, select) &&
+                (!v.attributes[select.name] || v.attributes[select.name] === option.value),
+            ));
         const tip = button.disabled ? `${baseTip} — ناموجود` : baseTip;
         button.dataset.tip = tip;
         button.setAttribute('aria-label', tip);
+        const tipNode = getTipEl?.();
+        if (tipNode) {
+          const textNode = document.createElement('bdi');
+          textNode.textContent = baseTip;
+          const badge = document.createElement('span');
+          badge.className = isOut ? 'jaam-tip-sub is-oos' : 'jaam-tip-sub';
+          badge.textContent = isOut ? 'ناموجود' : 'موجود';
+          tipNode.replaceChildren(textNode, badge);
+        }
       }
     }
     for (const { select, mirror } of mirrorSelects) {
@@ -325,12 +498,13 @@ for (const form of document.querySelectorAll('.variations_form')) {
         return;
       }
       details(v);
+      applyVariantMeta(v);
       id.value = v.variation_id;
       status.innerHTML = (v.variation_description || '') + (v.availability_html || '');
       if (price && v.price_html) price.innerHTML = v.price_html;
       if (quantity) {
         quantity.min = v.min_qty || 1;
-        quantity.max = v.max_qty || '';
+        quantity.max = Math.min(20, Number(v.max_qty) > 0 ? Number(v.max_qty) : 20);
         quantity.value = Math.max(+quantity.min, Math.min(+quantity.value, +quantity.max || Infinity));
       }
       submit.disabled = !(v.is_purchasable && v.is_in_stock && v.variation_is_visible);

@@ -6,6 +6,28 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-27
+
+### Added
+- **WooCommerce Online Checkout & Security Overhaul**: Switched default `orders.mode` to `'online'` (keeping `'inquiry'` available in settings) with native `[woocommerce_checkout]`, Design 2 dark summary header, styled Select2/SelectWoo controls, shipping method cards, bank gateway cards, `order-pay` page, and `order-received` Thank-You page with copyable tracking code (`.code-box` / `data-copy-code`) and post-purchase action links.
+- **Account-Required Checkout & Iranian National ID**: Enforced login before checkout with a 2-tab login/quick-register gate (`.checkout-auth-card`) redirecting back to `/checkout/`, automatic profile prefill (including `mobits_mobile_number`/`mobits_mobile` fallback), Persian/Arabic digit normalization, and Iranian mod-11 national ID validation persisted under existing DB keys (`_billing__codemeli` on orders, `billing__codemeli` on users). Displayed buyer national ID and mobile on order details, Thank-You pages, order emails, WP-Admin order edit screens, and a new `jaam_codemeli` admin column (with CPT/HPOS search).
+- **Special Offers Showcase & Configurable Card/Buy-Box Designs**: Added homepage Special Offers section (`template-parts/catalog/special-offers.php`, `home.offers` schema options, `on_sale` archive filter, live countdown timer, highest managed variation stock), selectable product card designs (`classic`, `modern`, `commerce`, `compact`), and selectable single-product Buy Box designs (`dark`, `split`) with warranty duration/type lines and distinct `file-badge` vs `shield-check` icons.
+- **Cart Design 2 & Product Attribute Groups**: Implemented Executive Dark Summary (`سربرگ ذغالی شاخص`) cart/order flow with item count badges, clear-cart control, savings row, and inline color/discount tags; added product attribute groups manager, bulk-add toolbar, and grouped specs UI.
+- **In-Theme Order Tracking Search**: Moved CPT/HPOS tracking-code search and filters into `Admin\MetaBoxes\OrderAdminColumns` and retired the separate `jaamstore-orders` plugin.
+- **Footer Trust Badges & Support Layouts**: Added customizable footer trust badges, dark support banner, and redesigned header support hotline pill.
+
+### Changed
+- Redesigned Color Swatch picker (Design 2) with concentric ring checkmark, top-center tooltip with stock status, expanded active color pill up to `20px` before the vertically aligned inline `×` clear button, and product-card filtering to show only in-stock buyable colors when `mode === 'buy'`.
+- Replaced `.detail-caption` with a natural Persian SEO lead (deduping repeated `رم رم`) and internal-linking category chips on single product pages.
+- Redesigned mobile drawer contact/social expanded columns (card rows with `<bdi dir="ltr">` chips for phones/emails/handles and real social brand icons without duplicate chevrons) and fixed `.drawer-services` link padding (`14px` left/right).
+- Auto-scaled long product card prices (`money-len-8`, `money-len-9`, `money-len-10`) using CSS container queries so action/arrow buttons stay inside card borders across all viewports.
+- Refined homepage banners/rails, categories hover/leaf-products list, compare page sticky card and spinner, contact page, logged-in/logged-out account UI, and AJAX in-stock archive filtering with default availability-first sorting.
+
+### Security & Fixed
+- Blocked WooCommerce Store API checkout bypasses (`POST`/`PUT /wc/store/*/checkout` → `401`/`403`/`409` + defense-in-depth `woocommerce_store_api_checkout_order_processed`), zero-total / 100%-coupon bypasses and disabled/fake gateways in classic checkout and `order-pay`, and mode mismatches between `online` and `inquiry`.
+- Enforced held-stock-aware availability checks (`Orders::available_stock_ok()`) accounting for pending-order reservations across add-to-cart, REST cart sync, inquiry submission, cart validation, and `order-pay`.
+- Added immediate `wc_delete_product_transients()`, `WC_Product_Variable::sync_stock_status()`, and `ProductIndex` re-sync on `woocommerce_reduce_order_stock` and `woocommerce_restore_order_stock`, clamped variation quantity max to `20`, replaced misleading Thank-You text on unpaid `pending` orders with `.jaam-unpaid-banner`, and fixed `tests/catalog.php` `WC_Product::get_children()` stub.
+
 ## [1.3.3] - 2026-12-26
 
 ### Fixed

@@ -39,12 +39,27 @@ final class ProductAdapter {
 				if ( ! $data ) {
 					return $data;
 				}
-				$offer              = self::offer( $variation );
-				$data['price_html'] = self::price_html( $offer );
+				$offer                    = self::offer( $variation );
+				$data['price_html']       = self::price_html( $offer );
+				$stock_info               = Storefront::stock_info( $variation );
+				$data['jaam_stock_tone']  = ! $stock_info['in_stock'] ? 'out' : ( $stock_info['is_low'] ? 'low' : 'ok' );
+				$data['jaam_stock_qty']   = $stock_info['managed'] ? $stock_info['qty'] : null;
+				$data['jaam_stock_label'] = $stock_info['managed']
+					? sprintf(
+						/* translators: %s: variation stock count */
+						$stock_info['is_low'] ? __( 'تنها %s عدد', 'jaamstore' ) : __( '%s عدد در انبار', 'jaamstore' ),
+						Normalizer::fa( (string) $stock_info['qty'] )
+					)
+					: $stock_info['label'];
+				$data['jaam_discount'] = Storefront::discount_percent( $variation, (int) $offer['regular'], (int) $offer['price'] );
 				if ( ! $offer['canOrder'] ) {
 					$data['is_purchasable']        = false;
 					$data['display_price']         = 0;
 					$data['display_regular_price'] = 0;
+					if ( 'inquiry' === $offer['mode'] ) {
+						$data['jaam_stock_tone']  = 'inq';
+						$data['jaam_stock_label'] = __( 'نیاز به استعلام', 'jaamstore' );
+					}
 				}
 				return $data;
 			},
@@ -220,21 +235,93 @@ final class ProductAdapter {
 	}
 
 	/**
+	 * Keep only colors backed by at least one active, in-stock, purchasable variation when a product is buyable.
+	 * Inquiry and out-of-stock products retain the full list of attribute colors.
+	 *
+	 * @param array<int,array<string,string>> $colors
+	 * @return array<int,array<string,string>>
+	 */
+	private static function available_colors( \WC_Product $product, string $color_key, array $colors, string $mode ): array {
+		if ( 'buy' !== $mode || ! $product->is_type( 'variable' ) || '' === $color_key || ! $colors ) {
+			return $colors;
+		}
+		/** @var \WC_Product_Variable $product */
+		$has_variation_color = false;
+		$has_wildcard        = false;
+		$allowed_names       = array();
+		$allowed_slugs       = array();
+		$tax                 = taxonomy_exists( $color_key ) ? $color_key : '';
+		foreach ( $product->get_children() as $child_id ) {
+			$variation = wc_get_product( $child_id );
+			if ( ! $variation || 'publish' !== $variation->get_status() ) {
+				continue;
+			}
+			$v_attrs = $variation->get_attributes();
+			if ( ! array_key_exists( $color_key, $v_attrs ) ) {
+				continue;
+			}
+			$has_variation_color = true;
+			if ( ! $variation->is_in_stock() || ! $variation->is_purchasable() || (float) $variation->get_price() <= 0 ) {
+				continue;
+			}
+			$raw_val = trim( (string) $v_attrs[ $color_key ] );
+			if ( '' === $raw_val ) {
+				$has_wildcard = true;
+				break;
+			}
+			$decoded                                 = rawurldecode( $raw_val );
+			$allowed_slugs[ strtolower( $raw_val ) ] = true;
+			$allowed_slugs[ strtolower( $decoded ) ] = true;
+			$allowed_names[ mb_strtolower( $decoded, 'UTF-8' ) ] = true;
+			if ( '' !== $tax ) {
+				$term = get_term_by( 'slug', $raw_val, $tax );
+				if ( ! ( $term instanceof \WP_Term ) && $decoded !== $raw_val ) {
+					$term = get_term_by( 'slug', $decoded, $tax );
+				}
+				if ( $term instanceof \WP_Term ) {
+					$allowed_names[ mb_strtolower( trim( $term->name ), 'UTF-8' ) ] = true;
+					$allowed_slugs[ strtolower( rawurldecode( $term->slug ) ) ]     = true;
+				}
+			}
+		}
+		if ( ! $has_variation_color || $has_wildcard ) {
+			return $colors;
+		}
+		$filtered = array();
+		foreach ( $colors as $item ) {
+			$title = trim( (string) ( $item['title'] ?? '' ) );
+			if ( '' === $title ) {
+				continue;
+			}
+			$norm_title = mb_strtolower( $title, 'UTF-8' );
+			$slug_title = strtolower( rawurldecode( sanitize_title( $title ) ) );
+			if ( isset( $allowed_names[ $norm_title ] ) || isset( $allowed_slugs[ $slug_title ] ) ) {
+				$filtered[] = $item;
+			}
+		}
+		return $filtered;
+	}
+
+	/**
 	 * Build the product card payload shared by templates and REST.
 	 *
 	 * @return array<string,mixed>
 	 */
 	public static function card( \WC_Product $product ): array {
-		$attributes = AttributeMapper::read( $product );
-		$image      = wp_get_attachment_image_url( (int) $product->get_image_id(), 'jaam-product-card' );
-		$ram        = trim( (string) $attributes['ram'] );
-		$ram_label  = '' !== $ram ? ( 1 === preg_match( '/^(?:رم|ram)(?:\s|$)/iu', $ram ) ? $ram : 'رم ' . $ram ) : '';
-		$caption    = implode(
+		$attributes           = AttributeMapper::read( $product );
+		$offer                = self::offer( $product );
+		$all_colors           = is_array( $attributes['colors'] ?? null ) ? $attributes['colors'] : array();
+		$attributes['colors'] = self::available_colors( $product, (string) ( $attributes['color_key'] ?? '' ), $all_colors, (string) $offer['mode'] );
+		$image                = wp_get_attachment_image_url( (int) $product->get_image_id(), 'jaam-product-card' );
+		$ram                  = trim( (string) $attributes['ram'] );
+		$ram_label            = '' !== $ram ? ( 1 === preg_match( '/^(?:رم|ram)(?:\s|$)/iu', $ram ) ? $ram : 'رم ' . $ram ) : '';
+		$caption              = implode(
 			' | ',
 			array_filter( array( $attributes['storage'], $ram_label ) ),
 		);
 		return $attributes +
-			self::offer( $product ) + array(
+			$offer + array(
+				'all_colors'      => $all_colors,
 				'id'              => $product->get_id(),
 				'slug'            => $product->get_slug(),
 				'url'             => $product->get_permalink(),
