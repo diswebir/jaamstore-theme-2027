@@ -117,9 +117,9 @@ final class Shell {
 				'<a class="%s" href="%s">%s%s%s</a>',
 				$drawer ? 'drawer-info' : ( $compare ? 'compare-nav' : '' ),
 				esc_url( $url ),
-				$drawer ? wp_kses( Icons::get( 'chevron-left' ), \JaamStore\UI\Icons::allowed() ) : ( $mobile ? wp_kses( Icons::get( $icon ), \JaamStore\UI\Icons::allowed() ) : '' ),
-				esc_html( $row['title'] ),
-				$compare ? wp_kses(
+				$drawer ? '' : ( $mobile ? wp_kses( Icons::get( $icon ), \JaamStore\UI\Icons::allowed() ) : '' ),
+				$drawer ? '<span>' . esc_html( $row['title'] ) . '</span>' : esc_html( $row['title'] ),
+				$drawer ? wp_kses( Icons::get( 'chevron-left', 18 ), \JaamStore\UI\Icons::allowed() ) : ( $compare ? wp_kses(
 					self::badge( 'compare' ),
 					array(
 						'i' => array(
@@ -127,7 +127,7 @@ final class Shell {
 							'data-count' => true,
 						),
 					)
-				) : '',
+				) : '' ),
 			);
 		}
 	}
@@ -286,16 +286,30 @@ final class Shell {
 	public static function support( bool $drawer = false ): void {
 		$contact = jaam_settings( 'contact' );
 		$number  = \JaamStore\Meta::populated( $contact['mobile'] ) ?? $contact['phone'];
-		if ( $number ) {
+		if ( ! $number ) {
+			return;
+		}
+		if ( $drawer ) {
 			printf(
-				'<a class="%s" href="%s">%s<span>%s</span><b dir="ltr">%s</b></a>',
-				$drawer ? 'drawer-call' : 'support',
+				'<a class="drawer-call" href="%s">%s<span>%s</span><b dir="ltr">%s</b></a>',
 				esc_url( 'tel:' . $number ),
-				wp_kses( Icons::get( 'headset' ), \JaamStore\UI\Icons::allowed() ),
+				wp_kses( Icons::get( 'headset' ), Icons::allowed() ),
 				esc_html__( 'مشاوره خرید', 'jaamstore' ),
 				esc_html( $number ),
 			);
+			return;
 		}
+		$display = \JaamStore\UI\FooterSupport::format_phone(
+			(string) $number,
+			! empty( \JaamStore\UI\FooterSupport::settings()['format_digits'] )
+		);
+		printf(
+			'<a class="support" href="%s"><span class="support-ico">%s</span><span class="support-copy"><span class="support-lbl">%s</span><bdi class="support-num" dir="ltr">%s</bdi></span></a>',
+			esc_url( 'tel:' . $number ),
+			wp_kses( Icons::get( 'headset', 18 ), Icons::allowed() ),
+			esc_html__( 'مشاوره خرید', 'jaamstore' ),
+			esc_html( $display ),
+		);
 	}
 
 	/** Render the dark executive support banner card. */
