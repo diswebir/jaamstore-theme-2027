@@ -281,10 +281,14 @@ const root = path.resolve('wp-content/themes/jaamstore/assets');
       await p.mouse.up();
       assert.notDeepEqual(await sequence(), before);
       await click('nav a[href="#brand"]');
-      await p.locator('[data-tab=brand] button').filter({ hasText: 'گالری استودیویی' }).first().click();
-      assert.equal(await p.locator('dialog[open] .j-choice').count(), 33);
-      await click('dialog .j-choice');
-      assert.match(await p.locator('[data-tab=brand] .jaam-fields > input').inputValue(), /store\//);
+      assert.equal(
+        await p.locator('button').filter({ hasText: 'گالری استودیویی' }).count(),
+        0,
+      );
+      assert.deepEqual(
+        await p.locator('[data-tab=brand] [data-field=logo] button').allInnerTexts(),
+        ['رسانه وردپرس', 'حذف'],
+      );
       assert.deepEqual(errors, []);
       await click('nav a[href="#shop"]');
       const size = p.locator('[data-field=page_size] input');

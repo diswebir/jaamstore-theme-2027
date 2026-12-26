@@ -30,12 +30,16 @@ w.HTMLDialogElement.prototype.close = function () {
 };
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/admin-panel.js', 'utf8'));
 assert.equal(all('[data-tab]').length, 14);
-const importInput = one('.j-file-button input[type=file]');
+const importInput = one('.j-tools .j-file-button input[type=file]');
 assert.ok(importInput && !importInput.hidden, 'JSON import remains keyboard focusable');
 assert.equal(importInput.getAttribute('aria-label'), 'درون‌ریزی JSON');
 assert.equal(importInput.labels[0]?.classList.contains('j-file-button'), true);
 importInput.focus();
 assert.equal(w.document.activeElement, importInput, 'JSON import can receive keyboard focus');
+const fontUploadInput = one('.j-font-manager .j-file-button input[type=file]');
+assert.ok(fontUploadInput && !fontUploadInput.hidden, 'custom font upload remains keyboard focusable');
+assert.equal(fontUploadInput.getAttribute('aria-label'), 'انتخاب و آپلود فایل فونت');
+assert.equal(fontUploadInput.labels[0]?.classList.contains('j-file-button'), true);
 assert.match(
   fs.readFileSync('wp-content/themes/jaamstore/assets/css/admin-panel.css', 'utf8'),
   /\.j-file-button:focus-within\s*\{[^}]*outline:/,

@@ -205,7 +205,7 @@ jobs:
           fi
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
-          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML"
+          NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML" 2>&1 | tee "$RUNNER_TEMP/audit.log"
       - name: Upload installable WordPress package
         if: matrix.wp == '7.2'
         uses: actions/upload-artifact@v6
