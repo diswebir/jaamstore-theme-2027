@@ -87,12 +87,12 @@
   margin-top: 13px;
 }
 .hero-copy .button svg,
-.ad-text span svg,
+.ad-text > span svg,
 .decision-links b svg {
   transition: transform 0.25s;
 }
 .hero-copy .button:hover svg,
-.ad:hover .ad-text span svg,
+.ad:hover .ad-text > span svg,
 .decision-links a:hover b svg {
   transform: translateX(-4px);
 }
@@ -302,7 +302,7 @@
   font-weight: 900;
   letter-spacing: -0.45px;
 }
-.ad-text span {
+.ad-text > span {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -314,7 +314,7 @@
   border-radius: 10px;
   color: #2c2b3f;
 }
-.ad:hover .ad-text span {
+.ad:hover .ad-text > span {
   background: white;
 }
 /* Fast shopping shortcuts */
@@ -1656,7 +1656,7 @@
   .ad-text h2 {
     font-size: 1.86vw;
   }
-  .ad-text span {
+  .ad-text > span {
     font-size: 11.5px;
     padding: 6px 9px;
     border-radius: 8px;
@@ -1866,14 +1866,14 @@
     font-size: clamp(13px, 3.38vw, 18px);
     letter-spacing: -0.35px;
   }
-  .ad-text span {
+  .ad-text > span {
     font-size: 11.5px;
     line-height: 1.55;
     padding: 4px 7px;
     gap: 5px;
     border-radius: 7px;
   }
-  .ad-text span svg {
+  .ad-text > span svg {
     width: 13px;
   }
   .ad-image {
@@ -2139,7 +2139,7 @@
   .hero-copy p {
     font-size: 11px;
   }
-  .ad-text span {
+  .ad-text > span {
     font-size: 11px;
   }
   .ad-text h2 {
@@ -2194,7 +2194,7 @@
     height: 80%;
     width: 88%;
   }
-  .ad-text span {
+  .ad-text > span {
     font-size: 12px;
     padding: 6px 12px;
   }
@@ -2234,7 +2234,7 @@
   }
 }
 @media (max-width: 425px) {
-  .ad-text span {
+  .ad-text > span {
     background: none;
     padding: 2px 0;
     font-size: 11.5px;
@@ -2249,7 +2249,7 @@
   .ad-text {
     margin-right: 6%;
   }
-  .ad:hover .ad-text span {
+  .ad:hover .ad-text > span {
     background: none;
   }
   .ad-text h2 {
@@ -2271,7 +2271,7 @@
     height: 71%;
     width: 91%;
   }
-  .ad-text span {
+  .ad-text > span {
     gap: 3px;
     font-size: 11px;
   }
@@ -2318,7 +2318,7 @@
   .ad-text {
     margin-right: 5%;
   }
-  .ad-text span svg {
+  .ad-text > span svg {
     width: 12px;
   }
   .slide-arrows {

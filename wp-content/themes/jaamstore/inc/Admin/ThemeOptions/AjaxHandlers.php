@@ -91,6 +91,9 @@ final class AjaxHandlers {
 			if ( $data['version'] < 6 ) {
 				$changes['variants'] = jaam_settings( 'variants' );
 			}
+			if ( is_array( $changes['variants'] ?? null ) && ! array_key_exists( 'layout', $changes['variants'] ) ) {
+				$changes['variants']['layout'] = jaam_settings( 'variants' )['layout'];
+			}
 			if ( is_array( $changes['appearance'] ?? null ) && ! array_key_exists( 'cards', $changes['appearance'] ) ) {
 				$changes['appearance']['cards'] = jaam_settings( 'appearance' )['cards'];
 			}

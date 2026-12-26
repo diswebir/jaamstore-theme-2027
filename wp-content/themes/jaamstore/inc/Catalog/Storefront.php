@@ -89,9 +89,9 @@ final class Storefront {
 			}
 			return array_merge( $buckets['buy'], $buckets['inquiry'], $buckets['unavailable'] );
 		};
-		$tiered   = static function ( array $tax ) use ( $args, $count, $exclude, $by_offer ): array {
+		$tiered   = static function ( array $tax, array $query_args ) use ( $count, $exclude, $by_offer ): array {
 			$priced = get_posts(
-				$args + array(
+				$query_args + array(
 					'tax_query'  => $tax,
 					'meta_query' => array(
 						'relation' => 'AND',
@@ -119,12 +119,21 @@ final class Storefront {
 			$posts  = $priced;
 			$left   = $count - count( $posts );
 			if ( $left > 0 ) {
-				$skip                     = array_merge( array( $exclude ), array_column( $posts, 'ID' ) );
-				$fill_args                = $args;
-				$fill_args['exclude']     = array_values( array_unique( array_filter( $skip ) ) );
+				$skip                     = array_values( array_unique( array_filter( array_merge( array( $exclude ), array_column( $posts, 'ID' ) ) ) ) );
+				$fill_args                = $query_args;
 				$fill_args['numberposts'] = $left;
-				$extra                    = get_posts( $fill_args + array( 'tax_query' => $tax ) );
-				$posts                    = array_merge( $posts, $extra );
+				if ( ! empty( $fill_args['post__in'] ) && is_array( $fill_args['post__in'] ) ) {
+					$remaining = array_values( array_diff( $fill_args['post__in'], $skip ) );
+					if ( ! $remaining ) {
+						return $by_offer( $posts );
+					}
+					$fill_args['post__in'] = $remaining;
+					unset( $fill_args['exclude'] );
+				} else {
+					$fill_args['exclude'] = $skip;
+				}
+				$extra = get_posts( $fill_args + array( 'tax_query' => $tax ) );
+				$posts = array_merge( $posts, $extra );
 			}
 			return $by_offer( $posts );
 		};
@@ -141,9 +150,9 @@ final class Storefront {
 			$args['post__in'] = $ids;
 			if ( 'manual' === $rail['source'] ) {
 				$args['orderby'] = 'post__in';
-				$posts           = $by_offer( get_posts( $args + array( 'tax_query' => $base_tax ) ) );
+				$posts           = get_posts( $args + array( 'tax_query' => $base_tax ) );
 			} else {
-				$posts = $tiered( $base_tax );
+				$posts = $tiered( $base_tax, $args );
 			}
 			ProductImages::prime( $posts );
 			return $posts;
@@ -155,14 +164,14 @@ final class Storefront {
 				'field'    => 'term_taxonomy_id',
 				'terms'    => array( $visibility['featured'] ),
 			);
-			$posts          = $tiered( $featured_tax );
+			$posts          = $tiered( $featured_tax, $args );
 			if ( $posts ) {
 				ProductImages::prime( $posts );
 				return $posts;
 			}
 		}
 		// Prefer buyable priced products first, then inquiry, while excluding out-of-stock items.
-		$posts = $tiered( $base_tax );
+		$posts = $tiered( $base_tax, $args );
 		ProductImages::prime( $posts );
 		return $posts;
 	}

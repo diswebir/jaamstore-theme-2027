@@ -43,6 +43,15 @@ final class Swatches {
 	 */
 	public static function fields( array $attributes ): array {
 		return array(
+			'layout'  => array(
+				'type'    => 'select',
+				'label'   => __( 'جایگاه و طرح انتخابگر تنوع محصول', 'jaamstore' ),
+				'initial' => 'middle',
+				'rules'   => array(
+					'middle' => __( 'طرح ۱: ستون وسط (دایره‌های فشرده + چیپ ویژگی‌ها) • پیشنهادی', 'jaamstore' ),
+					'buybox' => __( 'طرح ۲: داخل باکس خرید (دایره‌های فشرده + منوی کشویی)', 'jaamstore' ),
+				),
+			),
 			'default' => array(
 				'type'    => 'select',
 				'label'   => __( 'نوع پیش‌فرض انتخاب ویژگی', 'jaamstore' ),

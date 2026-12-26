@@ -36,8 +36,12 @@ while ( have_posts() ) :
 		}
 		echo '</div>';
 	};
+	$variant_layout    = (string) ( jaam_settings( 'variants' )['layout'] ?? 'middle' );
+	if ( ! in_array( $variant_layout, array( 'middle', 'buybox' ), true ) ) {
+		$variant_layout = 'middle';
+	}
 	?>
-<div class="product detail-layout">
+<div class="product detail-layout" data-variant-layout="<?php echo esc_attr( $variant_layout ); ?>">
 <div><div class="detail-visual"><div class="detail-controls"><?php Shop::actions( $product_card ); ?></div>
 <button class="detail-zoom" data-modal-open="image-viewer"><img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><span><?php echo wp_kses( Icons::get( 'expand' ), \JaamStore\UI\Icons::allowed() ); ?></span></button></div>
 	<?php $render_thumbnails(); ?></div>
@@ -73,7 +77,14 @@ while ( have_posts() ) :
 		<?php
 		foreach ( $product_card['colors'] as $color ) :
 			?>
-		<span><i style="background:<?php echo esc_attr( sanitize_hex_color( $color['color'] ) ); ?>"></i><?php echo esc_html( $color['title'] ); ?></span><?php endforeach; ?></div><?php endif; ?>
+		<span><i style="background:<?php echo esc_attr( sanitize_hex_color( $color['color'] ) ); ?>"></i><?php echo esc_html( $color['title'] ); ?></span><?php endforeach; ?></div>
+		<?php
+	elseif ( $product_card['canOrder'] && 'middle' === $variant_layout ) :
+		?>
+		<div class="jaam-variant-slot" data-variant-slot hidden></div>
+		<?php
+	endif;
+	?>
 	<?php
 	if ( $product_card['summary'] && jaam_dimension( 'features' ) ) :
 		?>
@@ -120,13 +131,21 @@ while ( have_posts() ) :
 	<?php
 	foreach ( $product_card['groups'] as $name => $rows ) :
 		?>
-	<details class="specs-group" open><summary><?php echo esc_html( $name ); ?></summary>
+	<details class="specs-group" open>
+		<summary>
+			<span class="specs-group-dot" aria-hidden="true"></span>
+			<span class="specs-group-title"><?php echo esc_html( $name ); ?></span>
+			<span class="specs-group-count"><?php echo esc_html( Normalizer::fa( (string) count( $rows ) ) ); ?></span>
+			<?php echo wp_kses( Icons::get( 'chevron-down', 18 ), \JaamStore\UI\Icons::allowed() ); ?>
+		</summary>
+		<dl class="specs-list">
+			<?php foreach ( $rows as $key => $value ) : ?>
+			<div class="spec-row"><dt><?php echo esc_html( $key ); ?></dt><dd><bdi><?php echo esc_html( $value ); ?></bdi></dd></div>
+			<?php endforeach; ?>
+		</dl>
+	</details>
 		<?php
-		foreach ( $rows as $key => $value ) :
-			?>
-	<div class="spec-row"><strong><?php echo esc_html( $key ); ?></strong><span><?php echo esc_html( $value ); ?></span></div><?php endforeach; ?></details>
-		<?php
-endforeach;
+	endforeach;
 	if ( ! $product_card['groups'] ) {
 		echo '<p>' . esc_html__( 'مشخصاتی ثبت نشده است.', 'jaamstore' ) . '</p>';
 	}

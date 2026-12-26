@@ -22,6 +22,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
   let config = {};
   try { config = JSON.parse(palette?.dataset.config || '{}') || {}; } catch { /* Plain controls remain available. */ }
   const product = form.closest('.detail-layout');
+  const slot = config.layout === 'middle' ? product?.querySelector('[data-variant-slot]') : null;
   const sku = config.sku && product?.querySelector('[data-current-sku]');
   const baseSku = sku?.textContent;
   const images = config.gallery && product ? [...product.querySelectorAll('img[data-current]')].map(img => ({img,src:img.getAttribute('src'),alt:img.alt})) : [];
@@ -40,6 +41,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
   if (choices) { choices.className = 'jaam-choices'; choices.setAttribute('aria-live','polite'); status.before(choices); }
   const buttons = [];
   const selectedLabels = [];
+  const mirrorSelects = [];
   const selectColorMaps = new Map();
   for (const select of selects) {
     let colors = [];
@@ -51,20 +53,67 @@ for (const form of document.querySelectorAll('.variations_form')) {
     }
     selectColorMaps.set(select, colors);
   }
+  const reset = form.querySelector('.reset_variations');
+  let panel = null;
+  let panelReset = null;
+  if (slot) {
+    panel = document.createElement('div');
+    panel.className = 'jaam-picker-panel';
+    if (reset) {
+      panelReset = document.createElement('button');
+      panelReset.type = 'button';
+      panelReset.className = 'jaam-picker-reset';
+      panelReset.textContent = reset.textContent?.trim() || 'پاک کردن انتخاب';
+      panelReset.hidden = true;
+      panelReset.addEventListener('click', () => {
+        for (const s of selects) s.value = '';
+        if (quantity) {
+          Object.assign(quantity, initialQuantity);
+          quantity.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        update();
+      });
+    }
+  }
   let allLabeledInTable = selects.length > 0;
   let pending;
-  for (const select of selects) {
+  for (let idx = 0; idx < selects.length; idx++) {
+    const select = selects[idx];
+    if (panel && ![...select.options].some(option => option.value)) continue;
     const {kind,label} = spec(select);
     const colors = selectColorMaps.get(select) || [];
-    const inBuyBoxTable = Boolean(select.closest('.buy-box table.variations'));
+    const inBuyBoxTable = !panel && Boolean(select.closest('.buy-box table.variations'));
     const rowLabel = select.closest('tr')?.querySelector('th.label');
-    if (!rowLabel) allLabeledInTable = false;
+    const rawLabel = label || rowLabel?.textContent?.trim() || select.labels?.[0]?.textContent?.trim() || select.name;
+    const displayLabel = rawLabel.replace(/[:：]\s*$/, '').trim() || rawLabel;
+    if (!panel && !rowLabel) allLabeledInTable = false;
     const hasAnySwatch = kind !== 'label' && kind !== 'select' && [...select.options].some(option => {
       if (!option.value) return false;
       const item = sample(select, option.value);
       const color = item.color || colors.find(c => c.title === option.text)?.color;
       return Boolean((item.image && (!kind || kind === 'image' || kind === 'auto')) || (color && kind !== 'image'));
     });
+    let panelGroup = null;
+    let panelValueBadge = null;
+    if (panel) {
+      panelGroup = document.createElement('div');
+      panelGroup.className = 'jaam-picker-group';
+      const head = document.createElement('div');
+      head.className = 'jaam-picker-head';
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'jaam-picker-title';
+      const labelEl = document.createElement(kind === 'select' ? 'label' : 'span');
+      labelEl.className = 'jaam-picker-label';
+      labelEl.textContent = displayLabel;
+      panelValueBadge = document.createElement('span');
+      panelValueBadge.className = 'jaam-selected-value';
+      panelValueBadge.setAttribute('aria-live', 'polite');
+      titleWrap.append(labelEl, panelValueBadge);
+      head.append(titleWrap);
+      panelGroup.append(head);
+      panel.append(panelGroup);
+      selectedLabels.push({ select, el: panelValueBadge });
+    }
     if (kind === 'select' || (inBuyBoxTable && (!kind || kind === 'auto') && !hasAnySwatch)) {
       select.classList.add('jaam-compact-select');
       for (const option of select.options) {
@@ -74,6 +123,24 @@ for (const form of document.querySelectorAll('.variations_form')) {
         if (item.hint) option.title = item.hint;
         buttons.push({select,option,button:option,disabled:option.disabled,baseTip:''});
       }
+      if (panelGroup) {
+        const mirror = select.cloneNode(true);
+        mirror.id = `jaam-mirror-${select.name}-${idx}`;
+        mirror.removeAttribute('name');
+        mirror.removeAttribute('required');
+        mirror.removeAttribute('aria-required');
+        mirror.removeAttribute('data-attribute_name');
+        mirror.hidden = false;
+        mirror.className = 'jaam-compact-select';
+        const lbl = panelGroup.querySelector('label.jaam-picker-label');
+        if (lbl) lbl.htmlFor = mirror.id;
+        mirror.addEventListener('change', () => {
+          select.value = mirror.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        panelGroup.append(mirror);
+        mirrorSelects.push({ select, mirror });
+      }
       continue;
     }
     const group = document.createElement('div');
@@ -81,7 +148,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
     group.dataset.size = config.size || 'medium';
     group.className = 'color-options';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', label || select.labels?.[0]?.textContent || select.name);
+    group.setAttribute('aria-label', displayLabel);
     let valueBadge = null;
     if (inBuyBoxTable && rowLabel && hasAnySwatch) {
       valueBadge = document.createElement('span');
@@ -113,7 +180,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
           button.classList.remove('is-swatch-only');
           labelText.classList.remove('screen-reader-text');
           delete button.dataset.tip;
-          button.title = baseTip;
+          button.title = button.disabled ? `${baseTip} — ناموجود` : baseTip;
         };
         pill.prepend(img);
         isSwatchOnly = true;
@@ -140,12 +207,31 @@ for (const form of document.querySelectorAll('.variations_form')) {
       group.append(button);
       buttons.push({ select, button, option, disabled:option.disabled, baseTip, isSwatchOnly });
     }
-    if (!group.childElementCount) continue;
+    if (!group.childElementCount) {
+      panelGroup?.remove();
+      continue;
+    }
     if (hasSwatchButton) group.classList.add('has-swatches');
-    select.after(group);
+    else if (panelGroup) group.classList.add('is-chips');
+    if (panelGroup) {
+      panelGroup.append(group);
+    } else {
+      select.after(group);
+    }
     select.hidden = true;
   }
-  if (choices && allLabeledInTable && selectedLabels.length) choices.classList.add('is-redundant');
+  if (panel && panel.childElementCount > 0) {
+    slot.replaceChildren(panel);
+    slot.hidden = false;
+    form.classList.add('is-middle-layout');
+    form.querySelector('table.variations')?.classList.add('is-mirrored');
+    if (reset) reset.hidden = true;
+    if (panelReset) panel.querySelector('.jaam-picker-head')?.append(panelReset);
+  } else if (panel) {
+    panel = null;
+    panelReset = null;
+  }
+  if (choices && (panel || (allLabeledInTable && selectedLabels.length))) choices.classList.add('is-redundant');
   async function update() {
     pending?.abort();
     const controller = (pending = new AbortController());
@@ -187,10 +273,19 @@ for (const form of document.querySelectorAll('.variations_form')) {
               (!v.attributes[select.name] || v.attributes[select.name] === option.value),
           ));
       button.hidden = config.stock === 'hide' && button.disabled && select.value !== option.value;
-      if (isSwatchOnly) {
+      if (isSwatchOnly && button.classList.contains('is-swatch-only')) {
         const tip = button.disabled ? `${baseTip} — ناموجود` : baseTip;
         button.dataset.tip = tip;
         button.setAttribute('aria-label', tip);
+      }
+    }
+    for (const { select, mirror } of mirrorSelects) {
+      mirror.value = select.value;
+      for (let i = 0; i < mirror.options.length; i++) {
+        const orig = select.options[i];
+        if (!orig) continue;
+        mirror.options[i].disabled = orig.disabled;
+        mirror.options[i].hidden = orig.hidden;
       }
     }
     submit.disabled = true;
@@ -203,12 +298,12 @@ for (const form of document.querySelectorAll('.variations_form')) {
     status.textContent = '';
     status.setAttribute('aria-live', 'polite');
     if (price) price.innerHTML = original;
-    const reset = form.querySelector('.reset_variations');
+    const hasValue = selects.some((s) => s.value);
     if (reset) {
-      const hasValue = selects.some((s) => s.value);
-      reset.hidden = !hasValue;
-      reset.style.visibility = hasValue ? 'visible' : 'hidden';
+      reset.hidden = Boolean(panel) || !hasValue;
+      reset.style.visibility = !panel && hasValue ? 'visible' : 'hidden';
     }
+    if (panelReset) panelReset.hidden = !hasValue;
     if (selects.some((s) => !s.value)) return;
     try {
       let v;
