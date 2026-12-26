@@ -1,6 +1,7 @@
 # JaamStore: regression tests and operational notes
 
 - `php tests/catalog.php` runs without WordPress. Enable SQLite3 for the SQL assertions.
+- `php tests/order-search.php` runs without WordPress and verifies theme-native CPT/HPOS/FTS tracking-code search normalization and SQL safety.
 - `php tests/staff-settings.php` runs without WordPress and checks safe defaults, malformed stored values, recipient validation, and supported notification schedules.
 - `php tests/owner-routes.php` exercises the owner-only payment-route guard with lightweight WordPress hook stubs, including multi-digit REST namespaces.
 - `php tests/staff-query-failures.php` injects empty results from the staff database adapter and ensures report/queue paths fail without PHP warnings.
@@ -29,8 +30,8 @@ On a disposable site at `http://example.test/site` with `CONCATENATE_SCRIPTS=fal
 
 With `playwright-core` installed, run `WP_CORE_DIR=/path/to/site CHROMIUM_PATH=/path/to/chromium node tests/admin-core.cjs /path/to/responses`. The replay uses installed WordPress and plugin assets plus the working tree's theme assets. It blocks remote and PHP requests; it tests the actual media modal opening, Iris color changes and form serialization, not live media uploads or persistence. Run `wordpress-admin.php` separately for persistence checks.
 
-### WooCommerce compatibility registry
+### Built-in order tracking search
 
-`FeaturesUtil` resolves WordPress **plugin** IDs, not theme paths. The optional `wp-content/plugins/jaamstore-orders` integration preserves tracking-code search when switching themes. It is distributed separately from the standalone theme as `jaamstore-orders-<version>.zip` (attached alongside the theme archive in GitHub Releases). Activate it before running `JAAM_TEST_ORDER_LOOKUP=1 wp eval-file tests/wordpress-commerce.php --user=fixture` on the disposable fixture. CI requires explicit declarations for both feature IDs from the WooCommerce controller, without resolving uncertain defaults. This does not enable block editing or replace classic checkout, and is not an end-to-end block checkout test.
+Tracking-code search (`_jaam_tracking`) is built directly into the theme (`JaamStore\Admin\MetaBoxes\OrderAdminColumns`) with no companion plugin required. It covers legacy CPT orders, HPOS meta-key search, a dedicated HPOS `jaam_tracking` search filter, and HPOS Full-Text Search (FTS) fallback, and normalizes Persian/Arabic digits and whitespace. `tests/wordpress-commerce.php` asserts unique key registration on both storage hooks and presence of the HPOS dropdown filter.
 
 To regenerate both WordPress Jed filenames after updating `fa_IR.po`, install `polib==1.2.0` in a Python virtual environment and run `python tools/script-translations.py`. `node tests/package.cjs` compares every JS message to the actual ZIP.

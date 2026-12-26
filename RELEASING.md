@@ -7,8 +7,6 @@
 فایل `wp-content/themes/jaamstore/style.css` (خط `Version:`) تنها منبع اصلی نسخهٔ قالب است.  
 ابزارهای `tools/theme-pot.py`، `tools/check-version.mjs`، `tools/bump-version.mjs` و گردش‌کار گیت‌هاب اکشن همگی نسخه را از این فایل می‌خوانند.
 
-> افزونهٔ همراه `jaamstore-orders` (`wp-content/plugins/jaamstore-orders/jaamstore-orders.php`) نسخهٔ مستقل خود را دارد و همراه قالب تغییر نمی‌کند.
-
 ## قواعد افزایش نسخه (SemVer)
 
 - **PATCH (`1.2.x`)**: فقط رفع خطا (Bug fix) یا بهبود امنیتی سازگار با نسخهٔ قبل.

@@ -54,15 +54,6 @@ if (poVersion !== styleVersion) {
   fail(`fa_IR.po Project-Id-Version (${poVersion}) != style.css Version (${styleVersion})`);
 }
 
-const pluginVersion = readHeader(
-  join(root, 'wp-content/plugins/jaamstore-orders/jaamstore-orders.php'),
-  /^\s*\*\s*Version:\s*(.+?)\s*$/m,
-  'plugin Version header',
-);
-if (!SEMVER.test(pluginVersion)) {
-  fail(`jaamstore-orders.php Version "${pluginVersion}" is not valid SemVer 2.0.0`);
-}
-
 const tagArg = flagValue('--tag');
 if (tagArg !== null) {
   const tag = tagArg.replace(/^refs\/tags\//, '');
@@ -92,8 +83,6 @@ const notes = notesMatch[2].trim();
 
 if (args.includes('--print')) {
   console.log(styleVersion);
-} else if (args.includes('--print-plugin')) {
-  console.log(pluginVersion);
 } else if (args.includes('--notes')) {
   console.log(notes);
 } else if (args.includes('--prerelease')) {
@@ -101,7 +90,7 @@ if (args.includes('--print')) {
   console.log(parsed[4] ? 'true' : 'false');
 } else {
   console.log(
-    `Version OK: theme=${styleVersion} plugin=${pluginVersion}` +
+    `Version OK: theme=${styleVersion}` +
       (tagArg !== null ? ` tag=${tagArg.replace(/^refs\/tags\//, '')}` : ''),
   );
 }

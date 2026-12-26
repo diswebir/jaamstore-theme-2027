@@ -19,19 +19,13 @@ $expect(false!==$wpdb->query($wpdb->prepare('DROP TABLE %i',$sessionTable)), 'dr
 $expect(get_option('jaam_session_schema')==='1', 'schema option survived DROP');
 Sessions::install();
 $expect(!$wpdb->last_error && $sessionTable===$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($sessionTable))), 'session table recovered');
-if (getenv('JAAM_TEST_ORDER_LOOKUP') === '1' || defined('JaamStore\\OrderLookup\\PLUGIN_FILE')) {
-    $expect(did_action('before_woocommerce_init') > 0, 'WooCommerce initialization hook ran');
-    $expect(has_action('before_woocommerce_init', [JaamStore\Bootstrap::class, 'declare_compatibility']) !== false, 'theme registers declarations');
-    $expect(defined('JaamStore\\OrderLookup\\PLUGIN_FILE'), 'Order lookup integration was not loaded');
-    $declared = Automattic\WooCommerce\Utilities\FeaturesUtil::get_compatible_features_for_plugin('jaamstore-orders/jaamstore-orders.php');
-    foreach (['custom_order_tables', 'cart_checkout_blocks'] as $feature) {
-        $expect(in_array($feature, $declared['compatible'], true), 'explicit compatibility: '.$feature.' '.wp_json_encode($declared));
-    }
-    foreach (['woocommerce_shop_order_search_fields','woocommerce_order_table_search_query_meta_keys'] as $filter) {
-        $keys = apply_filters($filter, []);
-        $expect(count(array_keys($keys, Orders::META, true)) === 1, 'unique tracking key: '.$filter);
-    }
+$expect(did_action('before_woocommerce_init') > 0, 'WooCommerce initialization hook ran');
+foreach (['woocommerce_shop_order_search_fields','woocommerce_order_table_search_query_meta_keys'] as $filter) {
+    $keys = apply_filters($filter, []);
+    $expect(count(array_keys($keys, Orders::META, true)) === 1, 'unique tracking key: '.$filter);
 }
+$search_filters = apply_filters('woocommerce_hpos_admin_search_filters', []);
+$expect(isset($search_filters['jaam_tracking']), 'theme registers HPOS tracking search filter');
 $call = static function ($path, $body = null, $params = [], $nonce = true) {
     $r = new WP_REST_Request($body === null ? 'GET' : 'POST', '/jaamstore/v1/' . $path);
     if ($nonce) {

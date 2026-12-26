@@ -4,8 +4,6 @@ All notable changes to the **JaamStore** WordPress theme (`wp-content/themes/jaa
 
 The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project strictly adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-> The companion plugin `jaamstore-orders` (`wp-content/plugins/jaamstore-orders`) is versioned independently (currently `1.0.0`).
-
 ## [Unreleased]
 
 ## [1.3.3] - 2026-12-26
