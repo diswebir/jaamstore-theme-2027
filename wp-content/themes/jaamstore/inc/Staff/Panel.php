@@ -87,26 +87,26 @@ final class Panel {
 		if ( ! Approval::allowed() ) {
 			return;
 		}
-		$s            = Bale::settings();
-		$actor        = absint( filter_input( INPUT_GET, 'actor', FILTER_VALIDATE_INT ) );
-		$object       = absint( filter_input( INPUT_GET, 'object', FILTER_VALIDATE_INT ) );
-		$page         = max( 1, absint( filter_input( INPUT_GET, 'paged', FILTER_VALIDATE_INT ) ) );
-		$kind         = sanitize_key( (string) filter_input( INPUT_GET, 'kind' ) );
-		$hide_views   = '1' === (string) filter_input( INPUT_GET, 'hide_views' );
-		$date         = (string) filter_input( INPUT_GET, 'day', FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/^\d{4}-\d{2}-\d{2}$/D' ) ) );
-		$candidate    = $date ? \DateTimeImmutable::createFromFormat( '!Y-m-d', $date, wp_timezone() ) : false;
-		$day          = $candidate && $candidate->format( 'Y-m-d' ) === $date ? $candidate : null;
-		$date         = $day ? $date : '';
-		$start        = $day ? $day->getTimestamp() : 0;
-		$end          = $day ? $day->modify( '+1 day' )->getTimestamp() : time() + 1;
-		$skip_screen  = $hide_views && '' === $kind ? 1 : 0;
-		$rows         = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}jaam_staff WHERE stamp >= %d AND stamp < %d AND (%d=0 OR actor=%d) AND (%d=0 OR target=%d) AND (%s='' OR kind=%s) AND (%d=0 OR kind<>'screen') ORDER BY id DESC LIMIT 51 OFFSET %d", $start, $end, $actor, $actor, $object, $object, $kind, $kind, $skip_screen, 50 * ( $page - 1 ) ) );
-		$rows         = is_array( $rows ) ? $rows : array();
-		$actor_ids    = array_values( array_unique( array_filter( array_map( static fn( $r ): int => (int) $r->actor, $rows ) ) ) );
+		$s           = Bale::settings();
+		$actor       = absint( filter_input( INPUT_GET, 'actor', FILTER_VALIDATE_INT ) );
+		$object      = absint( filter_input( INPUT_GET, 'object', FILTER_VALIDATE_INT ) );
+		$page        = max( 1, absint( filter_input( INPUT_GET, 'paged', FILTER_VALIDATE_INT ) ) );
+		$kind        = sanitize_key( (string) filter_input( INPUT_GET, 'kind' ) );
+		$hide_views  = '1' === (string) filter_input( INPUT_GET, 'hide_views' );
+		$date        = (string) filter_input( INPUT_GET, 'day', FILTER_VALIDATE_REGEXP, array( 'options' => array( 'regexp' => '/^\d{4}-\d{2}-\d{2}$/D' ) ) );
+		$candidate   = $date ? \DateTimeImmutable::createFromFormat( '!Y-m-d', $date, wp_timezone() ) : false;
+		$day         = $candidate && $candidate->format( 'Y-m-d' ) === $date ? $candidate : null;
+		$date        = $day ? $date : '';
+		$start       = $day ? $day->getTimestamp() : 0;
+		$end         = $day ? $day->modify( '+1 day' )->getTimestamp() : time() + 1;
+		$skip_screen = $hide_views && '' === $kind ? 1 : 0;
+		$rows        = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}jaam_staff WHERE stamp >= %d AND stamp < %d AND (%d=0 OR actor=%d) AND (%d=0 OR target=%d) AND (%s='' OR kind=%s) AND (%d=0 OR kind<>'screen') ORDER BY id DESC LIMIT 51 OFFSET %d", $start, $end, $actor, $actor, $object, $object, $kind, $kind, $skip_screen, 50 * ( $page - 1 ) ) );
+		$rows        = is_array( $rows ) ? $rows : array();
+		$actor_ids   = array_values( array_unique( array_filter( array_map( static fn( $r ): int => (int) $r->actor, $rows ) ) ) );
 		if ( $actor_ids ) {
 			cache_users( $actor_ids );
 		}
-		$has_plugin   = false;
+		$has_plugin = false;
 		foreach ( $rows as $r ) {
 			if ( 'plugin' === $r->kind ) {
 				$has_plugin = true;
@@ -343,7 +343,7 @@ final class Panel {
 				<tr class="<?php echo $is_quiet ? 'is-quiet' : 'is-action'; ?>">
 					<td class="jaam-col-time">
 						<strong><?php echo esc_html( self::relative_time( (int) $row->stamp ) ); ?></strong>
-						<small dir="ltr"><?php echo esc_html( wp_date( 'Y-m-d • H:i', (int) $row->stamp ) ); ?></small>
+						<small dir="ltr"><?php echo esc_html( (string) wp_date( 'Y-m-d • H:i', (int) $row->stamp ) ); ?></small>
 					</td>
 					<td class="jaam-col-actor">
 						<a href="<?php echo esc_url( $actor_url ); ?>" class="jaam-actor-chip" title="فیلتر فعالیت‌های این کاربر">
@@ -396,17 +396,50 @@ final class Panel {
 	 */
 	private static function kind_meta(): array {
 		return array(
-			'product'           => array( 'label' => 'محصول', 'tone' => 'blue' ),
-			'product_variation' => array( 'label' => 'تنوع محصول', 'tone' => 'indigo' ),
-			'shop_order'        => array( 'label' => 'سفارش', 'tone' => 'green' ),
-			'user'              => array( 'label' => 'حساب کاربری', 'tone' => 'teal' ),
-			'screen'            => array( 'label' => 'بازدید صفحه', 'tone' => 'muted' ),
-			'settings'          => array( 'label' => 'تنظیمات سایت', 'tone' => 'amber' ),
-			'post'              => array( 'label' => 'نوشته', 'tone' => 'slate' ),
-			'page'              => array( 'label' => 'برگه', 'tone' => 'slate' ),
-			'term'              => array( 'label' => 'دسته‌بندی / ویژگی', 'tone' => 'purple' ),
-			'security'          => array( 'label' => 'امنیت و دسترسی', 'tone' => 'red' ),
-			'plugin'            => array( 'label' => 'افزونه', 'tone' => 'orange' ),
+			'product'           => array(
+				'label' => 'محصول',
+				'tone'  => 'blue',
+			),
+			'product_variation' => array(
+				'label' => 'تنوع محصول',
+				'tone'  => 'indigo',
+			),
+			'shop_order'        => array(
+				'label' => 'سفارش',
+				'tone'  => 'green',
+			),
+			'user'              => array(
+				'label' => 'حساب کاربری',
+				'tone'  => 'teal',
+			),
+			'screen'            => array(
+				'label' => 'بازدید صفحه',
+				'tone'  => 'muted',
+			),
+			'settings'          => array(
+				'label' => 'تنظیمات سایت',
+				'tone'  => 'amber',
+			),
+			'post'              => array(
+				'label' => 'نوشته',
+				'tone'  => 'slate',
+			),
+			'page'              => array(
+				'label' => 'برگه',
+				'tone'  => 'slate',
+			),
+			'term'              => array(
+				'label' => 'دسته‌بندی / ویژگی',
+				'tone'  => 'purple',
+			),
+			'security'          => array(
+				'label' => 'امنیت و دسترسی',
+				'tone'  => 'red',
+			),
+			'plugin'            => array(
+				'label' => 'افزونه',
+				'tone'  => 'orange',
+			),
 		);
 	}
 
@@ -434,16 +467,16 @@ final class Panel {
 			return sprintf( '%d دقیقه پیش', (int) floor( $diff / 60 ) );
 		}
 		$today = current_datetime()->format( 'Y-m-d' );
-		$day   = wp_date( 'Y-m-d', $stamp );
+		$day   = (string) wp_date( 'Y-m-d', $stamp );
 		if ( $day === $today ) {
-			return 'امروز، ' . wp_date( 'H:i', $stamp );
+			return 'امروز، ' . (string) wp_date( 'H:i', $stamp );
 		}
 		$yesterday = current_datetime()->modify( '-1 day' )->format( 'Y-m-d' );
 		if ( $day === $yesterday ) {
-			return 'دیروز، ' . wp_date( 'H:i', $stamp );
+			return 'دیروز، ' . (string) wp_date( 'H:i', $stamp );
 		}
 		$days = (int) floor( max( 0, $diff ) / DAY_IN_SECONDS );
-		return $days < 30 ? sprintf( '%d روز پیش', $days ) : wp_date( 'Y-m-d', $stamp );
+		return $days < 30 ? sprintf( '%d روز پیش', $days ) : (string) wp_date( 'Y-m-d', $stamp );
 	}
 
 	/** Humanize delivery queue references into readable Persian titles. */
@@ -470,7 +503,7 @@ final class Panel {
 		}
 		$map = array();
 		foreach ( get_plugins() as $file => $info ) {
-			$name = is_array( $info ) ? (string) ( $info['Name'] ?? '' ) : '';
+			$name = (string) ( $info['Name'] ?? '' );
 			if ( '' !== $name ) {
 				$map[ $file ] = $name;
 			}
@@ -488,38 +521,38 @@ final class Panel {
 		$raw = trim( $raw );
 		if ( 'screen' === $kind ) {
 			$screens = array(
-				'dashboard'                     => 'پیشخوان اصلی وردپرس',
-				'toplevel_page_jaam-staff'      => 'صفحه «مدیریت کارمندان»',
-				'toplevel_page_jaamstore'       => 'داشبورد «جم استور»',
-				'plugins'                       => 'لیست افزونه‌ها',
-				'plugin-install'                => 'نصب افزونه جدید',
-				'plugin-editor'                 => 'ویرایشگر کد افزونه',
-				'update'                        => 'به‌روزرسانی افزونه یا قالب',
-				'update-core'                   => 'به‌روزرسانی‌های وردپرس',
-				'themes'                        => 'مدیریت قالب‌ها',
-				'theme-install'                 => 'نصب قالب جدید',
-				'edit-product'                  => 'فهرست محصولات',
-				'product'                       => 'ویرایش / افزودن محصول',
-				'edit-product_cat'              => 'دسته‌بندی‌های محصول',
-				'edit-shop_order'               => 'فهرست سفارش‌ها',
-				'woocommerce_page_wc-orders'    => 'مدیریت سفارش‌های ووکامرس',
-				'woocommerce_page_wc-settings'  => 'تنظیمات ووکامرس',
-				'woocommerce_page_wc-status'    => 'وضعیت سیستم ووکامرس',
-				'edit-post'                     => 'فهرست نوشته‌های مجله',
-				'post'                          => 'ویرایش / افزودن نوشته',
-				'edit-page'                     => 'فهرست برگه‌ها',
-				'page'                          => 'ویرایش / افزودن برگه',
-				'upload'                        => 'کتابخانهٔ رسانه',
-				'users'                         => 'فهرست کاربران',
-				'user-new'                      => 'افزودن کاربر جدید',
-				'user-edit'                     => 'ویرایش حساب کاربر',
-				'profile'                       => 'پروفایل کاربری',
-				'options-general'               => 'تنظیمات عمومی وردپرس',
-				'options-permalink'             => 'تنظیمات پیوندهای یکتا',
-				'options-reading'               => 'تنظیمات خواندن',
-				'options-writing'               => 'تنظیمات نوشتن',
-				'nav-menus'                     => 'فهرست‌ها (منوها)',
-				'edit-comments'                 => 'دیدگاه‌ها',
+				'dashboard'                    => 'پیشخوان اصلی وردپرس',
+				'toplevel_page_jaam-staff'     => 'صفحه «مدیریت کارمندان»',
+				'toplevel_page_jaamstore'      => 'داشبورد «جم استور»',
+				'plugins'                      => 'لیست افزونه‌ها',
+				'plugin-install'               => 'نصب افزونه جدید',
+				'plugin-editor'                => 'ویرایشگر کد افزونه',
+				'update'                       => 'به‌روزرسانی افزونه یا قالب',
+				'update-core'                  => 'به‌روزرسانی‌های وردپرس',
+				'themes'                       => 'مدیریت قالب‌ها',
+				'theme-install'                => 'نصب قالب جدید',
+				'edit-product'                 => 'فهرست محصولات',
+				'product'                      => 'ویرایش / افزودن محصول',
+				'edit-product_cat'             => 'دسته‌بندی‌های محصول',
+				'edit-shop_order'              => 'فهرست سفارش‌ها',
+				'woocommerce_page_wc-orders'   => 'مدیریت سفارش‌های ووکامرس',
+				'woocommerce_page_wc-settings' => 'تنظیمات ووکامرس',
+				'woocommerce_page_wc-status'   => 'وضعیت سیستم ووکامرس',
+				'edit-post'                    => 'فهرست نوشته‌های مجله',
+				'post'                         => 'ویرایش / افزودن نوشته',
+				'edit-page'                    => 'فهرست برگه‌ها',
+				'page'                         => 'ویرایش / افزودن برگه',
+				'upload'                       => 'کتابخانهٔ رسانه',
+				'users'                        => 'فهرست کاربران',
+				'user-new'                     => 'افزودن کاربر جدید',
+				'user-edit'                    => 'ویرایش حساب کاربر',
+				'profile'                      => 'پروفایل کاربری',
+				'options-general'              => 'تنظیمات عمومی وردپرس',
+				'options-permalink'            => 'تنظیمات پیوندهای یکتا',
+				'options-reading'              => 'تنظیمات خواندن',
+				'options-writing'              => 'تنظیمات نوشتن',
+				'nav-menus'                    => 'فهرست‌ها (منوها)',
+				'edit-comments'                => 'دیدگاه‌ها',
 			);
 			if ( isset( $screens[ $raw ] ) ) {
 				return array(
@@ -538,7 +571,7 @@ final class Panel {
 			if ( str_contains( $raw, '_page_' ) ) {
 				$slug = (string) substr( $raw, (int) strrpos( $raw, '_page_' ) + 6 );
 				return array(
-					'text' => 'صفحه «' . ( $slug ?: $raw ) . '»',
+					'text' => 'صفحه «' . ( '' !== $slug ? $slug : $raw ) . '»',
 					'sub'  => '',
 					'raw'  => $raw,
 				);
@@ -592,10 +625,10 @@ final class Panel {
 				'raw'  => $raw,
 			);
 		}
-		$parts   = '' !== $raw ? explode( ' | ', $raw, 2 ) : array();
-		$changes = $parts[0] ?? '';
-		$title   = $parts[1] ?? '';
-		$labels  = array(
+		$parts      = '' !== $raw ? explode( ' | ', $raw, 2 ) : array();
+		$changes    = $parts[0] ?? '';
+		$title      = $parts[1] ?? '';
+		$labels     = array(
 			'regular_price'  => 'قیمت عادی',
 			'sale_price'     => 'قیمت ویژه',
 			'stock_quantity' => 'موجودی انبار',
