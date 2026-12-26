@@ -237,6 +237,7 @@ final class AjaxHandlers {
 	}
 
 	private static function fonts( string $op ): void {
+		check_ajax_referer( 'jaam_admin', 'nonce' );
 		$family = sanitize_key( wp_unslash( $_POST['family'] ?? '' ) );
 		$face   = sanitize_key( wp_unslash( $_POST['face'] ?? '' ) );
 		$name   = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );

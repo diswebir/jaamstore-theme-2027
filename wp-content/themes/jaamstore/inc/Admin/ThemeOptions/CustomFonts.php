@@ -539,8 +539,8 @@ final class CustomFonts {
 					$name = self::default_name( $orig );
 				}
 			}
-			$face_id  = 'f_' . substr( bin2hex( random_bytes( 5 ) ), 0, 10 );
-			$filename = sprintf(
+			$face_id      = 'f_' . substr( bin2hex( random_bytes( 5 ) ), 0, 10 );
+			$filename     = sprintf(
 				'%s-%s-%s-%s.%s',
 				str_replace( '_', '-', $target_id ),
 				$weight,
@@ -557,10 +557,11 @@ final class CustomFonts {
 					'error'  => __( 'ذخیرهٔ فایل فونت روی سرور انجام نشد. مجوز نوشتن پوشهٔ uploads را بررسی کنید.', 'jaamstore' ),
 				);
 			}
-			$face = array(
+			$safe_orig = sanitize_file_name( $orig );
+			$face      = array(
 				'id'     => $face_id,
 				'file'   => basename( $moved ),
-				'orig'   => sanitize_file_name( $orig ) ?: basename( $moved ),
+				'orig'   => '' !== $safe_orig ? $safe_orig : basename( $moved ),
 				'format' => $format,
 				'ext'    => $ext,
 				'weight' => $weight,
@@ -680,7 +681,7 @@ final class CustomFonts {
 				if ( $face['id'] === $face_id ) {
 					$fonts[ $family_id ]['faces'][ $i ]['weight'] = $weight;
 					$fonts[ $family_id ]['faces'][ $i ]['style']  = $style;
-					$found = true;
+					$found                                        = true;
 					break;
 				}
 			}
@@ -832,8 +833,8 @@ final class CustomFonts {
 		if ( ! function_exists( 'wp_handle_upload' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
-		$mime       = self::FORMATS[ $ext ]['mime'];
-		$dir_filter = static fn( array $uploads ): array => array(
+		$mime         = self::FORMATS[ $ext ]['mime'];
+		$dir_filter   = static fn( array $uploads ): array => array(
 			'path'    => $dir['path'],
 			'url'     => $dir['url'],
 			'subdir'  => '/' . self::DIR,
@@ -852,7 +853,7 @@ final class CustomFonts {
 			}
 			return $checked;
 		};
-		$overrides = array(
+		$overrides    = array(
 			'test_form'                => false,
 			'mimes'                    => array( $ext => $mime ),
 			'unique_filename_callback' => static fn(): string => $filename,

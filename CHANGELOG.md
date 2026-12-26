@@ -8,6 +8,22 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-26
+
+### Added
+- 12 bundled local Persian fonts (Lalezar, Sahel, Shabnam, Samim, Parastoo, Gandom, Noto Kufi Arabic, Rubik, Changa, Baloo Bhaijaan 2, El Messiri, Markazi Text) plus custom font uploader/manager (`CustomFonts.php`) with live preview, weight/style detection, rename/delete controls, and strict security validation (SVG uploads rejected).
+- Native WordPress inline updates (`Setup\ThemeUpdater`) powered by GitHub Releases (`releases/latest` and optional `prerelease` channel), with SHA-256 verification, fail-closed download checks, SemVer 2.0.0 comparator, redirect host allowlist with `Authorization` header stripping, single- and bulk-upgrade cache clearing, and a dedicated settings panel inside the Tools tab (`#tools`) synced with WordPress's `auto_update_themes`.
+- Save/action feedback states in the admin panel and comprehensive unit/integration tests in `tests/theme-updater.php`.
+
+### Changed
+- Removed the legacy Studio Gallery picker button from image fields in favour of the native WordPress media library (`tests/admin.cjs` updated).
+- Hardened release and localization tooling (`tools/compile-mo.py`, `tools/check-version.mjs`, `tools/build-zip.mjs`, `tools/bump-version.mjs`, `tools/theme-pot.py`) and refreshed `jaamstore.pot`, `fa_IR.po`, `fa_IR.mo`, and both Persian Jed JS translation catalogs.
+
+### Fixed
+- Fixed empty plural entry compilation in `tools/compile-mo.py` (which caused `MO::translate_plural()` to return empty strings) and added UTF-8 BOM, `msgctxt`, and atomic write support.
+- Fixed `ThemeUpdater` edge cases: single-theme `after_upgrade()` cache clearing, fail-closed verification on GitHub API outage/stale URLs, SemVer prerelease ordering (`preview`/`-0`), stale `no_update` clearing when disabled, and `JAAM_DISABLE_AUTO_UPDATE` guard on settings saves.
+- Fixed `WordPress-Core` and `WordPress.Security` PHPCS findings in `AjaxHandlers.php`, `CustomFonts.php`, and `ThemeUpdater.php`.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added

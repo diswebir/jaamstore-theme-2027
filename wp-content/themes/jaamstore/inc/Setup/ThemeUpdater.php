@@ -79,10 +79,14 @@ final class ThemeUpdater {
 		if ( ! is_object( $transient ) ) {
 			return $transient;
 		}
+		if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
+			$transient->response = array();
+		}
+		if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
+			$transient->no_update = array();
+		}
 		if ( self::is_constant_disabled() || ! self::settings()['enabled'] ) {
-			if ( isset( $transient->response ) && is_array( $transient->response ) ) {
-				unset( $transient->response[ self::SLUG ] );
-			}
+			unset( $transient->response[ self::SLUG ], $transient->no_update[ self::SLUG ] );
 			return $transient;
 		}
 		$checked = isset( $transient->checked ) && is_array( $transient->checked ) ? $transient->checked : array();
@@ -105,18 +109,12 @@ final class ThemeUpdater {
 			'requires'     => self::theme_header( $theme, 'RequiresWP', '6.6' ),
 			'requires_php' => self::theme_header( $theme, 'RequiresPHP', '8.2' ),
 		);
-		if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
-			$transient->response = array();
-		}
-		if ( ! isset( $transient->no_update ) || ! is_array( $transient->no_update ) ) {
-			$transient->no_update = array();
-		}
-		if ( version_compare( $release['version'], $current, '>' ) ) {
+		if ( self::compare_semver( $release['version'], $current ) > 0 ) {
 			$transient->response[ self::SLUG ] = $item;
 			unset( $transient->no_update[ self::SLUG ] );
 		} else {
 			unset( $transient->response[ self::SLUG ] );
-			$item['package']                      = '';
+			$item['package']                    = '';
 			$transient->no_update[ self::SLUG ] = $item;
 		}
 		return $transient;
@@ -135,8 +133,8 @@ final class ThemeUpdater {
 				return self::is_release_shape( $cached ) ? $cached : null;
 			}
 		}
-		$version         = self::theme_header( wp_get_theme( self::SLUG ), 'Version', '0' );
-		$headers         = array(
+		$version = self::theme_header( wp_get_theme( self::SLUG ), 'Version', '0' );
+		$headers = array(
 			'Accept'               => 'application/vnd.github+json',
 			'X-GitHub-Api-Version' => '2022-11-28',
 			'User-Agent'           => 'JaamStore-WordPress-Updater/' . $version,
@@ -151,15 +149,7 @@ final class ThemeUpdater {
 		$endpoint  = $allow_pre
 			? 'https://api.github.com/repos/' . self::REPOSITORY . '/releases?per_page=10'
 			: 'https://api.github.com/repos/' . self::REPOSITORY . '/releases/latest';
-		$response  = wp_remote_get(
-			$endpoint,
-			array(
-				'timeout'     => 10,
-				'redirection' => 3,
-				'sslverify'   => true,
-				'headers'     => $headers,
-			)
-		);
+		$response  = self::github_get( $endpoint, $headers );
 		$release   = self::parse_response( $response, $allow_pre );
 		if ( null === $release ) {
 			set_site_transient(
@@ -177,7 +167,7 @@ final class ThemeUpdater {
 	}
 
 	/**
-	 * Download our release archive and verify its SHA-256 digest when enabled or published.
+	 * Download our release archive and verify its SHA-256 digest (fail-closed when enforced).
 	 *
 	 * @param bool|string|\WP_Error $reply    Existing short-circuit result.
 	 * @param string                $package  Package URL requested by the upgrader.
@@ -190,15 +180,33 @@ final class ThemeUpdater {
 		if ( false !== $reply || ( $extra['theme'] ?? '' ) !== self::SLUG ) {
 			return $reply;
 		}
-		$release = self::latest();
-		if ( null === $release || $package !== $release['package'] || ! self::is_allowed_url( $package ) ) {
-			return $reply;
+		if ( ! self::is_allowed_url( $package ) ) {
+			return new \WP_Error(
+				'jaam_disallowed_package',
+				__( 'نشانی بستهٔ به‌روزرسانی خارج از دامنه‌های مجاز گیت‌هاب است؛ نصب متوقف شد.', 'jaamstore' )
+			);
+		}
+		$enforce_sha = self::settings()['verify_sha256'];
+		$release     = self::latest();
+		if ( $enforce_sha ) {
+			if ( null === $release ) {
+				return new \WP_Error(
+					'jaam_release_unavailable',
+					__( 'امکان تأیید اطلاعات انتشار از گیت‌هاب وجود ندارد؛ برای امنیت بیشتر نصب متوقف شد. دوباره بررسی کنید.', 'jaamstore' )
+				);
+			}
+			if ( $package !== $release['package'] ) {
+				return new \WP_Error(
+					'jaam_stale_package',
+					__( 'بستهٔ انتخاب‌شده با آخرین انتشار گیت‌هاب تطابق ندارد؛ لطفاً صفحهٔ به‌روزرسانی را دوباره بررسی کنید.', 'jaamstore' )
+				);
+			}
 		}
 		$tmp_file = download_url( $package, 300 );
 		if ( is_wp_error( $tmp_file ) ) {
 			return $tmp_file;
 		}
-		if ( ! self::settings()['verify_sha256'] ) {
+		if ( ! $enforce_sha ) {
 			return $tmp_file;
 		}
 		if ( '' === $release['checksum'] ) {
@@ -271,7 +279,7 @@ final class ThemeUpdater {
 	}
 
 	/**
-	 * Refresh caches after the theme is upgraded.
+	 * Refresh caches after either a single-theme or bulk theme upgrade.
 	 *
 	 * @param \WP_Upgrader        $upgrader Active upgrader instance.
 	 * @param array<string,mixed> $options  Upgrade options from WordPress core.
@@ -281,8 +289,10 @@ final class ThemeUpdater {
 		if ( ( $options['type'] ?? '' ) !== 'theme' ) {
 			return;
 		}
+		$single = ( $options['theme'] ?? '' ) === self::SLUG;
 		$themes = $options['themes'] ?? array();
-		if ( is_array( $themes ) && in_array( self::SLUG, $themes, true ) ) {
+		$bulk   = is_array( $themes ) && in_array( self::SLUG, $themes, true );
+		if ( $single || $bulk ) {
 			self::clear_cache();
 			wp_clean_themes_cache();
 		}
@@ -296,6 +306,9 @@ final class ThemeUpdater {
 		check_admin_referer( 'jaam_updater_save' );
 		$raw_return  = sanitize_key( wp_unslash( $_POST['return_page'] ?? 'jaamstore' ) );
 		$return_page = in_array( $raw_return, array( 'jaamstore', 'jaamstore-studio' ), true ) ? $raw_return : 'jaamstore';
+		if ( self::is_constant_disabled() ) {
+			self::redirect_panel( $return_page, 'disabled' );
+		}
 		$raw_channel = sanitize_key( wp_unslash( $_POST['channel'] ?? 'stable' ) );
 		$raw_hours   = absint( wp_unslash( $_POST['interval'] ?? 6 ) );
 		$settings    = array(
@@ -319,38 +332,32 @@ final class ThemeUpdater {
 		self::clear_cache();
 		$notice    = 'saved';
 		$check_now = '1' === sanitize_key( wp_unslash( $_POST['check_now'] ?? '' ) );
-		if ( $check_now && ! self::is_constant_disabled() && $settings['enabled'] ) {
+		if ( $check_now && $settings['enabled'] ) {
 			$release = self::latest( true );
 			$current = self::theme_header( wp_get_theme( self::SLUG ), 'Version', '' );
-			$updates = get_site_transient( 'update_themes' );
-			if ( is_object( $updates ) ) {
-				set_site_transient( 'update_themes', self::inject_update( $updates ) );
-			}
 			if ( null === $release ) {
 				$notice = 'failed';
-			} elseif ( '' !== $current && version_compare( $release['version'], $current, '>' ) ) {
+			} elseif ( '' !== $current && self::compare_semver( $release['version'], $current ) > 0 ) {
 				$notice = 'available';
 			} else {
 				$notice = 'up_to_date';
 			}
 		} elseif ( $check_now ) {
 			$notice = 'disabled';
-		} else {
-			$updates = get_site_transient( 'update_themes' );
-			if ( is_object( $updates ) ) {
-				set_site_transient( 'update_themes', self::inject_update( $updates ) );
-			}
 		}
-		wp_safe_redirect(
-			add_query_arg(
-				array(
-					'page'               => $return_page,
-					'jaam_update_notice' => $notice,
-				),
-				admin_url( 'admin.php' )
-			) . '#tools'
-		);
-		exit;
+
+		// Clear stale theme entries before core's pre_set_site_transient_update_themes runs once.
+		$updates = get_site_transient( 'update_themes' );
+		if ( is_object( $updates ) ) {
+			if ( isset( $updates->response ) && is_array( $updates->response ) ) {
+				unset( $updates->response[ self::SLUG ] );
+			}
+			if ( isset( $updates->no_update ) && is_array( $updates->no_update ) ) {
+				unset( $updates->no_update[ self::SLUG ] );
+			}
+			set_site_transient( 'update_themes', $updates );
+		}
+		self::redirect_panel( $return_page, $notice );
 	}
 
 	/** Render inline-update status and configuration inside the Tools tab. */
@@ -363,7 +370,7 @@ final class ThemeUpdater {
 		$release     = is_array( $cached ) && self::is_release_shape( $cached ) ? $cached : null;
 		$checked_at  = is_array( $cached ) && isset( $cached['checked_at'] ) && is_int( $cached['checked_at'] ) ? $cached['checked_at'] : 0;
 		$has_error   = is_array( $cached ) && ( $cached['status'] ?? '' ) === 'error';
-		$has_update  = null !== $release && version_compare( $release['version'], $current, '>' );
+		$has_update  = ! $locked && $settings['enabled'] && null !== $release && self::compare_semver( $release['version'], $current ) > 0;
 		$auto_themes = get_site_option( 'auto_update_themes', array() );
 		$auto_on     = is_array( $auto_themes ) && in_array( self::SLUG, $auto_themes, true );
 		$return_page = $studio ? 'jaamstore-studio' : 'jaamstore';
@@ -399,8 +406,10 @@ final class ThemeUpdater {
 					<span><?php esc_html_e( 'آخرین نسخهٔ گیت‌هاب', 'jaamstore' ); ?></span>
 					<strong dir="ltr" class="<?php echo $has_update ? 'is-update' : ( $has_error ? 'is-error' : '' ); ?>">
 						<?php
-						if ( null !== $release ) {
-							echo esc_html( $release['version'] );
+						if ( $locked || ! $settings['enabled'] ) {
+							esc_html_e( 'غیرفعال', 'jaamstore' );
+						} elseif ( null !== $release ) {
+							echo esc_html( $release['version'] . ( $release['prerelease'] ? ' (pre)' : '' ) );
 						} elseif ( $has_error ) {
 							esc_html_e( 'خطا در بررسی', 'jaamstore' );
 						} else {
@@ -414,8 +423,8 @@ final class ThemeUpdater {
 					<strong dir="ltr"><?php echo $checked_at > 0 ? esc_html( wp_date( 'Y-m-d H:i', $checked_at ) ) : esc_html__( '—', 'jaamstore' ); ?></strong>
 				</article>
 				<article>
-					<span><?php esc_html_e( 'توکن گیت‌هاب (اختیاری)', 'jaamstore' ); ?></span>
-					<strong><?php echo $has_token ? esc_html__( 'تنظیم‌شده در wp-config', 'jaamstore' ) : esc_html__( 'مخزن عمومی', 'jaamstore' ); ?></strong>
+					<span><?php esc_html_e( 'سهمیه API گیت‌هاب', 'jaamstore' ); ?></span>
+					<strong><?php echo $has_token ? esc_html__( 'با توکن (wp-config)', 'jaamstore' ) : esc_html__( 'مخزن عمومی', 'jaamstore' ); ?></strong>
 				</article>
 			</div>
 
@@ -431,7 +440,7 @@ final class ThemeUpdater {
 				<input type="hidden" name="action" value="jaam_updater_save">
 				<input type="hidden" name="return_page" value="<?php echo esc_attr( $return_page ); ?>">
 
-				<div class="j-fields">
+				<div class="j-update-toggles">
 					<div class="j-field j-toggle">
 						<strong><?php esc_html_e( 'فعال‌سازی بررسی به‌روزرسانی از گیت‌هاب', 'jaamstore' ); ?></strong>
 						<input type="checkbox" name="enabled" value="1" aria-label="<?php esc_attr_e( 'فعال‌سازی بررسی به‌روزرسانی از گیت‌هاب', 'jaamstore' ); ?>" <?php checked( $settings['enabled'] ); ?> <?php disabled( $locked ); ?>>
@@ -444,6 +453,8 @@ final class ThemeUpdater {
 						<strong><?php esc_html_e( 'به‌روزرسانی خودکار قالب توسط وردپرس', 'jaamstore' ); ?></strong>
 						<input type="checkbox" name="auto_update" value="1" aria-label="<?php esc_attr_e( 'به‌روزرسانی خودکار قالب توسط وردپرس', 'jaamstore' ); ?>" <?php checked( $auto_on ); ?> <?php disabled( $locked ); ?>>
 					</div>
+				</div>
+				<div class="j-fields">
 					<div class="j-field">
 						<strong><?php esc_html_e( 'کانال انتشار', 'jaamstore' ); ?></strong>
 						<select name="channel" aria-label="<?php esc_attr_e( 'کانال انتشار', 'jaamstore' ); ?>" <?php disabled( $locked ); ?>>
@@ -472,9 +483,112 @@ final class ThemeUpdater {
 	}
 
 	/**
+	 * Compare two SemVer 2.0.0 version strings accurately (including arbitrary prerelease tags).
+	 */
+	public static function compare_semver( string $left, string $right ): int {
+		$parse = static function ( string $version ): ?array {
+			if ( 1 !== preg_match( self::SEMVER_ANY, trim( $version ), $m ) ) {
+				return null;
+			}
+			$parts = explode( '-', $m[1], 2 );
+			$core  = array_map( 'intval', explode( '.', $parts[0] ) );
+			$pre   = isset( $parts[1] ) ? explode( '.', $parts[1] ) : array();
+			return array( $core, $pre );
+		};
+		$a     = $parse( $left );
+		$b     = $parse( $right );
+		if ( null === $a || null === $b ) {
+			return version_compare( $left, $right );
+		}
+		for ( $i = 0; $i < 3; $i++ ) {
+			if ( $a[0][ $i ] !== $b[0][ $i ] ) {
+				return $a[0][ $i ] <=> $b[0][ $i ];
+			}
+		}
+		if ( ! $a[1] && ! $b[1] ) {
+			return 0;
+		}
+		if ( ! $a[1] ) {
+			return 1;
+		}
+		if ( ! $b[1] ) {
+			return -1;
+		}
+		$max = max( count( $a[1] ), count( $b[1] ) );
+		for ( $i = 0; $i < $max; $i++ ) {
+			if ( ! isset( $a[1][ $i ] ) ) {
+				return -1;
+			}
+			if ( ! isset( $b[1][ $i ] ) ) {
+				return 1;
+			}
+			$x     = $a[1][ $i ];
+			$y     = $b[1][ $i ];
+			$x_num = ctype_digit( $x );
+			$y_num = ctype_digit( $y );
+			if ( $x_num && $y_num ) {
+				if ( (int) $x !== (int) $y ) {
+					return (int) $x <=> (int) $y;
+				}
+			} elseif ( $x_num !== $y_num ) {
+				return $x_num ? -1 : 1;
+			} else {
+				$cmp = strcmp( $x, $y );
+				if ( 0 !== $cmp ) {
+					return $cmp;
+				}
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Perform an HTTPS GET restricted strictly to GitHub hosts across redirects,
+	 * stripping Authorization headers before leaving api.github.com.
+	 *
+	 * @param array<string,string> $headers Request headers.
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	private static function github_get( string $url, array $headers ): array|\WP_Error {
+		$current = $url;
+		for ( $hop = 0; $hop <= 3; $hop++ ) {
+			if ( ! self::is_allowed_url( $current ) ) {
+				return new \WP_Error( 'jaam_disallowed_host', __( 'نشانی مقصد خارج از دامنه‌های مجاز گیت‌هاب است.', 'jaamstore' ) );
+			}
+			$host            = wp_parse_url( $current, PHP_URL_HOST );
+			$request_headers = $headers;
+			if ( ! is_string( $host ) || 'api.github.com' !== strtolower( $host ) ) {
+				unset( $request_headers['Authorization'] );
+			}
+			$response = wp_remote_get(
+				$current,
+				array(
+					'timeout'     => 10,
+					'redirection' => 0,
+					'sslverify'   => true,
+					'headers'     => $request_headers,
+				)
+			);
+			if ( is_wp_error( $response ) ) {
+				return $response;
+			}
+			$status = wp_remote_retrieve_response_code( $response );
+			if ( ! in_array( $status, array( 301, 302, 303, 307, 308 ), true ) ) {
+				return $response;
+			}
+			$location = wp_remote_retrieve_header( $response, 'location' );
+			if ( ! is_string( $location ) || '' === $location ) {
+				return $response;
+			}
+			$current = $location;
+		}
+		return new \WP_Error( 'jaam_too_many_redirects', __( 'تعداد تغییر مسیرهای گیت‌هاب بیش از حد مجاز است.', 'jaamstore' ) );
+	}
+
+	/**
 	 * Parse and validate a GitHub Releases HTTP response.
 	 *
-	 * @param array<string,mixed>|\WP_Error $response  Return value from wp_remote_get().
+	 * @param array<string,mixed>|\WP_Error $response  Return value from github_get().
 	 * @param bool                          $allow_pre Whether prerelease tags are accepted.
 	 * @return array{version:string,url:string,package:string,checksum:string,prerelease:bool,checked_at:int}|null
 	 */
@@ -501,7 +615,7 @@ final class ThemeUpdater {
 			if ( null === $candidate ) {
 				continue;
 			}
-			if ( null === $best || version_compare( $candidate['version'], $best['version'], '>' ) ) {
+			if ( null === $best || self::compare_semver( $candidate['version'], $best['version'] ) > 0 ) {
 				$best = $candidate;
 			}
 		}
@@ -575,19 +689,11 @@ final class ThemeUpdater {
 
 	/** Download and parse a published SHA-256 checksum file. */
 	private static function fetch_checksum( string $url ): ?string {
-		if ( ! self::is_allowed_url( $url ) ) {
-			return null;
-		}
 		$version  = self::theme_header( wp_get_theme( self::SLUG ), 'Version', '0' );
-		$response = wp_remote_get(
+		$response = self::github_get(
 			$url,
 			array(
-				'timeout'     => 10,
-				'redirection' => 3,
-				'sslverify'   => true,
-				'headers'     => array(
-					'User-Agent' => 'JaamStore-WordPress-Updater/' . $version,
-				),
+				'User-Agent' => 'JaamStore-WordPress-Updater/' . $version,
 			)
 		);
 		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
@@ -598,6 +704,20 @@ final class ThemeUpdater {
 			return null;
 		}
 		return strtolower( $matches[1] );
+	}
+
+	/** Redirect back to the allowed theme settings page on the Tools tab. */
+	private static function redirect_panel( string $page, string $notice ): void {
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'               => $page,
+					'jaam_update_notice' => $notice,
+				),
+				admin_url( 'admin.php' )
+			) . '#tools'
+		);
+		exit;
 	}
 
 	/** Read a scalar theme header safely. */
