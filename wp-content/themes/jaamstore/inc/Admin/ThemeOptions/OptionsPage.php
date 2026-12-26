@@ -17,22 +17,19 @@ final class OptionsPage {
 			'admin_menu',
 			static function () {
 				$icon        = 'data:image/svg+xml;base64,' . base64_encode( Icons::get( 'brand' ) );
-				self::$hooks = array_values(
-					array_filter(
-						array(
-							add_menu_page( __( 'داشبورد جم استور', 'jaamstore' ), __( 'جم استور', 'jaamstore' ), 'manage_options', 'jaamstore', array( self::class, 'render' ), $icon, 58 ),
-							add_submenu_page(
-								'jaamstore',
-								__( 'استودیو تنظیمات پیشرفته جم استور', 'jaamstore' ),
-								__( 'استودیو تنظیمات', 'jaamstore' ),
-								'manage_options',
-								'jaamstore-studio',
-								array( self::class, 'render_studio' ),
-							),
-						),
-						'is_string',
-					)
+				$parent      = add_menu_page( __( 'داشبورد جم استور', 'jaamstore' ), __( 'جم استور', 'jaamstore' ), 'manage_options', 'jaamstore', array( self::class, 'render' ), $icon, 58 );
+				$studio      = add_submenu_page(
+					'jaamstore',
+					__( 'استودیو تنظیمات پیشرفته جم استور', 'jaamstore' ),
+					__( 'استودیو تنظیمات', 'jaamstore' ),
+					'manage_options',
+					'jaamstore-studio',
+					array( self::class, 'render_studio' ),
 				);
+				self::$hooks = array( $parent );
+				if ( is_string( $studio ) ) {
+					self::$hooks[] = $studio;
+				}
 			}
 		);
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
