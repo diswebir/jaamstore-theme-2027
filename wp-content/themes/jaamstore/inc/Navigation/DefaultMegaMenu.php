@@ -493,7 +493,7 @@ final class DefaultMegaMenu {
 						'numberposts' => 1,
 					)
 				);
-				if ( $found && $found[0] instanceof \WP_Post ) {
+				if ( $found ) {
 					return $found[0];
 				}
 			}
@@ -684,7 +684,7 @@ final class DefaultMegaMenu {
 		if ( is_array( $post_cats ) && $post_cats ) {
 			foreach ( $post_cats as $cat ) {
 				$cat_url = get_category_link( $cat->term_id );
-				if ( is_string( $cat_url ) && '' !== $cat_url ) {
+				if ( '' !== $cat_url ) {
 					$topic_links[] = array(
 						'title' => $cat->name,
 						'url'   => $cat_url,

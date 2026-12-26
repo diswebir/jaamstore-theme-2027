@@ -776,7 +776,7 @@ final class Orders {
 		$note          = sanitize_textarea_field( \JaamStore\Meta::text( $input['note'] ?? '' ) );
 
 		$user_obj = wp_get_current_user();
-		if ( '' === $email_raw && $user_obj && is_email( (string) $user_obj->user_email ) ) {
+		if ( '' === $email_raw && is_email( (string) $user_obj->user_email ) ) {
 			$email = (string) $user_obj->user_email;
 		}
 		if ( '' !== $email_raw && ! is_email( $email ) ) {
@@ -890,9 +890,7 @@ final class Orders {
 			$order->set_shipping_postcode( $postcode );
 			$order->set_shipping_address_1( $address_1 );
 			$order->set_shipping_address_2( $address_2 );
-			if ( method_exists( $order, 'set_shipping_phone' ) ) {
-				$order->set_shipping_phone( $mobile );
-			}
+			$order->set_shipping_phone( $mobile );
 			$order->update_meta_data( self::CODEMELI_META, $national_code );
 			if ( '' !== $note ) {
 				$order->set_customer_note( $note );
@@ -925,9 +923,7 @@ final class Orders {
 				$customer->set_shipping_postcode( $postcode );
 				$customer->set_shipping_address_1( $address_1 );
 				$customer->set_shipping_address_2( $address_2 );
-				if ( method_exists( $customer, 'set_shipping_phone' ) ) {
-					$customer->set_shipping_phone( $mobile );
-				}
+				$customer->set_shipping_phone( $mobile );
 				$customer->update_meta_data( self::CODEMELI_USER_META, $national_code );
 				$customer->save();
 			}
