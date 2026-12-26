@@ -217,13 +217,13 @@
   background: #ffdef0;
 }
 .nav-inner {
-  height: 58px;
+  min-height: 58px;
   justify-content: space-between;
   position: relative;
   padding-bottom: 10px;
 }
 .nav-row {
-  height: 100%;
+  min-height: 48px;
   gap: clamp(20px, 2.08vw, 37px);
 }
 .nav-choice,
@@ -239,7 +239,7 @@
 }
 .nav-choice,
 .nav-row > a {
-  height: 100%;
+  height: 48px;
   display: inline-flex;
   align-items: center;
 }
@@ -1210,7 +1210,7 @@ body:has(.compare-tray) .footer {
 .lookup-state.loading::before { content:''; width:18px; height:18px; border:2px solid #ddd; border-top-color:currentColor; border-radius:50%; animation:jaam-load .7s linear infinite; }
 @keyframes jaam-load { to { transform:rotate(360deg); } }
 .mega-groups:not(:has(.menu-promo)) { grid-template-columns:1fr; }
-.nav-row { overflow-x:auto; min-width:0; }
+.nav-row { flex-wrap:wrap; row-gap:4px; min-width:0; }
 .nav-row > * { flex-shrink:0; }
 /* Responsive frame builder: shared controls, independent row order. */
 .js-frame { --gap:18px;background:var(--frame-background,#fff);color:var(--frame-foreground,#252730) }
