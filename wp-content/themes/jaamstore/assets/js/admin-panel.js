@@ -773,6 +773,15 @@
     });
     template.addEventListener('change',refresh); refresh();
   }
+  document.addEventListener('click',event => {
+    const toggle = event.target.closest?.('.j-field.j-toggle');
+    if (!toggle || event.target.closest('input,a,button,select,textarea,label')) return;
+    const input = toggle.querySelector('input[type=checkbox]');
+    if (!input || input.disabled) return;
+    input.checked = !input.checked;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
   if (!panel) return;
   window.addEventListener('beforeunload', event => {
     if (dirty.size) { event.preventDefault(); event.returnValue = ''; }

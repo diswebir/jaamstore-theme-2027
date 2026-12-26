@@ -34,9 +34,104 @@
 .j-field>input:not([type=checkbox]),.j-field>textarea,.j-field>select { width:100%;max-width:none;border:1px solid #bcc1cb;border-radius:8px;padding:6px 10px; }
 .j-field>textarea { min-height:104px; }
 .j-field>input[type=checkbox] { width:20px;height:20px;margin:0; }
-.j-field.j-toggle { display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;align-self:center;gap:10px;min-height:40px; }
-.j-field.j-toggle>strong { display:inline;margin-bottom:0;line-height:1.5; }
-.j-field.j-toggle>input[type=checkbox] { flex:none;margin:0; }
+.j-field.j-toggle { display:flex;flex-direction:row;justify-content:space-between;align-items:center;align-self:end;gap:12px;min-height:46px;padding:9px 14px;border:1px solid #dce4ee;border-radius:12px;background:#f8fafc;box-sizing:border-box;cursor:pointer;text-align:start;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease; }
+.j-field.j-toggle:hover { border-color:#c2cfe0;background:#f2f6fb; }
+.j-field.j-toggle:has(> input[type=checkbox]:checked) { border-color:#edd369;background:#fffdf0; }
+.j-field.j-toggle:has(> input[type=checkbox]:disabled) { opacity:.65;cursor:not-allowed; }
+.j-field.j-toggle>strong { display:block;flex:1;min-width:0;margin:0;line-height:1.5;text-align:start;user-select:none; }
+.j-field.j-toggle>input[type=checkbox] {
+  -webkit-appearance:none;
+  appearance:none;
+  position:relative;
+  flex:none;
+  width:44px;
+  height:24px;
+  min-width:44px;
+  min-height:24px;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:999px;
+  background:#d5dde8;
+  box-shadow:inset 0 0 0 1.5px #b8c4d4;
+  cursor:pointer;
+  vertical-align:middle;
+  line-height:1;
+  transition:background-color .18s ease,box-shadow .18s ease;
+}
+.j-field.j-toggle>input[type=checkbox]:hover:not(:disabled) { background:#c9d3e2;box-shadow:inset 0 0 0 1.5px #96a7bd; }
+.j-field.j-toggle>input[type=checkbox]::before {
+  content:''!important;
+  position:absolute!important;
+  top:50%!important;
+  right:4px!important;
+  left:auto!important;
+  bottom:auto!important;
+  float:none!important;
+  display:block!important;
+  width:16px!important;
+  height:16px!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  box-shadow:0 1px 3px rgba(16,34,58,.28);
+  transform:translate(0,-50%);
+  transition:transform .18s cubic-bezier(.4,0,.2,1),background-color .18s ease,box-shadow .18s ease;
+}
+.j-field.j-toggle>input[type=checkbox]::after { content:none!important; }
+.j-field.j-toggle>input[type=checkbox]:checked { background:#172d49;box-shadow:inset 0 0 0 1.5px #172d49; }
+.j-field.j-toggle>input[type=checkbox]:checked:hover:not(:disabled) { background:#0f223b;box-shadow:inset 0 0 0 1.5px #0f223b; }
+.j-field.j-toggle>input[type=checkbox]:checked::before { background:#ffda20!important;box-shadow:0 1px 4px rgba(0,0,0,.25);transform:translate(-20px,-50%); }
+.j-field.j-toggle>input[type=checkbox]:focus-visible { outline:3px solid #e5b900;outline-offset:2px; }
+.j-field.j-toggle>input[type=checkbox]:disabled { cursor:not-allowed;opacity:.65; }
+.jaam-staff-panel .jaam-staff-check input[type=checkbox],
+:is(.jaam-panel,.jaam-fields) input[type=checkbox]:not(.j-toggle>input) {
+  -webkit-appearance:none;
+  appearance:none;
+  position:relative;
+  flex:none;
+  width:20px;
+  height:20px;
+  min-width:20px;
+  min-height:20px;
+  margin:0;
+  padding:0;
+  border:1.5px solid #b8c4d4;
+  border-radius:6px;
+  background:#fff;
+  box-shadow:inset 0 1px 2px rgba(16,34,58,.06);
+  cursor:pointer;
+  vertical-align:middle;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.jaam-staff-panel .jaam-staff-check input[type=checkbox]:hover:not(:disabled),
+:is(.jaam-panel,.jaam-fields) input[type=checkbox]:not(.j-toggle>input):hover:not(:disabled) { border-color:#8fa1b8; }
+.jaam-staff-panel .jaam-staff-check input[type=checkbox]::before,
+:is(.jaam-panel,.jaam-fields) input[type=checkbox]:not(.j-toggle>input)::before { content:none!important; }
+.jaam-staff-panel .jaam-staff-check input[type=checkbox]:checked,
+:is(.jaam-panel,.jaam-fields) input[type=checkbox]:not(.j-toggle>input):checked { border-color:#172d49;background:#172d49;box-shadow:none; }
+.jaam-staff-panel .jaam-staff-check input[type=checkbox]:checked::before,
+:is(.jaam-panel,.jaam-fields) input[type=checkbox]:not(.j-toggle>input):checked::before {
+  content:''!important;
+  position:absolute!important;
+  top:50%!important;
+  left:50%!important;
+  right:auto!important;
+  float:none!important;
+  display:block!important;
+  width:5px!important;
+  height:10px!important;
+  margin:0!important;
+  border:solid #ffda20!important;
+  border-width:0 2.3px 2.3px 0!important;
+  background:transparent!important;
+  box-sizing:border-box;
+  transform:translate(-50%,-56%) rotate(45deg);
+}
+.jaam-staff-panel .jaam-staff-check input[type=checkbox]:focus-visible,
+:is(.jaam-panel,.jaam-fields) input[type=checkbox]:not(.j-toggle>input):focus-visible { outline:3px solid #e5b900;outline-offset:2px; }
+@media(prefers-reduced-motion:reduce){.j-field.j-toggle,.j-field.j-toggle>input[type=checkbox],.j-field.j-toggle>input[type=checkbox]::before,:is(.jaam-panel,.jaam-fields,.jaam-staff-panel) input[type=checkbox]{transition:none}}
 .j-field>button { margin:4px!important; }
 .j-rows,.j-group,.j-rich,.j-area,.j-badge,.j-map,#side-sortables .j-field,.form-field .j-field { grid-column:1/-1; }
 .j-row { background:#f7f8fa;border:1px solid var(--edge);border-radius:12px;margin-block:10px; }
@@ -250,13 +345,12 @@
   box-shadow:inset 0 1px 2px #18293b08;
 }
 .jaam-panel .j-field textarea { min-height:112px; }
-.jaam-panel .j-field :is(input,textarea,select):focus,
+.jaam-panel .j-field :is(input:not([type=checkbox]),textarea,select):focus,
 .jaam-panel .j-find input:focus {
   border-color:#d3a800;
   outline:0;
   box-shadow:0 0 0 3px #e9c42238;
 }
-.jaam-panel .j-field input[type=checkbox] { accent-color:#b99000; }
 .jaam-panel .j-field>strong { font-size:13px;font-weight:700;color:#233a55; }
 .jaam-panel .j-list { display:grid;gap:10px; }
 .jaam-panel .j-variant { grid-column:1/-1;border:1px solid var(--edge);border-radius:12px;background:#f8fafc;overflow:hidden; }
@@ -397,10 +491,11 @@
 .jaam-staff-panel .jaam-staff-field { display:flex;flex-direction:column;gap:6px;min-width:0;color:#30465f;font-size:12px;font-weight:700; }
 .jaam-staff-panel :is(input:not([type=checkbox]):not([type=hidden]),select,textarea) { width:100%;min-height:42px;padding:9px 12px;border:1px solid #d3dce7;border-radius:10px;background:#fff;color:#20354f;box-shadow:inset 0 1px 2px #172d4708; }
 .jaam-staff-panel textarea { min-height:110px;resize:vertical; }
-.jaam-staff-panel :is(input,select,textarea):focus { border-color:#c4a014;outline:0;box-shadow:0 0 0 3px #e9c42238; }
-.jaam-staff-panel input[type=checkbox] { width:18px;height:18px;accent-color:#947300;vertical-align:middle; }
+.jaam-staff-panel :is(input:not([type=checkbox]),select,textarea):focus { border-color:#c4a014;outline:0;box-shadow:0 0 0 3px #e9c42238; }
 .jaam-staff-panel .jaam-staff-checks { display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px; }
-.jaam-staff-panel .jaam-staff-check { display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid var(--staff-edge);border-radius:11px;background:#f8fafc;color:#344a63;font-size:12px;line-height:1.7; }
+.jaam-staff-panel .jaam-staff-check { display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1px solid var(--staff-edge);border-radius:11px;background:#f8fafc;color:#344a63;font-size:12px;line-height:1.7;cursor:pointer;transition:background-color .16s ease,border-color .16s ease; }
+.jaam-staff-panel .jaam-staff-check:hover { border-color:#c2cfe0;background:#f2f6fb; }
+.jaam-staff-panel .jaam-staff-check:has(input:checked) { border-color:#edd369;background:#fffdf0; }
 .jaam-staff-panel .jaam-staff-check input { flex:none;margin-top:2px; }
 .jaam-staff-panel .jaam-staff-actions { display:flex;flex-wrap:wrap;gap:10px;padding-top:8px; }
 .jaam-staff-panel .jaam-staff-actions .button-primary { min-width:145px; }
@@ -463,7 +558,8 @@
 .jaam-panel .j-update-summary strong.is-update { color:#8a6500; }
 .jaam-panel .j-update-summary strong.is-error { color:#a52e3c; }
 .jaam-panel .j-update-form { margin-top:14px; }
-.jaam-panel .j-update-toggles { display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-bottom:14px;padding:12px 14px;border:1px solid var(--edge);border-radius:12px;background:#fff; }
+.jaam-panel .j-update-toggles { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:14px; }
+.jaam-panel .j-update-toggles .j-field.j-toggle { align-self:stretch; }
 .jaam-panel .j-update-actions { display:flex;flex-wrap:wrap;gap:10px;margin-top:14px; }
 .jaam-panel .j-update-notice { margin:12px 0;padding:10px 14px;border:1px solid #d5e1ee;border-radius:10px;background:#fff;font-size:13px;font-weight:600; }
 .jaam-panel .j-update-notice.is-ok { border-color:#a7dfc0;background:#effaf3;color:#14623d; }

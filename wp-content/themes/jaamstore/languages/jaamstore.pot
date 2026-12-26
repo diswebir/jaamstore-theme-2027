@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: JaamStore 1.3.0\n"
+"Project-Id-Version: JaamStore 1.3.1\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -298,7 +298,7 @@ msgstr ""
 msgid "ایمیل"
 msgstr ""
 
-#: assets/js/admin-panel.js:893
+#: assets/js/admin-panel.js:902
 msgid "این بخش بازنشانی شد."
 msgstr ""
 
@@ -346,7 +346,7 @@ msgstr ""
 msgid "باز"
 msgstr ""
 
-#: assets/js/admin-panel.js:870
+#: assets/js/admin-panel.js:879
 msgid "بازسازی کامل شد:"
 msgstr ""
 
@@ -786,7 +786,7 @@ msgstr ""
 msgid "تنظیمات"
 msgstr ""
 
-#: assets/js/admin-panel.js:893
+#: assets/js/admin-panel.js:902
 msgid "تنظیمات با موفقیت ذخیره شد."
 msgstr ""
 
@@ -814,7 +814,7 @@ msgstr ""
 msgid "تنظیمات نمایشی و مشخصات جم استور"
 msgstr ""
 
-#: assets/js/admin-panel.js:811
+#: assets/js/admin-panel.js:820
 msgid "تنظیمی پیدا نشد."
 msgstr ""
 
@@ -982,7 +982,7 @@ msgstr ""
 msgid "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
 msgstr ""
 
-#: assets/js/admin-panel.js:872
+#: assets/js/admin-panel.js:881
 msgid "حداکثر حجم فایل یک مگابایت است."
 msgstr ""
 
@@ -1136,7 +1136,7 @@ msgstr[1] ""
 msgid "در انتظار تماس و تأیید"
 msgstr ""
 
-#: assets/js/admin-panel.js:839
+#: assets/js/admin-panel.js:848
 msgid "در حال آماده‌سازی…"
 msgstr ""
 
@@ -1144,19 +1144,19 @@ msgstr ""
 msgid "در حال آپلود"
 msgstr ""
 
-#: assets/js/admin-panel.js:858
+#: assets/js/admin-panel.js:867
 msgid "در حال انجام عملیات…"
 msgstr ""
 
-#: assets/js/admin-panel.js:869
+#: assets/js/admin-panel.js:878
 msgid "در حال بازسازی ایندکس:"
 msgstr ""
 
-#: assets/js/admin-panel.js:841
+#: assets/js/admin-panel.js:850
 msgid "در حال بازسازی…"
 msgstr ""
 
-#: assets/js/admin-panel.js:838
+#: assets/js/admin-panel.js:847
 msgid "در حال بازنشانی…"
 msgstr ""
 
@@ -1164,15 +1164,15 @@ msgstr ""
 msgid "در حال حاضر محتوایی برای نمایش وجود ندارد."
 msgstr ""
 
-#: assets/js/admin-panel.js:840
+#: assets/js/admin-panel.js:849
 msgid "در حال درون‌ریزی…"
 msgstr ""
 
-#: assets/js/admin-panel.js:837
+#: assets/js/admin-panel.js:846
 msgid "در حال ذخیره همه…"
 msgstr ""
 
-#: assets/js/admin-panel.js:836
+#: assets/js/admin-panel.js:845
 msgid "در حال ذخیره…"
 msgstr ""
 
@@ -1348,7 +1348,7 @@ msgstr ""
 msgid "ذخیره دیگری در جریان است."
 msgstr ""
 
-#: assets/js/admin-panel.js:906
+#: assets/js/admin-panel.js:915
 msgid "ذخیره شد"
 msgstr ""
 
@@ -1916,11 +1916,11 @@ msgstr ""
 msgid "فایل فونت مورد نظر پیدا نشد."
 msgstr ""
 
-#: assets/js/admin-panel.js:877
+#: assets/js/admin-panel.js:886
 msgid "فایل پشتیبان JSON معتبر نیست."
 msgstr ""
 
-#: assets/js/admin-panel.js:866
+#: assets/js/admin-panel.js:875
 msgid "فایل پشتیبان آماده شد."
 msgstr ""
 
@@ -1988,7 +1988,7 @@ msgstr ""
 msgid "فقط استعلام تلفنی"
 msgstr ""
 
-#: assets/js/admin-panel.js:816
+#: assets/js/admin-panel.js:825
 msgid "فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟"
 msgstr ""
 
@@ -2296,7 +2296,7 @@ msgstr ""
 msgid "محدوده نمایش"
 msgstr ""
 
-#: assets/js/admin-panel.js:870 inc/Admin/ThemeOptions/Customization.php:286 inc/Admin/ThemeOptions/OptionsSchema.php:611 page-templates/template-categories.php:25 woocommerce/archive-product.php:68
+#: assets/js/admin-panel.js:879 inc/Admin/ThemeOptions/Customization.php:286 inc/Admin/ThemeOptions/OptionsSchema.php:611 page-templates/template-categories.php:25 woocommerce/archive-product.php:68
 msgid "محصول"
 msgstr ""
 
@@ -2476,7 +2476,7 @@ msgstr ""
 msgid "معمولی (Normal)"
 msgstr ""
 
-#: assets/js/admin-panel.js:818
+#: assets/js/admin-panel.js:827
 msgid "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
 msgstr ""
 
@@ -3060,7 +3060,7 @@ msgstr ""
 msgid "پاسخ"
 msgstr ""
 
-#: assets/js/admin-panel.js:25 assets/js/admin-panel.js:888
+#: assets/js/admin-panel.js:25 assets/js/admin-panel.js:897
 msgid "پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید."
 msgstr ""
 

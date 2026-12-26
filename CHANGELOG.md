@@ -8,6 +8,17 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-26
+
+### Changed
+- Redesigned admin boolean toggles (`.j-field.j-toggle`) as crisp RTL card rows with custom `44×24px` pill switches (navy track + golden-yellow thumb when ON, slate track + white thumb when OFF, warm cream highlight when active), fully overriding default WordPress/browser checkbox styling.
+- Redesigned non-toggle checkboxes across the settings panel, metaboxes, and staff operations panel (`.jaam-staff-check`) as crisp `20×20px` rounded checkboxes with vector checkmarks and matching hover/active card highlights.
+- Added click-anywhere toggle delegation for `.j-field.j-toggle` cards across both the settings studio/dashboard and post/term metaboxes, and aligned `ThemeUpdater` toggles in a responsive grid (`.j-update-toggles`).
+
+### Fixed
+- Scoped text-input `:focus` shadows in `admin-panel.css` to `input:not([type=checkbox])` so custom toggles and checkboxes retain their crisp inner ring and yellow keyboard focus outline.
+- Fixed PHPStan level 6 narrowing in `CustomFonts` and `tools/phpstan-bootstrap.php`, and tightened `tests/admin.cjs` and `tests/interactive.cjs` selectors.
+
 ## [1.3.0] - 2026-12-26
 
 ### Added
