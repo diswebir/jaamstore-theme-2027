@@ -41,7 +41,12 @@ final class Fields {
 				'toggle' => in_array( $value, array( true, 1, '1' ), true ),
 				'select' => isset( $rules[ $text ] ) ? $text : $field['initial'] ?? '',
 				'multi' => array_values(
-					array_intersect( array_keys( $rules ), array_filter( $list, 'is_string' ) ),
+					array_unique(
+						array_intersect(
+							array_filter( $list, 'is_string' ),
+							array_keys( $rules ),
+						),
+					),
 				),
 				'image' => $text && StudioPresets::url( $text ) ? $text : '',
 				'icon' => Icons::get( $text ) ? $text : '',

@@ -107,24 +107,30 @@ final class AttributeMapper {
 		$color_key = '';
 		static $compiled;
 		if ( ( $compiled['source'] ?? null ) !== $settings['groups'] ) {
-			$groups  = array();
-			$mapping = array();
+			$groups    = array();
+			$mapping   = array();
+			$positions = array();
 			foreach ( $settings['groups'] as $group ) {
 				if ( ! $group['title'] ) {
 					continue;
 				}
 				$groups[ $group['title'] ] = array();
-				foreach ( $group['attributes'] as $key ) {
-					$mapping[ $key ] = $group['title'];
+				foreach ( array_values( $group['attributes'] ) as $pos => $key ) {
+					$norm_key                 = rawurldecode( strtolower( (string) $key ) );
+					$mapping[ $norm_key ]   ??= $group['title'];
+					$positions[ $norm_key ] ??= $pos;
 				}
 			}
 			$compiled = array(
-				'source'  => $settings['groups'],
-				'groups'  => $groups,
-				'mapping' => $mapping,
+				'source'    => $settings['groups'],
+				'groups'    => $groups,
+				'mapping'   => $mapping,
+				'positions' => $positions,
 			);
 		}
-		['groups' => $groups, 'mapping' => $mapping] = $compiled;
+		['groups' => $groups, 'mapping' => $mapping, 'positions' => $positions] = $compiled;
+		$ordered = array();
+		$seq     = 0;
 		foreach ( $product->get_attributes() as $attr ) {
 			if (
 				! ( $attr instanceof \WC_Product_Attribute ) ||
@@ -142,7 +148,14 @@ final class AttributeMapper {
 				continue;
 			}
 			if ( $attr->get_visible() ) {
-				$groups[ $mapping[ $name ] ?? 'سایر مشخصات' ][ $label ] = $value;
+				$norm_name            = rawurldecode( strtolower( $name ) );
+				$target               = $mapping[ $norm_name ] ?? 'سایر مشخصات';
+				$ordered[ $target ][] = array(
+					'order' => $positions[ $norm_name ] ?? PHP_INT_MAX,
+					'seq'   => $seq++,
+					'label' => $label,
+					'value' => $value,
+				);
 			}
 			$role = self::role( $name, $label, $settings );
 			if ( $role ) {
@@ -163,6 +176,18 @@ final class AttributeMapper {
 						}
 					}
 				}
+			}
+		}
+		foreach ( $ordered as $group_title => $entries ) {
+			usort(
+				$entries,
+				static function ( array $a, array $b ): int {
+					$cmp = $a['order'] <=> $b['order'];
+					return 0 !== $cmp ? $cmp : ( $a['seq'] <=> $b['seq'] );
+				}
+			);
+			foreach ( $entries as $entry ) {
+				$groups[ $group_title ][ $entry['label'] ] = $entry['value'];
 			}
 		}
 		foreach ( Meta::rows( $product->get_meta( '_jaam_custom_specs' ), array( 'title', 'value', 'group' ) ) as $spec ) {

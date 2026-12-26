@@ -55,7 +55,7 @@ class WC_Product {
 }
 function get_option($key){return false;}
 function jaam_settings($s){ return ['brand'=>'auto','storage'=>'pa_disk','ram'=>'auto','color'=>'auto','groups'=>[
-    ['title'=>'حافظه','attributes'=>['pa_disk']],['title'=>'خالی','attributes'=>[]]]]; }
+    ['title'=>'حافظه','attributes'=>['pa_disk','pa_قابلیت-شارژ','pa_second']],['title'=>'خالی','attributes'=>[]]]]; }
 function get_woocommerce_currency(){ return $GLOBALS['currency']; }
 function get_post_meta($id,$key,$single){ return $GLOBALS['meta'][$id][$key] ?? ''; }
 function update_post_meta($id,$key,$value){ $GLOBALS['meta'][$id][$key] = $value; }
@@ -115,6 +115,16 @@ check(count($card['colors']),2);
 check(isset($card['groups']['خالی']),false);
 check($card['groups']['سایر مشخصات']['وزن'],'۱۷۰ گرم');
 check($card['groups']['باتری']['توان'],'۳۰ وات');
+// Persian percent-encoded taxonomy slugs match UTF-8 group definitions in configured order.
+$orderedFixture = new WC_Product(9, 100);
+$orderedFixture->values = [
+    'pa_second' => 'مقدار دوم',
+    'pa_%d9%82%d8%a7%d8%a8%d9%84%db%8c%d8%aa-%d8%b4%d8%a7%d8%b1%da%98' => 'شارژ سریع',
+    'pa_disk' => '۱۲۸ گیگ',
+];
+$orderedFixture->metadata = ['_jaam_custom_specs' => []];
+$orderedGroups = AttributeMapper::read($orderedFixture)['groups'];
+check(array_keys($orderedGroups['حافظه']), ['pa_disk', 'pa_%d9%82%d8%a7%d8%a8%d9%84%db%8c%d8%aa-%d8%b4%d8%a7%d8%b1%da%98', 'pa_second']);
 check(count($card['summary']) <= 6,true);
 function get_post_field($field,$id){return '';}
 function wp_generate_uuid4(){return 'version';}

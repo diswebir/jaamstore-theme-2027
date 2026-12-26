@@ -41,6 +41,7 @@ final class Bootstrap {
 			Setup\Permalinks::admin();
 			Admin\ThemeOptions\OptionsPage::register();
 			Admin\MetaBoxes\Manager::register();
+			Admin\MetaBoxes\AttributeGroups::register();
 		} else {
 			add_action( 'parse_request', array( Setup\Permalinks::class, 'plain_alias' ) );
 			add_action( 'template_redirect', array( Setup\Permalinks::class, 'redirect' ), 1 );
