@@ -23,7 +23,12 @@ function readHeader(file, pattern, label) {
 const args = process.argv.slice(2);
 const flagValue = (name) => {
   const index = args.indexOf(name);
-  return index >= 0 ? args[index + 1] : null;
+  if (index < 0) return null;
+  const value = args[index + 1];
+  if (value === undefined || value === '' || value.startsWith('--')) {
+    fail(`Missing value for flag ${name}`);
+  }
+  return value;
 };
 
 const styleVersion = readHeader(join(themeDir, 'style.css'), /^\s*Version:\s*(.+?)\s*$/m, 'Version header');
@@ -69,12 +74,21 @@ if (tagArg !== null) {
 
 const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8').replace(/\r\n/g, '\n');
 const escaped = styleVersion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const sectionRegex = new RegExp(`^## \\[${escaped}\\] - \\d{4}-\\d{2}-\\d{2}\\n([\\s\\S]*?)(?=^## \\[|$(?![\\s\\S]))`, 'm');
+const sectionRegex = new RegExp(`^## \\[${escaped}\\] - (\\d{4}-\\d{2}-\\d{2})[ \\t]*\\n([\\s\\S]*?)(?=^## \\[|$(?![\\s\\S]))`, 'm');
 const notesMatch = changelog.match(sectionRegex);
-if (!notesMatch || !notesMatch[1].trim()) {
+if (!notesMatch || !notesMatch[2].trim()) {
   fail(`CHANGELOG.md is missing a non-empty "## [${styleVersion}] - YYYY-MM-DD" section`);
 }
-const notes = notesMatch[1].trim();
+const [year, month, day] = notesMatch[1].split('-').map(Number);
+const parsedDate = new Date(Date.UTC(year, month - 1, day));
+if (
+  parsedDate.getUTCFullYear() !== year ||
+  parsedDate.getUTCMonth() + 1 !== month ||
+  parsedDate.getUTCDate() !== day
+) {
+  fail(`CHANGELOG.md date "${notesMatch[1]}" for [${styleVersion}] is not a valid calendar date`);
+}
+const notes = notesMatch[2].trim();
 
 if (args.includes('--print')) {
   console.log(styleVersion);

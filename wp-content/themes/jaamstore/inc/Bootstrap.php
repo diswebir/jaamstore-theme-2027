@@ -34,6 +34,9 @@ final class Bootstrap {
 		Catalog\ProductImages::register();
 		Catalog\ProductIndex::register();
 		Catalog\CollectionQuery::register();
+		if ( is_admin() || wp_doing_cron() ) {
+			Setup\ThemeUpdater::register();
+		}
 		if ( is_admin() ) {
 			Setup\Permalinks::admin();
 			Admin\ThemeOptions\OptionsPage::register();

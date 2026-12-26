@@ -8,7 +8,7 @@ repo_root = Path(__file__).resolve().parents[1]
 root = repo_root / 'wp-content/themes/jaamstore'
 style_css = (root / 'style.css').read_text(encoding='utf-8')
 version_match = re.search(
-    r'^\s*Version:\s*([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)\s*$',
+    r'^\s*Version:\s*((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)\s*$',
     style_css,
     re.MULTILINE,
 )
@@ -23,6 +23,9 @@ pattern = re.compile(
 )
 for source in sorted(root.rglob('*')):
     if source.suffix not in {'.php', '.js'}:
+        continue
+    rel_parts = source.relative_to(root).parts
+    if any(part.startswith('.') or part in {'node_modules', 'vendor', 'tests', 'test'} for part in rel_parts[:-1]):
         continue
     rel = source.relative_to(root).as_posix()
     for number, line in enumerate(source.read_text(encoding='utf-8').splitlines(), 1):
@@ -54,5 +57,12 @@ for (message, plural), references in sorted(messages.items()):
         output.append('msgstr ""')
 folder = root / 'languages'
 folder.mkdir(exist_ok=True)
-(folder / 'jaamstore.pot').write_bytes(('\n'.join(output) + '\n').encode('utf-8'))
+pot_path = folder / 'jaamstore.pot'
+tmp_pot = pot_path.with_suffix('.pot.tmp')
+try:
+    tmp_pot.write_bytes(('\n'.join(output) + '\n').encode('utf-8'))
+    tmp_pot.replace(pot_path)
+finally:
+    if tmp_pot.exists():
+        tmp_pot.unlink(missing_ok=True)
 print(f'{len(messages)} gettext entries (version {version})')

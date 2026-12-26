@@ -25,63 +25,87 @@ const parsed = current.match(SEMVER);
 if (!parsed) throw new Error(`Current version "${current}" is not valid SemVer 2.0.0`);
 
 let next;
-const [, maj, min, pat] = parsed;
+const [, maj, min, pat, pre] = parsed;
 if (target === 'major') next = `${Number(maj) + 1}.0.0`;
 else if (target === 'minor') next = `${maj}.${Number(min) + 1}.0`;
-else if (target === 'patch') next = `${maj}.${min}.${Number(pat) + 1}`;
+else if (target === 'patch') next = pre ? `${maj}.${min}.${pat}` : `${maj}.${min}.${Number(pat) + 1}`;
 else if (SEMVER.test(target)) next = target;
 else {
   console.error(`Invalid target version or bump kind: "${target}"`);
   process.exit(1);
 }
 
-function runPython(script) {
+function findPython() {
   const bins = process.platform === 'win32' ? ['python', 'python3'] : ['python3', 'python'];
   for (const bin of bins) {
     try {
-      execFileSync(bin, [script], { cwd: root, stdio: 'inherit' });
-      return;
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
+      execFileSync(bin, ['-c', 'import sys; assert sys.version_info >= (3, 10)'], { stdio: 'ignore' });
+      return bin;
+    } catch {
+      // Try next candidate.
     }
   }
-  throw new Error('python3 or python is required to regenerate gettext catalogs');
+  throw new Error('Python 3.10+ (python3 or python) is required to regenerate gettext catalogs');
 }
 
-// 1. Update style.css (Single Source of Truth).
-writeFileSync(stylePath, styleText.replace(/^(\s*Version:\s*)([^\r\n]+)$/m, `$1${next}`), 'utf8');
-
-// 2. Sync Project-Id-Version in fa_IR.po.
+const python = findPython();
 const poPath = join(themeDir, 'languages/fa_IR.po');
+const potPath = join(themeDir, 'languages/jaamstore.pot');
+const moPath = join(themeDir, 'languages/fa_IR.mo');
+const changelogPath = join(root, 'CHANGELOG.md');
+
 const poText = readFileSync(poPath, 'utf8');
 if (!poText.includes('"Project-Id-Version: JaamStore ')) {
   throw new Error('Project-Id-Version header not found in fa_IR.po');
 }
-writeFileSync(
-  poPath,
-  poText.replace(/"Project-Id-Version:\s*JaamStore\s+[^"\\]+\\n"/, `"Project-Id-Version: JaamStore ${next}\\n"`),
-  'utf8',
-);
+const changelogText = readFileSync(changelogPath, 'utf8');
+const changelogNorm = changelogText.replace(/\r\n/g, '\n');
+const escapedNext = next.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasNextSection = new RegExp(`^## \\[${escapedNext}\\]`, 'm').test(changelogNorm);
+const unreleased = /^## \[Unreleased\]\n([\s\S]*?)(?=^## \[|$(?![\s\S]))/m;
+if (!hasNextSection && !unreleased.test(changelogNorm)) {
+  throw new Error('CHANGELOG.md is missing an "## [Unreleased]" section');
+}
 
-// 3. Regenerate jaamstore.pot from style.css and recompile fa_IR.mo from fa_IR.po.
-runPython(join(root, 'tools/theme-pot.py'));
-runPython(join(root, 'tools/compile-mo.py'));
+// Snapshot files before mutating so a failed catalog rebuild leaves the repo untouched.
+const backups = [
+  [stylePath, readFileSync(stylePath)],
+  [poPath, readFileSync(poPath)],
+  [potPath, readFileSync(potPath)],
+  [moPath, readFileSync(moPath)],
+  [changelogPath, readFileSync(changelogPath)],
+];
 
-// 4. Promote [Unreleased] in CHANGELOG.md when needed.
-const changelogPath = join(root, 'CHANGELOG.md');
-const today = new Date().toISOString().slice(0, 10);
-const changelog = readFileSync(changelogPath, 'utf8').replace(/\r\n/g, '\n');
-if (!changelog.includes(`## [${next}]`)) {
-  const unreleased = /^## \[Unreleased\]\n([\s\S]*?)(?=^## \[|$(?![\s\S]))/m;
-  if (!unreleased.test(changelog)) {
-    throw new Error('CHANGELOG.md is missing an "## [Unreleased]" section');
+try {
+  // 1. Update style.css (Single Source of Truth).
+  writeFileSync(stylePath, styleText.replace(/^(\s*Version:\s*)([^\r\n]+)$/m, `$1${next}`), 'utf8');
+
+  // 2. Sync Project-Id-Version in fa_IR.po.
+  writeFileSync(
+    poPath,
+    poText.replace(/"Project-Id-Version:\s*JaamStore\s+[^"\\]+\\n"/, `"Project-Id-Version: JaamStore ${next}\\n"`),
+    'utf8',
+  );
+
+  // 3. Regenerate jaamstore.pot from style.css and recompile fa_IR.mo from fa_IR.po.
+  execFileSync(python, [join(root, 'tools/theme-pot.py')], { cwd: root, stdio: 'inherit' });
+  execFileSync(python, [join(root, 'tools/compile-mo.py')], { cwd: root, stdio: 'inherit' });
+
+  // 4. Promote [Unreleased] in CHANGELOG.md when needed.
+  if (!hasNextSection) {
+    const today = new Date().toISOString().slice(0, 10);
+    const updated = changelogNorm.replace(unreleased, (_, body) => {
+      const trimmed = body.trim();
+      const notes = trimmed || '### Changed\n- Summarize release changes here before tagging.';
+      return `## [Unreleased]\n\n## [${next}] - ${today}\n\n${notes}\n\n`;
+    });
+    writeFileSync(changelogPath, updated, 'utf8');
   }
-  const updated = changelog.replace(unreleased, (_, body) => {
-    const trimmed = body.trim();
-    const notes = trimmed || '### Changed\n- Summarize release changes here before tagging.';
-    return `## [Unreleased]\n\n## [${next}] - ${today}\n\n${notes}\n\n`;
-  });
-  writeFileSync(changelogPath, updated, 'utf8');
+} catch (error) {
+  for (const [file, content] of backups) {
+    writeFileSync(file, content);
+  }
+  throw error;
 }
 
 console.log(`\nBumped JaamStore theme: ${current} -> ${next}`);

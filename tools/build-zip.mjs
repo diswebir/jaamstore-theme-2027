@@ -10,9 +10,14 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const cwd = join(root, 'wp-content/themes');
 
 const outIndex = process.argv.indexOf('--out');
-const output = outIndex >= 0 && process.argv[outIndex + 1]
-  ? resolve(process.argv[outIndex + 1])
-  : join(root, 'jaamstore.zip');
+let output = join(root, 'jaamstore.zip');
+if (outIndex >= 0) {
+  const outArg = process.argv[outIndex + 1];
+  if (!outArg || outArg.startsWith('--')) {
+    throw new Error('Missing output path for --out');
+  }
+  output = resolve(outArg);
+}
 
 function files(directory) {
   return readdirSync(join(cwd, directory), { withFileTypes: true }).flatMap(entry => {
@@ -22,13 +27,13 @@ function files(directory) {
     // Only shipped runtime files and license notices belong in the distribution.
     const runtime = /\.(php|css|js|pot|po|mo|woff2|webp|png|jpe?g|svg)$/i.test(entry.name);
     const license = /^LICENSE(?:-[a-z]+)?$/i.test(entry.name);
-    return entry.isFile() && (runtime || license || (directory === join('jaamstore', 'languages') && translations.includes(entry.name))) ? [name] : [];
+    return entry.isFile() && (runtime || license || (directory === join('jaamstore', 'languages') && translations.includes(entry.name))) ? [name.replaceAll('\\', '/')] : [];
   });
 }
 
 const entries = files('jaamstore').sort();
-for (const required of ['style.css', 'index.php', 'functions.php', 'languages/jaamstore.pot', ...translations.map(file => join('languages', file))]) {
-  const name = join('jaamstore', required);
+for (const required of ['style.css', 'index.php', 'functions.php', 'languages/jaamstore.pot', ...translations.map(file => `languages/${file}`)]) {
+  const name = `jaamstore/${required}`;
   if (!entries.includes(name) || !statSync(join(cwd, name)).size) throw Error(`Missing theme file: ${required}`);
 }
 

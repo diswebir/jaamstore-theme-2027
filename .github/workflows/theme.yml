@@ -83,7 +83,7 @@ jobs:
           unzip -tq "$ZIP_PATH"
           top_dirs="$(unzip -Z1 "$ZIP_PATH" | cut -d/ -f1 | sort -u)"
           test "$top_dirs" = "jaamstore" || { echo "::error::Unexpected ZIP root entries: $top_dirs"; exit 1; }
-          unzip -p "$ZIP_PATH" jaamstore/style.css | awk -v v="$THEME_VERSION" '/^Version:/ { sub(/\r$/, ""); if ($2 == v) ok=1 } END { exit !ok }' || { echo "::error::style.css Version inside ZIP does not match ${THEME_VERSION}"; exit 1; }
+          unzip -p "$ZIP_PATH" jaamstore/style.css | awk -v v="$THEME_VERSION" '{ sub(/\r$/, ""); if ($0 ~ /^[[:space:]]*Version:[[:space:]]*/) { val=$0; sub(/^[[:space:]]*Version:[[:space:]]*/, "", val); sub(/[[:space:]]*$/, "", val); if (val == v) ok=1 } } END { exit !ok }' || { echo "::error::style.css Version inside ZIP does not match ${THEME_VERSION}"; exit 1; }
           (cd "$RUNNER_TEMP" && sha256sum "$ZIP_NAME" > "${ZIP_NAME}.sha256")
           php -r '$f="wp-content/themes/jaamstore/screenshot.png"; exit(filesize($f)<150000 && array_slice(getimagesize($f),0,2)===[1200,900] ? 0 : 1);'
           if [[ '${{ matrix.wp }}' == '7.2' ]]; then
@@ -158,6 +158,7 @@ jobs:
           wp eval-file "$root/tests/wordpress-admin.php" --user=fixture
           echo "::notice::$(grep -Eo '[0-9]+ admin checks passed' "$RUNNER_TEMP/wp-cli-main.log")"
           wp eval-file "$root/tests/wordpress-smoke.php"
+          wp eval-file "$root/tests/theme-updater.php" --user=fixture
           wp eval-file "$root/tests/wordpress-navigation.php" --user=fixture
           wp eval-file "$root/tests/wordpress-storefront.php" --user=fixture
           cp -R "$root/wp-content/plugins/jaamstore-orders" wp-content/plugins/
@@ -255,7 +256,7 @@ jobs:
           unzip -tq "$ZIP_PATH"
           top_dirs="$(unzip -Z1 "$ZIP_PATH" | cut -d/ -f1 | sort -u)"
           test "$top_dirs" = "jaamstore" || { echo "::error::Unexpected ZIP root entries: $top_dirs"; exit 1; }
-          unzip -p "$ZIP_PATH" jaamstore/style.css | awk -v v="$VERSION" '/^Version:/ { sub(/\r$/, ""); if ($2 == v) ok=1 } END { exit !ok }' || { echo "::error::style.css Version inside ZIP does not match ${VERSION}"; exit 1; }
+          unzip -p "$ZIP_PATH" jaamstore/style.css | awk -v v="$VERSION" '{ sub(/\r$/, ""); if ($0 ~ /^[[:space:]]*Version:[[:space:]]*/) { val=$0; sub(/^[[:space:]]*Version:[[:space:]]*/, "", val); sub(/[[:space:]]*$/, "", val); if (val == v) ok=1 } } END { exit !ok }' || { echo "::error::style.css Version inside ZIP does not match ${VERSION}"; exit 1; }
           (cd "$RUNNER_TEMP" && sha256sum "$ZIP_NAME" > "${ZIP_NAME}.sha256")
           SHA256="$(cut -d' ' -f1 "$ZIP_PATH.sha256")"
           SIZE="$(du -h "$ZIP_PATH" | cut -f1)"

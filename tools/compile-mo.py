@@ -11,9 +11,10 @@ def unquote(literal: str) -> str:
 
 
 def parse_po(path: Path) -> dict[bytes, bytes]:
-    lines = path.read_text(encoding='utf-8').splitlines()
+    lines = path.read_text(encoding='utf-8-sig').splitlines()
     entries: dict[bytes, bytes] = {}
     state = None
+    msgctxt: list[str] | None = None
     msgid: list[str] = []
     msgid_plural: list[str] | None = None
     msgstr: dict[int, list[str]] = {}
@@ -21,21 +22,26 @@ def parse_po(path: Path) -> dict[bytes, bytes]:
     fuzzy = False
 
     def flush() -> None:
-        nonlocal state, msgid, msgid_plural, msgstr, current_idx, fuzzy
+        nonlocal state, msgctxt, msgid, msgid_plural, msgstr, current_idx, fuzzy
         if state is None:
             return
         if not fuzzy and msgstr:
             key = ''.join(msgid).encode('utf-8')
+            if msgctxt is not None:
+                key = ''.join(msgctxt).encode('utf-8') + b'\x04' + key
             if msgid_plural is not None:
                 key += b'\x00' + ''.join(msgid_plural).encode('utf-8')
                 max_idx = max(msgstr)
-                val = b'\x00'.join(''.join(msgstr.get(i, [])).encode('utf-8') for i in range(max_idx + 1))
-                entries[key] = val
+                forms = [''.join(msgstr.get(i, [])) for i in range(max_idx + 1)]
+                # Match GNU msgfmt: omit completely untranslated plural entries so WordPress falls back to source.
+                if any(forms):
+                    entries[key] = b'\x00'.join(form.encode('utf-8') for form in forms)
             else:
                 text = ''.join(msgstr.get(0, []))
                 if key == b'' or text != '':
                     entries[key] = text.encode('utf-8')
         state = None
+        msgctxt = None
         msgid = []
         msgid_plural = None
         msgstr = {}
@@ -53,12 +59,18 @@ def parse_po(path: Path) -> dict[bytes, bytes]:
             continue
         if line.startswith('#'):
             continue
+        if line.startswith('msgctxt '):
+            flush()
+            msgctxt = [unquote(line[len('msgctxt '):].strip())]
+            state = 'msgctxt'
+            continue
         if line.startswith('msgid_plural '):
             msgid_plural = [unquote(line[len('msgid_plural '):].strip())]
             state = 'msgid_plural'
             continue
         if line.startswith('msgid '):
-            flush()
+            if state != 'msgctxt':
+                flush()
             msgid = [unquote(line[len('msgid '):].strip())]
             state = 'msgid'
             continue
@@ -75,7 +87,9 @@ def parse_po(path: Path) -> dict[bytes, bytes]:
             continue
         if line.startswith('"') and line.endswith('"'):
             piece = unquote(line)
-            if state == 'msgid':
+            if state == 'msgctxt' and msgctxt is not None:
+                msgctxt.append(piece)
+            elif state == 'msgid':
                 msgid.append(piece)
             elif state == 'msgid_plural' and msgid_plural is not None:
                 msgid_plural.append(piece)
@@ -122,7 +136,14 @@ def write_mo(entries: dict[bytes, bytes], path: Path) -> None:
         out.extend(struct.pack('<2I', vlen, voff))
     out.extend(id_blob)
     out.extend(str_blob)
-    path.write_bytes(out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(path.suffix + '.tmp')
+    try:
+        tmp_path.write_bytes(out)
+        tmp_path.replace(path)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
 
 
 def main() -> None:
