@@ -372,19 +372,7 @@ final class OptionsSchema {
 				'type'  => 'url',
 			),
 		);
-		$groups     = array(
-			array(
-				'title' => __( 'محصولات', 'jaamstore' ),
-				'icon'  => 'layout-grid',
-				'mode'  => 'roots',
-			),
-			array(
-				'title' => __( 'مجله جم', 'jaamstore' ),
-				'icon'  => 'book-open',
-				'mode'  => 'journal',
-				'style' => 'promo-journal',
-			),
-		);
+		$groups     = \JaamStore\Navigation\DefaultMegaMenu::schema_defaults();
 		$routes     = array(
 			'categories'  => __( 'دسته‌بندی کالاها', 'jaamstore' ),
 			'shop'        => __( 'فروشگاه', 'jaamstore' ),
@@ -464,16 +452,22 @@ final class OptionsSchema {
 				'type'    => 'rows',
 				'initial' => $groups,
 				'rules'   => array(
-					'title'   => array( 'label' => __( 'عنوان گروه', 'jaamstore' ) ),
-					'icon'    => array(
+					'title'     => array( 'label' => __( 'عنوان گروه', 'jaamstore' ) ),
+					'icon'      => array(
 						'label' => __( 'آیکون', 'jaamstore' ),
 						'type'  => 'icon',
 					),
-					'url'     => array(
+					'in_bar'    => array(
+						'label'   => __( 'نمایش در نوار بالای منو', 'jaamstore' ),
+						'type'    => 'toggle',
+						'initial' => true,
+					),
+					'heading'   => array( 'label' => __( 'عنوان دکمه مشاهده همه', 'jaamstore' ) ),
+					'url'       => array(
 						'label' => __( 'مشاهده همه', 'jaamstore' ),
 						'type'  => 'url',
 					),
-					'mode'    => array(
+					'mode'      => array(
 						'label'   => __( 'چیدمان', 'jaamstore' ),
 						'type'    => 'select',
 						'initial' => 'auto',
@@ -484,15 +478,15 @@ final class OptionsSchema {
 							'journal' => __( 'تازه‌های مجله', 'jaamstore' ),
 						),
 					),
-					'topic'   => array(
+					'topic'     => array(
 						'label' => __( 'موضوع مقالات', 'jaamstore' ),
 						'type'  => 'category',
 					),
-					'parent'  => array(
+					'parent'    => array(
 						'label' => __( 'دسته مادر', 'jaamstore' ),
 						'type'  => 'product_cat',
 					),
-					'columns' => array(
+					'columns'   => array(
 						'label'   => __( 'ستون‌های دستی', 'jaamstore' ),
 						'type'    => 'rows',
 						'initial' => array(),
@@ -506,13 +500,14 @@ final class OptionsSchema {
 							),
 						),
 					),
-					'badge'   => array( 'label' => __( 'برچسب پرومو', 'jaamstore' ) ),
-					'promo'   => array( 'label' => __( 'عنوان پرومو', 'jaamstore' ) ),
-					'image'   => array(
+					'badge'     => array( 'label' => __( 'برچسب پرومو', 'jaamstore' ) ),
+					'promo'     => array( 'label' => __( 'عنوان پرومو', 'jaamstore' ) ),
+					'promo_cta' => array( 'label' => __( 'متن دکمه پرومو', 'jaamstore' ) ),
+					'image'     => array(
 						'label' => __( 'تصویر پرومو', 'jaamstore' ),
 						'type'  => 'image',
 					),
-					'style'   => array(
+					'style'     => array(
 						'label'   => __( 'رنگ پرومو', 'jaamstore' ),
 						'type'    => 'select',
 						'initial' => 'promo-phones',
@@ -524,7 +519,7 @@ final class OptionsSchema {
 							'promo-journal' => __( 'مجله', 'jaamstore' ),
 						),
 					),
-					'target'  => array(
+					'target'    => array(
 						'label' => __( 'مقصد پرومو', 'jaamstore' ),
 						'type'  => 'url',
 					),
@@ -547,7 +542,7 @@ final class OptionsSchema {
 			'color'  => array(
 				'label'   => __( 'پس‌زمینه', 'jaamstore' ),
 				'type'    => 'color',
-				'initial' => '#fff8d7',
+				'initial' => '',
 			),
 			'url'    => array(
 				'label' => __( 'مقصد', 'jaamstore' ),
@@ -650,6 +645,7 @@ final class OptionsSchema {
 								'subtitle' => __( 'از سری اقتصادی تا پرچم‌داران گلکسی', 'jaamstore' ),
 								'button'   => __( 'مشاهده گوشی‌ها', 'jaamstore' ),
 								'image'    => 'store/galaxy.webp',
+								'icon'     => 'smartphone',
 							),
 							array(
 								'title'    => __( 'مقایسه هوشمند', 'jaamstore' ),
@@ -667,7 +663,7 @@ final class OptionsSchema {
 							'color' => array(
 								'label'   => __( 'پس‌زمینه', 'jaamstore' ),
 								'type'    => 'color',
-								'initial' => '#fff8d7',
+								'initial' => '',
 							),
 						),
 					),
@@ -681,7 +677,7 @@ final class OptionsSchema {
 						'type'    => 'group',
 						'initial' => array(
 							'title'  => __( 'هدفون و هندزفری', 'jaamstore' ),
-							'mobile' => __( 'ایرپاد', 'jaamstore' ),
+							'mobile' => __( 'هدفون و ایرپاد', 'jaamstore' ),
 							'image'  => 'store/max.webp',
 						),
 						'rules'   => $banner,
@@ -741,9 +737,11 @@ final class OptionsSchema {
 						'label'   => __( 'مقایسه', 'jaamstore' ),
 						'type'    => 'group',
 						'initial' => array(
-							'title' => __( 'مقایسه محصولات', 'jaamstore' ),
-							'image' => 'store/lilac.webp',
-							'pair'  => 'store/sage.webp',
+							'title'    => __( 'مقایسه محصولات', 'jaamstore' ),
+							'subtitle' => __( 'تفاوت‌های چهار مدل را کنار هم ببینید.', 'jaamstore' ),
+							'button'   => __( 'شروع مقایسه', 'jaamstore' ),
+							'image'    => 'store/lilac.webp',
+							'pair'     => 'store/sage.webp',
 						),
 						'rules'   => $card + array(
 							'pair' => array(
@@ -756,8 +754,10 @@ final class OptionsSchema {
 						'label'   => __( 'قیمت روز', 'jaamstore' ),
 						'type'    => 'group',
 						'initial' => array(
-							'title' => __( 'لیست قیمت موبایل', 'jaamstore' ),
-							'image' => 'store/galaxy.webp',
+							'title'    => __( 'لیست قیمت موبایل', 'jaamstore' ),
+							'subtitle' => __( 'بر اساس برند و بودجه انتخاب کنید.', 'jaamstore' ),
+							'button'   => __( 'مشاهده قیمت‌ها', 'jaamstore' ),
+							'image'    => 'store/galaxy.webp',
 						),
 						'rules'   => $card,
 					),
@@ -788,7 +788,15 @@ final class OptionsSchema {
 					),
 				),
 			),
-			'second'    => array( __( 'ریل دوم', 'jaamstore' ), $rail( __( 'لوازم جانبی منتخب', 'jaamstore' ), 'headphones' ) ),
+			'second'    => array(
+				__( 'ریل دوم', 'jaamstore' ),
+				array_replace_recursive(
+					$rail( __( 'لوازم جانبی منتخب', 'jaamstore' ), 'sparkles' ),
+					array(
+						'source' => array( 'initial' => 'latest' ),
+					)
+				),
+			),
 			'magazine'  => array(
 				__( 'مجله جم', 'jaamstore' ),
 				array(

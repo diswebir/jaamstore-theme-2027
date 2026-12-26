@@ -78,3 +78,35 @@ assert.equal(find('[data-current]').getAttribute('src'),'base.jpg');
 assert.equal(find('[data-current-sku]').textContent,'parent');
 shop.close();
 console.log('Woo native dropdown + wildcard, two-tone, texture, hidden stock, SKU, gallery and clear OK');
+// Proposal 2: compact swatch-only circles inside .buy-box table.variations with inline active label, tooltip, and compact native <select> for non-swatch attributes.
+const {window:buyWin} = new JSDOM(`<div class="detail-layout"><aside class="summary buy-box">
+<div class="jaam-color-data" data-key="pa_color"></div>
+<form class="variations_form"><table class="variations"><tbody>
+<tr><th class="label"><label for="pa_color">رنگ بندی</label></th><td class="value"><select id="pa_color" name="attribute_pa_color"><option value="">choose</option><option value="black" selected>(مشکی)Black</option><option value="orange">Sunset Orange(نارنجی)</option></select></td></tr>
+<tr><th class="label"><label for="pa_storage">حافظه</label></th><td class="value"><select id="pa_storage" name="attribute_pa_storage"><option value="">choose</option><option value="64" selected>۶۴ گیگ</option><option value="128">۱۲۸ گیگ</option></select></td></tr>
+</tbody></table><input name="variation_id"><div class="single_variation"></div><button class="single_add_to_cart_button"></button><a class="reset_variations"></a></form></aside></div>`,{runScripts:'outside-only'});
+const qb = q=>buyWin.document.querySelector(q);
+qb('.jaam-color-data').dataset.colors=JSON.stringify([{title:'(مشکی)Black',color:'#242630'},{title:'Sunset Orange(نارنجی)',color:'#ee782d'}]);
+qb('.jaam-color-data').dataset.config=JSON.stringify({default:'auto',shape:'round',size:'medium',stock:'show',summary:true,clear:true,attributes:{
+  attribute_pa_color:{kind:'auto',label:'رنگ بندی',options:{}},
+  attribute_pa_storage:{kind:'auto',label:'حافظه',options:{}}
+}});
+qb('form').dataset.product_variations=JSON.stringify([
+  {...variant,attributes:{attribute_pa_color:'black',attribute_pa_storage:'64'},variation_id:101,is_in_stock:true},
+  {...variant,attributes:{attribute_pa_color:'orange',attribute_pa_storage:'64'},variation_id:102,is_in_stock:false}
+]);
+buyWin.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/variations.js','utf8'));
+assert.equal(qb('.color-options').classList.contains('has-swatches'),true);
+assert.equal(qb('.color-options button').classList.contains('is-swatch-only'),true);
+assert.equal(qb('.color-options button bdi').classList.contains('screen-reader-text'),true);
+assert.equal(qb('.color-options button').dataset.tip,'(مشکی)Black');
+assert.equal(qb('.jaam-selected-value bdi').textContent,'(مشکی)Black');
+assert.equal(qb('[name=attribute_pa_storage]').hidden,false,'non-swatch auto attribute stays compact select in buy-box');
+assert.equal(qb('[name=attribute_pa_storage]').classList.contains('jaam-compact-select'),true);
+qb('.color-options button:last-child').click();
+assert.equal(qb('.jaam-selected-value bdi').textContent,'Sunset Orange(نارنجی)');
+qb('.reset_variations').click();
+assert.equal(qb('.jaam-selected-value').hidden,true);
+assert.equal(qb('.reset_variations').hidden,true);
+buyWin.close();
+console.log('Compact buy-box swatches, active label, tooltip, native select fallback and reset OK');

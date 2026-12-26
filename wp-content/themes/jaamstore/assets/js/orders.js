@@ -95,45 +95,105 @@ function orders() {
         inquiry.reset();
         await J.sync();
       } catch (err) {
-        toast(err.message);
+        if (err?.name !== 'AbortError') toast(err.message);
       } finally {
         busy = false;
         draw();
       }
     };
   let trackingRevision = 0;
-  if (tracking)
-    tracking.onsubmit = async (e) => {
-      e.preventDefault();
-      const revision = ++trackingRevision;
-      const result = document.querySelector('.tracking-result');
-      result.textContent = 'در حال بررسی…';
-      const { code, mobile } = Object.fromEntries(new FormData(tracking));
-      try {
-        const order = await J.api(
-          'orders',
-          null,
-          { code },
-          {
-            'X-Jaam-Mobile': mobile
-              .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776))
-              .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632)),
-          },
-        );
-        if (revision !== trackingRevision) return;
-        const date = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-          timeZone: 'Asia/Tehran',
-          dateStyle: 'long',
-        }).format(order.date * 1000);
-        result.replaceChildren(
-          node('strong', order.status),
-          node('p', date),
-          node('b', `${fa(order.total)} تومان`),
-        );
-      } catch (err) {
-        if (revision === trackingRevision) result.textContent = err.message;
+  if (tracking) {
+    const result = document.querySelector('.tracking-result');
+    const submitBtn = tracking.querySelector('button[type="submit"], button');
+    const submitHtml = submitBtn ? submitBtn.innerHTML : '';
+    const normalizeMobile = (raw) =>
+      String(raw || '')
+        .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776))
+        .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
+        .replace(/[\s()-]/g, '')
+        .replace(/^(?:\+98|0098)/, '0');
+    const showMessage = (state, message) => {
+      if (!result) return;
+      result.hidden = false;
+      result.dataset.state = state;
+      result.setAttribute('role', state === 'error' ? 'alert' : 'status');
+      result.textContent = message;
+    };
+    const clearResult = () => {
+      if (!result) return;
+      trackingRevision++;
+      result.hidden = true;
+      delete result.dataset.state;
+      result.replaceChildren();
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = submitHtml;
       }
     };
+    tracking.addEventListener('input', clearResult);
+    tracking.onsubmit = async (e) => {
+      e.preventDefault();
+      const raw = Object.fromEntries(new FormData(tracking));
+      const code = String(raw.code || '').trim();
+      const mobile = normalizeMobile(raw.mobile);
+      if (!code || !/^09\d{9}$/.test(mobile)) {
+        showMessage('error', 'کد پیگیری و شماره موبایل ۱۱ رقمی معتبر را وارد کنید.');
+        return;
+      }
+      const revision = ++trackingRevision;
+      showMessage('loading', 'در حال بررسی…');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'در حال بررسی…';
+      }
+      try {
+        const order = await J.api('orders', null, { code }, { 'X-Jaam-Mobile': mobile });
+        if (revision !== trackingRevision) return;
+        const date = order.date
+          ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+              timeZone: 'Asia/Tehran',
+              dateStyle: 'long',
+            }).format(order.date * 1000)
+          : '';
+        const heading = node('strong', '');
+        heading.innerHTML =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /><path d="m16 9-5.5 5.5L8 12" /></svg>';
+        heading.append(document.createTextNode(order.status || ''));
+
+        const meta = node('dl', '', 'tracking-meta');
+        const addRow = (label, value, ltr = false) => {
+          const row = node('div', '', 'tracking-row');
+          const dd = node('dd', '');
+          if (ltr) {
+            const bdi = node('bdi', value);
+            bdi.dir = 'ltr';
+            dd.append(bdi);
+          } else {
+            dd.textContent = value;
+          }
+          row.append(node('dt', label), dd);
+          meta.append(row);
+        };
+        if (order.code) addRow('کد پیگیری', String(order.code), true);
+        if (date) addRow('تاریخ ثبت', date);
+        if (Number.isFinite(Number(order.total))) addRow('مبلغ سفارش', `${fa(order.total)} تومان`);
+
+        result.hidden = false;
+        result.dataset.state = 'success';
+        result.setAttribute('role', 'status');
+        result.replaceChildren(heading, meta);
+      } catch (err) {
+        if (revision === trackingRevision && err?.name !== 'AbortError') {
+          showMessage('error', err?.message || 'ارتباط برقرار نشد. دوباره تلاش کنید.');
+        }
+      } finally {
+        if (revision === trackingRevision && submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = submitHtml;
+        }
+      }
+    };
+  }
 }
 if (window.jaam) orders();
 else window.addEventListener('jaam:ready', orders, { once: true });

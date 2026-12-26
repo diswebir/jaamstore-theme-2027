@@ -34,22 +34,41 @@ if (config) {
   function price(p) {
     return p.mode === 'buy' ? `${fa(p.price)} تومان` : p.mode === 'inquiry' ? 'استعلام قیمت' : 'ناموجود';
   }
+  const fetchError = (cause) => {
+    const err = Error('ارتباط برقرار نشد');
+    err.name = cause?.name === 'AbortError' ? 'AbortError' : 'NetworkError';
+    err.cause = cause;
+    return err;
+  };
+  let unloading = false;
+  let readController = null;
   async function api(path, body, params = {}, headers = {}, signal) {
     const url = new URL(config.api + path, location.href);
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-    const response = await fetch(url, {
-      method: body ? 'POST' : 'GET',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      signal,
-      headers: {
-        'X-WP-Nonce': config.nonce,
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
-        ...headers,
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const data = await response.json();
+    let response;
+    try {
+      response = await fetch(url, {
+        method: body ? 'POST' : 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        signal,
+        headers: {
+          'X-WP-Nonce': config.nonce,
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+          ...headers,
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (error) {
+      throw fetchError(error);
+    }
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      if (error?.name === 'AbortError' || error instanceof TypeError || unloading) throw fetchError(error);
+      throw error;
+    }
     if (!response.ok) throw Error(data?.message || 'ارتباط برقرار نشد');
     return data;
   }
@@ -98,24 +117,233 @@ if (config) {
     }
     const list = document.querySelector('[data-wishlist]');
     if (list) {
-      document.querySelector('[data-fav-count]').textContent = fa(data.favorites.length);
-      document.querySelector('[data-no-favorites]').hidden = !!data.favorites.length;
-      list.replaceChildren();
-      for (const p of data.favorites) {
-        const card = node('article', '', 'product-card'),
-          a = link(p);
-        a.className = 'card-data';
-        a.prepend(image(p));
-        card.append(
-          a,
-          node('p', p.caption),
-          node('b', price(p)),
-          button('حذف', () => toggle('favorites', p)),
-          button(data.compare.some((x) => x.id === p.id) ? 'حذف از مقایسه' : 'مقایسه', () =>
-            toggle('compare', p),
-          ),
-        );
-        list.append(card);
+      const countEl = document.querySelector('[data-fav-count]');
+      const emptyEl = document.querySelector('[data-no-favorites]');
+      const recEl = document.querySelector('[data-wishlist-recommended]');
+      const showFavorites = data.favorites.length > 0;
+      if (!hydrated && !showFavorites) {
+        if (emptyEl) emptyEl.hidden = true;
+        if (recEl) recEl.hidden = true;
+        if (countEl) countEl.textContent = '';
+        if (list.dataset.loading !== 'true') {
+          list.dataset.loading = 'true';
+          list.replaceChildren();
+          for (let i = 0; i < 4; i++) {
+            const sk = node('div', '', 'product-card wishlist-skeleton');
+            sk.setAttribute('aria-hidden', 'true');
+            sk.innerHTML = '<div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div><div class="sk-bottom"></div>';
+            list.append(sk);
+          }
+        }
+      } else {
+        delete list.dataset.loading;
+        if (countEl) countEl.textContent = showFavorites ? `${fa(data.favorites.length)} محصول` : '';
+        if (emptyEl) emptyEl.hidden = showFavorites;
+        if (recEl) recEl.hidden = !hydrated;
+        list.hidden = !showFavorites;
+        list.replaceChildren();
+        const cardStyle = ['modern', 'commerce', 'compact'].includes(list.dataset.cardStyle)
+          ? list.dataset.cardStyle
+          : 'classic';
+        const showSwatches = list.dataset.showSwatches !== '0';
+        const showCaption = list.dataset.showCaption !== '0';
+        const makeDots = (colors, limit, showPlus) => {
+          const frag = document.createDocumentFragment();
+          const valid = (Array.isArray(colors) ? colors : []).filter((c) => /^#[0-9a-f]{3,8}$/i.test(c?.color || ''));
+          for (const color of valid.slice(0, limit)) {
+            const dot = node('span');
+            dot.style.backgroundColor = color.color;
+            if (color.title) dot.title = color.title;
+            frag.append(dot);
+          }
+          if (showPlus && valid.length > limit) {
+            const plus = node('small', `+${fa(valid.length - limit)}`);
+            plus.dir = 'ltr';
+            frag.append(plus);
+          }
+          return { frag, count: valid.length };
+        };
+        const toFaText = (txt) => String(txt || '').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+        const arrowSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></svg>';
+        for (const p of data.favorites) {
+          const card = node(
+            'article',
+            '',
+            cardStyle === 'classic' ? 'product-card wishlist-card' : `product-card wishlist-card card-style-${cardStyle}`,
+          );
+          card.dataset.cardStyle = cardStyle;
+          const actions = node('div', '', 'card-actions');
+
+          const favBtn = button('', () => toggle('favorites', p), 'icon-button favorite-action');
+          favBtn.setAttribute('aria-pressed', 'true');
+          favBtn.setAttribute('aria-label', 'حذف از علاقه‌مندی‌ها');
+          favBtn.title = 'حذف از علاقه‌مندی‌ها';
+          favBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg>';
+
+          const isCompared = data.compare.some((x) => x.id === p.id);
+          const cmpLabel = isCompared ? 'حذف از مقایسه' : 'افزودن به مقایسه';
+          const cmpBtn = button('', () => toggle('compare', p), 'icon-button compare-action');
+          cmpBtn.setAttribute('aria-pressed', String(isCompared));
+          cmpBtn.setAttribute('aria-label', cmpLabel);
+          cmpBtn.title = cmpLabel;
+          cmpBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4" /> <path d="M20 7H4" /> <path d="m8 21-4-4 4-4" /> <path d="M4 17h16" /></svg>';
+          actions.append(favBtn, cmpBtn);
+
+          const imgLink = link(p);
+          imgLink.textContent = '';
+          imgLink.className = 'product-image';
+          imgLink.setAttribute('aria-label', p.title || '');
+          const img = image(p);
+          img.width = 300;
+          img.height = 300;
+          imgLink.append(img);
+
+          const mode = p.mode === 'buy' && Number(p.price) > 0 ? 'buy' : p.mode === 'inquiry' ? 'inquiry' : 'unavailable';
+          const regular = Number(p.regular) || 0;
+          const amount = Number(p.price) || 0;
+          const discountPct = mode === 'buy' && regular > amount && amount > 0 ? Math.round(((regular - amount) / regular) * 100) : 0;
+          const storageTxt = toFaText(String(p.storage || '').trim());
+          const ramRaw = String(p.ram || '').trim();
+          const ramTxt = ramRaw ? toFaText(/^(?:رم|ram)(?:\s|$)/iu.test(ramRaw) ? ramRaw : `رم ${ramRaw}`) : '';
+          const cleanCaption = String(p.caption || '').replace(/(?<!\p{L})رم\s+رم(?=\s|$)/gu, 'رم').trim();
+          const statusLabel = mode === 'inquiry' ? 'استعلام قیمت' : 'ناموجود';
+
+          const makePriceBox = () => {
+            const box = node('div', '', 'card-price-box');
+            if (mode === 'buy') {
+              if (cardStyle === 'commerce' && discountPct > 0) {
+                const disc = node('span', `${toFaText(discountPct)}%`, 'card-discount-inline');
+                disc.dir = 'ltr';
+                box.append(disc);
+              }
+              if (regular > amount) {
+                const del = node('del');
+                const oldMoney = node('span', '', 'money');
+                oldMoney.append(`${fa(regular)} `, node('small', 'تومان'));
+                del.append(oldMoney);
+                box.append(del);
+              }
+              const money = node('span', '', 'money');
+              money.append(node('b', fa(amount)), ' ', node('small', 'تومان'));
+              box.append(money);
+              if (cardStyle === 'compact' && discountPct > 0) {
+                const off = node('span', `${toFaText(discountPct)}%`, 'card-off-tag');
+                off.dir = 'ltr';
+                box.append(off);
+              }
+            } else {
+              box.append(node('span', statusLabel, cardStyle === 'classic' ? 'inquiry' : `card-status is-${mode}`));
+            }
+            return box;
+          };
+
+          const goBtn = link(p);
+          goBtn.textContent = '';
+          goBtn.className = cardStyle === 'commerce' ? 'go-detail card-cta-pill' : 'icon-button go-detail';
+          goBtn.setAttribute('aria-label', 'مشاهده محصول');
+          goBtn.title = 'مشاهده محصول';
+          if (cardStyle === 'commerce') goBtn.textContent = 'مشاهده';
+          else goBtn.innerHTML = arrowSvg;
+
+          const dataLink = link(p);
+          dataLink.textContent = '';
+          dataLink.className = 'card-data';
+          dataLink.append(node('h3', p.title || ''));
+
+          const visual = node('div', '', 'card-visual');
+          if (cardStyle === 'modern') {
+            visual.append(actions);
+            if (discountPct > 0) {
+              const disc = node('span', `−${toFaText(discountPct)}%`, 'card-discount');
+              disc.dir = 'ltr';
+              visual.append(disc);
+            }
+            visual.append(imgLink);
+            if (showSwatches) {
+              const { frag, count } = makeDots(p.colors, 3, true);
+              if (count) {
+                const pill = node('div', '', 'swatches card-swatch-pill');
+                pill.append(frag);
+                visual.append(pill);
+              }
+            }
+            if (showCaption && (storageTxt || ramTxt || cleanCaption)) {
+              const meta = node('div', '', 'card-meta-row');
+              if (storageTxt && ramTxt) {
+                const sep = node('i', '', 'card-spec-dot');
+                sep.setAttribute('aria-hidden', 'true');
+                meta.append(node('span', storageTxt), sep, node('span', ramTxt));
+              } else {
+                meta.append(node('span', storageTxt || ramTxt || cleanCaption));
+              }
+              dataLink.append(meta);
+            }
+            const bottom = node('div', '', 'product-bottom');
+            bottom.append(makePriceBox(), goBtn);
+            card.append(visual, dataLink, bottom);
+          } else if (cardStyle === 'commerce') {
+            const topBar = node('div', '', 'card-top-bar');
+            topBar.append(node('span', p.brand ? String(p.brand) : '', p.brand ? 'card-brand-tag' : ''), actions);
+            visual.append(imgLink);
+            if (showCaption && (storageTxt || ramTxt || cleanCaption)) {
+              const badges = node('div', '', 'card-spec-badges');
+              if (storageTxt) badges.append(node('span', storageTxt, 'card-spec-pill'));
+              if (ramTxt) badges.append(node('span', ramTxt, 'card-spec-pill'));
+              if (!storageTxt && !ramTxt && cleanCaption) badges.append(node('span', cleanCaption, 'card-spec-pill'));
+              dataLink.append(badges);
+            }
+            if (showSwatches) {
+              const { frag, count } = makeDots(p.colors, 4, false);
+              if (count) {
+                const row = node('div', '', 'swatches card-swatch-row');
+                row.append(frag, node('small', `${fa(count)} رنگ`));
+                dataLink.append(row);
+              }
+            }
+            const bottom = node('div', '', 'product-bottom');
+            bottom.append(makePriceBox(), goBtn);
+            card.append(topBar, visual, dataLink, bottom);
+          } else if (cardStyle === 'compact') {
+            visual.append(actions, imgLink);
+            const avail = node('span', '', `card-avail is-${mode}`);
+            const dot = node('i');
+            dot.setAttribute('aria-hidden', 'true');
+            avail.append(dot, mode === 'buy' ? 'موجود' : statusLabel);
+            visual.append(avail);
+            if (showSwatches) {
+              const { frag, count } = makeDots(p.colors, 4, false);
+              if (count) {
+                const cLeft = node('div', '', 'swatches card-colors-left');
+                cLeft.append(frag);
+                visual.append(cLeft);
+              }
+            }
+            if (showCaption && (storageTxt || ramTxt || cleanCaption)) {
+              const line = node('div', '', 'card-spec-line');
+              if (storageTxt && ramTxt) line.append(node('span', storageTxt), node('span', ramTxt));
+              else line.append(node('span', storageTxt || ramTxt || cleanCaption));
+              dataLink.append(line);
+            }
+            const bottom = node('div', '', 'product-bottom');
+            bottom.append(makePriceBox(), goBtn);
+            card.append(visual, dataLink, bottom);
+          } else {
+            visual.append(actions, imgLink);
+            if (showSwatches) {
+              const { frag, count } = makeDots(p.colors, 4, true);
+              if (count) {
+                const sw = node('div', '', 'swatches');
+                sw.append(frag);
+                visual.append(sw);
+              }
+            }
+            if (showCaption && cleanCaption) dataLink.append(node('p', cleanCaption));
+            const bottom = node('div', '', 'product-bottom');
+            bottom.append(makePriceBox(), goBtn);
+            card.append(visual, dataLink, bottom);
+          }
+          list.append(card);
+        }
       }
     }
     window.dispatchEvent(new CustomEvent('jaam:render', { detail: data }));
@@ -146,12 +374,18 @@ if (config) {
     for (const args of pending.splice(0)) toggle(...args);
   }
   function sync(body) {
+    unloading = false;
     const current = ++revision;
     serial = serial.then(async () => {
+      if (unloading) return;
+      const controller = body ? null : new AbortController();
+      if (controller) readController = controller;
       try {
-        const next = await api('state', body);
+        const next = await api('state', body, {}, {}, controller?.signal);
         if (current === revision) receive(next);
       } catch (e) {
+        if (unloading || e?.name === 'AbortError') return;
+        if (!body && e?.name === 'NetworkError') return;
         toast(e.message);
         if (body && current === revision) {
           try {
@@ -159,6 +393,8 @@ if (config) {
             if (current === revision) receive(restored);
           } catch {}
         }
+      } finally {
+        if (controller && readController === controller) readController = null;
       }
     });
     return serial;
@@ -210,7 +446,26 @@ if (config) {
       } catch {}
     }
   });
+  const markLeaving = () => {
+    unloading = true;
+    readController?.abort();
+  };
+  window.addEventListener('pagehide', markLeaving);
+  window.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target?.closest?.('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const rawHref = a.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#')) return;
+    try {
+      const url = new URL(a.href, location.href);
+      if (!['http:', 'https:'].includes(url.protocol)) return;
+      if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    } catch { return; }
+    markLeaving();
+  });
   window.addEventListener('pageshow', (e) => {
+    unloading = false;
     if (e.persisted) sync();
   });
   document.addEventListener('jaam:cart', ({ detail }) => {
@@ -238,7 +493,9 @@ if (config) {
         }
     }
     if (previous !== config.user) localStorage.removeItem(key);
+    else if (cached && validState(cached)) data = cached;
   } catch {}
+  render();
   function hydrate(body, retry = true) {
     loading = true;
     sync(body).finally(() => {

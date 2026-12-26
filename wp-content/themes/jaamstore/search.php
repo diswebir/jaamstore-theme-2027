@@ -63,8 +63,18 @@ get_header();
 		<section>
 			<h2><?php echo esc_html( jaam_label( 'general', 'products' ) ); ?></h2>
 			<div class="product-grid shop-product-grid">
+				<?php $card_style = Storefront::card_style( 'search' ); ?>
 				<?php foreach ( $catalog['products'] as $card ) : ?>
-					<?php get_template_part( 'template-parts/catalog/product-card', null, array( 'id' => $card['id'] ) ); ?>
+					<?php
+					get_template_part(
+						'template-parts/catalog/product-card',
+						null,
+						array(
+							'id'         => $card['id'],
+							'card_style' => $card_style,
+						)
+					);
+					?>
 				<?php endforeach; ?>
 			</div>
 			<?php $paginate( 'catalog_page', $catalog['pages'], $catalog['page'] ); ?>

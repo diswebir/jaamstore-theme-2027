@@ -41,7 +41,29 @@ while ( have_posts() ) :
 <div><div class="detail-visual"><div class="detail-controls"><?php Shop::actions( $product_card ); ?></div>
 <button class="detail-zoom" data-modal-open="image-viewer"><img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><span><?php echo wp_kses( Icons::get( 'expand' ), \JaamStore\UI\Icons::allowed() ); ?></span></button></div>
 	<?php $render_thumbnails(); ?></div>
-<dialog class="modal image-viewer" id="image-viewer" aria-label="<?php esc_attr_e( 'نمایش تصویر محصول', 'jaamstore' ); ?>"><div class="modal-inside"><button data-modal-close aria-label="<?php esc_attr_e( 'بستن', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'x' ), \JaamStore\UI\Icons::allowed() ); ?></button><img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><?php $render_thumbnails(); ?></div></dialog>
+<dialog class="modal image-viewer" id="image-viewer" aria-label="<?php esc_attr_e( 'نمایش تصویر محصول', 'jaamstore' ); ?>">
+	<div class="modal-inside">
+		<div class="modal-title">
+			<h2><?php echo esc_html( $product_card['title'] ); ?></h2>
+			<div class="viewer-tools">
+				<?php if ( count( $images ) > 1 ) : ?>
+				<span class="viewer-count" data-viewer-count aria-live="polite"><?php echo esc_html( Normalizer::fa( '1 / ' . count( $images ) ) ); ?></span>
+				<?php endif; ?>
+				<button type="button" class="icon-button" data-modal-close aria-label="<?php esc_attr_e( 'بستن', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'x' ), \JaamStore\UI\Icons::allowed() ); ?></button>
+			</div>
+		</div>
+		<div class="image-viewer-stage">
+			<?php if ( count( $images ) > 1 ) : ?>
+			<button type="button" class="viewer-nav viewer-prev" data-viewer-prev aria-label="<?php esc_attr_e( 'قبلی', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'chevron-right', 20 ), \JaamStore\UI\Icons::allowed() ); ?></button>
+			<?php endif; ?>
+			<img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>">
+			<?php if ( count( $images ) > 1 ) : ?>
+			<button type="button" class="viewer-nav viewer-next" data-viewer-next aria-label="<?php esc_attr_e( 'بعدی', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'chevron-left', 20 ), \JaamStore\UI\Icons::allowed() ); ?></button>
+			<?php endif; ?>
+		</div>
+		<?php $render_thumbnails(); ?>
+	</div>
+</dialog>
 <section class="detail-main"><div class="detail-brand"><a href="<?php echo esc_url( add_query_arg( 'brand', rawurlencode( $product_card['brand'] ), Nav::route( 'shop' ) ) ); ?>"><?php echo esc_html( $product_card['brand'] ); ?></a><i></i><?php echo esc_html( jaam_label( 'catalog', 'sku' ) ); ?> <bdi data-current-sku><?php echo esc_html( \JaamStore\Meta::populated( $product->get_sku() ) ?? Normalizer::fa( (string) $product_card['id'] ) ); ?></bdi></div>
 <h1><?php the_title(); ?></h1><p class="detail-caption"><?php echo esc_html( $product_card['caption'] ); ?></p>
 	<?php
@@ -61,24 +83,38 @@ while ( have_posts() ) :
 			?>
 		<div><dt><?php echo esc_html( $key ); ?></dt><dd><bdi><?php echo esc_html( $value ); ?></bdi></dd></div><?php endforeach; ?></dl><?php endif; ?>
 <a class="text-action" href="#specs"><?php echo esc_html( jaam_label( 'catalog', 'spec_link' ) ); ?></a></section>
-<aside class="summary buy-box"><div class="seller-line"><?php echo wp_kses( Icons::get( 'badge-check' ), \JaamStore\UI\Icons::allowed() ), esc_html( jaam_settings( 'brand' )['name'] ); ?></div><p><?php echo esc_html( jaam_label( 'catalog', 'promise' ) ); ?></p>
+<aside class="summary buy-box">
+	<h2><?php echo wp_kses( Icons::get( 'badge-check', 22 ), \JaamStore\UI\Icons::allowed() ), esc_html( jaam_settings( 'brand' )['name'] ); ?></h2>
 	<?php
-	jaam_placement( 'buy' );
+	$promise_parts = array_filter( array_map( 'trim', explode( '·', jaam_label( 'catalog', 'promise' ) ) ) );
+	$promise_icons = array( 'shield-check', 'truck', 'info' );
+	foreach ( array_values( $promise_parts ) as $promise_index => $promise_text ) :
+		$promise_icon = $promise_icons[ $promise_index ] ?? 'info';
+		?>
+		<div class="seller-line"><?php echo wp_kses( Icons::get( $promise_icon, 19 ), \JaamStore\UI\Icons::allowed() ), esc_html( $promise_text ); ?></div>
+		<?php
+	endforeach;
 	Shell::support();
+	jaam_placement( 'buy' );
 	?>
-	<div class="price detail-price"><?php Shop::money( $product_card ); ?></div>
-<div class="jaam-color-data" data-config="<?php echo esc_attr( wp_json_encode( \JaamStore\Catalog\VariationOptions::config( $product ) ) ); ?>" hidden data-key="<?php echo esc_attr( $product_card['color_key'] ); ?>" data-colors="<?php echo esc_attr( wp_json_encode( $product_card['colors'] ) ); ?>"></div>
+	<div class="detail-price-wrap">
+		<?php if ( 'buy' === $product_card['mode'] ) : ?>
+			<span class="detail-price-label"><?php esc_html_e( 'قیمت روز', 'jaamstore' ); ?></span>
+		<?php endif; ?>
+		<div class="price detail-price"><?php Shop::money( $product_card ); ?></div>
+	</div>
+	<div class="jaam-color-data" data-config="<?php echo esc_attr( wp_json_encode( \JaamStore\Catalog\VariationOptions::config( $product ) ) ); ?>" hidden data-key="<?php echo esc_attr( $product_card['color_key'] ); ?>" data-colors="<?php echo esc_attr( wp_json_encode( $product_card['colors'] ) ); ?>"></div>
 	<?php
 	if ( $product_card['canOrder'] ) :
 		woocommerce_template_single_add_to_cart();
 	elseif ( 'inquiry' === $product_card['mode'] ) :
 		?>
 		<a class="button yellow" href="<?php echo esc_url( Nav::route( 'contact' ) ); ?>"><?php echo esc_html( jaam_label( 'catalog', 'inquiry' ) ); ?></a>
-			<?php
-endif;
-		Shop::actions( $product_card, true );
+		<?php
+	endif;
+	Shop::actions( $product_card, true );
 	?>
-	</aside></div>
+</aside></div>
 <section class="specs-panel" id="specs"><div class="segmented-tabs"><button aria-pressed="true"><?php echo esc_html( jaam_label( 'catalog', 'specs' ) ); ?></button><button aria-pressed="false"><?php echo esc_html( jaam_label( 'catalog', 'about' ) ); ?></button></div>
 <div data-pane>
 	<?php
@@ -115,11 +151,12 @@ endforeach;
 			'template-parts/catalog/product-rail',
 			null,
 			array(
-				'title'    => esc_html( jaam_label( 'catalog', 'similar' ) ),
-				'count'    => jaam_dimension( 'related_products' ),
-				'category' => $product->get_category_ids(),
-				'source'   => 'latest',
-				'exclude'  => $product_card['id'],
+				'title'      => esc_html( jaam_label( 'catalog', 'similar' ) ),
+				'count'      => jaam_dimension( 'related_products' ),
+				'category'   => $product->get_category_ids(),
+				'source'     => 'latest',
+				'exclude'    => $product_card['id'],
+				'card_style' => Shop::card_style( 'related' ),
 			)
 		);
 	}

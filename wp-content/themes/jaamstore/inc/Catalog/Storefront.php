@@ -46,7 +46,7 @@ final class Storefront {
 			return array();
 		}
 		$visibility = wc_get_product_visibility_term_ids();
-		$tax        = array(
+		$base_tax   = array(
 			array(
 				'taxonomy' => 'product_visibility',
 				'field'    => 'term_taxonomy_id',
@@ -54,26 +54,80 @@ final class Storefront {
 				'operator' => 'NOT IN',
 			),
 		);
-		if ( $rail['category'] ) {
-			$tax[] = array(
+		if ( ! empty( $rail['category'] ) ) {
+			$base_tax[] = array(
 				'taxonomy' => 'product_cat',
 				'terms'    => (array) $rail['category'],
 			);
 		}
-		$args = array(
+		if ( ! empty( $rail['exclude_category'] ) ) {
+			$base_tax[] = array(
+				'taxonomy'         => 'product_cat',
+				'terms'            => (array) $rail['exclude_category'],
+				'include_children' => true,
+				'operator'         => 'NOT IN',
+			);
+		}
+		$count    = max( 1, (int) $rail['count'] );
+		$args     = array(
 			'post_type'    => 'product',
 			'post_status'  => 'publish',
 			'has_password' => false,
-			'numberposts'  => $rail['count'],
+			'numberposts'  => $count,
 			'exclude'      => array( $exclude ),
 		);
-		if ( 'featured' === $rail['source'] ) {
-			$tax[] = array(
-				'taxonomy' => 'product_visibility',
-				'field'    => 'term_taxonomy_id',
-				'terms'    => array( $visibility['featured'] ),
+		$by_offer = static function ( array $posts ): array {
+			$buckets = array(
+				'buy'         => array(),
+				'inquiry'     => array(),
+				'unavailable' => array(),
 			);
-		}
+			foreach ( $posts as $post ) {
+				$product            = wc_get_product( $post->ID );
+				$mode               = $product ? ProductAdapter::offer( $product )['mode'] : 'unavailable';
+				$buckets[ $mode ][] = $post;
+			}
+			return array_merge( $buckets['buy'], $buckets['inquiry'], $buckets['unavailable'] );
+		};
+		$tiered   = static function ( array $tax ) use ( $args, $count, $exclude, $by_offer ): array {
+			$priced = get_posts(
+				$args + array(
+					'tax_query'  => $tax,
+					'meta_query' => array(
+						'relation' => 'AND',
+						array(
+							'key'     => '_price',
+							'value'   => 0,
+							'compare' => '>',
+							'type'    => 'NUMERIC',
+						),
+						array(
+							'relation' => 'OR',
+							array(
+								'key'     => '_jaam_price_mode',
+								'compare' => 'NOT EXISTS',
+							),
+							array(
+								'key'     => '_jaam_price_mode',
+								'value'   => 'inquiry',
+								'compare' => '!=',
+							),
+						),
+					),
+				)
+			);
+			$posts  = $priced;
+			$left   = $count - count( $posts );
+			if ( $left > 0 ) {
+				$skip                     = array_merge( array( $exclude ), array_column( $posts, 'ID' ) );
+				$fill_args                = $args;
+				$fill_args['exclude']     = array_values( array_unique( array_filter( $skip ) ) );
+				$fill_args['numberposts'] = $left;
+				$extra                    = get_posts( $fill_args + array( 'tax_query' => $tax ) );
+				$posts                    = array_merge( $posts, $extra );
+			}
+			return $by_offer( $posts );
+		};
 		if ( in_array( $rail['source'], array( 'manual', 'sale' ), true ) ) {
 			$ids =
 				'sale' === $rail['source']
@@ -87,9 +141,28 @@ final class Storefront {
 			$args['post__in'] = $ids;
 			if ( 'manual' === $rail['source'] ) {
 				$args['orderby'] = 'post__in';
+				$posts           = $by_offer( get_posts( $args + array( 'tax_query' => $base_tax ) ) );
+			} else {
+				$posts = $tiered( $base_tax );
+			}
+			ProductImages::prime( $posts );
+			return $posts;
+		}
+		if ( 'featured' === $rail['source'] ) {
+			$featured_tax   = $base_tax;
+			$featured_tax[] = array(
+				'taxonomy' => 'product_visibility',
+				'field'    => 'term_taxonomy_id',
+				'terms'    => array( $visibility['featured'] ),
+			);
+			$posts          = $tiered( $featured_tax );
+			if ( $posts ) {
+				ProductImages::prime( $posts );
+				return $posts;
 			}
 		}
-		$posts = get_posts( $args + array( 'tax_query' => $tax ) );
+		// Prefer buyable priced products first, then inquiry, while excluding out-of-stock items.
+		$posts = $tiered( $base_tax );
 		ProductImages::prime( $posts );
 		return $posts;
 	}
@@ -156,6 +229,18 @@ final class Storefront {
 			)
 		);
 	}
+	/** Resolve the configured product card design variant for a storefront section. */
+	public static function card_style( string $context = 'default' ): string {
+		$cards   = jaam_settings( 'appearance' )['cards'] ?? array();
+		$allowed = array( 'classic', 'modern', 'commerce', 'compact' );
+		$choice  = is_array( $cards ) ? (string) ( $cards[ $context ] ?? 'inherit' ) : 'inherit';
+		if ( in_array( $choice, $allowed, true ) ) {
+			return $choice;
+		}
+		$fallback = is_array( $cards ) ? (string) ( $cards['default'] ?? 'classic' ) : 'classic';
+		return in_array( $fallback, $allowed, true ) ? $fallback : 'classic';
+	}
+
 	/** Render page links for the requested query key. */
 	public static function pagination( int $page, int $pages, string $key ): void {
 		if ( $pages < 2 ) {

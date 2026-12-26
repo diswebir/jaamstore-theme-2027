@@ -1,6 +1,11 @@
-<?php use JaamStore\UI\Icons; ?>
+<?php
+use JaamStore\UI\Icons;
+$icon_name  = (string) ( $args['icon'] ?? '' );
+$icon_size  = 'zap' === $icon_name ? 30 : 25;
+$icon_attrs = 'zap' === $icon_name ? array( 'class' => 'bolt' ) : array();
+?>
 <div class="section-heading">
-	<h2><?php echo wp_kses( Icons::get( $args['icon'] ?? '', 24 ), \JaamStore\UI\Icons::allowed() ), esc_html( $args['title'] ?? '' ); ?></h2>
+	<h2><?php echo wp_kses( Icons::get( $icon_name, $icon_size, $icon_attrs ), \JaamStore\UI\Icons::allowed() ), esc_html( $args['title'] ?? '' ); ?></h2>
 	<div class="section-actions">
 		<?php
 		if ( ( $args['actions'] ?? null ) instanceof Closure ) {

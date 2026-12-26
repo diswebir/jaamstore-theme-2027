@@ -187,6 +187,7 @@ final class OptionsPage {
 									<button type="button" class="button" data-tool="export"><?php esc_html_e( 'دانلود پشتیبان JSON', 'jaamstore' ); ?></button>
 									<label class="button j-file-button"><?php esc_html_e( 'درون‌ریزی JSON', 'jaamstore' ); ?><input type="file" accept=".json" aria-label="<?php esc_attr_e( 'درون‌ریزی JSON', 'jaamstore' ); ?>"></label>
 									<button type="button" class="button" data-tool="index"><?php esc_html_e( 'پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی', 'jaamstore' ); ?></button>
+									<a class="button" href="#header"><?php esc_html_e( 'درون‌ریزی منو و مگامنو پیش‌فرض', 'jaamstore' ); ?></a>
 								</div>
 								<h3><?php esc_html_e( 'طراحی برگه با المنتور', 'jaamstore' ); ?></h3>
 								<p><?php esc_html_e( 'برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و تسویه را تغییر ندهید.', 'jaamstore' ); ?></p>
@@ -201,6 +202,13 @@ final class OptionsPage {
 								<?php if ( 'variants' === $key ) : ?>
 									<p class="j-context-note"><?php esc_html_e( 'در محصولات ← ویژگی‌ها، پیکربندی مقادیر را باز کنید و رنگ یا تصویر هر مقدار را ثبت کنید. برای ویژگی محلی، نمونه‌ها را داخل ویرایش محصول تعریف کنید. قیمت، موجودی و تصویر هر ترکیب از بخش متغیرهای ووکامرس خوانده می‌شود. در حالت استعلام از سرور، موجودی پس از تکمیل انتخاب‌ها بررسی می‌شود.', 'jaamstore' ); ?></p>
 									<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=product_attributes' ) ); ?>"><?php esc_html_e( 'مدیریت ویژگی‌های ووکامرس', 'jaamstore' ); ?></a>
+								<?php endif; ?>
+								<?php if ( 'header' === $key ) : ?>
+									<p class="j-context-note"><?php esc_html_e( 'با کلیک روی دکمهٔ زیر، منوهای قابل ویرایش وردپرس (منوی اصلی، میانبرهای موبایل و خدمات مشتریان) به‌همراه مگامنو کامل ۵گروهی مطابق نسخهٔ رفرنس با دسته‌بندی‌ها و مقاله‌های واقعی سایت شما درون‌ریزی و فعال می‌شوند.', 'jaamstore' ); ?></p>
+									<div class="j-tools">
+										<button type="button" class="button button-primary" data-tool="import_menu"><?php esc_html_e( 'درون‌ریزی منو و مگامنو پیش‌فرض (مطابق رفرنس)', 'jaamstore' ); ?></button>
+										<a class="button" href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>"><?php esc_html_e( 'ویرایش فهرست‌های وردپرس', 'jaamstore' ); ?></a>
+									</div>
 								<?php endif; ?>
 								<?php if ( 'brand' === $key ) : ?>
 									<p class="j-context-note"><?php esc_html_e( 'برای انتخاب فونت‌های فارسی محلی (لاله‌زار، ساحل، شبنم، صمیم، پرستو، گندم، کوفی، روبیک، چانگا، بالو، المسیری، مرکزی و...) یا آپلود فونت سفارشی به بخش «فونت و تایپوگرافی» مراجعه کنید.', 'jaamstore' ); ?> <a href="#typography"><?php esc_html_e( 'رفتن به فونت و تایپوگرافی', 'jaamstore' ); ?> ←</a></p>

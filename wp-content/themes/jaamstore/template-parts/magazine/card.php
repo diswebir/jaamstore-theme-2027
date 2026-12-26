@@ -13,10 +13,10 @@ $topics   = get_the_category( $item->ID );
 			if ( $topics ) :
 				?>
 				<span class="article-tag"><?php echo esc_html( $topics[0]->name ); ?></span><?php endif; ?>
-			<time datetime="<?php echo esc_attr( get_post_time( 'c', false, $item ) ); ?>"><?php echo esc_html( Journal::date( get_post_time( 'Y-m-d', false, $item ) ) ); ?></time>
+			<time datetime="<?php echo esc_attr( get_post_time( 'c', false, $item ) ); ?>"><?php echo wp_kses( Icons::get( 'calendar-days', 15 ), \JaamStore\UI\Icons::allowed() ), esc_html( Journal::date( get_post_time( 'Y-m-d', false, $item ) ) ); ?></time>
 		</div>
 		<h2><?php echo esc_html( get_the_title( $item ) ); ?></h2>
-		<p><?php echo esc_html( wp_strip_all_tags( get_the_excerpt( $item ) ) ); ?></p>
+		<p><?php echo esc_html( trim( str_replace( array( '🔥', '✨' ), '', wp_strip_all_tags( get_the_excerpt( $item ) ) ) ) ); ?></p>
 		<span class="read-more">
 		<?php
 		esc_html_e( 'خواندن مقاله', 'jaamstore' );

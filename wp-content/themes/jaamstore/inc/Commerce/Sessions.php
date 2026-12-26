@@ -172,10 +172,12 @@ final class Sessions {
 						'image',
 						'caption',
 						'price',
+						'regular',
 						'mode',
 						'brand',
 						'storage',
 						'ram',
+						'colors',
 						'slug',
 					)
 				),

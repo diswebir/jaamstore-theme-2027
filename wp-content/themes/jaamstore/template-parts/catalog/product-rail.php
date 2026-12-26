@@ -1,7 +1,9 @@
 <?php
 use JaamStore\Catalog\Storefront;
 use JaamStore\UI\Icons;
-$items = Storefront::products( $args, $args['exclude'] ?? 0 );
+$items = isset( $args['items'] ) && is_array( $args['items'] )
+	? $args['items']
+	: Storefront::products( $args, $args['exclude'] ?? 0 );
 if ( ! $items ) {
 	return;
 }
@@ -14,8 +16,16 @@ $args['actions'] = static function () use ( $items ) {
 <?php get_template_part( 'template-parts/ui/section-title', null, $args ); ?>
 <div class="product-rail">
 <?php
+$card_style = isset( $args['card_style'] ) && is_string( $args['card_style'] ) ? $args['card_style'] : Storefront::card_style( 'default' );
 foreach ( $items as $item ) {
-	get_template_part( 'template-parts/catalog/product-card', null, array( 'id' => $item->ID ) );
+	get_template_part(
+		'template-parts/catalog/product-card',
+		null,
+		array(
+			'id'         => $item->ID,
+			'card_style' => $card_style,
+		)
+	);
 }
 ?>
 </div></section>

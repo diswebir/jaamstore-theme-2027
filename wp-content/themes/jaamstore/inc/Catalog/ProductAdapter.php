@@ -227,9 +227,11 @@ final class ProductAdapter {
 	public static function card( \WC_Product $product ): array {
 		$attributes = AttributeMapper::read( $product );
 		$image      = wp_get_attachment_image_url( (int) $product->get_image_id(), 'jaam-product-card' );
+		$ram        = trim( (string) $attributes['ram'] );
+		$ram_label  = '' !== $ram ? ( 1 === preg_match( '/^(?:رم|ram)(?:\s|$)/iu', $ram ) ? $ram : 'رم ' . $ram ) : '';
 		$caption    = implode(
 			' | ',
-			array_filter( array( $attributes['storage'], $attributes['ram'] ? 'رم ' . $attributes['ram'] : '' ) ),
+			array_filter( array( $attributes['storage'], $ram_label ) ),
 		);
 		return $attributes +
 			self::offer( $product ) + array(

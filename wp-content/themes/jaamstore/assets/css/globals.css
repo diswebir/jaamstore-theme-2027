@@ -766,6 +766,8 @@ main {
   }
 }
 .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.screen-reader-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.screen-reader-text:focus { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
 html:has(dialog.modal[open]), body:has(dialog.modal[open]) { overflow: hidden; }
 .toast[hidden] { display: none; }
 .admin-bar { --jaam-bar: var(--wp-admin--admin-bar--height, 32px); }

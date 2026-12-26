@@ -91,9 +91,25 @@ final class AjaxHandlers {
 			if ( $data['version'] < 6 ) {
 				$changes['variants'] = jaam_settings( 'variants' );
 			}
+			if ( is_array( $changes['appearance'] ?? null ) && ! array_key_exists( 'cards', $changes['appearance'] ) ) {
+				$changes['appearance']['cards'] = jaam_settings( 'appearance' )['cards'];
+			}
+			if ( is_array( $changes['header']['mega'] ?? null ) ) {
+				foreach ( $changes['header']['mega'] as $idx => $mega_row ) {
+					if ( is_array( $mega_row ) ) {
+						$changes['header']['mega'][ $idx ] = $mega_row + array(
+							'in_bar'    => true,
+							'heading'   => '',
+							'promo_cta' => '',
+						);
+					}
+				}
+			}
 			if ( array_diff_key( $schema, $changes ) ) {
 				wp_send_json_error( __( 'پشتیبان ناقص است.', 'jaamstore' ) );
 			}
+		} elseif ( 'import_menu' === $op ) {
+			$changes = array( 'header' => \JaamStore\Navigation\DefaultMegaMenu::build_for_site() );
 		} elseif ( 'bulk' === $op && is_array( $data ) && $data ) {
 			$changes = $data;
 		} elseif ( isset( $schema[ $key ] ) && in_array( $op, array( 'save', 'reset' ), true ) ) {
@@ -156,6 +172,10 @@ final class AjaxHandlers {
 				update_option( OptionsSchema::KEY, $saved, false );
 				// Respond only for the exact snapshot verified while holding the lease.
 				$ok = get_option( OptionsSchema::KEY ) === $saved;
+				if ( $ok && 'import_menu' === $op ) {
+					\JaamStore\Navigation\DefaultMegaMenu::import_wp_menus();
+					\JaamStore\Navigation\MegaMenuResolver::invalidate();
+				}
 			}
 		} finally {
 			$wpdb->delete(

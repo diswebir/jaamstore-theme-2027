@@ -170,7 +170,7 @@ if (class_exists('SQLite3')) {
     $db = new SQLite3(':memory:');
     $db->enableExceptions(true);
     $db->exec('CREATE TABLE posts(ID INTEGER PRIMARY KEY,post_date INTEGER);
-        CREATE TABLE jaam_catalog(post_id INTEGER PRIMARY KEY,brand TEXT,brand_key INTEGER,price INTEGER,can_order INTEGER,rank_score INTEGER);
+        CREATE TABLE jaam_catalog(post_id INTEGER PRIMARY KEY,brand TEXT,brand_key INTEGER,price INTEGER,can_order INTEGER,available INTEGER,rank_score INTEGER);
         CREATE TABLE jaam_tokens(post_id INTEGER,token TEXT,PRIMARY KEY(token,post_id));
         CREATE TABLE jaam_capacities(post_id INTEGER,kind TEXT,gb INTEGER,PRIMARY KEY(kind,gb,post_id))');
     $wpdb = new class {
@@ -186,15 +186,16 @@ if (class_exists('SQLite3')) {
         }
     };
     foreach ([
-        [1,'iphone 17 pro','اپل','256,512,1024',8,100,7],
-        [2,'iphone 17','اپل','128',6,0,3],
-        [3,'galaxy s 56','سامسونگ','256',8,200,6],
-        [4,'galaxy a 56','سامسونگ','256',12,150,7],
-    ] as [$id,$search_index,$brand,$storage,$ram,$price,$rank]) {
+        [1,'iphone 17 pro','اپل','256,512,1024',8,100,1,7],
+        [2,'iphone 17','اپل','128',6,0,1,3],
+        [3,'galaxy s 56','سامسونگ','256',8,200,1,6],
+        [4,'galaxy a 56','سامسونگ','256',12,150,1,7],
+        [5,'iphone 17 air','اپل','256',8,0,0,1],
+    ] as [$id,$search_index,$brand,$storage,$ram,$price,$available,$rank]) {
         $db->exec("INSERT INTO posts VALUES ($id,$id)");
-        $can_order = (int)($price > 0);
+        $can_order = (int)($price > 0 && $available > 0);
         $brandKey = JaamStore\Catalog\IndexStore::brand_key($brand);
-        $db->exec("INSERT INTO jaam_catalog VALUES ($id,'$brand',$brandKey,$price,$can_order,$rank)");
+        $db->exec("INSERT INTO jaam_catalog VALUES ($id,'$brand',$brandKey,$price,$can_order,$available,$rank)");
         foreach (JaamStore\Catalog\IndexStore::tokens($search_index) as $token) {
             $db->exec("INSERT INTO jaam_tokens VALUES ($id,'$token')");
         }
@@ -209,18 +210,19 @@ if (class_exists('SQLite3')) {
         while ($row = $rows->fetchArray(SQLITE3_NUM)) { $ids[] = $row[0]; }
         return $ids;
     };
-    check($results([]),[4,1,3,2]);
-    check($results(['sort'=>'new']),[4,3,2,1]);
-    check($results(['sort'=>'cheap']),[1,4,3,2]);
-    check($results(['sort'=>'expensive']),[3,4,1,2]);
+    check($results([]),[4,1,3,2,5]);
+    check($results(['sort'=>'new']),[4,3,1,2,5]);
+    check($results(['sort'=>'cheap']),[1,4,3,2,5]);
+    check($results(['sort'=>'expensive']),[3,4,1,2,5]);
     check($results(['q'=>'گلکسی ای ۵۶']),[4]);
     check($results(['q'=>'آیفون ۱۷','available'=>'1','brand'=>'اپل','storage'=>512,'ram'=>8,'min'=>99,'max'=>100]),[1]);
+    check($results(['available'=>'1']),[4,1,3]);
     check($results(['max'=>99]),[]);
     check($results(['storage'=>25]),[]);
     check($results(['storage'=>'۱ ترابایت']),[1]);
-    check($results(['storage'=>256,'ram'=>'۸']),[1,3]);
-    check($results(['q'=>'iphone17','sort'=>'new']),[2,1]);
-    check($results(['q'=>'iph']),[1,2]);
+    check($results(['storage'=>256,'ram'=>'۸']),[1,3,5]);
+    check($results(['q'=>'iphone17','sort'=>'new']),[1,2,5]);
+    check($results(['q'=>'iph']),[1,2,5]);
     check($results(['q'=>'phone']),[]);
     echo "$checks checks including SQL passed\n";
 }

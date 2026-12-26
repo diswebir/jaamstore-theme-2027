@@ -10,8 +10,12 @@ const d = w.document,
   all = (q) => [...d.querySelectorAll(q)];
 const media = {
   matches: false,
+  listeners: [],
   addEventListener(type, fn) {
-    this.change = fn;
+    if (type === 'change') this.listeners.push(fn);
+  },
+  change() {
+    for (const fn of this.listeners) fn();
   },
 };
 w.matchMedia = () => media;
@@ -88,12 +92,54 @@ cancelled.preventDefault();
 buy.dispatchEvent(cancelled);
 assert.notEqual(buy.ariaBusy, 'true', 'respect earlier click cancellation');
 buy.click();
-setImmediate(() => {
+setImmediate(async () => {
   assert.equal(changes.length, 1);
   assert.equal(changes[0].button, buy);
   assert.equal(changes[0].fragments, fragments);
   assert.ok(buy.classList.contains('added'));
   assert.equal(buy.textContent, '✓');
-  console.log('Storefront DOM: slides, swipe, RTL loop, favorites, compare cap, native cart, tabs, gallery, Persian prices and responsive filters OK');
+  // Exercise AJAX auto-apply on the "available" toggle switch.
+  const form = $('[data-catalog]');
+  if (form) {
+    let toggle = form.querySelector('input[name="available"]');
+    if (!toggle) {
+      toggle = d.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.name = 'available';
+      toggle.value = '1';
+      const lbl = d.createElement('label');
+      lbl.className = 'toggle-line';
+      lbl.append(toggle);
+      form.querySelector('.filter-form').prepend(lbl);
+    }
+    let main = form.querySelector('.listing-main');
+    if (!main) {
+      main = d.createElement('div');
+      main.className = 'listing-main';
+      form.append(main);
+    }
+    const h1 = d.createElement('h1');
+    const count = d.createElement('small');
+    count.textContent = '۱۰ محصول';
+    h1.append(count);
+    form.before(h1);
+    let requested = '';
+    w.fetch = async (url) => {
+      requested = String(url);
+      return {
+        ok: true,
+        text: async () => '<html><body><main><h1>X <small>۲ محصول</small></h1><form data-catalog><div class="listing-main"><div class="product-grid"><article class="product-card" data-ajax="1"></article></div></div></form></main></body></html>',
+      };
+    };
+    toggle.checked = true;
+    toggle.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.ok(requested.includes('available=1'), 'AJAX toggle includes available=1');
+    assert.equal(count.textContent, '۲ محصول', 'AJAX toggle updates product count');
+    assert.ok(main.querySelector('[data-ajax="1"]'), 'AJAX toggle replaces listing results');
+    assert.equal(main.getAttribute('aria-busy'), null, 'clears aria-busy after AJAX');
+    assert.ok(w.location.search.includes('available=1'), 'updates browser URL state');
+  }
+  console.log('Storefront DOM: slides, swipe, RTL loop, favorites, compare cap, native cart, tabs, gallery, Persian prices, responsive filters and AJAX availability OK');
   w.close();
 });

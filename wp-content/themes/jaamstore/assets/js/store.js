@@ -22,27 +22,28 @@ function refresh() {
     /* Storage may be blocked. */
   }
 }
-for (const btn of all('[data-item]'))
-  btn.onclick = () => {
-    try {
-      if (window.jaam) return window.jaam.toggle(btn.dataset.list, JSON.parse(btn.dataset.item));
-      const data = state(),
-        item = JSON.parse(btn.dataset.item),
-        list = data[btn.dataset.list];
-      const i = list.findIndex((x) => x?.id === item.id);
-      if (i >= 0) list.splice(i, 1);
-      else {
-        if (btn.dataset.list === 'compare' && list.length >= 4)
-          return notify('حداکثر چهار محصول را می‌توانید مقایسه کنید');
-        if (btn.dataset.list === 'favorites' && list.length >= 100) return notify('حداکثر ۱۰۰ علاقه‌مندی');
-        list.push(item);
-      }
-      localStorage.setItem(key, JSON.stringify(data));
-      window.dispatchEvent(new Event('jaam:store'));
-    } catch {
-      notify('ذخیره‌سازی در مرورگر در دسترس نیست');
+document.addEventListener('click', (event) => {
+  const btn = event.target?.closest?.('[data-item]');
+  if (!btn) return;
+  try {
+    if (window.jaam) return window.jaam.toggle(btn.dataset.list, JSON.parse(btn.dataset.item));
+    const data = state(),
+      item = JSON.parse(btn.dataset.item),
+      list = data[btn.dataset.list];
+    const i = list.findIndex((x) => x?.id === item.id);
+    if (i >= 0) list.splice(i, 1);
+    else {
+      if (btn.dataset.list === 'compare' && list.length >= 4)
+        return notify('حداکثر چهار محصول را می‌توانید مقایسه کنید');
+      if (btn.dataset.list === 'favorites' && list.length >= 100) return notify('حداکثر ۱۰۰ علاقه‌مندی');
+      list.push(item);
     }
-  };
+    localStorage.setItem(key, JSON.stringify(data));
+    window.dispatchEvent(new Event('jaam:store'));
+  } catch {
+    notify('ذخیره‌سازی در مرورگر در دسترس نیست');
+  }
+});
 refresh();
 for (const event of ['storage', 'jaam:store', 'pageshow']) window.addEventListener(event, refresh);
 document.addEventListener('jaam:cart', ({ detail }) => {
@@ -101,12 +102,46 @@ for (const section of all('.rail-section')) {
       }),
   );
 }
+const viewer = document.getElementById('image-viewer');
+const viewerThumbs = viewer ? all('[data-photo]', viewer) : [];
+const viewerCount = viewer?.querySelector('[data-viewer-count]');
+const syncViewerCount = () => {
+  if (!viewerCount || !viewerThumbs.length) return;
+  const idx = viewerThumbs.findIndex((t) => t.getAttribute('aria-pressed') === 'true');
+  const current = idx >= 0 ? idx + 1 : 1;
+  viewerCount.textContent = `${current.toLocaleString('fa-IR')} / ${viewerThumbs.length.toLocaleString('fa-IR')}`;
+};
+const selectPhoto = (url, scroll = false) => {
+  for (const img of all('[data-current]')) img.src = url;
+  for (const thumb of all('[data-photo]'))
+    thumb.setAttribute('aria-pressed', String(url === thumb.dataset.photo));
+  syncViewerCount();
+  if (scroll && viewer?.open) {
+    const active = viewerThumbs.find((t) => t.dataset.photo === url);
+    active?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }
+};
 for (const btn of all('[data-photo]'))
-  btn.onclick = () => {
-    for (const img of all('[data-current]')) img.src = btn.dataset.photo;
-    for (const thumb of all('[data-photo]'))
-      thumb.setAttribute('aria-pressed', String(btn.dataset.photo === thumb.dataset.photo));
+  btn.onclick = () => selectPhoto(btn.dataset.photo, true);
+if (viewer && viewerThumbs.length > 1) {
+  const stepPhoto = (by) => {
+    const idx = viewerThumbs.findIndex((t) => t.getAttribute('aria-pressed') === 'true');
+    const next = (idx + by + viewerThumbs.length) % viewerThumbs.length;
+    selectPhoto(viewerThumbs[next].dataset.photo, true);
   };
+  viewer.querySelector('[data-viewer-prev]')?.addEventListener('click', () => stepPhoto(-1));
+  viewer.querySelector('[data-viewer-next]')?.addEventListener('click', () => stepPhoto(1));
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepPhoto(e.key === 'ArrowLeft' ? 1 : -1);
+    }
+  });
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest?.('[data-modal-open="image-viewer"]')) syncViewerCount();
+});
+syncViewerCount();
 all('#specs .segmented-tabs button').forEach(
   (btn, index, tabs) =>
     (btn.onclick = () => {
@@ -160,6 +195,182 @@ if (form) {
       for (const value of values) if (value !== '') e.formData.append(key, value);
     }
   });
+  let filterController;
+  form.addEventListener('change', async (e) => {
+    const toggle = e.target;
+    if (!(toggle instanceof HTMLInputElement) || toggle.name !== 'available') return;
+    const main = form.querySelector('.listing-main');
+    if (!main) return;
+    const targetUrl = new URL(form.getAttribute('action') || location.href, location.href);
+    targetUrl.search = '';
+    const fd = new FormData(form);
+    for (const [k, v] of fd.entries()) {
+      const val = typeof v === 'string' ? v.trim() : '';
+      if (val && k !== 'paged') targetUrl.searchParams.append(k, val);
+    }
+    const activeSort = form.querySelector('.sort-choices button[aria-pressed="true"]')?.value;
+    if (activeSort && !targetUrl.searchParams.has('sort')) targetUrl.searchParams.set('sort', activeSort);
+    if (toggle.checked) targetUrl.searchParams.set('available', '1');
+    else targetUrl.searchParams.delete('available');
+    filterController?.abort();
+    const controller = (filterController = new AbortController());
+    const label = toggle.closest('.toggle-line');
+    main.setAttribute('aria-busy', 'true');
+    if (label) label.dataset.loading = 'true';
+    try {
+      const response = await fetch(targetUrl.toString(), {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'fetch' },
+        signal: controller.signal,
+      });
+      if (!response.ok) throw Error();
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (controller.signal.aborted) return;
+      const nextMain = doc.querySelector('[data-catalog] .listing-main');
+      if (!nextMain) throw Error();
+      main.innerHTML = nextMain.innerHTML;
+      const count = document.querySelector('main h1 small');
+      const nextCount = doc.querySelector('main h1 small');
+      if (count && nextCount) count.textContent = nextCount.textContent;
+      window.history?.replaceState?.(null, '', targetUrl.toString());
+      refresh();
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+      toggle.checked = !toggle.checked;
+      notify('ارتباط برقرار نشد');
+    } finally {
+      if (filterController === controller) {
+        filterController = null;
+        main.removeAttribute('aria-busy');
+        if (label) delete label.dataset.loading;
+      }
+    }
+  });
+}
+for (const strip of all('[data-category-marquee]')) {
+  const track = strip.querySelector('.category-strip-track');
+  const group = track?.querySelector('.category-strip-group');
+  if (!track || !group || !group.children.length) continue;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const speed = 32;
+  let clone = null;
+  let lastCycle = 0;
+  const disable = () => {
+    delete strip.dataset.marquee;
+    strip.style.removeProperty('--marquee-shift');
+    strip.style.removeProperty('--marquee-duration');
+    if (clone) {
+      clone.remove();
+      clone = null;
+    }
+    lastCycle = 0;
+  };
+  const update = () => {
+    if (reducedMotion.matches) {
+      disable();
+      return;
+    }
+    const viewport = strip.clientWidth;
+    if (!viewport) return;
+    const active = strip.dataset.marquee === 'true';
+    const trailingGap = active ? parseFloat(getComputedStyle(group).paddingInlineEnd) || 0 : 0;
+    const naturalWidth = group.getBoundingClientRect().width - trailingGap;
+    if (naturalWidth <= viewport + 2) {
+      disable();
+      return;
+    }
+    if (!clone) {
+      clone = group.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      for (const link of all('a', clone)) {
+        link.setAttribute('tabindex', '-1');
+        if (link.getAttribute('aria-current') === 'page') {
+          link.removeAttribute('aria-current');
+          link.classList.add('is-current');
+        }
+      }
+      track.append(clone);
+    }
+    strip.dataset.marquee = 'true';
+    const cycle = group.getBoundingClientRect().width;
+    if (!cycle || (active && Math.abs(cycle - lastCycle) < 0.5)) return;
+    lastCycle = cycle;
+    const direction = getComputedStyle(strip).direction === 'rtl' ? 1 : -1;
+    const duration = Math.max(16, cycle / speed);
+    strip.style.setProperty('--marquee-shift', `${(direction * cycle).toFixed(2)}px`);
+    strip.style.setProperty('--marquee-duration', `${duration.toFixed(2)}s`);
+  };
+  update();
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(update).observe(strip);
+  } else {
+    window.addEventListener('resize', update);
+  }
+  reducedMotion.addEventListener('change', update);
+  document.fonts?.ready.then(update);
+}
+for (const qty of all('.buy-box form.cart .quantity')) {
+  const input = qty.querySelector('input.qty, input[name="quantity"]');
+  if (!input || input.type === 'hidden' || qty.dataset.stepper === 'true') continue;
+  qty.dataset.stepper = 'true';
+  input.setAttribute('inputmode', 'numeric');
+
+  const row = document.createElement('div');
+  row.className = 'buy-qty-row';
+  const label = document.createElement('span');
+  label.className = 'buy-qty-label';
+  label.textContent = 'تعداد';
+  qty.before(row);
+  row.append(label, qty);
+
+  const inc = document.createElement('button');
+  inc.type = 'button';
+  inc.className = 'qty-btn qty-inc';
+  inc.setAttribute('aria-label', 'افزایش تعداد');
+  inc.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+
+  const dec = document.createElement('button');
+  dec.type = 'button';
+  dec.className = 'qty-btn qty-dec';
+  dec.setAttribute('aria-label', 'کاهش تعداد');
+  dec.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
+
+  qty.prepend(inc);
+  qty.append(dec);
+
+  const bounds = () => {
+    const rawStep = parseFloat(input.step);
+    const step = rawStep > 0 ? rawStep : 1;
+    const rawMin = parseFloat(input.min);
+    const min = input.min !== '' && !Number.isNaN(rawMin) ? rawMin : 1;
+    const rawMax = parseFloat(input.max);
+    const max = input.max !== '' && !Number.isNaN(rawMax) ? rawMax : Infinity;
+    const rawVal = parseFloat(input.value);
+    return { step, min, max, val: Number.isNaN(rawVal) ? min : rawVal };
+  };
+  const sync = () => {
+    const { min, max, val } = bounds();
+    dec.disabled = input.disabled || val <= min;
+    inc.disabled = input.disabled || val >= max;
+  };
+  const setVal = (next) => {
+    const { min, max } = bounds();
+    const clamped = Math.max(min, Math.min(max, next));
+    input.value = String(clamped);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    sync();
+  };
+  dec.onclick = () => setVal(bounds().val - bounds().step);
+  inc.onclick = () => setVal(bounds().val + bounds().step);
+  input.addEventListener('input', sync);
+  input.addEventListener('change', sync);
+  qty.closest('form')?.addEventListener('change', sync);
+  qty.closest('form')?.querySelector('.reset_variations')?.addEventListener('click', () => setTimeout(sync, 0));
+  if (typeof MutationObserver === 'function') {
+    new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['min', 'max', 'step', 'disabled', 'value'] });
+  }
+  sync();
 }
 // Native Woo endpoint increments quantity atomically relative to the server cart.
 document.addEventListener('click', async event => {

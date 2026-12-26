@@ -219,11 +219,12 @@ final class CollectionQuery {
 		if ( $p['max'] ) {
 			$sql['where'] .= $wpdb->prepare( ' AND jc.price <= %d', $p['max'] );
 		}
+		$tier  = 'COALESCE(jc.can_order, 0) DESC, COALESCE(jc.available, 0) DESC, ';
 		$order = match ( $p['sort'] ) {
-			'new' => '',
-			'cheap' => 'jc.can_order DESC, jc.price ASC, ',
-			'expensive' => 'jc.can_order DESC, jc.price DESC, ',
-			default => 'jc.rank_score DESC, ',
+			'new'       => $tier,
+			'cheap'     => $tier . 'jc.price ASC, ',
+			'expensive' => $tier . 'jc.price DESC, ',
+			default     => $tier . 'jc.rank_score DESC, ',
 		};
 		$sql['orderby'] = $query->get( 'jaam_count' ) ? '' : $order . "{$wpdb->posts}.post_date DESC, $id DESC";
 		return $sql;

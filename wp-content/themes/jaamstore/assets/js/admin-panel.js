@@ -860,7 +860,7 @@
   async function run(op,file,trigger) {
     if (op === 'export' && dirty.size && !confirm(__('فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
     const tab = tabs.find(t => !t.hidden).dataset.tab;
-    if (['import','reset'].includes(op) && !confirm(__('مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
+    if (['import','reset','import_menu'].includes(op) && !confirm(__('مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
     const controls = panel.querySelector('.j-layout');
     if (controls.inert) return;
     const batch = op === 'bulk' ? [...dirty] : [tab];
@@ -883,6 +883,7 @@
       reset: __('در حال بازنشانی…','jaamstore'),
       export: __('در حال آماده‌سازی…','jaamstore'),
       import: __('در حال درون‌ریزی…','jaamstore'),
+      import_menu: __('در حال درون‌ریزی…','jaamstore'),
       index: __('در حال بازسازی…','jaamstore'),
     };
     const originalText = actionBtn?.dataset.label || actionBtn?.textContent || '';
@@ -915,14 +916,14 @@
         notify(`${__('بازسازی کامل شد:','jaamstore')} ${count} ${__('محصول','jaamstore')}`, 'success');
       } else {
         if (file && file.size > config.maxBytes) throw Error(__('حداکثر حجم فایل یک مگابایت است.','jaamstore'));
-        const json = op === 'bulk' ? JSON.stringify(Object.fromEntries(batch.map(key => [key,JSON.parse(editors.get(key).hidden.value)]))) : file ? await file.text() : op === 'reset' ? '{}' : editors.get(tab).hidden.value;
+        const json = op === 'bulk' ? JSON.stringify(Object.fromEntries(batch.map(key => [key,JSON.parse(editors.get(key).hidden.value)]))) : file ? await file.text() : (op === 'reset' || op === 'import_menu') ? '{}' : editors.get(tab).hidden.value;
         const detailSelector = `[data-tab="${tab}"] details:not(.j-variant details)`;
         const open = op === 'save' ? [...panel.querySelectorAll(detailSelector)].map(row => row.open) : [];
         if (file) {
           try { JSON.parse(json); } catch { throw Error(__('فایل پشتیبان JSON معتبر نیست.','jaamstore')); }
         }
         const {settings:data,revision} = await request(op,{tab,json});
-        const keys = op === 'import' ? [...editors.keys()] : batch;
+        const keys = op === 'import' ? [...editors.keys()] : op === 'import_menu' ? ['header'] : batch;
         if (!revision || typeof revision !== 'string' || keys.some(key => {
           const tabData = data?.[key];
           const {schema} = editors.get(key);

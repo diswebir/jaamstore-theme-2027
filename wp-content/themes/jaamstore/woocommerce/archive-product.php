@@ -65,28 +65,32 @@ $list  = Shop::input( 'view' ) === 'list';
 get_template_part( 'template-parts/ui/crumbs' );
 woocommerce_output_all_notices();
 ?>
-<h1><?php echo esc_html( $title ); ?> <small><?php echo esc_html( Normalizer::fa( (string) $wp_query->found_posts ) ); ?> <?php esc_html_e( 'محصول', 'jaamstore' ); ?></small></h1>
-<nav class="category-strip">
-<?php
-if ( is_array( $children ) ) {
-	foreach ( $children as $child ) :
-		$child_url = get_term_link( $child );
-		if ( is_wp_error( $child_url ) ) {
-			continue;
-		}
-		?>
-<a href="<?php echo esc_url( $child_url ); ?>"
-		<?php
-		if ( ( $term->term_id ?? 0 ) === $child->term_id ) {
-			echo 'aria-current="page"';
-		}
-		?>
-><?php echo esc_html( $child->name ); ?></a>
-		<?php
-endforeach;
-}
-?>
+<h1><?php echo esc_html( $title ); ?> <small aria-live="polite"><?php echo esc_html( Normalizer::fa( (string) $wp_query->found_posts ) ); ?> <?php esc_html_e( 'محصول', 'jaamstore' ); ?></small></h1>
+<?php if ( is_array( $children ) && $children ) : ?>
+<nav class="category-strip category-marquee" data-category-marquee aria-label="<?php echo esc_attr( $title ); ?>">
+	<div class="category-strip-track">
+		<div class="category-strip-group">
+			<?php
+			foreach ( $children as $child ) :
+				$child_url = get_term_link( $child );
+				if ( is_wp_error( $child_url ) ) {
+					continue;
+				}
+				?>
+				<a href="<?php echo esc_url( $child_url ); ?>"
+					<?php
+					if ( ( $term->term_id ?? 0 ) === $child->term_id ) {
+						echo 'aria-current="page"';
+					}
+					?>
+				><?php echo esc_html( $child->name ); ?></a>
+				<?php
+			endforeach;
+			?>
+		</div>
+	</div>
 </nav>
+<?php endif; ?>
 <form class="listing-layout" action="<?php echo esc_url( $base ); ?>" data-catalog>
 <?php
 parse_str( (string) wp_parse_url( $base, PHP_URL_QUERY ), $routing );
@@ -150,9 +154,17 @@ if ( ! have_posts() ) {
 ?>
 <div class="product-grid shop-product-grid <?php echo $list ? 'as-list' : ''; ?>">
 <?php
+$card_style = Shop::card_style( 'archive' );
 while ( have_posts() ) {
 	the_post();
-	get_template_part( 'template-parts/catalog/product-card', null, array( 'id' => get_the_ID() ) );
+	get_template_part(
+		'template-parts/catalog/product-card',
+		null,
+		array(
+			'id'         => get_the_ID(),
+			'card_style' => $card_style,
+		)
+	);
 }
 ?>
 </div>

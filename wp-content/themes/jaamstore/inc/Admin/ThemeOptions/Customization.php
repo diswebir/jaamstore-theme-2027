@@ -23,6 +23,46 @@ final class Customization {
 		);
 	}
 
+	/**
+	 * Build dropdown definitions for selecting a product card design per storefront section.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private static function card_fields(): array {
+		$designs = array(
+			'classic'  => __( 'پیش‌فرض (طرح رفرنس)', 'jaamstore' ),
+			'modern'   => __( 'طرح ۱ — مینیمال مدرن', 'jaamstore' ),
+			'commerce' => __( 'طرح ۲ — پرکنتراست فروشگاهی', 'jaamstore' ),
+			'compact'  => __( 'طرح ۴ — فشرده و اسکن‌پذیر', 'jaamstore' ),
+		);
+		$scoped  = array( 'inherit' => __( 'پیروی از پیش‌فرض کل سایت', 'jaamstore' ) ) + $designs;
+		$fields  = array(
+			'default' => array(
+				'label'   => __( 'طرح پیش‌فرض کل سایت', 'jaamstore' ),
+				'type'    => 'select',
+				'initial' => 'classic',
+				'rules'   => $designs,
+			),
+		);
+		foreach ( array(
+			'home_first'           => __( 'ریل اول صفحه اصلی', 'jaamstore' ),
+			'home_second'          => __( 'ریل دوم صفحه اصلی', 'jaamstore' ),
+			'archive'              => __( 'فروشگاه و دسته‌بندی‌ها', 'jaamstore' ),
+			'search'               => __( 'نتایج جستجو', 'jaamstore' ),
+			'related'              => __( 'محصولات مشابه صفحه محصول', 'jaamstore' ),
+			'wishlist'             => __( 'صفحه علاقه‌مندی‌ها', 'jaamstore' ),
+			'wishlist_recommended' => __( 'پیشنهادهای صفحه علاقه‌مندی‌ها', 'jaamstore' ),
+		) as $key => $label ) {
+			$fields[ $key ] = array(
+				'label'   => $label,
+				'type'    => 'select',
+				'initial' => 'inherit',
+				'rules'   => $scoped,
+			);
+		}
+		return $fields;
+	}
+
 	/** @return array<string,array<string,mixed>> */
 	public static function fields(): array {
 		$colors = array();
@@ -173,6 +213,11 @@ final class Customization {
 					'label'   => __( 'زیرعنوان کارت محصول', 'jaamstore' ),
 					'type'    => 'toggle',
 					'initial' => true,
+				),
+				'cards'            => array(
+					'label' => __( 'طرح کارت محصول در هر بخش', 'jaamstore' ),
+					'type'  => 'group',
+					'rules' => self::card_fields(),
 				),
 				'comments'         => array(
 					'label'   => __( 'دیدگاه‌های مقاله', 'jaamstore' ),

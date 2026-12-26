@@ -131,6 +131,147 @@ final class Shell {
 			);
 		}
 	}
+	/**
+	 * Render desktop top-bar links interleaved with mega-menu triggers in reference order.
+	 *
+	 * @param array<int,array<string,mixed>> $groups
+	 */
+	public static function desktop_items( array $groups ): void {
+		$normalize = static function ( string $url ): string {
+			$trimmed = untrailingslashit( rawurldecode( trim( $url ) ) );
+			return function_exists( 'mb_strtolower' ) ? mb_strtolower( $trimmed, 'UTF-8' ) : strtolower( $trimmed );
+		};
+
+		$shop_url    = MegaMenuResolver::route( 'shop' );
+		$blog_url    = MegaMenuResolver::route( 'blog' );
+		$cats_url    = MegaMenuResolver::route( 'categories' );
+		$daily_url   = MegaMenuResolver::route( 'daily-price' );
+		$compare_url = MegaMenuResolver::route( 'compare' );
+		$shop_norm   = $normalize( $shop_url );
+		$blog_norm   = $normalize( $blog_url );
+		$cats_norm   = $normalize( $cats_url );
+		$daily_norm  = $normalize( $daily_url );
+		$cmp_norm    = $normalize( $compare_url );
+		$blog_path   = $normalize( (string) wp_parse_url( $blog_url, PHP_URL_PATH ) );
+
+		$product_groups = array();
+		$journal_groups = array();
+		$bar_group_urls = array();
+		foreach ( $groups as $i => $group ) {
+			if ( array_key_exists( 'in_bar', $group ) && ! $group['in_bar'] ) {
+				continue;
+			}
+			$group_url = (string) ( $group['url'] ?? '' );
+			if ( '' !== $group_url ) {
+				$bar_group_urls[ $normalize( $group_url ) ] = true;
+			}
+			if ( 'journal' === ( $group['mode'] ?? '' ) || 'promo-journal' === ( $group['style'] ?? '' ) || $normalize( $group_url ) === $blog_norm ) {
+				$journal_groups[ $i ] = $group;
+			} else {
+				$product_groups[ $i ] = $group;
+			}
+		}
+
+		$rows = array();
+		if ( has_nav_menu( 'desktop_bar' ) ) {
+			$items = wp_get_nav_menu_items( get_nav_menu_locations()['desktop_bar'] );
+			foreach ( $items ? $items : array() as $item ) {
+				$rows[] = array(
+					'title' => (string) $item->title,
+					'url'   => (string) $item->url,
+				);
+			}
+		} else {
+			$defaults = array(
+				'categories'  => __( 'دسته‌بندی کالاها', 'jaamstore' ),
+				'shop'        => __( 'فروشگاه', 'jaamstore' ),
+				'daily-price' => __( 'لیست قیمت', 'jaamstore' ),
+				'compare'     => __( 'مقایسه محصولات', 'jaamstore' ),
+				'blog'        => __( 'مجله جم', 'jaamstore' ),
+			);
+			foreach ( jaam_settings( 'header' )['desktop'] as $row ) {
+				if ( empty( $row['enabled'] ) ) {
+					continue;
+				}
+				$link = MegaMenuResolver::link( $row );
+				$key  = \JaamStore\Meta::populated( $row['route'] ) ?? array_search( $row['title'], $defaults, true );
+				if ( ! $link && false !== $key ) {
+					$link = array(
+						'title' => $row['title'],
+						'url'   => MegaMenuResolver::route( $key ),
+					);
+				}
+				if ( $link ) {
+					$rows[] = $link;
+				}
+			}
+		}
+
+		$leading = array();
+		$others  = array();
+		foreach ( $rows as $row ) {
+			$url      = (string) $row['url'];
+			$url_norm = $normalize( $url );
+			$path     = $normalize( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+			if (
+				$url_norm === $cats_norm ||
+				isset( $bar_group_urls[ $url_norm ] ) ||
+				( $journal_groups && ( $url_norm === $blog_norm || in_array( $path, array( $blog_path, '/blog', '/وبلاگ' ), true ) ) )
+			) {
+				continue;
+			}
+			if ( $url_norm === $shop_norm && ! $leading ) {
+				$leading[] = $row;
+			} else {
+				$others[] = $row;
+			}
+		}
+
+		$render_link = static function ( array $row ) use ( $normalize, $shop_norm, $daily_norm, $cmp_norm ): void {
+			$url_norm = $normalize( (string) $row['url'] );
+			$compare  = $url_norm === $cmp_norm;
+			$cls      = $compare ? 'compare-nav' : ( $url_norm === $shop_norm ? 'store-nav' : ( $url_norm === $daily_norm ? 'price-nav' : '' ) );
+			printf(
+				'<a class="%s" href="%s">%s%s%s</a>',
+				esc_attr( $cls ),
+				esc_url( $row['url'] ),
+				$compare ? wp_kses( Icons::get( 'arrow-right-left', 18 ), Icons::allowed() ) : '',
+				esc_html( $row['title'] ),
+				$compare ? wp_kses(
+					self::badge( 'compare' ),
+					array(
+						'i' => array(
+							'hidden'     => true,
+							'data-count' => true,
+						),
+					)
+				) : '',
+			);
+		};
+
+		$render_group = static function ( int $index, array $group ): void {
+			printf(
+				'<button class="nav-choice" data-group="%d" aria-controls="mega-menu" aria-expanded="false">%s%s</button>',
+				(int) $index,
+				esc_html( (string) $group['title'] ),
+				wp_kses( Icons::get( 'chevron-down', 16 ), Icons::allowed() )
+			);
+		};
+
+		foreach ( $leading as $row ) {
+			$render_link( $row );
+		}
+		foreach ( $product_groups as $i => $group ) {
+			$render_group( (int) $i, $group );
+		}
+		foreach ( $others as $row ) {
+			$render_link( $row );
+		}
+		foreach ( $journal_groups as $i => $group ) {
+			$render_group( (int) $i, $group );
+		}
+	}
+
 	/** Render the preferred support phone number when available. */
 	public static function support( bool $drawer = false ): void {
 		$contact = jaam_settings( 'contact' );

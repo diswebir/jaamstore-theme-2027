@@ -132,6 +132,7 @@ final class Normalizer {
 			$name,
 		);
 		$name   = preg_replace( '/اپل\s*آیفون/u', 'آیفون', $name );
+		$name   = preg_replace( '/(?<!\p{L})(شیائومی|سامسونگ|اپل|هواوی|هانر|موتورولا|نوکیا|اوپو|ناتینگ|ویکو|داریا|ردمی|پوکو|گلکسی|آیفون)\s+\1(?!\p{L})/u', '$1', $name );
 		return self::fa( \JaamStore\Meta::populated( trim( preg_replace( '/\s+/u', ' ', $name ), ' -,' ) ) ?? $title );
 	}
 

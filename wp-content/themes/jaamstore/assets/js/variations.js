@@ -39,16 +39,40 @@ for (const form of document.querySelectorAll('.variations_form')) {
   const choices = config.summary ? document.createElement('div') : null;
   if (choices) { choices.className = 'jaam-choices'; choices.setAttribute('aria-live','polite'); status.before(choices); }
   const buttons = [];
+  const selectedLabels = [];
+  const selectColorMaps = new Map();
+  for (const select of selects) {
+    let colors = [];
+    if (select.name === palette?.dataset.key || select.name === `attribute_${palette?.dataset.key}`) {
+      try {
+        const entries = JSON.parse(palette.dataset.colors);
+        if (Array.isArray(entries)) colors = entries.filter(entry => typeof entry?.title === 'string');
+      } catch { /* Color decoration is optional; keep the native choices usable. */ }
+    }
+    selectColorMaps.set(select, colors);
+  }
+  let allLabeledInTable = selects.length > 0;
   let pending;
   for (const select of selects) {
     const {kind,label} = spec(select);
-    if (kind === 'select') {
+    const colors = selectColorMaps.get(select) || [];
+    const inBuyBoxTable = Boolean(select.closest('.buy-box table.variations'));
+    const rowLabel = select.closest('tr')?.querySelector('th.label');
+    if (!rowLabel) allLabeledInTable = false;
+    const hasAnySwatch = kind !== 'label' && kind !== 'select' && [...select.options].some(option => {
+      if (!option.value) return false;
+      const item = sample(select, option.value);
+      const color = item.color || colors.find(c => c.title === option.text)?.color;
+      return Boolean((item.image && (!kind || kind === 'image' || kind === 'auto')) || (color && kind !== 'image'));
+    });
+    if (kind === 'select' || (inBuyBoxTable && (!kind || kind === 'auto') && !hasAnySwatch)) {
+      select.classList.add('jaam-compact-select');
       for (const option of select.options) {
         if (!option.value) continue;
         const item = sample(select,option.value);
         if (item.caption) option.text = item.caption;
         if (item.hint) option.title = item.hint;
-        buttons.push({select,option,button:option,disabled:option.disabled});
+        buttons.push({select,option,button:option,disabled:option.disabled,baseTip:''});
       }
       continue;
     }
@@ -58,32 +82,55 @@ for (const form of document.querySelectorAll('.variations_form')) {
     group.className = 'color-options';
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', label || select.labels?.[0]?.textContent || select.name);
-    let colors = [];
-    if (select.name === palette?.dataset.key || select.name === `attribute_${palette?.dataset.key}`) {
-      try {
-        const entries = JSON.parse(palette.dataset.colors);
-        if (Array.isArray(entries)) colors = entries.filter(entry => typeof entry?.title === 'string');
-      } catch { /* Color decoration is optional; keep the native choices usable. */ }
+    let valueBadge = null;
+    if (inBuyBoxTable && rowLabel && hasAnySwatch) {
+      valueBadge = document.createElement('span');
+      valueBadge.className = 'jaam-selected-value';
+      valueBadge.setAttribute('aria-live', 'polite');
+      rowLabel.append(valueBadge);
+      selectedLabels.push({ select, el: valueBadge });
     }
+    let hasSwatchButton = false;
     for (const option of select.options) {
       if (!option.value) continue;
       const button = document.createElement('button');
       button.type = 'button';
       const pill = document.createElement('span');
       const item = sample(select,option.value);
-      pill.textContent = item.caption || option.text;
-      button.title = item.hint || option.text;
-      button.setAttribute('aria-label',[item.caption || option.text,item.hint].filter(Boolean).join(' — '));
+      const text = item.caption || option.text;
+      const baseTip = [text, item.hint].filter(Boolean).join(' — ');
+      const labelText = document.createElement('bdi');
+      labelText.textContent = text;
+      pill.append(labelText);
+      button.setAttribute('aria-label', baseTip);
       const color = item.color || colors.find(c => c.title === option.text)?.color;
+      let isSwatchOnly = false;
       if (item.image && (!kind || kind === 'image' || kind === 'auto')) {
         const img = document.createElement('img');
-        img.src = item.image; img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove();
+        img.src = item.image; img.alt = ''; img.loading = 'lazy';
+        img.onerror = () => {
+          img.remove();
+          button.classList.remove('is-swatch-only');
+          labelText.classList.remove('screen-reader-text');
+          delete button.dataset.tip;
+          button.title = baseTip;
+        };
         pill.prepend(img);
+        isSwatchOnly = true;
       } else if (color && kind !== 'label' && kind !== 'image') {
         const swatch = document.createElement('i');
         swatch.style.backgroundColor = color;
         if (item.second) swatch.style.backgroundImage = `linear-gradient(135deg,${color} 50%,${item.second} 50%)`;
         pill.prepend(swatch);
+        isSwatchOnly = true;
+      }
+      if (isSwatchOnly) {
+        hasSwatchButton = true;
+        button.classList.add('is-swatch-only');
+        labelText.classList.add('screen-reader-text');
+        button.dataset.tip = baseTip;
+      } else {
+        button.title = item.hint || option.text;
       }
       button.append(pill);
       button.onclick = () => {
@@ -91,12 +138,14 @@ for (const form of document.querySelectorAll('.variations_form')) {
         select.dispatchEvent(new Event('change',{bubbles:true}));
       };
       group.append(button);
-      buttons.push({ select, button, option, disabled:option.disabled });
+      buttons.push({ select, button, option, disabled:option.disabled, baseTip, isSwatchOnly });
     }
     if (!group.childElementCount) continue;
+    if (hasSwatchButton) group.classList.add('has-swatches');
     select.after(group);
     select.hidden = true;
   }
+  if (choices && allLabeledInTable && selectedLabels.length) choices.classList.add('is-redundant');
   async function update() {
     pending?.abort();
     const controller = (pending = new AbortController());
@@ -110,9 +159,22 @@ for (const form of document.querySelectorAll('.variations_form')) {
         const item = sample(s,s.value);
         return [spec(s).label,item.caption || s.selectedOptions[0]?.text,item.hint].filter(Boolean).join(' · ');
       }).join(' / ');
-      choices.hidden = !choices.textContent;
+      choices.hidden = !choices.textContent || choices.classList.contains('is-redundant');
     }
-    for (const { button, option, select, disabled } of buttons) {
+    for (const { select, el } of selectedLabels) {
+      if (!select.value) {
+        el.replaceChildren();
+        el.hidden = true;
+        continue;
+      }
+      const item = sample(select, select.value);
+      const val = document.createElement('bdi');
+      val.textContent = item.caption || select.selectedOptions[0]?.text || '';
+      el.replaceChildren(': ', val);
+      if (item.hint) el.append(` · ${item.hint}`);
+      el.hidden = false;
+    }
+    for (const { button, option, select, disabled, baseTip, isSwatchOnly } of buttons) {
       if (button !== option) button.setAttribute('aria-pressed', String(select.value === option.value));
       button.disabled =
         disabled ||
@@ -125,6 +187,11 @@ for (const form of document.querySelectorAll('.variations_form')) {
               (!v.attributes[select.name] || v.attributes[select.name] === option.value),
           ));
       button.hidden = config.stock === 'hide' && button.disabled && select.value !== option.value;
+      if (isSwatchOnly) {
+        const tip = button.disabled ? `${baseTip} — ناموجود` : baseTip;
+        button.dataset.tip = tip;
+        button.setAttribute('aria-label', tip);
+      }
     }
     submit.disabled = true;
     submit.classList.add('disabled');
@@ -137,7 +204,11 @@ for (const form of document.querySelectorAll('.variations_form')) {
     status.setAttribute('aria-live', 'polite');
     if (price) price.innerHTML = original;
     const reset = form.querySelector('.reset_variations');
-    if (reset) reset.style.visibility = selects.some((s) => s.value) ? 'visible' : 'hidden';
+    if (reset) {
+      const hasValue = selects.some((s) => s.value);
+      reset.hidden = !hasValue;
+      reset.style.visibility = hasValue ? 'visible' : 'hidden';
+    }
     if (selects.some((s) => !s.value)) return;
     try {
       let v;

@@ -2462,6 +2462,10 @@ msgstr "مشاهده مشخصات کامل"
 msgid "مشاهده مک‌بوک‌ها"
 msgstr "مشاهده مک‌بوک‌ها"
 
+#: page-templates/template-categories.php:101
+msgid "مشاهده بیشتر"
+msgstr "مشاهده بیشتر"
+
 #: inc/Admin/ThemeOptions/Customization.php:197 inc/Admin/ThemeOptions/OptionsSchema.php:473 inc/Admin/ThemeOptions/OptionsSchema.php:582
 #: template-parts/navigation/desktop-megamenu.php:29 template-parts/navigation/mobile-drawer.php:10
 msgid "مشاهده همه"
@@ -3495,3 +3499,35 @@ msgstr "یک افزونهٔ سرور آپلود فایل فونت را متوق�
 #: inc/Setup/ThemeUpdater.php:423
 msgid "—"
 msgstr "—"
+
+#: template-parts/service/customer.php:37
+msgid "ادامه و ثبت سفارش"
+msgstr "ادامه و ثبت سفارش"
+
+#: template-parts/service/customer.php:22
+msgid "انتخاب‌ها و درخواست‌های شما در فروشگاه"
+msgstr "انتخاب‌ها و درخواست‌های شما در فروشگاه"
+
+#: template-parts/service/customer.php:38
+msgid "با کد پیگیری"
+msgstr "با کد پیگیری"
+
+#: template-parts/service/customer.php:36
+msgid "بررسی کنار هم"
+msgstr "بررسی کنار هم"
+
+#: template-parts/service/customer.php:35
+msgid "محصولات ذخیره‌شده"
+msgstr "محصولات ذخیره‌شده"
+
+#: template-parts/service/customer.php:34
+msgid "خروج از حساب"
+msgstr "خروج از حساب"
+
+#: template-parts/service/customer.php:71
+msgid "همه سفارش‌ها"
+msgstr "همه سفارش‌ها"
+
+#: template-parts/service/customer.php:23
+msgid "پیشخوان حساب کاربری"
+msgstr "پیشخوان حساب کاربری"
