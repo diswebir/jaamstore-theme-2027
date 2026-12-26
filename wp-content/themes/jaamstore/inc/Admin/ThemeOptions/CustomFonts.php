@@ -369,17 +369,15 @@ final class CustomFonts {
 			// Derive the CSS format from the real signature in case an OTF is saved as .ttf or vice versa.
 			return 'OTTO' === $sig ? 'opentype' : 'truetype';
 		}
-		if ( 'eot' === $ext ) {
-			if ( $size < 36 || strlen( $head ) < 36 || 'LP' !== substr( $head, 34, 2 ) ) {
-				return null;
-			}
-			$eot_size = unpack( 'V', substr( $head, 0, 4 ) );
-			if ( ! is_array( $eot_size ) || (int) $eot_size[1] !== $size ) {
-				return null;
-			}
-			return 'embedded-opentype';
+		// All remaining valid extensions are EOT (checked against self::FORMATS above).
+		if ( $size < 36 || strlen( $head ) < 36 || 'LP' !== substr( $head, 34, 2 ) ) {
+			return null;
 		}
-		return null;
+		$eot_size = unpack( 'V', substr( $head, 0, 4 ) );
+		if ( ! is_array( $eot_size ) || (int) $eot_size[1] !== $size ) {
+			return null;
+		}
+		return 'embedded-opentype';
 	}
 
 	/** Guess font weight from filename when the uploader selects automatic detection. */
@@ -868,7 +866,7 @@ final class CustomFonts {
 			remove_filter( 'upload_mimes', $mimes_filter, 999 );
 			remove_filter( 'wp_check_filetype_and_ext', $check_filter, 999 );
 		}
-		if ( ! is_array( $result ) || ! empty( $result['error'] ) || empty( $result['file'] ) ) {
+		if ( ! empty( $result['error'] ) || empty( $result['file'] ) ) {
 			return '';
 		}
 		return (string) $result['file'];
@@ -895,8 +893,9 @@ final class CustomFonts {
 			if ( false === get_option( self::OPTION, false ) ) {
 				return true;
 			}
-			delete_option( self::OPTION );
-			return false === get_option( self::OPTION, false );
+			$deleted = delete_option( self::OPTION );
+			self::flush_option_cache();
+			return $deleted;
 		}
 		update_option( self::OPTION, $fonts, false );
 		self::flush_option_cache();

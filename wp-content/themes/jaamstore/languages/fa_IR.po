@@ -47,11 +47,11 @@ msgstr "آذر"
 msgid "آماده‌سازی پوشهٔ قالب برای نصب به‌روزرسانی ناموفق بود."
 msgstr "آماده‌سازی پوشهٔ قالب برای نصب به‌روزرسانی ناموفق بود."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:427
+#: inc/Admin/ThemeOptions/CustomFonts.php:425
 msgid "آپلود فایل ناقص انجام شد. دوباره تلاش کنید."
 msgstr "آپلود فایل ناقص انجام شد. دوباره تلاش کنید."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:458
+#: inc/Admin/ThemeOptions/CustomFonts.php:456
 msgid "آپلود فونت با فرمت SVG به‌دلیل مخاطرهٔ امنیتی مجاز نیست. از WOFF2، WOFF، TTF، OTF یا EOT استفاده کنید."
 msgstr "آپلود فونت با فرمت SVG به‌دلیل مخاطرهٔ امنیتی مجاز نیست. از WOFF2، WOFF، TTF، OTF یا EOT استفاده کنید."
 
@@ -293,7 +293,7 @@ msgstr "اپل"
 msgid "ایتا"
 msgstr "ایتا"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:508
+#: inc/Admin/ThemeOptions/CustomFonts.php:506
 msgid "ایجاد پوشهٔ ذخیرهٔ فونت‌ها در uploads ناموفق بود."
 msgstr "ایجاد پوشهٔ ذخیرهٔ فونت‌ها در uploads ناموفق بود."
 
@@ -872,7 +872,7 @@ msgstr "تیره ساعت"
 msgid "تیک"
 msgstr "تیک"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:585
+#: inc/Admin/ThemeOptions/CustomFonts.php:583
 msgid "ثبت اطلاعات فونت در پایگاه داده ناموفق بود."
 msgstr "ثبت اطلاعات فونت در پایگاه داده ناموفق بود."
 
@@ -977,7 +977,7 @@ msgstr "حجم تنظیمات بیشتر از حد مجاز است."
 msgid "حجم فایل بیش از حد مجاز است:"
 msgstr "حجم فایل بیش از حد مجاز است:"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:426
+#: inc/Admin/ThemeOptions/CustomFonts.php:424
 msgid "حجم فایل فونت از حد مجاز سرور بیشتر است."
 msgstr "حجم فایل فونت از حد مجاز سرور بیشتر است."
 
@@ -997,7 +997,7 @@ msgstr "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
 msgid "حداکثر حجم فایل یک مگابایت است."
 msgstr "حداکثر حجم فایل یک مگابایت است."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:490
+#: inc/Admin/ThemeOptions/CustomFonts.php:488
 msgid "حداکثر حجم مجاز برای هر فایل فونت %s مگابایت است."
 msgstr "حداکثر حجم مجاز برای هر فایل فونت %s مگابایت است."
 
@@ -1018,11 +1018,11 @@ msgstr "حداکثر عرض سایت"
 msgid "حذف"
 msgstr "حذف"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:761
+#: inc/Admin/ThemeOptions/CustomFonts.php:759
 msgid "حذف اطلاعات فایل فونت ناموفق بود."
 msgstr "حذف اطلاعات فایل فونت ناموفق بود."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:808
+#: inc/Admin/ThemeOptions/CustomFonts.php:806
 msgid "حذف اطلاعات فونت ناموفق بود."
 msgstr "حذف اطلاعات فونت ناموفق بود."
 
@@ -1064,7 +1064,7 @@ msgstr "خانه"
 msgid "خانواده فونت"
 msgstr "خانواده فونت"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:532
+#: inc/Admin/ThemeOptions/CustomFonts.php:530
 msgid "خانوادهٔ فونت انتخاب‌شده پیدا نشد."
 msgstr "خانوادهٔ فونت انتخاب‌شده پیدا نشد."
 
@@ -1088,7 +1088,7 @@ msgstr "خرید بر اساس برند"
 msgid "خطا"
 msgstr "خطا"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:432
+#: inc/Admin/ThemeOptions/CustomFonts.php:430
 msgid "خطا در آپلود فایل فونت."
 msgstr "خطا در آپلود فایل فونت."
 
@@ -1377,19 +1377,19 @@ msgstr "ذخیره همه تغییرات"
 msgid "ذخیره و بررسی اکنون"
 msgstr "ذخیره و بررسی اکنون"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:699
+#: inc/Admin/ThemeOptions/CustomFonts.php:697
 msgid "ذخیرهٔ تنظیمات فایل فونت ناموفق بود."
 msgstr "ذخیرهٔ تنظیمات فایل فونت ناموفق بود."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:430
+#: inc/Admin/ThemeOptions/CustomFonts.php:428
 msgid "ذخیرهٔ فایل فونت روی دیسک سرور ممکن نشد."
 msgstr "ذخیرهٔ فایل فونت روی دیسک سرور ممکن نشد."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:557
+#: inc/Admin/ThemeOptions/CustomFonts.php:555
 msgid "ذخیرهٔ فایل فونت روی سرور انجام نشد. مجوز نوشتن پوشهٔ uploads را بررسی کنید."
 msgstr "ذخیرهٔ فایل فونت روی سرور انجام نشد. مجوز نوشتن پوشهٔ uploads را بررسی کنید."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:636
+#: inc/Admin/ThemeOptions/CustomFonts.php:634
 msgid "ذخیرهٔ نام جدید فونت ناموفق بود."
 msgstr "ذخیرهٔ نام جدید فونت ناموفق بود."
 
@@ -1819,12 +1819,12 @@ msgstr "علاقه‌مندی"
 msgid "علاقه‌مندی‌ها"
 msgstr "علاقه‌مندی‌ها"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:618 inc/Admin/ThemeOptions/CustomFonts.php:666 inc/Admin/ThemeOptions/CustomFonts.php:722
-#: inc/Admin/ThemeOptions/CustomFonts.php:789
+#: inc/Admin/ThemeOptions/CustomFonts.php:616 inc/Admin/ThemeOptions/CustomFonts.php:664 inc/Admin/ThemeOptions/CustomFonts.php:720
+#: inc/Admin/ThemeOptions/CustomFonts.php:787
 msgid "عملیات دیگری روی فونت‌ها در جریان است."
 msgstr "عملیات دیگری روی فونت‌ها در جریان است."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:521
+#: inc/Admin/ThemeOptions/CustomFonts.php:519
 msgid "عملیات دیگری روی فونت‌ها در جریان است. لحظه‌ای بعد تلاش کنید."
 msgstr "عملیات دیگری روی فونت‌ها در جریان است. لحظه‌ای بعد تلاش کنید."
 
@@ -1911,7 +1911,7 @@ msgstr "فاصلهٔ بررسی خودکار"
 msgid "فایل آپلود شد؛ خطا در:"
 msgstr "فایل آپلود شد؛ خطا در:"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:472
+#: inc/Admin/ThemeOptions/CustomFonts.php:470
 msgid "فایل آپلودشده معتبر نیست."
 msgstr "فایل آپلودشده معتبر نیست."
 
@@ -1927,7 +1927,7 @@ msgstr "فایل فونت با موفقیت آپلود شد و اکنون در �
 msgid "فایل فونت حذف شد."
 msgstr "فایل فونت حذف شد."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:480
+#: inc/Admin/ThemeOptions/CustomFonts.php:478
 msgid "فایل فونت خالی است."
 msgstr "فایل فونت خالی است."
 
@@ -1935,7 +1935,7 @@ msgstr "فایل فونت خالی است."
 msgid "فایل فونت خالی است:"
 msgstr "فایل فونت خالی است:"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:692 inc/Admin/ThemeOptions/CustomFonts.php:748
+#: inc/Admin/ThemeOptions/CustomFonts.php:690 inc/Admin/ThemeOptions/CustomFonts.php:746
 msgid "فایل فونت مورد نظر پیدا نشد."
 msgstr "فایل فونت مورد نظر پیدا نشد."
 
@@ -1955,7 +1955,7 @@ msgstr "فایل کنترل اصالت (SHA-256) برای این انتشار ی
 msgid "فرمت فایل فونت پشتیبانی نمی‌شود یا فایل معتبر نیست."
 msgstr "فرمت فایل فونت پشتیبانی نمی‌شود یا فایل معتبر نیست."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:465
+#: inc/Admin/ThemeOptions/CustomFonts.php:463
 msgid "فرمت فایل مجاز نیست. فرمت‌های پشتیبانی‌شده: WOFF2، WOFF، TTF، OTF و EOT."
 msgstr "فرمت فایل مجاز نیست. فرمت‌های پشتیبانی‌شده: WOFF2، WOFF، TTF، OTF و EOT."
 
@@ -2055,7 +2055,7 @@ msgstr "فوتر برگه"
 msgid "فوترساز"
 msgstr "فوترساز"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:420
+#: inc/Admin/ThemeOptions/CustomFonts.php:418
 msgid "فونت سفارشی"
 msgstr "فونت سفارشی"
 
@@ -2071,8 +2071,8 @@ msgstr "فونت سفارشی حذف شد."
 msgid "فونت سیستم"
 msgstr "فونت سیستم"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:628 inc/Admin/ThemeOptions/CustomFonts.php:676 inc/Admin/ThemeOptions/CustomFonts.php:732
-#: inc/Admin/ThemeOptions/CustomFonts.php:799
+#: inc/Admin/ThemeOptions/CustomFonts.php:626 inc/Admin/ThemeOptions/CustomFonts.php:674 inc/Admin/ThemeOptions/CustomFonts.php:730
+#: inc/Admin/ThemeOptions/CustomFonts.php:797
 msgid "فونت مورد نظر پیدا نشد."
 msgstr "فونت مورد نظر پیدا نشد."
 
@@ -2316,7 +2316,7 @@ msgstr "محتوا"
 msgid "محتوای بخش متن و تصویر"
 msgstr "محتوای بخش متن و تصویر"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:500
+#: inc/Admin/ThemeOptions/CustomFonts.php:498
 msgid "محتوای فایل با فرمت فونت انتخاب‌شده مطابقت ندارد یا فایل خراب است."
 msgstr "محتوای فایل با فرمت فونت انتخاب‌شده مطابقت ندارد یا فایل خراب است."
 
@@ -2723,7 +2723,7 @@ msgstr "نام فونت"
 msgid "نام فونت با موفقیت به‌روزرسانی شد."
 msgstr "نام فونت با موفقیت به‌روزرسانی شد."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:610
+#: inc/Admin/ThemeOptions/CustomFonts.php:608
 msgid "نام فونت نمی‌تواند خالی باشد."
 msgstr "نام فونت نمی‌تواند خالی باشد."
 
@@ -3011,7 +3011,7 @@ msgstr "هویت و تنظیمات عمومی"
 msgid "هیچ فایل فونتی ارسال نشده است."
 msgstr "هیچ فایل فونتی ارسال نشده است."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:428
+#: inc/Admin/ThemeOptions/CustomFonts.php:426
 msgid "هیچ فایل فونتی انتخاب نشده است."
 msgstr "هیچ فایل فونتی انتخاب نشده است."
 
@@ -3043,7 +3043,7 @@ msgstr "وزن فایل فونت"
 msgid "وزن و سبک فایل به‌روزرسانی شد."
 msgstr "وزن و سبک فایل به‌روزرسانی شد."
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:658
+#: inc/Admin/ThemeOptions/CustomFonts.php:656
 msgid "وزن یا سبک فونت نامعتبر است."
 msgstr "وزن یا سبک فونت نامعتبر است."
 
@@ -3207,7 +3207,7 @@ msgstr "پنجره"
 msgid "پوسته‌های وردپرس"
 msgstr "پوسته‌های وردپرس"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:429
+#: inc/Admin/ThemeOptions/CustomFonts.php:427
 msgid "پوشهٔ موقت سرور برای آپلود در دسترس نیست."
 msgstr "پوشهٔ موقت سرور برای آپلود در دسترس نیست."
 
@@ -3488,7 +3488,7 @@ msgstr "یادداشت کاتالوگ"
 msgid "یاسی"
 msgstr "یاسی"
 
-#: inc/Admin/ThemeOptions/CustomFonts.php:431
+#: inc/Admin/ThemeOptions/CustomFonts.php:429
 msgid "یک افزونهٔ سرور آپلود فایل فونت را متوقف کرد."
 msgstr "یک افزونهٔ سرور آپلود فایل فونت را متوقف کرد."
 
