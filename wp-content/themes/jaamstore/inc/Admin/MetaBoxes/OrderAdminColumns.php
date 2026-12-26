@@ -153,8 +153,6 @@ final class OrderAdminColumns {
 	/**
 	 * Preserve tracking-code search in HPOS "all"/"customers" queries when FTS bypasses meta_keys.
 	 *
-	 * @param array<string,mixed> $clauses
-	 * @param array<string,mixed> $args
 	 * @return array<string,mixed>
 	 */
 	public static function hpos_fts_clauses( mixed $clauses, mixed $query, mixed $args ): array {

@@ -185,8 +185,9 @@ final class Storefront {
 		$best_qty     = null;
 		$any_in_stock = false;
 		if ( $product->is_type( 'variable' ) ) {
-			/** @var \WC_Product_Variable $product */
-			foreach ( $product->get_children() as $child_id ) {
+			/** @var \WC_Product_Variable $variable */
+			$variable = $product;
+			foreach ( $variable->get_children() as $child_id ) {
 				$variation = wc_get_product( $child_id );
 				if ( ! $variation || 'publish' !== $variation->get_status() || ! $variation->is_in_stock() ) {
 					continue;
@@ -330,9 +331,10 @@ final class Storefront {
 			return (int) round( ( ( $regular - $price ) / $regular ) * 100 );
 		}
 		if ( $product->is_type( 'variable' ) ) {
-			/** @var \WC_Product_Variable $product */
-			$max = 0;
-			foreach ( $product->get_children() as $child_id ) {
+			/** @var \WC_Product_Variable $variable */
+			$variable = $product;
+			$max      = 0;
+			foreach ( $variable->get_children() as $child_id ) {
 				$variation = wc_get_product( $child_id );
 				if ( ! $variation || 'publish' !== $variation->get_status() ) {
 					continue;

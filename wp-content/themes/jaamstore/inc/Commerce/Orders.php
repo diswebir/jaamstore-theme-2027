@@ -147,8 +147,8 @@ final class Orders {
 	 * @return array<string,string>
 	 */
 	public static function customer_profile( int $user_id ): array {
-		$base_country = function_exists( 'WC' ) && WC()->countries ? (string) WC()->countries->get_base_country() : 'IR';
-		$base_state   = function_exists( 'WC' ) && WC()->countries ? (string) WC()->countries->get_base_state() : 'ESF';
+		$base_country = (string) WC()->countries->get_base_country();
+		$base_state   = (string) WC()->countries->get_base_state();
 		$profile      = array(
 			'first_name'    => '',
 			'last_name'     => '',
@@ -303,12 +303,13 @@ final class Orders {
 	}
 	/** Re-validate live cart item orderability, limits, and held stock on cart and checkout. */
 	public static function validate_cart_items(): void {
-		if ( ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
+		$cart = Sessions::cart();
+		if ( ! $cart || $cart->is_empty() ) {
 			return;
 		}
 		$totals   = array();
 		$products = array();
-		foreach ( WC()->cart->get_cart() as $line ) {
+		foreach ( $cart->get_cart() as $line ) {
 			$target_id = (int) ( \JaamStore\Meta::populated( $line['variation_id'] ) ?? $line['product_id'] );
 			$qty       = (int) ( $line['quantity'] ?? 0 );
 			$product   = Sessions::product( $target_id );
@@ -372,11 +373,12 @@ final class Orders {
 				$errors->add( 'jaam_postcode', __( 'کد پستی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ) );
 			}
 		}
-		if ( ! function_exists( 'WC' ) || ! WC()->cart || (float) WC()->cart->get_total( 'edit' ) <= 0 || ! WC()->cart->needs_payment() ) {
+		$cart = Sessions::cart();
+		if ( ! $cart || (float) $cart->get_total( 'edit' ) <= 0 || ! $cart->needs_payment() ) {
 			$errors->add( 'jaam_payment_required', __( 'مبلغ سفارش باید بیشتر از صفر باشد و از طریق درگاه پرداخت تسویه شود.', 'jaamstore' ) );
 			return;
 		}
-		$gateways = WC()->payment_gateways ? (array) WC()->payment_gateways->get_available_payment_gateways() : array();
+		$gateways = WC()->payment_gateways()->get_available_payment_gateways();
 		$method   = is_scalar( $data['payment_method'] ?? null ) ? (string) $data['payment_method'] : '';
 		if ( '' === $method || ! isset( $gateways[ $method ] ) ) {
 			$errors->add( 'jaam_gateway', __( 'لطفاً یک روش پرداخت معتبر انتخاب کنید.', 'jaamstore' ) );
@@ -500,7 +502,11 @@ final class Orders {
 			}
 		}
 	}
-	/** Attach normalized national ID directly to the WooCommerce order object before save (HPOS & CPT safe). */
+	/**
+	 * Attach normalized national ID directly to the WooCommerce order object before save (HPOS & CPT safe).
+	 *
+	 * @param array<string,mixed> $data
+	 */
 	public static function attach_wc_order_codemeli( \WC_Order $order, array $data ): void {
 		$raw = isset( $data[ self::CODEMELI_USER_META ] ) && is_scalar( $data[ self::CODEMELI_USER_META ] ) ? (string) $data[ self::CODEMELI_USER_META ] : '';
 		if ( '' === $raw ) {
@@ -529,7 +535,11 @@ final class Orders {
 			$order->save_meta_data();
 		}
 	}
-	/** Persist normalized national ID on the customer profile during native checkout. */
+	/**
+	 * Persist normalized national ID on the customer profile during native checkout.
+	 *
+	 * @param array<string,mixed> $data
+	 */
 	public static function save_wc_customer_codemeli( \WC_Customer $customer, array $data ): void {
 		$raw = isset( $data[ self::CODEMELI_USER_META ] ) && is_scalar( $data[ self::CODEMELI_USER_META ] ) ? (string) $data[ self::CODEMELI_USER_META ] : '';
 		if ( '' === $raw ) {
@@ -781,11 +791,11 @@ final class Orders {
 		if ( ! self::valid_national_code( $national_code ) ) {
 			return Sessions::error( __( 'کد ملی ۱۰ رقمی معتبر وارد کنید.', 'jaamstore' ) );
 		}
-		$allowed_countries = WC()->countries ? (array) WC()->countries->get_allowed_countries() : array( 'IR' => 'ایران' );
+		$allowed_countries = (array) WC()->countries->get_allowed_countries();
 		if ( '' === $country || ! array_key_exists( $country, $allowed_countries ) ) {
 			return Sessions::error( __( 'کشور انتخاب‌شده معتبر نیست.', 'jaamstore' ) );
 		}
-		$country_states = WC()->countries ? WC()->countries->get_states( $country ) : array();
+		$country_states = WC()->countries->get_states( $country );
 		if ( is_array( $country_states ) && $country_states ) {
 			if ( ! array_key_exists( $state, $country_states ) ) {
 				$matched_key = array_search( $state, $country_states, true );
