@@ -1,5 +1,13 @@
 name: Theme checks
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 permissions:
   contents: read
 jobs:
@@ -30,10 +38,21 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Validate version and changelog consistency
+        env:
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            node tools/check-version.mjs --tag "$GITHUB_REF"
+          else
+            node tools/check-version.mjs
+          fi
+          echo "THEME_VERSION=$(node tools/check-version.mjs --print)" >> "$GITHUB_ENV"
       - name: Lint and rebuild CSS
         run: |
           find wp-content tests -name '*.php' -print0 | xargs -0 -n1 php -l
           find wp-content tools tests -type f \( -name '*.js' -o -name '*.cjs' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          python3 -m py_compile tools/theme-pot.py tools/compile-mo.py tools/script-translations.py
           node tools/build-css.mjs
           git diff --exit-code -- '*.min.css'
           bash tools/wpcs.sh
@@ -43,22 +62,38 @@ jobs:
       - run: php tests/staff-settings.php
       - run: php tests/owner-routes.php
       - run: php tests/staff-query-failures.php
-      - name: Validate translation template
+      - name: Validate translation template and compiled catalog
         run: |
           file=wp-content/themes/jaamstore/languages/jaamstore.pot
           test -s "$file"
-          grep -Fq 'Project-Id-Version: JaamStore ' "$file"
+          grep -Fq "Project-Id-Version: JaamStore ${THEME_VERSION}" "$file"
           grep -Fq 'Content-Type: text/plain; charset=UTF-8' "$file"
           grep -Fq 'X-Domain: jaamstore' "$file"
           python3 tools/theme-pot.py
           git diff --exit-code -- "$file"
-          python3 -c 'import gettext,pathlib; d=pathlib.Path("wp-content/themes/jaamstore/languages"); mo=gettext.GNUTranslations((d/"fa_IR.mo").open("rb")); assert mo.gettext("جستجو")=="جست‌وجو" and mo.info()["language"]=="fa_IR" and (d/"fa_IR.po").is_file()'
+          python3 tools/compile-mo.py wp-content/themes/jaamstore/languages/fa_IR.po "$RUNNER_TEMP/fa_IR.mo"
+          python3 -c 'import gettext,os,pathlib; v=os.environ["THEME_VERSION"]; d=pathlib.Path("wp-content/themes/jaamstore/languages"); mo=gettext.GNUTranslations((d/"fa_IR.mo").open("rb")); built=gettext.GNUTranslations(open(os.path.join(os.environ["RUNNER_TEMP"],"fa_IR.mo"),"rb")); assert mo.gettext("جستجو")=="جست‌وجو" and mo.info()["language"]=="fa_IR" and mo.info()["project-id-version"]==f"JaamStore {v}" and mo._catalog==built._catalog and mo.info()==built.info() and (d/"fa_IR.po").is_file(), "fa_IR.mo out of sync with fa_IR.po or version"'
       - name: Search parity and installable package
         run: |
           node tests/normalizer-parity.cjs
           node tests/package.cjs
-          node tools/build-zip.mjs
+          ZIP_NAME="jaamstore-${THEME_VERSION}.zip"
+          ZIP_PATH="$RUNNER_TEMP/$ZIP_NAME"
+          node tools/build-zip.mjs --out "$ZIP_PATH"
+          unzip -tq "$ZIP_PATH"
+          top_dirs="$(unzip -Z1 "$ZIP_PATH" | cut -d/ -f1 | sort -u)"
+          test "$top_dirs" = "jaamstore" || { echo "::error::Unexpected ZIP root entries: $top_dirs"; exit 1; }
+          unzip -p "$ZIP_PATH" jaamstore/style.css | awk -v v="$THEME_VERSION" '/^Version:/ { sub(/\r$/, ""); if ($2 == v) ok=1 } END { exit !ok }' || { echo "::error::style.css Version inside ZIP does not match ${THEME_VERSION}"; exit 1; }
+          (cd "$RUNNER_TEMP" && sha256sum "$ZIP_NAME" > "${ZIP_NAME}.sha256")
           php -r '$f="wp-content/themes/jaamstore/screenshot.png"; exit(filesize($f)<150000 && array_slice(getimagesize($f),0,2)===[1200,900] ? 0 : 1);'
+          if [[ '${{ matrix.wp }}' == '7.2' ]]; then
+            {
+              echo "### Installable Package (${ZIP_NAME})"
+              echo "- Version: \`${THEME_VERSION}\`"
+              echo "- Size: \`$(du -h "$ZIP_PATH" | cut -f1)\`"
+              echo "- SHA-256: \`$(cut -d' ' -f1 "${ZIP_PATH}.sha256")\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: WordPress and WooCommerce (disposable database only)
         env:
           JAAM_DISPOSABLE: '1'
@@ -170,9 +205,99 @@ jobs:
           cd "$root"
           npm install --prefix "$RUNNER_TEMP/dom" --ignore-scripts jsdom@26.1.0
           NODE_PATH="$RUNNER_TEMP/dom/node_modules" node tests/audit.cjs "$JAAM_NAV_HTML"
+      - name: Upload installable WordPress package
+        if: matrix.wp == '7.2'
+        uses: actions/upload-artifact@v6
+        with:
+          name: jaamstore-theme-${{ env.THEME_VERSION }}
+          path: |
+            ${{ runner.temp }}/jaamstore-${{ env.THEME_VERSION }}.zip
+            ${{ runner.temp }}/jaamstore-${{ env.THEME_VERSION }}.zip.sha256
+          retention-days: 30
+          if-no-files-found: error
       - uses: actions/upload-artifact@v6
         if: matrix.wp == '7.2'
         with:
           name: clean-storefront
           path: ${{ runner.temp }}/shots/
           if-no-files-found: error
+      - name: Upload CI debug logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: debug-logs-php${{ matrix.php }}-wp${{ matrix.wp }}
+          path: ${{ runner.temp }}/*.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  release:
+    name: Publish GitHub Release
+    needs: checks
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Verify tag matches theme version and build release package
+        env:
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          node tools/check-version.mjs --tag "$GITHUB_REF"
+          VERSION="$(node tools/check-version.mjs --print)"
+          PRERELEASE="$(node tools/check-version.mjs --prerelease)"
+          ZIP_NAME="jaamstore-${VERSION}.zip"
+          ZIP_PATH="$RUNNER_TEMP/$ZIP_NAME"
+          node tools/build-zip.mjs --out "$ZIP_PATH"
+          unzip -tq "$ZIP_PATH"
+          top_dirs="$(unzip -Z1 "$ZIP_PATH" | cut -d/ -f1 | sort -u)"
+          test "$top_dirs" = "jaamstore" || { echo "::error::Unexpected ZIP root entries: $top_dirs"; exit 1; }
+          unzip -p "$ZIP_PATH" jaamstore/style.css | awk -v v="$VERSION" '/^Version:/ { sub(/\r$/, ""); if ($2 == v) ok=1 } END { exit !ok }' || { echo "::error::style.css Version inside ZIP does not match ${VERSION}"; exit 1; }
+          (cd "$RUNNER_TEMP" && sha256sum "$ZIP_NAME" > "${ZIP_NAME}.sha256")
+          SHA256="$(cut -d' ' -f1 "$ZIP_PATH.sha256")"
+          SIZE="$(du -h "$ZIP_PATH" | cut -f1)"
+          {
+            echo "## JaamStore v${VERSION}"
+            echo ""
+            node tools/check-version.mjs --notes
+            echo ""
+            echo "### WordPress Installation"
+            echo "1. Download \`${ZIP_NAME}\` from the assets below (do **not** use the auto-generated Source code archive)."
+            echo "2. In WordPress Admin go to **Appearance → Themes → Add New → Upload Theme** and upload \`${ZIP_NAME}\`."
+            echo "3. The archive extracts directly into \`wp-content/themes/jaamstore/\`."
+            echo ""
+            echo "**SHA-256:** \`${SHA256}\` (${SIZE})"
+          } > "$RUNNER_TEMP/release-notes.md"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "PRERELEASE=$PRERELEASE" >> "$GITHUB_ENV"
+          echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
+          echo "SHA256=$SHA256" >> "$GITHUB_ENV"
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${VERSION}"
+          ZIP_PATH="$RUNNER_TEMP/$ZIP_NAME"
+          SHA_PATH="${ZIP_PATH}.sha256"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_PATH" "$SHA_PATH" --clobber
+            gh release edit "$TAG" --title "JaamStore ${TAG}" --notes-file "$RUNNER_TEMP/release-notes.md"
+          else
+            extra=()
+            if [[ "$PRERELEASE" == "true" ]]; then extra+=(--prerelease); fi
+            gh release create "$TAG" "$ZIP_PATH" "$SHA_PATH" \
+              --verify-tag \
+              --title "JaamStore ${TAG}" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              "${extra[@]}"
+          fi
+          {
+            echo "### GitHub Release Published"
+            echo "- Tag: \`${TAG}\`"
+            echo "- Asset: \`${ZIP_NAME}\`"
+            echo "- SHA-256: \`${SHA256}\`"
+            echo "- Prerelease: \`${PRERELEASE}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

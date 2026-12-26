@@ -1,3 +1,5 @@
 /.cache/
 
 /jaamstore.zip
+/jaamstore-*.zip
+/jaamstore-*.zip.sha256

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: JaamStore 1.1.0\n"
+"Project-Id-Version: JaamStore 1.2.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -46,7 +46,7 @@ msgstr ""
 msgid "ابزارها و پشتیبان‌گیری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:94
+#: inc/Admin/ThemeOptions/OptionsPage.php:101
 msgid "اجزای پاورقی را مرتب کنید و نمایش هر بخش را کنترل کنید."
 msgstr ""
 
@@ -126,15 +126,15 @@ msgstr ""
 msgid "استعلام قیمت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:21
+#: inc/Admin/ThemeOptions/OptionsPage.php:24
 msgid "استودیو تنظیمات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:111
+#: inc/Admin/ThemeOptions/OptionsPage.php:118
 msgid "استودیو تنظیمات جم استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:20
+#: inc/Admin/ThemeOptions/OptionsPage.php:23
 msgid "استودیو تنظیمات پیشرفته جم استور"
 msgstr ""
 
@@ -226,7 +226,7 @@ msgstr ""
 msgid "اندازه پایه متن"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:97
+#: inc/Admin/ThemeOptions/OptionsPage.php:104
 msgid "اندازهٔ صفحه، ویژگی‌های قابل فیلتر و مشخصات محصولات را تعیین کنید."
 msgstr ""
 
@@ -274,7 +274,7 @@ msgstr ""
 msgid "باز"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:194
+#: inc/Admin/ThemeOptions/OptionsPage.php:201
 msgid "بازنشانی این بخش"
 msgstr ""
 
@@ -298,7 +298,7 @@ msgstr ""
 msgid "بازگشت به فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:114
+#: inc/Admin/ThemeOptions/OptionsPage.php:121
 msgid "بازگشت به پنل ساده"
 msgstr ""
 
@@ -318,11 +318,11 @@ msgstr ""
 msgid "بالای پابرگ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:163
+#: inc/Admin/ThemeOptions/OptionsPage.php:170
 msgid "بخش تنظیمات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:121
+#: inc/Admin/ThemeOptions/OptionsPage.php:128
 msgid "بخش قابل تنظیم"
 msgstr ""
 
@@ -342,7 +342,7 @@ msgstr ""
 msgid "بدون‌نتیجه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:176
+#: inc/Admin/ThemeOptions/OptionsPage.php:183
 msgid "برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و تسویه را تغییر ندهید."
 msgstr ""
 
@@ -354,7 +354,7 @@ msgstr ""
 msgid "برای افزودن کالا به فروشگاه بروید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:181
+#: inc/Admin/ThemeOptions/OptionsPage.php:188
 msgid "برای جابه‌جایی، نام هر جزء را بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید. پیش‌نمایش، ترتیب اجزا را نشان می‌دهد؛ محتوای خالی نمایش داده نمی‌شود. تغییرات پس از ذخیره اعمال می‌شوند."
 msgstr ""
 
@@ -462,7 +462,7 @@ msgstr ""
 msgid "بنرها و محتوای سفارشی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:102
+#: inc/Admin/ThemeOptions/OptionsPage.php:109
 msgid "بنرها و محتوای سفارشی را در جایگاه‌ها و صفحه‌های دلخواه نمایش دهید."
 msgstr ""
 
@@ -522,7 +522,7 @@ msgstr ""
 msgid "ترتیب نمایش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:95
+#: inc/Admin/ThemeOptions/OptionsPage.php:102
 msgid "ترتیب و محتوای بخش‌های صفحهٔ اصلی را بدون کدنویسی تغییر دهید."
 msgstr ""
 
@@ -654,7 +654,7 @@ msgstr ""
 msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:144
+#: inc/Admin/ThemeOptions/OptionsPage.php:151
 msgid "تنظیمات جم استور"
 msgstr ""
 
@@ -746,7 +746,7 @@ msgstr ""
 msgid "جستجو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:129
+#: inc/Admin/ThemeOptions/OptionsPage.php:136
 msgid "جستجو در تنظیمات"
 msgstr ""
 
@@ -766,7 +766,7 @@ msgstr ""
 msgid "جستجو یا #شناسه…"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:138
+#: inc/Admin/ThemeOptions/OptionsPage.php:145
 msgid "جستجو: Ctrl + K • ذخیره بخش: Ctrl + S"
 msgstr ""
 
@@ -786,7 +786,7 @@ msgstr ""
 msgid "جستجوی مدل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:17 inc/Admin/ThemeOptions/OptionsSchema.php:162
+#: inc/Admin/ThemeOptions/OptionsPage.php:20 inc/Admin/ThemeOptions/OptionsSchema.php:162
 msgid "جم استور"
 msgstr ""
 
@@ -914,11 +914,11 @@ msgstr ""
 msgid "داخل جعبه خرید محصول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:17 inc/Admin/ThemeOptions/OptionsPage.php:126
+#: inc/Admin/ThemeOptions/OptionsPage.php:20 inc/Admin/ThemeOptions/OptionsPage.php:133
 msgid "داشبورد جم استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:171
+#: inc/Admin/ThemeOptions/OptionsPage.php:178
 msgid "دانلود پشتیبان JSON"
 msgstr ""
 
@@ -944,7 +944,7 @@ msgstr ""
 msgid "در دسترس نیست"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:185
+#: inc/Admin/ThemeOptions/OptionsPage.php:192
 msgid "در محصولات ← ویژگی‌ها، پیکربندی مقادیر را باز کنید و رنگ یا تصویر هر مقدار را ثبت کنید. برای ویژگی محلی، نمونه‌ها را داخل ویرایش محصول تعریف کنید. قیمت، موجودی و تصویر هر ترکیب از بخش متغیرهای ووکامرس خوانده می‌شود. در حالت استعلام از سرور، موجودی پس از تکمیل انتخاب‌ها بررسی می‌شود."
 msgstr ""
 
@@ -984,7 +984,7 @@ msgstr ""
 msgid "درخواست یا فایل نامعتبر است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:172 inc/Admin/ThemeOptions/OptionsPage.php:172
+#: inc/Admin/ThemeOptions/OptionsPage.php:179 inc/Admin/ThemeOptions/OptionsPage.php:179
 msgid "درون‌ریزی JSON"
 msgstr ""
 
@@ -1092,7 +1092,7 @@ msgstr ""
 msgid "ذخیره انجام نشد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:193
+#: inc/Admin/ThemeOptions/OptionsPage.php:200
 msgid "ذخیره تغییرات"
 msgstr ""
 
@@ -1100,7 +1100,7 @@ msgstr ""
 msgid "ذخیره دیگری در جریان است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:141
+#: inc/Admin/ThemeOptions/OptionsPage.php:148
 msgid "ذخیره همه تغییرات"
 msgstr ""
 
@@ -1124,7 +1124,7 @@ msgstr ""
 msgid "راهنمایی قبل از خرید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:91
+#: inc/Admin/ThemeOptions/OptionsPage.php:98
 msgid "راه‌های ارتباطی و مقصدهای شبکه‌های اجتماعی در سربرگ و پاورقی استفاده می‌شوند."
 msgstr ""
 
@@ -1200,7 +1200,7 @@ msgstr ""
 msgid "رنگ‌ها • در صورت خالی بودن از ویژگی رنگ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:100
+#: inc/Admin/ThemeOptions/OptionsPage.php:107
 msgid "رنگ‌ها، فاصله‌ها، گوشه‌ها و اجزای نمایشی قالب را تغییر دهید."
 msgstr ""
 
@@ -1212,7 +1212,7 @@ msgstr ""
 msgid "روش ثبت سفارش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:98
+#: inc/Admin/ThemeOptions/OptionsPage.php:105
 msgid "روش ثبت سفارش و پیام‌های راهنمای خرید و پیگیری را مدیریت کنید."
 msgstr ""
 
@@ -1440,7 +1440,7 @@ msgstr ""
 msgid "ضمانت اصالت کالا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:175
+#: inc/Admin/ThemeOptions/OptionsPage.php:182
 msgid "طراحی برگه با المنتور"
 msgstr ""
 
@@ -1464,7 +1464,7 @@ msgstr ""
 msgid "ظاهر و چیدمان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:96
+#: inc/Admin/ThemeOptions/OptionsPage.php:103
 msgid "ظاهر گزینه‌های متغیر محصول و نگاشت ویژگی‌ها را مشخص کنید."
 msgstr ""
 
@@ -1532,7 +1532,7 @@ msgstr ""
 msgid "عنوان‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:101
+#: inc/Admin/ThemeOptions/OptionsPage.php:108
 msgid "عنوان‌ها و عبارت‌های قابل ویرایش فروشگاه را شخصی‌سازی کنید."
 msgstr ""
 
@@ -1676,7 +1676,7 @@ msgstr ""
 msgid "قلم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:99
+#: inc/Admin/ThemeOptions/OptionsPage.php:106
 msgid "قلم، اندازه و فاصلهٔ متن‌ها را با پیش‌نمایش زنده تنظیم کنید."
 msgstr ""
 
@@ -1828,7 +1828,7 @@ msgstr ""
 msgid "متوسط"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:130
+#: inc/Admin/ThemeOptions/OptionsPage.php:137
 msgid "مثلاً رنگ اصلی یا متن دکمه"
 msgstr ""
 
@@ -1908,11 +1908,11 @@ msgstr ""
 msgid "مدل‌ها را بر اساس حافظه و تراشه بررسی کنید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:177
+#: inc/Admin/ThemeOptions/OptionsPage.php:184
 msgid "مدیریت برگه‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:186
+#: inc/Admin/ThemeOptions/OptionsPage.php:193
 msgid "مدیریت ویژگی‌های ووکامرس"
 msgstr ""
 
@@ -1932,7 +1932,7 @@ msgstr ""
 msgid "مرداد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:146
+#: inc/Admin/ThemeOptions/OptionsPage.php:153
 msgid "مرکز کنترل"
 msgstr ""
 
@@ -1968,11 +1968,11 @@ msgstr ""
 msgid "مشاهده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:136
+#: inc/Admin/ThemeOptions/OptionsPage.php:143
 msgid "مشاهده سایت ↗"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:237 inc/Admin/ThemeOptions/OptionsPage.php:115
+#: inc/Admin/ThemeOptions/Customization.php:237 inc/Admin/ThemeOptions/OptionsPage.php:122
 msgid "مشاهده فروشگاه"
 msgstr ""
 
@@ -2096,7 +2096,7 @@ msgstr ""
 msgid "منو و ناوبری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:182
+#: inc/Admin/ThemeOptions/OptionsPage.php:189
 msgid "منوها، اطلاعات تماس و برند از تنظیمات مشترک خوانده می‌شوند. برای فوتر، نمایش را در بخش ظاهر نیز فعال کنید. در ویرایش هر برگه می‌توانید انتخاب عمومی را تغییر دهید."
 msgstr ""
 
@@ -2228,7 +2228,7 @@ msgstr ""
 msgid "نام رنگ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:90
+#: inc/Admin/ThemeOptions/OptionsPage.php:97
 msgid "نام فروشگاه، هویت بصری و متن‌های پایه را یک‌جا مدیریت کنید."
 msgstr ""
 
@@ -2456,7 +2456,7 @@ msgstr ""
 msgid "همه مقاله‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:112
+#: inc/Admin/ThemeOptions/OptionsPage.php:119
 msgid "همهٔ قابلیت‌های قالب در یک فضای منظم، جست‌وجوپذیر و امن؛ تغییرات فقط پس از ذخیره اعمال می‌شوند."
 msgstr ""
 
@@ -2476,7 +2476,7 @@ msgstr ""
 msgid "ورود"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:135
+#: inc/Admin/ThemeOptions/OptionsPage.php:142
 msgid "ورود به استودیو تنظیمات پیشرفته"
 msgstr ""
 
@@ -2488,7 +2488,7 @@ msgstr ""
 msgid "وزیرمتن"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:189
+#: inc/Admin/ThemeOptions/OptionsPage.php:196
 msgid "وزیرمتن و دو فونت نوتو از خود قالب بارگذاری می‌شوند. فونت سیستم و تاهوما به دستگاه کاربر بستگی دارند. پیش‌فرض، قواعد واکنش‌گرای قالب را حفظ می‌کند. نسخ تا وزن ۷۰۰ را پشتیبانی می‌کند."
 msgstr ""
 
@@ -2552,7 +2552,7 @@ msgstr ""
 msgid "پاک کردن و بستن"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:173
+#: inc/Admin/ThemeOptions/OptionsPage.php:180
 msgid "پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی"
 msgstr ""
 
@@ -2616,7 +2616,7 @@ msgstr ""
 msgid "پس‌زمینه نوار اعلان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:103
+#: inc/Admin/ThemeOptions/OptionsPage.php:110
 msgid "پشتیبان بگیرید، تنظیمات را بازیابی کنید و ایندکس کاتالوگ را بازسازی کنید."
 msgstr ""
 
@@ -2644,7 +2644,7 @@ msgstr ""
 msgid "پیروی از تنظیمات قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:92
+#: inc/Admin/ThemeOptions/OptionsPage.php:99
 msgid "پیشنهادهای جست‌وجو، پیوندها و گروه‌های مگامنو را تنظیم کنید."
 msgstr ""
 
@@ -2708,7 +2708,7 @@ msgstr ""
 msgid "چیدمان سازنده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:93
+#: inc/Admin/ThemeOptions/OptionsPage.php:100
 msgid "چیدمان سربرگ را برای دسکتاپ و موبایل جداگانه بسازید."
 msgstr ""
 
@@ -2796,7 +2796,7 @@ msgstr ""
 msgid "کمی بعد دوباره تلاش کنید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:110
+#: inc/Admin/ThemeOptions/OptionsPage.php:117
 msgid "کنترل کامل فروشگاه"
 msgstr ""
 
