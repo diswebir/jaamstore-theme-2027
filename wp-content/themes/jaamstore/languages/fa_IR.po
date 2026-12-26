@@ -3531,3 +3531,27 @@ msgstr "همه سفارش‌ها"
 #: template-parts/service/customer.php:23
 msgid "پیشخوان حساب کاربری"
 msgstr "پیشخوان حساب کاربری"
+
+#: inc/Admin/ThemeOptions/Swatches.php:48
+msgid "جایگاه و طرح انتخابگر تنوع محصول"
+msgstr "جایگاه و طرح انتخابگر تنوع محصول"
+
+#: inc/Admin/ThemeOptions/Swatches.php:51
+msgid "طرح ۱: ستون وسط (دایره‌های فشرده + چیپ ویژگی‌ها) • پیشنهادی"
+msgstr "طرح ۱: ستون وسط (دایره‌های فشرده + چیپ ویژگی‌ها) • پیشنهادی"
+
+#: inc/Admin/ThemeOptions/Swatches.php:52
+msgid "طرح ۲: داخل باکس خرید (دایره‌های فشرده + منوی کشویی)"
+msgstr "طرح ۲: داخل باکس خرید (دایره‌های فشرده + منوی کشویی)"
+
+#: page-templates/template-compare.php:10
+msgid "حداکثر ۴ محصول را انتخاب کنید و مشخصات آن‌ها را کنار هم ببینید."
+msgstr "حداکثر ۴ محصول را انتخاب کنید و مشخصات آن‌ها را کنار هم ببینید."
+
+#: page-templates/template-compare.php:19
+msgid "در حال آماده‌سازی مقایسه هوشمند…"
+msgstr "در حال آماده‌سازی مقایسه هوشمند…"
+
+#: page-templates/template-compare.php:20
+msgid "لطفاً چند لحظه صبر کنید تا مشخصات محصولات بررسی شود."
+msgstr "لطفاً چند لحظه صبر کنید تا مشخصات محصولات بررسی شود."

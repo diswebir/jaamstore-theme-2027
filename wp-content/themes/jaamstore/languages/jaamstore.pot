@@ -6,6 +6,26 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: jaamstore\n"
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:215
+msgid "%1$d ویژگی از دسته «%2$s» اضافه شد (%3$d مورد از قبل در محصول بود)."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:214
+msgid "%1$d ویژگی از دسته «%2$s» به محصول اضافه شد."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:217
+msgid "%1$s (%2$d ویژگی • %3$d جدید)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:218
+msgid "%1$s (%2$d ویژگی • همگی افزوده شده)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:219
+msgid "%s (بدون ویژگی)"
+msgstr ""
+
 #: assets/js/admin-panel.js:328
 msgid "+ افزودن"
 msgstr ""
@@ -62,6 +82,10 @@ msgstr ""
 msgid "آپلود یا پردازش فونت ناموفق بود. دوباره تلاش کنید."
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:194
+msgid "آیا از حذف این دسته ویژگی مطمئن هستید؟ ویژگی‌های داخل آن حذف نمی‌شوند و به فهرست «بدون دسته» منتقل می‌شوند."
+msgstr ""
+
 #: inc/Navigation/DefaultMegaMenu.php:37
 msgid "آیفون | Apple"
 msgstr ""
@@ -88,6 +112,14 @@ msgstr ""
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:65
 msgid "آیکون کارت"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:683
+msgid "ابتدا یک دسته را انتخاب (فعال) کنید؛ سپس روی «+» یا هر ویژگی بزنید تا به آن دسته اضافه شود، یا آن را بکشید و درون دسته رها کنید."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:221
+msgid "ابتدا یک دسته ویژگی انتخاب کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:45
@@ -178,8 +210,12 @@ msgstr ""
 msgid "استعلام از فروشگاه"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:214 inc/Catalog/Storefront.php:207 page-templates/template-categories.php:117 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:168 template-parts/catalog/product-card.php:198
+#: inc/Catalog/ProductAdapter.php:214 inc/Catalog/Storefront.php:216 page-templates/template-categories.php:117 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:168 template-parts/catalog/product-card.php:198
 msgid "استعلام قیمت"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:555
+msgid "استفاده برای متغیرها"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:24
@@ -230,15 +266,31 @@ msgstr ""
 msgid "افزایش"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:190
+msgid "افزودن به دسته فعال"
+msgstr ""
+
 #: template-parts/catalog/product-card.php:42
 msgid "افزودن به سبد خرید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:213 inc/Admin/MetaBoxes/AttributeGroups.php:558
+msgid "افزودن دسته ویژگی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:220
+msgid "افزودن دسته ویژگی انجام نشد. لطفاً صفحه را تازه کنید و دوباره امتحان کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:303
 msgid "افزودن محتوای مرتب‌شونده • عنوان، متن یا تصویر را وارد کنید"
 msgstr ""
 
-#: template-parts/ui/specs.php:3 woocommerce/single-product.php:140
+#: inc/Admin/MetaBoxes/AttributeGroups.php:540
+msgid "افزودن یک‌جای دسته ویژگی:"
+msgstr ""
+
+#: template-parts/ui/specs.php:7 woocommerce/single-product.php:159
 msgid "اقلام همراه"
 msgstr ""
 
@@ -266,6 +318,10 @@ msgstr ""
 msgid "انتخاب برند"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:208
+msgid "انتخاب به‌عنوان دسته فعال"
+msgstr ""
+
 #: assets/js/admin-panel.js:118 woocommerce/single-product.php:35
 msgid "انتخاب تصویر"
 msgstr ""
@@ -274,11 +330,15 @@ msgstr ""
 msgid "انتخاب حافظه"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:545
+msgid "انتخاب دسته ویژگی"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/OptionsSchema.php:590
 msgid "انتخاب دستی"
 msgstr ""
 
-#: page-templates/template-compare.php:6 page-templates/template-compare.php:6
+#: page-templates/template-compare.php:23 page-templates/template-compare.php:26
 msgid "انتخاب محصول"
 msgstr ""
 
@@ -288,6 +348,18 @@ msgstr ""
 
 #: template-parts/service/customer.php:24
 msgid "انتخاب‌ها و درخواست‌های شما در فروشگاه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:210
+msgid "انتقال به"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:191
+msgid "انتقال به بالا"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:192
+msgid "انتقال به پایین"
 msgstr ""
 
 #: assets/js/admin-panel.js:235
@@ -306,7 +378,7 @@ msgstr ""
 msgid "اندازه موبایل و تبلت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:64
+#: inc/Admin/ThemeOptions/Swatches.php:73
 msgid "اندازه نمونه‌ها"
 msgstr ""
 
@@ -332,6 +404,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:236 template-parts/service/channels.php:25 template-parts/service/contact.php:47
 msgid "ایتا"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:565
+msgid "ایجاد اولین دسته ویژگی"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/CustomFonts.php:506
@@ -374,6 +450,10 @@ msgstr ""
 msgid "این نامک متعلق به برگه دیگری است"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:266
+msgid "این ویژگی در صفحه محصول زیر همین دسته نمایش داده می‌شود و هنگام افزودن دسته‌جمعی ویژگی‌ها به محصول نیز همراه همین گروه اضافه می‌شود."
+msgstr ""
+
 #: inc/Admin/ThemeOptions/OptionsSchema.php:224 template-parts/service/channels.php:22 template-parts/service/contact.php:44
 msgid "اینستاگرام"
 msgstr ""
@@ -394,7 +474,7 @@ msgstr ""
 msgid "با کد پیگیری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:207
+#: inc/Admin/ThemeOptions/OptionsPage.php:214
 msgid "با کلیک روی دکمهٔ زیر، منوهای قابل ویرایش وردپرس (منوی اصلی، میانبرهای موبایل و خدمات مشتریان) به‌همراه مگامنو کامل ۵گروهی مطابق نسخهٔ رفرنس با دسته‌بندی‌ها و مقاله‌های واقعی سایت شما درون‌ریزی و فعال می‌شوند."
 msgstr ""
 
@@ -410,11 +490,15 @@ msgstr ""
 msgid "باز"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:197
+msgid "باز / بسته کردن دسته"
+msgstr ""
+
 #: assets/js/admin-panel.js:916
 msgid "بازسازی کامل شد:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:222
+#: inc/Admin/ThemeOptions/OptionsPage.php:229
 msgid "بازنشانی این بخش"
 msgstr ""
 
@@ -462,6 +546,10 @@ msgstr ""
 msgid "بالو"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:677
+msgid "بانک ویژگی‌های ووکامرس"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/OptionsPage.php:179
 msgid "بخش تنظیمات"
 msgstr ""
@@ -472,6 +560,14 @@ msgstr ""
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:19
 msgid "بخش‌های پرسش و پاسخ"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:209 inc/Admin/MetaBoxes/AttributeGroups.php:686
+msgid "بدون دسته"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:260 inc/Admin/MetaBoxes/AttributeGroups.php:291
+msgid "بدون دسته‌بندی"
 msgstr ""
 
 #: page-templates/template-categories.php:46 page-templates/template-categories.php:129 template-parts/navigation/columns.php:16
@@ -506,12 +602,16 @@ msgstr ""
 msgid "برای افزودن کالا به فروشگاه بروید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:214
+#: inc/Admin/ThemeOptions/OptionsPage.php:221
 msgid "برای انتخاب فونت‌های فارسی محلی (لاله‌زار، ساحل، شبنم، صمیم، پرستو، گندم، کوفی، روبیک، چانگا، بالو، المسیری، مرکزی و...) یا آپلود فونت سفارشی به بخش «فونت و تایپوگرافی» مراجعه کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:199
 msgid "برای جابه‌جایی، نام هر جزء را بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید. پیش‌نمایش، ترتیب اجزا را نشان می‌دهد؛ محتوای خالی نمایش داده نمی‌شود. تغییرات پس از ذخیره اعمال می‌شوند."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:207
+msgid "برای ساخت و مرتب‌سازی دسته‌بندی ویژگی‌ها (گروه‌های مشخصات فنی) و افزودن یک‌جای ویژگی‌های هر دسته به محصولات، از صفحه اختصاصی «دسته‌بندی ویژگی‌ها» در منوی محصولات استفاده کنید."
 msgstr ""
 
 #: inc/Setup/ThemeUpdater.php:232
@@ -606,7 +706,7 @@ msgstr ""
 msgid "برگه‌های سیستمی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:69
+#: inc/Admin/ThemeOptions/Swatches.php:78
 msgid "بزرگ"
 msgstr ""
 
@@ -618,7 +718,7 @@ msgstr ""
 msgid "بزرگ‌تر"
 msgstr ""
 
-#: assets/js/admin-panel.js:79 inc/UI/paths.php:59 page-templates/template-compare.php:6 template-parts/navigation/desktop-megamenu.php:28 template-parts/navigation/mobile-drawer.php:6 woocommerce/archive-product.php:108 woocommerce/single-product.php:52
+#: assets/js/admin-panel.js:79 inc/UI/paths.php:59 page-templates/template-compare.php:27 template-parts/navigation/desktop-megamenu.php:28 template-parts/navigation/mobile-drawer.php:6 woocommerce/archive-product.php:108 woocommerce/single-product.php:56
 msgid "بستن"
 msgstr ""
 
@@ -642,7 +742,7 @@ msgstr ""
 msgid "بستهٔ به‌روزرسانی متعلق به قالب جم استور نیست."
 msgstr ""
 
-#: assets/js/admin-panel.js:272 template-parts/catalog/product-rail.php:12 template-parts/catalog/showcase.php:56 woocommerce/single-product.php:61
+#: assets/js/admin-panel.js:272 template-parts/catalog/product-rail.php:12 template-parts/catalog/showcase.php:56 woocommerce/single-product.php:65
 msgid "بعدی"
 msgstr ""
 
@@ -694,7 +794,7 @@ msgstr ""
 msgid "به‌روزرسانی خودکار قالب توسط وردپرس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:90
+#: inc/Admin/ThemeOptions/Swatches.php:99
 msgid "به‌روزرسانی شناسه کالا"
 msgstr ""
 
@@ -754,7 +854,7 @@ msgstr ""
 msgid "ترتیب و محتوای بخش‌های صفحهٔ اصلی را بدون کدنویسی تغییر دهید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:74
+#: inc/Admin/ThemeOptions/Swatches.php:83
 msgid "ترکیب ناموجود در داده‌های بارگذاری‌شده"
 msgstr ""
 
@@ -826,7 +926,7 @@ msgstr ""
 msgid "تعداد ویژگی‌های اصلی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:85
+#: inc/Admin/ThemeOptions/Swatches.php:94
 msgid "تغییر تصویر اصلی و بزرگ‌نمایی با تنوع"
 msgstr ""
 
@@ -844,6 +944,14 @@ msgstr ""
 
 #: assets/js/admin-panel.js:747
 msgid "تغییرات ذخیره‌نشده این بخش لغو شوند؟"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:203
+msgid "تغییرات ذخیره‌نشده دارید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:205
+msgid "تغییرات ذخیره‌نشده‌ای در دسته‌بندی ویژگی‌ها دارید. آیا مطمئن هستید؟"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:741
@@ -890,7 +998,7 @@ msgstr ""
 msgid "تمامی حقوق برای جم استور محفوظ است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:217
+#: inc/Admin/ThemeOptions/OptionsPage.php:224
 msgid "تمامی فونت‌های فارسی فهرست‌شده (وزیرمتن، لاله‌زار، ساحل، شبنم، صمیم، پرستو، گندم، نوتو کوفی، روبیک، چانگا، بالو، المسیری، مرکزی، نوتو سنس و نوتو نسخ) به‌صورت محلی از خود قالب بارگذاری می‌شوند. همچنین می‌توانید فونت دلخواه خود را با فرمت‌های WOFF2، WOFF، TTF، OTF یا EOT آپلود کنید (فرمت SVG به‌دلیل مسائل امنیتی پذیرفته نمی‌شود)."
 msgstr ""
 
@@ -906,12 +1014,16 @@ msgstr ""
 msgid "تنظیمات به‌روزرسانی ذخیره شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:190
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:193
 msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:160
 msgid "تنظیمات جم استور"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:418
+msgid "تنظیمات در تب یا صفحه دیگری تغییر کرده است. لطفاً صفحه را تازه کنید."
 msgstr ""
 
 #: inc/Admin/MetaBoxes/Manager.php:16 inc/Admin/MetaBoxes/Manager.php:58 inc/Admin/MetaBoxes/Manager.php:66
@@ -994,8 +1106,16 @@ msgstr ""
 msgid "ثبت و پیگیری سفارش"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:196
+msgid "جابه‌جایی با کشیدن"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/Customization.php:312
 msgid "جایگاه"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/Swatches.php:48
+msgid "جایگاه و طرح انتخابگر تنوع محصول"
 msgstr ""
 
 #: template-parts/catalog/sort.php:7
@@ -1004,6 +1124,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:333 inc/UI/paths.php:45 page-templates/template-daily-price.php:36 template-parts/navigation/search-bar.php:8 template-parts/navigation/search-bar.php:9 woocommerce/archive-product.php:142
 msgid "جستجو"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:684
+msgid "جستجو بر اساس نام یا نامک (مثلاً cpu یا رم)…"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:145
@@ -1038,7 +1162,7 @@ msgstr ""
 msgid "جستجوی زنده"
 msgstr ""
 
-#: page-templates/template-compare.php:7 page-templates/template-compare.php:7
+#: page-templates/template-compare.php:32 page-templates/template-compare.php:32
 msgid "جستجوی محصول"
 msgstr ""
 
@@ -1070,12 +1194,16 @@ msgstr ""
 msgid "حافظه و رم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:142
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:145
 msgid "حجم تنظیمات بیش از حد مجاز است."
 msgstr ""
 
 #: assets/js/admin-panel.js:41
 msgid "حجم تنظیمات بیشتر از حد مجاز است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:485
+msgid "حجم داده‌های ارسالی بیش از حد مجاز است."
 msgstr ""
 
 #: assets/js/admin-panel.js:535
@@ -1118,8 +1246,16 @@ msgstr ""
 msgid "حداکثر عرض سایت"
 msgstr ""
 
+#: page-templates/template-compare.php:10
+msgid "حداکثر ۴ محصول را انتخاب کنید و مشخصات آن‌ها را کنار هم ببینید."
+msgstr ""
+
 #: assets/js/admin-panel.js:133 assets/js/admin-panel.js:152 assets/js/admin-panel.js:215 inc/UI/paths.php:53
 msgid "حذف"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:195
+msgid "حذف از این دسته"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/CustomFonts.php:759
@@ -1128,6 +1264,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/CustomFonts.php:806
 msgid "حذف اطلاعات فونت ناموفق بود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:193
+msgid "حذف دسته"
 msgstr ""
 
 #: assets/js/admin-panel.js:674
@@ -1222,11 +1362,15 @@ msgstr ""
 msgid "خطا در بررسی"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:201
+msgid "خطا در ذخیره‌سازی تغییرات. لطفاً دوباره تلاش کنید."
+msgstr ""
+
 #: inc/Admin/ThemeOptions/Customization.php:335
 msgid "خطای ۴۰۴"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:95
+#: inc/Admin/ThemeOptions/Swatches.php:104
 msgid "خلاصه انتخاب‌ها و راهنمای گزینه"
 msgstr ""
 
@@ -1266,7 +1410,7 @@ msgstr ""
 msgid "دانلود پشتیبان JSON"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:57
+#: inc/Admin/ThemeOptions/Swatches.php:66
 msgid "دایره"
 msgstr ""
 
@@ -1280,12 +1424,20 @@ msgstr[1] ""
 msgid "در انتظار تماس و تأیید"
 msgstr ""
 
+#: page-templates/template-compare.php:19
+msgid "در حال آماده‌سازی مقایسه هوشمند…"
+msgstr ""
+
 #: assets/js/admin-panel.js:884
 msgid "در حال آماده‌سازی…"
 msgstr ""
 
 #: assets/js/admin-panel.js:547
 msgid "در حال آپلود"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:212
+msgid "در حال افزودن…"
 msgstr ""
 
 #: assets/js/admin-panel.js:904
@@ -1316,12 +1468,16 @@ msgstr ""
 msgid "در حال ذخیره همه…"
 msgstr ""
 
-#: assets/js/admin-panel.js:881
+#: assets/js/admin-panel.js:881 inc/Admin/MetaBoxes/AttributeGroups.php:198
 msgid "در حال ذخیره…"
 msgstr ""
 
 #: assets/js/admin-panel.js:161
 msgid "در دسترس نیست"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:206
+msgid "در دسته:"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:203
@@ -1356,7 +1512,7 @@ msgstr ""
 msgid "درخواست شما با موفقیت ثبت شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:281
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:284
 msgid "درخواست نامعتبر است."
 msgstr ""
 
@@ -1364,7 +1520,7 @@ msgstr ""
 msgid "درخواست ناموفق بود. صفحه را تازه کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:118
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:121
 msgid "درخواست یا فایل نامعتبر است."
 msgstr ""
 
@@ -1376,7 +1532,7 @@ msgstr ""
 msgid "درون‌ریزی منو و مگامنو پیش‌فرض"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:209
+#: inc/Admin/ThemeOptions/OptionsPage.php:216
 msgid "درون‌ریزی منو و مگامنو پیش‌فرض (مطابق رفرنس)"
 msgstr ""
 
@@ -1388,7 +1544,7 @@ msgstr ""
 msgid "دسترسی سریع"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:183 inc/Setup/ThemeUpdater.php:304 inc/Staff/Panel.php:27
+#: inc/Admin/MetaBoxes/AttributeGroups.php:481 inc/Admin/MetaBoxes/AttributeGroups.php:576 inc/Admin/ThemeOptions/AjaxHandlers.php:30 inc/Admin/ThemeOptions/AjaxHandlers.php:39 inc/Setup/Permalinks.php:183 inc/Setup/ThemeUpdater.php:304 inc/Staff/Panel.php:27
 msgid "دسترسی غیرمجاز"
 msgstr ""
 
@@ -1396,8 +1552,16 @@ msgstr ""
 msgid "دسترسی ویژه مالک"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:363 inc/Admin/ThemeOptions/OptionsSchema.php:597 inc/Admin/ThemeOptions/OptionsSchema.php:707 inc/Admin/ThemeOptions/OptionsSchema.php:784 page-templates/template-compare.php:7
+#: inc/Admin/MetaBoxes/AttributeGroups.php:183 inc/Admin/ThemeOptions/OptionsSchema.php:363 inc/Admin/ThemeOptions/OptionsSchema.php:597 inc/Admin/ThemeOptions/OptionsSchema.php:707 inc/Admin/ThemeOptions/OptionsSchema.php:784 page-templates/template-compare.php:34
 msgid "دسته"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:180
+msgid "دسته جدید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:207
+msgid "دسته فعال"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:297
@@ -1412,8 +1576,40 @@ msgstr ""
 msgid "دسته نوشته‌ها"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:258 inc/Admin/MetaBoxes/AttributeGroups.php:287
+msgid "دسته ویژگی (جم استور)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:587
+msgid "دسته ویژگی انتخاب‌شده پیدا نشد."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:662
+msgid "دسته ویژگی جدید"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:583
+msgid "دسته ویژگی معتبر نیست."
+msgstr ""
+
 #: template-parts/navigation/mobile-drawer.php:20
 msgid "دسته‌بندی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:128
+msgid "دسته‌بندی ویژگی‌ها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:246
+msgid "دسته‌بندی ویژگی‌ها (گروه‌های مشخصات)"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:200 inc/Admin/MetaBoxes/AttributeGroups.php:462
+msgid "دسته‌بندی ویژگی‌ها با موفقیت ذخیره شد."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:127 inc/Admin/MetaBoxes/AttributeGroups.php:657
+msgid "دسته‌بندی ویژگی‌های محصولات"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:377 inc/Navigation/Shell.php:48 inc/Navigation/Shell.php:186 template-parts/navigation/desktop-megamenu.php:9 template-parts/navigation/desktop-megamenu.php:13
@@ -1430,6 +1626,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:697
 msgid "دسته‌های سریع"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:673
+msgid "دسته‌های ویژگی"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:618
@@ -1488,11 +1688,11 @@ msgstr ""
 msgid "ذخیره انجام نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:193
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:196
 msgid "ذخیره انجام نشد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:221
+#: inc/Admin/MetaBoxes/AttributeGroups.php:199 inc/Admin/MetaBoxes/AttributeGroups.php:664 inc/Admin/ThemeOptions/OptionsPage.php:228
 msgid "ذخیره تغییرات"
 msgstr ""
 
@@ -1500,8 +1700,16 @@ msgstr ""
 msgid "ذخیره تنظیمات به‌روزرسانی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:162
+#: inc/Admin/MetaBoxes/AttributeGroups.php:462
+msgid "ذخیره در پایگاه داده تأیید نشد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:165
 msgid "ذخیره دیگری در جریان است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:404
+msgid "ذخیره دیگری در جریان است. لحظه‌ای دیگر دوباره تلاش کنید."
 msgstr ""
 
 #: assets/js/admin-panel.js:952
@@ -1584,7 +1792,7 @@ msgstr ""
 msgid "رفتن به صفحهٔ به‌روزرسانی وردپرس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:214
+#: inc/Admin/ThemeOptions/OptionsPage.php:221
 msgid "رفتن به فونت و تایپوگرافی"
 msgstr ""
 
@@ -1728,8 +1936,12 @@ msgstr ""
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:122
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:125
 msgid "ساختار داده‌ها معتبر نیست."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:489
+msgid "ساختار دسته‌بندی‌ها معتبر نیست."
 msgstr ""
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:119
@@ -1912,6 +2124,10 @@ msgstr ""
 msgid "شعب و راه‌های ارتباطی"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:648
+msgid "شما دسترسی لازم برای مدیریت دسته‌بندی ویژگی‌ها را ندارید."
+msgstr ""
+
 #: template-parts/service/customer.php:109 template-parts/service/customer.php:160
 msgid "شماره موبایل"
 msgstr ""
@@ -1928,7 +2144,7 @@ msgstr ""
 msgid "شهریور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:54
+#: inc/Admin/ThemeOptions/Swatches.php:63
 msgid "شکل نمونه‌ها"
 msgstr ""
 
@@ -2004,8 +2220,16 @@ msgstr ""
 msgid "طرح ۱ — مینیمال مدرن"
 msgstr ""
 
+#: inc/Admin/ThemeOptions/Swatches.php:51
+msgid "طرح ۱: ستون وسط (دایره‌های فشرده + چیپ ویژگی‌ها) • پیشنهادی"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/Customization.php:35
 msgid "طرح ۲ — پرکنتراست فروشگاهی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/Swatches.php:52
+msgid "طرح ۲: داخل باکس خرید (دایره‌های فشرده + منوی کشویی)"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:36
@@ -2036,7 +2260,7 @@ msgstr ""
 msgid "عدد صحیح بین ۱ تا ۵۰۰ وارد کنید."
 msgstr ""
 
-#: inc/Catalog/Storefront.php:180 inc/UI/paths.php:29
+#: inc/Catalog/Storefront.php:189 inc/UI/paths.php:29
 msgid "علاقه‌مندی"
 msgstr ""
 
@@ -2052,7 +2276,7 @@ msgstr ""
 msgid "عملیات دیگری روی فونت‌ها در جریان است. لحظه‌ای بعد تلاش کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:285
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:288
 msgid "عملیات فونت ناموفق بود."
 msgstr ""
 
@@ -2112,7 +2336,7 @@ msgstr ""
 msgid "عنوان‌ها و عبارت‌های قابل ویرایش فروشگاه را شخصی‌سازی کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:225 inc/Admin/ThemeOptions/Swatches.php:78 inc/Setup/ThemeUpdater.php:410
+#: assets/js/admin-panel.js:225 inc/Admin/ThemeOptions/Swatches.php:87 inc/Setup/ThemeUpdater.php:410
 msgid "غیرفعال"
 msgstr ""
 
@@ -2336,11 +2560,15 @@ msgstr ""
 msgid "قالب جم استور روی آخرین نسخه قرار دارد."
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:604
+msgid "قالب ردیف ویژگی ووکامرس یافت نشد."
+msgstr ""
+
 #: inc/Admin/ThemeOptions/OptionsSchema.php:324
 msgid "قبل از ثبت سفارش قیمت و موجودی را استعلام کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:272 template-parts/catalog/product-rail.php:12 template-parts/catalog/showcase.php:56 woocommerce/single-product.php:57
+#: assets/js/admin-panel.js:272 template-parts/catalog/product-rail.php:12 template-parts/catalog/showcase.php:56 woocommerce/single-product.php:61
 msgid "قبلی"
 msgstr ""
 
@@ -2364,7 +2592,7 @@ msgstr ""
 msgid "قیمت (تومان)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:754 woocommerce/single-product.php:102
+#: inc/Admin/ThemeOptions/OptionsSchema.php:754 woocommerce/single-product.php:113
 msgid "قیمت روز"
 msgstr ""
 
@@ -2380,7 +2608,11 @@ msgstr ""
 msgid "لایه‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:100
+#: page-templates/template-compare.php:20
+msgid "لطفاً چند لحظه صبر کنید تا مشخصات محصولات بررسی شود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/Swatches.php:109
 msgid "لغو انتخاب با کلیک دوباره"
 msgstr ""
 
@@ -2512,12 +2744,16 @@ msgstr ""
 msgid "متن‌های فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:68
+#: inc/Admin/ThemeOptions/Swatches.php:77
 msgid "متوسط"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:146
 msgid "مثلاً رنگ اصلی یا متن دکمه"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:181
+msgid "مثلاً: طراحی بدنه، صفحه‌نمایش، پردازنده…"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:292 inc/Admin/ThemeOptions/OptionsSchema.php:519
@@ -2596,7 +2832,7 @@ msgstr ""
 msgid "مخزن عمومی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:79
+#: inc/Admin/ThemeOptions/Swatches.php:88
 msgid "مخفی"
 msgstr ""
 
@@ -2616,6 +2852,18 @@ msgstr ""
 msgid "مدیریت برگه‌ها"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:298 inc/Admin/ThemeOptions/OptionsPage.php:209
+msgid "مدیریت دسته‌بندی ویژگی‌ها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:541
+msgid "مدیریت دسته‌ها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:681
+msgid "مدیریت ویژگی‌ها"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/OptionsPage.php:204
 msgid "مدیریت ویژگی‌های ووکامرس"
 msgstr ""
@@ -2624,7 +2872,7 @@ msgstr ""
 msgid "مدیریت کارمندان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:59
+#: inc/Admin/ThemeOptions/Swatches.php:68
 msgid "مربع"
 msgstr ""
 
@@ -2744,7 +2992,7 @@ msgstr ""
 msgid "مشخصات فنی"
 msgstr ""
 
-#: woocommerce/single-product.php:131
+#: woocommerce/single-product.php:150
 msgid "مشخصاتی ثبت نشده است."
 msgstr ""
 
@@ -2784,7 +3032,7 @@ msgstr ""
 msgid "مقاله‌ای پیدا نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:68 inc/Admin/ThemeOptions/OptionsSchema.php:737 inc/Catalog/Storefront.php:181 inc/Catalog/Storefront.php:195 inc/Navigation/DefaultMegaMenu.php:607 inc/UI/paths.php:7 page-templates/template-daily-price.php:37 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:41
+#: inc/Admin/ThemeOptions/FrameSchema.php:68 inc/Admin/ThemeOptions/OptionsSchema.php:737 inc/Catalog/Storefront.php:190 inc/Catalog/Storefront.php:204 inc/Navigation/DefaultMegaMenu.php:607 inc/UI/paths.php:7 page-templates/template-daily-price.php:37 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:41
 msgid "مقایسه"
 msgstr ""
 
@@ -2992,7 +3240,7 @@ msgstr ""
 msgid "نام دقیق مقدار یا نامک آن"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:112
+#: inc/Admin/ThemeOptions/Swatches.php:121
 msgid "نام دقیق ویژگی اختصاصی (در حالت اختصاصی)"
 msgstr ""
 
@@ -3040,6 +3288,10 @@ msgstr ""
 msgid "نام نمایشی فونت (مثلاً ایران‌سنس)"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:202 inc/Admin/MetaBoxes/AttributeGroups.php:498
+msgid "نام همه دسته‌ها باید تکمیل شود."
+msgstr ""
+
 #: template-parts/service/customer.php:159
 msgid "نام و نام خانوادگی"
 msgstr ""
@@ -3052,7 +3304,7 @@ msgstr ""
 msgid "نام کوتاه کارت • پیش‌فرض از عنوان محصول"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:211 inc/Catalog/Storefront.php:207 page-templates/template-categories.php:119 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:170 template-parts/catalog/product-card.php:198
+#: inc/Catalog/ProductAdapter.php:211 inc/Catalog/Storefront.php:216 page-templates/template-categories.php:119 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:170 template-parts/catalog/product-card.php:198
 msgid "ناموجود"
 msgstr ""
 
@@ -3120,7 +3372,7 @@ msgstr ""
 msgid "نقره‌ای"
 msgstr ""
 
-#: inc/Admin/Fields.php:152
+#: inc/Admin/Fields.php:157
 msgid "نقشه فروشگاه"
 msgstr ""
 
@@ -3132,7 +3384,7 @@ msgstr ""
 msgid "نمایش"
 msgstr ""
 
-#: woocommerce/single-product.php:44
+#: woocommerce/single-product.php:48
 msgid "نمایش تصویر محصول"
 msgstr ""
 
@@ -3156,7 +3408,7 @@ msgstr ""
 msgid "نمایش نام کنار لوگو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:77
+#: inc/Admin/ThemeOptions/Swatches.php:86
 msgid "نمایش وضعیت با انتخاب"
 msgstr ""
 
@@ -3172,7 +3424,7 @@ msgstr ""
 msgid "نمایشگر اولد و امولد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:169
+#: inc/Admin/ThemeOptions/Swatches.php:178
 msgid "نمونه رنگ و تصویر جم استور"
 msgstr ""
 
@@ -3200,15 +3452,15 @@ msgstr ""
 msgid "نوتو کوفی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:116
+#: inc/Admin/ThemeOptions/Swatches.php:125
 msgid "نوع نمایش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:104
+#: inc/Admin/ThemeOptions/Swatches.php:113
 msgid "نوع نمایش هر ویژگی • اولین قانون منطبق اعمال می‌شود"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:48
+#: inc/Admin/ThemeOptions/Swatches.php:57
 msgid "نوع پیش‌فرض انتخاب ویژگی"
 msgstr ""
 
@@ -3288,6 +3540,10 @@ msgstr ""
 msgid "همه برندها"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:204 inc/Admin/MetaBoxes/AttributeGroups.php:666
+msgid "همه تغییرات ذخیره شده است"
+msgstr ""
+
 #: inc/Navigation/DefaultMegaMenu.php:835 inc/Navigation/DefaultMegaMenu.php:878 inc/Setup/Permalinks.php:13 page-templates/template-categories.php:2 template-parts/navigation/desktop-megamenu.php:24
 msgid "همه دسته‌بندی‌ها"
 msgstr ""
@@ -3320,6 +3576,18 @@ msgstr ""
 msgid "همه مک‌بوک‌ها"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:687
+msgid "همه ویژگی‌ها"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:189
+msgid "همه ویژگی‌ها دسته‌بندی شده‌اند."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:216
+msgid "همه ویژگی‌های دسته «%s» از قبل روی این محصول ثبت شده‌اند."
+msgstr ""
+
 #: inc/Navigation/DefaultMegaMenu.php:23 inc/Navigation/DefaultMegaMenu.php:645
 msgid "همه گوشی‌های موبایل"
 msgstr ""
@@ -3344,6 +3612,14 @@ msgstr ""
 msgid "هنوز محصولی نشان نکرده‌اید"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:564
+msgid "هنوز هیچ دسته ویژگی ساخته نشده است."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:186
+msgid "هنوز ویژگی‌ای به این دسته اضافه نشده است. از ستون کناری کلیک کنید یا ویژگی را به اینجا بکشید."
+msgstr ""
+
 #: inc/Navigation/DefaultMegaMenu.php:66
 msgid "هواوی | Huawei"
 msgstr ""
@@ -3352,7 +3628,11 @@ msgstr ""
 msgid "هویت و تنظیمات عمومی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:272
+#: inc/Admin/MetaBoxes/AttributeGroups.php:187
+msgid "هیچ دسته‌بندی ویژگی تعریف نشده است. روی «دسته ویژگی جدید» کلیک کنید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:275
 msgid "هیچ فایل فونتی ارسال نشده است."
 msgstr ""
 
@@ -3400,6 +3680,10 @@ msgstr ""
 msgid "وزیرمتن"
 msgstr ""
 
+#: inc/Admin/MetaBoxes/AttributeGroups.php:579
+msgid "ووکامرس فعال نیست."
+msgstr ""
+
 #: template-parts/catalog/showcase.php:27
 msgid "ویترین"
 msgstr ""
@@ -3408,7 +3692,7 @@ msgstr ""
 msgid "ویرایش طرح ویژه برگه‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:210
+#: inc/Admin/ThemeOptions/OptionsPage.php:217
 msgid "ویرایش فهرست‌های وردپرس"
 msgstr ""
 
@@ -3416,20 +3700,44 @@ msgstr ""
 msgid "ویژه"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:59
+#: inc/Admin/MetaBoxes/AttributeGroups.php:182 inc/Admin/MetaBoxes/ProductMetaBox.php:59
 msgid "ویژگی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:110
+#: inc/Admin/ThemeOptions/Swatches.php:119
 msgid "ویژگی اختصاصی محصول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:108
+#: inc/Admin/MetaBoxes/AttributeGroups.php:185
+msgid "ویژگی بدون دسته"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:184
+msgid "ویژگی دسته‌بندی‌شده"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/Swatches.php:117
 msgid "ویژگی سراسری ووکامرس"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:188
+msgid "ویژگی مطابق جستجو پیدا نشد."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:259
 msgid "ویژگی‌های اصلی"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:243
+msgid "ویژگی‌های محصول"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:680 inc/Admin/ThemeOptions/OptionsPage.php:210
+msgid "ویژگی‌های ووکامرس"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:658
+msgid "ویژگی‌های ووکامرس را در گروه‌های مرتب (مثل طراحی بدنه، صفحه‌نمایش، پردازنده، حافظه) دسته‌بندی و مرتب‌سازی کنید. در ویرایش هر محصول می‌توانید با یک کلیک کل ویژگی‌های یک دسته را اضافه کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:289
@@ -3540,7 +3848,7 @@ msgstr ""
 msgid "پشتیبان بگیرید، تنظیمات را بازیابی کنید و ایندکس کاتالوگ را بازسازی کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:109
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:112
 msgid "پشتیبان ناقص است."
 msgstr ""
 
@@ -3756,7 +4064,7 @@ msgstr ""
 msgid "کنترل کامل فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:67
+#: inc/Admin/ThemeOptions/Swatches.php:76
 msgid "کوچک"
 msgstr ""
 
@@ -3796,7 +4104,7 @@ msgstr ""
 msgid "کیف‌پول"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:48 template-parts/ui/specs.php:2 woocommerce/single-product.php:139
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:48 template-parts/ui/specs.php:6 woocommerce/single-product.php:158
 msgid "گارانتی"
 msgstr ""
 
@@ -3822,6 +4130,10 @@ msgstr ""
 
 #: inc/Admin/MetaBoxes/ProductMetaBox.php:56
 msgid "گروه مشخصات"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:297
+msgid "گروه نمایشی این ویژگی در مشخصات فنی محصول."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsSchema.php:283
@@ -3860,7 +4172,7 @@ msgstr ""
 msgid "گواهی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Swatches.php:58
+#: inc/Admin/ThemeOptions/Swatches.php:67
 msgid "گوشه گرد"
 msgstr ""
 
@@ -3894,6 +4206,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/CustomFonts.php:429
 msgid "یک افزونهٔ سرور آپلود فایل فونت را متوقف کرد."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:211
+msgid "یک دسته ویژگی را انتخاب کنید."
 msgstr ""
 
 #: inc/Navigation/DefaultMegaMenu.php:107 inc/Navigation/DefaultMegaMenu.php:531
@@ -3934,4 +4250,8 @@ msgstr ""
 
 #: inc/Setup/ThemeUpdater.php:423
 msgid "—"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:546
+msgid "— انتخاب دسته ویژگی —"
 msgstr ""

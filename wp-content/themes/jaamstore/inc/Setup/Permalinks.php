@@ -114,7 +114,7 @@ final class Permalinks {
 			return;
 		}
 		$slug = trim( substr( $path, strlen( $base ) ), '/' );
-		$key  = array_search( $slug, self::ALIASES, true );
+		$key  = in_array( $slug, array( 'تماس-با-ما', 'contact-us' ), true ) ? 'contact' : array_search( $slug, self::ALIASES, true );
 		if ( ! in_array( $key, array( 'compare', 'blog', 'faq', 'contact' ), true ) ) {
 			return;
 		}
@@ -131,8 +131,9 @@ final class Permalinks {
 		if ( ! is_404() || ! in_array( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ), array( 'get', 'head' ), true ) ) {
 			return;
 		}
-		$key = self::route( $wp->request );
-		$url = $key ? jaam_page_url( $key ) : '';
+		$request_slug = trim( rawurldecode( $wp->request ), '/' );
+		$key          = in_array( $request_slug, array( 'تماس-با-ما', 'contact-us' ), true ) ? 'contact' : self::route( $wp->request );
+		$url          = $key ? jaam_page_url( $key ) : '';
 		if ( $url ) {
 			$target = rawurldecode( (string) wp_parse_url( $url, PHP_URL_PATH ) );
 			if ( untrailingslashit( $target ) !== untrailingslashit( rawurldecode( wp_parse_url( home_url( '/' . $wp->request ), PHP_URL_PATH ) ) ) ) {

@@ -97,6 +97,7 @@ parse_str( (string) wp_parse_url( $base, PHP_URL_QUERY ), $routing );
 foreach ( $routing + array(
 	'q'        => $search_phrase,
 	'category' => Shop::input( 'category' ),
+	'on_sale'  => Shop::input( 'on_sale' ),
 	'view'     => $list ? 'list' : 'grid',
 ) as $key => $value ) {
 	if ( $value && is_scalar( $value ) ) {

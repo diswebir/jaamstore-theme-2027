@@ -30,6 +30,20 @@ final class Orders {
 			'wc_order_statuses',
 			static fn( $statuses ) => $statuses + array( 'wc-jaam-call' => __( 'در انتظار تماس و تأیید', 'jaamstore' ) ),
 		);
+		add_filter(
+			'woocommerce_account_menu_items',
+			static function ( array $items ): array {
+				$orders = jaam_settings( 'orders' );
+				if ( empty( $orders['account_downloads'] ) ) {
+					unset( $items['downloads'] );
+				}
+				if ( isset( $items['customer-logout'] ) ) {
+					$items['customer-logout'] = __( 'خروج از حساب', 'jaamstore' );
+				}
+				return $items;
+			},
+			20
+		);
 		add_action(
 			'rest_api_init',
 			static function () {

@@ -142,21 +142,25 @@ final class Shell {
 			return function_exists( 'mb_strtolower' ) ? mb_strtolower( $trimmed, 'UTF-8' ) : strtolower( $trimmed );
 		};
 
-		$shop_url    = MegaMenuResolver::route( 'shop' );
-		$blog_url    = MegaMenuResolver::route( 'blog' );
-		$cats_url    = MegaMenuResolver::route( 'categories' );
-		$daily_url   = MegaMenuResolver::route( 'daily-price' );
-		$compare_url = MegaMenuResolver::route( 'compare' );
-		$shop_norm   = $normalize( $shop_url );
-		$blog_norm   = $normalize( $blog_url );
-		$cats_norm   = $normalize( $cats_url );
-		$daily_norm  = $normalize( $daily_url );
-		$cmp_norm    = $normalize( $compare_url );
-		$blog_path   = $normalize( (string) wp_parse_url( $blog_url, PHP_URL_PATH ) );
+		$shop_url     = MegaMenuResolver::route( 'shop' );
+		$blog_url     = MegaMenuResolver::route( 'blog' );
+		$cats_url     = MegaMenuResolver::route( 'categories' );
+		$daily_url    = MegaMenuResolver::route( 'daily-price' );
+		$compare_url  = MegaMenuResolver::route( 'compare' );
+		$contact_url  = MegaMenuResolver::route( 'contact' );
+		$shop_norm    = $normalize( $shop_url );
+		$blog_norm    = $normalize( $blog_url );
+		$cats_norm    = $normalize( $cats_url );
+		$daily_norm   = $normalize( $daily_url );
+		$cmp_norm     = $normalize( $compare_url );
+		$contact_norm = $normalize( $contact_url );
+		$blog_path    = $normalize( (string) wp_parse_url( $blog_url, PHP_URL_PATH ) );
+		$contact_path = $normalize( (string) wp_parse_url( $contact_url, PHP_URL_PATH ) );
 
-		$product_groups = array();
-		$journal_groups = array();
-		$bar_group_urls = array();
+		$product_groups  = array();
+		$journal_groups  = array();
+		$trailing_groups = array();
+		$bar_group_urls  = array();
 		foreach ( $groups as $i => $group ) {
 			if ( array_key_exists( 'in_bar', $group ) && ! $group['in_bar'] ) {
 				continue;
@@ -165,7 +169,9 @@ final class Shell {
 			if ( '' !== $group_url ) {
 				$bar_group_urls[ $normalize( $group_url ) ] = true;
 			}
-			if ( 'journal' === ( $group['mode'] ?? '' ) || 'promo-journal' === ( $group['style'] ?? '' ) || $normalize( $group_url ) === $blog_norm ) {
+			if ( 'promo-support' === ( $group['style'] ?? '' ) || $normalize( $group_url ) === $contact_norm ) {
+				$trailing_groups[ $i ] = $group;
+			} elseif ( 'journal' === ( $group['mode'] ?? '' ) || 'promo-journal' === ( $group['style'] ?? '' ) || $normalize( $group_url ) === $blog_norm ) {
 				$journal_groups[ $i ] = $group;
 			} else {
 				$product_groups[ $i ] = $group;
@@ -216,7 +222,8 @@ final class Shell {
 			if (
 				$url_norm === $cats_norm ||
 				isset( $bar_group_urls[ $url_norm ] ) ||
-				( $journal_groups && ( $url_norm === $blog_norm || in_array( $path, array( $blog_path, '/blog', '/وبلاگ' ), true ) ) )
+				( $journal_groups && ( $url_norm === $blog_norm || in_array( $path, array( $blog_path, '/blog', '/وبلاگ' ), true ) ) ) ||
+				( $trailing_groups && ( $url_norm === $contact_norm || in_array( $path, array( $contact_path, '/contact', '/contact-us', '/ارتباط-با-ما', '/تماس-با-ما' ), true ) ) )
 			) {
 				continue;
 			}
@@ -268,6 +275,9 @@ final class Shell {
 			$render_link( $row );
 		}
 		foreach ( $journal_groups as $i => $group ) {
+			$render_group( (int) $i, $group );
+		}
+		foreach ( $trailing_groups as $i => $group ) {
 			$render_group( (int) $i, $group );
 		}
 	}

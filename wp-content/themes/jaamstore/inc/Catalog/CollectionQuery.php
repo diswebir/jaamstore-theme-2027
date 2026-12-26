@@ -81,6 +81,10 @@ final class CollectionQuery {
 			'type' => 'integer',
 			'enum' => array( 0, 1 ),
 		);
+		$args['on_sale']            = array(
+			'type' => 'integer',
+			'enum' => array( 0, 1 ),
+		);
 		$args['sort']               = array(
 			'type' => 'string',
 			'enum' => self::SORTS,
@@ -114,6 +118,7 @@ final class CollectionQuery {
 				'min',
 				'max',
 				'available',
+				'on_sale',
 				'sort',
 				'limit',
 				'page',
@@ -212,6 +217,22 @@ final class CollectionQuery {
 		}
 		if ( '1' === $p['available'] || $p['min'] || $p['max'] ) {
 			$sql['where'] .= ' AND jc.can_order=1';
+		}
+		if ( '1' === ( $p['on_sale'] ?? '' ) && function_exists( 'wc_get_product_ids_on_sale' ) ) {
+			$sale_ids = array();
+			foreach ( wc_get_product_ids_on_sale() as $raw_id ) {
+				$parent_id  = wp_get_post_parent_id( (int) $raw_id );
+				$sale_ids[] = $parent_id ? $parent_id : (int) $raw_id;
+			}
+			$sale_ids = array_values( array_unique( array_filter( $sale_ids ) ) );
+			if ( $sale_ids ) {
+				$sql['where'] .= $wpdb->prepare(
+					' AND %i.ID IN (' . implode( ',', array_fill( 0, count( $sale_ids ), '%d' ) ) . ')',
+					array_merge( array( $wpdb->posts ), $sale_ids ),
+				);
+			} else {
+				$sql['where'] .= ' AND 1=0';
+			}
 		}
 		if ( $p['min'] ) {
 			$sql['where'] .= $wpdb->prepare( ' AND jc.price >= %d', $p['min'] );

@@ -512,6 +512,9 @@
 .menu-promo.promo-journal {
   background: linear-gradient(160deg, #f5eeff, #d7c6fa);
 }
+.menu-promo.promo-support {
+  background: linear-gradient(160deg, #e7fbf4, #bae8d7);
+}
 .menu-promo img {
   height: 120px;
   width: 90%;

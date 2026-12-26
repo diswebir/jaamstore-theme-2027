@@ -53,17 +53,20 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 			<span class="account-card-arrow"><?php echo wp_kses( Icons::get( 'chevron-left', 18 ), \JaamStore\UI\Icons::allowed() ); ?></span>
 		</a>
 	<?php endforeach; ?></div>
-	<div class="account-woo"><?php echo do_shortcode( '[woocommerce_my_account]' ); ?></div>
 	<?php
-	if ( $current_user && ! is_wc_endpoint_url() ) :
-		$history = wc_get_orders(
-			array(
-				'customer_id' => get_current_user_id(),
-				'limit'       => 5,
-				'paginate'    => true,
-			)
-		);
-		if ( $history->orders ) :
+	$render_account_orders = null;
+	if ( $current_user && ! is_wc_endpoint_url() ) {
+		$render_account_orders = static function () {
+			$history = wc_get_orders(
+				array(
+					'customer_id' => get_current_user_id(),
+					'limit'       => 5,
+					'paginate'    => true,
+				)
+			);
+			if ( ! $history->orders ) {
+				return;
+			}
 			?>
 	<div class="account-orders">
 		<div class="account-orders-head">
@@ -87,8 +90,15 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 			?>
 	</div>
 			<?php
-		endif;
-	endif;
+		};
+		add_action( 'woocommerce_account_dashboard', $render_account_orders );
+	}
+	?>
+	<div class="account-woo"><?php echo do_shortcode( '[woocommerce_my_account]' ); ?></div>
+	<?php
+	if ( $render_account_orders ) {
+		remove_action( 'woocommerce_account_dashboard', $render_account_orders );
+	}
 	?>
 	<div class="account-support"><?php JaamStore\Navigation\Shell::support(); ?></div>
 </section>

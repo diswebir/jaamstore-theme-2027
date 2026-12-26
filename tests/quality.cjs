@@ -110,3 +110,92 @@ assert.equal(qb('.jaam-selected-value').hidden,true);
 assert.equal(qb('.reset_variations').hidden,true);
 buyWin.close();
 console.log('Compact buy-box swatches, active label, tooltip, native select fallback and reset OK');
+// Proposal 1: middle-column picker panel with swatch circles, option chips, mirror select, and compact buy-box.
+const {window:midWin} = new JSDOM(`<div class="detail-layout" data-variant-layout="middle">
+<section class="detail-main"><div class="jaam-variant-slot" data-variant-slot hidden></div></section>
+<aside class="summary buy-box"><div class="price">base</div>
+<div class="jaam-color-data" data-key="pa_color"></div>
+<form class="variations_form"><table class="variations"><tbody>
+<tr><th class="label"><label for="m_color">رنگ بندی</label></th><td class="value"><select id="m_color" name="attribute_pa_color"><option value="">choose</option><option value="black" selected>(مشکی)Black</option><option value="blue">Mist Blue(آبی)</option></select></td></tr>
+<tr><th class="label"><label for="m_storage">حافظه</label></th><td class="value"><select id="m_storage" name="attribute_pa_storage"><option value="">choose</option><option value="64" selected>۶۴ گیگ</option><option value="128">۱۲۸ گیگ</option></select></td></tr>
+<tr><th class="label"><label for="m_warranty">گارانتی</label></th><td class="value"><select id="m_warranty" name="attribute_pa_warranty"><option value="">choose</option><option value="co" selected>شرکتی</option><option value="gold">طلایی</option></select></td></tr>
+</tbody></table><input name="variation_id"><div class="single_variation"></div><button class="single_add_to_cart_button"></button><a class="reset_variations">پاک کردن</a></form></aside></div>`,{runScripts:'outside-only'});
+const qm = q=>midWin.document.querySelector(q);
+qm('.jaam-color-data').dataset.colors=JSON.stringify([{title:'(مشکی)Black',color:'#242630'},{title:'Mist Blue(آبی)',color:'#89bde5'}]);
+qm('.jaam-color-data').dataset.config=JSON.stringify({layout:'middle',default:'auto',shape:'round',size:'medium',stock:'show',summary:true,clear:true,attributes:{
+  attribute_pa_color:{kind:'auto',label:'رنگ بندی',options:{}},
+  attribute_pa_storage:{kind:'auto',label:'حافظه',options:{}},
+  attribute_pa_warranty:{kind:'select',label:'گارانتی',options:{}}
+}});
+qm('form').dataset.product_variations=JSON.stringify([
+  {...variant,attributes:{attribute_pa_color:'black',attribute_pa_storage:'64',attribute_pa_warranty:'co'},variation_id:201,price_html:'38M',is_in_stock:true},
+  {...variant,attributes:{attribute_pa_color:'blue',attribute_pa_storage:'128',attribute_pa_warranty:'gold'},variation_id:202,price_html:'42M',is_in_stock:true},
+  {...variant,attributes:{attribute_pa_color:'black',attribute_pa_storage:'128',attribute_pa_warranty:'co'},variation_id:203,price_html:'41M',is_in_stock:true}
+]);
+midWin.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/variations.js','utf8'));
+assert.equal(qm('[data-variant-slot]').hidden,false,'middle variant slot becomes visible');
+assert.equal(qm('.buy-box table.variations').classList.contains('is-mirrored'),true,'buy-box table hidden when mirrored');
+assert.equal(qm('.buy-box .reset_variations').hidden,true,'buy-box reset hidden when mirrored');
+assert.equal(qm('.jaam-picker-panel .color-options.has-swatches button').classList.contains('is-swatch-only'),true);
+assert.equal(qm('.jaam-picker-panel .color-options.is-chips button').getAttribute('aria-pressed'),'true');
+assert.equal(qm('.jaam-picker-panel .jaam-compact-select').value,'co','mirror select reflects native value');
+assert.equal(qm('[name=variation_id]').value,'201');
+assert.equal(qm('.price').textContent,'38M');
+qm('.jaam-picker-panel .color-options.is-chips button:last-child').click();
+assert.equal(qm('[name=attribute_pa_storage]').value,'128');
+assert.equal(qm('[name=variation_id]').value,'203');
+assert.equal(qm('.price').textContent,'41M');
+const mirror = qm('.jaam-picker-panel .jaam-compact-select');
+mirror.value='gold';
+mirror.dispatchEvent(new midWin.Event('change',{bubbles:true}));
+assert.equal(qm('[name=attribute_pa_warranty]').value,'gold');
+qm('.jaam-picker-panel .color-options.has-swatches button:last-child').click();
+assert.equal(qm('[name=attribute_pa_color]').value,'blue');
+assert.equal(qm('[name=variation_id]').value,'202');
+assert.equal(qm('.price').textContent,'42M');
+assert.equal(mirror.hasAttribute('required'),false,'mirror select must not carry required');
+assert.equal(mirror.hasAttribute('data-attribute_name'),false,'mirror select must not copy data-attribute_name');
+qm('.jaam-picker-reset').click();
+assert.equal(qm('[name=variation_id]').value,'0');
+assert.equal(qm('.price').textContent,'base');
+assert.equal(qm('.jaam-picker-reset').hidden,true);
+midWin.close();
+// Empty option selects must not leave a ghost picker panel, and img.onerror must keep data-tip cleared on update().
+const {window:edgeWin} = new JSDOM(`<div class="detail-layout" data-variant-layout="middle">
+<section class="detail-main"><div class="jaam-variant-slot" data-variant-slot hidden></div></section>
+<aside class="summary buy-box"><div class="price">base</div><div class="jaam-color-data"></div>
+<form class="variations_form"><table class="variations"><tbody>
+<tr><th class="label"><label>خالی:</label></th><td class="value"><select name="attribute_pa_empty"><option value="">choose</option></select></td></tr>
+</tbody></table><input name="variation_id"><div class="single_variation"></div><button class="single_add_to_cart_button"></button><a class="reset_variations">پاک کردن</a></form></aside></div>`,{runScripts:'outside-only'});
+edgeWin.document.querySelector('.jaam-color-data').dataset.config=JSON.stringify({layout:'middle',stock:'show',attributes:{attribute_pa_empty:{kind:'auto',label:'خالی:',options:{}}}});
+edgeWin.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/variations.js','utf8'));
+assert.equal(edgeWin.document.querySelector('[data-variant-slot]').hidden,true,'empty select leaves slot hidden');
+assert.equal(edgeWin.document.querySelector('.buy-box table.variations').classList.contains('is-mirrored'),false);
+edgeWin.close();
+const {window:imgWin} = new JSDOM(`<div class="detail-layout" data-variant-layout="middle">
+<section class="detail-main"><div class="jaam-variant-slot" data-variant-slot hidden></div></section>
+<aside class="summary buy-box"><div class="price">base</div><div class="jaam-color-data"></div>
+<form class="variations_form"><table class="variations"><tbody>
+<tr><th class="label"><label>بافت:</label></th><td class="value"><select name="attribute_pa_tex"><option value="">choose</option><option value="leather">چرم</option></select></td></tr>
+<tr><th class="label"><label>سایز:</label></th><td class="value"><select name="attribute_pa_sz"><option value="">choose</option><option value="xl">XL</option></select></td></tr>
+</tbody></table><input name="variation_id"><input name="quantity" value="1"><div class="single_variation"></div><button class="single_add_to_cart_button"></button><a class="reset_variations">پاک کردن</a></form></aside></div>`,{runScripts:'outside-only'});
+const qi = q=>imgWin.document.querySelector(q);
+qi('.jaam-color-data').dataset.config=JSON.stringify({layout:'middle',stock:'show',clear:true,attributes:{
+  attribute_pa_tex:{kind:'image',label:'بافت:',options:{leather:{image:'/missing.webp'}}},
+  attribute_pa_sz:{kind:'label',label:'سایز:',options:{}}
+}});
+qi('form').dataset.product_variations=JSON.stringify([{...variant,attributes:{attribute_pa_tex:'leather',attribute_pa_sz:'xl'},variation_id:301}]);
+imgWin.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/variations.js','utf8'));
+assert.equal(qi('.jaam-picker-label').textContent,'بافت','trailing colon stripped');
+qi('.jaam-picker-panel img').dispatchEvent(new imgWin.Event('error'));
+const texBtn = qi('.jaam-picker-panel .color-options button');
+assert.equal(texBtn.classList.contains('is-swatch-only'),false);
+assert.equal(texBtn.hasAttribute('data-tip'),false);
+texBtn.click();
+assert.equal(texBtn.hasAttribute('data-tip'),false,'update() must not re-add data-tip after image error');
+let imgQtyChanged = false;
+qi('[name=quantity]').addEventListener('change',()=>{imgQtyChanged=true;});
+qi('.jaam-picker-reset').click();
+assert.equal(imgQtyChanged,true,'panelReset notifies quantity stepper');
+imgWin.close();
+console.log('Middle-column picker panel (Proposal 1), chips, mirror select, empty guard, img.onerror tip, reset qty sync OK');

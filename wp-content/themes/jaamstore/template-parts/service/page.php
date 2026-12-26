@@ -46,7 +46,12 @@ get_header(); ?>
 			$number  = \JaamStore\Meta::populated( $contact['mobile'] ) ?? $contact['phone'];
 			?>
 			<a class="contact-line" href="<?php echo esc_url( 'contact' === $args['service'] && $number ? 'tel:' . $number : Nav::route( 'contact' ) ); ?>">
-				<?php echo wp_kses( Icons::get( 'headset' ), \JaamStore\UI\Icons::allowed() ); ?><span><?php esc_html_e( 'نیاز به راهنمایی دارید؟ ارتباط با پشتیبانی', 'jaamstore' ); ?></span><?php echo wp_kses( Icons::get( 'chevron-left' ), \JaamStore\UI\Icons::allowed() ); ?>
+				<?php echo wp_kses( Icons::get( 'headset', 24 ), Icons::allowed() ); ?>
+				<div>
+					<strong><?php echo 'contact' === $args['service'] ? esc_html__( 'نیاز به مشاوره فوری قبل از خرید دارید؟', 'jaamstore' ) : esc_html__( 'نیاز به راهنمایی دارید؟', 'jaamstore' ); ?></strong>
+					<p><?php echo 'contact' === $args['service'] && $number ? esc_html__( 'مستقیم با واحد پشتیبانی و مشاوره جم استور تماس بگیرید:', 'jaamstore' ) . ' ' . esc_html( $number ) : esc_html__( 'با کارشناسان جم استور در ارتباط باشید.', 'jaamstore' ); ?></p>
+				</div>
+				<?php echo wp_kses( Icons::get( 'arrow-left', 20 ), Icons::allowed() ); ?>
 			</a>
 		</div>
 	</div>

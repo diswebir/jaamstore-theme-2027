@@ -432,6 +432,12 @@ if (config) {
     get data() {
       return data;
     },
+    get hydrated() {
+      return hydrated;
+    },
+    get loading() {
+      return loading;
+    },
   };
   window.addEventListener('storage', (e) => {
     if (e.key === key && e.newValue) {
@@ -500,6 +506,7 @@ if (config) {
     loading = true;
     sync(body).finally(() => {
       loading = false;
+      window.dispatchEvent(new CustomEvent('jaam:hydrated', { detail: { ok: hydrated } }));
       if (!hydrated && pending.length) {
         if (retry) hydrate(undefined, false);
         else pending.length = 0; // Never replay failed clicks during an unrelated later refresh.

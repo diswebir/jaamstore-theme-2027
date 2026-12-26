@@ -176,6 +176,237 @@ final class Storefront {
 		return $posts;
 	}
 	/**
+	 * Compute displayed available stock count for a simple or variable product.
+	 * For variable products, picks the highest managed stock quantity among in-stock variations.
+	 *
+	 * @return array{managed:bool,qty:int,in_stock:bool,label:string,is_low:bool,is_mid:bool}
+	 */
+	public static function stock_info( \WC_Product $product ): array {
+		$best_qty     = null;
+		$any_in_stock = false;
+		if ( $product->is_type( 'variable' ) ) {
+			/** @var \WC_Product_Variable $product */
+			foreach ( $product->get_children() as $child_id ) {
+				$variation = wc_get_product( $child_id );
+				if ( ! $variation || 'publish' !== $variation->get_status() || ! $variation->is_in_stock() ) {
+					continue;
+				}
+				$any_in_stock = true;
+				if ( $variation->managing_stock() ) {
+					$qty = $variation->get_stock_quantity();
+					if ( is_numeric( $qty ) && (int) $qty > 0 && ( null === $best_qty || (int) $qty > $best_qty ) ) {
+						$best_qty = (int) $qty;
+					}
+				}
+			}
+			if ( null === $best_qty && $product->is_in_stock() && $product->managing_stock() ) {
+				$parent_qty = $product->get_stock_quantity();
+				if ( is_numeric( $parent_qty ) && (int) $parent_qty > 0 ) {
+					$best_qty = (int) $parent_qty;
+				}
+			}
+			if ( ! $any_in_stock && ! $product->is_in_stock() ) {
+				return array(
+					'managed'  => false,
+					'qty'      => 0,
+					'in_stock' => false,
+					'label'    => __( 'ناموجود', 'jaamstore' ),
+					'is_low'   => true,
+					'is_mid'   => false,
+				);
+			}
+		} else {
+			if ( ! $product->is_in_stock() ) {
+				return array(
+					'managed'  => false,
+					'qty'      => 0,
+					'in_stock' => false,
+					'label'    => __( 'ناموجود', 'jaamstore' ),
+					'is_low'   => true,
+					'is_mid'   => false,
+				);
+			}
+			if ( $product->managing_stock() ) {
+				$qty = $product->get_stock_quantity();
+				if ( is_numeric( $qty ) && (int) $qty > 0 ) {
+					$best_qty = (int) $qty;
+				}
+			}
+		}
+		if ( null !== $best_qty ) {
+			return array(
+				'managed'  => true,
+				'qty'      => $best_qty,
+				'in_stock' => true,
+				'label'    => sprintf(
+					/* translators: %s: available stock quantity */
+					__( '%s عدد', 'jaamstore' ),
+					Normalizer::fa( (string) $best_qty )
+				),
+				'is_low'   => $best_qty <= 3,
+				'is_mid'   => $best_qty > 3 && $best_qty <= 7,
+			);
+		}
+		return array(
+			'managed'  => false,
+			'qty'      => 0,
+			'in_stock' => true,
+			'label'    => __( 'موجود', 'jaamstore' ),
+			'is_low'   => false,
+			'is_mid'   => false,
+		);
+	}
+
+	/**
+	 * Compute the highest discount percentage among active variations (or simple price).
+	 */
+	public static function discount_percent( \WC_Product $product, int $regular = 0, int $price = 0 ): int {
+		if ( $regular > $price && $price > 0 ) {
+			return (int) round( ( ( $regular - $price ) / $regular ) * 100 );
+		}
+		if ( $product->is_type( 'variable' ) ) {
+			/** @var \WC_Product_Variable $product */
+			$max = 0;
+			foreach ( $product->get_children() as $child_id ) {
+				$variation = wc_get_product( $child_id );
+				if ( ! $variation || 'publish' !== $variation->get_status() ) {
+					continue;
+				}
+				$reg  = (float) $variation->get_regular_price();
+				$sale = (float) $variation->get_sale_price();
+				if ( $reg > 0 && $sale > 0 && $sale < $reg ) {
+					$pct = (int) round( ( ( $reg - $sale ) / $reg ) * 100 );
+					if ( $pct > $max ) {
+						$max = $pct;
+					}
+				}
+			}
+			return $max;
+		}
+		$reg  = (float) $product->get_regular_price();
+		$sale = (float) $product->get_sale_price();
+		return ( $reg > 0 && $sale > 0 && $sale < $reg )
+			? (int) round( ( ( $reg - $sale ) / $reg ) * 100 )
+			: 0;
+	}
+
+	/**
+	 * Resolve discounted products for the homepage special offers showcase.
+	 *
+	 * @param array<string,mixed> $config
+	 * @return array<int,\WP_Post>
+	 */
+	public static function offers( array $config ): array {
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			return array();
+		}
+		$visibility  = wc_get_product_visibility_term_ids();
+		$include_oos = ! empty( $config['include_oos'] );
+		$exclude     = array( $visibility['exclude-from-catalog'] );
+		if ( ! $include_oos && ! empty( $visibility['outofstock'] ) ) {
+			$exclude[] = $visibility['outofstock'];
+		}
+		$tax = array(
+			array(
+				'taxonomy' => 'product_visibility',
+				'field'    => 'term_taxonomy_id',
+				'terms'    => array_values( array_filter( $exclude ) ),
+				'operator' => 'NOT IN',
+			),
+		);
+		if ( ! empty( $config['category'] ) ) {
+			$tax[] = array(
+				'taxonomy'         => 'product_cat',
+				'terms'            => array( (int) $config['category'] ),
+				'include_children' => true,
+			);
+		}
+		$count  = max( 1, min( 40, (int) ( $config['count'] ?? 12 ) ) );
+		$source = (string) ( $config['source'] ?? 'sale' );
+		$posts  = array();
+		if ( 'manual' === $source ) {
+			$ids = array_values( array_filter( array_map( 'absint', array_column( is_array( $config['products'] ?? null ) ? $config['products'] : array(), 'product' ) ) ) );
+			if ( $ids ) {
+				$posts = get_posts(
+					array(
+						'post_type'    => 'product',
+						'post_status'  => 'publish',
+						'has_password' => false,
+						'numberposts'  => $count,
+						'post__in'     => $ids,
+						'orderby'      => 'post__in',
+						'tax_query'    => $tax,
+					)
+				);
+			}
+		} else {
+			$raw_sale = wc_get_product_ids_on_sale();
+			$sale_ids = array();
+			foreach ( $raw_sale as $raw_id ) {
+				$parent_id  = wp_get_post_parent_id( (int) $raw_id );
+				$sale_ids[] = $parent_id ? $parent_id : (int) $raw_id;
+			}
+			$sale_ids = array_values( array_unique( array_filter( $sale_ids ) ) );
+			if ( $sale_ids ) {
+				$posts = get_posts(
+					array(
+						'post_type'    => 'product',
+						'post_status'  => 'publish',
+						'has_password' => false,
+						'numberposts'  => $count,
+						'post__in'     => $sale_ids,
+						'tax_query'    => $tax,
+					)
+				);
+				$rank  = array();
+				foreach ( $posts as $post ) {
+					$product = wc_get_product( $post->ID );
+					$offer   = $product ? ProductAdapter::offer( $product ) : array(
+						'mode'    => 'unavailable',
+						'regular' => 0,
+						'price'   => 0,
+					);
+					$tier    = match ( $offer['mode'] ) {
+						'buy'     => 2,
+						'inquiry' => 1,
+						default   => 0,
+					};
+					$pct               = $product ? self::discount_percent( $product, (int) $offer['regular'], (int) $offer['price'] ) : 0;
+					$rank[ $post->ID ] = array( $tier, $pct );
+				}
+				usort(
+					$posts,
+					static function ( \WP_Post $a, \WP_Post $b ) use ( $rank ): int {
+						$ra = $rank[ $a->ID ] ?? array( 0, 0 );
+						$rb = $rank[ $b->ID ] ?? array( 0, 0 );
+						if ( $ra[0] !== $rb[0] ) {
+							return $rb[0] <=> $ra[0];
+						}
+						if ( $ra[1] !== $rb[1] ) {
+							return $rb[1] <=> $ra[1];
+						}
+						return $b->ID <=> $a->ID;
+					}
+				);
+			}
+			if ( ! $posts && 'sale_or_latest' === $source ) {
+				$posts = self::products(
+					array(
+						'source'   => 'latest',
+						'category' => (int) ( $config['category'] ?? 0 ),
+						'count'    => $count,
+						'products' => array(),
+					)
+				);
+			}
+		}
+		if ( $posts ) {
+			ProductImages::prime( $posts );
+		}
+		return $posts;
+	}
+
+	/**
 	 * Render wishlist and comparison controls.
 	 *
 	 * @param array<string,mixed> $data

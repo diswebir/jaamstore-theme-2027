@@ -7,6 +7,28 @@ export function openModal(id) {
 
 document.addEventListener('click', event => {
   const target = event.target;
+  const copyBtn = target.closest('[data-copy]');
+  if (copyBtn) {
+    const value = copyBtn.dataset.copy;
+    if (!value) return;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(value).then(() => toast('کپی شد')).catch(() => toast('کپی انجام نشد'));
+    } else {
+      const area = document.createElement('textarea');
+      area.value = value;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      try {
+        toast(document.execCommand('copy') ? 'کپی شد' : 'کپی انجام نشد');
+      } catch {
+        toast('کپی انجام نشد');
+      }
+      area.remove();
+    }
+    return;
+  }
   const opener = target.closest('[data-modal-open]');
   if (opener) {
     event.preventDefault();

@@ -171,8 +171,9 @@ final class OptionsSchema {
 					'type'  => 'image',
 				),
 				'about'            => array(
-					'label' => __( 'درباره فروشگاه', 'jaamstore' ),
-					'type'  => 'area',
+					'label'   => __( 'درباره فروشگاه', 'jaamstore' ),
+					'type'    => 'area',
+					'initial' => __( 'فروشگاه آنلاین و حضوری تلفن همراه و لوازم جانبی در اصفهان. مشخصات گوشی‌ها را بررسی کنید، مدل‌ها را کنار هم بگذارید و برای خرید با ما در تماس باشید.', 'jaamstore' ),
 				),
 				'copyright'        => array(
 					'label'   => __( 'کپی‌رایت', 'jaamstore' ),
@@ -197,40 +198,64 @@ final class OptionsSchema {
 			),
 			'contact' => array(
 				'mobile'    => array(
-					'label' => __( 'موبایل مشاوره', 'jaamstore' ),
-					'type'  => 'tel',
+					'label'   => __( 'موبایل مشاوره', 'jaamstore' ),
+					'type'    => 'tel',
+					'initial' => '09138008763',
 				),
 				'phone'     => array(
-					'label' => __( 'تلفن دفتر فروش', 'jaamstore' ),
-					'type'  => 'tel',
+					'label'   => __( 'تلفن دفتر فروش', 'jaamstore' ),
+					'type'    => 'tel',
+					'initial' => '03132245500',
+				),
+				'phone_alt' => array(
+					'label'   => __( 'تلفن پشتیبانی دوم', 'jaamstore' ),
+					'type'    => 'tel',
+					'initial' => '03132245873',
 				),
 				'email'     => array(
-					'label' => __( 'ایمیل', 'jaamstore' ),
-					'type'  => 'email',
+					'label'   => __( 'ایمیل', 'jaamstore' ),
+					'type'    => 'email',
+					'initial' => 'hamrahjaam@gmail.com',
 				),
 				'address'   => array(
-					'label' => __( 'نشانی', 'jaamstore' ),
-					'type'  => 'area',
+					'label'   => __( 'نشانی', 'jaamstore' ),
+					'type'    => 'area',
+					'initial' => __( 'استان اصفهان، شهر اصفهان، خیابان فردوسی، جنب بانک صادرات، فروشگاه همراه جم (جم استور)، پلاک ۷۷', 'jaamstore' ),
 				),
 				'postal'    => array(
-					'label' => __( 'کد پستی', 'jaamstore' ),
-					'type'  => 'tel',
+					'label'   => __( 'کد پستی', 'jaamstore' ),
+					'type'    => 'tel',
+					'initial' => '8143713911',
+				),
+				'hours'     => array(
+					'label'   => __( 'ساعات کاری', 'jaamstore' ),
+					'type'    => 'area',
+					'initial' => __( 'شنبه تا پنج‌شنبه، ساعت ۱۰:۰۰ تا ۲۰:۰۰ (به‌جز تعطیلات رسمی)', 'jaamstore' ),
 				),
 				'map'       => array(
-					'label' => __( 'مسیریابی گوگل', 'jaamstore' ),
-					'type'  => 'url',
+					'label'   => __( 'مسیریابی گوگل', 'jaamstore' ),
+					'type'    => 'url',
+					'initial' => 'https://www.google.com/maps/search/?api=1&query=%D9%81%D8%B1%D9%88%D8%B4%DA%AF%D8%A7%D9%87+%D9%87%D9%85%D8%B1%D8%A7%D9%87+%D8%AC%D9%85+%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86+%D8%AE%DB%8C%D8%A7%D8%A8%D8%A7%D9%86+%D9%81%D8%B1%D8%AF%D9%88%D8%B3%DB%8C',
 				),
 				'instagram' => array(
-					'label' => __( 'اینستاگرام', 'jaamstore' ),
-					'type'  => 'url',
+					'label'   => __( 'اینستاگرام', 'jaamstore' ),
+					'type'    => 'url',
+					'initial' => 'https://www.instagram.com/jaamstore.ir',
+				),
+				'bale'      => array(
+					'label'   => __( 'بله', 'jaamstore' ),
+					'type'    => 'url',
+					'initial' => 'https://ble.ir/jaamstore',
 				),
 				'telegram'  => array(
-					'label' => __( 'تلگرام', 'jaamstore' ),
-					'type'  => 'url',
+					'label'   => __( 'تلگرام', 'jaamstore' ),
+					'type'    => 'url',
+					'initial' => 'https://t.me/hamrahjaam',
 				),
 				'whatsapp'  => array(
-					'label' => __( 'واتساپ', 'jaamstore' ),
-					'type'  => 'url',
+					'label'   => __( 'واتساپ', 'jaamstore' ),
+					'type'    => 'url',
+					'initial' => 'https://api.whatsapp.com/send?phone=989138008763',
 				),
 				'eitaa'     => array(
 					'label' => __( 'ایتا', 'jaamstore' ),
@@ -309,7 +334,7 @@ final class OptionsSchema {
 				),
 			),
 			'orders'  => array(
-				'mode'     => array(
+				'mode'              => array(
 					'label'   => __( 'روش ثبت سفارش', 'jaamstore' ),
 					'type'    => 'select',
 					'initial' => 'inquiry',
@@ -318,25 +343,30 @@ final class OptionsSchema {
 						'online'  => __( 'پرداخت آنلاین ووکامرس', 'jaamstore' ),
 					),
 				),
-				'guide'    => array(
+				'guide'             => array(
 					'label'   => __( 'راهنمای خرید', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'قبل از ثبت سفارش قیمت و موجودی را استعلام کنید.', 'jaamstore' ),
 				),
-				'shipping' => array(
+				'shipping'          => array(
 					'label'   => __( 'هزینه ارسال', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'هزینه ارسال هنگام تأیید سفارش اعلام می‌شود.', 'jaamstore' ),
 				),
-				'success'  => array(
+				'success'           => array(
 					'label'   => __( 'پیام موفقیت', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'درخواست شما با موفقیت ثبت شد.', 'jaamstore' ),
 				),
-				'tracking' => array(
+				'tracking'          => array(
 					'label'   => __( 'راهنمای پیگیری', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'کد پیگیری و شماره موبایل خود را وارد کنید.', 'jaamstore' ),
+				),
+				'account_downloads' => array(
+					'label'   => __( 'نمایش بخش دانلودها در حساب کاربری', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => false,
 				),
 			),
 		);
@@ -517,6 +547,7 @@ final class OptionsSchema {
 							'promo-mac'     => __( 'مک', 'jaamstore' ),
 							'promo-used'    => __( 'کارکرده', 'jaamstore' ),
 							'promo-journal' => __( 'مجله', 'jaamstore' ),
+							'promo-support' => __( 'پشتیبانی', 'jaamstore' ),
 						),
 					),
 					'target'    => array(
@@ -729,7 +760,95 @@ final class OptionsSchema {
 					),
 				),
 			),
-			'first'     => array( __( 'ریل اول', 'jaamstore' ), $rail( __( 'پیشنهادهای ویژه جم', 'jaamstore' ), 'zap' ) ),
+			'offers'    => array(
+				__( 'پیشنهادهای ویژه', 'jaamstore' ),
+				array(
+					'badge'       => array(
+						'label'   => __( 'برچسب بالای عنوان', 'jaamstore' ),
+						'type'    => 'text',
+						'initial' => __( 'فروش محدود', 'jaamstore' ),
+					),
+					'title'       => array(
+						'label'   => __( 'عنوان بخش', 'jaamstore' ),
+						'type'    => 'text',
+						'initial' => __( 'پیشنهادهای ویژه', 'jaamstore' ),
+					),
+					'subtitle'    => array(
+						'label'   => __( 'زیرعنوان', 'jaamstore' ),
+						'type'    => 'text',
+						'initial' => __( 'منتخب‌های تخفیف‌دار امروز با ضمانت اصالت و ارسال سریع', 'jaamstore' ),
+					),
+					'button'      => array(
+						'label'   => __( 'متن دکمه', 'jaamstore' ),
+						'type'    => 'text',
+						'initial' => __( 'مشاهده همه تخفیف‌ها', 'jaamstore' ),
+					),
+					'url'         => array(
+						'label' => __( 'لینک دکمه (خالی = محصولات تخفیف‌دار فروشگاه)', 'jaamstore' ),
+						'type'  => 'url',
+					),
+					'source'      => array(
+						'label'   => __( 'منبع محصولات', 'jaamstore' ),
+						'type'    => 'select',
+						'initial' => 'sale',
+						'rules'   => array(
+							'sale'           => __( 'خودکار (محصولات تخفیف‌دار)', 'jaamstore' ),
+							'sale_or_latest' => __( 'تخفیف‌دار و در صورت نبودن، جدیدترین موجود', 'jaamstore' ),
+							'manual'         => __( 'انتخاب دستی', 'jaamstore' ),
+						),
+					),
+					'category'    => array(
+						'label' => __( 'فقط از دسته (اختیاری)', 'jaamstore' ),
+						'type'  => 'product_cat',
+					),
+					'count'       => array(
+						'label'   => __( 'حداکثر تعداد محصول', 'jaamstore' ),
+						'type'    => 'count',
+						'initial' => 12,
+					),
+					'include_oos' => array(
+						'label'   => __( 'شامل محصولات تخفیف‌دار ناموجود', 'jaamstore' ),
+						'type'    => 'toggle',
+						'initial' => false,
+					),
+					'show_timer'  => array(
+						'label'   => __( 'نمایش شمارش معکوس', 'jaamstore' ),
+						'type'    => 'toggle',
+						'initial' => true,
+					),
+					'daily_timer' => array(
+						'label'   => __( 'شمارنده روزانه تا پایان شب (وقتی زمان پایان خالی است)', 'jaamstore' ),
+						'type'    => 'toggle',
+						'initial' => true,
+					),
+					'end_at'      => array(
+						'label' => __( 'زمان پایان شمارنده (مثال: 2026-12-31 23:59)', 'jaamstore' ),
+						'type'  => 'text',
+					),
+					'show_stock'  => array(
+						'label'   => __( 'نمایش تعداد موجود در انبار روی کارت‌ها', 'jaamstore' ),
+						'type'    => 'toggle',
+						'initial' => true,
+					),
+					'stock_cap'   => array(
+						'label'   => __( 'سقف نوار پیشرفت موجودی انبار', 'jaamstore' ),
+						'type'    => 'count',
+						'initial' => 15,
+					),
+					'products'    => array(
+						'label'   => __( 'کالاهای منتخب (برای حالت دستی)', 'jaamstore' ),
+						'type'    => 'rows',
+						'initial' => array(),
+						'rules'   => array(
+							'product' => array(
+								'label' => __( 'محصول', 'jaamstore' ),
+								'type'  => 'product',
+							),
+						),
+					),
+				),
+			),
+			'first'     => array( __( 'ریل اول', 'jaamstore' ), $rail( __( 'محصولات منتخب جم', 'jaamstore' ), 'zap' ) ),
 			'decisions' => array(
 				__( 'بنرهای تصمیم‌گیری', 'jaamstore' ),
 				array(

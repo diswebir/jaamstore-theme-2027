@@ -25,6 +25,8 @@ foreach ( $home as $section => $config ) :
 		}
 		$hero_rendered = true;
 		get_template_part( 'template-parts/catalog/showcase', null, $home );
+	elseif ( 'offers' === $section ) :
+		get_template_part( 'template-parts/catalog/special-offers', null, $config );
 	elseif ( 'first' === $section || 'second' === $section ) :
 		$janebi_term = taxonomy_exists( 'product_cat' ) ? get_term_by( 'slug', 'janebi', 'product_cat' ) : false;
 		if ( 'second' === $section && 0 === (int) $config['category'] && 'manual' !== $config['source'] && empty( $config['products'] ) && $janebi_term instanceof \WP_Term ) {

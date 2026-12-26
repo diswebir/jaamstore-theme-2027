@@ -20,7 +20,7 @@ elseif ( 'classic' === $frame['mode'] ) :
 				<a class="back-top" href="#jaam-top"><?php echo esc_html( jaam_label( 'general', 'back' ) ); ?></a><?php endif; ?>
 		</div>
 		<div class="footer-grid">
-			<div><p><?php echo nl2br( esc_html( $brand['about'] ) ); ?></p><a class="foot-address" href="<?php echo esc_url( JaamStore\Navigation\MegaMenuResolver::route( 'contact' ) ); ?>"><?php echo esc_html( \JaamStore\Meta::populated( trim( jaam_settings( 'contact' )['address'] ) ) ?? __( 'ارتباط با ما', 'jaamstore' ) ); ?></a></div>
+			<div><h3><?php echo esc_html__( 'درباره', 'jaamstore' ) . ' ' . esc_html( \JaamStore\Meta::populated( $brand['name'] ) ?? get_bloginfo( 'name' ) ); ?></h3><p><?php echo nl2br( esc_html( $brand['about'] ) ); ?></p><a class="foot-address" href="<?php echo esc_url( JaamStore\Navigation\MegaMenuResolver::route( 'contact' ) ); ?>"><?php echo wp_kses( JaamStore\UI\Icons::get( 'map-pin', 18 ), JaamStore\UI\Icons::allowed() ), esc_html( \JaamStore\Meta::populated( trim( jaam_settings( 'contact' )['address'] ) ) ?? __( 'ارتباط با ما', 'jaamstore' ) ); ?></a></div>
 			<?php
 			foreach ( array(
 				'footer_quick'   => jaam_label( 'general', 'quick' ),

@@ -433,27 +433,51 @@
 .tracking-support .support {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin-top: 18px;
-  padding: 15px 18px;
-  background: #f7f8fa;
+  padding: 13px 16px;
+  background: #fff;
   border: 1px solid var(--line);
   border-radius: 14px;
   font-size: 14px;
   color: var(--text);
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 .tracking-support .support:hover {
-  background: var(--cream);
+  background: #fffbed;
   border-color: #efdc8a;
 }
-.tracking-support .support b {
-  margin-right: auto;
-  font-size: 15px;
+.tracking-support .support > svg {
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: 11px;
+  background: var(--cream);
+  color: var(--ink);
+  flex: none;
+}
+.tracking-support .support > span {
+  display: inline;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.tracking-support .support > b {
+  margin-inline-start: auto;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--light);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
   white-space: nowrap;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.tracking-support .support:hover > b {
+  background: var(--yellow);
+  border-color: var(--yellow);
 }
 .tracking-result p {
   font-size: 14px;
@@ -632,6 +656,14 @@
   padding: 18px 22px;
   margin-top: 20px;
 }
+.account-woo .woocommerce-MyAccount-content .account-orders {
+  margin-top: 22px;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
 .account-orders-head {
   display: flex;
   align-items: center;
@@ -641,7 +673,8 @@
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
-.account-orders-head h2 {
+.account-orders-head h2,
+.account-woo .woocommerce-MyAccount-content .account-orders-head h2 {
   margin: 0;
   font-size: 16.5px;
   font-weight: 850;
@@ -1020,6 +1053,156 @@
   padding: 1px 7px;
   border-radius: 6px;
 }
+.account-woo .woocommerce-MyAccount-content > p:has(> mark.order-number) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 22px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fafbfc;
+  font-size: 13.5px;
+  line-height: 2;
+  color: var(--text);
+}
+.account-woo .woocommerce-MyAccount-content mark.order-number,
+.account-woo .woocommerce-MyAccount-content mark.order-date {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 9px;
+  border-radius: 8px;
+  line-height: 1.5;
+}
+.account-woo .woocommerce-MyAccount-content mark.order-status {
+  background: var(--cream);
+  border: 1px solid #f2dfa0;
+  color: #5c4b14;
+  padding: 2px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.account-woo .woocommerce-order-details__title {
+  margin: 0 0 12px;
+  font-size: 16.5px;
+  font-weight: 850;
+  color: var(--ink);
+}
+.account-woo .woocommerce-table--order-details {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0 0 22px;
+}
+.account-woo .woocommerce-table--order-details :is(thead th, tbody th, tbody td, tfoot th, tfoot td) {
+  padding: 14px 16px;
+}
+.account-woo .woocommerce-table--order-details :is(thead th:last-child, tbody td:last-child, tfoot td:last-child) {
+  text-align: end;
+  width: 34%;
+}
+.account-woo .woocommerce-table--order-details .woocommerce-table__product-name {
+  line-height: 1.75;
+}
+.account-woo .woocommerce-table--order-details .woocommerce-table__product-name > a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.account-woo .woocommerce-table--order-details .woocommerce-table__product-name > a:hover {
+  color: #7c6000;
+  text-decoration: underline;
+  text-decoration-color: var(--yellow);
+  text-underline-offset: 4px;
+}
+.account-woo .woocommerce-table--order-details .product-quantity {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  margin-inline-start: 6px;
+  border-radius: 999px;
+  background: var(--light);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+.account-woo .woocommerce-table--order-details .wc-item-meta {
+  list-style: none;
+  margin: 9px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.account-woo .woocommerce-table--order-details .wc-item-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--light);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.account-woo .woocommerce-table--order-details .wc-item-meta .wc-item-meta-label {
+  font-weight: 700;
+  color: var(--secondary);
+  margin: 0;
+}
+.account-woo .woocommerce-table--order-details .wc-item-meta p {
+  margin: 0;
+  display: inline;
+  color: var(--ink);
+  font-weight: 600;
+}
+.account-woo .woocommerce-table--order-details tfoot th {
+  font-weight: 600;
+  color: var(--secondary);
+  padding-block: 12px;
+}
+.account-woo .woocommerce-table--order-details tfoot td {
+  color: var(--ink);
+  font-weight: 700;
+  padding-block: 12px;
+}
+.account-woo .woocommerce-table--order-details .shipped_via {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+  white-space: normal;
+  line-height: 1.6;
+}
+.account-woo .woocommerce-table--order-details tfoot tr:last-child :is(th, td) {
+  background: #fffbed;
+  border-top: 1px solid #f2dfa0;
+  padding-block: 15px;
+}
+.account-woo .woocommerce-table--order-details tfoot tr:last-child th {
+  color: var(--ink);
+  font-weight: 850;
+  font-size: 14px;
+}
+.account-woo .woocommerce-table--order-details tfoot tr:last-child td {
+  font-size: 16px;
+  font-weight: 850;
+}
+.account-woo .woocommerce-table--order-details tfoot tr:last-child .woocommerce-Price-amount {
+  font-weight: 850;
+}
 .account-woo .shop_table {
   width: 100%;
   border-collapse: collapse;
@@ -1108,6 +1291,27 @@
   float: none;
   width: auto;
 }
+.account-woo .woocommerce-customer-details {
+  margin-top: 22px;
+  padding: 20px 22px;
+}
+.account-woo .woocommerce-columns--addresses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.account-woo .woocommerce-columns--addresses .woocommerce-column {
+  float: none;
+  width: auto;
+}
+.account-woo .woocommerce-column__title {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
 .account-woo .woocommerce-Address-title {
   display: flex;
   flex-wrap: wrap;
@@ -1138,16 +1342,24 @@
 }
 .account-woo .woocommerce-MyAccount-content address {
   font-style: normal;
+  font-size: 13.5px;
   line-height: 2;
   color: var(--text);
   margin: 0;
 }
-.account-woo .woocommerce-customer-details--phone {
+.account-woo .woocommerce-customer-details--phone,
+.account-woo .woocommerce-customer-details--email {
   margin: 8px 0 0;
   direction: ltr;
   text-align: right;
+  font-size: 13.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
+}
+.account-woo .woocommerce-customer-details--email {
+  font-weight: 600;
+  color: var(--secondary);
 }
 .account-woo .woocommerce-EditAccountForm,
 .account-woo .woocommerce-address-fields__field-wrapper {
@@ -1204,10 +1416,10 @@
 .account-support .support {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin-top: 20px;
-  padding: 15px 18px;
-  background: #f7f8fa;
+  padding: 13px 16px;
+  background: #fff;
   border: 1px solid var(--line);
   border-radius: 14px;
   font-size: 14px;
@@ -1215,14 +1427,40 @@
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 .account-support .support:hover {
-  background: var(--cream);
+  background: #fffbed;
   border-color: #efdc8a;
 }
-.account-support .support b {
-  margin-right: auto;
-  font-size: 15px;
+.account-support .support > svg {
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: 11px;
+  background: var(--cream);
+  color: var(--ink);
+  flex: none;
+}
+.account-support .support > span {
+  display: inline;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.account-support .support > b {
+  margin-inline-start: auto;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: var(--light);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
   white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.account-support .support:hover > b {
+  background: var(--yellow);
+  border-color: var(--yellow);
 }
 .account-external {
   font-size: 14px;
@@ -1455,8 +1693,15 @@
   }
   .account-woo #customer_login,
   .account-woo .woocommerce-EditAccountForm,
-  .account-woo .woocommerce-address-fields__field-wrapper {
+  .account-woo .woocommerce-address-fields__field-wrapper,
+  .account-woo .woocommerce-columns--addresses {
     grid-template-columns: 1fr;
+  }
+  .account-woo .woocommerce-table--order-details :is(thead th, tbody th, tbody td, tfoot th, tfoot td) {
+    padding: 11px 12px;
+  }
+  .account-woo .woocommerce-table--order-details :is(thead th:last-child, tbody td:last-child, tfoot td:last-child) {
+    width: auto;
   }
   .account-woo #customer_login > .u-column1,
   .account-woo #customer_login > .u-column2,

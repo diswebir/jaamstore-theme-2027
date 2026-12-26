@@ -347,6 +347,93 @@ final class DefaultMegaMenu {
 				'target'    => $url( '/blog/' ),
 				'columns'   => array(),
 			),
+			array(
+				'title'     => __( 'ارتباط با ما', 'jaamstore' ),
+				'icon'      => 'headset',
+				'in_bar'    => true,
+				'heading'   => __( 'صفحه تماس و ارتباط با ما', 'jaamstore' ),
+				'url'       => $url( '/' . rawurlencode( 'ارتباط-با-ما' ) . '/' ),
+				'mode'      => 'manual',
+				'badge'     => __( 'شعبه اصفهان', 'jaamstore' ),
+				'promo'     => __( 'مشاوره خرید و پشتیبانی', 'jaamstore' ),
+				'promo_cta' => __( 'مشاهده اطلاعات تماس', 'jaamstore' ),
+				'image'     => 'store/gear.webp',
+				'style'     => 'promo-support',
+				'target'    => $url( '/' . rawurlencode( 'ارتباط-با-ما' ) . '/' ),
+				'columns'   => array(
+					array(
+						'title' => __( 'راه‌های ارتباط مستقیم', 'jaamstore' ),
+						'links' => array(
+							array(
+								'title' => __( 'تماس و ارتباط با ما', 'jaamstore' ),
+								'url'   => $url( '/' . rawurlencode( 'ارتباط-با-ما' ) . '/' ),
+							),
+							array(
+								'title' => __( 'پشتیبانی: ۰۹۱۳-۸۰۰۸-۷۶۳', 'jaamstore' ),
+								'url'   => 'tel:09138008763',
+							),
+							array(
+								'title' => __( 'دفتر فروش: ۰۳۱۳-۲۲۴۵۵۰۰', 'jaamstore' ),
+								'url'   => 'tel:03132245500',
+							),
+							array(
+								'title' => __( 'پشتیبانی دوم: ۰۳۱۳-۲۲۴۵۸۷۳', 'jaamstore' ),
+								'url'   => 'tel:03132245873',
+							),
+							array(
+								'title' => 'hamrahjaam@gmail.com',
+								'url'   => 'mailto:hamrahjaam@gmail.com',
+							),
+						),
+					),
+					array(
+						'title' => __( 'خدمات مشتریان', 'jaamstore' ),
+						'links' => array(
+							array(
+								'title' => __( 'پیگیری سفارش', 'jaamstore' ),
+								'url'   => $url( '/tracing/' ),
+							),
+							array(
+								'title' => __( 'سوالات متداول', 'jaamstore' ),
+								'url'   => $url( '/' . rawurlencode( 'سوالات-متداول' ) . '/' ),
+							),
+							array(
+								'title' => __( 'قوانین و مقررات', 'jaamstore' ),
+								'url'   => $url( '/' . rawurlencode( 'قوانین-و-مقررات' ) . '/' ),
+							),
+							array(
+								'title' => __( 'مجوزهای فروشگاه', 'jaamstore' ),
+								'url'   => $url( '/licenses/' ),
+							),
+						),
+					),
+					array(
+						'title' => __( 'شبکه‌های اجتماعی و آدرس', 'jaamstore' ),
+						'links' => array(
+							array(
+								'title' => __( 'اینستاگرام (jaamstore.ir@)', 'jaamstore' ),
+								'url'   => 'https://www.instagram.com/jaamstore.ir',
+							),
+							array(
+								'title' => __( 'پیام‌رسان بله (jaamstore@)', 'jaamstore' ),
+								'url'   => 'https://ble.ir/jaamstore',
+							),
+							array(
+								'title' => __( 'تلگرام (hamrahjaam@)', 'jaamstore' ),
+								'url'   => 'https://t.me/hamrahjaam',
+							),
+							array(
+								'title' => __( 'واتساپ پشتیبانی', 'jaamstore' ),
+								'url'   => 'https://api.whatsapp.com/send?phone=989138008763',
+							),
+							array(
+								'title' => __( 'مسیریابی شعبه اصفهان', 'jaamstore' ),
+								'url'   => 'https://www.google.com/maps/search/?api=1&query=%D9%81%D8%B1%D9%88%D8%B4%DA%AF%D8%A7%D9%87+%D9%87%D9%85%D8%B1%D8%A7%D9%87+%D8%AC%D9%85+%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86+%D8%AE%DB%8C%D8%A7%D8%A8%D8%A7%D9%86+%D9%81%D8%B1%D8%AF%D9%88%D8%B3%DB%8C',
+							),
+						),
+					),
+				),
+			),
 		);
 	}
 
@@ -440,13 +527,17 @@ final class DefaultMegaMenu {
 	 * @return array<string,mixed>
 	 */
 	public static function build_for_site(): array {
-		$current = jaam_settings( 'header' );
-		$shop    = MegaMenuResolver::route( 'shop' );
-		$daily   = MegaMenuResolver::route( 'daily-price' );
-		$compare = MegaMenuResolver::route( 'compare' );
-		$contact = MegaMenuResolver::route( 'contact' );
-		$faq     = MegaMenuResolver::route( 'faq' );
-		$blog    = MegaMenuResolver::route( 'blog' );
+		$current      = jaam_settings( 'header' );
+		$shop         = MegaMenuResolver::route( 'shop' );
+		$daily        = MegaMenuResolver::route( 'daily-price' );
+		$compare      = MegaMenuResolver::route( 'compare' );
+		$contact      = MegaMenuResolver::route( 'contact' );
+		$faq          = MegaMenuResolver::route( 'faq' );
+		$terms        = MegaMenuResolver::route( 'terms' );
+		$licenses     = MegaMenuResolver::route( 'licenses' );
+		$tracing      = MegaMenuResolver::route( 'tracing' );
+		$blog         = MegaMenuResolver::route( 'blog' );
+		$contact_info = jaam_settings( 'contact' );
 
 		$mobile  = self::find_cat( array( 'mobile-phone' ), array( 'گوشی موبایل' ) );
 		$apple   = self::find_cat( array( 'apple-phone' ), array( 'آیفون | Apple' ) );
@@ -804,6 +895,107 @@ final class DefaultMegaMenu {
 				'target'    => $journal_promo_target,
 				'columns'   => $journal_cols,
 			),
+		);
+
+		$direct_links = array(
+			array(
+				'title' => __( 'تماس و ارتباط با ما', 'jaamstore' ),
+				'url'   => $contact,
+			),
+		);
+		if ( ! empty( $contact_info['mobile'] ) ) {
+			$direct_links[] = array(
+				'title' => __( 'پشتیبانی:', 'jaamstore' ) . ' ' . \JaamStore\Catalog\Normalizer::fa( (string) $contact_info['mobile'] ),
+				'url'   => 'tel:' . $contact_info['mobile'],
+			);
+		}
+		if ( ! empty( $contact_info['phone'] ) ) {
+			$direct_links[] = array(
+				'title' => __( 'دفتر فروش:', 'jaamstore' ) . ' ' . \JaamStore\Catalog\Normalizer::fa( (string) $contact_info['phone'] ),
+				'url'   => 'tel:' . $contact_info['phone'],
+			);
+		}
+		if ( ! empty( $contact_info['phone_alt'] ) ) {
+			$direct_links[] = array(
+				'title' => __( 'پشتیبانی دوم:', 'jaamstore' ) . ' ' . \JaamStore\Catalog\Normalizer::fa( (string) $contact_info['phone_alt'] ),
+				'url'   => 'tel:' . $contact_info['phone_alt'],
+			);
+		}
+		if ( ! empty( $contact_info['email'] ) ) {
+			$direct_links[] = array(
+				'title' => (string) $contact_info['email'],
+				'url'   => 'mailto:' . $contact_info['email'],
+			);
+		}
+		$social_links = array();
+		foreach ( array(
+			'instagram' => __( 'اینستاگرام', 'jaamstore' ),
+			'bale'      => __( 'پیام‌رسان بله', 'jaamstore' ),
+			'telegram'  => __( 'تلگرام', 'jaamstore' ),
+			'whatsapp'  => __( 'واتساپ پشتیبانی', 'jaamstore' ),
+			'eitaa'     => __( 'ایتا', 'jaamstore' ),
+			'rubika'    => __( 'روبیکا', 'jaamstore' ),
+		) as $social_key => $social_label ) {
+			if ( ! empty( $contact_info[ $social_key ] ) ) {
+				$social_links[] = array(
+					'title' => $social_label,
+					'url'   => (string) $contact_info[ $social_key ],
+				);
+			}
+		}
+		if ( ! empty( $contact_info['map'] ) ) {
+			$social_links[] = array(
+				'title' => __( 'مسیریابی شعبه اصفهان', 'jaamstore' ),
+				'url'   => (string) $contact_info['map'],
+			);
+		}
+		$support_cols = array(
+			array(
+				'title' => __( 'راه‌های ارتباط مستقیم', 'jaamstore' ),
+				'links' => $direct_links,
+			),
+			array(
+				'title' => __( 'خدمات مشتریان', 'jaamstore' ),
+				'links' => array(
+					array(
+						'title' => __( 'پیگیری سفارش', 'jaamstore' ),
+						'url'   => $tracing,
+					),
+					array(
+						'title' => __( 'سوالات متداول', 'jaamstore' ),
+						'url'   => $faq,
+					),
+					array(
+						'title' => __( 'قوانین و مقررات', 'jaamstore' ),
+						'url'   => $terms,
+					),
+					array(
+						'title' => __( 'مجوزهای فروشگاه', 'jaamstore' ),
+						'url'   => $licenses,
+					),
+				),
+			),
+		);
+		if ( $social_links ) {
+			$support_cols[] = array(
+				'title' => __( 'شبکه‌های اجتماعی و آدرس', 'jaamstore' ),
+				'links' => $social_links,
+			);
+		}
+		$mega[] = array(
+			'title'     => __( 'ارتباط با ما', 'jaamstore' ),
+			'icon'      => 'headset',
+			'in_bar'    => true,
+			'heading'   => __( 'صفحه تماس و ارتباط با ما', 'jaamstore' ),
+			'url'       => $contact,
+			'mode'      => 'manual',
+			'badge'     => __( 'شعبه اصفهان', 'jaamstore' ),
+			'promo'     => __( 'مشاوره خرید و پشتیبانی', 'jaamstore' ),
+			'promo_cta' => __( 'مشاهده اطلاعات تماس', 'jaamstore' ),
+			'image'     => 'store/gear.webp',
+			'style'     => 'promo-support',
+			'target'    => $contact,
+			'columns'   => $support_cols,
 		);
 
 		$desktop          = array(

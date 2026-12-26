@@ -97,6 +97,13 @@ final class AjaxHandlers {
 			if ( is_array( $changes['appearance'] ?? null ) && ! array_key_exists( 'cards', $changes['appearance'] ) ) {
 				$changes['appearance']['cards'] = jaam_settings( 'appearance' )['cards'];
 			}
+			if ( is_array( $changes['contact'] ?? null ) ) {
+				$contact_defaults   = jaam_settings( 'contact' );
+				$changes['contact'] = $changes['contact'] + array_intersect_key(
+					$contact_defaults,
+					array_flip( array( 'phone_alt', 'hours', 'bale' ) )
+				);
+			}
 			if ( is_array( $changes['header']['mega'] ?? null ) ) {
 				foreach ( $changes['header']['mega'] as $idx => $mega_row ) {
 					if ( is_array( $mega_row ) ) {

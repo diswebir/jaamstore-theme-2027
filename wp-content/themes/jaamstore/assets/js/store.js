@@ -48,10 +48,10 @@ refresh();
 for (const event of ['storage', 'jaam:store', 'pageshow']) window.addEventListener(event, refresh);
 document.addEventListener('jaam:cart', ({ detail }) => {
   const el = detail?.button;
-  if (detail?.action !== 'add' || !el?.closest('.product-card')) return;
+  if (detail?.action !== 'add' || !el?.closest('.product-card, .offer-card')) return;
   const cart = document.querySelector('.header-actions [data-count=cart]')?.closest('a');
   if (!cart) return;
-  el.className = 'added';
+  el.className = el.closest('.offer-card') ? 'offer-cart added' : 'added';
   el.href = cart.href;
   el.textContent = '✓';
   el.ariaLabel = 'مشاهده سبد خرید';
@@ -371,6 +371,89 @@ for (const qty of all('.buy-box form.cart .quantity')) {
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['min', 'max', 'step', 'disabled', 'value'] });
   }
   sync();
+}
+// Special offers showcase: live countdown timer and smooth RTL rail navigation.
+for (const section of all('.offers-section')) {
+  const timer = section.querySelector('[data-offers-timer]');
+  if (timer) {
+    const endTs = Number(timer.dataset.endTs || 0);
+    const hEl = timer.querySelector('[data-h]');
+    const mEl = timer.querySelector('[data-m]');
+    const sEl = timer.querySelector('[data-s]');
+    const padFa = (n) =>
+      String(n)
+        .padStart(2, '0')
+        .replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+    const tick = () => {
+      const diff = Math.max(0, endTs - Math.floor(Date.now() / 1000));
+      if (diff <= 0) {
+        timer.hidden = true;
+        return false;
+      }
+      if (hEl) hEl.textContent = padFa(Math.min(99, Math.floor(diff / 3600)));
+      if (mEl) mEl.textContent = padFa(Math.floor((diff % 3600) / 60));
+      if (sEl) sEl.textContent = padFa(diff % 60);
+      return true;
+    };
+    if (tick()) {
+      const id = setInterval(() => {
+        if (!tick()) clearInterval(id);
+      }, 1000);
+    }
+  }
+  const rail = section.querySelector('[data-offers-rail]');
+  const prevBtn = section.querySelector('[data-offers-dir="prev"]');
+  const nextBtn = section.querySelector('[data-offers-dir="next"]');
+  if (!rail || (!prevBtn && !nextBtn)) continue;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const updateArrows = () => {
+    const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const pos = Math.abs(rail.scrollLeft);
+    const hasOverflow = max > 4;
+    if (prevBtn) {
+      prevBtn.disabled = !hasOverflow || pos <= 2;
+      prevBtn.hidden = !hasOverflow;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = !hasOverflow || pos >= max - 2;
+      nextBtn.hidden = !hasOverflow;
+    }
+  };
+  let raf = 0;
+  rail.addEventListener(
+    'scroll',
+    () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        updateArrows();
+      });
+    },
+    { passive: true },
+  );
+  const stepRail = (forward) => {
+    if (rail.children.length < 1) return;
+    const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    const current = Math.abs(rail.scrollLeft);
+    const stride =
+      rail.children.length >= 2
+        ? Math.abs(rail.children[1].offsetLeft - rail.children[0].offsetLeft)
+        : Math.max(220, rail.clientWidth * 0.75);
+    const delta = stride * (rail.clientWidth >= 640 ? 2 : 1);
+    const next = forward ? Math.min(max, current + delta) : Math.max(0, current - delta);
+    rail.scrollTo({
+      left: -next,
+      behavior: reduced.matches ? 'auto' : 'smooth',
+    });
+  };
+  prevBtn?.addEventListener('click', () => stepRail(false));
+  nextBtn?.addEventListener('click', () => stepRail(true));
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(updateArrows).observe(rail);
+  } else {
+    window.addEventListener('resize', updateArrows);
+  }
+  updateArrows();
 }
 // Native Woo endpoint increments quantity atomically relative to the server cart.
 document.addEventListener('click', async event => {
