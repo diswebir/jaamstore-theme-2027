@@ -8,6 +8,18 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-26
+
+### Fixed
+- Fixed `WordPress-Core` PHPCS violations in `inc/Staff/Panel.php` (`kind_meta()` multi-line associative arrays, removed short ternary `?:`, and aligned assignments and array arrows) that caused the unpublished `v1.3.2` release CI to fail.
+- Preserved `JaamStore\Commerce\Sessions::install()`'s default `$verify = true` contract so `tests/wordpress-commerce.php` table recovery continues to pass, while `init` calls `Sessions::install( false )` to keep skipping the per-request `SHOW TABLES LIKE` query.
+- Hardened PHPStan level 6 narrowing in `inc/Staff/Panel.php` (`(string)` casts on `wp_date()` outputs and removed redundant `is_array()` on `get_plugins()`).
+
+### Added
+- Added repository `AGENTS.md` documenting local pre-push checks, mandatory post-push GitHub Actions monitoring, and local Laragon sync hygiene.
+
+> Supersedes the unpublished `v1.3.2` tag and includes all `1.3.2` Staff Operations UI redesign and admin performance improvements listed below.
+
 ## [1.3.2] - 2026-12-26
 
 ### Changed
