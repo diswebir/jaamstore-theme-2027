@@ -26,9 +26,9 @@ final class Enqueue {
 		add_action(
 			'wp_head',
 			static function () {
-				if ( Typography::preload() ) {
-					$font = get_theme_file_uri( 'assets/fonts/' . Typography::preload() );
-					printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>', esc_url( $font ) );
+				$preload = Typography::preload_url();
+				if ( '' !== $preload ) {
+					printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>', esc_url( $preload ) );
 				}
 				$favicon = \JaamStore\Admin\ThemeOptions\StudioPresets::url( jaam_settings( 'brand' )['favicon'] );
 				if ( $favicon ) {

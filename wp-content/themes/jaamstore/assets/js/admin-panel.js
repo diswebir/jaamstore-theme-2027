@@ -6,13 +6,14 @@
   const dirty = new Set();
   const panel = document.querySelector('.jaam-panel');
   let timer;
-  function notify(message) {
+  function notify(message, tone = 'info', sticky = false) {
     const status = panel?.querySelector('.j-status');
     if (!status) return window.alert(message);
     status.hidden = false;
     status.textContent = message;
+    status.dataset.tone = tone;
     clearTimeout(timer);
-    timer = setTimeout(() => { status.hidden = true; }, 4000);
+    if (!sticky) timer = setTimeout(() => { status.hidden = true; }, tone === 'error' ? 6000 : 4000);
   }
   async function request(op, args = {}) {
     const response = await fetch(ajaxurl, {
@@ -24,6 +25,20 @@
     if (!result || typeof result !== 'object') throw Error(__('پاسخ سرور معتبر نیست. ورود به پنل را بررسی کنید.','jaamstore'));
     if (response.ok === false || result.success !== true) throw Error(typeof result.data === 'string' && result.data || __('درخواست ناموفق بود. صفحه را تازه کنید.','jaamstore'));
     return result.data;
+  }
+  async function requestForm(op, formData) {
+    formData.set('action', 'jaam_admin');
+    formData.set('nonce', config.nonce);
+    formData.set('revision', config.revision);
+    formData.set('op', op);
+    const response = await fetch(ajaxurl, { method: 'POST', body: formData });
+    const result = await response.json().catch(() => null);
+    if (result && typeof result === 'object' && response.ok && result.success === true) return result.data;
+    if (result && typeof result.data === 'string' && result.data) throw Error(result.data);
+    if (response.status === 413) throw Error(__('حجم فایل فونت بیشتر از حد مجاز سرور است.','jaamstore'));
+    if (response.status === 415) throw Error(__('فرمت فایل فونت پشتیبانی نمی‌شود یا فایل معتبر نیست.','jaamstore'));
+    if (response.status === 403) throw Error(__('مجوز یا نشست معتبر نیست. صفحه را تازه کنید.','jaamstore'));
+    throw Error(__('آپلود یا پردازش فونت ناموفق بود. دوباره تلاش کنید.','jaamstore'));
   }
   function el(parent, tag, cls = '', text = '') {
     const node = document.createElement(tag);
@@ -80,14 +95,13 @@
         });
         frame.open();
       });
+    } else {
+      const title = __('انتخاب آیکون','jaamstore');
+      button(box,title,() => picker(title,config.icons,(b,key,item) => {
+        b.innerHTML = item.svg;
+        el(b,'span','',item.label);
+      },key => { set(key); show(key); }));
     }
-    const icons = type === 'icon';
-    const title = icons ? __('انتخاب آیکون','jaamstore') : __('گالری استودیویی','jaamstore');
-    button(box,title,() => picker(title,icons ? config.icons : config.images,(b,key,item) => {
-      if (icons) b.innerHTML = item.svg;
-      else Object.assign(el(b,'img'), {src:item,alt:''});
-      el(b,'span','',icons ? item.label : key.split('/')[1]);
-    },key => { set(key); show(key); }));
     button(box,__('حذف','jaamstore'),() => { set(''); show(''); },'button-link-delete');
   }
   function latin(text) {
@@ -341,7 +355,39 @@
       }
     }
   }
-  function typeStudio(body,schema,data,sync) {
+  function typeStudio(body,schema,data,sync,adjustBaseline) {
+    const allowedFormats = Array.isArray(config.fontFormats) && config.fontFormats.length ? config.fontFormats : ['woff2','woff','ttf','otf','eot'];
+    const maxFontBytes = Number(config.fontMaxBytes) > 0 ? Number(config.fontMaxBytes) : 15 * 1024 * 1024;
+    const weightChoices = [
+      ['variable', __('متغیر / همه وزن‌ها (۱۰۰–۹۰۰)','jaamstore')],
+      ['100','100 - Thin'],
+      ['200','200 - ExtraLight'],
+      ['300','300 - Light'],
+      ['400','400 - Regular'],
+      ['500','500 - Medium'],
+      ['600','600 - SemiBold'],
+      ['700','700 - Bold'],
+      ['800','800 - ExtraBold'],
+      ['900','900 - Black'],
+    ];
+    const styleChoices = [
+      ['normal', __('معمولی (Normal)','jaamstore')],
+      ['italic', __('مورب (Italic)','jaamstore')],
+    ];
+    const formatSize = bytes => {
+      const n = Number(bytes) || 0;
+      if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+      return Math.max(1, Math.round(n / 1024)) + ' KB';
+    };
+    const updateCustomStyle = css => {
+      let tag = document.getElementById('jaam-custom-fonts-css');
+      if (!tag) {
+        tag = document.createElement('style');
+        tag.id = 'jaam-custom-fonts-css';
+        document.head.append(tag);
+      }
+      tag.textContent = css || '';
+    };
     const controls = el(body,'div','j-type-controls');
     const sample = el(controls,'input');
     sample.placeholder = __('متن دلخواه برای آزمایش فونت','jaamstore');
@@ -357,10 +403,259 @@
       device.textContent = mobile ? __('پیش‌نمایش دسکتاپ','jaamstore') : __('پیش‌نمایش موبایل','jaamstore');
       refresh();
     });
+    const manager = el(body,'div','j-font-manager');
+    const managerHead = el(manager,'div','j-font-head');
+    el(managerHead,'h3','',__('آپلود و مدیریت فونت سفارشی','jaamstore'));
+    el(managerHead,'span','j-font-meta',`${__('فرمت‌های مجاز:','jaamstore')} ${allowedFormats.map(f => f.toUpperCase()).join('، ')} • ${__('حداکثر حجم هر فایل:','jaamstore')} ${(maxFontBytes / 1048576).toFixed(1)} MB`);
+    const drop = el(manager,'div','j-font-drop');
+    const formRow = el(drop,'div','j-font-form');
+    const nameInput = el(formRow,'input');
+    nameInput.type = 'text';
+    nameInput.placeholder = __('نام نمایشی فونت (مثلاً ایران‌سنس)','jaamstore');
+    nameInput.setAttribute('aria-label',__('نام نمایشی فونت','jaamstore'));
+    const weightSelect = el(formRow,'select');
+    weightSelect.setAttribute('aria-label',__('وزن فایل فونت','jaamstore'));
+    weightSelect.add(new Option(__('وزن: تشخیص خودکار','jaamstore'),'auto'));
+    weightChoices.forEach(([val,label]) => weightSelect.add(new Option(label,val)));
+    const styleSelect = el(formRow,'select');
+    styleSelect.setAttribute('aria-label',__('سبک فایل فونت','jaamstore'));
+    styleSelect.add(new Option(__('سبک: تشخیص خودکار','jaamstore'),'auto'));
+    styleChoices.forEach(([val,label]) => styleSelect.add(new Option(label,val)));
+    const uploadWrap = el(drop,'div','j-font-actions');
+    const fileLabel = el(uploadWrap,'label','button button-primary j-file-button',__('انتخاب و آپلود فایل فونت','jaamstore'));
+    const fileInput = el(fileLabel,'input');
+    fileInput.type = 'file';
+    fileInput.multiple = true;
+    fileInput.accept = allowedFormats.map(f => '.' + f).join(',');
+    fileInput.setAttribute('aria-label',__('انتخاب و آپلود فایل فونت','jaamstore'));
+    el(uploadWrap,'span','j-font-drop-hint',__('یا فایل‌های فونت را اینجا بکشید و رها کنید. می‌توانید چند وزن/فرمت را هم‌زمان انتخاب کنید تا زیر یک نام گروه‌بندی شوند.','jaamstore'));
+    const fontStatus = el(manager,'div','j-font-status');
+    fontStatus.hidden = true;
+    fontStatus.setAttribute('role','status');
+    const fontList = el(manager,'div','j-font-list');
+    const setFontStatus = (text, isError = false) => {
+      fontStatus.hidden = !text;
+      fontStatus.textContent = text;
+      fontStatus.classList.toggle('is-error', isError);
+    };
     const jump = el(body,'div','j-type-jump');
     const grid = el(body,'div');
     const changed = () => { refresh(); sync(); };
     fields(grid,schema,data,changed);
+    const applyFontResponse = (res, deletedFamily = '') => {
+      config.customFonts = Array.isArray(res.fonts) ? res.fonts : [];
+      if (typeof res.css === 'string') updateCustomStyle(res.css);
+      const stacks = res.stacks && typeof res.stacks === 'object' ? res.stacks : null;
+      const choices = res.choices && typeof res.choices === 'object' ? res.choices : null;
+      let clearedUnsaved = false;
+      for (const [key,spec] of Object.entries(schema)) {
+        if (stacks) spec.stacks = stacks;
+        if (choices) {
+          const autoLabel = spec.rules.family.rules.auto || __('پیش‌فرض قالب','jaamstore');
+          spec.rules.family.rules = {auto:autoLabel, ...choices};
+          const select = grid.querySelector(`[data-field="${key}"] [data-field="family"] select`);
+          if (select) {
+            const current = data[key].family;
+            select.replaceChildren();
+            Object.entries(spec.rules.family.rules).forEach(([id,text]) => select.add(new Option(text,id,false,id === current)));
+            if (deletedFamily && current === deletedFamily) {
+              data[key].family = 'auto';
+              select.value = 'auto';
+              clearedUnsaved = true;
+            } else if (!Object.hasOwn(spec.rules.family.rules,current)) {
+              data[key].family = 'auto';
+              select.value = 'auto';
+              clearedUnsaved = true;
+            }
+          }
+        }
+      }
+      if (deletedFamily) {
+        if (typeof res.revision === 'string' && res.revision) config.revision = res.revision;
+        if (adjustBaseline) adjustBaseline(deletedFamily);
+      }
+      if (clearedUnsaved) changed();
+      else refresh();
+      drawFonts();
+    };
+    let uploading = false;
+    async function uploadFiles(rawFiles, targetFamily = '') {
+      const files = [...(rawFiles || [])];
+      if (!files.length || uploading) return;
+      for (const file of files) {
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (ext === 'svg') {
+          setFontStatus(__('آپلود فونت با فرمت SVG به‌دلیل مسائل امنیتی مجاز نیست. از WOFF2، WOFF، TTF، OTF یا EOT استفاده کنید.','jaamstore'), true);
+          return;
+        }
+        if (!allowedFormats.includes(ext)) {
+          setFontStatus(`${__('فرمت فایل مجاز نیست:','jaamstore')} ${file.name} (${allowedFormats.map(f => f.toUpperCase()).join('، ')})`, true);
+          return;
+        }
+        if (file.size <= 0) {
+          setFontStatus(`${__('فایل فونت خالی است:','jaamstore')} ${file.name}`, true);
+          return;
+        }
+        if (file.size > maxFontBytes) {
+          setFontStatus(`${__('حجم فایل بیش از حد مجاز است:','jaamstore')} ${file.name} (${__('حداکثر','jaamstore')} ${(maxFontBytes / 1048576).toFixed(1)} MB)`, true);
+          return;
+        }
+      }
+      uploading = true;
+      manager.inert = true;
+      let familyId = targetFamily;
+      let uploaded = 0;
+      const errors = [];
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          setFontStatus(`${__('در حال آپلود','jaamstore')} ${i + 1} / ${files.length}: ${file.name}`);
+          const fd = new FormData();
+          fd.set('font', file);
+          fd.set('family', familyId);
+          fd.set('name', familyId ? '' : nameInput.value.trim());
+          fd.set('weight', targetFamily ? 'auto' : weightSelect.value);
+          fd.set('style', targetFamily ? 'auto' : styleSelect.value);
+          try {
+            const res = await requestForm('font_upload', fd);
+            familyId = res.family_id || familyId;
+            applyFontResponse(res);
+            uploaded++;
+          } catch (error) {
+            errors.push(`${file.name}: ${error.message}`);
+          }
+        }
+        if (uploaded && !targetFamily) nameInput.value = '';
+        if (errors.length) {
+          setFontStatus((uploaded ? `${uploaded} ${__('فایل آپلود شد؛ خطا در:','jaamstore')} ` : '') + errors.join(' | '), true);
+        } else {
+          setFontStatus(`${uploaded} ${__('فایل فونت با موفقیت آپلود شد و اکنون در فهرست فونت‌ها قابل انتخاب است.','jaamstore')}`, false);
+          notify(__('فونت سفارشی با موفقیت آپلود شد.','jaamstore'));
+        }
+      } finally {
+        uploading = false;
+        manager.inert = false;
+      }
+    }
+    fileInput.onchange = () => {
+      const files = fileInput.files;
+      uploadFiles(files);
+      fileInput.value = '';
+    };
+    ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => {
+      e.preventDefault();
+      drop.classList.add('is-drag');
+    }));
+    ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {
+      e.preventDefault();
+      drop.classList.remove('is-drag');
+    }));
+    drop.addEventListener('drop', e => {
+      if (e.dataTransfer?.files?.length) uploadFiles(e.dataTransfer.files);
+    });
+    function drawFonts() {
+      const list = Array.isArray(config.customFonts) ? config.customFonts : [];
+      fontList.replaceChildren();
+      if (!list.length) {
+        el(fontList,'p','j-font-empty',__('هنوز فونت سفارشی آپلود نشده است.','jaamstore'));
+        return;
+      }
+      list.forEach(font => {
+        const card = el(fontList,'div','j-font-card');
+        const top = el(card,'div','j-font-card-head');
+        const titleWrap = el(top,'div','j-font-title');
+        const renameInput = el(titleWrap,'input');
+        renameInput.type = 'text';
+        renameInput.value = font.name;
+        renameInput.setAttribute('aria-label',__('نام فونت','jaamstore'));
+        button(titleWrap,__('تغییر نام','jaamstore'),async () => {
+          const nextName = renameInput.value.trim();
+          if (!nextName || nextName === font.name) return;
+          manager.inert = true;
+          try {
+            const fd = new FormData();
+            fd.set('family', font.id);
+            fd.set('name', nextName);
+            applyFontResponse(await requestForm('font_rename', fd));
+            setFontStatus(__('نام فونت با موفقیت به‌روزرسانی شد.','jaamstore'), false);
+          } catch (error) { setFontStatus(error.message, true); }
+          finally { manager.inert = false; }
+        });
+        const cardActions = el(top,'div','j-font-card-actions');
+        const addLabel = el(cardActions,'label','button j-file-button',__('+ افزودن وزن/فرمت','jaamstore'));
+        const addInput = el(addLabel,'input');
+        addInput.type = 'file';
+        addInput.multiple = true;
+        addInput.accept = allowedFormats.map(f => '.' + f).join(',');
+        addInput.setAttribute('aria-label',`${__('+ افزودن وزن/فرمت','jaamstore')} ${font.name}`);
+        addInput.onchange = () => {
+          const files = addInput.files;
+          uploadFiles(files, font.id);
+          addInput.value = '';
+        };
+        button(cardActions,__('حذف فونت','jaamstore'),async () => {
+          if (!confirm(__('این فونت و تمام فایل‌های آن حذف شوند؟','jaamstore'))) return;
+          manager.inert = true;
+          try {
+            const fd = new FormData();
+            fd.set('family', font.id);
+            applyFontResponse(await requestForm('font_delete', fd), font.id);
+            setFontStatus(__('فونت سفارشی حذف شد.','jaamstore'), false);
+          } catch (error) { setFontStatus(error.message, true); }
+          finally { manager.inert = false; }
+        },'button-link-delete');
+        const cardSample = el(card,'div','j-font-sample',sample.value || sampleText);
+        cardSample.style.fontFamily = font.stack;
+        const facesWrap = el(card,'div','j-font-faces');
+        (font.faces || []).forEach(face => {
+          const rowEl = el(facesWrap,'div','j-font-face');
+          const info = el(rowEl,'div','j-font-face-info');
+          el(info,'code','',face.orig || face.file);
+          el(info,'span','j-font-badge',(face.ext || '').toUpperCase());
+          el(info,'span','j-font-size',formatSize(face.size));
+          if (face.missing) el(info,'span','j-font-missing',__('فایل روی سرور پیدا نشد','jaamstore'));
+          const meta = el(rowEl,'div','j-font-face-controls');
+          const wSel = el(meta,'select');
+          wSel.setAttribute('aria-label',__('وزن فایل','jaamstore'));
+          weightChoices.forEach(([val,label]) => wSel.add(new Option(label,val,false,val === face.weight)));
+          const sSel = el(meta,'select');
+          sSel.setAttribute('aria-label',__('سبک فایل','jaamstore'));
+          styleChoices.forEach(([val,label]) => sSel.add(new Option(label,val,false,val === face.style)));
+          const saveMeta = async () => {
+            manager.inert = true;
+            try {
+              const fd = new FormData();
+              fd.set('family', font.id);
+              fd.set('face', face.id);
+              fd.set('weight', wSel.value);
+              fd.set('style', sSel.value);
+              applyFontResponse(await requestForm('font_update', fd));
+              setFontStatus(__('وزن و سبک فایل به‌روزرسانی شد.','jaamstore'), false);
+            } catch (error) { setFontStatus(error.message, true); drawFonts(); }
+            finally { manager.inert = false; }
+          };
+          wSel.onchange = saveMeta;
+          sSel.onchange = saveMeta;
+          button(meta,__('حذف فایل','jaamstore'),async () => {
+            if (!confirm(__('این فایل فونت حذف شود؟','jaamstore'))) return;
+            manager.inert = true;
+            try {
+              const fd = new FormData();
+              fd.set('family', font.id);
+              fd.set('face', face.id);
+              const res = await requestForm('font_face_delete', fd);
+              applyFontResponse(res, res.removed_family ? font.id : '');
+              setFontStatus(__('فایل فونت حذف شد.','jaamstore'), false);
+            } catch (error) { setFontStatus(error.message, true); }
+            finally { manager.inert = false; }
+          },'button-link-delete');
+        });
+      });
+    }
+    previews.push(() => {
+      fontList.querySelectorAll('.j-font-sample').forEach(node => { node.textContent = sample.value || sampleText; });
+    });
+    drawFonts();
     for (const [key,spec] of Object.entries(schema)) {
       const group = grid.querySelector(`[data-field="${key}"]`);
       group.tabIndex = -1;
@@ -445,7 +740,15 @@
           fields(row(body,label,section),children,data[section],sync);
         }
         sortable(body,keys => { data = Object.fromEntries(keys.map(k => [k,data[k]])); sync(); });
-      } else if (key === 'typography') typeStudio(body,schema,data,sync);
+      } else if (key === 'typography') typeStudio(body,schema,data,sync,deletedFamily => {
+        try {
+          const parsed = JSON.parse(baseline);
+          for (const slot of Object.keys(parsed)) {
+            if (parsed[slot]?.family === deletedFamily) parsed[slot].family = 'auto';
+          }
+          snapshot = baseline = JSON.stringify(parsed);
+        } catch {}
+      });
       else fields(body,schema,data,sync);
       sync(); snapshot = baseline = hidden.value; hidden.disabled = false; ready = true; dirty.delete(key); markDirty();
     }
@@ -508,7 +811,8 @@
       if (!results.childElementCount) results.textContent=__('تنظیمی پیدا نشد.','jaamstore');
     };
   }
-  async function run(op,file) {
+  const savedTimers = new WeakMap();
+  async function run(op,file,trigger) {
     if (op === 'export' && dirty.size && !confirm(__('فقط تغییرات ذخیره‌شده صادر می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
     const tab = tabs.find(t => !t.hidden).dataset.tab;
     if (['import','reset'].includes(op) && !confirm(__('مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟','jaamstore'))) return;
@@ -527,17 +831,43 @@
         return;
       }
     }
+    const actionBtn = trigger || (op === 'save' ? panel.querySelector(`[data-tab="${tab}"] [data-tool="save"]`) : panel.querySelector(`[data-tool="${op}"]`));
+    const busyLabels = {
+      save: __('در حال ذخیره…','jaamstore'),
+      bulk: __('در حال ذخیره همه…','jaamstore'),
+      reset: __('در حال بازنشانی…','jaamstore'),
+      export: __('در حال آماده‌سازی…','jaamstore'),
+      import: __('در حال درون‌ریزی…','jaamstore'),
+      index: __('در حال بازسازی…','jaamstore'),
+    };
+    const originalText = actionBtn?.dataset.label || actionBtn?.textContent || '';
+    if (actionBtn) {
+      clearTimeout(savedTimers.get(actionBtn));
+      actionBtn.dataset.label = originalText;
+      actionBtn.classList.remove('is-saved');
+      actionBtn.classList.add('is-loading');
+      actionBtn.setAttribute('aria-busy', 'true');
+      actionBtn.disabled = true;
+      if (busyLabels[op]) actionBtn.textContent = busyLabels[op];
+    }
+    const bulkBtn = op === 'save' ? null : panel.querySelector('[data-tool="bulk"]');
+    if (bulkBtn && bulkBtn !== actionBtn) bulkBtn.disabled = true;
     controls.inert = true;
+    controls.setAttribute('aria-busy', 'true');
+    controls.classList.add('is-busy');
+    notify(busyLabels[op] || __('در حال انجام عملیات…','jaamstore'), 'loading', true);
+    let succeeded = false;
     try {
       if (op === 'export') {
         const data = await request(op);
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
         a.download = 'jaamstore.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),1000);
+        notify(__('فایل پشتیبان آماده شد.','jaamstore'), 'success');
       } else if (op === 'index') {
         let page = 1, count = 0, size;
-        do { size = await request(op,{page:page++}); count += size; notify(`بازسازی: ${count}`); } while (size === 50);
-        notify(`بازسازی کامل شد: ${count} محصول`);
+        do { size = await request(op,{page:page++}); count += size; notify(`${__('در حال بازسازی ایندکس:','jaamstore')} ${count}`, 'loading', true); } while (size === 50);
+        notify(`${__('بازسازی کامل شد:','jaamstore')} ${count} ${__('محصول','jaamstore')}`, 'success');
       } else {
         if (file && file.size > config.maxBytes) throw Error(__('حداکثر حجم فایل یک مگابایت است.','jaamstore'));
         const json = op === 'bulk' ? JSON.stringify(Object.fromEntries(batch.map(key => [key,JSON.parse(editors.get(key).hidden.value)]))) : file ? await file.text() : op === 'reset' ? '{}' : editors.get(tab).hidden.value;
@@ -559,10 +889,31 @@
         config.revision = revision;
         for (const key of keys) editors.get(key)?.render(data[key]);
         if (open.length) panel.querySelectorAll(detailSelector).forEach((row,i) => { row.open = !!open[i]; });
-        notify(__('تنظیمات با موفقیت ذخیره شد.','jaamstore'));
+        succeeded = true;
+        notify(op === 'reset' ? __('این بخش بازنشانی شد.','jaamstore') : __('تنظیمات با موفقیت ذخیره شد.','jaamstore'), 'success');
       }
-    } catch (error) { notify(error.message); }
-    finally { controls.inert = false; }
+    } catch (error) { notify(error.message, 'error'); }
+    finally {
+      controls.inert = false;
+      controls.removeAttribute('aria-busy');
+      controls.classList.remove('is-busy');
+      if (actionBtn) {
+        actionBtn.classList.remove('is-loading');
+        actionBtn.removeAttribute('aria-busy');
+        if (actionBtn.dataset.tool !== 'bulk') actionBtn.disabled = false;
+        if (succeeded && (op === 'save' || op === 'bulk')) {
+          actionBtn.classList.add('is-saved');
+          actionBtn.textContent = __('ذخیره شد','jaamstore');
+          savedTimers.set(actionBtn, setTimeout(() => {
+            actionBtn.classList.remove('is-saved');
+            actionBtn.textContent = originalText;
+          }, 1800));
+        } else {
+          actionBtn.textContent = originalText;
+        }
+      }
+      markDirty();
+    }
   }
   document.addEventListener('keydown',event => {
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || document.querySelector('dialog[open]')) return;
@@ -573,7 +924,7 @@
       if (active && dirty.has(active.dataset.tab)) run('save');
     }
   });
-  panel.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => run(b.dataset.tool));
+  panel.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => run(b.dataset.tool, undefined, b));
   panel.querySelector('.j-tools [type=file]').onchange = event => {
     const file = event.target.files[0]; if (file) run('import',file); event.target.value = '';
   };

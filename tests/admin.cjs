@@ -82,13 +82,20 @@ const before = Object.keys(JSON.parse(field.value));
 home.prepend(home.lastElementChild);
 home.sort.update(null, { item: { parent: () => [home] } });
 assert.deepEqual(Object.keys(JSON.parse(field.value)), [before.at(-1), ...before.slice(0, -1)]);
-all('[data-tab=brand] button')
-  .find((b) => b.textContent === 'گالری استودیویی')
+assert.equal(
+  all('button').filter((b) => b.textContent.trim() === 'گالری استودیویی').length,
+  0,
+  'studio gallery button removed across panel',
+);
+assert.ok(
+  all('[data-tab=brand] [data-field=logo] button').map((b) => b.textContent.trim()).join('|') === 'رسانه وردپرس|حذف',
+  'image field shows only WordPress media and remove buttons',
+);
+all('[data-tab=home] button')
+  .find((b) => b.textContent === 'انتخاب آیکون')
   .click();
-assert.equal(all('dialog .j-choice').length, 33);
 assert.ok(one('dialog[aria-label]'));
 one('dialog .j-choice').click();
-assert.match(one('[data-tab=brand] .jaam-fields > input').value, /store\//);
 (async () => {
   w.location.hash = 'brand';
   w.dispatchEvent(new w.Event('hashchange'));

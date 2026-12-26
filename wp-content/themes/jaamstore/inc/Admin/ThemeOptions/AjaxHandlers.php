@@ -41,6 +41,9 @@ final class AjaxHandlers {
 		if ( 'index' === $op ) {
 			self::index( max( 1, absint( $_POST['page'] ?? 1 ) ) );
 		}
+		if ( in_array( $op, array( 'font_upload', 'font_rename', 'font_update', 'font_face_delete', 'font_delete' ), true ) ) {
+			self::fonts( $op );
+		}
 		$schema = OptionsSchema::fields();
 		$saved  = (array) get_option( OptionsSchema::KEY, array() );
 		if ( 'export' === $op ) {
@@ -231,5 +234,101 @@ final class AjaxHandlers {
 			}
 		}
 		wp_send_json_success( \JaamStore\Catalog\ProductIndex::batch( $page ) );
+	}
+
+	private static function fonts( string $op ): void {
+		$family = sanitize_key( wp_unslash( $_POST['family'] ?? '' ) );
+		$face   = sanitize_key( wp_unslash( $_POST['face'] ?? '' ) );
+		$name   = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
+		$weight = sanitize_key( wp_unslash( $_POST['weight'] ?? 'auto' ) );
+		$style  = sanitize_key( wp_unslash( $_POST['style'] ?? 'auto' ) );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$file   = isset( $_FILES['font'] ) && is_array( $_FILES['font'] ) ? $_FILES['font'] : null;
+		$result = match ( $op ) {
+			'font_upload' => null !== $file ? CustomFonts::upload( $file, $name, $family, $weight, $style ) : array(
+				'ok'     => false,
+				'status' => 400,
+				'error'  => __( 'هیچ فایل فونتی ارسال نشده است.', 'jaamstore' ),
+			),
+			'font_rename' => CustomFonts::rename_family( $family, $name ),
+			'font_update' => CustomFonts::update_face( $family, $face, $weight, $style ),
+			'font_face_delete' => CustomFonts::delete_face( $family, $face ),
+			'font_delete' => CustomFonts::delete_family( $family ),
+			default => array(
+				'ok'     => false,
+				'status' => 400,
+				'error'  => __( 'درخواست نامعتبر است.', 'jaamstore' ),
+			),
+		};
+		if ( ! $result['ok'] ) {
+			wp_send_json_error( $result['error'] ?? __( 'عملیات فونت ناموفق بود.', 'jaamstore' ), (int) ( $result['status'] ?? 400 ) );
+		}
+		$removed = 'font_delete' === $op || ( 'font_face_delete' === $op && ! empty( $result['removed_family'] ) );
+		if ( $removed ) {
+			self::clear_deleted_font( $family );
+		}
+		wp_send_json_success(
+			array(
+				'fonts'          => $result['fonts'] ?? CustomFonts::admin_payload(),
+				'css'            => CustomFonts::css(),
+				'stacks'         => Typography::stacks(),
+				'choices'        => Typography::choices(),
+				'family_id'      => $result['family_id'] ?? $family,
+				'face_id'        => $result['face_id'] ?? $face,
+				'removed_family' => $removed,
+				'revision'       => self::revision(),
+				'typography'     => $removed ? jaam_settings( 'typography' ) : null,
+			)
+		);
+	}
+
+	/** Reset any saved typography selection that referenced a deleted custom font. */
+	private static function clear_deleted_font( string $family_id ): void {
+		global $wpdb;
+		$owner = time() . ':' . wp_generate_uuid4();
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name=%s AND option_value < %s",
+				self::LOCK,
+				(string) ( time() - 60 ),
+			)
+		);
+		$locked = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT IGNORE INTO {$wpdb->options} (option_name,option_value,autoload) VALUES (%s,%s,'no')",
+				self::LOCK,
+				$owner,
+			)
+		);
+		if ( 1 !== $locked ) {
+			return;
+		}
+		try {
+			wp_cache_delete( OptionsSchema::KEY, 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+			wp_cache_delete( 'alloptions', 'options' );
+			$saved = (array) get_option( OptionsSchema::KEY, array() );
+			if ( ! is_array( $saved['typography'] ?? null ) ) {
+				return;
+			}
+			$changed = false;
+			foreach ( $saved['typography'] as $slot => $settings ) {
+				if ( is_array( $settings ) && ( $settings['family'] ?? '' ) === $family_id ) {
+					$saved['typography'][ $slot ]['family'] = 'auto';
+					$changed                                = true;
+				}
+			}
+			if ( $changed ) {
+				update_option( OptionsSchema::KEY, $saved, false );
+			}
+		} finally {
+			$wpdb->delete(
+				$wpdb->options,
+				array(
+					'option_name'  => self::LOCK,
+					'option_value' => $owner,
+				)
+			);
+		}
 	}
 }

@@ -60,6 +60,12 @@ final class OptionsPage {
 			$deps[] = 'wp-color-picker';
 		}
 		wp_enqueue_style( 'jaam-fonts', get_theme_file_uri( 'assets/css/fonts.css' ), array(), filemtime( get_theme_file_path( 'assets/css/fonts.css' ) ) );
+		if ( $panel ) {
+			$custom_font_css = CustomFonts::css();
+			if ( '' !== $custom_font_css ) {
+				wp_add_inline_style( 'jaam-fonts', $custom_font_css );
+			}
+		}
 		wp_enqueue_style( 'jaam-panel', get_theme_file_uri( 'assets/css/admin-panel.css' ), array( 'jaam-fonts' ), filemtime( get_theme_file_path( 'assets/css/admin-panel.css' ) ) );
 		wp_enqueue_script( 'jaam-panel', get_theme_file_uri( 'assets/js/admin-panel.js' ), $deps, filemtime( get_theme_file_path( 'assets/js/admin-panel.js' ) ), true );
 		wp_set_script_translations( 'jaam-panel', 'jaamstore', get_template_directory() . '/languages' );
@@ -68,13 +74,16 @@ final class OptionsPage {
 			'jaam-panel',
 			'JaamAdmin',
 			array(
-				'nonce'    => wp_create_nonce( 'jaam_admin' ),
-				'icons'    => ( $panel || 'page' === $screen->post_type ) ? Icons::all_choices() : array(),
-				'images'   => $media ? StudioPresets::all() : array(),
-				'revision' => $panel ? AjaxHandlers::revision() : '',
-				'maxBytes' => AjaxHandlers::MAX_BYTES,
-				'colors'   => ( $product || $swatch ) ? OptionsSchema::colors() : array(),
-				'groups'   => array_column( $groups, 'title' ),
+				'nonce'        => wp_create_nonce( 'jaam_admin' ),
+				'icons'        => ( $panel || 'page' === $screen->post_type ) ? Icons::all_choices() : array(),
+				'images'       => $media ? StudioPresets::all() : array(),
+				'revision'     => $panel ? AjaxHandlers::revision() : '',
+				'maxBytes'     => AjaxHandlers::MAX_BYTES,
+				'colors'       => ( $product || $swatch ) ? OptionsSchema::colors() : array(),
+				'groups'       => array_column( $groups, 'title' ),
+				'customFonts'  => $panel ? CustomFonts::admin_payload() : array(),
+				'fontMaxBytes' => $panel ? CustomFonts::max_bytes() : 0,
+				'fontFormats'  => $panel ? array_keys( CustomFonts::FORMATS ) : array(),
 			)
 		);
 	}
@@ -182,6 +191,7 @@ final class OptionsPage {
 								<h3><?php esc_html_e( 'طراحی برگه با المنتور', 'jaamstore' ); ?></h3>
 								<p><?php esc_html_e( 'برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و تسویه را تغییر ندهید.', 'jaamstore' ); ?></p>
 								<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><?php esc_html_e( 'مدیریت برگه‌ها', 'jaamstore' ); ?></a>
+								<?php \JaamStore\Setup\ThemeUpdater::settings_panel( $studio ); ?>
 								<?php Permalinks::tools(); ?>
 							<?php else : ?>
 								<?php if ( isset( $schema[ $key ]['desktop']['compact'] ) ) : ?>
@@ -192,8 +202,11 @@ final class OptionsPage {
 									<p class="j-context-note"><?php esc_html_e( 'در محصولات ← ویژگی‌ها، پیکربندی مقادیر را باز کنید و رنگ یا تصویر هر مقدار را ثبت کنید. برای ویژگی محلی، نمونه‌ها را داخل ویرایش محصول تعریف کنید. قیمت، موجودی و تصویر هر ترکیب از بخش متغیرهای ووکامرس خوانده می‌شود. در حالت استعلام از سرور، موجودی پس از تکمیل انتخاب‌ها بررسی می‌شود.', 'jaamstore' ); ?></p>
 									<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=product_attributes' ) ); ?>"><?php esc_html_e( 'مدیریت ویژگی‌های ووکامرس', 'jaamstore' ); ?></a>
 								<?php endif; ?>
+								<?php if ( 'brand' === $key ) : ?>
+									<p class="j-context-note"><?php esc_html_e( 'برای انتخاب فونت‌های فارسی محلی (لاله‌زار، ساحل، شبنم، صمیم، پرستو، گندم، کوفی، روبیک، چانگا، بالو، المسیری، مرکزی و...) یا آپلود فونت سفارشی به بخش «فونت و تایپوگرافی» مراجعه کنید.', 'jaamstore' ); ?> <a href="#typography"><?php esc_html_e( 'رفتن به فونت و تایپوگرافی', 'jaamstore' ); ?> ←</a></p>
+								<?php endif; ?>
 								<?php if ( 'typography' === $key ) : ?>
-									<p class="j-context-note"><?php esc_html_e( 'وزیرمتن و دو فونت نوتو از خود قالب بارگذاری می‌شوند. فونت سیستم و تاهوما به دستگاه کاربر بستگی دارند. پیش‌فرض، قواعد واکنش‌گرای قالب را حفظ می‌کند. نسخ تا وزن ۷۰۰ را پشتیبانی می‌کند.', 'jaamstore' ); ?></p>
+									<p class="j-context-note"><?php esc_html_e( 'تمامی فونت‌های فارسی فهرست‌شده (وزیرمتن، لاله‌زار، ساحل، شبنم، صمیم، پرستو، گندم، نوتو کوفی، روبیک، چانگا، بالو، المسیری، مرکزی، نوتو سنس و نوتو نسخ) به‌صورت محلی از خود قالب بارگذاری می‌شوند. همچنین می‌توانید فونت دلخواه خود را با فرمت‌های WOFF2، WOFF، TTF، OTF یا EOT آپلود کنید (فرمت SVG به‌دلیل مسائل امنیتی پذیرفته نمی‌شود).', 'jaamstore' ); ?></p>
 								<?php endif; ?>
 								<?php Fields::render( $key, $schema[ $key ], jaam_settings( $key ) ); ?>
 								<div class="j-bar">

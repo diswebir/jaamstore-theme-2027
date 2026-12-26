@@ -4,13 +4,45 @@ namespace JaamStore\Admin\ThemeOptions;
 
 /** Only named font stacks and enumerated metrics may enter the stylesheet. */
 final class Typography {
-	private const STACKS  = array(
-		'vazir'  => 'Vazirmatn,Tahoma,sans-serif',
-		'sans'   => 'JaamSans,Vazirmatn,sans-serif',
-		'naskh'  => 'JaamNaskh,Vazirmatn,serif',
-		'system' => 'system-ui,Tahoma,sans-serif',
-		'tahoma' => 'Tahoma,Arial,sans-serif',
+	private const STACKS = array(
+		'vazir'    => 'Vazirmatn,Tahoma,sans-serif',
+		'lalezar'  => 'JaamLalezar,Vazirmatn,sans-serif',
+		'sahel'    => 'JaamSahel,Vazirmatn,sans-serif',
+		'shabnam'  => 'JaamShabnam,Vazirmatn,sans-serif',
+		'samim'    => 'JaamSamim,Vazirmatn,sans-serif',
+		'parastoo' => 'JaamParastoo,Vazirmatn,serif',
+		'gandom'   => 'JaamGandom,Vazirmatn,sans-serif',
+		'kufi'     => 'JaamKufi,Vazirmatn,sans-serif',
+		'rubik'    => 'JaamRubik,Vazirmatn,sans-serif',
+		'changa'   => 'JaamChanga,Vazirmatn,sans-serif',
+		'baloo'    => 'JaamBaloo,Vazirmatn,sans-serif',
+		'messiri'  => 'JaamMessiri,Vazirmatn,sans-serif',
+		'markazi'  => 'JaamMarkazi,Vazirmatn,serif',
+		'sans'     => 'JaamSans,Vazirmatn,sans-serif',
+		'naskh'    => 'JaamNaskh,Vazirmatn,serif',
+		'system'   => 'system-ui,Tahoma,sans-serif',
+		'tahoma'   => 'Tahoma,Arial,sans-serif',
 	);
+
+	private const PRELOADS = array(
+		'lalezar'  => 'lalezar/font.woff2',
+		'sahel'    => 'sahel/sahel-400.woff2',
+		'shabnam'  => 'shabnam/shabnam-400.woff2',
+		'samim'    => 'samim/samim-400.woff2',
+		'parastoo' => 'parastoo/parastoo-400.woff2',
+		'gandom'   => 'gandom/font.woff2',
+		'kufi'     => 'noto-kufi/font.woff2',
+		'rubik'    => 'rubik/font.woff2',
+		'changa'   => 'changa/font.woff2',
+		'baloo'    => 'baloo/font.woff2',
+		'messiri'  => 'el-messiri/font.woff2',
+		'markazi'  => 'markazi/font.woff2',
+		'sans'     => 'noto-sans/font.woff2',
+		'naskh'    => 'noto-naskh/font.woff2',
+		'system'   => '',
+		'tahoma'   => '',
+	);
+
 	private const TARGETS = array(
 		'base'    => 'body',
 		'heading' => 'body :is(h1,h2,h3,h4,h5,h6)',
@@ -22,6 +54,42 @@ final class Typography {
 		'forms'   => 'body :is(input,select,textarea)',
 		'footer'  => 'body .footer :is(a,p,h3,.frame-item,.footer-end)',
 	);
+
+	/**
+	 * Map all allowed built-in and uploaded custom font keys to CSS stacks.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function stacks(): array {
+		return self::STACKS + CustomFonts::stacks();
+	}
+
+	/**
+	 * Map all allowed built-in and uploaded custom font keys to labels.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function choices(): array {
+		return array(
+			'vazir'    => __( 'وزیرمتن', 'jaamstore' ),
+			'lalezar'  => __( 'لاله‌زار (تیتر)', 'jaamstore' ),
+			'sahel'    => __( 'ساحل', 'jaamstore' ),
+			'shabnam'  => __( 'شبنم', 'jaamstore' ),
+			'samim'    => __( 'صمیم', 'jaamstore' ),
+			'parastoo' => __( 'پرستو', 'jaamstore' ),
+			'gandom'   => __( 'گندم', 'jaamstore' ),
+			'kufi'     => __( 'نوتو کوفی', 'jaamstore' ),
+			'rubik'    => __( 'روبیک', 'jaamstore' ),
+			'changa'   => __( 'چانگا', 'jaamstore' ),
+			'baloo'    => __( 'بالو', 'jaamstore' ),
+			'messiri'  => __( 'المسیری', 'jaamstore' ),
+			'markazi'  => __( 'مرکزی (تحریری)', 'jaamstore' ),
+			'sans'     => __( 'نوتو سنس عربی', 'jaamstore' ),
+			'naskh'    => __( 'نوتو نسخ عربی', 'jaamstore' ),
+			'system'   => __( 'فونت سیستم', 'jaamstore' ),
+			'tahoma'   => 'Tahoma',
+		) + CustomFonts::choices();
+	}
 
 	/** @return array<string,mixed> */
 	public static function fields(): array {
@@ -37,13 +105,8 @@ final class Typography {
 			'footer'  => __( 'متن فوتر', 'jaamstore' ),
 		);
 		$auto   = array( 'auto' => __( 'پیش‌فرض قالب', 'jaamstore' ) );
-		$fonts  = $auto + array(
-			'vazir'  => __( 'وزیرمتن', 'jaamstore' ),
-			'sans'   => __( 'نوتو سنس عربی', 'jaamstore' ),
-			'naskh'  => __( 'نوتو نسخ عربی', 'jaamstore' ),
-			'system' => __( 'فونت سیستم', 'jaamstore' ),
-			'tahoma' => 'Tahoma',
-		);
+		$fonts  = $auto + self::choices();
+		$stacks = self::stacks();
 		$result = array();
 		foreach ( $labels as $key => $label ) {
 			$sizes = $auto;
@@ -99,29 +162,47 @@ final class Typography {
 				'type'   => 'group',
 				'label'  => $label,
 				'rules'  => $rules,
-				'stacks' => self::STACKS,
+				'stacks' => $stacks,
 			);
 		}
 		return $result;
 	}
 
-	/** Resolve the local font for the first paint. */
+	/** Resolve the local bundled font path for the first paint. */
 	public static function preload(): string {
-		return match ( jaam_settings( 'typography' )['base']['family'] ) {
-			'sans'=>'noto-sans/font.woff2',
-			'naskh'=>'noto-naskh/font.woff2',
-			'system', 'tahoma'=>'',
-			default=>'vazirmatn/vazirmatn-arabic-wght-normal.woff2',
-		};
+		$family = (string) jaam_settings( 'typography' )['base']['family'];
+		if ( isset( self::PRELOADS[ $family ] ) ) {
+			return self::PRELOADS[ $family ];
+		}
+		if ( str_starts_with( $family, 'cf_' ) ) {
+			return '';
+		}
+		return 'vazirmatn/vazirmatn-arabic-wght-normal.woff2';
+	}
+
+	/** Resolve the full URL of the WOFF2 font to preload (bundled or uploaded). */
+	public static function preload_url(): string {
+		$family = (string) jaam_settings( 'typography' )['base']['family'];
+		if ( str_starts_with( $family, 'cf_' ) ) {
+			return CustomFonts::preload_url( $family );
+		}
+		$file = self::preload();
+		return '' !== $file ? get_theme_file_uri( 'assets/fonts/' . $file ) : '';
 	}
 
 	/** Keep untouched breakpoints and components on their native responsive rules. */
 	public static function css(): string {
-		$css = '';
+		$stacks = self::stacks();
+		$used   = array();
+		$css    = '';
 		foreach ( jaam_settings( 'typography' ) as $key => $style ) {
 			$selector = self::TARGETS[ $key ];
-			$stack    = self::STACKS[ $style['family'] ] ?? '';
-			$props    = $stack ? 'font-family:' . $stack . ';' : '';
+			$family   = (string) $style['family'];
+			if ( str_starts_with( $family, 'cf_' ) && isset( $stacks[ $family ] ) ) {
+				$used[] = $family;
+			}
+			$stack = $stacks[ $family ] ?? '';
+			$props = $stack ? 'font-family:' . $stack . ';' : '';
 			foreach ( array(
 				'weight'  => 'font-weight',
 				'leading' => 'line-height',
@@ -144,6 +225,6 @@ final class Typography {
 				}
 			}
 		}
-		return $css;
+		return ( $used ? CustomFonts::css( array_values( array_unique( $used ) ) ) : '' ) . $css;
 	}
 }

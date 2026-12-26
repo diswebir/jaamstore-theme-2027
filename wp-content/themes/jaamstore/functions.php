@@ -27,7 +27,9 @@ JaamStore\Bootstrap::boot();
 function jaam_settings( string $section ): array {
 	static $sections = array();
 	$generation      = did_action( 'update_option_jaamstore_options' ) + did_action( 'add_option_jaamstore_options' )
-		+ did_action( 'delete_option_jaamstore_options' ) + did_action( 'deleted_post' ) + did_action( 'deleted_term' );
+		+ did_action( 'delete_option_jaamstore_options' ) + did_action( 'deleted_post' ) + did_action( 'deleted_term' )
+		+ did_action( 'update_option_jaamstore_custom_fonts' ) + did_action( 'add_option_jaamstore_custom_fonts' )
+		+ did_action( 'delete_option_jaamstore_custom_fonts' );
 	$key             = get_current_blog_id() . ':' . $generation . ':' . $section;
 	if ( isset( $sections[ $key ] ) ) {
 		return $sections[ $key ];

@@ -137,9 +137,10 @@ final class OptionsSchema {
 	 * @return array<string,mixed>
 	 */
 	public static function fields(): array {
-		static $schema;
-		if ( isset( $schema ) ) {
-			return $schema;
+		static $schemas = array();
+		$cache_key      = CustomFonts::generation();
+		if ( isset( $schemas[ $cache_key ] ) ) {
+			return $schemas[ $cache_key ];
 		}
 		$attributes = array();
 		if ( function_exists( 'wc_get_attribute_taxonomies' ) ) {
@@ -344,6 +345,7 @@ final class OptionsSchema {
 		$schema['masthead']    = FrameSchema::fields( true );
 		$schema['footbuilder'] = FrameSchema::fields( false );
 		$schema['variants']    = Swatches::fields( $attributes );
+		$schemas[ $cache_key ] = $schema;
 		return $schema;
 	}
 

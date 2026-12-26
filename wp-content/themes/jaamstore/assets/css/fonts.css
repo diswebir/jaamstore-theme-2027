@@ -44,3 +44,24 @@
 /* Fontsource variable 5.3.1, Arabic subsets. SIL OFL notices next to each file. */
 @font-face { font-family: JaamSans; font-display: swap; font-weight: 100 900; src: url(../fonts/noto-sans/font.woff2) format('woff2'); }
 @font-face { font-family: JaamNaskh; font-display: swap; font-weight: 400 700; src: url(../fonts/noto-naskh/font.woff2) format('woff2'); }
+/* Additional bundled Persian fonts (SIL OFL 1.1 notices next to each file). */
+@font-face { font-family: JaamLalezar; font-display: swap; font-weight: 400 900; src: url(../fonts/lalezar/font.woff2) format('woff2'); }
+@font-face { font-family: JaamSahel; font-display: swap; font-weight: 400; src: url(../fonts/sahel/sahel-400.woff2) format('woff2'); }
+@font-face { font-family: JaamSahel; font-display: swap; font-weight: 600; src: url(../fonts/sahel/sahel-600.woff2) format('woff2'); }
+@font-face { font-family: JaamSahel; font-display: swap; font-weight: 700; src: url(../fonts/sahel/sahel-700.woff2) format('woff2'); }
+@font-face { font-family: JaamSahel; font-display: swap; font-weight: 900; src: url(../fonts/sahel/sahel-900.woff2) format('woff2'); }
+@font-face { font-family: JaamShabnam; font-display: swap; font-weight: 400; src: url(../fonts/shabnam/shabnam-400.woff2) format('woff2'); }
+@font-face { font-family: JaamShabnam; font-display: swap; font-weight: 500; src: url(../fonts/shabnam/shabnam-500.woff2) format('woff2'); }
+@font-face { font-family: JaamShabnam; font-display: swap; font-weight: 700; src: url(../fonts/shabnam/shabnam-700.woff2) format('woff2'); }
+@font-face { font-family: JaamSamim; font-display: swap; font-weight: 400; src: url(../fonts/samim/samim-400.woff2) format('woff2'); }
+@font-face { font-family: JaamSamim; font-display: swap; font-weight: 500; src: url(../fonts/samim/samim-500.woff2) format('woff2'); }
+@font-face { font-family: JaamSamim; font-display: swap; font-weight: 700; src: url(../fonts/samim/samim-700.woff2) format('woff2'); }
+@font-face { font-family: JaamParastoo; font-display: swap; font-weight: 400; src: url(../fonts/parastoo/parastoo-400.woff2) format('woff2'); }
+@font-face { font-family: JaamParastoo; font-display: swap; font-weight: 700; src: url(../fonts/parastoo/parastoo-700.woff2) format('woff2'); }
+@font-face { font-family: JaamGandom; font-display: swap; font-weight: 400; src: url(../fonts/gandom/font.woff2) format('woff2'); }
+@font-face { font-family: JaamKufi; font-display: swap; font-weight: 100 900; src: url(../fonts/noto-kufi/font.woff2) format('woff2'); }
+@font-face { font-family: JaamRubik; font-display: swap; font-weight: 300 900; src: url(../fonts/rubik/font.woff2) format('woff2'); }
+@font-face { font-family: JaamChanga; font-display: swap; font-weight: 200 800; src: url(../fonts/changa/font.woff2) format('woff2'); }
+@font-face { font-family: JaamBaloo; font-display: swap; font-weight: 400 800; src: url(../fonts/baloo/font.woff2) format('woff2'); }
+@font-face { font-family: JaamMessiri; font-display: swap; font-weight: 400 700; src: url(../fonts/el-messiri/font.woff2) format('woff2'); }
+@font-face { font-family: JaamMarkazi; font-display: swap; font-weight: 400 700; src: url(../fonts/markazi/font.woff2) format('woff2'); }
