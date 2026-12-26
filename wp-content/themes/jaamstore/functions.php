@@ -37,7 +37,7 @@ function jaam_settings( string $section ): array {
 	$schema           = JaamStore\Admin\ThemeOptions\OptionsSchema::fields();
 	$options          = get_option( JaamStore\Admin\ThemeOptions\OptionsSchema::KEY, array() );
 	$raw              = is_array( $options[ $section ] ?? null ) ? $options[ $section ] : array();
-	$sections[ $key ] = JaamStore\Admin\Fields::clean( $schema[ $section ] ?? array(), $raw );
+	$sections[ $key ] = JaamStore\Admin\Fields::clean( $schema[ $section ] ?? array(), $raw, true );
 	return $sections[ $key ];
 }
 

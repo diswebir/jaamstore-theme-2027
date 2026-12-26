@@ -793,3 +793,142 @@ html:has(dialog.modal[open]), body:has(dialog.modal[open]) { overflow: hidden; }
 .jaam-placement-notice { background:var(--notice,var(--ink)); color:var(--notice_text,#fff); padding:8px 4vw; }
 .jaam-placement-notice a:not(.button) { text-decoration:underline; }
 .jaam-placement-header,.jaam-placement-footer { width:var(--wrap); margin-inline:auto; }
+
+/* Dark executive support banner (shared across account, tracking, product, drawer, daily price). */
+.support-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  text-decoration: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 92% 20%, rgba(255, 218, 32, 0.22), transparent 38%),
+    linear-gradient(135deg, #1b1d24 0%, #111318 100%);
+  border: 1px solid #2b2e39;
+  box-shadow: 0 10px 28px rgba(17, 19, 24, 0.14);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.support-banner:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 218, 32, 0.55);
+  box-shadow: 0 14px 32px rgba(17, 19, 24, 0.22);
+}
+.support-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.support-banner-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--yellow);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: 0 6px 16px rgba(255, 218, 32, 0.28);
+}
+.support-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.support-banner-copy strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.5;
+}
+.support-banner-copy small {
+  font-size: 12px;
+  color: #a4a9b6;
+  line-height: 1.5;
+}
+.support-banner-phone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.support-banner:hover .support-banner-phone {
+  background: var(--yellow-hover);
+  transform: scale(1.02);
+}
+.buy-box .support-banner,
+.drawer-body .support-banner {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px 15px;
+  border-radius: 14px;
+}
+.buy-box .support-banner {
+  margin-block: 12px 4px;
+}
+.drawer-body .support-banner {
+  margin-top: 16px;
+}
+:is(.buy-box, .drawer-body) .support-banner-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+:is(.buy-box, .drawer-body) .support-banner-copy strong {
+  font-size: 13.5px;
+}
+:is(.buy-box, .drawer-body) .support-banner-copy small {
+  font-size: 11.5px;
+}
+:is(.buy-box, .drawer-body) .support-banner-phone {
+  width: 100%;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+.section-heading:has(.support-banner) {
+  flex-wrap: wrap;
+  gap: 14px 20px;
+}
+.section-heading .support-banner {
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+.section-heading .support-banner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.section-heading .support-banner-phone {
+  padding: 8px 15px;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .section-heading .support-banner {
+    width: 100%;
+  }
+}
+@media (max-width: 560px) {
+  .support-banner {
+    flex-wrap: wrap;
+    padding: 14px 16px;
+  }
+  .support-banner-phone {
+    width: 100%;
+  }
+}

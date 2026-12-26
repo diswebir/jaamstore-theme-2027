@@ -185,6 +185,11 @@ final class OptionsSchema {
 					'type'    => 'toggle',
 					'initial' => true,
 				),
+				'footer_trust'     => array(
+					'label' => __( 'نمادهای اعتماد و درگاه‌های پرداخت فوتر', 'jaamstore' ),
+					'type'  => 'group',
+					'rules' => \JaamStore\UI\FooterTrust::schema_fields(),
+				),
 				'show_note'        => array(
 					'label'   => __( 'نمایش یادداشت کاتالوگ', 'jaamstore' ),
 					'type'    => 'toggle',
@@ -197,73 +202,78 @@ final class OptionsSchema {
 				),
 			),
 			'contact' => array(
-				'mobile'    => array(
+				'mobile'         => array(
 					'label'   => __( 'موبایل مشاوره', 'jaamstore' ),
 					'type'    => 'tel',
 					'initial' => '09138008763',
 				),
-				'phone'     => array(
+				'phone'          => array(
 					'label'   => __( 'تلفن دفتر فروش', 'jaamstore' ),
 					'type'    => 'tel',
 					'initial' => '03132245500',
 				),
-				'phone_alt' => array(
+				'phone_alt'      => array(
 					'label'   => __( 'تلفن پشتیبانی دوم', 'jaamstore' ),
 					'type'    => 'tel',
 					'initial' => '03132245873',
 				),
-				'email'     => array(
+				'email'          => array(
 					'label'   => __( 'ایمیل', 'jaamstore' ),
 					'type'    => 'email',
 					'initial' => 'hamrahjaam@gmail.com',
 				),
-				'address'   => array(
+				'address'        => array(
 					'label'   => __( 'نشانی', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'استان اصفهان، شهر اصفهان، خیابان فردوسی، جنب بانک صادرات، فروشگاه همراه جم (جم استور)، پلاک ۷۷', 'jaamstore' ),
 				),
-				'postal'    => array(
+				'postal'         => array(
 					'label'   => __( 'کد پستی', 'jaamstore' ),
 					'type'    => 'tel',
 					'initial' => '8143713911',
 				),
-				'hours'     => array(
+				'hours'          => array(
 					'label'   => __( 'ساعات کاری', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'شنبه تا پنج‌شنبه، ساعت ۱۰:۰۰ تا ۲۰:۰۰ (به‌جز تعطیلات رسمی)', 'jaamstore' ),
 				),
-				'map'       => array(
+				'map'            => array(
 					'label'   => __( 'مسیریابی گوگل', 'jaamstore' ),
 					'type'    => 'url',
 					'initial' => 'https://www.google.com/maps/search/?api=1&query=%D9%81%D8%B1%D9%88%D8%B4%DA%AF%D8%A7%D9%87+%D9%87%D9%85%D8%B1%D8%A7%D9%87+%D8%AC%D9%85+%D8%A7%D8%B5%D9%81%D9%87%D8%A7%D9%86+%D8%AE%DB%8C%D8%A7%D8%A8%D8%A7%D9%86+%D9%81%D8%B1%D8%AF%D9%88%D8%B3%DB%8C',
 				),
-				'instagram' => array(
+				'instagram'      => array(
 					'label'   => __( 'اینستاگرام', 'jaamstore' ),
 					'type'    => 'url',
 					'initial' => 'https://www.instagram.com/jaamstore.ir',
 				),
-				'bale'      => array(
+				'bale'           => array(
 					'label'   => __( 'بله', 'jaamstore' ),
 					'type'    => 'url',
 					'initial' => 'https://ble.ir/jaamstore',
 				),
-				'telegram'  => array(
+				'telegram'       => array(
 					'label'   => __( 'تلگرام', 'jaamstore' ),
 					'type'    => 'url',
 					'initial' => 'https://t.me/hamrahjaam',
 				),
-				'whatsapp'  => array(
+				'whatsapp'       => array(
 					'label'   => __( 'واتساپ', 'jaamstore' ),
 					'type'    => 'url',
 					'initial' => 'https://api.whatsapp.com/send?phone=989138008763',
 				),
-				'eitaa'     => array(
+				'eitaa'          => array(
 					'label' => __( 'ایتا', 'jaamstore' ),
 					'type'  => 'url',
 				),
-				'rubika'    => array(
+				'rubika'         => array(
 					'label' => __( 'روبیکا', 'jaamstore' ),
 					'type'  => 'url',
+				),
+				'footer_support' => array(
+					'label' => __( 'طرح و تنظیمات بخش «پشتیبانی و مشاوره» فوتر', 'jaamstore' ),
+					'type'  => 'group',
+					'rules' => \JaamStore\UI\FooterSupport::schema_fields(),
 				),
 			),
 			'header'  => self::header(),

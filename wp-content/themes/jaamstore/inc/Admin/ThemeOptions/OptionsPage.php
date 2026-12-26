@@ -217,6 +217,9 @@ final class OptionsPage {
 										<a class="button" href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>"><?php esc_html_e( 'ویرایش فهرست‌های وردپرس', 'jaamstore' ); ?></a>
 									</div>
 								<?php endif; ?>
+								<?php if ( 'contact' === $key ) : ?>
+									<p class="j-context-note"><?php esc_html_e( 'تمام اطلاعات تماس، ساعات کاری و شبکه‌های اجتماعی سایت را در همین بخش ویرایش کنید و یکی از ۵ طرح بخش «پشتیبانی و مشاوره» فوتر را با پیش‌نمایش و کنترل کامل برچسب‌ها و دکمه‌ها انتخاب کنید.', 'jaamstore' ); ?> <a href="#brand"><?php esc_html_e( 'درباره فروشگاه و کپی‌رایت', 'jaamstore' ); ?></a> · <a href="#labels"><?php esc_html_e( 'متن‌های عمومی', 'jaamstore' ); ?></a> · <a href="#footbuilder"><?php esc_html_e( 'فوترساز', 'jaamstore' ); ?></a> · <a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>"><?php esc_html_e( 'فهرست‌های فوتر', 'jaamstore' ); ?></a></p>
+								<?php endif; ?>
 								<?php if ( 'brand' === $key ) : ?>
 									<p class="j-context-note"><?php esc_html_e( 'برای انتخاب فونت‌های فارسی محلی (لاله‌زار، ساحل، شبنم، صمیم، پرستو، گندم، کوفی، روبیک، چانگا، بالو، المسیری، مرکزی و...) یا آپلود فونت سفارشی به بخش «فونت و تایپوگرافی» مراجعه کنید.', 'jaamstore' ); ?> <a href="#typography"><?php esc_html_e( 'رفتن به فونت و تایپوگرافی', 'jaamstore' ); ?> ←</a></p>
 								<?php endif; ?>

@@ -430,54 +430,8 @@
 .tracking-area .button:active:not(:disabled) {
   transform: scale(0.98);
 }
-.tracking-support .support {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.tracking-support .support-banner {
   margin-top: 18px;
-  padding: 13px 16px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  font-size: 14px;
-  color: var(--text);
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-.tracking-support .support:hover {
-  background: #fffbed;
-  border-color: #efdc8a;
-}
-.tracking-support .support > svg {
-  width: 38px;
-  height: 38px;
-  padding: 9px;
-  border-radius: 11px;
-  background: var(--cream);
-  color: var(--ink);
-  flex: none;
-}
-.tracking-support .support > span {
-  display: inline;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.tracking-support .support > b {
-  margin-inline-start: auto;
-  padding: 6px 14px;
-  border-radius: 10px;
-  background: var(--light);
-  border: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  white-space: nowrap;
-  transition: background-color 180ms ease, border-color 180ms ease;
-}
-.tracking-support .support:hover > b {
-  background: var(--yellow);
-  border-color: var(--yellow);
 }
 .tracking-result p {
   font-size: 14px;
@@ -1413,54 +1367,8 @@
 .account-woo .show-password-input {
   display: none;
 }
-.account-support .support {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.account-support .support-banner {
   margin-top: 20px;
-  padding: 13px 16px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  font-size: 14px;
-  color: var(--text);
-  transition: background-color 160ms ease, border-color 160ms ease;
-}
-.account-support .support:hover {
-  background: #fffbed;
-  border-color: #efdc8a;
-}
-.account-support .support > svg {
-  width: 38px;
-  height: 38px;
-  padding: 9px;
-  border-radius: 11px;
-  background: var(--cream);
-  color: var(--ink);
-  flex: none;
-}
-.account-support .support > span {
-  display: inline;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.account-support .support > b {
-  margin-inline-start: auto;
-  padding: 6px 14px;
-  border-radius: 10px;
-  background: var(--light);
-  border: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  white-space: nowrap;
-  transition: background-color 160ms ease, border-color 160ms ease;
-}
-.account-support .support:hover > b {
-  background: var(--yellow);
-  border-color: var(--yellow);
 }
 .account-external {
   font-size: 14px;

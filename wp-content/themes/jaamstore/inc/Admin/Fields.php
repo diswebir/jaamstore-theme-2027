@@ -16,11 +16,49 @@ final class Fields {
 	 * @param array<array-key,mixed> $input
 	 * @return array<string,mixed>
 	 */
-	public static function clean( array $schema, array $input = array() ): array {
+	public static function clean( array $schema, array $input = array(), bool $trust_embed = false ): array {
 		$result = array();
-		// Preserve drag order only for known homepage sections.
+		// Preserve drag order for homepage sections; insert newly introduced sections at their default neighbor.
 		if ( ( reset( $schema )['type'] ?? '' ) === 'section' ) {
-			$schema = array_replace( array_intersect_key( $input, $schema ), $schema );
+			$existing = array_intersect_key( $input, $schema );
+			if ( count( $existing ) === count( $schema ) ) {
+				$schema = array_replace( $existing, $schema );
+			} elseif ( count( $existing ) > 1 ) {
+				$ordered  = array();
+				$prev_map = array();
+				$prev_key = '';
+				foreach ( array_keys( $schema ) as $skey ) {
+					$prev_map[ $skey ] = $prev_key;
+					$prev_key          = $skey;
+				}
+				foreach ( array_keys( $existing ) as $skey ) {
+					$ordered[ $skey ] = $schema[ $skey ];
+				}
+				foreach ( array_keys( $schema ) as $skey ) {
+					if ( isset( $ordered[ $skey ] ) ) {
+						continue;
+					}
+					$after  = $prev_map[ $skey ] ?? '';
+					$next   = array();
+					$placed = false;
+					if ( '' === $after ) {
+						$next[ $skey ] = $schema[ $skey ];
+						$placed        = true;
+					}
+					foreach ( $ordered as $ok => $ov ) {
+						$next[ $ok ] = $ov;
+						if ( $ok === $after ) {
+							$next[ $skey ] = $schema[ $skey ];
+							$placed        = true;
+						}
+					}
+					if ( ! $placed ) {
+						$next[ $skey ] = $schema[ $skey ];
+					}
+					$ordered = $next;
+				}
+				$schema = $ordered;
+			}
 		}
 		foreach ( $schema as $key => $field ) {
 			$type  = $field['type'] ?? 'text';
@@ -33,9 +71,9 @@ final class Fields {
 			$list           = is_array( $value ) ? $value : array();
 			$result[ $key ] = match ( $type ) {
 				'layout' => ThemeOptions\FrameSchema::valid( $value, $rules ) ? $value : $field['initial'],
-				'section', 'group' => self::clean( $rules, $list ),
+				'section', 'group' => self::clean( $rules, $list, $trust_embed ),
 				'rows' => array_map(
-					fn( $row ) => self::clean( $rules, $row ),
+					fn( $row ) => self::clean( $rules, $row, $trust_embed ),
 					array_values( array_filter( $list, 'is_array' ) ),
 				),
 				'toggle' => in_array( $value, array( true, 1, '1' ), true ),
@@ -76,6 +114,7 @@ final class Fields {
 					),
 					array( 'https' ),
 				),
+				'embed' => $trust_embed ? trim( $text ) : self::embed_kses( $text ),
 				'map' => self::map( $text ),
 				default => sanitize_text_field( $text ),
 			};
@@ -143,6 +182,45 @@ final class Fields {
 			}
 		}
 		return true;
+	}
+
+	private static function embed_kses( string $html ): string {
+		return wp_kses(
+			$html,
+			array(
+				'a'    => array(
+					'href'           => true,
+					'target'         => true,
+					'rel'            => true,
+					'referrerpolicy' => true,
+					'title'          => true,
+					'class'          => true,
+					'style'          => true,
+				),
+				'img'  => array(
+					'src'            => true,
+					'alt'            => true,
+					'title'          => true,
+					'code'           => true,
+					'width'          => true,
+					'height'         => true,
+					'class'          => true,
+					'style'          => true,
+					'referrerpolicy' => true,
+					'loading'        => true,
+					'decoding'       => true,
+				),
+				'div'  => array(
+					'class' => true,
+					'style' => true,
+				),
+				'span' => array(
+					'class' => true,
+					'style' => true,
+				),
+			),
+			array( 'https' ),
+		);
 	}
 
 	private static function map( string $html ): string {

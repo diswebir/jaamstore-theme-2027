@@ -92,7 +92,7 @@ switch ( $component ) {
 		printf( '<a class="foot-address" href="%s">%s</a>', esc_url( Nav::route( 'contact' ) ), esc_html( JaamStore\Meta::populated( jaam_settings( 'contact' )['address'] ) ?? __( 'ارتباط با ما', 'jaamstore' ) ) );
 		break;
 	case 'channels':
-		printf( '<h3>%s</h3>', esc_html( jaam_label( 'general', 'support' ) ) );
+		printf( '<h3>%s</h3>', esc_html( JaamStore\UI\FooterSupport::heading() ) );
 		get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) );
 		break;
 	case 'copyright':

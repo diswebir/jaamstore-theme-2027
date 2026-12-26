@@ -97,12 +97,25 @@ final class AjaxHandlers {
 			if ( is_array( $changes['appearance'] ?? null ) && ! array_key_exists( 'cards', $changes['appearance'] ) ) {
 				$changes['appearance']['cards'] = jaam_settings( 'appearance' )['cards'];
 			}
+			if ( is_array( $changes['brand'] ?? null ) ) {
+				$brand_defaults   = jaam_settings( 'brand' );
+				$changes['brand'] = $changes['brand'] + array_intersect_key(
+					$brand_defaults,
+					array_flip( array( 'footer_trust' ) )
+				);
+				if ( is_array( $changes['brand']['footer_trust'] ?? null ) && is_array( $brand_defaults['footer_trust'] ?? null ) ) {
+					$changes['brand']['footer_trust'] = $changes['brand']['footer_trust'] + $brand_defaults['footer_trust'];
+				}
+			}
 			if ( is_array( $changes['contact'] ?? null ) ) {
 				$contact_defaults   = jaam_settings( 'contact' );
 				$changes['contact'] = $changes['contact'] + array_intersect_key(
 					$contact_defaults,
-					array_flip( array( 'phone_alt', 'hours', 'bale' ) )
+					array_flip( array( 'phone_alt', 'hours', 'bale', 'footer_support' ) )
 				);
+				if ( is_array( $changes['contact']['footer_support'] ?? null ) && is_array( $contact_defaults['footer_support'] ?? null ) ) {
+					$changes['contact']['footer_support'] = $changes['contact']['footer_support'] + $contact_defaults['footer_support'];
+				}
 			}
 			if ( is_array( $changes['header']['mega'] ?? null ) ) {
 				foreach ( $changes['header']['mega'] as $idx => $mega_row ) {
@@ -131,7 +144,7 @@ final class AjaxHandlers {
 			if ( ! isset( $schema[ $tab ] ) || ( 'reset' !== $op && ! Fields::valid( $schema[ $tab ], $values ) ) ) {
 				wp_send_json_error( __( 'ساختار داده‌ها معتبر نیست.', 'jaamstore' ) );
 			}
-			$saved[ $tab ] = Fields::clean( $schema[ $tab ], 'reset' === $op ? array() : $values );
+			$saved[ $tab ] = Fields::clean( $schema[ $tab ], 'reset' === $op ? array() : $values, current_user_can( 'unfiltered_html' ) );
 		}
 		// Exports include defaults even for tabs that have never been saved.
 		$complete = $saved;

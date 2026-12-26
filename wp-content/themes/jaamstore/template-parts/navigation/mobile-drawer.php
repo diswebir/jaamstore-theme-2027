@@ -11,7 +11,7 @@ use JaamStore\UI\Icons;
 	<?php get_template_part( 'template-parts/navigation/columns', null, $group ); ?></div></div>
 <?php endforeach; ?>
 <h3><?php esc_html_e( 'خدمات مشتریان', 'jaamstore' ); ?></h3><div class="drawer-services"><?php Shell::menu( 'footer_service', array(), true ); ?></div>
-<?php Shell::support( true ); ?></div></div></dialog>
+<?php Shell::support_banner(); ?></div></div></dialog>
 <?php if ( $args['bar'] ?? true ) : ?>
 <nav class="mobile-bottom">
 	<?php

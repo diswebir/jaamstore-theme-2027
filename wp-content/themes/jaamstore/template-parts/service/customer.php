@@ -100,7 +100,7 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 		remove_action( 'woocommerce_account_dashboard', $render_account_orders );
 	}
 	?>
-	<div class="account-support"><?php JaamStore\Navigation\Shell::support(); ?></div>
+	<div class="account-support"><?php JaamStore\Navigation\Shell::support_banner(); ?></div>
 </section>
 	<?php
 elseif ( 'tracing' === $page ) :
@@ -122,7 +122,7 @@ elseif ( 'tracing' === $page ) :
 		<button class="button yellow" type="submit"><?php echo esc_html( jaam_label( 'customer', 'track' ) ), wp_kses( Icons::get( 'arrow-left', 18 ), \JaamStore\UI\Icons::allowed() ); ?></button>
 	</form>
 	<div class="tracking-result" aria-live="polite" hidden></div>
-	<div class="tracking-support"><?php JaamStore\Navigation\Shell::support(); ?></div>
+	<div class="tracking-support"><?php JaamStore\Navigation\Shell::support_banner(); ?></div>
 </section>
 <?php else : ?>
 <ol class="order-steps">

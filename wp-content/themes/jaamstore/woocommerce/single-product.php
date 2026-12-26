@@ -105,7 +105,7 @@ while ( have_posts() ) :
 		<div class="seller-line"><?php echo wp_kses( Icons::get( $promise_icon, 19 ), \JaamStore\UI\Icons::allowed() ), esc_html( $promise_text ); ?></div>
 		<?php
 	endforeach;
-	Shell::support();
+	Shell::support_banner();
 	jaam_placement( 'buy' );
 	?>
 	<div class="detail-price-wrap">

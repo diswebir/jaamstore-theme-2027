@@ -297,4 +297,23 @@ final class Shell {
 			);
 		}
 	}
+
+	/** Render the dark executive support banner card. */
+	public static function support_banner(): void {
+		$contact = jaam_settings( 'contact' );
+		$number  = \JaamStore\Meta::populated( $contact['mobile'] ) ?? $contact['phone'];
+		if ( ! $number ) {
+			return;
+		}
+		$tel = preg_replace( '/[^\d+]/', '', \JaamStore\Catalog\Normalizer::latin( (string) $number ) );
+		printf(
+			'<a class="support-banner" href="%s"><span class="support-banner-main"><span class="support-banner-icon">%s</span><span class="support-banner-copy"><strong>%s</strong><small>%s</small></span></span><b class="support-banner-phone" dir="ltr">%s%s</b></a>',
+			esc_url( 'tel:' . ( '' !== $tel ? $tel : $number ) ),
+			wp_kses( Icons::get( 'headset', 21 ), Icons::allowed() ),
+			esc_html__( 'مشاوره خرید و پشتیبانی', 'jaamstore' ),
+			esc_html__( 'پاسخگویی سریع قبل و بعد از ثبت سفارش', 'jaamstore' ),
+			wp_kses( Icons::get( 'phone', 16 ), Icons::allowed() ),
+			esc_html( $number ),
+		);
+	}
 }

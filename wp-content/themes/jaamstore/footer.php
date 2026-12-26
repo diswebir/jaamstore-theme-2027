@@ -32,7 +32,8 @@ elseif ( 'classic' === $frame['mode'] ) :
 						<?php JaamStore\Navigation\Shell::menu( $location ); ?>
 				</div>
 			<?php endforeach; ?>
-			<div><h3><?php echo esc_html( jaam_label( 'general', 'support' ) ); ?></h3><?php get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) ); ?></div>
+			<div class="footer-support-col"><h3><?php echo esc_html( JaamStore\UI\FooterSupport::heading() ); ?></h3><?php get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) ); ?></div>
+			<?php get_template_part( 'template-parts/service/footer-trust' ); ?>
 		</div>
 		<p class="footer-end"><?php echo esc_html( $brand['copyright'] ); ?></p>
 	</div>

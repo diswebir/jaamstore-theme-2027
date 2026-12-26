@@ -16,7 +16,7 @@ $data    = CollectionQuery::run(
 	$options['daily_count']
 ); ?>
 <main class="wrap inner-page" id="main"><?php get_template_part( 'template-parts/ui/crumbs' ); ?>
-<div class="section-heading"><h1><?php the_title(); ?></h1><?php Shell::support( true ); ?></div>
+<div class="section-heading"><h1><?php the_title(); ?></h1><?php Shell::support_banner(); ?></div>
 <?php
 if ( $options['daily_banner'] ) :
 	?>

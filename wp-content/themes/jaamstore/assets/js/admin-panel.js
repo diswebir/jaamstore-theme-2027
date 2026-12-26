@@ -288,6 +288,132 @@
     }
     draw();
   }
+  function footerTrustPicker(box, select, choices, initial, onPick) {
+    const specs = {
+      dark: { num: 'طرح ۳', title: 'دارک پرمیوم (Dark Vault)', note: 'کارت تیره هماهنگ با بنر پشتیبانی' },
+      bento: { num: 'طرح ۵', title: 'بنتو نامتقارن (Bento Deck)', note: '۳ کارت تأیید + ۲ ردیف درگاه پرداخت' },
+    };
+    box.classList.add('j-fs-field');
+    const wrap = el(box, 'div', 'j-fs-picker j-trust-picker');
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', __('پیش‌نمایش طرح‌های نماد اعتماد فوتر', 'jaamstore'));
+    const cards = new Map();
+    Object.keys(choices).forEach(id => {
+      if (!specs[id]) return;
+      const card = button(wrap, '', () => {
+        select.value = id;
+        sync(id);
+        onPick(id);
+      }, 'j-fs-card j-trust-card');
+      const wire = el(card, 'span', `j-trust-wire is-${id}`);
+      wire.setAttribute('aria-hidden', 'true');
+      if (id === 'dark') {
+        el(wire, 'i', 'tw-copy');
+        const tiles = el(wire, 'i', 'tw-tiles');
+        for (let i = 0; i < 4; i++) el(tiles, 'b', 'tw-tile');
+      } else {
+        const seals = el(wire, 'i', 'tw-seals');
+        for (let i = 0; i < 3; i++) el(seals, 'b', 'tw-seal');
+        const gws = el(wire, 'i', 'tw-gws');
+        el(gws, 'b', 'tw-gw');
+        el(gws, 'b', 'tw-gw');
+      }
+      const meta = el(card, 'span', 'j-fs-meta');
+      el(meta, 'em', '', specs[id].num);
+      el(meta, 'b', '', specs[id].title);
+      el(meta, 'small', '', specs[id].note);
+      cards.set(id, card);
+    });
+    const sync = active => {
+      cards.forEach((card, id) => {
+        const on = id === active;
+        card.classList.toggle('is-active', on);
+        card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    sync(initial);
+    return sync;
+  }
+  function footerStylePicker(box, select, choices, initial, onPick) {
+    const specs = {
+      minimal: { num: 'طرح ۱', title: 'مینیمال + گرد', cls: 'is-minimal' },
+      card: { num: 'طرح ۲', title: 'کارت + ۲×۲', cls: 'is-card' },
+      contrast: { num: 'طرح ۳', title: 'دکمه تیره + چیپ', cls: 'is-contrast' },
+      editorial: { num: 'طرح ۴', title: 'ادیتوریال + آیدی', cls: 'is-editorial' },
+      dock: { num: 'طرح ۵', title: 'کپسولی + کپی + داک', cls: 'is-dock' },
+    };
+    box.classList.add('j-fs-field');
+    const wrap = el(box, 'div', 'j-fs-picker');
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', __('پیش‌نمایش طرح‌های پشتیبانی فوتر', 'jaamstore'));
+    const cards = new Map();
+    const paintWire = (node, id) => {
+      const wire = el(node, 'span', `j-fs-wire ${specs[id]?.cls || ''}`);
+      wire.setAttribute('aria-hidden', 'true');
+      if (id === 'minimal') {
+        for (let i = 0; i < 3; i++) {
+          const r = el(wire, 'i', 'w-row');
+          el(r, 'b', 'w-sq');
+          el(r, 'b', 'w-ln');
+        }
+        const s = el(wire, 'i', 'w-dots');
+        for (let i = 0; i < 4; i++) el(s, 'b', 'w-dot');
+      } else if (id === 'card') {
+        const c = el(wire, 'i', 'w-card');
+        el(c, 'b', 'w-cream');
+        el(c, 'b', 'w-ln');
+        el(c, 'b', 'w-ln w-short');
+        const g = el(wire, 'i', 'w-grid2');
+        for (let i = 0; i < 4; i++) el(g, 'b', 'w-pill');
+      } else if (id === 'contrast') {
+        el(wire, 'b', 'w-dark');
+        el(wire, 'b', 'w-ln');
+        el(wire, 'b', 'w-ln w-short');
+        const g = el(wire, 'i', 'w-chips');
+        for (let i = 0; i < 4; i++) el(g, 'b', 'w-chip');
+      } else if (id === 'editorial') {
+        for (let i = 0; i < 3; i++) {
+          const r = el(wire, 'i', 'w-split');
+          el(r, 'b', 'w-mini');
+          el(r, 'b', 'w-val');
+        }
+        el(wire, 'b', 'w-div');
+        const g = el(wire, 'i', 'w-grid2');
+        for (let i = 0; i < 4; i++) el(g, 'b', 'w-dotline');
+      } else if (id === 'dock') {
+        el(wire, 'b', 'w-hrs');
+        for (let i = 0; i < 3; i++) {
+          const r = el(wire, 'i', 'w-copyrow');
+          el(r, 'b', 'w-val');
+          el(r, 'b', 'w-cp');
+        }
+        const d = el(wire, 'i', 'w-dock');
+        ['ig', 'bale', 'tg', 'wa'].forEach(k => el(d, 'b', `w-tile is-${k}`));
+      }
+    };
+    const updateActive = current => {
+      cards.forEach((btn, id) => {
+        const active = id === current;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    };
+    Object.keys(choices).forEach(id => {
+      if (!specs[id]) return;
+      const card = button(wrap, '', () => {
+        select.value = id;
+        updateActive(id);
+        onPick(id);
+      }, 'j-fs-card');
+      paintWire(card, id);
+      const foot = el(card, 'span', 'j-fs-card-meta');
+      el(foot, 'span', 'j-fs-badge', specs[id].num);
+      el(foot, 'span', 'j-fs-name', specs[id].title);
+      cards.set(id, card);
+    });
+    updateActive(initial);
+    return updateActive;
+  }
   function fields(parent,schema,data,sync) {
     const grid = el(parent,'div','j-fields');
     // Desktop/mobile links and manual mega links have one effective destination.
@@ -345,9 +471,30 @@
       else if (['select','multi'].includes(type)) {
         const select = el(box,'select'); select.multiple = type === 'multi'; select.setAttribute('aria-label',label);
         Object.entries(choices).forEach(([id,text]) => select.add(new Option(text,id,false,select.multiple ? value.includes(id) : value === id)));
-        select.onchange = () => set(select.multiple ? [...select.selectedOptions].map(o => o.value) : select.value);
+        const syncStyle = type === 'select' && key === 'style' && choices.minimal && choices.card && choices.contrast && choices.editorial && choices.dock
+          ? footerStylePicker(box, select, choices, value, set)
+          : (type === 'select' && key === 'style' && choices.dark && choices.bento && Object.keys(choices).length === 2
+            ? footerTrustPicker(box, select, choices, value, set)
+            : null);
+        const toggleSealFields = mode => {
+          if (type !== 'select' || key !== 'kind' || !choices.image || !choices.embed) return;
+          const rowGrid = box.parentElement;
+          if (!rowGrid) return;
+          const isEmbed = mode === 'embed';
+          rowGrid.querySelectorAll('[data-field="code"]').forEach(n => { n.hidden = !isEmbed; });
+          rowGrid.querySelectorAll('[data-field="image"],[data-field="url"],[data-field="new_tab"]').forEach(n => { n.hidden = isEmbed; });
+        };
+        if (type === 'select' && key === 'kind' && choices.image && choices.embed) {
+          queueMicrotask(() => toggleSealFields(value));
+        }
+        select.onchange = () => {
+          const next = select.multiple ? [...select.selectedOptions].map(o => o.value) : select.value;
+          if (syncStyle) syncStyle(next);
+          toggleSealFields(next);
+          set(next);
+        };
       } else {
-        const input = el(box,['area','rich','badge','map'].includes(type) ? 'textarea' : 'input');
+        const input = el(box,['area','rich','badge','embed','map'].includes(type) ? 'textarea' : 'input');
         input.setAttribute('aria-label',label);
         if (type === 'toggle') { input.type = 'checkbox'; input.checked = value; }
         else {
@@ -355,7 +502,8 @@
             input.pattern = '[0-9]*';
             if (type === 'count') { input.required = true; } }
           if (type === 'email') input.type = 'email';
-          if (['url','tel','email','badge','map'].includes(type)) input.dir = 'ltr';
+          if (['url','tel','email','badge','embed','map'].includes(type)) input.dir = 'ltr';
+          if (type === 'embed') input.rows = 4;
           input.value = value;
         }
         if (type === 'tel') input.type = 'tel';

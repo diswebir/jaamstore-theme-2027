@@ -7,6 +7,7 @@ export function openModal(id) {
 
 document.addEventListener('click', event => {
   const target = event.target;
+  if (!(target instanceof Element)) return;
   const copyBtn = target.closest('[data-copy]');
   if (copyBtn) {
     const value = copyBtn.dataset.copy;
