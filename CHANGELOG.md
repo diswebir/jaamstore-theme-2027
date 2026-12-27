@@ -6,6 +6,17 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-27
+
+### Added
+- **Professional Header/Footer Builder (admin)**: Rebuilt the masthead and footbuilder boards in the settings panel and studio with a live per-device preview (desktop browser chrome / mobile phone frame that mirrors the stored background, foreground, accent, spacing and footer column count), a searchable component library for disabled components with per-component descriptions, icons and a one-click add-to-main-row action, per-lane component counts and hints, undo/redo available on every board with explanatory titles, active-preset highlighting, and inline warnings when essential components are off (brand hidden, live search disabled, empty main row, hidden copyright). Descriptions come from the new `FrameSchema::component_meta()` editor metadata; the stored layout contract is unchanged, so existing header/footer boards, presets, variants and per-page overrides continue to work without migration.
+
+### Changed
+- **Builder Frame Frontend**: Polished the rendered builder header/footer: semantic `<nav>` wrappers around footer quick/service/support menus, figure-based content blocks, card-style trust badges, an icon back-to-top control, accent underline rules under footer headings, a separated copyright bar, depth shadow for sticky builder headers, 44px touch targets in the builder header, and a responsive mobile footer where quick/service columns pair up while about, support, trust badges and content stack full width. Tablet/mobile search rows and footer spacing follow the builder spacing setting more faithfully at every breakpoint.
+
+### Fixed
+- **Builder Board Editing**: Empty lanes and the component library now show guidance text instead of blank dashed areas, moved components announce their new lane to assistive technology, library search keeps focus across re-renders, and drag-and-drop now ignores placeholder/helper nodes when reading lane order.
+
 ## [2.0.3] - 2026-12-27
 
 ### Added

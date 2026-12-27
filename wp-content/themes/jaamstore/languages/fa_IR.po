@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: JaamStore 2.0.3\n"
+"Project-Id-Version: JaamStore 2.1.0\n"
 "Last-Translator: JaamStore\n"
 "Language-Team: Persian\n"
 "Language: fa_IR\n"
@@ -3563,3 +3563,265 @@ msgstr "پیش‌نمایش طرح‌های نماد اعتماد فوتر"
 #: assets/js/admin-panel.js:348
 msgid "پیش‌نمایش طرح‌های پشتیبانی فوتر"
 msgstr "پیش‌نمایش طرح‌های پشتیبانی فوتر"
+
+#: assets/js/admin-panel.js:299
+msgid "«لوگو / نام برند» غیرفعال است؛ هویت فروشگاه دیده نمی‌شود."
+msgstr "«لوگو / نام برند» غیرفعال است؛ هویت فروشگاه دیده نمی‌شود."
+
+#: assets/js/admin-panel.js:301
+msgid "«کپی‌رایت» در خروجی نمایش داده نمی‌شود."
+msgstr "«کپی‌رایت» در خروجی نمایش داده نمی‌شود."
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:199
+msgid "اجزا را بکشید و رها کنید یا با فلش‌ها و فهرست ردیف جابه‌جا کنید؛ اجزای غیرفعال از «کتابخانهٔ اجزا» در پایین هر سازنده با جست‌وجو و دکمهٔ افزودن برمی‌گردند. پیش‌نمایش زنده، چیدمان واقعی همان دستگاه (دسکتاپ یا موبایل) را با رنگ‌ها و فاصله‌های ذخیره‌شده نشان می‌دهد، دکمهٔ «برگردان» آخرین تغییر را برمی‌گرداند و هشدارها اجزای حیاتی غیرفعال را یادآوری می‌کنند. تغییرات پس از ذخیره اعمال می‌شوند."
+msgstr "اجزا را بکشید و رها کنید یا با فلش‌ها و فهرست ردیف جابه‌جا کنید؛ اجزای غیرفعال از «کتابخانهٔ اجزا» در پایین هر سازنده با جست‌وجو و دکمهٔ افزودن برمی‌گردند. پیش‌نمایش زنده، چیدمان واقعی همان دستگاه (دسکتاپ یا موبایل) را با رنگ‌ها و فاصله‌های ذخیره‌شده نشان می‌دهد، دکمهٔ «برگردان» آخرین تغییر را برمی‌گرداند و هشدارها اجزای حیاتی غیرفعال را یادآوری می‌کنند. تغییرات پس از ذخیره اعمال می‌شوند."
+
+#: assets/js/admin-panel.js:380 assets/js/admin-panel.js:381
+msgid "افزودن"
+msgstr "افزودن"
+
+#: assets/js/admin-panel.js:385
+msgid "انتقال به ردیف"
+msgstr "انتقال به ردیف"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:214
+msgid "با کلیک روی دکمهٔ زیر، منوهای قابل ویرایش وردپرس (منوی اصلی، میانبرهای موبایل و خدمات مشتریان) به‌همراه مگامنو کامل ۵گروهی مطابق نسخهٔ رفرنس با دسته‌بندی‌ها و مقاله‌های واقعی سایت شما درون‌ریزی و فعال می‌شوند."
+msgstr "با کلیک روی دکمهٔ زیر، منوهای قابل ویرایش وردپرس (منوی اصلی، میانبرهای موبایل و خدمات مشتریان) به‌همراه مگامنو کامل ۵گروهی مطابق نسخهٔ رفرنس با دسته‌بندی‌ها و مقاله‌های واقعی سایت شما درون‌ریزی و فعال می‌شوند."
+
+#: assets/js/admin-panel.js:247
+msgid "بازگرداندن آخرین تغییر چیدمان"
+msgstr "بازگرداندن آخرین تغییر چیدمان"
+
+#: assets/js/admin-panel.js:249
+msgid "بازگرداندن تغییر برگردانده‌شده"
+msgstr "بازگرداندن تغییر برگردانده‌شده"
+
+#: assets/js/admin-panel.js:358
+msgid "برای جابه‌جایی بکشید"
+msgstr "برای جابه‌جایی بکشید"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:207
+msgid "برای ساخت و مرتب‌سازی دسته‌بندی ویژگی‌ها (گروه‌های مشخصات فنی) و افزودن یک‌جای ویژگی‌های هر دسته به محصولات، از صفحه اختصاصی «دسته‌بندی ویژگی‌ها» در منوی محصولات استفاده کنید."
+msgstr "برای ساخت و مرتب‌سازی دسته‌بندی ویژگی‌ها (گروه‌های مشخصات فنی) و افزودن یک‌جای ویژگی‌های هر دسته به محصولات، از صفحه اختصاصی «دسته‌بندی ویژگی‌ها» در منوی محصولات استفاده کنید."
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:76
+msgid "بلوک متن و تصویر در کنار یکدیگر"
+msgstr "بلوک متن و تصویر در کنار یکدیگر"
+
+#: assets/js/admin-panel.js:369
+msgid "به"
+msgstr "به"
+
+#: assets/js/admin-panel.js:381
+msgid "به ردیف اصلی"
+msgstr "به ردیف اصلی"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:130
+msgid "تماس، نشانی و شبکه‌های اجتماعی فروشگاه"
+msgstr "تماس، نشانی و شبکه‌های اجتماعی فروشگاه"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:221
+msgid "تمام اطلاعات تماس، ساعات کاری و شبکه‌های اجتماعی سایت را در همین بخش ویرایش کنید و یکی از ۵ طرح بخش «پشتیبانی و مشاوره» فوتر را با پیش‌نمایش و کنترل کامل برچسب‌ها و دکمه‌ها انتخاب کنید."
+msgstr "تمام اطلاعات تماس، ساعات کاری و شبکه‌های اجتماعی سایت را در همین بخش ویرایش کنید و یکی از ۵ طرح بخش «پشتیبانی و مشاوره» فوتر را با پیش‌نمایش و کنترل کامل برچسب‌ها و دکمه‌ها انتخاب کنید."
+
+#: assets/js/admin-panel.js:275
+msgid "جایگزینی چیدمان این دستگاه با دستگاه دیگر (با برگردان قابل بازگشت است)"
+msgstr "جایگزینی چیدمان این دستگاه با دستگاه دیگر (با برگردان قابل بازگشت است)"
+
+#: assets/js/admin-panel.js:343
+msgid "جزء"
+msgstr "جزء"
+
+#: assets/js/admin-panel.js:296
+msgid "جزء فعال از"
+msgstr "جزء فعال از"
+
+#: assets/js/admin-panel.js:348
+msgid "جزئی را اینجا رها کنید یا از کتابخانه اضافه کنید."
+msgstr "جزئی را اینجا رها کنید یا از کتابخانه اضافه کنید."
+
+#: assets/js/admin-panel.js:395
+msgid "جست‌وجو در کتابخانهٔ اجزا"
+msgstr "جست‌وجو در کتابخانهٔ اجزا"
+
+#: assets/js/admin-panel.js:394
+msgid "جست‌وجو در کتابخانهٔ اجزا…"
+msgstr "جست‌وجو در کتابخانهٔ اجزا…"
+
+#: assets/js/admin-panel.js:300
+msgid "جست‌وجوی زنده غیرفعال است؛ کاربران محصولی پیدا نمی‌کنند."
+msgstr "جست‌وجوی زنده غیرفعال است؛ کاربران محصولی پیدا نمی‌کنند."
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:87
+msgid "جست‌وجوی زندهٔ محصولات همراه با پیشنهادها"
+msgstr "جست‌وجوی زندهٔ محصولات همراه با پیشنهادها"
+
+#: assets/js/admin-panel.js:333
+msgid "خالی"
+msgstr "خالی"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:221
+msgid "درباره فروشگاه و کپی‌رایت"
+msgstr "درباره فروشگاه و کپی‌رایت"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:190
+msgid "درون‌ریزی منو و مگامنو پیش‌فرض"
+msgstr "درون‌ریزی منو و مگامنو پیش‌فرض"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:216
+msgid "درون‌ریزی منو و مگامنو پیش‌فرض (مطابق رفرنس)"
+msgstr "درون‌ریزی منو و مگامنو پیش‌فرض (مطابق رفرنس)"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:83
+msgid "دکمهٔ بازکردن منوی موبایل و کشوی ناوبری"
+msgstr "دکمهٔ بازکردن منوی موبایل و کشوی ناوبری"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:114
+msgid "دکمهٔ بازگشت سریع به بالای صفحه"
+msgstr "دکمهٔ بازگشت سریع به بالای صفحه"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:72
+msgid "دکمهٔ برجسته با متن و لینک دلخواه"
+msgstr "دکمهٔ برجسته با متن و لینک دلخواه"
+
+#: assets/js/admin-panel.js:298
+msgid "ردیف اصلی خالی است؛ در این دستگاه سازنده خالی دیده می‌شود."
+msgstr "ردیف اصلی خالی است؛ در این دستگاه سازنده خالی دیده می‌شود."
+
+#: assets/js/admin-panel.js:229
+msgid "ردیف اصلی نمایش"
+msgstr "ردیف اصلی نمایش"
+
+#: assets/js/admin-panel.js:230
+msgid "ردیف پایانی سازنده"
+msgstr "ردیف پایانی سازنده"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:99
+msgid "سبد خرید با شمارندهٔ زنده"
+msgstr "سبد خرید با شمارندهٔ زنده"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:107
+msgid "شمارهٔ مشاوره و پشتیبانی فروشگاه"
+msgstr "شمارهٔ مشاوره و پشتیبانی فروشگاه"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:235 inc/Admin/ThemeOptions/FrameSchema.php:245
+msgid "فقط لوگو"
+msgstr "فقط لوگو"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:236 inc/Admin/ThemeOptions/FrameSchema.php:246
+msgid "فقط نام"
+msgstr "فقط نام"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:95
+msgid "فهرست علاقه‌مندی‌ها با شمارندهٔ زنده"
+msgstr "فهرست علاقه‌مندی‌ها با شمارندهٔ زنده"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:221
+msgid "فهرست‌های فوتر"
+msgstr "فهرست‌های فوتر"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:149
+msgid "لوگو / نام برند"
+msgstr "لوگو / نام برند"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:64
+msgid "لوگو و نام فروشگاه؛ هویت بصری سربرگ یا پاورقی"
+msgstr "لوگو و نام فروشگاه؛ هویت بصری سربرگ یا پاورقی"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:68
+msgid "لینک‌های سفارشی تعریف‌شده در تنظیمات همین بخش"
+msgstr "لینک‌های سفارشی تعریف‌شده در تنظیمات همین بخش"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:134
+msgid "متن حقوقی و اعتبار طراح در نوار پایانی"
+msgstr "متن حقوقی و اعتبار طراح در نوار پایانی"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:118
+msgid "متن معرفی فروشگاه از بخش هویت و تنظیمات عمومی"
+msgstr "متن معرفی فروشگاه از بخش هویت و تنظیمات عمومی"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:221
+msgid "متن‌های عمومی"
+msgstr "متن‌های عمومی"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:209
+msgid "مدیریت دسته‌بندی ویژگی‌ها"
+msgstr "مدیریت دسته‌بندی ویژگی‌ها"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:103
+msgid "مقایسهٔ محصولات با شمارندهٔ زنده"
+msgstr "مقایسهٔ محصولات با شمارندهٔ زنده"
+
+#: assets/js/admin-panel.js:369
+msgid "منتقل شد."
+msgstr "منتقل شد."
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:122
+msgid "منوی دسترسی سریع پاورقی"
+msgstr "منوی دسترسی سریع پاورقی"
+
+#: assets/js/admin-panel.js:255
+msgid "مینیمال؛ کمترین اجزای لازم"
+msgstr "مینیمال؛ کمترین اجزای لازم"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:138
+msgid "نماد اعتماد و درگاه‌های پرداخت با لینک اعتبارسنجی"
+msgstr "نماد اعتماد و درگاه‌های پرداخت با لینک اعتبارسنجی"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:232
+msgid "نمایش برند در دسکتاپ"
+msgstr "نمایش برند در دسکتاپ"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:242
+msgid "نمایش برند در موبایل"
+msgstr "نمایش برند در موبایل"
+
+#: assets/js/admin-panel.js:228
+msgid "نوار بالای سازنده"
+msgstr "نوار بالای سازنده"
+
+#: assets/js/admin-panel.js:348
+msgid "همهٔ اجزا در چیدمان فعال‌اند."
+msgstr "همهٔ اجزا در چیدمان فعال‌اند."
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:91
+msgid "ورود و دسترسی سریع به حساب کاربری"
+msgstr "ورود و دسترسی سریع به حساب کاربری"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:217
+msgid "ویرایش فهرست‌های وردپرس"
+msgstr "ویرایش فهرست‌های وردپرس"
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:210
+msgid "ویژگی‌های ووکامرس"
+msgstr "ویژگی‌های ووکامرس"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:126
+msgid "پیگیری سفارش، قوانین و خدمات مشتریان"
+msgstr "پیگیری سفارش، قوانین و خدمات مشتریان"
+
+#: assets/js/admin-panel.js:305
+msgid "چیدمان آمادهٔ انتشار است."
+msgstr "چیدمان آمادهٔ انتشار است."
+
+#: assets/js/admin-panel.js:254
+msgid "چیدمان پیش‌فرض قالب برای این دستگاه"
+msgstr "چیدمان پیش‌فرض قالب برای این دستگاه"
+
+#: assets/js/admin-panel.js:256
+msgid "کامل؛ همهٔ امکانات با ردیف بالا و پایین"
+msgstr "کامل؛ همهٔ امکانات با ردیف بالا و پایین"
+
+#: assets/js/admin-panel.js:231
+msgid "کتابخانهٔ اجزا؛ از اینجا به هر ردیف اضافه می‌شوند"
+msgstr "کتابخانهٔ اجزا؛ از اینجا به هر ردیف اضافه می‌شوند"
+
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:110
+msgid "اجزای پاورقی را در سه ردیف مرتب کنید؛ با پیش‌نمایش زندهٔ دستگاه، کتابخانهٔ اجزا و هشدارهای کاربردی."
+msgstr "اجزای پاورقی را در سه ردیف مرتب کنید؛ با پیش‌نمایش زندهٔ دستگاه، کتابخانهٔ اجزا و هشدارهای کاربردی."
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:109
+msgid "چیدمان سربرگ را برای دسکتاپ و موبایل جداگانه بسازید؛ با پیش‌نمایش زندهٔ دستگاه، کتابخانهٔ اجزا و طرح‌های آماده."
+msgstr "چیدمان سربرگ را برای دسکتاپ و موبایل جداگانه بسازید؛ با پیش‌نمایش زندهٔ دستگاه، کتابخانهٔ اجزا و طرح‌های آماده."
+
