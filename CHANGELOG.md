@@ -6,11 +6,6 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
-## [2.1.2] - 2026-12-27
-
-### Fixed
-- **Release Line Cleanup**: Supersedes the orphaned `v2.1.0` and `v2.1.1` tags created from parallel development lines. `v2.1.2` is the first release cut from current `main`, which contains both merged professional header/footer builder updates with no settings migration required.
-
 ## [2.1.0] - 2026-12-27
 
 ### Added
