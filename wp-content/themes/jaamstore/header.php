@@ -1,5 +1,11 @@
 <!doctype html>
-<html <?php language_attributes(); ?><?php if ( ! is_rtl() ) : ?> dir="rtl"<?php endif; ?>>
+<html <?php language_attributes(); ?>
+<?php
+if ( ! is_rtl() ) {
+	echo ' dir="rtl"';
+}
+?>
+>
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +26,11 @@ if ( 'hidden' !== $frame['mode'] ) :
 	$phone    = \JaamStore\Meta::populated( $contact['mobile'] ) ?? $contact['phone'];
 	?>
 	<?php jaam_placement( 'notice' ); ?>
-	<header class="site-header site-header--pro"<?php if ( 'builder' === $frame['mode'] ) : ?> data-sticky="<?php echo esc_attr( $frame['sticky'] ); ?>"<?php endif; ?>>
+	<header class="site-header site-header--pro"
+		<?php
+		if ( 'builder' === $frame['mode'] ) :
+			?>
+			data-sticky="<?php echo esc_attr( $frame['sticky'] ); ?>"<?php endif; ?>>
 		<?php if ( 'builder' === $frame['mode'] ) : ?>
 			<?php JaamStore\Navigation\Frame::render( $frame, true ); ?>
 		<?php else : ?>
