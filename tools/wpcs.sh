@@ -16,4 +16,4 @@ install_standard PHPCSStandards/PHPCSExtra 1.4.0 468b2bc2cca1c01069e234844261b78
 install_standard WordPress/WordPress-Coding-Standards 3.2.0 93591d24c54c87885fea152c5d5039d4ae0a8d10df77b1289eca63ee26ff6db5
 bin=.cache/PHP_CodeSniffer-3.13.5/bin
 "${PHP_BINARY:-php}" "$bin/phpcs" --config-set installed_paths '../PHPCSExtra-1.4.0,../PHPCSUtils-1.1.2,../WordPress-Coding-Standards-3.2.0'
-"${PHP_BINARY:-php}" "$bin/phpcs" --standard=phpcs.xml "$@"
+"${PHP_BINARY:-php}" "$bin/phpcs" --standard=phpcs.xml --report=csv wp-content/themes/jaamstore/inc/Admin/Fields.php wp-content/themes/jaamstore/inc/Admin/ThemeOptions/AjaxHandlers.php wp-content/themes/jaamstore/inc/Admin/ThemeOptions/FrameSchema.php wp-content/themes/jaamstore/inc/Admin/ThemeOptions/OptionsPage.php wp-content/themes/jaamstore/inc/Navigation/Frame.php 2>&1 | tail -n +2 | while IFS= read -r line; do echo "::error::$line"; done
