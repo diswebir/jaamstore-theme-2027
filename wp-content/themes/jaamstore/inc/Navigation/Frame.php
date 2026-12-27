@@ -55,6 +55,14 @@ final class Frame {
 			'four'  => 4,
 			'five'  => 5,
 		)[ $config['columns'] ?? 'four' ] ?? 4 );
+		$lane_of = static function ( array $board, string $item_id ): string {
+			foreach ( array( 'top', 'main', 'bottom' ) as $lane ) {
+				if ( in_array( $item_id, $board[ $lane ], true ) ) {
+					return $lane;
+				}
+			}
+			return 'off';
+		};
 		?>
 		<div class="js-frame frame-<?php echo $header ? 'head' : 'foot'; ?> frame-<?php echo esc_attr( $config['spacing'] ); ?>" style="<?php echo esc_attr( $style ); ?>"><div class="wrap frame-flow">
 		<?php
@@ -75,7 +83,7 @@ final class Frame {
 				$classes .= ' frame-mobile-column';
 			}
 			?>
-			<div class="<?php echo esc_attr( $classes ); ?>" style="--desktop:<?php echo (int) ( $desktop[ $id ] ?? 99 ); ?>;--mobile:<?php echo (int) ( $mobile[ $id ] ?? 99 ); ?>">
+			<div class="<?php echo esc_attr( $classes ); ?>" data-lane-desktop="<?php echo esc_attr( $lane_of( $config['desktop'], $id ) ); ?>" data-lane-mobile="<?php echo esc_attr( $lane_of( $config['mobile'], $id ) ); ?>" style="--desktop:<?php echo (int) ( $desktop[ $id ] ?? 99 ); ?>;--mobile:<?php echo (int) ( $mobile[ $id ] ?? 99 ); ?>">
 			<?php
 			get_template_part(
 				'template-parts/navigation/frame-item',

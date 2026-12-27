@@ -50,6 +50,96 @@ final class FrameSchema {
 		);
 	}
 
+	/**
+	 * Describe every builder component with an icon and a short editor hint.
+	 *
+	 * @return array<string,array{icon:string,desc:string}>
+	 */
+	public static function components( bool $header ): array {
+		$meta = array(
+			'brand'   => array(
+				'icon' => 'brand',
+				'desc' => __( 'لوگو و نام فروشگاه؛ از تنظیمات هویت خوانده می‌شود.', 'jaamstore' ),
+			),
+			'links'   => array(
+				'icon' => 'arrow-up-left',
+				'desc' => __( 'پیوندهای سفارشی تعریف‌شده در پایین همین بخش.', 'jaamstore' ),
+			),
+			'cta'     => array(
+				'icon' => 'zap',
+				'desc' => __( 'دکمه برجسته با متن و لینک اختصاصی.', 'jaamstore' ),
+			),
+			'content' => array(
+				'icon' => 'type',
+				'desc' => __( 'بلوک متن و تصویر اختصاصی این بخش.', 'jaamstore' ),
+			),
+		);
+		if ( $header ) {
+			$meta += array(
+				'menu'     => array(
+					'icon' => 'menu',
+					'desc' => __( 'دکمه بازکردن منوی موبایل و کشوی ناوبری.', 'jaamstore' ),
+				),
+				'search'   => array(
+					'icon' => 'search',
+					'desc' => __( 'جستجوی زنده محصولات با پیشنهادهای جستجو.', 'jaamstore' ),
+				),
+				'account'  => array(
+					'icon' => 'user-round',
+					'desc' => __( 'ورود و حساب کاربری مشتری.', 'jaamstore' ),
+				),
+				'wishlist' => array(
+					'icon' => 'heart',
+					'desc' => __( 'علاقه‌مندی‌ها با شمارنده.', 'jaamstore' ),
+				),
+				'cart'     => array(
+					'icon' => 'shopping-cart',
+					'desc' => __( 'سبد خرید با شمارنده زنده.', 'jaamstore' ),
+				),
+				'compare'  => array(
+					'icon' => 'arrow-right-left',
+					'desc' => __( 'صفحه مقایسه محصولات.', 'jaamstore' ),
+				),
+				'phone'    => array(
+					'icon' => 'headset',
+					'desc' => __( 'تلفن مشاوره خرید از تنظیمات تماس.', 'jaamstore' ),
+				),
+			);
+		} else {
+			$meta += array(
+				'back'      => array(
+					'icon' => 'arrow-up',
+					'desc' => __( 'پیوند بازگشت به ابتدای صفحه.', 'jaamstore' ),
+				),
+				'about'     => array(
+					'icon' => 'info',
+					'desc' => __( 'متن «درباره فروشگاه» از بخش هویت.', 'jaamstore' ),
+				),
+				'quick'     => array(
+					'icon' => 'layout-grid',
+					'desc' => __( 'منوی دسترسی سریع فوتر.', 'jaamstore' ),
+				),
+				'service'   => array(
+					'icon' => 'headset',
+					'desc' => __( 'منوی خدمات مشتریان فوتر.', 'jaamstore' ),
+				),
+				'channels'  => array(
+					'icon' => 'phone',
+					'desc' => __( 'تلفن‌ها، ایمیل، نشانی و شبکه‌های اجتماعی.', 'jaamstore' ),
+				),
+				'copyright' => array(
+					'icon' => 'badge-check',
+					'desc' => __( 'کپی‌رایت و اعتبار طراحی دیس وب.', 'jaamstore' ),
+				),
+				'badges'    => array(
+					'icon' => 'shield-check',
+					'desc' => __( 'نمادهای اعتماد و درگاه‌های پرداخت.', 'jaamstore' ),
+				),
+			);
+		}
+		return $meta;
+	}
+
 	/** @return array<string,mixed> */
 	public static function fields( bool $header ): array {
 		$items = array(
@@ -90,6 +180,8 @@ final class FrameSchema {
 		$board    = array(
 			'type'     => 'layout',
 			'rules'    => $items,
+			'meta'     => self::components( $header ),
+			'variant'  => $header ? 'header' : 'footer',
 			'compact'  => $compact,
 			'extended' => $extended,
 		);
@@ -99,7 +191,7 @@ final class FrameSchema {
 				'label' => __( 'فعال‌سازی چیدمان اختصاصی به جای چیدمان اصلی', 'jaamstore' ),
 			),
 			'desktop'       => array(
-				'label'   => __( 'دسکتاپ', 'jaamstore' ),
+				'label'   => __( 'چیدمان واکنش‌گرا (دسکتاپ + موبایل)', 'jaamstore' ),
 				'initial' => $desktop,
 			) + $board,
 			'mobile'        => array(

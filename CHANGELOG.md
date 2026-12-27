@@ -6,6 +6,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-27
+
+### Added
+- **Unified Responsive Frame Builder (Header/Footer)**: Rebuilt the header (`masthead`) and footer (`footbuilder`) builders as a single professional canvas per section with desktop/mobile device tabs, a live browser-frame preview that mirrors the real top/main/bottom rows (including footer column grids and the configured spacing/accent), a recognizable component library for hidden parts, per-component icons and hints, one-click show/hide, lane clearing, in-builder component search, live active/hidden counts, and a highlighted active preset (base/minimal/extended) with copy-across-devices, undo/redo and full keyboard/touch fallbacks. Drag, arrow and lane-select interactions all work from the same cards, and the admin UI is fully responsive (stacked cards, wrapping controls and a phone-width mobile preview on small screens). Storage format is unchanged, so existing header/footer settings continue to work without migration.
+- **Frame Component Metadata**: Added `FrameSchema::components()` (icon + hint per component for header and footer) consumed by the builder cards and preview cells, and exposed each built item's lane as `data-lane-desktop` / `data-lane-mobile` in `Frame::render()` for front-end styling.
+
+### Changed
+- **Builder Front-End Rendering**: Polished built headers/footers with sticky elevation, lane-aware rhythm (compact top strip, full-width bottom rows with divider in the footer, full-width search in the header bottom lane), pill account/links/back-top affordances and balanced mobile badge sizing — all driven by the builder's existing background/foreground/accent/spacing settings.
+
 ## [2.0.3] - 2026-12-27
 
 ### Added
