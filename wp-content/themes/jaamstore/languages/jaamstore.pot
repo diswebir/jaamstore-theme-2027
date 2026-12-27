@@ -26,7 +26,7 @@ msgstr ""
 msgid "%s (بدون ویژگی)"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:243
+#: inc/Catalog/Storefront.php:244
 msgid "%s عدد"
 msgstr ""
 
@@ -66,7 +66,7 @@ msgstr ""
 msgid "آدرس ایمیل"
 msgstr ""
 
-#: inc/Commerce/Orders.php:773
+#: inc/Commerce/Orders.php:783
 msgid "آدرس ایمیل معتبر نیست."
 msgstr ""
 
@@ -202,7 +202,7 @@ msgstr ""
 msgid "از"
 msgstr ""
 
-#: inc/Commerce/Orders.php:752
+#: inc/Commerce/Orders.php:762
 msgid "از درگاه فروشگاه استفاده کنید"
 msgstr ""
 
@@ -226,7 +226,7 @@ msgstr ""
 msgid "استان اصفهان، شهر اصفهان، خیابان فردوسی، جنب بانک صادرات، فروشگاه همراه جم (جم استور)، پلاک ۷۷"
 msgstr ""
 
-#: inc/Commerce/Orders.php:793
+#: inc/Commerce/Orders.php:803
 msgid "استان انتخاب‌شده معتبر نیست."
 msgstr ""
 
@@ -242,7 +242,7 @@ msgstr ""
 msgid "استعلام از فروشگاه"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:229 inc/Catalog/Storefront.php:512 page-templates/template-categories.php:117 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:168 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
+#: inc/Catalog/ProductAdapter.php:229 inc/Catalog/Storefront.php:514 page-templates/template-categories.php:117 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:168 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
 msgid "استعلام قیمت"
 msgstr ""
 
@@ -298,11 +298,11 @@ msgstr ""
 msgid "اطلاعات نامعتبر است"
 msgstr ""
 
-#: inc/Commerce/Orders.php:580
+#: inc/Commerce/Orders.php:590
 msgid "اطلاعات هویتی خریدار"
 msgstr ""
 
-#: inc/Commerce/Orders.php:581
+#: inc/Commerce/Orders.php:591
 msgid "اطلاعات هویتی و تماس خریدار"
 msgstr ""
 
@@ -402,7 +402,7 @@ msgstr ""
 msgid "انتخاب و آپلود فایل فونت"
 msgstr ""
 
-#: inc/Commerce/Orders.php:316
+#: inc/Commerce/Orders.php:317
 msgid "انتخاب‌شده"
 msgstr ""
 
@@ -622,7 +622,7 @@ msgstr ""
 msgid "بازگشت به سبد خرید"
 msgstr ""
 
-#: inc/Commerce/Orders.php:473 search.php:100
+#: inc/Commerce/Orders.php:475 search.php:100
 msgid "بازگشت به فروشگاه"
 msgstr ""
 
@@ -714,11 +714,11 @@ msgstr ""
 msgid "برای تکمیل سفارش از صفحه پرداخت فروشگاه استفاده کنید."
 msgstr ""
 
-#: inc/Commerce/Orders.php:402
+#: inc/Commerce/Orders.php:404
 msgid "برای تکمیل پرداخت ابتدا وارد حساب کاربری شوید."
 msgstr ""
 
-#: inc/Commerce/Orders.php:285 inc/Commerce/Orders.php:295 inc/Commerce/Orders.php:347 inc/Commerce/Orders.php:719
+#: inc/Commerce/Orders.php:285 inc/Commerce/Orders.php:295 inc/Commerce/Orders.php:348 inc/Commerce/Orders.php:729
 msgid "برای ثبت سفارش ابتدا وارد حساب کاربری شوید."
 msgstr ""
 
@@ -1106,7 +1106,7 @@ msgstr ""
 msgid "تعداد"
 msgstr ""
 
-#: inc/Commerce/Orders.php:323
+#: inc/Commerce/Orders.php:324
 msgid "تعداد انتخاب‌شده برای کالای «%s» مجاز نیست."
 msgstr ""
 
@@ -1322,7 +1322,7 @@ msgstr ""
 msgid "تکمیل و تشکر از خرید"
 msgstr ""
 
-#: inc/Commerce/Orders.php:463
+#: inc/Commerce/Orders.php:465
 msgid "تکمیل پرداخت آنلاین"
 msgstr ""
 
@@ -1362,7 +1362,7 @@ msgstr ""
 msgid "ثبت درخواست سفارش"
 msgstr ""
 
-#: inc/Commerce/Orders.php:282 inc/Commerce/Orders.php:292 inc/Commerce/Orders.php:343 inc/Commerce/Orders.php:398
+#: inc/Commerce/Orders.php:282 inc/Commerce/Orders.php:292 inc/Commerce/Orders.php:344 inc/Commerce/Orders.php:400
 msgid "ثبت سفارش آنلاین در حال حاضر غیرفعال است."
 msgstr ""
 
@@ -1800,7 +1800,7 @@ msgstr ""
 msgid "درخواست استعلام و تأیید تلفنی"
 msgstr ""
 
-#: inc/Commerce/Orders.php:841
+#: inc/Commerce/Orders.php:851
 msgid "درخواست تکراری است"
 msgstr ""
 
@@ -2344,7 +2344,7 @@ msgstr ""
 msgid "سبد خرید جم استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:280 inc/Commerce/Orders.php:821
+#: inc/Admin/ThemeOptions/Customization.php:280 inc/Commerce/Orders.php:831
 msgid "سبد خرید خالی است"
 msgstr ""
 
@@ -2408,23 +2408,23 @@ msgstr ""
 msgid "سطوح روشن"
 msgstr ""
 
-#: inc/Commerce/Orders.php:406
+#: inc/Commerce/Orders.php:408
 msgid "سفارش بدون مبلغ قابل پرداخت امکان تکمیل ندارد."
 msgstr ""
 
-#: inc/Commerce/Orders.php:947
+#: inc/Commerce/Orders.php:953
 msgid "سفارش ثبت نشد"
 msgstr ""
 
-#: inc/Commerce/Orders.php:462
+#: inc/Commerce/Orders.php:464
 msgid "سفارش شما تا زمانی که پرداخت در درگاه بانکی تکمیل نشود نهایی نخواهد شد."
 msgstr ""
 
-#: inc/Commerce/Orders.php:442
+#: inc/Commerce/Orders.php:444
 msgid "سفارش شما ثبت شده اما هنوز پرداخت نشده است. برای نهایی شدن سفارش، پرداخت آنلاین را تکمیل کنید."
 msgstr ""
 
-#: inc/Commerce/Orders.php:741
+#: inc/Commerce/Orders.php:751
 msgid "سفارش یافت نشد"
 msgstr ""
 
@@ -2508,15 +2508,15 @@ msgstr ""
 msgid "شمارنده روزانه تا پایان شب (وقتی زمان پایان خالی است)"
 msgstr ""
 
-#: inc/Commerce/Orders.php:587 inc/Commerce/Orders.php:607 inc/Commerce/Orders.php:625 inc/Commerce/Orders.php:634 template-parts/service/customer.php:119 template-parts/service/customer.php:282
+#: inc/Commerce/Orders.php:597 inc/Commerce/Orders.php:617 inc/Commerce/Orders.php:635 inc/Commerce/Orders.php:644 template-parts/service/customer.php:119 template-parts/service/customer.php:282
 msgid "شماره موبایل"
 msgstr ""
 
-#: inc/Commerce/Orders.php:726
+#: inc/Commerce/Orders.php:736
 msgid "شماره موبایل معتبر نیست"
 msgstr ""
 
-#: inc/Commerce/Orders.php:368 inc/Commerce/Orders.php:493
+#: inc/Commerce/Orders.php:369 inc/Commerce/Orders.php:495
 msgid "شماره موبایل ۱۱ رقمی معتبر وارد کنید."
 msgstr ""
 
@@ -2692,7 +2692,7 @@ msgstr ""
 msgid "طوسی"
 msgstr ""
 
-#: inc/Commerce/Orders.php:814
+#: inc/Commerce/Orders.php:824
 msgid "طول یکی از فیلدهای تکمیلی بیش از حد مجاز است."
 msgstr ""
 
@@ -2724,7 +2724,7 @@ msgstr ""
 msgid "عضویت و ادامه ثبت سفارش"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:485 inc/UI/paths.php:29 template-parts/catalog/special-offers.php:135
+#: inc/Catalog/Storefront.php:487 inc/UI/paths.php:29 template-parts/catalog/special-offers.php:135
 msgid "علاقه‌مندی"
 msgstr ""
 
@@ -3128,7 +3128,7 @@ msgstr ""
 msgid "لطفاً چند لحظه صبر کنید تا مشخصات محصولات بررسی شود."
 msgstr ""
 
-#: inc/Commerce/Orders.php:382
+#: inc/Commerce/Orders.php:384
 msgid "لطفاً یک روش پرداخت معتبر انتخاب کنید."
 msgstr ""
 
@@ -3212,7 +3212,7 @@ msgstr ""
 msgid "لینک‌های سفارشی"
 msgstr ""
 
-#: inc/Commerce/Orders.php:298 inc/Commerce/Orders.php:376
+#: inc/Commerce/Orders.php:298 inc/Commerce/Orders.php:378
 msgid "مبلغ سفارش باید بیشتر از صفر باشد و از طریق درگاه پرداخت تسویه شود."
 msgstr ""
 
@@ -3396,7 +3396,7 @@ msgstr ""
 msgid "مدادی"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:311
+#: inc/Catalog/Storefront.php:312
 msgid "مدت گارانتی"
 msgstr ""
 
@@ -3504,7 +3504,7 @@ msgstr ""
 msgid "مشاهده جزئیات انتشار"
 msgstr ""
 
-#: inc/Commerce/Orders.php:470
+#: inc/Commerce/Orders.php:472
 msgid "مشاهده جزئیات سفارش"
 msgstr ""
 
@@ -3640,7 +3640,7 @@ msgstr ""
 msgid "مقاله‌ای پیدا نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:68 inc/Admin/ThemeOptions/OptionsSchema.php:866 inc/Catalog/Storefront.php:486 inc/Catalog/Storefront.php:500 inc/Navigation/DefaultMegaMenu.php:698 inc/UI/paths.php:7 page-templates/template-daily-price.php:37 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:41
+#: inc/Admin/ThemeOptions/FrameSchema.php:68 inc/Admin/ThemeOptions/OptionsSchema.php:866 inc/Catalog/Storefront.php:488 inc/Catalog/Storefront.php:502 inc/Navigation/DefaultMegaMenu.php:698 inc/UI/paths.php:7 page-templates/template-daily-price.php:37 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:41
 msgid "مقایسه"
 msgstr ""
 
@@ -3748,7 +3748,7 @@ msgstr ""
 msgid "موتورولا اج ۴۰ و اج ۳۰"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:254 template-parts/catalog/product-card.php:166 woocommerce/archive-product.php:140
+#: inc/Catalog/Storefront.php:255 template-parts/catalog/product-card.php:166 woocommerce/archive-product.php:140
 msgid "موجود"
 msgstr ""
 
@@ -3756,11 +3756,11 @@ msgstr ""
 msgid "موجودی این کالا کافی نیست."
 msgstr ""
 
-#: inc/Commerce/Orders.php:834 inc/Commerce/Sessions.php:300
+#: inc/Commerce/Orders.php:844 inc/Commerce/Sessions.php:300
 msgid "موجودی کافی نیست"
 msgstr ""
 
-#: inc/Commerce/Orders.php:336 inc/Commerce/Orders.php:433
+#: inc/Commerce/Orders.php:337 inc/Commerce/Orders.php:435
 msgid "موجودی کالای «%s» کافی نیست."
 msgstr ""
 
@@ -3856,7 +3856,7 @@ msgstr ""
 msgid "نام"
 msgstr ""
 
-#: inc/Commerce/Orders.php:798
+#: inc/Commerce/Orders.php:808
 msgid "نام استان را وارد کنید."
 msgstr ""
 
@@ -3888,7 +3888,7 @@ msgstr ""
 msgid "نام شرکت / سازمان (اختیاری)"
 msgstr ""
 
-#: inc/Commerce/Orders.php:801
+#: inc/Commerce/Orders.php:811
 msgid "نام شهر را وارد کنید."
 msgstr ""
 
@@ -3932,7 +3932,7 @@ msgstr ""
 msgid "نام همه دسته‌ها باید تکمیل شود."
 msgstr ""
 
-#: inc/Commerce/Orders.php:779
+#: inc/Commerce/Orders.php:789
 msgid "نام و نام خانوادگی معتبر را وارد کنید."
 msgstr ""
 
@@ -3940,7 +3940,7 @@ msgstr ""
 msgid "نام کوتاه کارت • پیش‌فرض از عنوان محصول"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:226 inc/Catalog/Storefront.php:213 inc/Catalog/Storefront.php:224 inc/Catalog/Storefront.php:512 page-templates/template-categories.php:119 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:170 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
+#: inc/Catalog/ProductAdapter.php:226 inc/Catalog/Storefront.php:214 inc/Catalog/Storefront.php:225 inc/Catalog/Storefront.php:514 page-templates/template-categories.php:119 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:170 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
 msgid "ناموجود"
 msgstr ""
 
@@ -3996,7 +3996,7 @@ msgstr ""
 msgid "نشانی کامل (خیابان، کوچه، پلاک)"
 msgstr ""
 
-#: inc/Commerce/Orders.php:811
+#: inc/Commerce/Orders.php:821
 msgid "نشانی کامل را وارد کنید."
 msgstr ""
 
@@ -4180,7 +4180,7 @@ msgstr ""
 msgid "نوع پیش‌فرض انتخاب ویژگی"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:314
+#: inc/Catalog/Storefront.php:315
 msgid "نوع گارانتی"
 msgstr ""
 
@@ -4796,7 +4796,7 @@ msgstr ""
 msgid "کارکرده"
 msgstr ""
 
-#: inc/Commerce/Orders.php:829
+#: inc/Commerce/Orders.php:839
 msgid "کالا قابل سفارش نیست"
 msgstr ""
 
@@ -4812,11 +4812,11 @@ msgstr ""
 msgid "کالاهای منتخب (برای حالت دستی)"
 msgstr ""
 
-#: inc/Commerce/Orders.php:422
+#: inc/Commerce/Orders.php:424
 msgid "کالای «%s» در حال حاضر قابل خرید نیست."
 msgstr ""
 
-#: inc/Commerce/Orders.php:318
+#: inc/Commerce/Orders.php:319
 msgid "کالای «%s» در حال حاضر قابل خرید نیست. لطفاً آن را از سبد خرید حذف کنید."
 msgstr ""
 
@@ -4852,7 +4852,7 @@ msgstr ""
 msgid "کد ملی"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/OrderAdminColumns.php:20 inc/Commerce/Orders.php:584 inc/Commerce/Orders.php:600 inc/Commerce/Orders.php:622 inc/Commerce/Orders.php:631
+#: inc/Admin/MetaBoxes/OrderAdminColumns.php:20 inc/Commerce/Orders.php:594 inc/Commerce/Orders.php:610 inc/Commerce/Orders.php:632 inc/Commerce/Orders.php:641
 msgid "کد ملی خریدار"
 msgstr ""
 
@@ -4860,7 +4860,7 @@ msgstr ""
 msgid "کد ملی ۱۰ رقمی"
 msgstr ""
 
-#: inc/Commerce/Orders.php:301 inc/Commerce/Orders.php:352 inc/Commerce/Orders.php:485 inc/Commerce/Orders.php:782
+#: inc/Commerce/Orders.php:301 inc/Commerce/Orders.php:353 inc/Commerce/Orders.php:487 inc/Commerce/Orders.php:792
 msgid "کد ملی ۱۰ رقمی معتبر وارد کنید."
 msgstr ""
 
@@ -4872,11 +4872,11 @@ msgstr ""
 msgid "کد پستی"
 msgstr ""
 
-#: inc/Commerce/Orders.php:808
+#: inc/Commerce/Orders.php:818
 msgid "کد پستی معتبر وارد کنید."
 msgstr ""
 
-#: inc/Commerce/Orders.php:372 inc/Commerce/Orders.php:499 inc/Commerce/Orders.php:805
+#: inc/Commerce/Orders.php:373 inc/Commerce/Orders.php:501 inc/Commerce/Orders.php:815
 msgid "کد پستی ۱۰ رقمی معتبر وارد کنید."
 msgstr ""
 
@@ -4920,11 +4920,11 @@ msgstr ""
 msgid "کشور"
 msgstr ""
 
-#: inc/Commerce/Orders.php:786
+#: inc/Commerce/Orders.php:796
 msgid "کشور انتخاب‌شده معتبر نیست."
 msgstr ""
 
-#: inc/Commerce/Orders.php:715
+#: inc/Commerce/Orders.php:725
 msgid "کمی بعد دوباره تلاش کنید"
 msgstr ""
 
@@ -4980,7 +4980,7 @@ msgstr ""
 msgid "کیف‌پول"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:48 inc/Catalog/Storefront.php:317 inc/Catalog/Storefront.php:320 template-parts/ui/specs.php:6 woocommerce/single-product.php:333
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:48 inc/Catalog/Storefront.php:318 inc/Catalog/Storefront.php:321 template-parts/ui/specs.php:6 woocommerce/single-product.php:333
 msgid "گارانتی"
 msgstr ""
 
