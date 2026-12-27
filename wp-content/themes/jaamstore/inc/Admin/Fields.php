@@ -60,6 +60,15 @@ final class Fields {
 				$schema = $ordered;
 			}
 		}
+		// Migrate legacy header/footer lane boards into the row-based layout on read.
+		foreach ( $schema as $field_key => $field_definition ) {
+			$definition_rules = is_array( $field_definition['rules'] ?? null ) ? $field_definition['rules'] : array();
+			if ( 'layout' === ( $field_definition['type'] ?? '' ) && ! isset( $input[ $field_key ] ) && ( isset( $input['desktop'] ) || isset( $input['mobile'] ) ) ) {
+				$builder_variant     = $field_definition['variant'] ?? '';
+				$is_header           = 'header' === $builder_variant;
+				$input[ $field_key ] = ThemeOptions\FrameSchema::migrate_section( $input, $definition_rules, $is_header );
+			}
+		}
 		foreach ( $schema as $key => $field ) {
 			$type  = $field['type'] ?? 'text';
 			$rules = $field['rules'] ?? array();
@@ -68,9 +77,11 @@ final class Fields {
 			if ( in_array( $type, array( 'count', 'number', 'tel', 'product', 'post', 'page', 'product_cat', 'category' ), true ) ) {
 				$text = Normalizer::latin( $text );
 			}
-			$list           = is_array( $value ) ? $value : array();
-			$result[ $key ] = match ( $type ) {
-				'layout' => ThemeOptions\FrameSchema::valid( $value, $rules ) ? $value : $field['initial'],
+			$list            = is_array( $value ) ? $value : array();
+			$builder_variant = $field['variant'] ?? '';
+			$is_header       = 'header' === $builder_variant;
+			$result[ $key ]  = match ( $type ) {
+				'layout' => ThemeOptions\FrameSchema::valid( $value, $rules ) ? $value : ThemeOptions\FrameSchema::migrate_value( $value, $rules, $is_header ),
 				'section', 'group' => self::clean( $rules, $list, $trust_embed ),
 				'rows' => array_map(
 					fn( $row ) => self::clean( $rules, $row, $trust_embed ),

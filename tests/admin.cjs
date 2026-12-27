@@ -58,17 +58,20 @@ for (const key of ['masthead','footbuilder']) {
   const panel = one(`[data-tab="${key}"]`);
   const read = () => JSON.parse(panel.querySelector('.jaam-fields > input').value);
   const before = read();
-  const board = panel.querySelector('[data-field=desktop]');
-  const select = board.querySelector('[data-id=brand] select');
-  select.value = 'off'; select.onchange();
-  assert.ok(read().desktop.off.includes('brand'));
-  assert.deepEqual(read().mobile,before.mobile);
-  board.querySelector('.j-presets button').click();
-  assert.deepEqual(read(),before);
-  board.querySelectorAll('.j-presets button')[1].click();
-  assert.ok(read().desktop.off.includes('brand'));
-  board.querySelector('.j-presets button').click();
-  assert.deepEqual(read(),before);
+  const board = panel.querySelector('[data-field=layout]');
+  assert.ok(board.querySelector('.j-rb-row'), 'row builder canvas rendered for ' + key);
+  board.querySelector('.j-rb-canvas [data-id=brand]').click();
+  const inspectorSelect = board.querySelector('.j-rb-inspector select.j-rb-move-select');
+  assert.ok(inspectorSelect, 'inspector opens for selected component ' + key);
+  inspectorSelect.value = 'lib'; inspectorSelect.onchange();
+  assert.ok(!read().layout.desktop.flatMap((row) => row.areas.flat()).includes('brand'), 'brand moved to library on desktop ' + key);
+  assert.deepEqual(read().layout.mobile, before.layout.mobile);
+  board.querySelector('.j-rb-preset[data-template=standard]').click();
+  assert.deepEqual(read(), before);
+  board.querySelector('.j-rb-preset[data-template=minimal]').click();
+  assert.ok(read().layout.desktop.flatMap((row) => row.areas.flat()).includes('brand'), 'minimal template places brand ' + key);
+  board.querySelector('.j-rb-toolbar button').click();
+  assert.deepEqual(read(), before);
 }
 for (const tab of all('[data-tab]')) {
   w.location.hash = tab.dataset.tab;
