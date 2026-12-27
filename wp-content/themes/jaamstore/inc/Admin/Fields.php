@@ -64,8 +64,8 @@ final class Fields {
 		foreach ( $schema as $field_key => $field_definition ) {
 			$definition_rules = is_array( $field_definition['rules'] ?? null ) ? $field_definition['rules'] : array();
 			if ( 'layout' === ( $field_definition['type'] ?? '' ) && ! isset( $input[ $field_key ] ) && ( isset( $input['desktop'] ) || isset( $input['mobile'] ) ) ) {
-				$builder_variant      = $field_definition['variant'] ?? '';
-				$is_header            = 'header' === $builder_variant;
+				$builder_variant     = $field_definition['variant'] ?? '';
+				$is_header           = 'header' === $builder_variant;
 				$input[ $field_key ] = ThemeOptions\FrameSchema::migrate_section( $input, $definition_rules, $is_header );
 			}
 		}
@@ -80,7 +80,7 @@ final class Fields {
 			$list            = is_array( $value ) ? $value : array();
 			$builder_variant = $field['variant'] ?? '';
 			$is_header       = 'header' === $builder_variant;
-			$result[ $key ]   = match ( $type ) {
+			$result[ $key ]  = match ( $type ) {
 				'layout' => ThemeOptions\FrameSchema::valid( $value, $rules ) ? $value : ThemeOptions\FrameSchema::migrate_value( $value, $rules, $is_header ),
 				'section', 'group' => self::clean( $rules, $list, $trust_embed ),
 				'rows' => array_map(
