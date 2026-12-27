@@ -510,7 +510,7 @@ msgstr ""
 msgid "ایمیل"
 msgstr ""
 
-#: header.php:42 template-parts/service/contact.php:66
+#: header.php:52 template-parts/service/contact.php:66
 msgid "ایمیل فروشگاه"
 msgstr ""
 
@@ -2780,7 +2780,7 @@ msgstr ""
 msgid "علاقه‌مندی"
 msgstr ""
 
-#: header.php:84 inc/Admin/ThemeOptions/FrameSchema.php:66 inc/Setup/Permalinks.php:16 page-templates/template-wishlist.php:2 template-parts/navigation/frame-item.php:44 template-parts/service/customer.php:41
+#: header.php:94 inc/Admin/ThemeOptions/FrameSchema.php:66 inc/Setup/Permalinks.php:16 page-templates/template-wishlist.php:2 template-parts/navigation/frame-item.php:44 template-parts/service/customer.php:41
 msgid "علاقه‌مندی‌ها"
 msgstr ""
 
@@ -3632,7 +3632,7 @@ msgstr ""
 msgid "مشاوره تخصصی"
 msgstr ""
 
-#: header.php:35 header.php:37 inc/Navigation/Shell.php:297 inc/Navigation/Shell.php:310
+#: header.php:45 header.php:47 inc/Navigation/Shell.php:297 inc/Navigation/Shell.php:310
 msgid "مشاوره خرید"
 msgstr ""
 
@@ -3752,7 +3752,7 @@ msgstr ""
 msgid "منتشر نشده"
 msgstr ""
 
-#: header.php:55 header.php:57 inc/UI/paths.php:39 template-parts/navigation/frame-item.php:15 template-parts/navigation/frame-item.php:17
+#: header.php:65 header.php:67 inc/UI/paths.php:39 template-parts/navigation/frame-item.php:15 template-parts/navigation/frame-item.php:17
 msgid "منو"
 msgstr ""
 
@@ -4664,7 +4664,7 @@ msgstr ""
 msgid "پرسش‌ها"
 msgstr ""
 
-#: header.php:10
+#: header.php:16
 msgid "پرش به محتوا"
 msgstr ""
 
@@ -4720,7 +4720,7 @@ msgstr ""
 msgid "پشتیبانی دوم: ۰۳۱۳-۲۲۴۵۸۷۳"
 msgstr ""
 
-#: header.php:31
+#: header.php:41
 msgid "پشتیبانی قبل و بعد از خرید"
 msgstr ""
 
@@ -4848,7 +4848,7 @@ msgstr ""
 msgid "پیکان‌چپ"
 msgstr ""
 
-#: header.php:47 header.php:49 inc/Admin/ThemeOptions/Customization.php:276 inc/Admin/ThemeOptions/OptionsSchema.php:971 inc/Navigation/DefaultMegaMenu.php:393 inc/Navigation/DefaultMegaMenu.php:961 inc/Navigation/DefaultMegaMenu.php:1078 inc/Navigation/Shell.php:67 inc/Setup/Permalinks.php:19 page-templates/template-tracing.php:2
+#: header.php:57 header.php:59 inc/Admin/ThemeOptions/Customization.php:276 inc/Admin/ThemeOptions/OptionsSchema.php:971 inc/Navigation/DefaultMegaMenu.php:393 inc/Navigation/DefaultMegaMenu.php:961 inc/Navigation/DefaultMegaMenu.php:1078 inc/Navigation/Shell.php:67 inc/Setup/Permalinks.php:19 page-templates/template-tracing.php:2
 msgid "پیگیری سفارش"
 msgstr ""
 
