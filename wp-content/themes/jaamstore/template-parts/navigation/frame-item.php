@@ -58,18 +58,16 @@ switch ( $component ) {
 	case 'links':
 		foreach ( $config['links'] as $link ) {
 			if ( $link['title'] && $link['url'] ) {
-				printf( '<a class="frame-link" href="%s">%s%s</a>', esc_url( $link['url'] ), wp_kses( Icons::get( $link['icon'] ), Icons::allowed() ), esc_html( $link['title'] ) );
+				printf( '<a href="%s">%s%s</a>', esc_url( $link['url'] ), wp_kses( Icons::get( $link['icon'] ), Icons::allowed() ), esc_html( $link['title'] ) );
 			}
 		}
 		break;
 	case 'content':
 		$picture = StudioPresets::url( $config['picture'] );
 		if ( $picture ) {
-			printf( '<figure class="frame-content-media"><img loading="lazy" decoding="async" src="%s" alt=""></figure>', esc_url( $picture ) );
+			printf( '<img loading="lazy" src="%s" alt="">', esc_url( $picture ) );
 		}
-		if ( '' !== trim( wp_strip_all_tags( $config['copy'] ) ) ) {
-			printf( '<div class="frame-content-copy">%s</div>', wp_kses_post( wpautop( $config['copy'] ) ) );
-		}
+		echo wp_kses_post( wpautop( $config['copy'] ) );
 		break;
 	case 'cta':
 		if ( $config['cta_text'] && $config['cta_url'] ) {
@@ -80,25 +78,21 @@ switch ( $component ) {
 		foreach ( $config['badges'] as $badge ) {
 			$image = StudioPresets::url( $badge['image'] );
 			if ( $image && $badge['title'] && $badge['url'] ) {
-				printf( '<a class="frame-badge" href="%s" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="%s" alt="%s"></a>', esc_url( $badge['url'] ), esc_url( $image ), esc_attr( $badge['title'] ) );
+				printf( '<a href="%s" rel="noopener noreferrer"><img loading="lazy" src="%s" alt="%s"></a>', esc_url( $badge['url'] ), esc_url( $image ), esc_attr( $badge['title'] ) );
 			}
 		}
 		break;
 	case 'quick':
 	case 'service':
-		$menu_title = jaam_label( 'general', 'quick' === $component ? 'quick' : 'services' );
-		printf( '<h3>%s</h3><nav class="frame-menu" aria-label="%s">', esc_html( $menu_title ), esc_attr( $menu_title ) );
+		printf( '<h3>%s</h3>', esc_html( jaam_label( 'general', 'quick' === $component ? 'quick' : 'services' ) ) );
 		Shell::menu( 'footer_' . $component );
-		echo '</nav>';
 		break;
 	case 'about':
-		printf( '<div class="frame-about-text">%s</div>', nl2br( esc_html( $brand['about'] ) ) );
+		echo nl2br( esc_html( $brand['about'] ) );
 		break;
 	case 'channels':
-		$channels_title = JaamStore\UI\FooterSupport::heading();
-		printf( '<h3>%s</h3><nav class="frame-menu" aria-label="%s">', esc_html( $channels_title ), esc_attr( $channels_title ) );
+		printf( '<h3>%s</h3>', esc_html( JaamStore\UI\FooterSupport::heading() ) );
 		get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) );
-		echo '</nav>';
 		break;
 	case 'copyright':
 		?>
@@ -115,6 +109,6 @@ switch ( $component ) {
 		<?php
 		break;
 	case 'back':
-		printf( '<a class="back-top frame-back-top" href="#jaam-top">%s%s</a>', wp_kses( Icons::get( 'arrow-up', 16 ), Icons::allowed() ), esc_html( jaam_label( 'general', 'back' ) ) );
+		printf( '<a class="back-top" href="#jaam-top">%s</a>', esc_html( jaam_label( 'general', 'back' ) ) );
 		break;
 }
