@@ -34,7 +34,15 @@ if ( 'hidden' !== $frame['mode'] ) :
 <div class="wrap masthead">
 <button class="icon-button mobile-menu-button" data-modal-open="phone-menu" aria-label="<?php esc_attr_e( 'منو', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'menu' ), \JaamStore\UI\Icons::allowed() ); ?></button>
 	<?php
-	get_template_part( 'template-parts/ui/brand' );
+	get_template_part(
+		'template-parts/ui/brand',
+		null,
+		array(
+			'logo'          => (string) ( $frame['logo'] ?? '' ),
+			'brand_desktop' => (string) ( $frame['brand_desktop'] ?? 'both' ),
+			'brand_mobile'  => (string) ( $frame['brand_mobile'] ?? 'both' ),
+		)
+	);
 	get_template_part( 'template-parts/navigation/search-bar', null, $settings );
 	?>
 <div class="header-actions">

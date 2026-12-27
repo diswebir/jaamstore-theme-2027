@@ -53,7 +53,7 @@ final class FrameSchema {
 	/** @return array<string,mixed> */
 	public static function fields( bool $header ): array {
 		$items = array(
-			'brand'   => __( 'لوگو و نام', 'jaamstore' ),
+			'brand'   => __( 'لوگو / نام برند', 'jaamstore' ),
 			'links'   => __( 'لینک‌های سفارشی', 'jaamstore' ),
 			'cta'     => __( 'دکمه اختصاصی', 'jaamstore' ),
 			'content' => __( 'متن و تصویر', 'jaamstore' ),
@@ -94,31 +94,31 @@ final class FrameSchema {
 			'extended' => $extended,
 		);
 		$fields   = array(
-			'enabled'    => array(
+			'enabled'       => array(
 				'type'  => 'toggle',
 				'label' => __( 'فعال‌سازی چیدمان اختصاصی به جای چیدمان اصلی', 'jaamstore' ),
 			),
-			'desktop'    => array(
+			'desktop'       => array(
 				'label'   => __( 'دسکتاپ', 'jaamstore' ),
 				'initial' => $desktop,
 			) + $board,
-			'mobile'     => array(
+			'mobile'        => array(
 				'label'   => __( 'موبایل و تبلت', 'jaamstore' ),
 				'initial' => $mobile,
 			) + $board,
-			'background' => array(
+			'background'    => array(
 				'type'  => 'color',
 				'label' => __( 'رنگ زمینه', 'jaamstore' ),
 			),
-			'foreground' => array(
+			'foreground'    => array(
 				'type'  => 'color',
 				'label' => __( 'رنگ متن و لینک‌ها', 'jaamstore' ),
 			),
-			'accent'     => array(
+			'accent'        => array(
 				'type'  => 'color',
 				'label' => __( 'رنگ دکمه اختصاصی', 'jaamstore' ),
 			),
-			'spacing'    => array(
+			'spacing'       => array(
 				'type'    => 'select',
 				'label'   => __( 'فاصله اجزا', 'jaamstore' ),
 				'initial' => 'regular',
@@ -128,14 +128,29 @@ final class FrameSchema {
 					'airy'    => __( 'باز', 'jaamstore' ),
 				),
 			),
-			'logo'       => array(
+			'logo'          => array(
 				'type'  => 'image',
 				'label' => __( 'لوگوی اختصاصی • خالی برای لوگوی عمومی', 'jaamstore' ),
 			),
-			'show_name'  => array(
-				'type'    => 'toggle',
-				'initial' => true,
-				'label'   => __( 'نمایش نام کنار لوگو', 'jaamstore' ),
+			'brand_desktop' => array(
+				'type'    => 'select',
+				'initial' => 'both',
+				'label'   => __( 'نمایش برند در دسکتاپ', 'jaamstore' ),
+				'rules'   => array(
+					'both' => __( 'لوگو و نام', 'jaamstore' ),
+					'logo' => __( 'فقط لوگو', 'jaamstore' ),
+					'name' => __( 'فقط نام', 'jaamstore' ),
+				),
+			),
+			'brand_mobile'  => array(
+				'type'    => 'select',
+				'initial' => 'both',
+				'label'   => __( 'نمایش برند در موبایل', 'jaamstore' ),
+				'rules'   => array(
+					'both' => __( 'لوگو و نام', 'jaamstore' ),
+					'logo' => __( 'فقط لوگو', 'jaamstore' ),
+					'name' => __( 'فقط نام', 'jaamstore' ),
+				),
 			),
 		);
 		if ( $header ) {

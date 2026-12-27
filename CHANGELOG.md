@@ -6,6 +6,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-27
+
+### Added
+- **Per-Device Header Brand Display**: Split logo and brand name visibility in Header/Footer Builder (`FrameSchema`: `brand_desktop` and `brand_mobile` with `both` / `logo` / `name` modes), honored in both Builder and Classic headers via `template-parts/ui/brand.php` so desktop can show logo + name while mobile shows logo only (or vice versa).
+
+### Fixed
+- **Mobile Footer Support & Trust Badges Layout**: Fixed `.footer-support-col` and `.footer-trust` mobile grid placement (`grid-column: 1 / -1`, full-width `display: block`) so the support card no longer squeezes into a half-width column wrapping phone numbers across lines, and `.ft-dark` / `.ft-bento` trust badge cards span full width with balanced responsive tiles on mobile.
+
 ## [2.0.2] - 2026-12-27
 
 ### Changed

@@ -1273,34 +1273,61 @@
 }
 @media (max-width: 1024px) {
   .footer-grid:has(.footer-trust) .footer-support-col {
-    grid-column: auto;
+    grid-column: 1 / -1;
     grid-row: auto;
   }
   .footer-trust {
     grid-column: 1 / -1;
     grid-row: auto;
+    width: 100%;
   }
   .ft-dark {
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
   }
   .ft-dark-tiles {
     max-width: none;
+    width: 100%;
   }
 }
 @media (max-width: 680px) {
+  .ft-dark {
+    padding: 15px 14px;
+    gap: 14px;
+    border-radius: 15px;
+  }
+  .ft-dark-copy {
+    min-width: 0;
+    align-items: center;
+    text-align: center;
+  }
+  .ft-dark-badge {
+    align-self: center;
+  }
   .ft-dark-tiles {
-    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    gap: 8px;
+  }
+  .footer-grid .ft-dark-tile {
+    height: 66px;
+    padding: 6px;
+    border-radius: 11px;
+  }
+  .footer-grid .ft-dark-tile img,
+  .footer-trust .is-embed img {
+    max-height: 48px;
   }
   .ft-bento {
     grid-template-columns: 1fr;
   }
   .ft-bento-seals {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
   }
   .footer-grid .ft-bento-seal {
     width: auto;
+    min-height: 88px;
   }
   .ft-gw-pill {
     display: none;
@@ -1611,8 +1638,18 @@ body:has(.compare-tray) .footer {
     gap: 4px 20px;
   }
   .footer-grid > div.footer-support-col,
+  .footer-grid:has(.footer-trust) .footer-support-col,
   .footer-grid > div:last-child:has(.jaam-fs) {
+    grid-column: 1 / -1;
+    grid-row: auto;
     display: block;
+    width: 100%;
+  }
+  .footer-grid > div.footer-trust {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    display: block;
+    width: 100%;
   }
   .footer-grid > div:last-child h3 {
     width: 100%;
@@ -1852,8 +1889,33 @@ body:has(.compare-tray) .footer {
 .frame-foot .jaam-fs a:hover {
   text-decoration: none;
 }
+.brand span.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+@media (min-width: 960px) {
+  .brand[data-brand-desktop='logo'] .brand-name {
+    display: none;
+  }
+  .brand[data-brand-desktop='name'] .brand-logo {
+    display: none;
+  }
+}
+@media (max-width: 959px) {
+  .brand[data-brand-mobile='logo'] .brand-name {
+    display: none;
+  }
+  .brand[data-brand-mobile='name'] .brand-logo {
+    display: none;
+  }
+}
 .jaam-fs bdi {
   unicode-bidi: isolate;
+}
+.jaam-fs bdi:not(.is-email) {
+  white-space: nowrap;
 }
 .jaam-fs svg {
   flex-shrink: 0;

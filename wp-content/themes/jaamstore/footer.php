@@ -13,7 +13,17 @@ elseif ( 'classic' === $frame['mode'] ) :
 <footer class="footer">
 	<div class="wrap">
 		<div class="footer-head">
-			<?php get_template_part( 'template-parts/ui/brand' ); ?>
+			<?php
+			get_template_part(
+				'template-parts/ui/brand',
+				null,
+				array(
+					'logo'          => (string) ( $frame['logo'] ?? '' ),
+					'brand_desktop' => (string) ( $frame['brand_desktop'] ?? 'both' ),
+					'brand_mobile'  => (string) ( $frame['brand_mobile'] ?? 'both' ),
+				)
+			);
+			?>
 			<?php
 			if ( $brand['back_top'] ) :
 				?>
