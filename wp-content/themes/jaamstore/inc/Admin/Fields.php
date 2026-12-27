@@ -77,7 +77,7 @@ final class Fields {
 			}
 			$list           = is_array( $value ) ? $value : array();
 			$result[ $key ] = match ( $type ) {
-				'layout' => ThemeOptions\FrameSchema::valid( $value, $rules ) ? $value : $field['initial'],
+				'layout' => ThemeOptions\FrameSchema::valid( $value, $rules ) ? $value : ThemeOptions\FrameSchema::migrate_value( $value, $rules, 'header' === ( $field['variant'] ?? '' ) ),
 				'section', 'group' => self::clean( $rules, $list, $trust_embed ),
 				'rows' => array_map(
 					fn( $row ) => self::clean( $rules, $row, $trust_embed ),

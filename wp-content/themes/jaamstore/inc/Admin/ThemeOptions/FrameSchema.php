@@ -258,7 +258,7 @@ final class FrameSchema {
 		if ( $bottom ) {
 			$rows[] = self::row( 'stack', array( $bottom ), ! $header );
 		}
-		return $rows ? array_slice( $rows, 0, 6 ) : self::defaults( $header )[ $device ];
+		return $rows ? array_slice( $rows, 0, 6 ) : ( 'mobile' === $device ? self::defaults( $header )['mobile'] : self::defaults( $header )['desktop'] );
 	}
 
 	/**
@@ -445,11 +445,11 @@ final class FrameSchema {
 	public static function fields( bool $header ): array {
 		$templates = self::templates( $header );
 		$fields    = array(
-			'enabled' => array(
+			'enabled'       => array(
 				'type'  => 'toggle',
 				'label' => __( 'فعال‌سازی چیدمان اختصاصی به جای چیدمان اصلی', 'jaamstore' ),
 			),
-			'layout'  => array(
+			'layout'        => array(
 				'type'      => 'layout',
 				'label'     => __( 'سازنده ردیفی چیدمان', 'jaamstore' ),
 				'rules'     => self::items( $header ),

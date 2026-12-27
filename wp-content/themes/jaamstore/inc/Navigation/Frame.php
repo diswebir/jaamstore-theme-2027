@@ -131,14 +131,12 @@ final class Frame {
 				'order'  => $break['order'],
 			);
 		}
-		usort(
-			$events,
-			/**
-			 * @param array{kind:string,id:string,seq:int,row:int,border:bool,order:int} $a
-			 * @param array{kind:string,id:string,seq:int,row:int,border:bool,order:int} $b
-			 */
-			static fn( array $a, array $b ): int => $a['seq'] <=> $b['seq']
-		);
+		$by_seq = /**
+		 * @param array{kind:string,id:string,seq:int,row:int,border:bool,order:int} $a
+		 * @param array{kind:string,id:string,seq:int,row:int,border:bool,order:int} $b
+		 */
+		static fn( array $a, array $b ): int => $a['seq'] <=> $b['seq'];
+		usort( $events, $by_seq );
 		?>
 		<div class="js-frame frame-<?php echo $header ? 'head' : 'foot'; ?> frame-<?php echo esc_attr( is_string( $config['spacing'] ?? null ) ? $config['spacing'] : 'regular' ); ?>" style="<?php echo esc_attr( $style ); ?>"><div class="wrap frame-flow">
 		<?php
