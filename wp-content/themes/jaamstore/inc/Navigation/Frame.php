@@ -49,7 +49,7 @@ final class Frame {
 						'layout'     => $layout,
 						'cols'       => 'columns' === $layout ? count( $areas ) : 0,
 						'auto_start' => ( $is_center || $is_end ) && 0 === $position,
-						'auto_end'   => $is_center && $position === count( $area ) - 1,
+						'auto_end'   => $is_center && ( count( $area ) - 1 ) === $position,
 						'span'       => 'stack' === $layout && isset( $areas[0] ) && 1 === count( $areas[0] ),
 					);
 				}
@@ -191,7 +191,7 @@ final class Frame {
 			if ( $m && $m['auto_end'] ) {
 				$classes .= ' frame-m-end';
 			}
-			$item_style  = '--desktop:' . ( $d['order'] ?? 99 ) . ';--mobile:' . ( $m['order'] ?? 99 ) . ';';
+			$item_style = '--desktop:' . ( $d['order'] ?? 99 ) . ';--mobile:' . ( $m['order'] ?? 99 ) . ';';
 			if ( $d && $d['cols'] ) {
 				$item_style .= '--dcols:' . $d['cols'] . ';';
 			}
