@@ -6,7 +6,7 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
-## [2.1.0] - 2026-12-27
+## [2.2.0] - 2026-12-27
 
 ### Added
 - **Professional Header & Footer Builder Workbench**: Rebuilt the builder UI with responsive live previews, desktop/mobile device preview switching, a component palette, drag and keyboard ordering, quick visibility controls, and preserved undo/redo and lane-select behavior.
