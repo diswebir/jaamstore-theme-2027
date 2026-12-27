@@ -39,6 +39,20 @@ final class Frame {
 		return $result;
 	}
 
+	/**
+	 * Resolve the lane a component belongs to on one device board.
+	 *
+	 * @param array<string,list<string>> $board
+	 */
+	private static function lane( array $board, string $item_id ): string {
+		foreach ( array( 'top', 'main', 'bottom' ) as $lane ) {
+			if ( in_array( $item_id, $board[ $lane ], true ) ) {
+				return $lane;
+			}
+		}
+		return 'off';
+	}
+
 	/** @param array<string,mixed> $config */
 	public static function render( array $config, bool $header ): void {
 		$desktop = self::positions( $config['desktop'] );
@@ -75,7 +89,7 @@ final class Frame {
 				$classes .= ' frame-mobile-column';
 			}
 			?>
-			<div class="<?php echo esc_attr( $classes ); ?>" style="--desktop:<?php echo (int) ( $desktop[ $id ] ?? 99 ); ?>;--mobile:<?php echo (int) ( $mobile[ $id ] ?? 99 ); ?>">
+			<div class="<?php echo esc_attr( $classes ); ?>" data-lane-desktop="<?php echo esc_attr( self::lane( $config['desktop'], $id ) ); ?>" data-lane-mobile="<?php echo esc_attr( self::lane( $config['mobile'], $id ) ); ?>" style="--desktop:<?php echo (int) ( $desktop[ $id ] ?? 99 ); ?>;--mobile:<?php echo (int) ( $mobile[ $id ] ?? 99 ); ?>">
 			<?php
 			get_template_part(
 				'template-parts/navigation/frame-item',

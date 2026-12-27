@@ -219,69 +219,212 @@
     return details;
   }
   let boardId = 0;
-  function board(box,key,schema,data,set) {
-    const spec = schema[key], lanes = {
-      top:__('ردیف بالا','jaamstore'), main:__('ردیف اصلی','jaamstore'),
-      bottom:__('ردیف پایین','jaamstore'), off:__('غیرفعال','jaamstore'),
-    };
-    const other = key === 'desktop' ? 'mobile' : 'desktop';
-    const toolbar = el(box,'div','j-presets');
-    const preview = el(box,'div','j-wire');
-    const canvas = el(box,'div','j-canvas');
+  function board(box, key, schema, data, set) {
+    const pair = key === 'desktop' && schema.mobile?.type === 'layout';
+    if (pair && !data.mobile) data.mobile = structuredClone(schema.mobile.initial ?? data.desktop);
+    const devices = pair ? ['desktop', 'mobile'] : [key];
+    const variant = schema[key]?.variant || (key === 'footbuilder' ? 'footer' : 'header');
+    const metaOf = id => schema[key]?.meta?.[id] || {};
+    const laneDefs = [
+      { id: 'top', title: variant === 'footer' ? __('ردیف بالای فوتر', 'jaamstore') : __('ردیف بالا', 'jaamstore'), hint: variant === 'footer' ? __('ردیف برند در بالای فوتر.', 'jaamstore') : __('نوار باریک بالای هدر؛ مناسب لینک‌ها و تلفن پشتیبانی.', 'jaamstore') },
+      { id: 'main', title: __('ردیف اصلی', 'jaamstore'), hint: variant === 'footer' ? __('ستون‌های اصلی فوتر در این ردیف کنار هم قرار می‌گیرند.', 'jaamstore') : __('ردیف اصلی هدر که همیشه دیده می‌شود.', 'jaamstore') },
+      { id: 'bottom', title: variant === 'footer' ? __('ردیف پایین فوتر', 'jaamstore') : __('ردیف پایین', 'jaamstore'), hint: variant === 'footer' ? __('نوار کپی‌رایت در پایین فوتر.', 'jaamstore') : __('ردیف دوم؛ مناسب جستجو در موبایل یا دکمه اختصاصی.', 'jaamstore') },
+      { id: 'off', title: __('کتابخانه اجزا', 'jaamstore'), hint: __('خارج از چیدمان؛ در سایت نمایش داده نمی‌شود. برای نمایش، جزء را به یک ردیف بکشید یا «نمایش» را بزنید.', 'jaamstore') },
+    ];
+    let active = devices[0];
+    let query = '';
+    const root = el(box, 'div', 'j-fb');
+    const head = el(root, 'div', 'j-fb-head');
+    const devTabs = el(head, 'div', 'j-fb-devices');
+    devTabs.setAttribute('role', 'group');
+    devTabs.setAttribute('aria-label', __('دستگاه هدف چیدمان', 'jaamstore'));
+    const devButtons = {};
+    devices.forEach(device => {
+      const label = device === 'desktop' ? __('دسکتاپ', 'jaamstore') : __('موبایل و تبلت', 'jaamstore');
+      const tab = button(devTabs, label, () => { active = device; draw(); }, 'j-fb-device-tab');
+      tab.dataset.device = device;
+      tab.setAttribute('aria-pressed', String(device === active));
+      devButtons[device] = tab;
+    });
+    const filterInput = el(head, 'input', 'j-fb-filter');
+    filterInput.type = 'search';
+    filterInput.placeholder = __('جستجوی جزء…', 'jaamstore');
+    filterInput.setAttribute('aria-label', __('جستجوی جزء در چیدمان', 'jaamstore'));
+    filterInput.oninput = () => { query = filterInput.value.trim().toLowerCase(); draw(); };
+    const stats = el(head, 'span', 'j-fb-stats');
+    stats.setAttribute('aria-live', 'polite');
+    const toolbar = el(root, 'div', 'j-presets j-fb-toolbar');
+    const preview = el(root, 'div', 'j-wire j-fb-preview');
+    preview.setAttribute('aria-live', 'polite');
+    const chrome = el(preview, 'div', 'j-fb-browser');
+    const dots = el(chrome, 'span', 'j-fb-dots');
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    const urlPill = el(chrome, 'span', 'j-fb-url', 'jaamstore.ir');
+    const deviceChip = el(chrome, 'span', 'j-fb-device-chip');
+    const previewRows = el(preview, 'div', 'j-fb-preview-rows');
+    const canvas = el(root, 'div', 'j-canvas j-fb-canvas');
     canvas.id = `jaam-board-${++boardId}`;
-    preview.setAttribute('aria-live','polite');
+    el(root, 'div', 'j-fb-foot', __('نکته: جزء را بکشید یا با فلش‌ها و منوی انتقال جابه‌جا کنید؛ کیبورد و لمسی هم پشتیبانی می‌شود و هر دستگاه جدا ذخیره می‌شود.', 'jaamstore'));
     const history = [], future = [];
-    const undo = button(toolbar,__('برگردان','jaamstore'),() => apply(history.pop(),future));
-    const redo = button(toolbar,__('انجام دوباره','jaamstore'),() => apply(future.pop(),history));
-    function apply(next,stack) {
-      if (!next || JSON.stringify(next) === JSON.stringify(data[key])) return;
+    const snap = () => pair
+      ? { desktop: structuredClone(data.desktop), mobile: structuredClone(data.mobile) }
+      : structuredClone(data[key]);
+    function restore(next) {
+      if (pair) { data.desktop = structuredClone(next.desktop); data.mobile = structuredClone(next.mobile); }
+      set(pair ? data.desktop : structuredClone(next));
+    }
+    function apply(next, stack) {
+      if (!next || JSON.stringify(next) === JSON.stringify(snap())) return;
       if (!stack) future.length = 0;
       const target = stack || history;
-      target.push(structuredClone(data[key]));
+      target.push(snap());
       if (target.length > 50) target.shift();
-      set(structuredClone(next)); draw();
+      restore(next);
+      draw();
     }
-    for (const [name,label] of Object.entries({initial:__('پایه','jaamstore'), compact:__('مینیمال','jaamstore'), extended:__('کامل','jaamstore')})) {
-      button(toolbar,label,() => apply(spec[name]));
+    const undo = button(toolbar, __('برگردان', 'jaamstore'), () => apply(history.pop(), future));
+    const redo = button(toolbar, __('انجام دوباره', 'jaamstore'), () => apply(future.pop(), history));
+    el(toolbar, 'span', 'j-fb-sep');
+    const presetButtons = {};
+    for (const [name, label] of Object.entries({ initial: __('پایه', 'jaamstore'), compact: __('مینیمال', 'jaamstore'), extended: __('کامل', 'jaamstore') })) {
+      presetButtons[name] = button(toolbar, label, () => {
+        const next = snap();
+        next[active] = structuredClone(schema[active]?.[name] ?? schema[key][name]);
+        apply(next);
+      }, 'j-fb-preset');
     }
-    button(toolbar,__('کپی از','jaamstore')+' '+schema[other].label,() => apply(data[other]));
+    const copyBtn = button(toolbar, '', () => {
+      if (!pair) return;
+      const other = active === 'desktop' ? 'mobile' : 'desktop';
+      const next = snap();
+      next[other] = structuredClone(data[active]);
+      apply(next);
+    }, 'j-fb-copy');
+    function drawPreview() {
+      preview.classList.toggle('is-mobile', active === 'mobile');
+      deviceChip.textContent = active === 'mobile' ? __('پیش‌نمایش موبایل', 'jaamstore') : __('پیش‌نمایش دسکتاپ', 'jaamstore');
+      urlPill.textContent = active === 'mobile' ? 'jaamstore.ir/m' : 'jaamstore.ir';
+      previewRows.replaceChildren();
+      for (const lane of laneDefs.slice(0, 3)) {
+        const items = data[active][lane.id] || [];
+        const rowEl = el(previewRows, 'div', `j-fb-wire-row is-${lane.id}`);
+        if (lane.id === 'main' && variant === 'footer' && active === 'desktop') rowEl.classList.add('j-wire-columns');
+        if (!items.length) {
+          el(rowEl, 'span', 'j-fb-wire-empty', `${lane.title} — ${__('خالی', 'jaamstore')}`);
+          continue;
+        }
+        for (const id of items) {
+          const meta = metaOf(id);
+          const cell = el(rowEl, 'span', `j-fb-cell j-fb-cell-${id}`);
+          const icon = el(cell, 'span', 'j-fb-cell-icon');
+          const svg = meta.icon && config.icons?.[meta.icon]?.svg;
+          if (svg) icon.innerHTML = svg;
+          el(cell, 'span', 'j-fb-cell-label', schema[key].rules[id] || id);
+        }
+      }
+      const offCount = (data[active].off || []).length;
+      if (offCount) el(previewRows, 'div', 'j-fb-wire-off', `${__('جزء مخفی در کتابخانه', 'jaamstore')}: ${offCount}`);
+    }
     function draw() {
       undo.disabled = !history.length;
       redo.disabled = !future.length;
-      preview.replaceChildren(); $(canvas).empty();
+      for (const [name, presetBtn] of Object.entries(presetButtons)) {
+        const preset = schema[active]?.[name] ?? schema[key][name];
+        presetBtn.classList.toggle('is-active', !!preset && JSON.stringify(preset) === JSON.stringify(data[active]));
+        presetBtn.setAttribute('aria-pressed', String(!!preset && JSON.stringify(preset) === JSON.stringify(data[active])));
+      }
+      if (pair) {
+        Object.entries(devButtons).forEach(([device, tab]) => tab.setAttribute('aria-pressed', String(device === active)));
+        copyBtn.textContent = active === 'desktop' ? __('کپی به موبایل', 'jaamstore') : __('کپی به دسکتاپ', 'jaamstore');
+        copyBtn.hidden = false;
+      } else {
+        copyBtn.hidden = true;
+      }
+      const activeCount = ['top', 'main', 'bottom'].reduce((sum, lane) => sum + (data[active][lane]?.length || 0), 0);
+      const offCount = data[active].off?.length || 0;
+      const otherText = pair ? ` · ${active === 'desktop' ? __('موبایل', 'jaamstore') : __('دسکتاپ', 'jaamstore')}: ${['top', 'main', 'bottom'].reduce((sum, lane) => sum + (data[active === 'desktop' ? 'mobile' : 'desktop'][lane]?.length || 0), 0)} ${__('جزء فعال', 'jaamstore')}` : '';
+      stats.textContent = `${__('جزء فعال', 'jaamstore')}: ${activeCount} · ${__('مخفی', 'jaamstore')}: ${offCount}${otherText}`;
+      drawPreview();
+      $(canvas).empty();
       const lists = {};
-      for (const [lane,title] of Object.entries(lanes)) {
-        const row = el(canvas,'div','j-lane');
-        el(row,'b','',title);
-        const list = lists[lane] = el(row,'div','j-slots');
-        const wire = lane !== 'off' && data[key][lane].length && el(preview,'div');
-        for (const [index,id] of data[key][lane].entries()) {
-          if (wire && lane === 'main' && schema.columns && key === 'desktop') wire.className = 'j-wire-columns';
-          const label = spec.rules[id];
-          if (wire) el(wire,'span','',label);
-          const chip = el(list,'div','j-chip'); chip.dataset.id = id;
-          el(chip,'span','j-handle','⠿ '+label);
-          function move(target,pos) {
-            const next = structuredClone(data[key]);
-            next[lane].splice(index,1); next[target].splice(pos,0,id);
-            apply(next); canvas.querySelector(`[data-id="${id}"] select`).focus();
+      for (const laneDef of laneDefs) {
+        const lane = laneDef.id;
+        const wrap = el(canvas, 'div', `j-lane j-fb-lane is-${lane}`);
+        const laneHead = el(wrap, 'div', 'j-fb-lane-head');
+        el(laneHead, 'b', 'j-fb-lane-title', laneDef.title);
+        const count = el(laneHead, 'span', 'j-fb-count', String(data[active][lane]?.length || 0));
+        count.setAttribute('aria-label', `${laneDef.title}: ${data[active][lane]?.length || 0}`);
+        el(laneHead, 'span', 'j-fb-lane-hint', laneDef.hint);
+        if (lane !== 'off' && data[active][lane]?.length) {
+          button(laneHead, __('خالی‌کردن ردیف', 'jaamstore'), () => {
+            const next = snap();
+            next[active].off.push(...next[active][lane]);
+            next[active][lane] = [];
+            apply(next);
+          }, 'button-link j-fb-clear');
+        }
+        const list = lists[lane] = el(wrap, 'div', 'j-slots j-fb-slots');
+        list.setAttribute('aria-label', laneDef.title);
+        for (const [index, id] of (data[active][lane] || []).entries()) {
+          const label = schema[key].rules[id] || id;
+          const meta = metaOf(id);
+          const chip = el(list, 'div', `j-chip j-fb-chip is-${lane}`);
+          chip.dataset.id = id;
+          const handle = el(chip, 'span', 'j-handle j-fb-handle', '⠿');
+          handle.title = __('بکشید برای جابه‌جایی', 'jaamstore');
+          handle.setAttribute('aria-hidden', 'true');
+          const iconWrap = el(chip, 'span', 'j-fb-icon');
+          iconWrap.setAttribute('aria-hidden', 'true');
+          const svg = meta.icon && config.icons?.[meta.icon]?.svg;
+          if (svg) iconWrap.innerHTML = svg;
+          else iconWrap.textContent = label.trim().charAt(0);
+          const body = el(chip, 'span', 'j-fb-body');
+          el(body, 'strong', 'j-fb-label', label);
+          if (meta.desc) el(body, 'small', 'j-fb-desc', meta.desc);
+          const controls = el(chip, 'span', 'j-fb-controls');
+          function move(targetLane, pos) {
+            const next = snap();
+            const boardNow = next[active];
+            boardNow[lane].splice(index, 1);
+            boardNow[targetLane].splice(pos, 0, id);
+            apply(next);
+            canvas.querySelector(`[data-id="${id}"] select`)?.focus();
           }
-          for (const delta of [-1,1]) {
-            const b = button(chip,delta < 0 ? '→' : '←',() => move(lane,index+delta),'j-step');
-            b.disabled = !data[key][lane][index+delta];
-            b.setAttribute('aria-label',label+' '+(delta < 0 ? __('قبلی','jaamstore') : __('بعدی','jaamstore')));
+          for (const delta of [-1, 1]) {
+            const b = button(controls, delta < 0 ? '→' : '←', () => move(lane, index + delta), 'j-step j-fb-step');
+            b.disabled = !data[active][lane][index + delta];
+            b.setAttribute('aria-label', label + ' ' + (delta < 0 ? __('قبلی', 'jaamstore') : __('بعدی', 'jaamstore')));
           }
-          const target = el(chip,'select'); target.setAttribute('aria-label',label);
-          for (const [k,v] of Object.entries(lanes)) el(target,'option','',v).value = k;
-          target.value = lane; target.onchange = () => move(target.value,data[key][target.value].length);
+          const toggle = button(controls, lane === 'off' ? __('نمایش', 'jaamstore') : __('پنهان', 'jaamstore'), () => {
+            if (lane === 'off') move('main', data[active].main.length);
+            else move('off', data[active].off.length);
+          }, 'j-fb-toggle');
+          toggle.setAttribute('aria-label', `${label} — ${lane === 'off' ? __('نمایش در ردیف اصلی', 'jaamstore') : __('پنهان‌کردن جزء', 'jaamstore')}`);
+          const target = el(controls, 'select', 'j-fb-lane-select');
+          target.setAttribute('aria-label', `${label} — ${__('انتقال به ردیف', 'jaamstore')}`);
+          for (const def of laneDefs) el(target, 'option', '', def.id === 'off' ? __('مخفی (کتابخانه)', 'jaamstore') : def.title).value = def.id;
+          target.value = lane;
+          target.onchange = () => move(target.value, data[active][target.value]?.length || 0);
+          if (query) {
+            const haystack = `${label} ${meta.desc || ''} ${meta.icon || ''}`.toLowerCase();
+            if (!haystack.includes(query)) chip.hidden = true;
+          }
+        }
+        if (!(data[active][lane] || []).length) {
+          el(wrap, 'div', 'j-fb-empty', lane === 'off' ? __('همه اجزا در چیدمان هستند.', 'jaamstore') : __('این ردیف خالی است؛ جزء را اینجا بکشید یا از کتابخانه اضافه کنید.', 'jaamstore'));
         }
       }
-      for (const list of Object.values(lists)) $(list).sortable({
-        connectWith:`#${canvas.id} .j-slots`,
-        handle:'.j-handle',items:'> .j-chip',placeholder:'j-placeholder',
-        stop:() => {
-          const next = {};
-          for (const [lane,node] of Object.entries(lists)) next[lane] = [...node.children].map(c => c.dataset.id);
+      // While filtering, dragging is paused so hidden cards cannot corrupt the order.
+      for (const list of query ? [] : Object.values(lists)) $(list).sortable({
+        connectWith: `#${canvas.id} .j-slots`,
+        handle: '.j-handle',
+        items: '> .j-chip',
+        placeholder: 'j-placeholder j-fb-placeholder',
+        stop: () => {
+          const next = snap();
+          for (const [lane, node] of Object.entries(lists)) {
+            next[active][lane] = [...node.children].filter(c => c.dataset.id).map(c => c.dataset.id);
+          }
           apply(next);
         },
       });
@@ -421,6 +564,8 @@
     const targets = ['post','page','category','url','route'];
     for (const [key,{label,type = 'text',initial,rules:choices}] of Object.entries(schema)) {
       const value = data[key] ??= structuredClone(initial ?? ({rows:[],group:{},multi:[],toggle:false}[type] ?? ''));
+      // The responsive frame builder edits desktop and mobile in one widget.
+      if (key === 'mobile' && type === 'layout' && schema.desktop?.type === 'layout') continue;
       const set = next => {
         if (link && next && targets.includes(key)) {
           for (const other of targets) {

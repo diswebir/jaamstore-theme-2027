@@ -1872,6 +1872,38 @@ body:has(.compare-tray) .footer {
 }
 @media(max-width:600px){.site-header[data-sticky]{top:0}}
 
+/* Frame builder front-end polish: sticky elevation, lane rhythm and full-width bottom rows. */
+.site-header[data-sticky] {box-shadow:0 12px 32px rgba(18,30,48,.10)}
+.js-frame.frame-head .frame-flow {padding-block:4px}
+.frame-head .frame-item {padding-block:calc(var(--gap)*.55)}
+.frame-head [data-lane-desktop="top"] {font-size:.92em}
+.frame-head .frame-item[data-lane-desktop="top"] {padding-block:calc(var(--gap)*.3)}
+.frame-item .icon-button {transition:background-color .16s ease,transform .16s ease}
+.frame-item .icon-button:hover {transform:translateY(-1px)}
+.frame-item .account-link {border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:999px;padding-inline:14px}
+.frame-item .account-link:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
+.frame-links {row-gap:6px}
+.frame-links a {border-radius:999px;padding:4px 8px}
+.frame-links a:hover {background:color-mix(in srgb,currentColor 8%,transparent);text-decoration:none}
+.frame-content {display:grid;gap:8px;justify-items:start}
+.frame-content img {border-radius:12px}
+.frame-badges {align-items:flex-start}
+.frame-foot .frame-flow {align-items:flex-start;row-gap:calc(var(--gap)*1.15);padding-block:8px}
+.frame-foot .frame-item {line-height:1.9}
+.frame-foot .frame-item :is(a:hover) {text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+.frame-foot .back-top {display:inline-flex;align-items:center;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:999px;padding:4px 14px}
+.frame-foot .back-top:hover {background:color-mix(in srgb,currentColor 8%,transparent);text-decoration:none}
+@media(min-width:960px){
+  .frame-foot [data-lane-desktop="bottom"] {flex:0 0 100%;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent);padding-top:calc(var(--gap)*.8)}
+  .frame-head [data-lane-desktop="bottom"].frame-search {flex:1 1 100%}
+}
+@media(max-width:959px){
+  .frame-head .frame-item {padding-block:calc(var(--gap)*.45)}
+  .frame-foot [data-lane-mobile="bottom"] {flex:0 0 100%;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent);padding-top:calc(var(--gap)*.8)}
+  .frame-badges img {width:72px;height:72px}
+  .frame-item .account-link {padding-inline:10px}
+}
+
 /* Footer support column: 5 selectable layouts */
 .jaam-fs {
   --fs-ig: #d62976;
