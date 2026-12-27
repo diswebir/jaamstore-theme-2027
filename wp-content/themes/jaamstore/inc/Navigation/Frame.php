@@ -62,6 +62,8 @@ final class Frame {
 			if ( ( 'copyright' === $id && '' === trim( jaam_settings( 'brand' )['copyright'] ) )
 				|| ( 'content' === $id && '' === trim( $config['copy'] ) && ! $config['picture'] )
 				|| ( 'cta' === $id && ( ! trim( $config['cta_text'] ) || ! $config['cta_url'] ) )
+				|| ( 'html' === $id && '' === trim( (string) ( $config['html'] ?? '' ) ) )
+				|| ( 'announce' === $id && '' === trim( (string) ( $config['announce_text'] ?? '' ) ) )
 				|| ( in_array( $id, array( 'links', 'badges' ), true ) && ! $config[ $id ] ) ) {
 				continue;
 			}

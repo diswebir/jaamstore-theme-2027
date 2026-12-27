@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: JaamStore 2.0.3\n"
+"Project-Id-Version: JaamStore 2.1.0\n"
 "Last-Translator: JaamStore\n"
 "Language-Team: Persian\n"
 "Language: fa_IR\n"
@@ -1297,7 +1297,7 @@ msgstr "دسته‌های سریع"
 msgid "دستی"
 msgstr "دستی"
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:102 inc/Admin/ThemeOptions/FrameSchema.php:149
+#: inc/Admin/ThemeOptions/FrameSchema.php:102 inc/Admin/ThemeOptions/FrameSchema.php:149 assets/js/admin-panel.js:256
 msgid "دسکتاپ"
 msgstr "دسکتاپ"
 
@@ -2619,7 +2619,7 @@ msgstr "موبایل مشاوره"
 msgid "موبایل مشتری"
 msgstr "موبایل مشتری"
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:106
+#: inc/Admin/ThemeOptions/FrameSchema.php:106 assets/js/admin-panel.js:256
 msgid "موبایل و تبلت"
 msgstr "موبایل و تبلت"
 
@@ -3563,3 +3563,59 @@ msgstr "پیش‌نمایش طرح‌های نماد اعتماد فوتر"
 #: assets/js/admin-panel.js:348
 msgid "پیش‌نمایش طرح‌های پشتیبانی فوتر"
 msgstr "پیش‌نمایش طرح‌های پشتیبانی فوتر"
+
+#: assets/js/admin-panel.js:231
+msgid "پیش‌نمایش دستگاه"
+msgstr "پیش‌نمایش دستگاه"
+
+#: assets/js/admin-panel.js:235 assets/js/admin-panel.js:268
+msgid "کتابخانه اجزا و افزودن به ردیف"
+msgstr "کتابخانه اجزا و افزودن به ردیف"
+
+#: assets/js/admin-panel.js:271
+msgid "همهٔ اجزا در ردیف‌های فعال هستند."
+msgstr "همهٔ اجزا در ردیف‌های فعال هستند."
+
+#: assets/js/admin-panel.js:279
+msgid "ردیف مقصد برای "
+msgstr "ردیف مقصد برای "
+
+#: assets/js/admin-panel.js:282
+msgid "افزودن"
+msgstr "افزودن"
+
+#: assets/js/admin-panel.js:311
+msgid "برای این دستگاه اجزای فعالی وجود ندارد."
+msgstr "برای این دستگاه اجزای فعالی وجود ندارد."
+
+#: assets/js/admin-panel.js:347
+msgid "غیرفعال کردن"
+msgstr "غیرفعال کردن"
+
+#: assets/js/admin-panel.js:347
+msgid "نمایش در "
+msgstr "نمایش در "
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:72
+msgid "HTML یا شورت‌کد"
+msgstr "HTML یا شورت‌کد"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:71
+msgid "خط جداکننده"
+msgstr "خط جداکننده"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:70
+msgid "شبکه‌های اجتماعی"
+msgstr "شبکه‌های اجتماعی"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:73
+msgid "نوار اعلان"
+msgstr "نوار اعلان"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:262
+msgid "لینک نوار اعلان (اختیاری)"
+msgstr "لینک نوار اعلان (اختیاری)"
+
+#: inc/Admin/ThemeOptions/FrameSchema.php:253
+msgid "محتوای HTML یا شورت‌کد کامپوننت آزاد"
+msgstr "محتوای HTML یا شورت‌کد کامپوننت آزاد"

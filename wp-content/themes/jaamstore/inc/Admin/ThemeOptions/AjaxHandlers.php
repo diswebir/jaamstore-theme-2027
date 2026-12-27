@@ -94,6 +94,21 @@ final class AjaxHandlers {
 			if ( is_array( $changes['variants'] ?? null ) && ! array_key_exists( 'layout', $changes['variants'] ) ) {
 				$changes['variants']['layout'] = jaam_settings( 'variants' )['layout'];
 			}
+			// New frame fields are optional when reading backups from older releases.
+			$frame_fields = array_flip( array( 'html', 'announce_text', 'announce_url' ) );
+			foreach ( array( 'masthead', 'footbuilder' ) as $section ) {
+				if ( ! is_array( $changes[ $section ] ?? null ) ) {
+					continue;
+				}
+				$defaults = Fields::clean( $schema[ $section ] );
+				$changes[ $section ] += array_intersect_key( $defaults, $frame_fields );
+				foreach ( array_keys( FrameSchema::variants() ) as $variant ) {
+					$variant_defaults = $defaults[ $variant ] ?? array();
+					if ( is_array( $changes[ $section ][ $variant ] ?? null ) && is_array( $variant_defaults ) ) {
+						$changes[ $section ][ $variant ] += array_intersect_key( $variant_defaults, $frame_fields );
+					}
+				}
+			}
 			if ( is_array( $changes['appearance'] ?? null ) && ! array_key_exists( 'cards', $changes['appearance'] ) ) {
 				$changes['appearance']['cards'] = jaam_settings( 'appearance' )['cards'];
 			}

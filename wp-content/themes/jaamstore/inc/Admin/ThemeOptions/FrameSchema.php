@@ -4,24 +4,34 @@ namespace JaamStore\Admin\ThemeOptions;
 
 /** Responsive header and footer boards. Each component belongs to exactly one lane. */
 final class FrameSchema {
-	/** @param array<string,string> $items */
+	/** Components introduced after the original boards; older boards may omit them. */
+	private const OPTIONAL_ITEMS = array( 'social', 'divider', 'html', 'announce' );
+
+	/**
+	 * Validate a board without invalidating layouts saved by an older theme version.
+	 * Existing components remain required; newly introduced components are optional.
+	 *
+	 * @param array<string,string> $items
+	 */
 	public static function valid( mixed $value, array $items ): bool {
 		if ( ! is_array( $value ) || count( $value ) !== 4 ) {
 			return false;
 		}
+		$placed = array();
 		foreach ( array( 'top', 'main', 'bottom', 'off' ) as $lane ) {
 			$row = $value[ $lane ] ?? null;
 			if ( ! is_array( $row ) || ! array_is_list( $row ) ) {
 				return false;
 			}
 			foreach ( $row as $id ) {
-				if ( ! is_string( $id ) || ! isset( $items[ $id ] ) ) {
+				if ( ! is_string( $id ) || ! isset( $items[ $id ] ) || isset( $placed[ $id ] ) ) {
 					return false;
 				}
-				unset( $items[ $id ] );
+				$placed[ $id ] = true;
 			}
 		}
-		return ! $items;
+		$missing = array_diff( array_keys( $items ), array_keys( $placed ), self::OPTIONAL_ITEMS );
+		return array() === $missing;
 	}
 
 	/** @return array<string,string> */
@@ -53,10 +63,14 @@ final class FrameSchema {
 	/** @return array<string,mixed> */
 	public static function fields( bool $header ): array {
 		$items = array(
-			'brand'   => __( 'لوگو / نام برند', 'jaamstore' ),
-			'links'   => __( 'لینک‌های سفارشی', 'jaamstore' ),
-			'cta'     => __( 'دکمه اختصاصی', 'jaamstore' ),
-			'content' => __( 'متن و تصویر', 'jaamstore' ),
+			'brand'    => __( 'لوگو / نام برند', 'jaamstore' ),
+			'links'    => __( 'لینک‌های سفارشی', 'jaamstore' ),
+			'cta'      => __( 'دکمه اختصاصی', 'jaamstore' ),
+			'content'  => __( 'متن و تصویر', 'jaamstore' ),
+			'social'   => __( 'شبکه‌های اجتماعی', 'jaamstore' ),
+			'divider'  => __( 'خط جداکننده', 'jaamstore' ),
+			'html'     => __( 'HTML یا شورت‌کد', 'jaamstore' ),
+			'announce' => __( 'نوار اعلان', 'jaamstore' ),
 		);
 		if ( $header ) {
 			$items += array(
@@ -233,6 +247,20 @@ final class FrameSchema {
 			'copy'     => array(
 				'type'  => 'rich',
 				'label' => __( 'محتوای بخش متن و تصویر', 'jaamstore' ),
+			),
+			'html'     => array(
+				'type'    => 'embed',
+				'label'   => __( 'محتوای HTML یا شورت‌کد کامپوننت آزاد', 'jaamstore' ),
+				'initial' => '',
+			),
+			'announce_text' => array(
+				'label'   => __( 'متن نوار اعلان', 'jaamstore' ),
+				'initial' => '',
+			),
+			'announce_url' => array(
+				'type'    => 'url',
+				'label'   => __( 'لینک نوار اعلان (اختیاری)', 'jaamstore' ),
+				'initial' => '',
 			),
 		);
 		$variant = $fields;

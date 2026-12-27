@@ -226,11 +226,18 @@
     };
     const other = key === 'desktop' ? 'mobile' : 'desktop';
     const toolbar = el(box,'div','j-presets');
+    const deviceBar = el(box,'div','j-device-switch');
+    deviceBar.setAttribute('role','group');
+    deviceBar.setAttribute('aria-label',__('پیش‌نمایش دستگاه','jaamstore'));
     const preview = el(box,'div','j-wire');
     const canvas = el(box,'div','j-canvas');
+    const palettePanel = el(box,'details','j-palette-panel');
+    const paletteSummary = el(palettePanel,'summary','',__('کتابخانه اجزا و افزودن به ردیف','jaamstore'));
+    const palette = el(palettePanel,'div','j-component-palette');
     canvas.id = `jaam-board-${++boardId}`;
     preview.setAttribute('aria-live','polite');
-    const history = [], future = [];
+    let previewDevice = key;
+    const history = [], future = [], deviceButtons = {};
     const undo = button(toolbar,__('برگردان','jaamstore'),() => apply(history.pop(),future));
     const redo = button(toolbar,__('انجام دوباره','jaamstore'),() => apply(future.pop(),history));
     function apply(next,stack) {
@@ -241,39 +248,108 @@
       if (target.length > 50) target.shift();
       set(structuredClone(next)); draw();
     }
+    // Keep undo/redo first: existing keyboard and browser integrations rely on this order.
     for (const [name,label] of Object.entries({initial:__('پایه','jaamstore'), compact:__('مینیمال','jaamstore'), extended:__('کامل','jaamstore')})) {
       button(toolbar,label,() => apply(spec[name]));
     }
     button(toolbar,__('کپی از','jaamstore')+' '+schema[other].label,() => apply(data[other]));
+    for (const [device,label] of Object.entries({desktop:__('دسکتاپ','jaamstore'),mobile:__('موبایل و تبلت','jaamstore')})) {
+      const b = button(deviceBar,label,() => { previewDevice = device; draw(); },'j-device');
+      b.dataset.device = device;
+      deviceButtons[device] = b;
+    }
+    function paintPreview() {
+      preview.className = 'j-wire j-wire-'+previewDevice;
+      preview.dataset.device = previewDevice;
+    }
+    function drawPalette() {
+      const placed = new Set(Object.values(data[key]).flatMap(row => row));
+      const inactive = Object.keys(spec.rules).filter(id => !placed.has(id) || data[key].off.includes(id));
+      paletteSummary.textContent = __('کتابخانه اجزا و افزودن به ردیف','jaamstore')+` (${inactive.length})`;
+      palette.replaceChildren();
+      if (!inactive.length) {
+        el(palette,'p','j-palette-empty',__('همهٔ اجزا در ردیف‌های فعال هستند.','jaamstore'));
+        return;
+      }
+      for (const id of inactive) {
+        const card = el(palette,'div','j-palette-item');
+        card.dataset.component = id;
+        el(card,'span','j-palette-label',spec.rules[id] || id);
+        const destination = el(card,'select');
+        destination.setAttribute('aria-label',__('ردیف مقصد برای ','jaamstore')+(spec.rules[id] || id));
+        for (const [lane,label] of Object.entries(lanes)) el(destination,'option','',label).value = lane;
+        destination.value = id === 'announce' ? 'top' : 'main';
+        button(card,__('افزودن','jaamstore'),() => {
+          const next = structuredClone(data[key]);
+          for (const lane of Object.keys(lanes)) next[lane] = next[lane].filter(item => item !== id);
+          next[destination.value].push(id);
+          apply(next);
+        },'j-palette-add');
+      }
+    }
     function draw() {
       undo.disabled = !history.length;
       redo.disabled = !future.length;
+      for (const [device,b] of Object.entries(deviceButtons)) {
+        const active = device === previewDevice;
+        b.classList.toggle('is-active',active);
+        b.setAttribute('aria-pressed',String(active));
+      }
       preview.replaceChildren(); $(canvas).empty();
+      const previewBoard = data[previewDevice];
+      paintPreview();
+      for (const lane of ['top','main','bottom']) {
+        const ids = previewBoard[lane] || [];
+        if (!ids.length) continue;
+        const wire = el(preview,'div',lane === 'main' && schema.columns && previewDevice === 'desktop' ? 'j-wire-columns' : 'j-wire-row');
+        wire.dataset.lane = lane;
+        for (const id of ids) {
+          const item = el(wire,'span','j-wire-item',spec.rules[id] || id);
+          item.dataset.previewId = id;
+        }
+      }
+      if (!preview.childElementCount) el(preview,'p','j-wire-empty',__('برای این دستگاه اجزای فعالی وجود ندارد.','jaamstore'));
       const lists = {};
       for (const [lane,title] of Object.entries(lanes)) {
         const row = el(canvas,'div','j-lane');
-        el(row,'b','',title);
+        row.dataset.lane = lane;
+        const heading = el(row,'div','j-lane-head');
+        el(heading,'b','',title);
+        el(heading,'span','j-lane-count',String(data[key][lane].length));
         const list = lists[lane] = el(row,'div','j-slots');
-        const wire = lane !== 'off' && data[key][lane].length && el(preview,'div');
+        list.dataset.lane = lane;
         for (const [index,id] of data[key][lane].entries()) {
-          if (wire && lane === 'main' && schema.columns && key === 'desktop') wire.className = 'j-wire-columns';
-          const label = spec.rules[id];
-          if (wire) el(wire,'span','',label);
+          const label = spec.rules[id] || id;
           const chip = el(list,'div','j-chip'); chip.dataset.id = id;
           el(chip,'span','j-handle','⠿ '+label);
           function move(target,pos) {
             const next = structuredClone(data[key]);
-            next[lane].splice(index,1); next[target].splice(pos,0,id);
-            apply(next); canvas.querySelector(`[data-id="${id}"] select`).focus();
+            const current = next[lane].indexOf(id);
+            if (current < 0) return;
+            next[lane].splice(current,1);
+            const destination = Math.max(0,Math.min(pos,next[target].length));
+            next[target].splice(destination,0,id);
+            apply(next);
+            canvas.querySelector(`[data-id="${id}"] select`)?.focus();
           }
           for (const delta of [-1,1]) {
             const b = button(chip,delta < 0 ? '→' : '←',() => move(lane,index+delta),'j-step');
             b.disabled = !data[key][lane][index+delta];
             b.setAttribute('aria-label',label+' '+(delta < 0 ? __('قبلی','jaamstore') : __('بعدی','jaamstore')));
           }
-          const target = el(chip,'select'); target.setAttribute('aria-label',label);
-          for (const [k,v] of Object.entries(lanes)) el(target,'option','',v).value = k;
-          target.value = lane; target.onchange = () => move(target.value,data[key][target.value].length);
+          const visible = lane !== 'off';
+          const visibility = button(chip,visible ? '−' : '+',() => {
+            if (visible) move('off',data[key].off.length);
+            else move('main',data[key].main.length);
+          },'j-visibility');
+          visibility.dataset.visibility = visible ? 'on' : 'off';
+          visibility.setAttribute('aria-pressed',String(visible));
+          visibility.setAttribute('aria-label',(visible ? __('غیرفعال کردن','jaamstore') : __('نمایش در ','jaamstore')+schema[key].label)+' '+label);
+          visibility.title = visibility.getAttribute('aria-label');
+          const laneSelect = el(chip,'select'); laneSelect.setAttribute('aria-label',label);
+          for (const [laneName,laneLabel] of Object.entries(lanes)) el(laneSelect,'option','',laneLabel).value = laneName;
+          laneSelect.value = lane;
+          laneSelect.onchange = () => move(laneSelect.value,data[key][laneSelect.value].length);
         }
       }
       for (const list of Object.values(lists)) $(list).sortable({
@@ -285,6 +361,7 @@
           apply(next);
         },
       });
+      drawPalette();
     }
     draw();
   }

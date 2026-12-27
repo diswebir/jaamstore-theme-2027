@@ -55,6 +55,59 @@ switch ( $component ) {
 													</a>
 		<?php
 		break;
+	case 'social':
+		$frame_contact = jaam_settings( 'contact' );
+		$frame_socials = array(
+			'instagram' => array( 'instagram', __( 'اینستاگرام', 'jaamstore' ) ),
+			'bale'      => array( 'bale', __( 'بله', 'jaamstore' ) ),
+			'telegram'  => array( 'telegram', __( 'تلگرام', 'jaamstore' ) ),
+			'whatsapp'  => array( 'whatsapp', __( 'واتساپ', 'jaamstore' ) ),
+			'eitaa'     => array( 'eitaa', __( 'ایتا', 'jaamstore' ) ),
+			'rubika'    => array( 'rubika', __( 'روبیکا', 'jaamstore' ) ),
+		);
+		?>
+		<div class="frame-social">
+			<?php foreach ( $frame_socials as $key => [$icon, $label] ) : ?>
+				<?php
+				if ( empty( $frame_contact[ $key ] ) ) {
+					continue;
+				}
+				?>
+				<a class="is-<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( (string) $frame_contact[ $key ] ); ?>" target="_blank" rel="noopener noreferrer" title="<?php echo esc_attr( $label ); ?>" aria-label="<?php echo esc_attr( $label ); ?>">
+					<?php echo wp_kses( Icons::get( $icon, 18 ), Icons::allowed() ); ?>
+				</a>
+			<?php endforeach; ?>
+		</div>
+		<?php
+		break;
+	case 'divider':
+		?>
+		<hr class="frame-divider">
+		<?php
+		break;
+	case 'html':
+		$frame_html = trim( (string) ( $config['html'] ?? '' ) );
+		if ( '' !== $frame_html ) {
+			?>
+			<div class="frame-html"><?php echo wp_kses_post( do_shortcode( $frame_html ) ); ?></div>
+			<?php
+		}
+		break;
+	case 'announce':
+		$frame_text = trim( (string) ( $config['announce_text'] ?? '' ) );
+		if ( '' !== $frame_text ) {
+			$frame_url = (string) ( $config['announce_url'] ?? '' );
+			?>
+			<div class="frame-announce">
+				<?php if ( $frame_url ) : ?>
+					<a href="<?php echo esc_url( $frame_url ); ?>"><?php echo esc_html( $frame_text ); ?><span aria-hidden="true"> ←</span></a>
+				<?php else : ?>
+					<span><?php echo esc_html( $frame_text ); ?></span>
+				<?php endif; ?>
+			</div>
+			<?php
+		}
+		break;
 	case 'links':
 		foreach ( $config['links'] as $link ) {
 			if ( $link['title'] && $link['url'] ) {

@@ -6,6 +6,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-27
+
+### Added
+- **Professional Header & Footer Builder Workbench**: Rebuilt the builder UI with responsive live previews, desktop/mobile device preview switching, a component palette, drag and keyboard ordering, quick visibility controls, and preserved undo/redo and lane-select behavior.
+- **Advanced Frame Components**: Added social links, dividers, free HTML/shortcode blocks, and announcement bars with escaped output, filtered HTML, responsive styling, and legacy board/backup compatibility.
+
+### Changed
+- **Refined Frame Presentation**: Improved header/footer surfaces, spacing, sticky states, search and action controls, footer columns, social buttons, and small-screen layouts without changing classic catalog, commerce, or magazine layouts.
+
 ## [2.0.3] - 2026-12-27
 
 ### Added
