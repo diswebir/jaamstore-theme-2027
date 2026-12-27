@@ -50,6 +50,99 @@ final class FrameSchema {
 		);
 	}
 
+	/**
+	 * Editor-only presentation metadata for every board component.
+	 *
+	 * Labels stay in the layout `rules` map (the stored contract); this map
+	 * only adds a description and a registry icon key for the builder UI.
+	 *
+	 * @return array<string,array{description:string,icon:string}>
+	 */
+	public static function component_meta( bool $header ): array {
+		$meta = array(
+			'brand'   => array(
+				'description' => __( 'لوگو و نام فروشگاه؛ هویت بصری سربرگ یا پاورقی', 'jaamstore' ),
+				'icon'        => 'brand',
+			),
+			'links'   => array(
+				'description' => __( 'لینک‌های سفارشی تعریف‌شده در تنظیمات همین بخش', 'jaamstore' ),
+				'icon'        => 'external-link',
+			),
+			'cta'     => array(
+				'description' => __( 'دکمهٔ برجسته با متن و لینک دلخواه', 'jaamstore' ),
+				'icon'        => 'zap',
+			),
+			'content' => array(
+				'description' => __( 'بلوک متن و تصویر در کنار یکدیگر', 'jaamstore' ),
+				'icon'        => 'type',
+			),
+		);
+		if ( $header ) {
+			$meta += array(
+				'menu'     => array(
+					'description' => __( 'دکمهٔ بازکردن منوی موبایل و کشوی ناوبری', 'jaamstore' ),
+					'icon'        => 'menu',
+				),
+				'search'   => array(
+					'description' => __( 'جست‌وجوی زندهٔ محصولات همراه با پیشنهادها', 'jaamstore' ),
+					'icon'        => 'search',
+				),
+				'account'  => array(
+					'description' => __( 'ورود و دسترسی سریع به حساب کاربری', 'jaamstore' ),
+					'icon'        => 'user-round',
+				),
+				'wishlist' => array(
+					'description' => __( 'فهرست علاقه‌مندی‌ها با شمارندهٔ زنده', 'jaamstore' ),
+					'icon'        => 'heart',
+				),
+				'cart'     => array(
+					'description' => __( 'سبد خرید با شمارندهٔ زنده', 'jaamstore' ),
+					'icon'        => 'shopping-cart',
+				),
+				'compare'  => array(
+					'description' => __( 'مقایسهٔ محصولات با شمارندهٔ زنده', 'jaamstore' ),
+					'icon'        => 'arrow-right-left',
+				),
+				'phone'    => array(
+					'description' => __( 'شمارهٔ مشاوره و پشتیبانی فروشگاه', 'jaamstore' ),
+					'icon'        => 'headset',
+				),
+			);
+		} else {
+			$meta += array(
+				'back'      => array(
+					'description' => __( 'دکمهٔ بازگشت سریع به بالای صفحه', 'jaamstore' ),
+					'icon'        => 'arrow-up',
+				),
+				'about'     => array(
+					'description' => __( 'متن معرفی فروشگاه از بخش هویت و تنظیمات عمومی', 'jaamstore' ),
+					'icon'        => 'info',
+				),
+				'quick'     => array(
+					'description' => __( 'منوی دسترسی سریع پاورقی', 'jaamstore' ),
+					'icon'        => 'list',
+				),
+				'service'   => array(
+					'description' => __( 'پیگیری سفارش، قوانین و خدمات مشتریان', 'jaamstore' ),
+					'icon'        => 'headset',
+				),
+				'channels'  => array(
+					'description' => __( 'تماس، نشانی و شبکه‌های اجتماعی فروشگاه', 'jaamstore' ),
+					'icon'        => 'phone',
+				),
+				'copyright' => array(
+					'description' => __( 'متن حقوقی و اعتبار طراح در نوار پایانی', 'jaamstore' ),
+					'icon'        => 'file-badge',
+				),
+				'badges'    => array(
+					'description' => __( 'نماد اعتماد و درگاه‌های پرداخت با لینک اعتبارسنجی', 'jaamstore' ),
+					'icon'        => 'badge-check',
+				),
+			);
+		}
+		return $meta;
+	}
+
 	/** @return array<string,mixed> */
 	public static function fields( bool $header ): array {
 		$items = array(
@@ -90,6 +183,7 @@ final class FrameSchema {
 		$board    = array(
 			'type'     => 'layout',
 			'rules'    => $items,
+			'meta'     => self::component_meta( $header ),
 			'compact'  => $compact,
 			'extended' => $extended,
 		);
