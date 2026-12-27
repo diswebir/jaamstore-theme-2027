@@ -59,7 +59,6 @@ for (const key of ['masthead','footbuilder']) {
   const read = () => JSON.parse(panel.querySelector('.jaam-fields > input').value);
   const before = read();
   const board = panel.querySelector('[data-field=desktop]');
-  assert.equal(board.querySelectorAll('.j-presets button')[2].getAttribute('aria-pressed'), 'true', key + ' initial preset is marked active');
   const select = board.querySelector('[data-id=brand] select');
   select.value = 'off'; select.onchange();
   assert.ok(read().desktop.off.includes('brand'));
@@ -70,25 +69,6 @@ for (const key of ['masthead','footbuilder']) {
   assert.ok(read().desktop.off.includes('brand'));
   board.querySelector('.j-presets button').click();
   assert.deepEqual(read(),before);
-  assert.equal(board.querySelectorAll('.j-wire-row').length, 3, key + ' live preview renders three lanes');
-  assert.ok(board.querySelector('.j-wire-item.is-brand'), key + ' live preview renders brand block');
-  const brandSelect = board.querySelector('[data-id=brand] select');
-  brandSelect.value = 'off'; brandSelect.onchange();
-  assert.ok(board.querySelector('.j-board-hints').textContent.includes('لوگو / نام برند'), key + ' brand-off warning');
-  const addButton = board.querySelector('[data-id=brand] .j-add-btn');
-  assert.ok(addButton, key + ' library quick-add button');
-  addButton.click();
-  assert.ok(read().desktop.main.includes('brand') && !read().desktop.off.includes('brand'), key + ' library add returns brand to main row');
-  const brandSelectAgain = board.querySelector('[data-id=brand] select');
-  brandSelectAgain.value = 'off'; brandSelectAgain.onchange();
-  const filter = board.querySelector('.j-board-filter');
-  assert.ok(filter, key + ' library search');
-  filter.value = 'ناموجود'; filter.oninput();
-  assert.equal(board.querySelector('[data-id=brand]').hidden, true, key + ' library filter hides non-matching card');
-  filter.value = ''; filter.oninput();
-  assert.equal(board.querySelector('[data-id=brand]').hidden, false, key + ' library filter restores card');
-  board.querySelector('.j-presets button').click();
-  assert.ok(read().desktop.main.includes('brand') && !read().desktop.off.includes('brand'), key + ' undo after library edits');
 }
 for (const tab of all('[data-tab]')) {
   w.location.hash = tab.dataset.tab;

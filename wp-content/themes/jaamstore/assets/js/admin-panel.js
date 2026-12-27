@@ -224,37 +224,15 @@
       top:__('ردیف بالا','jaamstore'), main:__('ردیف اصلی','jaamstore'),
       bottom:__('ردیف پایین','jaamstore'), off:__('غیرفعال','jaamstore'),
     };
-    const laneHints = {
-      top:__('نوار بالای سازنده','jaamstore'),
-      main:__('ردیف اصلی نمایش','jaamstore'),
-      bottom:__('ردیف پایانی سازنده','jaamstore'),
-      off:__('کتابخانهٔ اجزا؛ از اینجا به هر ردیف اضافه می‌شوند','jaamstore'),
-    };
-    const meta = spec.meta || {};
     const other = key === 'desktop' ? 'mobile' : 'desktop';
-    const toolbar = el(box,'div','j-presets j-board-toolbar');
-    const preview = el(box,'div','j-wire j-board-preview' + (key === 'mobile' ? ' is-mobile' : ' is-desktop'));
-    preview.setAttribute('aria-hidden','true');
-    const hints = el(box,'div','j-board-hints');
-    hints.setAttribute('aria-live','polite');
-    const live = el(box,'span','j-board-live');
-    live.setAttribute('aria-live','polite');
+    const toolbar = el(box,'div','j-presets');
+    const preview = el(box,'div','j-wire');
     const canvas = el(box,'div','j-canvas');
     canvas.id = `jaam-board-${++boardId}`;
+    preview.setAttribute('aria-live','polite');
     const history = [], future = [];
-    let filter = '';
     const undo = button(toolbar,__('برگردان','jaamstore'),() => apply(history.pop(),future));
-    undo.title = __('بازگرداندن آخرین تغییر چیدمان','jaamstore');
     const redo = button(toolbar,__('انجام دوباره','jaamstore'),() => apply(future.pop(),history));
-    redo.title = __('بازگرداندن تغییر برگردانده‌شده','jaamstore');
-    el(toolbar,'span','j-toolbar-sep');
-    const presetButtons = {};
-    const presetLabels = {initial:__('پایه','jaamstore'), compact:__('مینیمال','jaamstore'), extended:__('کامل','jaamstore')};
-    const presetHints = {
-      initial:__('چیدمان پیش‌فرض قالب برای این دستگاه','jaamstore'),
-      compact:__('مینیمال؛ کمترین اجزای لازم','jaamstore'),
-      extended:__('کامل؛ همهٔ امکانات با ردیف بالا و پایین','jaamstore'),
-    };
     function apply(next,stack) {
       if (!next || JSON.stringify(next) === JSON.stringify(data[key])) return;
       if (!stack) future.length = 0;
@@ -263,158 +241,47 @@
       if (target.length > 50) target.shift();
       set(structuredClone(next)); draw();
     }
-    for (const [name,label] of Object.entries(presetLabels)) {
-      const preset = button(toolbar,label,() => apply(spec[name]),'j-preset-btn');
-      preset.dataset.preset = name;
-      preset.title = presetHints[name];
-      preset.setAttribute('aria-pressed','false');
-      presetButtons[name] = preset;
+    for (const [name,label] of Object.entries({initial:__('پایه','jaamstore'), compact:__('مینیمال','jaamstore'), extended:__('کامل','jaamstore')})) {
+      button(toolbar,label,() => apply(spec[name]));
     }
-    el(toolbar,'span','j-toolbar-sep');
-    const copy = button(toolbar,__('کپی از','jaamstore')+' '+schema[other].label,() => apply(data[other]));
-    copy.title = __('جایگزینی چیدمان این دستگاه با دستگاه دیگر (با برگردان قابل بازگشت است)','jaamstore');
-    function wireItem(id) {
-      const item = el(preview,'span','j-wire-item is-'+id);
-      item.dataset.wire = id;
-      item.title = spec.rules[id];
-      const icon = meta[id]?.icon;
-      if (icon && config.icons?.[icon]) {
-        const glyph = el(item,'span','j-wire-icon');
-        glyph.innerHTML = config.icons[icon].svg;
-      }
-      el(item,'span','j-wire-label',spec.rules[id]);
-      if (['wishlist','cart','compare'].includes(id)) el(item,'i','j-wire-badge');
-      return item;
-    }
-    function laneOf(id) {
-      return Object.keys(lanes).find(lane => data[key][lane]?.includes(id));
-    }
-    function renderHints() {
-      hints.replaceChildren();
-      const state = data[key];
-      const active = ['top','main','bottom'].reduce((count,lane) => count + state[lane].length,0);
-      el(hints,'span','j-board-summary',`${active} ${__('جزء فعال از','jaamstore')} ${Object.keys(spec.rules).length}`);
-      const messages = [];
-      if (!state.main.length) messages.push(__('ردیف اصلی خالی است؛ در این دستگاه سازنده خالی دیده می‌شود.','jaamstore'));
-      if (laneOf('brand') === 'off') messages.push(__('«لوگو / نام برند» غیرفعال است؛ هویت فروشگاه دیده نمی‌شود.','jaamstore'));
-      if ('search' in spec.rules && laneOf('search') === 'off') messages.push(__('جست‌وجوی زنده غیرفعال است؛ کاربران محصولی پیدا نمی‌کنند.','jaamstore'));
-      if ('copyright' in spec.rules && laneOf('copyright') === 'off') messages.push(__('«کپی‌رایت» در خروجی نمایش داده نمی‌شود.','jaamstore'));
-      if (messages.length) {
-        for (const message of messages) el(hints,'span','j-board-warning',message);
-      } else {
-        el(hints,'span','j-board-ok',__('چیدمان آمادهٔ انتشار است.','jaamstore'));
-      }
-    }
+    button(toolbar,__('کپی از','jaamstore')+' '+schema[other].label,() => apply(data[other]));
     function draw() {
       undo.disabled = !history.length;
       redo.disabled = !future.length;
-      for (const [name,preset] of Object.entries(presetButtons)) {
-        preset.setAttribute('aria-pressed',String(JSON.stringify(data[key]) === JSON.stringify(spec[name])));
-      }
-      const hadFilterFocus = canvas.contains(document.activeElement) && document.activeElement?.classList.contains('j-board-filter');
       preview.replaceChildren(); $(canvas).empty();
-      const chrome = el(preview,'div','j-wire-chrome');
-      if (key === 'mobile') {
-        el(chrome,'i','j-wire-notch');
-      } else {
-        const dots = el(chrome,'span','j-wire-dots');
-        for (let i = 0; i < 3; i++) el(dots,'i');
-        const url = el(chrome,'span','j-wire-url','example.test');
-        url.dir = 'ltr';
-      }
-      const page = el(preview,'div','j-wire-page');
-      for (const lane of ['top','main','bottom']) {
-        const row = el(page,'div','j-wire-row');
-        row.dataset.lane = lane;
-        if (lane === 'main' && schema.columns && key === 'desktop') row.classList.add('j-wire-columns');
-        if (data[key][lane].length) {
-          for (const id of data[key][lane]) row.append(wireItem(id));
-        } else {
-          el(row,'span','j-wire-empty',lanes[lane] + ' ' + __('خالی','jaamstore'));
-        }
-      }
-      renderHints();
       const lists = {};
       for (const [lane,title] of Object.entries(lanes)) {
         const row = el(canvas,'div','j-lane');
-        row.dataset.lane = lane;
-        const head = el(row,'div','j-lane-head');
-        el(head,'b','',title);
-        el(head,'span','j-lane-count',data[key][lane].length + ' ' + __('جزء','jaamstore'));
-        el(head,'span','j-lane-hint',laneHints[lane]);
+        el(row,'b','',title);
         const list = lists[lane] = el(row,'div','j-slots');
-        if (lane === 'off') list.classList.add('j-library-slots');
-        if (!data[key][lane].length) {
-          el(list,'div','j-slot-empty',lane === 'off' ? __('همهٔ اجزا در چیدمان فعال‌اند.','jaamstore') : __('جزئی را اینجا رها کنید یا از کتابخانه اضافه کنید.','jaamstore'));
-        }
+        const wire = lane !== 'off' && data[key][lane].length && el(preview,'div');
         for (const [index,id] of data[key][lane].entries()) {
+          if (wire && lane === 'main' && schema.columns && key === 'desktop') wire.className = 'j-wire-columns';
           const label = spec.rules[id];
-          const info = meta[id] || {};
-          const chip = el(list,'div','j-chip' + (lane === 'off' ? ' is-library' : ''));
-          chip.dataset.id = id;
-          chip.dataset.lane = lane;
-          chip.title = info.description || '';
-          const handle = el(chip,'span','j-handle','⠿');
-          handle.title = __('برای جابه‌جایی بکشید','jaamstore');
-          const glyph = el(chip,'span','j-chip-icon');
-          if (info.icon && config.icons?.[info.icon]) glyph.innerHTML = config.icons[info.icon].svg;
-          else glyph.textContent = '•';
-          const text = el(chip,'span','j-chip-text');
-          el(text,'b','',label);
-          if (lane === 'off' && info.description) el(text,'small','',info.description);
+          if (wire) el(wire,'span','',label);
+          const chip = el(list,'div','j-chip'); chip.dataset.id = id;
+          el(chip,'span','j-handle','⠿ '+label);
           function move(target,pos) {
             const next = structuredClone(data[key]);
             next[lane].splice(index,1); next[target].splice(pos,0,id);
-            apply(next);
-            live.textContent = `${label} ${__('به','jaamstore')} ${lanes[target]} ${__('منتقل شد.','jaamstore')}`;
-            canvas.querySelector(`[data-id="${id}"] select`)?.focus();
+            apply(next); canvas.querySelector(`[data-id="${id}"] select`).focus();
           }
-          const actions = el(chip,'span','j-chip-actions');
-          if (lane !== 'off') {
-            for (const delta of [-1,1]) {
-              const b = button(actions,delta < 0 ? '↑' : '↓',() => move(lane,index+delta),'j-step');
-              b.disabled = !data[key][lane][index+delta];
-              b.setAttribute('aria-label',label+' '+(delta < 0 ? __('قبلی','jaamstore') : __('بعدی','jaamstore')));
-            }
-          } else {
-            const add = button(actions,'+ '+__('افزودن','jaamstore'),() => move('main',data[key].main.length),'j-add-btn');
-            add.setAttribute('aria-label',`${__('افزودن','jaamstore')} ${label} ${__('به ردیف اصلی','jaamstore')}`);
+          for (const delta of [-1,1]) {
+            const b = button(chip,delta < 0 ? '→' : '←',() => move(lane,index+delta),'j-step');
+            b.disabled = !data[key][lane][index+delta];
+            b.setAttribute('aria-label',label+' '+(delta < 0 ? __('قبلی','jaamstore') : __('بعدی','jaamstore')));
           }
-          const target = el(actions,'select','j-chip-lane');
-          target.setAttribute('aria-label',label);
-          target.title = __('انتقال به ردیف','jaamstore');
+          const target = el(chip,'select'); target.setAttribute('aria-label',label);
           for (const [k,v] of Object.entries(lanes)) el(target,'option','',v).value = k;
           target.value = lane; target.onchange = () => move(target.value,data[key][target.value].length);
-        }
-      }
-      const offHead = canvas.querySelector('[data-lane="off"] .j-lane-head');
-      if (offHead) {
-        const search = el(offHead,'input','j-board-filter');
-        search.type = 'search';
-        search.placeholder = __('جست‌وجو در کتابخانهٔ اجزا…','jaamstore');
-        search.setAttribute('aria-label',__('جست‌وجو در کتابخانهٔ اجزا','jaamstore'));
-        search.value = filter;
-        const applyFilter = () => {
-          canvas.querySelectorAll('.j-chip.is-library').forEach(chip => {
-            const haystack = `${spec.rules[chip.dataset.id] || ''} ${meta[chip.dataset.id]?.description || ''}`;
-            chip.hidden = Boolean(filter && !haystack.includes(filter));
-          });
-        };
-        search.oninput = () => { filter = search.value.trim(); applyFilter(); };
-        applyFilter();
-        if (hadFilterFocus) {
-          search.focus();
-          search.setSelectionRange?.(search.value.length,search.value.length);
         }
       }
       for (const list of Object.values(lists)) $(list).sortable({
         connectWith:`#${canvas.id} .j-slots`,
         handle:'.j-handle',items:'> .j-chip',placeholder:'j-placeholder',
-        stop: () => {
+        stop:() => {
           const next = {};
-          for (const [lane,node] of Object.entries(lists)) {
-            next[lane] = [...node.children].filter(child => child.classList.contains('j-chip')).map(child => child.dataset.id);
-          }
+          for (const [lane,node] of Object.entries(lists)) next[lane] = [...node.children].map(c => c.dataset.id);
           apply(next);
         },
       });
