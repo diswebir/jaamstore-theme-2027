@@ -60,6 +60,13 @@ final class Fields {
 				$schema = $ordered;
 			}
 		}
+		// Migrate legacy header/footer lane boards into the row-based layout on read.
+		foreach ( $schema as $field_key => $field_definition ) {
+			$definition_rules = is_array( $field_definition['rules'] ?? null ) ? $field_definition['rules'] : array();
+			if ( 'layout' === ( $field_definition['type'] ?? '' ) && ! isset( $input[ $field_key ] ) && ( isset( $input['desktop'] ) || isset( $input['mobile'] ) ) ) {
+				$input[ $field_key ] = ThemeOptions\FrameSchema::migrate_section( $input, $definition_rules, 'header' === ( $field_definition['variant'] ?? '' ) );
+			}
+		}
 		foreach ( $schema as $key => $field ) {
 			$type  = $field['type'] ?? 'text';
 			$rules = $field['rules'] ?? array();

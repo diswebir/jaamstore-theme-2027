@@ -6,6 +6,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-27
+
+### Added
+- **Row-Based Header/Footer Builder**: Replaced the lane-based builder model entirely. Each device now owns an ordered list of rows; every row is a canvas card with a layout (stack, right/left split, right/center/left trio, or equal columns), a top-border toggle, duplicate-structure and reorder controls, and dashed drop areas for components. A clickable live preview mirrors the real rows, a sticky inspector edits the selected component (move to any row/area or the library) or row (layout, column count, separator), and unplaced components stay in a searchable library. Standard/minimal/extended templates ship separate desktop and mobile rows, with undo/redo, copy-across-devices, drag plus keyboard/touch fallbacks, and a fully responsive admin UI.
+- **Automatic Lane Migration**: Existing header/footer settings saved with the old top/main/bottom lane boards are converted to rows on read (top lane → stack row, main lane → split/columns row, bottom lane → bordered stack row in the footer; per-page variants and JSON imports up to export version 6 included), so current layouts keep rendering without manual rebuilding. Settings export format is now version 7.
+
+### Changed
+- **Builder Front-End Rendering**: `Frame::render()` now emits one DOM tree whose components carry per-device row order, area alignment (auto margins) and column widths, separated by device-specific row breaks with optional top borders. The old global footer column count moved onto each columns row.
+
 ## [2.1.2] - 2026-12-27
 
 ### Fixed
