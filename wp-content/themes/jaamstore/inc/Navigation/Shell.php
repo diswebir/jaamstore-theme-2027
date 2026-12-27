@@ -139,7 +139,7 @@ final class Shell {
 	public static function desktop_items( array $groups ): void {
 		$normalize = static function ( string $url ): string {
 			$trimmed = untrailingslashit( rawurldecode( trim( $url ) ) );
-			return function_exists( 'mb_strtolower' ) ? mb_strtolower( $trimmed, 'UTF-8' ) : strtolower( $trimmed );
+			return Normalizer::lower( $trimmed );
 		};
 
 		$shop_url     = MegaMenuResolver::route( 'shop' );

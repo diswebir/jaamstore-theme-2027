@@ -273,7 +273,7 @@ final class Storefront {
 				return;
 			}
 			$fa_val = Normalizer::fa( $clean_val );
-			$norm   = mb_strtolower( $fa_val, 'UTF-8' );
+			$norm   = Normalizer::lower( $fa_val );
 			if ( isset( $seen[ $norm ] ) ) {
 				return;
 			}

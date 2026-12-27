@@ -820,7 +820,7 @@ final class Orders {
 		if ( ! preg_match( '/^.{8,400}$/us', $address_1 ) ) {
 			return Sessions::error( __( 'نشانی کامل را وارد کنید.', 'jaamstore' ) );
 		}
-		if ( mb_strlen( $company, 'UTF-8' ) > 120 || mb_strlen( $address_2, 'UTF-8' ) > 200 || mb_strlen( $note, 'UTF-8' ) > 500 ) {
+		if ( 1 !== preg_match( '/^.{0,120}$/us', $company ) || 1 !== preg_match( '/^.{0,200}$/us', $address_2 ) || 1 !== preg_match( '/^.{0,500}$/us', $note ) ) {
 			return Sessions::error( __( 'طول یکی از فیلدهای تکمیلی بیش از حد مجاز است.', 'jaamstore' ) );
 		}
 		if ( ! Sessions::cart() ) {

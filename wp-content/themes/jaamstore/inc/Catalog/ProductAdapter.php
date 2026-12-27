@@ -269,18 +269,18 @@ final class ProductAdapter {
 				$has_wildcard = true;
 				break;
 			}
-			$decoded                                 = rawurldecode( $raw_val );
-			$allowed_slugs[ strtolower( $raw_val ) ] = true;
-			$allowed_slugs[ strtolower( $decoded ) ] = true;
-			$allowed_names[ mb_strtolower( $decoded, 'UTF-8' ) ] = true;
+			$decoded                                        = rawurldecode( $raw_val );
+			$allowed_slugs[ strtolower( $raw_val ) ]        = true;
+			$allowed_slugs[ strtolower( $decoded ) ]        = true;
+			$allowed_names[ Normalizer::lower( $decoded ) ] = true;
 			if ( '' !== $tax ) {
 				$term = get_term_by( 'slug', $raw_val, $tax );
 				if ( ! ( $term instanceof \WP_Term ) && $decoded !== $raw_val ) {
 					$term = get_term_by( 'slug', $decoded, $tax );
 				}
 				if ( $term instanceof \WP_Term ) {
-					$allowed_names[ mb_strtolower( trim( $term->name ), 'UTF-8' ) ] = true;
-					$allowed_slugs[ strtolower( rawurldecode( $term->slug ) ) ]     = true;
+					$allowed_names[ Normalizer::lower( trim( $term->name ) ) ]  = true;
+					$allowed_slugs[ strtolower( rawurldecode( $term->slug ) ) ] = true;
 				}
 			}
 		}
@@ -293,7 +293,7 @@ final class ProductAdapter {
 			if ( '' === $title ) {
 				continue;
 			}
-			$norm_title = mb_strtolower( $title, 'UTF-8' );
+			$norm_title = Normalizer::lower( $title );
 			$slug_title = strtolower( rawurldecode( sanitize_title( $title ) ) );
 			if ( isset( $allowed_names[ $norm_title ] ) || isset( $allowed_slugs[ $slug_title ] ) ) {
 				$filtered[] = $item;

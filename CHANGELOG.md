@@ -6,6 +6,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-27
+
+### Fixed
+- Eliminated fatal `Call to undefined function mb_strtolower()` / `mb_strlen()` / `mb_substr()` errors on PHP hosts without the optional `mbstring` extension enabled by routing lowercasing through `Normalizer::lower()` and using core PCRE UTF-8 checks in `ProductAdapter`, `Storefront`, `Shell`, `Orders`, and `Staff\Panel`.
+
 ## [2.0.0] - 2026-12-27
 
 ### Added

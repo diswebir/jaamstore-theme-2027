@@ -336,7 +336,7 @@ final class Panel {
 				$event_tone  = self::event_tone( (string) $row->event );
 				$friendly    = self::human_detail( (string) $row->kind, (string) $row->detail, (int) $row->target, $plugin_names );
 				$is_quiet    = 'screen' === $row->kind;
-				$avatar_char = mb_substr( $display, 0, 1, 'UTF-8' );
+				$avatar_char = 1 === preg_match( '/^./u', $display, $avatar_match ) ? $avatar_match[0] : '';
 				$actor_url   = add_query_arg( array( 'actor' => (int) $row->actor ), $base_url );
 				$target_url  = $row->target ? add_query_arg( array( 'object' => (int) $row->target ), $base_url ) : '';
 				?>

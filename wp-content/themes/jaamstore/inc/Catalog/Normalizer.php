@@ -18,6 +18,11 @@ final class Normalizer {
 		return str_replace( str_split( '0123456789' ), self::FA, self::latin( $value ) );
 	}
 
+	/** Lowercase UTF-8 text without requiring the optional mbstring extension. */
+	public static function lower( string $value ): string {
+		return function_exists( 'mb_strtolower' ) ? mb_strtolower( $value, 'UTF-8' ) : strtolower( $value );
+	}
+
 	/** Normalize Persian and Latin catalog search terms. */
 	public static function search( string $text ): string {
 		$text = strtr(
