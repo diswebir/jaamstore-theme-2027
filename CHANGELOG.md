@@ -6,6 +6,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-27
+
+### Added
+- **Responsive Header & Footer Builder Workspace**: Rebuilt the desktop/mobile board editor with a visual lane preview, component counts, drag-and-drop, keyboard reordering, lane selectors, undo/redo, presets, and a copy-between-devices action while preserving the existing settings schema.
+- **Professional Storefront Shell**: Added a polished utility header, clearer account/wishlist/cart actions, responsive navigation surfaces, and a modern footer with service highlights, structured content cards, trust area, and a high-contrast closing bar.
+
+### Fixed
+- Corrected the responsive header markup for WordPress coding standards and refreshed translation source references after the builder integration.
+
 ## [2.1.0] - 2026-12-27
 
 ### Added
