@@ -220,7 +220,7 @@ final class FrameSchema {
 			);
 		}
 		$fields += array(
-			'links'    => array(
+			'links'         => array(
 				'type'  => 'rows',
 				'label' => __( 'لینک‌های سفارشی', 'jaamstore' ),
 				'rules' => array(
@@ -235,20 +235,20 @@ final class FrameSchema {
 					),
 				),
 			),
-			'cta_text' => array( 'label' => __( 'متن دکمه اختصاصی', 'jaamstore' ) ),
-			'cta_url'  => array(
+			'cta_text'      => array( 'label' => __( 'متن دکمه اختصاصی', 'jaamstore' ) ),
+			'cta_url'       => array(
 				'label' => __( 'لینک دکمه اختصاصی', 'jaamstore' ),
 				'type'  => 'url',
 			),
-			'picture'  => array(
+			'picture'       => array(
 				'type'  => 'image',
 				'label' => __( 'تصویر بخش متن و تصویر', 'jaamstore' ),
 			),
-			'copy'     => array(
+			'copy'          => array(
 				'type'  => 'rich',
 				'label' => __( 'محتوای بخش متن و تصویر', 'jaamstore' ),
 			),
-			'html'     => array(
+			'html'          => array(
 				'type'    => 'embed',
 				'label'   => __( 'محتوای HTML یا شورت‌کد کامپوننت آزاد', 'jaamstore' ),
 				'initial' => '',
@@ -257,7 +257,7 @@ final class FrameSchema {
 				'label'   => __( 'متن نوار اعلان', 'jaamstore' ),
 				'initial' => '',
 			),
-			'announce_url' => array(
+			'announce_url'  => array(
 				'type'    => 'url',
 				'label'   => __( 'لینک نوار اعلان (اختیاری)', 'jaamstore' ),
 				'initial' => '',

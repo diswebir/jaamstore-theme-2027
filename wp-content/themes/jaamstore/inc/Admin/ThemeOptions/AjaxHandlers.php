@@ -100,7 +100,7 @@ final class AjaxHandlers {
 				if ( ! is_array( $changes[ $section ] ?? null ) ) {
 					continue;
 				}
-				$defaults = Fields::clean( $schema[ $section ] );
+				$defaults             = Fields::clean( $schema[ $section ] );
 				$changes[ $section ] += array_intersect_key( $defaults, $frame_fields );
 				foreach ( array_keys( FrameSchema::variants() ) as $variant ) {
 					$variant_defaults = $defaults[ $variant ] ?? array();
