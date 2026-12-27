@@ -92,7 +92,10 @@ final class AjaxHandlers {
 				$changes['variants'] = jaam_settings( 'variants' );
 			}
 			if ( $data['version'] < 7 ) {
-				foreach ( array( 'masthead' => true, 'footbuilder' => false ) as $section => $is_header ) {
+				foreach ( array(
+					'masthead'    => true,
+					'footbuilder' => false,
+				) as $section => $is_header ) {
 					if ( is_array( $changes[ $section ] ?? null ) ) {
 						$changes[ $section ] = FrameSchema::upgrade_section( $changes[ $section ], $is_header );
 					}
