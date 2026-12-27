@@ -189,6 +189,7 @@ $expect(
     in_array(Orders::META, apply_filters('woocommerce_shop_order_search_fields', []), true),
     'legacy search',
 );
+delete_transient('jaam_rate_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . 'write'));
 update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'online']] + $options);
 $expect($call('orders', $customer)->get_status() === 409, 'online guard');
 $checkout = static fn() => true;
@@ -280,16 +281,6 @@ try {
 } finally {
     wp_delete_post($stockPid, true);
 }
-ob_start();
-get_template_part('page-templates/template-checkout');
-$onlineLoggedIn = ob_get_clean();
-$expect(str_contains($onlineLoggedIn, 'woocommerce-checkout') && !str_contains($onlineLoggedIn, 'id="inquiry"') && !str_contains($onlineLoggedIn, 'success-box'), 'online logged-in checkout renders WC checkout without inquiry/success box');
-wp_set_current_user(0);
-ob_start();
-get_template_part('page-templates/template-checkout');
-$onlineGuest = ob_get_clean();
-$expect(str_contains($onlineGuest, 'checkout-auth-card') && !str_contains($onlineGuest, 'form class="checkout woocommerce-checkout"'), 'online guest checkout enforces login gate');
-wp_set_current_user($admin);
 update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'inquiry']] + $options);
 $markup = '';
 foreach (['compare', 'wishlist', 'cart', 'checkout', 'tracing', 'account'] as $page) {
@@ -297,7 +288,6 @@ foreach (['compare', 'wishlist', 'cart', 'checkout', 'tracing', 'account'] as $p
     get_template_part('page-templates/template-' . $page);
     $markup .= ob_get_clean();
 }
-update_option(OptionsSchema::KEY, $options);
 foreach (
     [
         'id="comparison"',
@@ -315,5 +305,31 @@ foreach (
 if (getenv('JAAM_NAV_HTML')) {
     file_put_contents(getenv('JAAM_NAV_HTML') . '.commerce', $markup);
 }
+// Online checkout template checks (run after $markup so header/footer require_once emits id="jaam-api" into $markup).
+update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'online']] + $options);
+WC()->cart->empty_cart();
+WC()->cart->add_to_cart($fixture, 1);
+ob_start();
+get_template_part('page-templates/template-checkout');
+$onlineLoggedIn = ob_get_clean();
+WC()->cart->empty_cart();
+$expect(
+    str_contains($onlineLoggedIn, 'jaam-wc-checkout') &&
+    str_contains($onlineLoggedIn, 'woocommerce-checkout') &&
+    !str_contains($onlineLoggedIn, 'id="inquiry"') &&
+    !str_contains($onlineLoggedIn, 'success-box'),
+    'online logged-in checkout renders WC checkout without inquiry/success box',
+);
+wp_set_current_user(0);
+ob_start();
+get_template_part('page-templates/template-checkout');
+$onlineGuest = ob_get_clean();
+$expect(
+    str_contains($onlineGuest, 'checkout-auth-card') &&
+    !str_contains($onlineGuest, 'form class="checkout woocommerce-checkout"'),
+    'online guest checkout enforces login gate',
+);
+wp_set_current_user($admin);
+update_option(OptionsSchema::KEY, $options);
 $order->delete(true);
 echo "$count commerce checks passed\n";
