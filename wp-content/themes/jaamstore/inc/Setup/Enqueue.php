@@ -73,6 +73,8 @@ final class Enqueue {
 				if ( is_search() || is_singular( 'product' ) || is_front_page() || ! in_array( 'catalog', $bundles, true ) ) {
 					$bundles[] = 'content';
 				}
+				// Keep the shell overrides after every optional catalog/content bundle.
+				$bundles[] = 'shell';
 				foreach ( $bundles as $name ) {
 					$file = "assets/css/$name.min.css";
 					wp_enqueue_style( "jaam-$name", get_theme_file_uri( $file ), array(), filemtime( get_theme_file_path( $file ) ) );

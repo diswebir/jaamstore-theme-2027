@@ -225,14 +225,25 @@
       bottom:__('ردیف پایین','jaamstore'), off:__('غیرفعال','jaamstore'),
     };
     const other = key === 'desktop' ? 'mobile' : 'desktop';
-    const toolbar = el(box,'div','j-presets');
+    const toolbar = el(box,'div','j-presets j-board-toolbar');
     const preview = el(box,'div','j-wire');
+    const previewHead = el(preview,'div','j-wire-head');
+    const dots = el(previewHead,'span','j-wire-dots');
+    dots.setAttribute('aria-hidden','true');
+    for (let i = 0; i < 3; i++) el(dots,'i');
+    el(previewHead,'span','j-wire-title',key === 'desktop' ? __('پیش‌نمایش دسکتاپ','jaamstore') : __('پیش‌نمایش موبایل','jaamstore'));
+    const previewBody = el(preview,'div','j-wire-body');
+    previewBody.setAttribute('aria-live','polite');
+    preview.setAttribute('aria-label',key === 'desktop' ? __('پیش‌نمایش چیدمان دسکتاپ','jaamstore') : __('پیش‌نمایش چیدمان موبایل','jaamstore'));
+    const canvasHead = el(box,'div','j-canvas-head');
+    el(canvasHead,'strong','',__('چیدمان اجزا','jaamstore'));
+    el(canvasHead,'span','j-canvas-help',__('برای جابه‌جایی بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید.','jaamstore'));
     const canvas = el(box,'div','j-canvas');
     canvas.id = `jaam-board-${++boardId}`;
-    preview.setAttribute('aria-live','polite');
     const history = [], future = [];
-    const undo = button(toolbar,__('برگردان','jaamstore'),() => apply(history.pop(),future));
-    const redo = button(toolbar,__('انجام دوباره','jaamstore'),() => apply(future.pop(),history));
+    const undo = button(toolbar,__('برگردان','jaamstore'),() => apply(history.pop(),future),'button j-history-button');
+    const redo = button(toolbar,__('انجام دوباره','jaamstore'),() => apply(future.pop(),history),'button j-history-button');
+    const presetGroup = el(toolbar,'span','j-preset-group');
     function apply(next,stack) {
       if (!next || JSON.stringify(next) === JSON.stringify(data[key])) return;
       if (!stack) future.length = 0;
@@ -242,46 +253,84 @@
       set(structuredClone(next)); draw();
     }
     for (const [name,label] of Object.entries({initial:__('پایه','jaamstore'), compact:__('مینیمال','jaamstore'), extended:__('کامل','jaamstore')})) {
-      button(toolbar,label,() => apply(spec[name]));
+      const preset = button(presetGroup,label,() => apply(spec[name]),'button j-preset');
+      preset.dataset.preset = name;
     }
-    button(toolbar,__('کپی از','jaamstore')+' '+schema[other].label,() => apply(data[other]));
+    button(toolbar,__('کپی از','jaamstore')+' '+schema[other].label,() => apply(data[other]),'button j-copy-board');
     function draw() {
       undo.disabled = !history.length;
       redo.disabled = !future.length;
-      preview.replaceChildren(); $(canvas).empty();
+      previewBody.replaceChildren(); $(canvas).empty();
       const lists = {};
       for (const [lane,title] of Object.entries(lanes)) {
-        const row = el(canvas,'div','j-lane');
-        el(row,'b','',title);
-        const list = lists[lane] = el(row,'div','j-slots');
-        const wire = lane !== 'off' && data[key][lane].length && el(preview,'div');
+        const laneNode = el(canvas,'div',`j-lane j-lane-${lane}`);
+        laneNode.dataset.lane = lane;
+        const laneHead = el(laneNode,'div','j-lane-head');
+        el(laneHead,'span','j-lane-title',title);
+        el(laneHead,'span','j-lane-count',String(data[key][lane].length));
+        const list = lists[lane] = el(laneNode,'div','j-slots');
+        list.dataset.lane = lane;
+        list.setAttribute('aria-label',title);
+        if (!data[key][lane].length) {
+          el(list,'span','j-slots-empty',lane === 'off' ? __('همه اجزا در این ردیف قرار دارند.','jaamstore') : __('جزء‌ای در این ردیف نیست.','jaamstore'));
+        }
+        if (lane !== 'off') {
+          const wireRow = el(previewBody,'div',`j-wire-row j-wire-row-${lane}`);
+          el(wireRow,'span','j-wire-row-label',title);
+          const wireItems = el(wireRow,'div','j-wire-items');
+          if (lane === 'main' && schema.columns && key === 'desktop') {
+            wireRow.classList.add('j-wire-columns');
+          }
+          if (!data[key][lane].length) el(wireItems,'span','j-wire-empty',__('خالی','jaamstore'));
+          for (const id of data[key][lane]) el(wireItems,'span','j-wire-chip',spec.rules[id]);
+        }
         for (const [index,id] of data[key][lane].entries()) {
-          if (wire && lane === 'main' && schema.columns && key === 'desktop') wire.className = 'j-wire-columns';
           const label = spec.rules[id];
-          if (wire) el(wire,'span','',label);
-          const chip = el(list,'div','j-chip'); chip.dataset.id = id;
-          el(chip,'span','j-handle','⠿ '+label);
-          function move(target,pos) {
+          const chip = el(list,'div','j-chip');
+          chip.dataset.id = id;
+          chip.dataset.lane = lane;
+          const handle = el(chip,'span','j-handle','⠿');
+          handle.title = __('برای جابه‌جایی بکشید','jaamstore');
+          el(chip,'span','j-chip-label',label);
+          const controls = el(chip,'span','j-chip-controls');
+          function step(delta) {
             const next = structuredClone(data[key]);
-            next[lane].splice(index,1); next[target].splice(pos,0,id);
-            apply(next); canvas.querySelector(`[data-id="${id}"] select`).focus();
+            const current = next[lane].indexOf(id), destination = current + delta;
+            if (current < 0 || destination < 0 || destination >= next[lane].length) return;
+            [next[lane][current],next[lane][destination]] = [next[lane][destination],next[lane][current]];
+            apply(next);
+            canvas.querySelector(`[data-id="${id}"] select`)?.focus();
+          }
+          function move(target) {
+            if (target === lane) return;
+            const next = structuredClone(data[key]);
+            const current = next[lane].indexOf(id);
+            if (current < 0) return;
+            next[lane].splice(current,1);
+            next[target].push(id);
+            apply(next);
+            canvas.querySelector(`[data-id="${id}"] select`)?.focus();
           }
           for (const delta of [-1,1]) {
-            const b = button(chip,delta < 0 ? '→' : '←',() => move(lane,index+delta),'j-step');
+            const b = button(controls,delta < 0 ? '→' : '←',() => step(delta),'j-step');
             b.disabled = !data[key][lane][index+delta];
             b.setAttribute('aria-label',label+' '+(delta < 0 ? __('قبلی','jaamstore') : __('بعدی','jaamstore')));
           }
-          const target = el(chip,'select'); target.setAttribute('aria-label',label);
+          const target = el(controls,'select','j-lane-select');
+          target.setAttribute('aria-label',label+' — '+__('ردیف','jaamstore'));
           for (const [k,v] of Object.entries(lanes)) el(target,'option','',v).value = k;
-          target.value = lane; target.onchange = () => move(target.value,data[key][target.value].length);
+          target.value = lane;
+          target.onchange = () => move(target.value);
         }
       }
       for (const list of Object.values(lists)) $(list).sortable({
         connectWith:`#${canvas.id} .j-slots`,
-        handle:'.j-handle',items:'> .j-chip',placeholder:'j-placeholder',
+        handle:'.j-handle',items:'> .j-chip',placeholder:'j-placeholder',tolerance:'pointer',
         stop:() => {
           const next = {};
-          for (const [lane,node] of Object.entries(lists)) next[lane] = [...node.children].map(c => c.dataset.id);
+          for (const [lane,node] of Object.entries(lists)) {
+            next[lane] = [...node.querySelectorAll(':scope > .j-chip')].map(chip => chip.dataset.id);
+          }
           apply(next);
         },
       });
@@ -439,7 +488,16 @@
       };
       const box = el(grid,'div',`j-field j-${type === "layout" ? "board" : type}`);
       box.dataset.field = key;
-      el(box,'strong','',label);
+      if (type === 'layout') {
+        const heading = el(box,'div','j-board-heading');
+        el(heading,'strong','',label);
+        el(heading,'span','j-board-device',key === 'desktop' ? __('دسکتاپ','jaamstore') : __('موبایل و تبلت','jaamstore'));
+        el(heading,'p','j-board-description',key === 'desktop'
+          ? __('اجزای دسکتاپ را در سه ردیف مرتب کنید و هر جزء را به ردیف دیگر منتقل کنید.','jaamstore')
+          : __('چیدمان موبایل و تبلت مستقل از دسکتاپ است؛ تغییرات را برای هر دستگاه جداگانه ذخیره کنید.','jaamstore'));
+      } else {
+        el(box,'strong','',label);
+      }
       if (type === 'layout') board(box,key,schema,data,set);
       else if (type === 'rows') {
         const list = el(box,'div','j-list');

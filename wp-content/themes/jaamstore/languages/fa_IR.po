@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: JaamStore 2.0.3\n"
+"Project-Id-Version: JaamStore 2.1.0\n"
 "Last-Translator: JaamStore\n"
 "Language-Team: Persian\n"
 "Language: fa_IR\n"
@@ -1298,6 +1298,7 @@ msgid "دستی"
 msgstr "دستی"
 
 #: inc/Admin/ThemeOptions/FrameSchema.php:102 inc/Admin/ThemeOptions/FrameSchema.php:149
+#: assets/js/admin-panel.js:495
 msgid "دسکتاپ"
 msgstr "دسکتاپ"
 
@@ -2620,6 +2621,7 @@ msgid "موبایل مشتری"
 msgstr "موبایل مشتری"
 
 #: inc/Admin/ThemeOptions/FrameSchema.php:106
+#: assets/js/admin-panel.js:495
 msgid "موبایل و تبلت"
 msgstr "موبایل و تبلت"
 
@@ -3563,3 +3565,83 @@ msgstr "پیش‌نمایش طرح‌های نماد اعتماد فوتر"
 #: assets/js/admin-panel.js:348
 msgid "پیش‌نمایش طرح‌های پشتیبانی فوتر"
 msgstr "پیش‌نمایش طرح‌های پشتیبانی فوتر"
+
+#: assets/js/admin-panel.js:497
+msgid "اجزای دسکتاپ را در سه ردیف مرتب کنید و هر جزء را به ردیف دیگر منتقل کنید."
+msgstr "اجزای دسکتاپ را در سه ردیف مرتب کنید و هر جزء را به ردیف دیگر منتقل کنید."
+
+#: footer.php:43
+msgid "ارسال سریع و مطمئن"
+msgstr "ارسال سریع و مطمئن"
+
+#: footer.php:31
+msgid "انتخاب هوشمندانه، خرید مطمئن"
+msgstr "انتخاب هوشمندانه، خرید مطمئن"
+
+#: assets/js/admin-panel.js:294
+msgid "برای جابه‌جایی بکشید"
+msgstr "برای جابه‌جایی بکشید"
+
+#: assets/js/admin-panel.js:240
+msgid "برای جابه‌جایی بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید."
+msgstr "برای جابه‌جایی بکشید یا از فلش‌ها و فهرست ردیف استفاده کنید."
+
+#: assets/js/admin-panel.js:275
+msgid "جزء‌ای در این ردیف نیست."
+msgstr "جزء‌ای در این ردیف نیست."
+
+#: assets/js/admin-panel.js:285
+msgid "خالی"
+msgstr "خالی"
+
+#: footer.php:51
+msgid "خرید با آرامش خاطر"
+msgstr "خرید با آرامش خاطر"
+
+#: footer.php:47
+msgid "راهنمای قبل و بعد از ثبت سفارش"
+msgstr "راهنمای قبل و بعد از ثبت سفارش"
+
+#: assets/js/admin-panel.js:321
+msgid "ردیف"
+msgstr "ردیف"
+
+#: footer.php:40
+msgid "مزایای خرید از جم استور"
+msgstr "مزایای خرید از جم استور"
+
+#: assets/js/admin-panel.js:275
+msgid "همه اجزا در این ردیف قرار دارند."
+msgstr "همه اجزا در این ردیف قرار دارند."
+
+#: footer.php:51
+msgid "پرداخت امن"
+msgstr "پرداخت امن"
+
+#: footer.php:47
+msgid "پشتیبانی خرید"
+msgstr "پشتیبانی خرید"
+
+#: header.php:31
+msgid "پشتیبانی قبل و بعد از خرید"
+msgstr "پشتیبانی قبل و بعد از خرید"
+
+#: assets/js/admin-panel.js:237
+msgid "پیش‌نمایش چیدمان دسکتاپ"
+msgstr "پیش‌نمایش چیدمان دسکتاپ"
+
+#: assets/js/admin-panel.js:237
+msgid "پیش‌نمایش چیدمان موبایل"
+msgstr "پیش‌نمایش چیدمان موبایل"
+
+#: footer.php:43
+msgid "پیگیری سفارش در هر مرحله"
+msgstr "پیگیری سفارش در هر مرحله"
+
+#: assets/js/admin-panel.js:239
+msgid "چیدمان اجزا"
+msgstr "چیدمان اجزا"
+
+#: assets/js/admin-panel.js:498
+msgid "چیدمان موبایل و تبلت مستقل از دسکتاپ است؛ تغییرات را برای هر دستگاه جداگانه ذخیره کنید."
+msgstr "چیدمان موبایل و تبلت مستقل از دسکتاپ است؛ تغییرات را برای هر دستگاه جداگانه ذخیره کنید."

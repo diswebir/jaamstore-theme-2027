@@ -39,6 +39,19 @@ final class Frame {
 		return $result;
 	}
 
+	/**
+	 * @param array<string,list<string>> $board
+	 * @return string
+	 */
+	private static function lane( array $board, string $id ): string {
+		foreach ( array( 'top', 'main', 'bottom', 'off' ) as $lane ) {
+			if ( in_array( $id, $board[ $lane ], true ) ) {
+				return $lane;
+			}
+		}
+		return 'off';
+	}
+
 	/** @param array<string,mixed> $config */
 	public static function render( array $config, bool $header ): void {
 		$desktop = self::positions( $config['desktop'] );
@@ -56,42 +69,47 @@ final class Frame {
 			'five'  => 5,
 		)[ $config['columns'] ?? 'four' ] ?? 4 );
 		?>
-		<div class="js-frame frame-<?php echo $header ? 'head' : 'foot'; ?> frame-<?php echo esc_attr( $config['spacing'] ); ?>" style="<?php echo esc_attr( $style ); ?>"><div class="wrap frame-flow">
-		<?php
-		foreach ( $desktop + $mobile as $id => $order ) {
-			if ( ( 'copyright' === $id && '' === trim( jaam_settings( 'brand' )['copyright'] ) )
-				|| ( 'content' === $id && '' === trim( $config['copy'] ) && ! $config['picture'] )
-				|| ( 'cta' === $id && ( ! trim( $config['cta_text'] ) || ! $config['cta_url'] ) )
-				|| ( in_array( $id, array( 'links', 'badges' ), true ) && ! $config[ $id ] ) ) {
-				continue;
-			}
-			$classes  = 'frame-item frame-' . $id;
-			$classes .= isset( $desktop[ $id ] ) ? '' : ' frame-mobile-only';
-			$classes .= isset( $mobile[ $id ] ) ? '' : ' frame-desktop-only';
-			if ( ! $header && in_array( $id, $config['desktop']['main'], true ) ) {
-				$classes .= ' frame-column';
-			}
-			if ( ! $header && in_array( $id, $config['mobile']['main'], true ) ) {
-				$classes .= ' frame-mobile-column';
-			}
-			?>
-			<div class="<?php echo esc_attr( $classes ); ?>" style="--desktop:<?php echo (int) ( $desktop[ $id ] ?? 99 ); ?>;--mobile:<?php echo (int) ( $mobile[ $id ] ?? 99 ); ?>">
-			<?php
-			get_template_part(
-				'template-parts/navigation/frame-item',
-				null,
-				array(
-					'id'     => $id,
-					'config' => $config,
-				)
-			);
-			?>
-						</div>
-			<?php
-		}
-		?>
-		<span class="frame-break" aria-hidden="true"></span><span class="frame-break" aria-hidden="true"></span>
-		</div></div>
+		<div class="js-frame frame-<?php echo $header ? 'head' : 'foot'; ?> frame-<?php echo esc_attr( $config['spacing'] ); ?>" data-frame="<?php echo $header ? 'header' : 'footer'; ?>" style="<?php echo esc_attr( $style ); ?>">
+			<div class="wrap frame-flow">
+				<?php
+				foreach ( array_keys( $desktop + $mobile ) as $id ) {
+					if ( ( 'copyright' === $id && '' === trim( jaam_settings( 'brand' )['copyright'] ) )
+						|| ( 'content' === $id && '' === trim( $config['copy'] ) && ! $config['picture'] )
+						|| ( 'cta' === $id && ( ! trim( $config['cta_text'] ) || ! $config['cta_url'] ) )
+						|| ( in_array( $id, array( 'links', 'badges' ), true ) && ! $config[ $id ] ) ) {
+						continue;
+					}
+					$classes  = 'frame-item frame-' . $id;
+					$classes .= isset( $desktop[ $id ] ) ? '' : ' frame-mobile-only';
+					$classes .= isset( $mobile[ $id ] ) ? '' : ' frame-desktop-only';
+					if ( ! $header && in_array( $id, $config['desktop']['main'], true ) ) {
+						$classes .= ' frame-column';
+					}
+					if ( ! $header && in_array( $id, $config['mobile']['main'], true ) ) {
+						$classes .= ' frame-mobile-column';
+					}
+					$desktop_lane = self::lane( $config['desktop'], $id );
+					$mobile_lane  = self::lane( $config['mobile'], $id );
+					?>
+					<div class="<?php echo esc_attr( $classes ); ?>" data-component="<?php echo esc_attr( $id ); ?>" data-desktop-lane="<?php echo esc_attr( $desktop_lane ); ?>" data-mobile-lane="<?php echo esc_attr( $mobile_lane ); ?>" style="--desktop:<?php echo (int) ( $desktop[ $id ] ?? 99 ); ?>;--mobile:<?php echo (int) ( $mobile[ $id ] ?? 99 ); ?>">
+						<?php
+						get_template_part(
+							'template-parts/navigation/frame-item',
+							null,
+							array(
+								'id'     => $id,
+								'config' => $config,
+							)
+						);
+						?>
+					</div>
+					<?php
+				}
+				?>
+				<span class="frame-break frame-break--top" data-break="top" aria-hidden="true"></span>
+				<span class="frame-break frame-break--main" data-break="main" aria-hidden="true"></span>
+			</div>
+		</div>
 		<?php
 	}
 }

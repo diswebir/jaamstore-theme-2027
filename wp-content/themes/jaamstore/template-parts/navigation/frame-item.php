@@ -12,7 +12,10 @@ switch ( $component ) {
 		break;
 	case 'menu':
 		?>
-		<button class="icon-button mobile-menu-button" data-modal-open="phone-menu" aria-label="<?php esc_attr_e( 'منو', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'menu' ), Icons::allowed() ); ?></button>
+		<button class="icon-button mobile-menu-button frame-menu-button" type="button" data-modal-open="phone-menu" aria-label="<?php esc_attr_e( 'منو', 'jaamstore' ); ?>">
+			<?php echo wp_kses( Icons::get( 'menu' ), Icons::allowed() ); ?>
+			<span class="frame-action-label"><?php esc_html_e( 'منو', 'jaamstore' ); ?></span>
+		</button>
 		<?php
 		break;
 	case 'search':
@@ -23,7 +26,10 @@ switch ( $component ) {
 		break;
 	case 'account':
 		?>
-		<a class="account-link" href="<?php echo esc_url( Nav::route( 'my_account' ) ); ?>"><?php echo wp_kses( Icons::get( 'user-round' ), Icons::allowed() ), esc_html( jaam_label( 'general', 'account' ) ); ?></a>
+		<a class="account-link header-action header-action--account" href="<?php echo esc_url( Nav::route( 'my_account' ) ); ?>" aria-label="<?php echo esc_attr( jaam_label( 'general', 'account' ) ); ?>">
+			<span class="header-action__icon"><?php echo wp_kses( Icons::get( 'user-round' ), Icons::allowed() ); ?></span>
+			<span class="header-action__label"><?php echo esc_html( jaam_label( 'general', 'account' ) ); ?></span>
+		</a>
 		<?php
 		break;
 	case 'wishlist':
@@ -40,45 +46,52 @@ switch ( $component ) {
 			'compare'  => __( 'مقایسه', 'jaamstore' ),
 		);
 		?>
-		<a class="icon-button counter-link" href="<?php echo esc_url( Nav::route( $component ) ); ?>" aria-label="<?php echo esc_attr( $names[ $component ] ); ?>">
-		<?php
-		echo wp_kses( Icons::get( $icons[ $component ], 24 ), Icons::allowed() ), wp_kses(
-			Shell::badge( $component ),
-			array(
-				'i' => array(
-					'hidden'     => true,
-					'data-count' => true,
-				),
-			)
-		);
-		?>
-													</a>
+		<a class="header-action counter-link counter-link--<?php echo esc_attr( $component ); ?>" href="<?php echo esc_url( Nav::route( $component ) ); ?>" aria-label="<?php echo esc_attr( $names[ $component ] ); ?>">
+			<span class="header-action__icon"><?php echo wp_kses( Icons::get( $icons[ $component ], 22 ), Icons::allowed() ); ?></span>
+			<span class="header-action__label"><?php echo esc_html( $names[ $component ] ); ?></span>
+			<?php
+			echo wp_kses(
+				Shell::badge( $component ),
+				array(
+					'i' => array(
+						'hidden'     => true,
+						'data-count' => true,
+					),
+				)
+			);
+			?>
+		</a>
 		<?php
 		break;
 	case 'links':
 		foreach ( $config['links'] as $link ) {
 			if ( $link['title'] && $link['url'] ) {
-				printf( '<a href="%s">%s%s</a>', esc_url( $link['url'] ), wp_kses( Icons::get( $link['icon'] ), Icons::allowed() ), esc_html( $link['title'] ) );
+				printf(
+					'<a class="frame-custom-link" href="%s">%s<span>%s</span></a>',
+					esc_url( $link['url'] ),
+					wp_kses( Icons::get( $link['icon'] ), Icons::allowed() ),
+					esc_html( $link['title'] )
+				);
 			}
 		}
 		break;
 	case 'content':
 		$picture = StudioPresets::url( $config['picture'] );
 		if ( $picture ) {
-			printf( '<img loading="lazy" src="%s" alt="">', esc_url( $picture ) );
+			printf( '<img class="frame-content-image" loading="lazy" decoding="async" src="%s" alt="">', esc_url( $picture ) );
 		}
 		echo wp_kses_post( wpautop( $config['copy'] ) );
 		break;
 	case 'cta':
 		if ( $config['cta_text'] && $config['cta_url'] ) {
-			printf( '<a class="button yellow" href="%s">%s</a>', esc_url( $config['cta_url'] ), esc_html( $config['cta_text'] ) );
+			printf( '<a class="button yellow frame-cta-button" href="%s">%s</a>', esc_url( $config['cta_url'] ), esc_html( $config['cta_text'] ) );
 		}
 		break;
 	case 'badges':
 		foreach ( $config['badges'] as $badge ) {
 			$image = StudioPresets::url( $badge['image'] );
 			if ( $image && $badge['title'] && $badge['url'] ) {
-				printf( '<a href="%s" rel="noopener noreferrer"><img loading="lazy" src="%s" alt="%s"></a>', esc_url( $badge['url'] ), esc_url( $image ), esc_attr( $badge['title'] ) );
+				printf( '<a class="frame-custom-badge" href="%s" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="%s" alt="%s"></a>', esc_url( $badge['url'] ), esc_url( $image ), esc_attr( $badge['title'] ) );
 			}
 		}
 		break;
@@ -109,6 +122,10 @@ switch ( $component ) {
 		<?php
 		break;
 	case 'back':
-		printf( '<a class="back-top" href="#jaam-top">%s</a>', esc_html( jaam_label( 'general', 'back' ) ) );
+		printf(
+			'<a class="back-top" href="#jaam-top">%s<span>%s</span></a>',
+			wp_kses( Icons::get( 'arrow-up', 17 ), Icons::allowed() ),
+			esc_html( jaam_label( 'general', 'back' ) )
+		);
 		break;
 }
