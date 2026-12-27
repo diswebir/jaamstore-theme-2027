@@ -99,6 +99,11 @@ jobs:
         env:
           JAAM_DISPOSABLE: '1'
         run: |
+          if ! command -v wp >/dev/null 2>&1; then
+            curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp"
+            chmod +x "$RUNNER_TEMP/wp"
+            export PATH="$RUNNER_TEMP:$PATH"
+          fi
           # Keep the failing WP-CLI command and first diagnostic visible in PR checks.
           wp() {
             local log="$RUNNER_TEMP/wp-cli-${JAAM_RACE_ROLE:-main}.log" status error
