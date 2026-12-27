@@ -329,6 +329,10 @@ $expect(
     !str_contains($onlineGuest, 'form class="checkout woocommerce-checkout"'),
     'online guest checkout enforces login gate',
 );
+ob_start();
+get_template_part('page-templates/template-account');
+$guestAccount = ob_get_clean();
+$expect(!str_contains($guestAccount, 'account-cards'), 'guest account hides shortcut cards');
 wp_set_current_user($admin);
 update_option(OptionsSchema::KEY, $options);
 $order->delete(true);

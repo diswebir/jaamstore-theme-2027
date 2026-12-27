@@ -6,6 +6,13 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-27
+
+### Changed
+- **Account Page Guest Privacy**: Hid `.account-cards` shortcut cards for logged-out guests on `/my_account/` while preserving clean spacing above the login/register form and full cards for signed-in users.
+- **Footer Address Placement & Two-Part Copyright**: Moved the store address out of the About column into the Footer Support column (right above the social icons alongside office phone and email) across all 5 selectable layouts (`minimal`, `card`, `contrast`, `editorial`, `dock`) with `show_address` and `address_label` controls; upgraded `.footer-end` into a two-part bar featuring JaamStore copyright and DisWeb (`disweb.ir`) agency credit.
+- **Instant Product Lightbox Transitions**: Added immediate stage clearing with a centered loading spinner on `#image-viewer` plus background neighbor preloading when stepping through product gallery photos.
+
 ## [2.0.1] - 2026-12-27
 
 ### Fixed

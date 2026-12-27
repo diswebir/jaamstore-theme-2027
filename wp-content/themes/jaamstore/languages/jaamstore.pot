@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: JaamStore 2.0.1\n"
+"Project-Id-Version: JaamStore 2.0.2\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -62,7 +62,7 @@ msgstr ""
 msgid "آخرین نسخهٔ گیت‌هاب"
 msgstr ""
 
-#: template-parts/service/customer.php:227 template-parts/service/customer.php:285
+#: template-parts/service/customer.php:230 template-parts/service/customer.php:288
 msgid "آدرس ایمیل"
 msgstr ""
 
@@ -150,7 +150,7 @@ msgstr ""
 msgid "ادامه خرید و تسویه"
 msgstr ""
 
-#: template-parts/service/customer.php:42
+#: template-parts/service/customer.php:43
 msgid "ادامه و ثبت سفارش"
 msgstr ""
 
@@ -158,7 +158,7 @@ msgstr ""
 msgid "ارتباط با شعبه"
 msgstr ""
 
-#: footer.php:23 inc/Navigation/DefaultMegaMenu.php:351 inc/Navigation/DefaultMegaMenu.php:986 inc/Navigation/DefaultMegaMenu.php:1082 inc/Navigation/Shell.php:71 inc/Setup/Permalinks.php:25 page-templates/template-contact.php:2 template-parts/navigation/frame-item.php:92 template-parts/service/page.php:20
+#: inc/Navigation/DefaultMegaMenu.php:351 inc/Navigation/DefaultMegaMenu.php:986 inc/Navigation/DefaultMegaMenu.php:1082 inc/Navigation/Shell.php:71 inc/Setup/Permalinks.php:25 page-templates/template-contact.php:2 template-parts/service/page.php:20
 msgid "ارتباط با ما"
 msgstr ""
 
@@ -218,7 +218,7 @@ msgstr ""
 msgid "از مجله جم"
 msgstr ""
 
-#: template-parts/service/customer.php:301
+#: template-parts/service/customer.php:304
 msgid "استان"
 msgstr ""
 
@@ -286,11 +286,11 @@ msgstr ""
 msgid "اطلاعات"
 msgstr ""
 
-#: template-parts/service/customer.php:269
+#: template-parts/service/customer.php:272
 msgid "اطلاعات حساب کاربری شما به‌صورت خودکار جایگذاری شده و پس از ثبت سفارش در پروفایل شما ذخیره می‌ماند."
 msgstr ""
 
-#: template-parts/service/customer.php:270
+#: template-parts/service/customer.php:273
 msgid "اطلاعات خریدار"
 msgstr ""
 
@@ -366,7 +366,7 @@ msgstr ""
 msgid "انتخاب آیکون"
 msgstr ""
 
-#: template-parts/service/customer.php:305
+#: template-parts/service/customer.php:308
 msgid "انتخاب استان…"
 msgstr ""
 
@@ -478,7 +478,7 @@ msgstr ""
 msgid "ایجاد پوشهٔ ذخیرهٔ فونت‌ها در uploads ناموفق بود."
 msgstr ""
 
-#: template-parts/service/customer.php:251
+#: template-parts/service/customer.php:254
 msgid "ایران"
 msgstr ""
 
@@ -494,7 +494,7 @@ msgstr ""
 msgid "ایرپاد و "
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:221 inc/UI/FooterSupport.php:333 inc/UI/paths.php:37 template-parts/navigation/columns.php:52
+#: inc/Admin/ThemeOptions/OptionsSchema.php:221 inc/UI/FooterSupport.php:343 inc/UI/paths.php:37 template-parts/navigation/columns.php:52
 msgid "ایمیل"
 msgstr ""
 
@@ -562,7 +562,7 @@ msgstr ""
 msgid "با خیال راحت خرید کنید"
 msgstr ""
 
-#: template-parts/service/customer.php:204
+#: template-parts/service/customer.php:207
 msgid "با ورود یا عضویت، مشخصات تحویل و کد ملی شما به‌صورت خودکار از حساب کاربری خوانده می‌شود و سفارش در تاریخچه حساب شما ثبت خواهد شد."
 msgstr ""
 
@@ -570,7 +570,7 @@ msgstr ""
 msgid "با کارشناسان جم استور در ارتباط باشید."
 msgstr ""
 
-#: template-parts/service/customer.php:43
+#: template-parts/service/customer.php:44
 msgid "با کد پیگیری"
 msgstr ""
 
@@ -722,7 +722,7 @@ msgstr ""
 msgid "برای ثبت سفارش ابتدا وارد حساب کاربری شوید."
 msgstr ""
 
-#: template-parts/service/customer.php:203
+#: template-parts/service/customer.php:206
 msgid "برای ثبت سفارش وارد حساب کاربری شوید"
 msgstr ""
 
@@ -770,7 +770,7 @@ msgstr ""
 msgid "بررسی وضعیت درخواست"
 msgstr ""
 
-#: template-parts/service/customer.php:41
+#: template-parts/service/customer.php:42
 msgid "بررسی کنار هم"
 msgstr ""
 
@@ -802,15 +802,15 @@ msgstr ""
 msgid "بروزرسانی"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:204
+#: inc/UI/FooterSupport.php:214
 msgid "برچسب ایتا (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:169
+#: inc/UI/FooterSupport.php:174
 msgid "برچسب ایمیل (خالی = ایمیل)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:184
+#: inc/UI/FooterSupport.php:194
 msgid "برچسب اینستاگرام (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
@@ -826,31 +826,35 @@ msgstr ""
 msgid "برچسب بدون محصول"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:159
+#: inc/UI/FooterSupport.php:164
 msgid "برچسب تلفن دفتر فروش (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:164
+#: inc/UI/FooterSupport.php:169
 msgid "برچسب تلفن پشتیبانی دوم (خالی = پشتیبانی دوم)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:194
+#: inc/UI/FooterSupport.php:204
 msgid "برچسب تلگرام (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:209
+#: inc/UI/FooterSupport.php:219
 msgid "برچسب روبیکا (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:179
+#: inc/UI/FooterSupport.php:189
 msgid "برچسب لینک مسیریابی (خالی = مسیریابی)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:154
+#: inc/UI/FooterSupport.php:159
 msgid "برچسب موبایل مشاوره (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:199
+#: inc/UI/FooterSupport.php:179
+msgid "برچسب نشانی فروشگاه (خالی = نشانی)"
+msgstr ""
+
+#: inc/UI/FooterSupport.php:209
 msgid "برچسب واتساپ (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
@@ -858,7 +862,7 @@ msgstr ""
 msgid "برچسب پرومو"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:189
+#: inc/UI/FooterSupport.php:199
 msgid "برچسب پیام‌رسان بله (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
@@ -1210,7 +1214,7 @@ msgstr ""
 msgid "تماس تلفنی"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:322
+#: inc/UI/FooterSupport.php:332
 msgid "تماس مستقیم با مشاور خرید"
 msgstr ""
 
@@ -1310,7 +1314,7 @@ msgstr ""
 msgid "توضیحات"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:234 page-templates/template-categories.php:115 template-parts/catalog/special-offers.php:172 template-parts/service/customer.php:83 template-parts/ui/money.php:11
+#: inc/Catalog/ProductAdapter.php:234 page-templates/template-categories.php:115 template-parts/catalog/special-offers.php:172 template-parts/service/customer.php:86 template-parts/ui/money.php:11
 msgid "تومان"
 msgstr ""
 
@@ -1318,7 +1322,7 @@ msgstr ""
 msgid "توکن یا شناسه گفت‌وگو معتبر نیست."
 msgstr ""
 
-#: template-parts/service/customer.php:134
+#: template-parts/service/customer.php:137
 msgid "تکمیل و تشکر از خرید"
 msgstr ""
 
@@ -1354,7 +1358,7 @@ msgstr ""
 msgid "ثبت اطلاعات فونت در پایگاه داده ناموفق بود."
 msgstr ""
 
-#: template-parts/service/customer.php:135
+#: template-parts/service/customer.php:138
 msgid "ثبت درخواست"
 msgstr ""
 
@@ -1570,7 +1574,7 @@ msgstr ""
 msgid "حساب، سبد، سفارش و ارتباط"
 msgstr ""
 
-#: template-parts/service/customer.php:188
+#: template-parts/service/customer.php:191
 msgid "خالی کردن"
 msgstr ""
 
@@ -1944,7 +1948,7 @@ msgstr ""
 msgid "دسکتاپ"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:326
+#: inc/UI/FooterSupport.php:336
 msgid "دفتر فروش"
 msgstr ""
 
@@ -1998,6 +2002,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:223
 msgid "دیدگاه‌های مقاله"
+msgstr ""
+
+#: footer.php:43 template-parts/navigation/frame-item.php:104
+msgid "دیس وب"
 msgstr ""
 
 #: inc/Commerce/Sessions.php:409
@@ -2228,7 +2236,7 @@ msgstr ""
 msgid "زمان باقی‌مانده تا پایان پیشنهاد ویژه"
 msgstr ""
 
-#: template-parts/service/customer.php:328
+#: template-parts/service/customer.php:331
 msgid "زمان تحویل دلخواه یا توضیحات ویژه…"
 msgstr ""
 
@@ -2508,7 +2516,7 @@ msgstr ""
 msgid "شمارنده روزانه تا پایان شب (وقتی زمان پایان خالی است)"
 msgstr ""
 
-#: inc/Commerce/Orders.php:597 inc/Commerce/Orders.php:617 inc/Commerce/Orders.php:635 inc/Commerce/Orders.php:644 template-parts/service/customer.php:119 template-parts/service/customer.php:282
+#: inc/Commerce/Orders.php:597 inc/Commerce/Orders.php:617 inc/Commerce/Orders.php:635 inc/Commerce/Orders.php:644 template-parts/service/customer.php:122 template-parts/service/customer.php:285
 msgid "شماره موبایل"
 msgstr ""
 
@@ -2528,7 +2536,7 @@ msgstr ""
 msgid "شنبه تا پنج‌شنبه، ساعت ۱۰:۰۰ تا ۲۰:۰۰ (به‌جز تعطیلات رسمی)"
 msgstr ""
 
-#: template-parts/service/customer.php:315
+#: template-parts/service/customer.php:318
 msgid "شهر"
 msgstr ""
 
@@ -2602,6 +2610,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:192
 msgid "طراحی برگه با المنتور"
+msgstr ""
+
+#: footer.php:41 template-parts/navigation/frame-item.php:102
+msgid "طراحی و توسعه توسط"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/FrameSchema.php:30
@@ -2712,15 +2724,15 @@ msgstr ""
 msgid "عدد صحیح بین ۱ تا ۵۰۰ وارد کنید."
 msgstr ""
 
-#: template-parts/service/customer.php:241
+#: template-parts/service/customer.php:244
 msgid "عضویت"
 msgstr ""
 
-#: template-parts/service/customer.php:210
+#: template-parts/service/customer.php:213
 msgid "عضویت سریع"
 msgstr ""
 
-#: template-parts/service/customer.php:241
+#: template-parts/service/customer.php:244
 msgid "عضویت و ادامه ثبت سفارش"
 msgstr ""
 
@@ -2728,7 +2740,7 @@ msgstr ""
 msgid "علاقه‌مندی"
 msgstr ""
 
-#: header.php:50 inc/Admin/ThemeOptions/FrameSchema.php:66 inc/Setup/Permalinks.php:16 page-templates/template-wishlist.php:2 template-parts/navigation/frame-item.php:38 template-parts/service/customer.php:40
+#: header.php:50 inc/Admin/ThemeOptions/FrameSchema.php:66 inc/Setup/Permalinks.php:16 page-templates/template-wishlist.php:2 template-parts/navigation/frame-item.php:38 template-parts/service/customer.php:41
 msgid "علاقه‌مندی‌ها"
 msgstr ""
 
@@ -2908,7 +2920,7 @@ msgstr ""
 msgid "فروردین"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:326
+#: inc/UI/FooterSupport.php:336
 msgid "فروش"
 msgstr ""
 
@@ -3280,7 +3292,7 @@ msgstr ""
 msgid "متن پایه سایت"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:174
+#: inc/UI/FooterSupport.php:184
 msgid "متن کوتاه ساعات کاری در طرح ۵ (خالی = فیلد ساعات کاری بالا)"
 msgstr ""
 
@@ -3360,7 +3372,7 @@ msgstr ""
 msgid "محصولات"
 msgstr ""
 
-#: template-parts/service/customer.php:40
+#: template-parts/service/customer.php:41
 msgid "محصولات ذخیره‌شده"
 msgstr ""
 
@@ -3472,7 +3484,7 @@ msgstr ""
 msgid "مسیر پیش‌فرض"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:401 template-parts/service/channels.php:26
+#: inc/UI/FooterSupport.php:418 template-parts/service/channels.php:26
 msgid "مسیریابی"
 msgstr ""
 
@@ -3552,7 +3564,7 @@ msgstr ""
 msgid "مشاهده گوشی‌ها"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:323
+#: inc/UI/FooterSupport.php:333
 msgid "مشاوره"
 msgstr ""
 
@@ -3568,7 +3580,7 @@ msgstr ""
 msgid "مشاوره خرید"
 msgstr ""
 
-#: inc/Navigation/DefaultMegaMenu.php:358 inc/Navigation/DefaultMegaMenu.php:993 inc/Navigation/Shell.php:327 inc/UI/FooterSupport.php:321 woocommerce/single-product.php:227
+#: inc/Navigation/DefaultMegaMenu.php:358 inc/Navigation/DefaultMegaMenu.php:993 inc/Navigation/Shell.php:327 inc/UI/FooterSupport.php:331 woocommerce/single-product.php:227
 msgid "مشاوره خرید و پشتیبانی"
 msgstr ""
 
@@ -3580,7 +3592,7 @@ msgstr ""
 msgid "مشاوره قبل از خرید و پیگیری سفارش"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:324
+#: inc/UI/FooterSupport.php:334
 msgid "مشاوره و پشتیبانی"
 msgstr ""
 
@@ -3588,7 +3600,7 @@ msgstr ""
 msgid "مشخصات تحویل"
 msgstr ""
 
-#: template-parts/service/customer.php:134
+#: template-parts/service/customer.php:137
 msgid "مشخصات تحویل و پرداخت"
 msgstr ""
 
@@ -3640,7 +3652,7 @@ msgstr ""
 msgid "مقاله‌ای پیدا نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:68 inc/Admin/ThemeOptions/OptionsSchema.php:866 inc/Catalog/Storefront.php:488 inc/Catalog/Storefront.php:502 inc/Navigation/DefaultMegaMenu.php:698 inc/UI/paths.php:7 page-templates/template-daily-price.php:37 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:41
+#: inc/Admin/ThemeOptions/FrameSchema.php:68 inc/Admin/ThemeOptions/OptionsSchema.php:866 inc/Catalog/Storefront.php:488 inc/Catalog/Storefront.php:502 inc/Navigation/DefaultMegaMenu.php:698 inc/UI/paths.php:7 page-templates/template-daily-price.php:37 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:42
 msgid "مقایسه"
 msgstr ""
 
@@ -3852,7 +3864,7 @@ msgstr ""
 msgid "نارنجی موبایل"
 msgstr ""
 
-#: template-parts/service/customer.php:272
+#: template-parts/service/customer.php:275
 msgid "نام"
 msgstr ""
 
@@ -3864,7 +3876,7 @@ msgstr ""
 msgid "نام برند"
 msgstr ""
 
-#: template-parts/service/customer.php:275
+#: template-parts/service/customer.php:278
 msgid "نام خانوادگی"
 msgstr ""
 
@@ -3884,7 +3896,7 @@ msgstr ""
 msgid "نام رنگ"
 msgstr ""
 
-#: template-parts/service/customer.php:288
+#: template-parts/service/customer.php:291
 msgid "نام شرکت / سازمان (اختیاری)"
 msgstr ""
 
@@ -3968,7 +3980,7 @@ msgstr ""
 msgid "نسخهٔ فعلی نصب‌شده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:226
+#: inc/Admin/ThemeOptions/OptionsSchema.php:226 inc/UI/FooterSupport.php:411
 msgid "نشانی"
 msgstr ""
 
@@ -3976,7 +3988,7 @@ msgstr ""
 msgid "نشانی بستهٔ به‌روزرسانی خارج از دامنه‌های مجاز گیت‌هاب است؛ نصب متوقف شد."
 msgstr ""
 
-#: template-parts/service/customer.php:292
+#: template-parts/service/customer.php:295
 msgid "نشانی تحویل"
 msgstr ""
 
@@ -3992,7 +4004,7 @@ msgstr ""
 msgid "نشانی مقصد خارج از دامنه‌های مجاز گیت‌هاب است."
 msgstr ""
 
-#: template-parts/service/customer.php:321
+#: template-parts/service/customer.php:324
 msgid "نشانی کامل (خیابان، کوچه، پلاک)"
 msgstr ""
 
@@ -4076,7 +4088,7 @@ msgstr ""
 msgid "نمایش در گوی‌های صفحه اصلی"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:134
+#: inc/UI/FooterSupport.php:139
 msgid "نمایش دکمه کپی سریع (طرح ۵)"
 msgstr ""
 
@@ -4084,11 +4096,11 @@ msgstr ""
 msgid "نمایش رنگ‌ها روی کارت محصول"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:129
+#: inc/UI/FooterSupport.php:134
 msgid "نمایش ساعات کاری (طرح ۵)"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:139
+#: inc/UI/FooterSupport.php:144
 msgid "نمایش شبکه‌های اجتماعی و پیام‌رسان‌ها"
 msgstr ""
 
@@ -4096,11 +4108,11 @@ msgstr ""
 msgid "نمایش شمارش معکوس"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:149
+#: inc/UI/FooterSupport.php:154
 msgid "نمایش فارسی و فاصله‌گذاری شماره‌ها"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:144
+#: inc/UI/FooterSupport.php:149
 msgid "نمایش لینک مسیریابی نقشه"
 msgstr ""
 
@@ -4118,6 +4130,10 @@ msgstr ""
 
 #: inc/UI/FooterTrust.php:57
 msgid "نمایش نشان تأیید سبز روی کارت‌ها (طرح ۵)"
+msgstr ""
+
+#: inc/UI/FooterSupport.php:129
+msgid "نمایش نشانی فروشگاه"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Swatches.php:86
@@ -4284,7 +4300,7 @@ msgstr ""
 msgid "همه سایت"
 msgstr ""
 
-#: template-parts/service/customer.php:74
+#: template-parts/service/customer.php:77
 msgid "همه سفارش‌ها"
 msgstr ""
 
@@ -4376,7 +4392,7 @@ msgstr ""
 msgid "واتساپ پشتیبانی"
 msgstr ""
 
-#: template-parts/service/customer.php:324
+#: template-parts/service/customer.php:327
 msgid "واحد، طبقه، زنگ یا جزئیات تکمیلی (اختیاری)"
 msgstr ""
 
@@ -4388,11 +4404,11 @@ msgstr ""
 msgid "ورود به استودیو تنظیمات پیشرفته"
 msgstr ""
 
-#: template-parts/service/customer.php:209
+#: template-parts/service/customer.php:212
 msgid "ورود به حساب"
 msgstr ""
 
-#: template-parts/service/customer.php:208
+#: template-parts/service/customer.php:211
 msgid "ورود یا عضویت"
 msgstr ""
 
@@ -4444,7 +4460,7 @@ msgstr ""
 msgid "ویرایش فهرست‌های وردپرس"
 msgstr ""
 
-#: template-parts/service/customer.php:267
+#: template-parts/service/customer.php:270
 msgid "ویرایش نشانی در حساب کاربری"
 msgstr ""
 
@@ -4620,7 +4636,7 @@ msgstr ""
 msgid "پشتیبانی"
 msgstr ""
 
-#: inc/UI/FooterSupport.php:332
+#: inc/UI/FooterSupport.php:342
 msgid "پشتیبانی دوم"
 msgstr ""
 
@@ -4800,7 +4816,7 @@ msgstr ""
 msgid "کالا قابل سفارش نیست"
 msgstr ""
 
-#: template-parts/service/customer.php:187
+#: template-parts/service/customer.php:190
 msgid "کالاهای داخل سبد"
 msgstr ""
 
@@ -4848,7 +4864,7 @@ msgstr ""
 msgid "کد رنگ"
 msgstr ""
 
-#: inc/Commerce/Orders.php:207 template-parts/service/customer.php:278
+#: inc/Commerce/Orders.php:207 template-parts/service/customer.php:281
 msgid "کد ملی"
 msgstr ""
 
@@ -4868,7 +4884,7 @@ msgstr ""
 msgid "کد نماد (پیوند و تصویر امن)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:231 template-parts/service/customer.php:318
+#: inc/Admin/ThemeOptions/OptionsSchema.php:231 template-parts/service/customer.php:321
 msgid "کد پستی"
 msgstr ""
 
@@ -4916,7 +4932,7 @@ msgstr ""
 msgid "کرم هندزفری"
 msgstr ""
 
-#: template-parts/service/customer.php:294
+#: template-parts/service/customer.php:297
 msgid "کشور"
 msgstr ""
 
@@ -4944,11 +4960,11 @@ msgstr ""
 msgid "کوچک‌سازی"
 msgstr ""
 
-#: inc/UI/paths.php:21 template-parts/service/channels.php:190 template-parts/service/contact.php:138
+#: inc/UI/paths.php:21 template-parts/service/channels.php:218 template-parts/service/channels.php:232 template-parts/service/contact.php:138
 msgid "کپی"
 msgstr ""
 
-#: template-parts/service/channels.php:190 template-parts/service/contact.php:138
+#: template-parts/service/channels.php:218 template-parts/service/channels.php:232 template-parts/service/contact.php:138
 msgid "کپی %s"
 msgstr ""
 
@@ -4992,7 +5008,7 @@ msgstr ""
 msgid "گجت‌های پوشیدنی"
 msgstr ""
 
-#: template-parts/service/customer.php:232
+#: template-parts/service/customer.php:235
 msgid "گذرواژه"
 msgstr ""
 
@@ -5080,7 +5096,7 @@ msgstr ""
 msgid "یا فایل‌های فونت را اینجا بکشید و رها کنید. می‌توانید چند وزن/فرمت را هم‌زمان انتخاب کنید تا زیر یک نام گروه‌بندی شوند."
 msgstr ""
 
-#: template-parts/service/customer.php:327
+#: template-parts/service/customer.php:330
 msgid "یادداشت سفارش (اختیاری)"
 msgstr ""
 
@@ -5100,11 +5116,11 @@ msgstr ""
 msgid "یک دسته ویژگی را انتخاب کنید."
 msgstr ""
 
-#: template-parts/service/customer.php:236
+#: template-parts/service/customer.php:239
 msgid "یک لینک برای تعیین رمز عبور جدید به آدرس ایمیل شما ارسال می‌شود و بلافاصله به همین صفحه بازمی‌گردید."
 msgstr ""
 
-#: template-parts/service/customer.php:280
+#: template-parts/service/customer.php:283
 msgid "۱۰ رقم بدون خط تیره (روی سفارش درج می‌شود)"
 msgstr ""
 

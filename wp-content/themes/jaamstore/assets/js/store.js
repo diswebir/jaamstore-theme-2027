@@ -105,6 +105,30 @@ for (const section of all('.rail-section')) {
 const viewer = document.getElementById('image-viewer');
 const viewerThumbs = viewer ? all('[data-photo]', viewer) : [];
 const viewerCount = viewer?.querySelector('[data-viewer-count]');
+const viewerStage = viewer?.querySelector('.image-viewer-stage');
+const viewerImg = viewerStage?.querySelector('img[data-current]');
+const loadedPhotos = new Set();
+const preloadedPhotos = new Set();
+let viewerToken = 0;
+if (viewerImg?.complete && viewerImg.naturalWidth > 0 && viewerImg.getAttribute('src')) {
+  loadedPhotos.add(viewerImg.getAttribute('src'));
+}
+const preloadPhoto = (url) => {
+  if (!url || preloadedPhotos.has(url) || loadedPhotos.has(url) || typeof Image !== 'function') return;
+  preloadedPhotos.add(url);
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => loadedPhotos.add(url);
+  img.src = url;
+};
+const preloadNeighbors = () => {
+  if (viewerThumbs.length < 2) return;
+  const idx = Math.max(0, viewerThumbs.findIndex((t) => t.getAttribute('aria-pressed') === 'true'));
+  for (const offset of [1, -1]) {
+    const neighbor = viewerThumbs[(idx + offset + viewerThumbs.length) % viewerThumbs.length];
+    preloadPhoto(neighbor?.dataset.photo);
+  }
+};
 const syncViewerCount = () => {
   if (!viewerCount || !viewerThumbs.length) return;
   const idx = viewerThumbs.findIndex((t) => t.getAttribute('aria-pressed') === 'true');
@@ -112,10 +136,28 @@ const syncViewerCount = () => {
   viewerCount.textContent = `${current.toLocaleString('fa-IR')} / ${viewerThumbs.length.toLocaleString('fa-IR')}`;
 };
 const selectPhoto = (url, scroll = false) => {
+  const token = ++viewerToken;
+  const switching = viewerImg && viewerImg.getAttribute('src') !== url;
+  if (viewerStage && viewerImg && switching && !loadedPhotos.has(url)) {
+    viewerStage.dataset.loading = 'true';
+    const done = (ok) => {
+      if (ok) loadedPhotos.add(url);
+      if (token === viewerToken) delete viewerStage.dataset.loading;
+    };
+    viewerImg.onload = () => done(true);
+    viewerImg.onerror = () => done(false);
+  } else if (viewerStage) {
+    delete viewerStage.dataset.loading;
+  }
   for (const img of all('[data-current]')) img.src = url;
+  if (viewerStage && viewerImg && viewerImg.complete && viewerImg.naturalWidth > 0) {
+    loadedPhotos.add(url);
+    delete viewerStage.dataset.loading;
+  }
   for (const thumb of all('[data-photo]'))
     thumb.setAttribute('aria-pressed', String(url === thumb.dataset.photo));
   syncViewerCount();
+  if (viewer?.open) preloadNeighbors();
   if (scroll && viewer?.open) {
     const active = viewerThumbs.find((t) => t.dataset.photo === url);
     active?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
@@ -139,7 +181,10 @@ if (viewer && viewerThumbs.length > 1) {
   });
 }
 document.addEventListener('click', (e) => {
-  if (e.target.closest?.('[data-modal-open="image-viewer"]')) syncViewerCount();
+  if (e.target.closest?.('[data-modal-open="image-viewer"]')) {
+    syncViewerCount();
+    preloadNeighbors();
+  }
 });
 syncViewerCount();
 all('#specs .segmented-tabs button').forEach(

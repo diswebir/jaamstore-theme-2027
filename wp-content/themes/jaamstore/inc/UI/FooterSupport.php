@@ -125,6 +125,11 @@ final class FooterSupport {
 				'type'    => 'toggle',
 				'initial' => true,
 			),
+			'show_address'    => array(
+				'label'   => __( 'نمایش نشانی فروشگاه', 'jaamstore' ),
+				'type'    => 'toggle',
+				'initial' => true,
+			),
 			'show_hours'      => array(
 				'label'   => __( 'نمایش ساعات کاری (طرح ۵)', 'jaamstore' ),
 				'type'    => 'toggle',
@@ -167,6 +172,11 @@ final class FooterSupport {
 			),
 			'email_label'     => array(
 				'label'   => __( 'برچسب ایمیل (خالی = ایمیل)', 'jaamstore' ),
+				'type'    => 'text',
+				'initial' => '',
+			),
+			'address_label'   => array(
+				'label'   => __( 'برچسب نشانی فروشگاه (خالی = نشانی)', 'jaamstore' ),
 				'type'    => 'text',
 				'initial' => '',
 			),
@@ -395,6 +405,13 @@ final class FooterSupport {
 			$hours = Meta::populated( (string) ( $cfg['hours_text'] ?? '' ) ) ?? trim( (string) ( $contact['hours'] ?? '' ) );
 		}
 
+		$address_raw = trim( (string) ( $contact['address'] ?? '' ) );
+		$address     = ! empty( $cfg['show_address'] ) && '' !== $address_raw ? array(
+			'text'  => $address_raw,
+			'label' => Meta::populated( (string) ( $cfg['address_label'] ?? '' ) ) ?? __( 'نشانی', 'jaamstore' ),
+			'url'   => \JaamStore\Navigation\MegaMenuResolver::route( 'contact' ),
+		) : null;
+
 		$map_url = trim( (string) ( $contact['map'] ?? '' ) );
 		$map     = ! empty( $cfg['show_map'] ) && '' !== $map_url ? array(
 			'url'   => $map_url,
@@ -406,6 +423,7 @@ final class FooterSupport {
 			'direct'    => $direct,
 			'primary'   => $primary,
 			'secondary' => $secondary,
+			'address'   => $address,
 			'socials'   => $socials,
 			'hours'     => $hours,
 			'show_copy' => ! empty( $cfg['show_copy'] ),

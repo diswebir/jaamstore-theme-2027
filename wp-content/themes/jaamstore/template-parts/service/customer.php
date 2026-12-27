@@ -34,15 +34,16 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 		<a class="account-logout" href="<?php echo esc_url( wp_logout_url( Nav::route( 'my_account' ) ) ); ?>"><?php esc_html_e( 'خروج از حساب', 'jaamstore' ); ?></a>
 		<?php endif; ?>
 	</div>
+	<?php if ( $current_user ) : ?>
 	<div class="account-cards">
-	<?php
-	foreach ( array(
-		'wishlist' => array( 'heart', esc_html__( 'علاقه‌مندی‌ها', 'jaamstore' ), esc_html__( 'محصولات ذخیره‌شده', 'jaamstore' ) ),
-		'compare'  => array( 'arrow-right-left', esc_html__( 'مقایسه', 'jaamstore' ), esc_html__( 'بررسی کنار هم', 'jaamstore' ) ),
-		'cart'     => array( 'shopping-cart', esc_html( jaam_label( 'customer', 'cart' ) ), esc_html__( 'ادامه و ثبت سفارش', 'jaamstore' ) ),
-		'tracing'  => array( 'package-check', esc_html( jaam_label( 'customer', 'track' ) ), esc_html__( 'با کد پیگیری', 'jaamstore' ) ),
-	) as $key => [$icon, $title, $subtitle] ) :
-		?>
+		<?php
+		foreach ( array(
+			'wishlist' => array( 'heart', esc_html__( 'علاقه‌مندی‌ها', 'jaamstore' ), esc_html__( 'محصولات ذخیره‌شده', 'jaamstore' ) ),
+			'compare'  => array( 'arrow-right-left', esc_html__( 'مقایسه', 'jaamstore' ), esc_html__( 'بررسی کنار هم', 'jaamstore' ) ),
+			'cart'     => array( 'shopping-cart', esc_html( jaam_label( 'customer', 'cart' ) ), esc_html__( 'ادامه و ثبت سفارش', 'jaamstore' ) ),
+			'tracing'  => array( 'package-check', esc_html( jaam_label( 'customer', 'track' ) ), esc_html__( 'با کد پیگیری', 'jaamstore' ) ),
+		) as $key => [$icon, $title, $subtitle] ) :
+			?>
 		<a href="<?php echo esc_url( Nav::route( $key ) ); ?>">
 			<span class="account-card-icon"><?php echo wp_kses( Icons::get( $icon, 20 ), \JaamStore\UI\Icons::allowed() ); ?></span>
 			<span class="account-card-copy">
@@ -52,7 +53,9 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 			<i class="account-badge" hidden data-count="<?php echo esc_attr( $key ); ?>"></i>
 			<span class="account-card-arrow"><?php echo wp_kses( Icons::get( 'chevron-left', 18 ), \JaamStore\UI\Icons::allowed() ); ?></span>
 		</a>
-	<?php endforeach; ?></div>
+		<?php endforeach; ?>
+	</div>
+	<?php endif; ?>
 	<?php
 	$render_account_orders = null;
 	if ( $current_user && ! is_wc_endpoint_url() ) {

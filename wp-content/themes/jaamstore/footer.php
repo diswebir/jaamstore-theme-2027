@@ -20,7 +20,7 @@ elseif ( 'classic' === $frame['mode'] ) :
 				<a class="back-top" href="#jaam-top"><?php echo esc_html( jaam_label( 'general', 'back' ) ); ?></a><?php endif; ?>
 		</div>
 		<div class="footer-grid">
-			<div><h3><?php echo esc_html__( 'درباره', 'jaamstore' ) . ' ' . esc_html( \JaamStore\Meta::populated( $brand['name'] ) ?? get_bloginfo( 'name' ) ); ?></h3><p><?php echo nl2br( esc_html( $brand['about'] ) ); ?></p><a class="foot-address" href="<?php echo esc_url( JaamStore\Navigation\MegaMenuResolver::route( 'contact' ) ); ?>"><?php echo wp_kses( JaamStore\UI\Icons::get( 'map-pin', 18 ), JaamStore\UI\Icons::allowed() ), esc_html( \JaamStore\Meta::populated( trim( jaam_settings( 'contact' )['address'] ) ) ?? __( 'ارتباط با ما', 'jaamstore' ) ); ?></a></div>
+			<div><h3><?php echo esc_html__( 'درباره', 'jaamstore' ) . ' ' . esc_html( \JaamStore\Meta::populated( $brand['name'] ) ?? get_bloginfo( 'name' ) ); ?></h3><p><?php echo nl2br( esc_html( $brand['about'] ) ); ?></p></div>
 			<?php
 			foreach ( array(
 				'footer_quick'   => jaam_label( 'general', 'quick' ),
@@ -35,7 +35,16 @@ elseif ( 'classic' === $frame['mode'] ) :
 			<div class="footer-support-col"><h3><?php echo esc_html( JaamStore\UI\FooterSupport::heading() ); ?></h3><?php get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) ); ?></div>
 			<?php get_template_part( 'template-parts/service/footer-trust' ); ?>
 		</div>
-		<p class="footer-end"><?php echo esc_html( $brand['copyright'] ); ?></p>
+		<div class="footer-end">
+			<p class="footer-copy"><?php echo esc_html( $brand['copyright'] ); ?></p>
+			<p class="footer-credit">
+				<span><?php esc_html_e( 'طراحی و توسعه توسط', 'jaamstore' ); ?></span>
+				<a class="footer-credit-link" href="https://disweb.ir" target="_blank" rel="noopener">
+					<strong><?php esc_html_e( 'دیس وب', 'jaamstore' ); ?></strong>
+					<bdi dir="ltr">disweb.ir</bdi>
+				</a>
+			</p>
+		</div>
 	</div>
 </footer>
 <?php endif; ?>

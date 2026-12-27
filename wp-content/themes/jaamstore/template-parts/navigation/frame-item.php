@@ -89,14 +89,24 @@ switch ( $component ) {
 		break;
 	case 'about':
 		echo nl2br( esc_html( $brand['about'] ) );
-		printf( '<a class="foot-address" href="%s">%s</a>', esc_url( Nav::route( 'contact' ) ), esc_html( JaamStore\Meta::populated( jaam_settings( 'contact' )['address'] ) ?? __( 'ارتباط با ما', 'jaamstore' ) ) );
 		break;
 	case 'channels':
 		printf( '<h3>%s</h3>', esc_html( JaamStore\UI\FooterSupport::heading() ) );
 		get_template_part( 'template-parts/service/channels', null, array( 'footer' => true ) );
 		break;
 	case 'copyright':
-		echo esc_html( $brand['copyright'] );
+		?>
+		<div class="footer-end is-frame">
+			<p class="footer-copy"><?php echo esc_html( $brand['copyright'] ); ?></p>
+			<p class="footer-credit">
+				<span><?php esc_html_e( 'طراحی و توسعه توسط', 'jaamstore' ); ?></span>
+				<a class="footer-credit-link" href="https://disweb.ir" target="_blank" rel="noopener">
+					<strong><?php esc_html_e( 'دیس وب', 'jaamstore' ); ?></strong>
+					<bdi dir="ltr">disweb.ir</bdi>
+				</a>
+			</p>
+		</div>
+		<?php
 		break;
 	case 'back':
 		printf( '<a class="back-top" href="#jaam-top">%s</a>', esc_html( jaam_label( 'general', 'back' ) ) );

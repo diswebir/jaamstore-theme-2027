@@ -1268,6 +1268,9 @@
   font-weight: 700;
   white-space: nowrap;
 }
+.account-intro + .account-woo {
+  margin-top: 20px;
+}
 .account-woo .woocommerce-notices-wrapper:not(:empty) {
   margin-bottom: 16px;
 }

@@ -46,6 +46,7 @@ $style     = $fs['style'];
 $direct    = $fs['direct'];
 $primary   = $fs['primary'];
 $secondary = $fs['secondary'];
+$address   = $fs['address'];
 $socials   = $fs['socials'];
 $hours     = $fs['hours'];
 $show_copy = $fs['show_copy'];
@@ -53,7 +54,7 @@ $map       = $fs['map'];
 ?>
 <div class="jaam-fs jaam-fs--<?php echo esc_attr( $style ); ?>" data-fs-style="<?php echo esc_attr( $style ); ?>">
 <?php if ( 'minimal' === $style ) : ?>
-	<?php if ( $direct ) : ?>
+	<?php if ( $direct || $address ) : ?>
 		<div class="jaam-fs-s1-list">
 			<?php foreach ( $direct as $item ) : ?>
 				<a class="jaam-fs-s1-item" href="<?php echo esc_url( $item['href'] ); ?>">
@@ -64,6 +65,15 @@ $map       = $fs['map'];
 					</span>
 				</a>
 			<?php endforeach; ?>
+			<?php if ( $address ) : ?>
+				<a class="jaam-fs-s1-item is-address" href="<?php echo esc_url( $address['url'] ); ?>">
+					<span class="jaam-fs-s1-ico"><?php echo wp_kses( Icons::get( 'map-pin', 17 ), Icons::allowed() ); ?></span>
+					<span class="jaam-fs-s1-meta">
+						<span class="jaam-fs-s1-lbl"><?php echo esc_html( $address['label'] ); ?></span>
+						<span class="jaam-fs-s1-val is-address"><?php echo esc_html( $address['text'] ); ?></span>
+					</span>
+				</a>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
 	<?php if ( $socials ) : ?>
@@ -74,7 +84,7 @@ $map       = $fs['map'];
 		</div>
 	<?php endif; ?>
 <?php elseif ( 'card' === $style ) : ?>
-	<?php if ( $primary || $secondary ) : ?>
+	<?php if ( $primary || $secondary || $address ) : ?>
 		<div class="jaam-fs-s2-card">
 			<?php if ( $primary ) : ?>
 				<a class="jaam-fs-s2-main" href="<?php echo esc_url( $primary['href'] ); ?>">
@@ -85,7 +95,7 @@ $map       = $fs['map'];
 					</span>
 				</a>
 			<?php endif; ?>
-			<?php if ( $secondary ) : ?>
+			<?php if ( $secondary || $address ) : ?>
 				<div class="jaam-fs-s2-sub">
 					<?php foreach ( $secondary as $item ) : ?>
 						<a href="<?php echo esc_url( $item['href'] ); ?>">
@@ -93,6 +103,12 @@ $map       = $fs['map'];
 							<bdi class="<?php echo $item['is_email'] ? 'is-email' : ''; ?>" dir="ltr"><?php echo esc_html( $item['shown'] ); ?></bdi>
 						</a>
 					<?php endforeach; ?>
+					<?php if ( $address ) : ?>
+						<a class="is-address" href="<?php echo esc_url( $address['url'] ); ?>">
+							<span><?php echo wp_kses( Icons::get( 'map-pin', 14 ), Icons::allowed() ), esc_html( $address['label'] ); ?></span>
+							<span class="jaam-fs-s2-addr"><?php echo esc_html( $address['text'] ); ?></span>
+						</a>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -117,7 +133,7 @@ $map       = $fs['map'];
 			<span class="jaam-fs-s3-cta-ico"><?php echo wp_kses( Icons::get( $primary['icon'], 20 ), Icons::allowed() ); ?></span>
 		</a>
 	<?php endif; ?>
-	<?php if ( $secondary ) : ?>
+	<?php if ( $secondary || $address ) : ?>
 		<div class="jaam-fs-s3-links">
 			<?php foreach ( $secondary as $item ) : ?>
 				<a href="<?php echo esc_url( $item['href'] ); ?>">
@@ -128,6 +144,12 @@ $map       = $fs['map'];
 					<bdi class="<?php echo $item['is_email'] ? 'is-email' : ''; ?>" dir="ltr"><?php echo esc_html( $item['shown'] ); ?></bdi>
 				</a>
 			<?php endforeach; ?>
+			<?php if ( $address ) : ?>
+				<a class="is-address" href="<?php echo esc_url( $address['url'] ); ?>">
+					<?php echo wp_kses( Icons::get( 'map-pin', 16 ), Icons::allowed() ); ?>
+					<span class="jaam-fs-s3-addr"><?php echo esc_html( $address['text'] ); ?></span>
+				</a>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
 	<?php if ( $socials ) : ?>
@@ -141,7 +163,7 @@ $map       = $fs['map'];
 		</div>
 	<?php endif; ?>
 <?php elseif ( 'editorial' === $style ) : ?>
-	<?php if ( $direct ) : ?>
+	<?php if ( $direct || $address ) : ?>
 		<div class="jaam-fs-s4-rows">
 			<?php foreach ( $direct as $item ) : ?>
 				<a class="jaam-fs-s4-row" href="<?php echo esc_url( $item['href'] ); ?>">
@@ -149,9 +171,15 @@ $map       = $fs['map'];
 					<bdi class="<?php echo $item['is_email'] ? 'is-email' : ''; ?>" dir="ltr"><?php echo esc_html( $item['shown'] ); ?></bdi>
 				</a>
 			<?php endforeach; ?>
+			<?php if ( $address ) : ?>
+				<a class="jaam-fs-s4-row is-address" href="<?php echo esc_url( $address['url'] ); ?>">
+					<span class="jaam-fs-s4-row-lbl"><?php echo wp_kses( Icons::get( 'map-pin', 15 ), Icons::allowed() ), esc_html( $address['label'] ); ?></span>
+					<span class="jaam-fs-s4-addr"><?php echo esc_html( $address['text'] ); ?></span>
+				</a>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
-	<?php if ( $direct && $socials ) : ?>
+	<?php if ( ( $direct || $address ) && $socials ) : ?>
 		<div class="jaam-fs-s4-divider" aria-hidden="true"></div>
 	<?php endif; ?>
 	<?php if ( $socials ) : ?>
@@ -173,7 +201,7 @@ $map       = $fs['map'];
 	<?php if ( '' !== $hours ) : ?>
 		<div class="jaam-fs-s5-hours"><i aria-hidden="true"></i><span><?php echo esc_html( $hours ); ?></span></div>
 	<?php endif; ?>
-	<?php if ( $direct ) : ?>
+	<?php if ( $direct || $address ) : ?>
 		<div class="jaam-fs-s5-pills">
 			<?php foreach ( $direct as $item ) : ?>
 				<div class="jaam-fs-s5-pill">
@@ -191,6 +219,20 @@ $map       = $fs['map'];
 					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
+			<?php if ( $address ) : ?>
+				<div class="jaam-fs-s5-pill is-address">
+					<a href="<?php echo esc_url( $address['url'] ); ?>">
+						<span class="jaam-fs-s5-pill-l">
+							<?php echo wp_kses( Icons::get( 'map-pin', 14 ), Icons::allowed() ); ?>
+							<span><?php echo esc_html( $address['label'] ); ?></span>
+						</span>
+						<span class="jaam-fs-s5-addr"><?php echo esc_html( $address['text'] ); ?></span>
+					</a>
+					<?php if ( $show_copy ) : ?>
+						<button type="button" class="jaam-fs-s5-copy" data-copy="<?php echo esc_attr( $address['text'] ); ?>" title="<?php esc_attr_e( 'کپی', 'jaamstore' ); ?>" aria-label="<?php /* translators: %s: Contact method label. */ echo esc_attr( sprintf( __( 'کپی %s', 'jaamstore' ), $address['label'] ) ); ?>"><?php echo wp_kses( Icons::get( 'clipboard', 14 ), Icons::allowed() ); ?></button>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
 	<?php if ( $socials ) : ?>
