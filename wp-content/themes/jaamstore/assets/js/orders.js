@@ -343,10 +343,11 @@ function orders() {
         const metaEl = success.querySelector('[data-success-meta]');
         if (metaEl) {
           metaEl.replaceChildren();
+          const toFaDigits = (raw) => String(raw || '').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
           const pushMeta = (label, val) => {
             if (!val) return;
             const item = node('div', '');
-            const bdi = node('bdi', fa(val));
+            const bdi = node('bdi', toFaDigits(val));
             bdi.dir = 'ltr';
             const dd = node('dd', '');
             dd.append(bdi);

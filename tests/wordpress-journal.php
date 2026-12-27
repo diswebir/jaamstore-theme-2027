@@ -144,7 +144,7 @@ update_post_meta($mappedPages['faq'], '_jaam_faq_sections', [
 $faq = $service('faq');
 $assert(str_contains($faq, 'FAQPage') && !str_contains($faq, 'fallback-faq'), 'FAQ precedence');
 $assert(
-    str_contains($faq, 'service-navigation') && str_contains($faq, 'ارتباط با پشتیبانی'),
+    str_contains($faq, 'service-navigation') && str_contains($faq, 'نیاز به راهنمایی دارید؟'),
     'shared layout',
 );
 $before = get_post_field('post_content', $mappedPages['terms']);
