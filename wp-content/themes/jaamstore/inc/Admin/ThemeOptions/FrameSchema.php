@@ -240,8 +240,8 @@ final class FrameSchema {
 			} elseif ( 1 === count( $main ) ) {
 				$rows[] = self::row( 'stack', array( $main ) );
 			} else {
-				$cols   = min( 5, max( 2, min( $columns, count( $main ) ) ) );
-				$areas  = array();
+				$cols  = min( 5, max( 2, min( $columns, count( $main ) ) ) );
+				$areas = array();
 				foreach ( $main as $index => $id ) {
 					$areas[ min( $index, $cols - 1 ) ][] = $id;
 				}
@@ -295,7 +295,10 @@ final class FrameSchema {
 			return self::migrate_value( $section['layout'], $items, $header );
 		}
 		$columns = array(
-			'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5,
+			'two'   => 2,
+			'three' => 3,
+			'four'  => 4,
+			'five'  => 5,
 		)[ is_string( $section['columns'] ?? null ) ? $section['columns'] : '' ] ?? 4;
 		$desktop = is_array( $section['desktop'] ?? null ) ? $section['desktop'] : array();
 		$mobile  = is_array( $section['mobile'] ?? null ) ? $section['mobile'] : array();
@@ -530,7 +533,7 @@ final class FrameSchema {
 				),
 			);
 		} else {
-			$fields['badges']  = array(
+			$fields['badges'] = array(
 				'type'  => 'rows',
 				'label' => __( 'نشان‌ها با لینک اعتبارسنجی', 'jaamstore' ),
 				'rules' => array(
