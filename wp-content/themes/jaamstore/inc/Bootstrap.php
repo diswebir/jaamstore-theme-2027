@@ -16,6 +16,7 @@ final class Bootstrap {
 		Commerce\Sessions::register();
 		Commerce\PersianDate::register();
 		Commerce\Orders::register();
+		Wallet\Wallet::register();
 		Admin\MetaBoxes\OrderAdminColumns::register();
 		add_filter( 'woocommerce_add_to_cart_fragments', array( Navigation\Shell::class, 'fragments' ) );
 		Catalog\ProductAdapter::register();

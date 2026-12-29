@@ -1,0 +1,183 @@
+.jaam-wa-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.jaam-wa-kpi {
+  background: #fff;
+  border: 1px solid #dcdcde;
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jaam-wa-kpi span {
+  font-size: 12px;
+  color: #50575e;
+  font-weight: 600;
+}
+.jaam-wa-kpi strong {
+  font-size: 20px;
+  color: #1d2327;
+}
+.jaam-wa-kpi small {
+  font-size: 11px;
+  color: #646970;
+}
+.jaam-wa-kpi.is-dark {
+  background: #18191d;
+  border-color: #18191d;
+  color: #fff;
+}
+.jaam-wa-kpi.is-dark span,
+.jaam-wa-kpi.is-dark small {
+  color: #cfd3dd;
+}
+.jaam-wa-kpi.is-dark strong {
+  color: #ffda20;
+}
+.jaam-wa-kpi.is-amber {
+  background: #fff8df;
+  border-color: #e6c656;
+}
+.jaam-wa-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.jaam-wa-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #f0f0f1;
+  color: #3c434a;
+}
+.jaam-wa-pill.is-pending {
+  background: #fff3c4;
+  color: #6b5200;
+}
+.jaam-wa-pill.is-approved {
+  background: #e6f5ee;
+  color: #157657;
+}
+.jaam-wa-pill.is-rejected {
+  background: #fbeaea;
+  color: #a02235;
+}
+.jaam-wa-dup {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #fbeaea;
+  color: #a02235;
+  font-size: 11px;
+  font-weight: 700;
+}
+.jaam-wa-thumb {
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  padding: 2px;
+  background: #fff;
+  cursor: pointer;
+}
+.jaam-wa-thumb img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.jaam-wa-dialog {
+  max-width: 460px;
+  width: 92vw;
+  border: 1px solid #dcdcde;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+.jaam-wa-dialog.is-wide {
+  max-width: 760px;
+}
+.jaam-wa-dialog::backdrop {
+  background: rgba(24, 25, 29, 0.6);
+}
+.jaam-wa-dialog h2 {
+  margin-top: 0;
+}
+.jaam-wa-dialog-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.jaam-wa-receipt-view img {
+  max-width: 100%;
+  max-height: 70vh;
+  display: block;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+.is-credit {
+  color: #157657;
+}
+.is-debit {
+  color: #b52a3d;
+}
+.jaam-wa-inline-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.jaam-wa-profile-bal {
+  font-size: 18px;
+  margin-inline-end: 8px;
+}
+.jaam-wa-profile-table {
+  margin-top: 8px;
+}
+.jaam-wallet-mini-tx {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.jaam-wallet-mini-tx li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 12px;
+}
+.jaam-wallet-mini-tx small {
+  grid-column: 1 / -1;
+  color: #646970;
+}
+.jaam-wallet-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jaam-wallet-badge-inline {
+  background: #fff8df;
+  border: 1px solid #efd87a;
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+@media (max-width: 1024px) {
+  .jaam-wa-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .jaam-wa-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

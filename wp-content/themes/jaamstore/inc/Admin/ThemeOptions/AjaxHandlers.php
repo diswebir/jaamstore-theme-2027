@@ -53,7 +53,7 @@ final class AjaxHandlers {
 			}
 			wp_send_json_success(
 				array(
-					'version'  => 7,
+					'version'  => 8,
 					'settings' => $export,
 				)
 			);
@@ -66,7 +66,7 @@ final class AjaxHandlers {
 			wp_send_json_error( __( 'حداکثر حجم یک مگابایت است.', 'jaamstore' ), 413 );
 		}
 		$data = json_decode( $json, true, 32 );
-		if ( 'import' === $op && in_array( $data['version'] ?? null, array( 1, 2, 3, 4, 5, 6, 7 ), true ) && is_array( $data['settings'] ?? null ) ) {
+		if ( 'import' === $op && in_array( $data['version'] ?? null, array( 1, 2, 3, 4, 5, 6, 7, 8 ), true ) && is_array( $data['settings'] ?? null ) ) {
 			$changes = $data['settings'];
 			if ( 1 === $data['version'] ) {
 				foreach ( array( 'appearance', 'labels', 'placements' ) as $section ) {
@@ -100,6 +100,9 @@ final class AjaxHandlers {
 						$changes[ $section ] = FrameSchema::upgrade_section( $changes[ $section ], $is_header );
 					}
 				}
+			}
+			if ( $data['version'] < 8 || ! array_key_exists( 'wallet', $changes ) ) {
+				$changes['wallet'] = jaam_settings( 'wallet' );
 			}
 			if ( is_array( $changes['variants'] ?? null ) && ! array_key_exists( 'layout', $changes['variants'] ) ) {
 				$changes['variants']['layout'] = jaam_settings( 'variants' )['layout'];
@@ -173,7 +176,7 @@ final class AjaxHandlers {
 			strlen(
 				wp_json_encode(
 					array(
-						'version'  => 7,
+						'version'  => 8,
 						'settings' => $complete,
 					),
 					JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS,

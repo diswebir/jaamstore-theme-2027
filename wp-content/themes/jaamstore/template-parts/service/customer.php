@@ -54,20 +54,33 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 			<span class="account-card-arrow"><?php echo wp_kses( Icons::get( 'chevron-left', 18 ), \JaamStore\UI\Icons::allowed() ); ?></span>
 		</a>
 		<?php endforeach; ?>
+		<?php JaamStore\Wallet\Account::render_dashboard_card( $current_user->ID ); ?>
 	</div>
 	<?php endif; ?>
 	<?php
 	$render_account_orders = null;
 	if ( $current_user && ! is_wc_endpoint_url() ) {
 		$render_account_orders = static function () {
-			$history = wc_get_orders(
+			$raw_orders = wc_get_orders(
 				array(
 					'customer_id' => get_current_user_id(),
-					'limit'       => 5,
-					'paginate'    => true,
+					'limit'       => 15,
+					'orderby'     => 'date',
+					'order'       => 'DESC',
 				)
 			);
-			if ( ! $history->orders ) {
+			$orders     = array();
+			if ( is_array( $raw_orders ) ) {
+				foreach ( $raw_orders as $candidate ) {
+					if ( $candidate instanceof \WC_Order && ! JaamStore\Wallet\TopUp::is_topup_order( $candidate ) ) {
+						$orders[] = $candidate;
+						if ( count( $orders ) >= 5 ) {
+							break;
+						}
+					}
+				}
+			}
+			if ( ! $orders ) {
 				return;
 			}
 			?>
@@ -77,7 +90,7 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 			<a class="all-link" href="<?php echo esc_url( wc_get_account_endpoint_url( 'orders' ) ); ?>"><?php esc_html_e( 'همه سفارش‌ها', 'jaamstore' ); ?><?php echo wp_kses( Icons::get( 'chevron-left', 16 ), \JaamStore\UI\Icons::allowed() ); ?></a>
 		</div>
 			<?php
-			foreach ( $history->orders as $order ) :
+			foreach ( $orders as $order ) :
 				$summary = Orders::summary( $order );
 				?>
 		<a class="account-order-row" href="<?php echo esc_url( $order->get_view_order_url() ); ?>">

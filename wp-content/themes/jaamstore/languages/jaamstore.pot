@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: JaamStore 2.3.0\n"
+"Project-Id-Version: JaamStore 2.4.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -34,6 +34,10 @@ msgstr ""
 msgid "%s عدد در انبار"
 msgstr ""
 
+#: template-parts/wallet/transfer.php:86
+msgid "(اختیاری — سرعت بیشتر در تطبیق)"
+msgstr ""
+
 #: inc/Admin/MetaBoxes/OrderAdminColumns.php:50
 msgid "(مخفی از مشتری)"
 msgstr ""
@@ -50,15 +54,19 @@ msgstr ""
 msgid "+ افزودن وزن/فرمت"
 msgstr ""
 
+#: template-parts/wallet/transfer.php:97
+msgid "JPG / PNG / WEBP — حداکثر %d مگابایت"
+msgstr ""
+
 #: inc/Magazine/Journal.php:145
 msgid "آبان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:74 inc/Admin/ThemeOptions/OptionsSchema.php:112
+#: inc/Admin/ThemeOptions/OptionsSchema.php:76 inc/Admin/ThemeOptions/OptionsSchema.php:114
 msgid "آبی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:68
+#: inc/Admin/ThemeOptions/OptionsSchema.php:70
 msgid "آبی مک‌بوک"
 msgstr ""
 
@@ -66,11 +74,19 @@ msgstr ""
 msgid "آخرین بررسی"
 msgstr ""
 
+#: template-parts/wallet/overview.php:129
+msgid "آخرین تراکنش‌ها"
+msgstr ""
+
+#: inc/Wallet/Admin/BalancesTable.php:37
+msgid "آخرین تغییر (شمسی)"
+msgstr ""
+
 #: inc/Setup/ThemeUpdater.php:406
 msgid "آخرین نسخهٔ گیت‌هاب"
 msgstr ""
 
-#: template-parts/service/customer.php:236 template-parts/service/customer.php:294
+#: template-parts/service/customer.php:249 template-parts/service/customer.php:307
 msgid "آدرس ایمیل"
 msgstr ""
 
@@ -122,20 +138,24 @@ msgstr ""
 msgid "آیفون ۱۵ پرو و ۱۳ پرو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:462
+#: inc/Admin/ThemeOptions/OptionsSchema.php:568
 msgid "آیفون ۱۷"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:676
+#: inc/Admin/ThemeOptions/OptionsSchema.php:782
 msgid "آیفون ۱۷ پرو مکس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:564 inc/Admin/ThemeOptions/OptionsSchema.php:502 inc/Admin/ThemeOptions/OptionsSchema.php:618 inc/Admin/ThemeOptions/OptionsSchema.php:706 inc/Admin/ThemeOptions/OptionsSchema.php:983
+#: inc/Admin/ThemeOptions/FrameSchema.php:564 inc/Admin/ThemeOptions/OptionsSchema.php:608 inc/Admin/ThemeOptions/OptionsSchema.php:724 inc/Admin/ThemeOptions/OptionsSchema.php:812 inc/Admin/ThemeOptions/OptionsSchema.php:1089
 msgid "آیکون"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:65
 msgid "آیکون کارت"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:156
+msgid "ابتدا وارد حساب کاربری شوید."
 msgstr ""
 
 #: inc/Admin/MetaBoxes/AttributeGroups.php:707
@@ -146,8 +166,24 @@ msgstr ""
 msgid "ابتدا یک دسته ویژگی انتخاب کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:45
+#: inc/Admin/ThemeOptions/OptionsSchema.php:47
 msgid "ابزارها و پشتیبان‌گیری"
+msgstr ""
+
+#: inc/Wallet/Receipts.php:99
+msgid "ابعاد یا نوع تصویر رسید معتبر نیست."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:302
+msgid "اجازه تأیید حواله ندارید."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:391
+msgid "اجازه رد حواله ندارید."
+msgstr ""
+
+#: inc/Wallet/Gateway.php:153
+msgid "اجازه پرداخت این سفارش با کیف پول را ندارید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:110
@@ -160,6 +196,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:284
 msgid "ادامه خرید و تسویه"
+msgstr ""
+
+#: template-parts/wallet/topup.php:95
+msgid "ادامه و انتقال به درگاه پرداخت"
 msgstr ""
 
 #: template-parts/service/customer.php:43
@@ -182,7 +222,7 @@ msgstr ""
 msgid "ارتباط سریع با پشتیبانی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:153
+#: inc/Admin/ThemeOptions/OptionsSchema.php:155
 msgid "ارتباطات و امکانات"
 msgstr ""
 
@@ -202,8 +242,20 @@ msgstr ""
 msgid "ارسال"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:961
+#: inc/Admin/ThemeOptions/OptionsSchema.php:483
+msgid "ارسال اعلان حواله‌های جدید و هشدارهای کیف پول در بله"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:488
+msgid "ارسال ایمیل اطلاع‌رسانی شارژ، تأیید/رد حواله و بازگشت وجه به مشتری"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1067
 msgid "ارسال به سراسر ایران"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:123
+msgid "ارسال درخواست حواله برای بررسی ادمین"
 msgstr ""
 
 #: comments.php:24
@@ -218,11 +270,11 @@ msgstr ""
 msgid "از درگاه فروشگاه استفاده کنید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:521
+#: inc/Admin/ThemeOptions/OptionsSchema.php:627
 msgid "از زیردسته‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:691
+#: inc/Admin/ThemeOptions/OptionsSchema.php:797
 msgid "از سری اقتصادی تا پرچم‌داران گلکسی"
 msgstr ""
 
@@ -230,11 +282,11 @@ msgstr ""
 msgid "از مجله جم"
 msgstr ""
 
-#: template-parts/service/customer.php:310
+#: template-parts/service/customer.php:323
 msgid "استان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:223
+#: inc/Admin/ThemeOptions/OptionsSchema.php:225
 msgid "استان اصفهان، شهر اصفهان، خیابان فردوسی، جنب بانک صادرات، فروشگاه همراه جم (جم استور)، پلاک ۷۷"
 msgstr ""
 
@@ -246,7 +298,7 @@ msgstr ""
 msgid "استاندارد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:765
+#: inc/Admin/ThemeOptions/OptionsSchema.php:871
 msgid "استایل"
 msgstr ""
 
@@ -270,7 +322,7 @@ msgstr ""
 msgid "استودیو تنظیمات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:127
+#: inc/Admin/ThemeOptions/OptionsPage.php:128
 msgid "استودیو تنظیمات جم استور"
 msgstr ""
 
@@ -286,27 +338,35 @@ msgstr ""
 msgid "اسلایدر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:669
+#: inc/Admin/ThemeOptions/OptionsSchema.php:775
 msgid "اسلایدر اصلی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:672
+#: inc/Admin/ThemeOptions/OptionsSchema.php:778
 msgid "اسلایدها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:71 inc/Navigation/DefaultMegaMenu.php:152 inc/Navigation/DefaultMegaMenu.php:765 template-parts/catalog/choices.php:39
+#: inc/Admin/ThemeOptions/OptionsSchema.php:73 inc/Navigation/DefaultMegaMenu.php:152 inc/Navigation/DefaultMegaMenu.php:765 template-parts/catalog/choices.php:39
 msgid "اسپیکر"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:61
+msgid "اشتباه ثبت کردید؟ پیش از بررسی ادمین می‌توانید لغو کنید."
 msgstr ""
 
 #: inc/UI/paths.php:31
 msgid "اطلاعات"
 msgstr ""
 
-#: template-parts/service/customer.php:278
+#: inc/Wallet/Ledger.php:311
+msgid "اطلاعات تراکنش کیف پول معتبر نیست."
+msgstr ""
+
+#: template-parts/service/customer.php:291
 msgid "اطلاعات حساب کاربری شما به‌صورت خودکار جایگذاری شده و پس از ثبت سفارش در پروفایل شما ذخیره می‌ماند."
 msgstr ""
 
-#: template-parts/service/customer.php:279
+#: template-parts/service/customer.php:292
 msgid "اطلاعات خریدار"
 msgstr ""
 
@@ -332,6 +392,10 @@ msgstr ""
 
 #: inc/UI/paths.php:43
 msgid "افزایش"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:331
+msgid "افزایش موجودی (شارژ دستی)"
 msgstr ""
 
 #: assets/js/admin-panel.js:536
@@ -390,7 +454,7 @@ msgstr ""
 msgid "انتخاب آیکون"
 msgstr ""
 
-#: template-parts/service/customer.php:314
+#: template-parts/service/customer.php:327
 msgid "انتخاب استان…"
 msgstr ""
 
@@ -414,8 +478,12 @@ msgstr ""
 msgid "انتخاب دسته ویژگی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:636 inc/Admin/ThemeOptions/OptionsSchema.php:812
+#: inc/Admin/ThemeOptions/OptionsSchema.php:742 inc/Admin/ThemeOptions/OptionsSchema.php:918
 msgid "انتخاب دستی"
+msgstr ""
+
+#: template-parts/wallet/topup.php:63
+msgid "انتخاب سریع مبلغ"
 msgstr ""
 
 #: page-templates/template-compare.php:23 page-templates/template-compare.php:26
@@ -458,6 +526,10 @@ msgstr ""
 msgid "انجام دوباره"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:95
+msgid "انجام عملیات با خطا مواجه شد."
+msgstr ""
+
 #: inc/Admin/ThemeOptions/Typography.php:129
 msgid "اندازه دسکتاپ"
 msgstr ""
@@ -482,6 +554,10 @@ msgstr ""
 msgid "اندازهٔ صفحه، ویژگی‌های قابل فیلتر و مشخصات محصولات را تعیین کنید."
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:245 inc/Wallet/Admin/Menu.php:261 inc/Wallet/Admin/Menu.php:340
+msgid "انصراف"
+msgstr ""
+
 #: inc/Navigation/DefaultMegaMenu.php:70
 msgid "اوپو | oppo"
 msgstr ""
@@ -494,7 +570,11 @@ msgstr ""
 msgid "اپل واچ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:261 inc/Navigation/DefaultMegaMenu.php:926 inc/UI/FooterSupport.php:73 inc/UI/FooterSupport.php:74 inc/UI/FooterSupport.php:75 inc/UI/FooterSupport.php:76 inc/UI/paths.php:68 template-parts/service/contact.php:77
+#: inc/Wallet/Notifications.php:132
+msgid "اکنون می‌توانید در صورت نیاز درخواست جدیدی ثبت کنید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:263 inc/Navigation/DefaultMegaMenu.php:926 inc/UI/FooterSupport.php:73 inc/UI/FooterSupport.php:74 inc/UI/FooterSupport.php:75 inc/UI/FooterSupport.php:76 inc/UI/paths.php:68 template-parts/service/contact.php:77
 msgid "ایتا"
 msgstr ""
 
@@ -510,11 +590,11 @@ msgstr ""
 msgid "ایجاد پوشهٔ ذخیرهٔ فونت‌ها در uploads ناموفق بود."
 msgstr ""
 
-#: template-parts/service/customer.php:260
+#: template-parts/service/customer.php:273
 msgid "ایران"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:466
+#: inc/Admin/ThemeOptions/OptionsSchema.php:572
 msgid "ایرپاد"
 msgstr ""
 
@@ -526,7 +606,7 @@ msgstr ""
 msgid "ایرپاد و "
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:216 inc/UI/FooterSupport.php:332 inc/UI/paths.php:37 template-parts/navigation/columns.php:55
+#: inc/Admin/ThemeOptions/OptionsSchema.php:218 inc/UI/FooterSupport.php:332 inc/UI/paths.php:37 inc/Wallet/Admin/BalancesTable.php:34 template-parts/navigation/columns.php:55
 msgid "ایمیل"
 msgstr ""
 
@@ -538,12 +618,40 @@ msgstr ""
 msgid "این بخش بازنشانی شد."
 msgstr ""
 
+#: inc/Wallet/Transfers.php:287
+msgid "این حواله قابل لغو نیست یا قبلاً بررسی شده است."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:306 inc/Wallet/Transfers.php:407
+msgid "این حواله قبلاً بررسی شده یا یافت نشد."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:338
+msgid "این حواله هم‌زمان توسط مدیر دیگری بررسی شده است."
+msgstr ""
+
+#: inc/Wallet/Refunds.php:34
+msgid "این سفارش به حساب کاربری مشخصی متصل نیست."
+msgstr ""
+
+#: inc/Wallet/Gateway.php:145
+msgid "این سفارش لغو یا مسترد شده و قابل پرداخت نیست."
+msgstr ""
+
+#: inc/Wallet/Refunds.php:167
+msgid "این سفارش مربوط به شارژ آنلاین کیف پول است."
+msgstr ""
+
 #: assets/js/admin-panel.js:1287
 msgid "این فایل فونت حذف شود؟"
 msgstr ""
 
 #: assets/js/admin-panel.js:1244
 msgid "این فونت و تمام فایل‌های آن حذف شوند؟"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:147 inc/Wallet/Transfers.php:188
+msgid "این مبلغ از سقف شارژ روزانه (%s) بیشتر است."
 msgstr ""
 
 #: assets/js/admin-panel.js:217
@@ -566,7 +674,7 @@ msgstr ""
 msgid "اینستا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:241 inc/Navigation/DefaultMegaMenu.php:922 inc/UI/FooterSupport.php:37 inc/UI/FooterSupport.php:38 inc/UI/FooterSupport.php:39 inc/UI/paths.php:64 template-parts/service/contact.php:73
+#: inc/Admin/ThemeOptions/OptionsSchema.php:243 inc/Navigation/DefaultMegaMenu.php:922 inc/UI/FooterSupport.php:37 inc/UI/FooterSupport.php:38 inc/UI/FooterSupport.php:39 inc/UI/paths.php:64 template-parts/service/contact.php:73
 msgid "اینستاگرام"
 msgstr ""
 
@@ -594,7 +702,7 @@ msgstr ""
 msgid "با خیال راحت خرید کنید"
 msgstr ""
 
-#: template-parts/service/customer.php:213
+#: template-parts/service/customer.php:226
 msgid "با ورود یا عضویت، مشخصات تحویل و کد ملی شما به‌صورت خودکار از حساب کاربری خوانده می‌شود و سفارش در تاریخچه حساب شما ثبت خواهد شد."
 msgstr ""
 
@@ -606,11 +714,11 @@ msgstr ""
 msgid "با کد پیگیری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:214
+#: inc/Admin/ThemeOptions/OptionsPage.php:222
 msgid "با کلیک روی دکمهٔ زیر، منوهای قابل ویرایش وردپرس (منوی اصلی، میانبرهای موبایل و خدمات مشتریان) به‌همراه مگامنو کامل ۵گروهی مطابق نسخهٔ رفرنس با دسته‌بندی‌ها و مقاله‌های واقعی سایت شما درون‌ریزی و فعال می‌شوند."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:153
+#: inc/Admin/ThemeOptions/OptionsSchema.php:155
 msgid "باتری و شارژ"
 msgstr ""
 
@@ -630,11 +738,15 @@ msgstr ""
 msgid "باز شدن لینک در تب جدید"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:271
+msgid "باز کردن در تب جدید"
+msgstr ""
+
 #: assets/js/admin-panel.js:1527
 msgid "بازسازی کامل شد:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:232
+#: inc/Admin/ThemeOptions/OptionsPage.php:240
 msgid "بازنشانی این بخش"
 msgstr ""
 
@@ -642,7 +754,7 @@ msgstr ""
 msgid "بازنشانی این قلم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:238 inc/Admin/ThemeOptions/FrameSchema.php:106 inc/Admin/ThemeOptions/OptionsSchema.php:184
+#: inc/Admin/ThemeOptions/Customization.php:238 inc/Admin/ThemeOptions/FrameSchema.php:106 inc/Admin/ThemeOptions/OptionsSchema.php:186
 msgid "بازگشت به بالا"
 msgstr ""
 
@@ -658,8 +770,44 @@ msgstr ""
 msgid "بازگشت به فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:130
+#: inc/Admin/ThemeOptions/OptionsPage.php:131
 msgid "بازگشت به پنل ساده"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:350 inc/Wallet/TopUp.php:370
+msgid "بازگشت به کیف پول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:406
+msgid "بازگشت خودکار وجه به کیف پول هنگام لغو سفارش کیف پولی"
+msgstr ""
+
+#: inc/Wallet/Refunds.php:97
+msgid "بازگشت خودکار وجه سفارش لغوشده #%d"
+msgstr ""
+
+#: inc/Wallet/Ledger.php:174 template-parts/wallet/history.php:29
+msgid "بازگشت وجه"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:150
+msgid "بازگشت وجه به کیف پول"
+msgstr ""
+
+#: inc/Wallet/Refunds.php:191
+msgid "بازگشت وجه به کیف پول مشتری"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:247 inc/Wallet/Refunds.php:266
+msgid "بازگشت وجه سفارش #%1$d: %2$s"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:249
+msgid "بازگشت وجه سفارش #%d به کیف پول"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:108
+msgid "باقیمانده پس از خرید:"
 msgstr ""
 
 #: inc/UI/paths.php:8
@@ -686,16 +834,20 @@ msgstr ""
 msgid "بانک ویژگی‌های ووکامرس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:179
+#: inc/Admin/ThemeOptions/OptionsPage.php:180
 msgid "بخش تنظیمات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:137
+#: inc/Admin/ThemeOptions/OptionsPage.php:138
 msgid "بخش قابل تنظیم"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:19
 msgid "بخش‌های پرسش و پاسخ"
+msgstr ""
+
+#: template-parts/wallet/overview.php:104
+msgid "بخش‌های کیف پول"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/AttributeGroups.php:223 inc/Admin/MetaBoxes/AttributeGroups.php:710
@@ -718,7 +870,7 @@ msgstr ""
 msgid "بدون‌نتیجه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:892
+#: inc/Admin/ThemeOptions/OptionsSchema.php:998
 msgid "بر اساس برند و بودجه انتخاب کنید."
 msgstr ""
 
@@ -726,11 +878,11 @@ msgstr ""
 msgid "بر اساس قیمت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:193
+#: inc/Admin/ThemeOptions/OptionsPage.php:194
 msgid "برای استایل جم استور، قالب پیش‌فرض برگه را نگه دارید. برای طراحی آزاد، از ویژگی‌های برگه «تمام عرض المنتور» را انتخاب، ذخیره و سپس با المنتور ویرایش کنید. این انتخاب برای خانهٔ ثابت هم قابل استفاده است. قالب برگه‌های سبد و تسویه را تغییر ندهید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:201
+#: inc/Admin/ThemeOptions/OptionsSchema.php:203
 msgid "برای اطلاع از قیمت روز و موجودی کالا با فروشگاه تماس بگیرید."
 msgstr ""
 
@@ -738,8 +890,12 @@ msgstr ""
 msgid "برای افزودن کالا به فروشگاه بروید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:224
+#: inc/Admin/ThemeOptions/OptionsPage.php:232
 msgid "برای انتخاب فونت‌های فارسی محلی (لاله‌زار، ساحل، شبنم، صمیم، پرستو، گندم، کوفی، روبیک، چانگا، بالو، المسیری، مرکزی و...) یا آپلود فونت سفارشی به بخش «فونت و تایپوگرافی» مراجعه کنید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:208
+msgid "برای بررسی درخواست‌های حواله کارت‌به‌کارت، مشاهده دفتر تراکنش‌های تغییرناپذیر و شارژ یا کسر دستی کیف پول کاربران از پیشخوان اختصاصی کیف پول استفاده کنید."
 msgstr ""
 
 #: assets/js/admin-panel.js:604
@@ -762,12 +918,28 @@ msgstr ""
 msgid "برای ثبت سفارش ابتدا وارد حساب کاربری شوید."
 msgstr ""
 
-#: template-parts/service/customer.php:212
+#: template-parts/service/customer.php:225
 msgid "برای ثبت سفارش وارد حساب کاربری شوید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:207
+#: inc/Wallet/Rest.php:62
+msgid "برای دسترسی به کیف پول ابتدا وارد حساب کاربری شوید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:215
 msgid "برای ساخت و مرتب‌سازی دسته‌بندی ویژگی‌ها (گروه‌های مشخصات فنی) و افزودن یک‌جای ویژگی‌های هر دسته به محصولات، از صفحه اختصاصی «دسته‌بندی ویژگی‌ها» در منوی محصولات استفاده کنید."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:96
+msgid "برای شارژ کیف پول ابتدا وارد حساب کاربری شوید."
+msgstr ""
+
+#: inc/Wallet/Account.php:72
+msgid "برای مشاهده کیف پول ابتدا وارد حساب کاربری شوید."
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:159
+msgid "برخی کارت‌های مقصد ثبت‌شده در تنظیمات کیف پول دارای شماره کارت یا شبای نامعتبر هستند و به کاربران نمایش داده نمی‌شوند."
 msgstr ""
 
 #: inc/Setup/ThemeUpdater.php:232
@@ -790,6 +962,14 @@ msgstr ""
 msgid "بررسی تخصصی"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:160
+msgid "بررسی تنظیمات"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:203
+msgid "بررسی سلامت دفتر کل (HMAC)"
+msgstr ""
+
 #: woocommerce/single-product.php:90
 msgid "بررسی مشخصات فنی، قیمت روز و خرید اینترنتی %1$s با %2$s، تضمین اصالت کالا و ارسال سریع از جم استور."
 msgstr ""
@@ -802,7 +982,11 @@ msgstr ""
 msgid "بررسی نشده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:977
+#: template-parts/wallet/transfer.php:21
+msgid "بررسی و تأیید دستی توسط تیم مالی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1083
 msgid "بررسی وضعیت درخواست"
 msgstr ""
 
@@ -818,7 +1002,7 @@ msgstr ""
 msgid "برقراری ارتباط با GitHub Releases ناموفق بود. اتصال اینترنت سرور یا محدودیت درخواست گیت‌هاب را بررسی کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:289 page-templates/template-daily-price.php:70 woocommerce/archive-product.php:24
+#: inc/Admin/ThemeOptions/OptionsSchema.php:291 page-templates/template-daily-price.php:70 woocommerce/archive-product.php:24
 msgid "برند"
 msgstr ""
 
@@ -826,7 +1010,7 @@ msgstr ""
 msgid "برند دستی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:913
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1019
 msgid "برندها"
 msgstr ""
 
@@ -850,7 +1034,7 @@ msgstr ""
 msgid "برچسب اینستاگرام (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:782
+#: inc/Admin/ThemeOptions/OptionsSchema.php:888
 msgid "برچسب بالای عنوان"
 msgstr ""
 
@@ -858,7 +1042,7 @@ msgstr ""
 msgid "برچسب بالای عنوان (طرح ۳)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:491
+#: inc/Admin/ThemeOptions/OptionsSchema.php:597
 msgid "برچسب بدون محصول"
 msgstr ""
 
@@ -890,7 +1074,7 @@ msgstr ""
 msgid "برچسب واتساپ (خالی = پیش‌فرض هر طرح)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:548
+#: inc/Admin/ThemeOptions/OptionsSchema.php:654
 msgid "برچسب پرومو"
 msgstr ""
 
@@ -910,7 +1094,15 @@ msgstr ""
 msgid "برگردان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:412
+#: inc/Wallet/Ledger.php:175
+msgid "برگشت شارژ"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:426
+msgid "برگشت شارژ کیف پول (سفارش #%1$d، بازپرداخت #%2$d)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:518
 msgid "برگه"
 msgstr ""
 
@@ -938,7 +1130,7 @@ msgstr ""
 msgid "بزرگ‌تر"
 msgstr ""
 
-#: assets/js/admin-panel.js:79 inc/UI/paths.php:59 page-templates/template-compare.php:27 template-parts/navigation/desktop-megamenu.php:28 template-parts/navigation/mobile-drawer.php:6 woocommerce/archive-product.php:109 woocommerce/single-product.php:113
+#: assets/js/admin-panel.js:79 inc/UI/paths.php:59 inc/Wallet/Admin/Menu.php:272 page-templates/template-compare.php:27 template-parts/navigation/desktop-megamenu.php:28 template-parts/navigation/mobile-drawer.php:6 woocommerce/archive-product.php:109 woocommerce/single-product.php:113
 msgid "بستن"
 msgstr ""
 
@@ -962,11 +1154,15 @@ msgstr ""
 msgid "بستهٔ به‌روزرسانی متعلق به قالب جم استور نیست."
 msgstr ""
 
-#: assets/js/admin-panel.js:527 template-parts/catalog/product-rail.php:12 template-parts/catalog/showcase.php:56 template-parts/catalog/special-offers.php:200 woocommerce/single-product.php:122
+#: assets/js/admin-panel.js:527 template-parts/catalog/product-rail.php:12 template-parts/catalog/showcase.php:56 template-parts/catalog/special-offers.php:200 template-parts/wallet/history.php:71 woocommerce/single-product.php:122
 msgid "بعدی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:246 inc/UI/FooterSupport.php:47 inc/UI/FooterSupport.php:48 inc/UI/FooterSupport.php:49 inc/UI/paths.php:65
+#: template-parts/wallet/topup.php:78
+msgid "بلافاصله پس از تأیید پرداخت توسط بانک، مبلغ به‌صورت خودکار و یک‌باره به کیف پول شما افزوده می‌شود."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:248 inc/UI/FooterSupport.php:47 inc/UI/FooterSupport.php:48 inc/UI/FooterSupport.php:49 inc/UI/paths.php:65
 msgid "بله"
 msgstr ""
 
@@ -978,35 +1174,35 @@ msgstr ""
 msgid "بندهای قوانین • خالی برای استفاده از تیترهای متن برگه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:722
+#: inc/Admin/ThemeOptions/OptionsSchema.php:828
 msgid "بنر بالا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:336
+#: inc/Admin/ThemeOptions/OptionsSchema.php:338
 msgid "بنر لیست قیمت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:732
+#: inc/Admin/ThemeOptions/OptionsSchema.php:838
 msgid "بنر پایین"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:44
+#: inc/Admin/ThemeOptions/OptionsSchema.php:46
 msgid "بنرها و محتوای سفارشی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:118
+#: inc/Admin/ThemeOptions/OptionsPage.php:119
 msgid "بنرها و محتوای سفارشی را در جایگاه‌ها و صفحه‌های دلخواه نمایش دهید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:868
+#: inc/Admin/ThemeOptions/OptionsSchema.php:974
 msgid "بنرهای تصمیم‌گیری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:719
+#: inc/Admin/ThemeOptions/OptionsSchema.php:825
 msgid "بنرهای کناری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:118
+#: inc/Admin/ThemeOptions/OptionsSchema.php:120
 msgid "بنفش"
 msgstr ""
 
@@ -1046,7 +1242,7 @@ msgstr ""
 msgid "تأکید روشن"
 msgstr ""
 
-#: inc/UI/paths.php:11
+#: inc/UI/paths.php:11 inc/Wallet/Admin/TransfersTable.php:208
 msgid "تأیید"
 msgstr ""
 
@@ -1054,15 +1250,67 @@ msgstr ""
 msgid "تأیید اجباری اصالت فایل با SHA-256"
 msgstr ""
 
+#: inc/Wallet/Notifications.php:99
+msgid "تأیید حواله کیف پول"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:238
+msgid "تأیید درخواست حواله"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:244
+msgid "تأیید و شارژ کیف پول"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:74 inc/Wallet/Transfers.php:22
+msgid "تأییدشده"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:168
+msgid "تأییدشده:"
+msgstr ""
+
 #: woocommerce/archive-product.php:115 woocommerce/archive-product.php:142
 msgid "تا"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:57
+msgid "تا زمانی که این حواله در حال بررسی باشد، امکان ثبت درخواست حواله جدید وجود ندارد."
 msgstr ""
 
 #: inc/Navigation/DefaultMegaMenu.php:99 inc/Navigation/DefaultMegaMenu.php:598
 msgid "تا ۵۰ میلیون تومان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:639
+#: inc/Wallet/Notifications.php:276
+msgid "تاریخ"
+msgstr ""
+
+#: inc/Wallet/Admin/LedgerTable.php:39 inc/Wallet/Admin/UserProfile.php:108
+msgid "تاریخ (شمسی)"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:79
+msgid "تاریخ و ساعت واریز (شمسی)"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:217
+msgid "تاریخ و ساعت واریز معتبر نیست (حداکثر مربوط به ۳۰ روز گذشته)."
+msgstr ""
+
+#: inc/Wallet/Notifications.php:257
+msgid "تاریخ واریز (شمسی)"
+msgstr ""
+
+#: template-parts/wallet/overview.php:120
+msgid "تاریخچه تراکنش‌ها"
+msgstr ""
+
+#: template-parts/wallet/history.php:17
+msgid "تاریخچه کامل تراکنش‌ها"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:745
 msgid "تازه‌ترین موجودی دسته"
 msgstr ""
 
@@ -1070,11 +1318,11 @@ msgstr ""
 msgid "تازه‌سازی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:523 inc/Navigation/MegaMenuResolver.php:163
+#: inc/Admin/ThemeOptions/OptionsSchema.php:629 inc/Navigation/MegaMenuResolver.php:163
 msgid "تازه‌های مجله"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:940
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1046
 msgid "تازه‌های مجله جم"
 msgstr ""
 
@@ -1082,12 +1330,36 @@ msgstr ""
 msgid "تجهیزات موبایل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:638
+#: inc/Admin/ThemeOptions/OptionsSchema.php:744
 msgid "تخفیف‌دار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:811
+#: inc/Admin/ThemeOptions/OptionsSchema.php:917
 msgid "تخفیف‌دار و در صورت نبودن، جدیدترین موجود"
+msgstr ""
+
+#: inc/Wallet/Ledger.php:178 template-parts/wallet/history.php:19
+msgid "تراکنش"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:90 inc/Wallet/Admin/UserProfile.php:30
+msgid "تراکنش دستی کیف پول با موفقیت ثبت شد."
+msgstr ""
+
+#: inc/Wallet/Refunds.php:182
+msgid "تراکنش کیف پولی برای این سفارش ثبت نشده است."
+msgstr ""
+
+#: template-parts/wallet/history.php:64
+msgid "تراکنشی یافت نشد."
+msgstr ""
+
+#: inc/Wallet/Admin/BalancesTable.php:142 inc/Wallet/Admin/Menu.php:42
+msgid "تراکنش‌ها"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:272
+msgid "تراکنش‌های کیف پول"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/CategoryTermMeta.php:40
@@ -1102,11 +1374,11 @@ msgstr ""
 msgid "ترکیب ناموجود در داده‌های بارگذاری‌شده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:152
+#: inc/Admin/ThemeOptions/OptionsSchema.php:154
 msgid "تشخیص خودکار"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:85 inc/Admin/ThemeOptions/Customization.php:348 inc/Admin/ThemeOptions/FrameSchema.php:543 inc/Admin/ThemeOptions/OptionsSchema.php:585 inc/Admin/ThemeOptions/OptionsSchema.php:603 inc/Admin/ThemeOptions/OptionsSchema.php:761
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:85 inc/Admin/ThemeOptions/Customization.php:348 inc/Admin/ThemeOptions/FrameSchema.php:543 inc/Admin/ThemeOptions/OptionsSchema.php:691 inc/Admin/ThemeOptions/OptionsSchema.php:709 inc/Admin/ThemeOptions/OptionsSchema.php:867
 msgid "تصویر"
 msgstr ""
 
@@ -1114,8 +1386,16 @@ msgstr ""
 msgid "تصویر بخش متن و تصویر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:883
+#: inc/Admin/ThemeOptions/OptionsSchema.php:989
 msgid "تصویر دوم"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:268
+msgid "تصویر رسید حواله"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:105
+msgid "تصویر رسید را اینجا رها کنید یا کلیک کنید"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:104
@@ -1138,7 +1418,7 @@ msgstr ""
 msgid "تصویر و بافت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:552
+#: inc/Admin/ThemeOptions/OptionsSchema.php:658
 msgid "تصویر پرومو"
 msgstr ""
 
@@ -1154,7 +1434,11 @@ msgstr ""
 msgid "تضمین اصالت کالا · ارسال به سراسر ایران"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:627 inc/Admin/ThemeOptions/OptionsSchema.php:943
+#: inc/Wallet/Admin/Menu.php:92
+msgid "تطبیق دفتر کل انجام شد؛ هیچ مغایرتی یافت نشد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:733 inc/Admin/ThemeOptions/OptionsSchema.php:1049
 msgid "تعداد"
 msgstr ""
 
@@ -1170,8 +1454,20 @@ msgstr ""
 msgid "تعداد تغییر مسیرهای گیت‌هاب بیش از حد مجاز است."
 msgstr ""
 
+#: inc/Wallet/Rest.php:164 inc/Wallet/Rest.php:200
+msgid "تعداد درخواست‌ها زیاد است. کمی صبر کنید."
+msgstr ""
+
+#: inc/Wallet/Rest.php:179
+msgid "تعداد درخواست‌های حواله زیاد است. چند دقیقه دیگر تلاش کنید."
+msgstr ""
+
 #: assets/js/admin-panel.js:622 assets/js/admin-panel.js:624
 msgid "تعداد ستون‌ها"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:155
+msgid "تعداد سفارش‌های شارژ در انتظار پرداخت شما به حد مجاز رسیده است. لطفاً یکی از آن‌ها را تکمیل کنید یا بعداً تلاش کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:169
@@ -1218,7 +1514,7 @@ msgstr ""
 msgid "تغییرات ذخیره‌نشده‌ای در دسته‌بندی ویژگی‌ها دارید. آیا مطمئن هستید؟"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:875
+#: inc/Admin/ThemeOptions/OptionsSchema.php:981
 msgid "تفاوت‌های چهار مدل را کنار هم ببینید."
 msgstr ""
 
@@ -1234,7 +1530,7 @@ msgstr ""
 msgid "تلفن"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:211 template-parts/service/contact.php:42
+#: inc/Admin/ThemeOptions/OptionsSchema.php:213 template-parts/service/contact.php:42
 msgid "تلفن دفتر فروش"
 msgstr ""
 
@@ -1250,7 +1546,7 @@ msgstr ""
 msgid "تلفن‌ها، ایمیل، نشانی و شبکه‌های اجتماعی."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:251 inc/Navigation/DefaultMegaMenu.php:924 inc/UI/FooterSupport.php:55 inc/UI/FooterSupport.php:56 inc/UI/FooterSupport.php:57 inc/UI/FooterSupport.php:58 inc/UI/paths.php:66 template-parts/service/contact.php:75
+#: inc/Admin/ThemeOptions/OptionsSchema.php:253 inc/Navigation/DefaultMegaMenu.php:924 inc/UI/FooterSupport.php:55 inc/UI/FooterSupport.php:56 inc/UI/FooterSupport.php:57 inc/UI/FooterSupport.php:58 inc/UI/paths.php:66 template-parts/service/contact.php:75
 msgid "تلگرام"
 msgstr ""
 
@@ -1282,11 +1578,11 @@ msgstr ""
 msgid "تماس و ارتباط با ما"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:110 inc/Admin/ThemeOptions/OptionsSchema.php:33
+#: inc/Admin/ThemeOptions/FrameSchema.php:110 inc/Admin/ThemeOptions/OptionsSchema.php:34
 msgid "تماس و شبکه‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:221
+#: inc/Admin/ThemeOptions/OptionsPage.php:229
 msgid "تمام اطلاعات تماس، ساعات کاری و شبکه‌های اجتماعی سایت را در همین بخش ویرایش کنید و یکی از ۵ طرح بخش «پشتیبانی و مشاوره» فوتر را با پیش‌نمایش و کنترل کامل برچسب‌ها و دکمه‌ها انتخاب کنید."
 msgstr ""
 
@@ -1302,19 +1598,23 @@ msgstr ""
 msgid "تمام مک‌بوک‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:181
+#: inc/Admin/ThemeOptions/OptionsSchema.php:183
 msgid "تمامی حقوق برای جم استور محفوظ است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:227
+#: inc/Admin/ThemeOptions/OptionsPage.php:235
 msgid "تمامی فونت‌های فارسی فهرست‌شده (وزیرمتن، لاله‌زار، ساحل، شبنم، صمیم، پرستو، گندم، نوتو کوفی، روبیک، چانگا، بالو، المسیری، مرکزی، نوتو سنس و نوتو نسخ) به‌صورت محلی از خود قالب بارگذاری می‌شوند. همچنین می‌توانید فونت دلخواه خود را با فرمت‌های WOFF2، WOFF، TTF، OTF یا EOT آپلود کنید (فرمت SVG به‌دلیل مسائل امنیتی پذیرفته نمی‌شود)."
+msgstr ""
+
+#: template-parts/wallet/history.php:30
+msgid "تنظیم ادمین"
 msgstr ""
 
 #: assets/js/admin-panel.js:607
 msgid "تنظیم ردیف"
 msgstr ""
 
-#: inc/UI/paths.php:50
+#: inc/UI/paths.php:50 inc/Wallet/Admin/Menu.php:44
 msgid "تنظیمات"
 msgstr ""
 
@@ -1326,11 +1626,11 @@ msgstr ""
 msgid "تنظیمات به‌روزرسانی ذخیره شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:231
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:234
 msgid "تنظیمات تغییر کرده است. صفحه را تازه کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:160
+#: inc/Admin/ThemeOptions/OptionsPage.php:161
 msgid "تنظیمات جم استور"
 msgstr ""
 
@@ -1350,6 +1650,10 @@ msgstr ""
 msgid "تنظیمات نمایشی و مشخصات جم استور"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:44 inc/Wallet/Admin/Menu.php:61 inc/Wallet/Admin/Menu.php:205
+msgid "تنظیمات کیف پول"
+msgstr ""
+
 #: assets/js/admin-panel.js:1467
 msgid "تنظیمی پیدا نشد."
 msgstr ""
@@ -1358,12 +1662,16 @@ msgstr ""
 msgid "تنها %s عدد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:38
+#: inc/Admin/ThemeOptions/OptionsSchema.php:39
 msgid "تنوع و ویژگی محصولات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:987
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1093 inc/Wallet/Admin/LedgerTable.php:38 inc/Wallet/Admin/UserProfile.php:112 inc/Wallet/Notifications.php:288
 msgid "توضیح"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:261
+msgid "توضیح بررسی"
 msgstr ""
 
 #: inc/UI/FooterTrust.php:52
@@ -1374,11 +1682,11 @@ msgstr ""
 msgid "توضیح کوتاه (طرح ۵)"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:75
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:75 inc/Wallet/Gateway.php:42
 msgid "توضیحات"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:234 page-templates/template-categories.php:115 template-parts/catalog/special-offers.php:172 template-parts/service/customer.php:92 template-parts/ui/money.php:11
+#: inc/Catalog/ProductAdapter.php:234 inc/Wallet/Wallet.php:253 page-templates/template-categories.php:115 template-parts/catalog/special-offers.php:172 template-parts/service/customer.php:105 template-parts/ui/money.php:11 template-parts/wallet/overview.php:47 template-parts/wallet/topup.php:56 template-parts/wallet/transfer.php:68
 msgid "تومان"
 msgstr ""
 
@@ -1390,7 +1698,7 @@ msgstr ""
 msgid "تک ناحیه"
 msgstr ""
 
-#: template-parts/service/customer.php:143
+#: template-parts/service/customer.php:156
 msgid "تکمیل و تشکر از خرید"
 msgstr ""
 
@@ -1398,7 +1706,11 @@ msgstr ""
 msgid "تکمیل پرداخت آنلاین"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:128
+#: inc/Wallet/TopUp.php:349
+msgid "تکمیل پرداخت شارژ"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:130
 msgid "تیتانیوم"
 msgstr ""
 
@@ -1410,11 +1722,11 @@ msgstr ""
 msgid "تیر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:111
+#: inc/Admin/ThemeOptions/OptionsSchema.php:113
 msgid "تیره"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:69
+#: inc/Admin/ThemeOptions/OptionsSchema.php:71
 msgid "تیره ساعت"
 msgstr ""
 
@@ -1430,12 +1742,32 @@ msgstr ""
 msgid "ثبت اطلاعات فونت در پایگاه داده ناموفق بود."
 msgstr ""
 
-#: template-parts/service/customer.php:144
+#: inc/Wallet/Refunds.php:35
+msgid "ثبت بازگشت وجه در ووکامرس یا دفتر کل ناموفق بود."
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:339 inc/Wallet/Admin/UserProfile.php:86
+msgid "ثبت تراکنش"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:33
+msgid "ثبت تراکنش دستی کیف پول ناموفق بود."
+msgstr ""
+
+#: template-parts/service/customer.php:157
 msgid "ثبت درخواست"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:19
+msgid "ثبت درخواست حواله کارت‌به‌کارت"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:279
 msgid "ثبت درخواست سفارش"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:395
+msgid "ثبت دلیل رد حواله الزامی است."
 msgstr ""
 
 #: inc/Commerce/Orders.php:288 inc/Commerce/Orders.php:298 inc/Commerce/Orders.php:350 inc/Commerce/Orders.php:406
@@ -1454,7 +1786,7 @@ msgstr ""
 msgid "ثبت سفارش و پیگیری آنلاین"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:40
+#: inc/Admin/ThemeOptions/OptionsSchema.php:41
 msgid "ثبت و پیگیری سفارش"
 msgstr ""
 
@@ -1478,11 +1810,15 @@ msgstr ""
 msgid "جستجو"
 msgstr ""
 
+#: inc/Wallet/Admin/TransfersTable.php:242
+msgid "جستجو (کاربر / موبایل / پیگیری)"
+msgstr ""
+
 #: inc/Admin/MetaBoxes/AttributeGroups.php:708
 msgid "جستجو بر اساس نام یا نامک (مثلاً cpu یا رم)…"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:145
+#: inc/Admin/ThemeOptions/OptionsPage.php:146
 msgid "جستجو در تنظیمات"
 msgstr ""
 
@@ -1494,7 +1830,7 @@ msgstr ""
 msgid "جستجو در مجله"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:451 inc/Navigation/DefaultMegaMenu.php:1032
+#: inc/Admin/ThemeOptions/OptionsSchema.php:557 inc/Navigation/DefaultMegaMenu.php:1032
 msgid "جستجو در محصولات، برندها و دسته‌بندی‌ها…"
 msgstr ""
 
@@ -1502,11 +1838,11 @@ msgstr ""
 msgid "جستجو یا #شناسه…"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:154
+#: inc/Admin/ThemeOptions/OptionsPage.php:155
 msgid "جستجو: Ctrl + K • ذخیره بخش: Ctrl + S"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:454 template-parts/navigation/search-bar.php:16
+#: inc/Admin/ThemeOptions/OptionsSchema.php:560 template-parts/navigation/search-bar.php:16
 msgid "جستجوهای پیشنهادی"
 msgstr ""
 
@@ -1534,7 +1870,11 @@ msgstr ""
 msgid "جستجوی مدل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:20 inc/Admin/ThemeOptions/OptionsSchema.php:163
+#: inc/Wallet/Admin/Menu.php:314
+msgid "جستجوی کاربر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:20 inc/Admin/ThemeOptions/OptionsSchema.php:165
 msgid "جم استور"
 msgstr ""
 
@@ -1550,7 +1890,7 @@ msgstr ""
 msgid "حاشیه‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:295 inc/Navigation/DefaultMegaMenu.php:237 inc/Navigation/DefaultMegaMenu.php:813 woocommerce/archive-product.php:25
+#: inc/Admin/ThemeOptions/OptionsSchema.php:297 inc/Navigation/DefaultMegaMenu.php:237 inc/Navigation/DefaultMegaMenu.php:813 woocommerce/archive-product.php:25
 msgid "حافظه داخلی"
 msgstr ""
 
@@ -1562,7 +1902,11 @@ msgstr ""
 msgid "حافظه و رم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:183
+#: inc/Wallet/Receipts.php:76
+msgid "حجم تصویر رسید باید کمتر از %d مگابایت باشد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:186
 msgid "حجم تنظیمات بیش از حد مجاز است."
 msgstr ""
 
@@ -1586,6 +1930,14 @@ msgstr ""
 msgid "حجم فایل فونت بیشتر از حد مجاز سرور است."
 msgstr ""
 
+#: template-parts/wallet/topup.php:25
+msgid "حداقل %1$s تا %2$s"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:411
+msgid "حداقل مبلغ شارژ (تومان)"
+msgstr ""
+
 #: assets/js/admin-panel.js:1147
 msgid "حداکثر"
 msgstr ""
@@ -1594,7 +1946,7 @@ msgstr ""
 msgid "حداکثر تعداد مجاز هر کالا ۲۰ عدد است"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:820
+#: inc/Admin/ThemeOptions/OptionsSchema.php:926
 msgid "حداکثر تعداد محصول"
 msgstr ""
 
@@ -1604,6 +1956,10 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/CustomFonts.php:488
 msgid "حداکثر حجم مجاز برای هر فایل فونت %s مگابایت است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:441
+msgid "حداکثر حجم مجاز تصویر رسید (مگابایت)"
 msgstr ""
 
 #: assets/js/admin-panel.js:1056
@@ -1618,11 +1974,19 @@ msgstr ""
 msgid "حداکثر عرض سایت"
 msgstr ""
 
+#: inc/Wallet/Refunds.php:195
+msgid "حداکثر قابل بازگشت: %s"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:416
+msgid "حداکثر مبلغ هر شارژ (تومان)"
+msgstr ""
+
 #: page-templates/template-compare.php:10
 msgid "حداکثر ۴ محصول را انتخاب کنید و مشخصات آن‌ها را کنار هم ببینید."
 msgstr ""
 
-#: assets/js/admin-panel.js:133 assets/js/admin-panel.js:152 assets/js/admin-panel.js:215 assets/js/admin-panel.js:530 assets/js/admin-panel.js:572 inc/UI/paths.php:53
+#: assets/js/admin-panel.js:133 assets/js/admin-panel.js:152 assets/js/admin-panel.js:215 assets/js/admin-panel.js:530 assets/js/admin-panel.js:572 inc/UI/paths.php:53 template-parts/wallet/transfer.php:114
 msgid "حذف"
 msgstr ""
 
@@ -1662,6 +2026,10 @@ msgstr ""
 msgid "حذف همه"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:168
+msgid "حساب فعال/ثبت‌شده"
+msgstr ""
+
 #: template-parts/navigation/mobile-drawer.php:23
 msgid "حساب من"
 msgstr ""
@@ -1670,11 +2038,51 @@ msgstr ""
 msgid "حساب کاربری"
 msgstr ""
 
+#: inc/Wallet/Transfers.php:309
+msgid "حساب کاربری مالک این حواله یافت نشد."
+msgstr ""
+
 #: inc/Admin/ThemeOptions/Customization.php:272
 msgid "حساب، سبد، سفارش و ارتباط"
 msgstr ""
 
-#: template-parts/service/customer.php:197
+#: inc/Wallet/Ledger.php:172
+msgid "حواله بانکی"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:227
+msgid "حواله تأیید و مبلغ به کیف پول کاربر واریز شد."
+msgstr ""
+
+#: template-parts/wallet/overview.php:91
+msgid "حواله در حال بررسی دارید:"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:229
+msgid "حواله رد شد و قفل ثبت حواله جدید برای کاربر آزاد گردید."
+msgstr ""
+
+#: inc/Wallet/Notifications.php:100
+msgid "حواله شما تأیید شد"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:126
+msgid "حواله شما تأیید نشد"
+msgstr ""
+
+#: template-parts/wallet/overview.php:115
+msgid "حواله کارت‌به‌کارت"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:181
+msgid "حواله‌های در انتظار بررسی"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:237
+msgid "حواله‌های کیف پول"
+msgstr ""
+
+#: template-parts/service/customer.php:210
 msgid "خالی کردن"
 msgstr ""
 
@@ -1702,7 +2110,7 @@ msgstr ""
 msgid "خانوادهٔ فونت انتخاب‌شده پیدا نشد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:77 inc/Admin/ThemeOptions/OptionsSchema.php:115
+#: inc/Admin/ThemeOptions/Customization.php:77 inc/Admin/ThemeOptions/OptionsSchema.php:117
 msgid "خاکستری"
 msgstr ""
 
@@ -1722,6 +2130,10 @@ msgstr ""
 msgid "خروج از حساب"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:289
+msgid "خروجی CSV"
+msgstr ""
+
 #: template-parts/catalog/product-card.php:156
 msgid "خرید"
 msgstr ""
@@ -1730,7 +2142,7 @@ msgstr ""
 msgid "خرید اقتصادی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:901 template-parts/catalog/choices.php:133
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1007 template-parts/catalog/choices.php:133
 msgid "خرید بر اساس برند"
 msgstr ""
 
@@ -1742,16 +2154,48 @@ msgstr ""
 msgid "خطا"
 msgstr ""
 
+#: inc/Wallet/Receipts.php:104
+msgid "خطا در آماده‌سازی فضای ذخیره امن رسیدها."
+msgstr ""
+
 #: inc/Admin/ThemeOptions/CustomFonts.php:430
 msgid "خطا در آپلود فایل فونت."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:167
+msgid "خطا در ایجاد سفارش شارژ کیف پول."
 msgstr ""
 
 #: inc/Setup/ThemeUpdater.php:414
 msgid "خطا در بررسی"
 msgstr ""
 
+#: inc/Wallet/Ledger.php:412
+msgid "خطا در به‌روزرسانی موجودی کیف پول."
+msgstr ""
+
+#: inc/Wallet/Ledger.php:396
+msgid "خطا در ثبت تراکنش کیف پول."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:366
+msgid "خطا در ثبت شناسه تراکنش روی حواله."
+msgstr ""
+
 #: inc/Admin/MetaBoxes/AttributeGroups.php:215
 msgid "خطا در ذخیره‌سازی تغییرات. لطفاً دوباره تلاش کنید."
+msgstr ""
+
+#: inc/Wallet/Ledger.php:345
+msgid "خطا در قفل کردن حساب کیف پول."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:254
+msgid "خطای فوری: حساب کاربری مالک این سفارش شارژ یافت نشد. لطفاً مبلغ پرداختی را به‌صورت دستی بررسی یا استرداد کنید."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:439
+msgid "خطای فوری: کسر مبلغ %1$s بابت برگشت شارژ از کیف پول ناموفق بود (%2$s). لطفاً به‌صورت دستی بررسی کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:335
@@ -1770,11 +2214,11 @@ msgstr ""
 msgid "خواندن مقاله"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:663
+#: inc/Admin/ThemeOptions/OptionsSchema.php:769
 msgid "خودکار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:810
+#: inc/Admin/ThemeOptions/OptionsSchema.php:916
 msgid "خودکار (محصولات تخفیف‌دار)"
 msgstr ""
 
@@ -1794,16 +2238,20 @@ msgstr ""
 msgid "داریا | Daria"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:20 inc/Admin/ThemeOptions/OptionsPage.php:142
+#: inc/Admin/ThemeOptions/OptionsPage.php:20 inc/Admin/ThemeOptions/OptionsPage.php:143
 msgid "داشبورد جم استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:187
+#: inc/Admin/ThemeOptions/OptionsPage.php:188
 msgid "دانلود پشتیبان JSON"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Swatches.php:66
 msgid "دایره"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:151
+msgid "در %d کیف پول مغایرت زنجیره HMAC یا موجودی شناسایی شده و به‌صورت خودکار مسدود شده‌اند."
 msgstr ""
 
 #: inc/Commerce/Orders.php:50
@@ -1848,8 +2296,24 @@ msgstr ""
 msgid "در حال بازنشانی…"
 msgstr ""
 
+#: inc/Wallet/Admin/TransfersTable.php:73 inc/Wallet/Transfers.php:21
+msgid "در حال بررسی"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:15
+msgid "در حال بررسی توسط تیم مالی"
+msgstr ""
+
 #: template-parts/ui/empty-state.php:4
 msgid "در حال حاضر محتوایی برای نمایش وجود ندارد."
+msgstr ""
+
+#: template-parts/wallet/topup.php:86
+msgid "در حال حاضر هیچ درگاه پرداخت آنلاین فعالی برای شارژ تنظیم نشده است."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:116
+msgid "در حال حاضر هیچ درگاه پرداخت آنلاینی برای شارژ فعال نیست."
 msgstr ""
 
 #: assets/js/admin-panel.js:1496 assets/js/admin-panel.js:1497
@@ -1872,7 +2336,7 @@ msgstr ""
 msgid "در دسته:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:203
+#: inc/Admin/ThemeOptions/OptionsPage.php:204
 msgid "در محصولات ← ویژگی‌ها، پیکربندی مقادیر را باز کنید و رنگ یا تصویر هر مقدار را ثبت کنید. برای ویژگی محلی، نمونه‌ها را داخل ویرایش محصول تعریف کنید. قیمت، موجودی و تصویر هر ترکیب از بخش متغیرهای ووکامرس خوانده می‌شود. در حالت استعلام از سرور، موجودی پس از تکمیل انتخاب‌ها بررسی می‌شود."
 msgstr ""
 
@@ -1884,11 +2348,11 @@ msgstr ""
 msgid "درباره"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:174
+#: inc/Admin/ThemeOptions/OptionsSchema.php:176
 msgid "درباره فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:221
+#: inc/Admin/ThemeOptions/OptionsPage.php:229
 msgid "درباره فروشگاه و کپی‌رایت"
 msgstr ""
 
@@ -1904,7 +2368,7 @@ msgstr ""
 msgid "درخشش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:347
+#: inc/Admin/ThemeOptions/OptionsSchema.php:349
 msgid "درخواست استعلام و تأیید تلفنی"
 msgstr ""
 
@@ -1912,11 +2376,31 @@ msgstr ""
 msgid "درخواست تکراری است"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:364
+#: inc/Wallet/Admin/Menu.php:88
+msgid "درخواست حواله تأیید و مبلغ به کیف پول کاربر واریز شد."
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:89
+msgid "درخواست حواله رد شد و قفل کاربر آزاد گردید."
+msgstr ""
+
+#: template-parts/wallet/status-card.php:11
+msgid "درخواست حواله شماره #"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:103
+msgid "درخواست حواله شماره #%1$d به مبلغ %2$s تأیید و به کیف پول شما واریز شد."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:276
+msgid "درخواست حواله نامعتبر است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:366
 msgid "درخواست شما با موفقیت ثبت شد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:322
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:325
 msgid "درخواست نامعتبر است."
 msgstr ""
 
@@ -1924,20 +2408,32 @@ msgstr ""
 msgid "درخواست ناموفق بود. صفحه را تازه کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:159
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:162
 msgid "درخواست یا فایل نامعتبر است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:188 inc/Admin/ThemeOptions/OptionsPage.php:188
+#: inc/Admin/ThemeOptions/OptionsPage.php:211 inc/Wallet/Admin/Menu.php:41 inc/Wallet/Admin/Menu.php:41
+msgid "درخواست‌های حواله"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:222
+msgid "درخواست‌های حواله کارت‌به‌کارت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:189 inc/Admin/ThemeOptions/OptionsPage.php:189
 msgid "درون‌ریزی JSON"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:190
+#: inc/Admin/ThemeOptions/OptionsPage.php:191
 msgid "درون‌ریزی منو و مگامنو پیش‌فرض"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:216
+#: inc/Admin/ThemeOptions/OptionsPage.php:224
 msgid "درون‌ریزی منو و مگامنو پیش‌فرض (مطابق رفرنس)"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:173
+msgid "درگاه + حواله‌های تأییدشده"
 msgstr ""
 
 #: inc/UI/FooterTrust.php:103
@@ -1956,11 +2452,15 @@ msgstr ""
 msgid "دسترسی غیرمجاز"
 msgstr ""
 
+#: inc/Wallet/Admin/Export.php:44 inc/Wallet/Admin/Menu.php:110 inc/Wallet/Admin/Menu.php:226 inc/Wallet/Admin/Menu.php:281 inc/Wallet/Admin/Menu.php:304 inc/Wallet/Admin/Menu.php:351 inc/Wallet/Admin/Menu.php:376 inc/Wallet/Admin/Menu.php:420 inc/Wallet/Admin/Menu.php:440 inc/Wallet/Refunds.php:222
+msgid "دسترسی مجاز نیست."
+msgstr ""
+
 #: inc/Staff/Owner.php:26
 msgid "دسترسی ویژه مالک"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/AttributeGroups.php:197 inc/Admin/ThemeOptions/OptionsSchema.php:408 inc/Admin/ThemeOptions/OptionsSchema.php:643 inc/Admin/ThemeOptions/OptionsSchema.php:753 inc/Admin/ThemeOptions/OptionsSchema.php:918 page-templates/template-compare.php:34
+#: inc/Admin/MetaBoxes/AttributeGroups.php:197 inc/Admin/ThemeOptions/OptionsSchema.php:514 inc/Admin/ThemeOptions/OptionsSchema.php:749 inc/Admin/ThemeOptions/OptionsSchema.php:859 inc/Admin/ThemeOptions/OptionsSchema.php:1024 page-templates/template-compare.php:34
 msgid "دسته"
 msgstr ""
 
@@ -1972,15 +2472,15 @@ msgstr ""
 msgid "دسته فعال"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:327
+#: inc/Admin/ThemeOptions/OptionsSchema.php:329
 msgid "دسته لیست قیمت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:531 inc/Admin/ThemeOptions/OptionsSchema.php:909
+#: inc/Admin/ThemeOptions/OptionsSchema.php:637 inc/Admin/ThemeOptions/OptionsSchema.php:1015
 msgid "دسته مادر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:948
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1054
 msgid "دسته نوشته‌ها"
 msgstr ""
 
@@ -2024,7 +2524,7 @@ msgstr ""
 msgid "دسته‌بندی ویژگی‌های محصولات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:422 inc/Navigation/Shell.php:48 inc/Navigation/Shell.php:192 template-parts/navigation/desktop-megamenu.php:9 template-parts/navigation/desktop-megamenu.php:13
+#: inc/Admin/ThemeOptions/OptionsSchema.php:528 inc/Navigation/Shell.php:48 inc/Navigation/Shell.php:192 template-parts/navigation/desktop-megamenu.php:9 template-parts/navigation/desktop-megamenu.php:13
 msgid "دسته‌بندی کالاها"
 msgstr ""
 
@@ -2032,11 +2532,11 @@ msgstr ""
 msgid "دسته‌بندی‌های پرطرفدار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:520
+#: inc/Admin/ThemeOptions/OptionsSchema.php:626
 msgid "دسته‌های اصلی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:743
+#: inc/Admin/ThemeOptions/OptionsSchema.php:849
 msgid "دسته‌های سریع"
 msgstr ""
 
@@ -2048,12 +2548,20 @@ msgstr ""
 msgid "دستگاه هدف چیدمان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:664
+#: inc/Admin/ThemeOptions/OptionsSchema.php:770
 msgid "دستی"
 msgstr ""
 
 #: assets/js/admin-panel.js:297 assets/js/admin-panel.js:670 inc/Admin/ThemeOptions/FrameSchema.php:519
 msgid "دسکتاپ"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:42
+msgid "دفتر تراکنش‌ها"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:287
+msgid "دفتر تراکنش‌های کیف پول"
 msgstr ""
 
 #: inc/UI/FooterSupport.php:326
@@ -2068,19 +2576,43 @@ msgstr ""
 msgid "دفتر فروش: ۰۳۱۳-۲۲۴۵۵۰۰"
 msgstr ""
 
+#: template-parts/wallet/overview.php:75
+msgid "دفتر کل ضدتکرار و رمزنگاری‌شده"
+msgstr ""
+
 #: single.php:57
 msgid "دقیقه مطالعه"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:336
+msgid "دلیل (اجباری — در لاگ کارکنان ثبت می‌شود):"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:77
+msgid "دلیل (اجباری)"
+msgstr ""
+
+#: inc/Wallet/Refunds.php:201
+msgid "دلیل بازگشت (اجباری)"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:257
+msgid "دلیل رد درخواست (اجباری — به کاربر نمایش داده می‌شود):"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:131
+msgid "دلیل:"
 msgstr ""
 
 #: assets/js/admin-panel.js:236
 msgid "دو ناحیه راست و چپ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:153
+#: inc/Admin/ThemeOptions/OptionsSchema.php:155
 msgid "دوربین"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:677
+#: inc/Admin/ThemeOptions/OptionsSchema.php:783
 msgid "دوربین ۴۸ مگاپیکسلی، نمایشگر ۶٫۹ اینچی"
 msgstr ""
 
@@ -2132,11 +2664,15 @@ msgstr ""
 msgid "ذخیره انجام نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:234
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:237
 msgid "ذخیره انجام نشد."
 msgstr ""
 
-#: inc/Admin/MetaBoxes/AttributeGroups.php:213 inc/Admin/MetaBoxes/AttributeGroups.php:688 inc/Admin/ThemeOptions/OptionsPage.php:231
+#: inc/Wallet/Receipts.php:120
+msgid "ذخیره تصویر رسید ناموفق بود."
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:213 inc/Admin/MetaBoxes/AttributeGroups.php:688 inc/Admin/ThemeOptions/OptionsPage.php:239
 msgid "ذخیره تغییرات"
 msgstr ""
 
@@ -2144,11 +2680,15 @@ msgstr ""
 msgid "ذخیره تنظیمات به‌روزرسانی"
 msgstr ""
 
+#: template-parts/wallet/transfer.php:106
+msgid "ذخیره در فضای خصوصی با حذف متادیتای تصویر (EXIF)"
+msgstr ""
+
 #: inc/Admin/MetaBoxes/AttributeGroups.php:484
 msgid "ذخیره در پایگاه داده تأیید نشد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:203
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:206
 msgid "ذخیره دیگری در جریان است."
 msgstr ""
 
@@ -2160,7 +2700,7 @@ msgstr ""
 msgid "ذخیره شد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:157
+#: inc/Admin/ThemeOptions/OptionsPage.php:158
 msgid "ذخیره همه تغییرات"
 msgstr ""
 
@@ -2192,11 +2732,15 @@ msgstr ""
 msgid "راست‌چپ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:352 inc/Navigation/DefaultMegaMenu.php:317 inc/Navigation/DefaultMegaMenu.php:695 inc/Navigation/DefaultMegaMenu.php:861
+#: inc/Admin/ThemeOptions/OptionsSchema.php:436
+msgid "راهنمای حواله کارت‌به‌کارت"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:354 inc/Navigation/DefaultMegaMenu.php:317 inc/Navigation/DefaultMegaMenu.php:695 inc/Navigation/DefaultMegaMenu.php:861
 msgid "راهنمای خرید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:367
+#: inc/Admin/ThemeOptions/OptionsSchema.php:369
 msgid "راهنمای پیگیری"
 msgstr ""
 
@@ -2204,7 +2748,7 @@ msgstr ""
 msgid "راهنمای گزینه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:972
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1078
 msgid "راهنمایی قبل از خرید"
 msgstr ""
 
@@ -2216,7 +2760,27 @@ msgstr ""
 msgid "راه‌های ارتباطی و مقصدهای شبکه‌های اجتماعی در سربرگ و پاورقی استفاده می‌شوند."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:464
+#: inc/Wallet/Admin/TransfersTable.php:210
+msgid "رد"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:256
+msgid "رد درخواست حواله"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:125
+msgid "رد درخواست حواله کیف پول"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:260
+msgid "رد درخواست و آزادسازی قفل"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:75 inc/Wallet/Transfers.php:23
+msgid "ردشده"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:570
 msgid "ردمی نوت"
 msgstr ""
 
@@ -2224,7 +2788,7 @@ msgstr ""
 msgid "ردیف"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:331
+#: inc/Admin/ThemeOptions/OptionsSchema.php:333
 msgid "ردیف در صفحه"
 msgstr ""
 
@@ -2232,15 +2796,43 @@ msgstr ""
 msgid "رسانه وردپرس"
 msgstr ""
 
+#: inc/Wallet/Admin/TransfersTable.php:38 inc/Wallet/Admin/TransfersTable.php:190
+msgid "رسید"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:44 template-parts/wallet/status-card.php:48
+msgid "رسید ارسالی"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:184
+msgid "رسید تکراری"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:51
+msgid "رسید خصوصی"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:63
+msgid "رفتن به زبانه کیف پول در تنظیمات قالب"
+msgstr ""
+
 #: inc/Setup/ThemeUpdater.php:433
 msgid "رفتن به صفحهٔ به‌روزرسانی وردپرس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:224
+#: inc/Admin/ThemeOptions/OptionsPage.php:232
 msgid "رفتن به فونت و تایپوگرافی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:301 woocommerce/archive-product.php:26
+#: inc/Wallet/Admin/BalancesTable.php:146
+msgid "رفع مسدودی"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:96
+msgid "رفع مسدودی کیف پول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:303 woocommerce/archive-product.php:26
 msgid "رم"
 msgstr ""
 
@@ -2276,11 +2868,11 @@ msgstr ""
 msgid "رنگ متن و لینک‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:556
+#: inc/Admin/ThemeOptions/OptionsSchema.php:662
 msgid "رنگ پرومو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:307
+#: inc/Admin/ThemeOptions/OptionsSchema.php:309
 msgid "رنگ‌بندی"
 msgstr ""
 
@@ -2292,7 +2884,7 @@ msgstr ""
 msgid "رنگ‌ها • در صورت خالی بودن از ویژگی رنگ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:116
+#: inc/Admin/ThemeOptions/OptionsPage.php:117
 msgid "رنگ‌ها، فاصله‌ها، گوشه‌ها و اجزای نمایشی قالب را تغییر دهید."
 msgstr ""
 
@@ -2316,7 +2908,7 @@ msgstr ""
 msgid "روبیک"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:265 inc/Navigation/DefaultMegaMenu.php:927 inc/UI/FooterSupport.php:82 inc/UI/FooterSupport.php:83 inc/UI/FooterSupport.php:84 inc/UI/FooterSupport.php:85 inc/UI/paths.php:69 template-parts/service/contact.php:78
+#: inc/Admin/ThemeOptions/OptionsSchema.php:267 inc/Navigation/DefaultMegaMenu.php:927 inc/UI/FooterSupport.php:82 inc/UI/FooterSupport.php:83 inc/UI/FooterSupport.php:84 inc/UI/FooterSupport.php:85 inc/UI/paths.php:69 template-parts/service/contact.php:78
 msgid "روبیکا"
 msgstr ""
 
@@ -2324,7 +2916,7 @@ msgstr ""
 msgid "روبیکا جم استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:343
+#: inc/Admin/ThemeOptions/OptionsSchema.php:345
 msgid "روش ثبت سفارش"
 msgstr ""
 
@@ -2332,11 +2924,15 @@ msgstr ""
 msgid "روش ثبت سفارش و پیام‌های راهنمای خرید و پیگیری را مدیریت کنید."
 msgstr ""
 
+#: template-parts/wallet/transfer.php:32
+msgid "روش شارژ کارت‌به‌کارت در حال حاضر فعال نیست."
+msgstr ""
+
 #: inc/Admin/MetaBoxes/ProductMetaBox.php:19
 msgid "روش فروش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:659
+#: inc/Admin/ThemeOptions/OptionsSchema.php:765
 msgid "روش نمایش"
 msgstr ""
 
@@ -2344,7 +2940,7 @@ msgstr ""
 msgid "روند"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:866
+#: inc/Admin/ThemeOptions/OptionsSchema.php:972
 msgid "ریل اول"
 msgstr ""
 
@@ -2352,7 +2948,7 @@ msgstr ""
 msgid "ریل اول صفحه اصلی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:926
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1032
 msgid "ریل دوم"
 msgstr ""
 
@@ -2360,7 +2956,7 @@ msgstr ""
 msgid "ریل دوم صفحه اصلی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:126
+#: inc/Admin/ThemeOptions/OptionsSchema.php:128
 msgid "زرد"
 msgstr ""
 
@@ -2368,7 +2964,7 @@ msgstr ""
 msgid "زمان باقی‌مانده تا پایان پیشنهاد ویژه"
 msgstr ""
 
-#: template-parts/service/customer.php:337
+#: template-parts/service/customer.php:350
 msgid "زمان تحویل دلخواه یا توضیحات ویژه…"
 msgstr ""
 
@@ -2376,11 +2972,15 @@ msgstr ""
 msgid "زمان مطالعه (دقیقه) • خالی برای محاسبه خودکار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:840
+#: inc/Wallet/Admin/TransfersTable.php:39 template-parts/wallet/status-card.php:39
+msgid "زمان واریز (شمسی)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:946
 msgid "زمان پایان شمارنده (مثال: 2026-12-31 23:59)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:122
+#: inc/Admin/ThemeOptions/OptionsSchema.php:124
 msgid "زیتونی"
 msgstr ""
 
@@ -2388,11 +2988,11 @@ msgstr ""
 msgid "زیر هدر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:600 inc/Admin/ThemeOptions/OptionsSchema.php:792
+#: inc/Admin/ThemeOptions/OptionsSchema.php:706 inc/Admin/ThemeOptions/OptionsSchema.php:898
 msgid "زیرعنوان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:157
+#: inc/Admin/ThemeOptions/OptionsSchema.php:159
 msgid "زیرعنوان مجله"
 msgstr ""
 
@@ -2412,7 +3012,7 @@ msgstr ""
 msgid "ساخت/تکمیل برگه‌های سیستمی قالب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:163
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:166
 msgid "ساختار داده‌ها معتبر نیست."
 msgstr ""
 
@@ -2420,7 +3020,7 @@ msgstr ""
 msgid "ساختار دسته‌بندی‌ها معتبر نیست."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:199
+#: inc/Admin/ThemeOptions/OptionsPage.php:200
 msgid "سازنده ردیفی جدید است: برای هر دستگاه ردیف بسازید، چیدمان هر ردیف (تک‌ناحیه، راست‌چپ، سه‌ناحیه یا ستون‌ها) را انتخاب کنید و اجزا را بین ناحیه‌ها بکشید. پیش‌نمایش زنده دقیقاً خروجی سایت را نشان می‌دهد؛ با کلیک روی هر جزء یا ردیف، تنظیماتش در پنل کنار کانوس باز می‌شود و اجزای استفاده‌نشده در کتابخانه می‌مانند."
 msgstr ""
 
@@ -2436,7 +3036,7 @@ msgstr ""
 msgid "ساعات کار و نشانی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:231
+#: inc/Admin/ThemeOptions/OptionsSchema.php:233
 msgid "ساعات کاری"
 msgstr ""
 
@@ -2452,11 +3052,11 @@ msgstr ""
 msgid "ساعت هواوی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:735 inc/Navigation/DefaultMegaMenu.php:130 inc/Navigation/DefaultMegaMenu.php:158 inc/Navigation/DefaultMegaMenu.php:753 inc/Navigation/DefaultMegaMenu.php:769 template-parts/catalog/choices.php:37
+#: inc/Admin/ThemeOptions/OptionsSchema.php:841 inc/Navigation/DefaultMegaMenu.php:130 inc/Navigation/DefaultMegaMenu.php:158 inc/Navigation/DefaultMegaMenu.php:753 inc/Navigation/DefaultMegaMenu.php:769 template-parts/catalog/choices.php:37
 msgid "ساعت هوشمند"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:463
+#: inc/Admin/ThemeOptions/OptionsSchema.php:569
 msgid "سامسونگ A56"
 msgstr ""
 
@@ -2508,7 +3108,7 @@ msgstr ""
 msgid "سبدخرید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:75 inc/Admin/ThemeOptions/OptionsSchema.php:121
+#: inc/Admin/ThemeOptions/OptionsSchema.php:77 inc/Admin/ThemeOptions/OptionsSchema.php:123
 msgid "سبز"
 msgstr ""
 
@@ -2540,7 +3140,7 @@ msgstr ""
 msgid "ستون‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:522 inc/Admin/ThemeOptions/OptionsSchema.php:535
+#: inc/Admin/ThemeOptions/OptionsSchema.php:628 inc/Admin/ThemeOptions/OptionsSchema.php:641
 msgid "ستون‌های دستی"
 msgstr ""
 
@@ -2548,7 +3148,7 @@ msgstr ""
 msgid "ستون‌های هم‌اندازه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:153
+#: inc/Admin/ThemeOptions/OptionsSchema.php:155
 msgid "سخت‌افزار و حافظه"
 msgstr ""
 
@@ -2560,7 +3160,7 @@ msgstr ""
 msgid "سرفصل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:110
+#: inc/Admin/ThemeOptions/OptionsSchema.php:112
 msgid "سرمه‌ای"
 msgstr ""
 
@@ -2572,12 +3172,28 @@ msgstr ""
 msgid "سطوح روشن"
 msgstr ""
 
+#: template-parts/wallet/history.php:54 template-parts/wallet/overview.php:152
+msgid "سفارش #"
+msgstr ""
+
 #: inc/Commerce/Orders.php:414
 msgid "سفارش بدون مبلغ قابل پرداخت امکان تکمیل ندارد."
 msgstr ""
 
+#: inc/Wallet/Gateway.php:192
+msgid "سفارش به مبلغ %1$s از کیف پول جم پرداخت شد (شناسه تراکنش #%2$d)."
+msgstr ""
+
 #: inc/Commerce/Orders.php:1114
 msgid "سفارش ثبت نشد"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:467
+msgid "سفارش شارژ کیف پول به دلیل عدم پرداخت در ۲۴ ساعت لغو شد."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:348
+msgid "سفارش شارژ کیف پول هنوز پرداخت نشده است. تا زمان تکمیل پرداخت در درگاه، موجودی افزایش نمی‌یابد."
 msgstr ""
 
 #: inc/Commerce/Orders.php:470
@@ -2588,11 +3204,23 @@ msgstr ""
 msgid "سفارش شما ثبت شده اما هنوز پرداخت نشده است. برای نهایی شدن سفارش، پرداخت آنلاین را تکمیل کنید."
 msgstr ""
 
+#: inc/Wallet/Refunds.php:104
+msgid "سفارش لغو شد و مبلغ %1$s به‌صورت خودکار به کیف پول مشتری بازگردانده شد (تراکنش #%2$d)."
+msgstr ""
+
+#: inc/Wallet/Refunds.php:229
+msgid "سفارش معتبر نیست."
+msgstr ""
+
 #: inc/Commerce/Orders.php:912
 msgid "سفارش یافت نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:444
+#: inc/Wallet/Gateway.php:131 inc/Wallet/Gateway.php:214
+msgid "سفارش یافت نشد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:550
 msgid "سفارشی"
 msgstr ""
 
@@ -2600,11 +3228,23 @@ msgstr ""
 msgid "سفارش‌های من"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:127
+#: inc/Admin/ThemeOptions/OptionsSchema.php:129
 msgid "سفید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:849
+#: template-parts/wallet/topup.php:49
+msgid "سقف روزانه: %s"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:421
+msgid "سقف شارژ روزانه هر کاربر (تومان — ۰ یعنی نامحدود)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:478
+msgid "سقف مبلغ تعدیل دستی نیازمند تأیید مالک در بله (تومان — ۰ غیرفعال)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:955
 msgid "سقف نوار پیشرفت موجودی انبار"
 msgstr ""
 
@@ -2628,11 +3268,107 @@ msgstr ""
 msgid "سیم مکمل شارژر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:73
+#: inc/Wallet/Admin/BalancesTable.php:145
+msgid "شارژ / کسر"
+msgstr ""
+
+#: inc/Wallet/Ledger.php:171 template-parts/wallet/overview.php:111
+msgid "شارژ آنلاین"
+msgstr ""
+
+#: template-parts/wallet/overview.php:63
+msgid "شارژ آنلاین با درگاه"
+msgstr ""
+
+#: template-parts/wallet/topup.php:33
+msgid "شارژ آنلاین با درگاه در حال حاضر غیرفعال است (یا فروشگاه در حالت استعلام تلفنی قرار دارد)."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:284
+msgid "شارژ آنلاین کیف پول (سفارش #%d)"
+msgstr ""
+
+#: template-parts/wallet/topup.php:20
+msgid "شارژ آنلاین کیف پول با درگاه بانکی"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:69
+msgid "شارژ آنلاین کیف پول به مبلغ %1$s (سفارش #%2$d) با موفقیت انجام شد."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:99
+msgid "شارژ آنلاین کیف پول در حال حاضر غیرفعال است."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:115
+msgid "شارژ آنلاین، حواله کارت‌به‌کارت، کارت‌های بانکی مقصد، سقف‌ها و اعلان‌های کیف پول جم را مدیریت کنید."
+msgstr ""
+
+#: inc/Wallet/Ledger.php:176
+msgid "شارژ ادمین"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:171
+msgid "شارژ امروز"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:176
+msgid "شارژ این ماه"
+msgstr ""
+
+#: template-parts/wallet/overview.php:69
+msgid "شارژ با حواله کارت‌به‌کارت"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:159
+msgid "شارژ با حواله کارت‌به‌کارت در حال حاضر غیرفعال است."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:323
+msgid "شارژ حواله کارت‌به‌کارت #%1$d (پیگیری %2$s)"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:321
+msgid "شارژ حواله کارت‌به‌کارت #%1$d (پیگیری %2$s) — %3$s"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:73
+msgid "شارژ دستی (+)"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:65
+msgid "شارژ موفق کیف پول"
+msgstr ""
+
+#: inc/Wallet/Wallet.php:317
+msgid "شارژ کیف پول (یا انتخاب درگاه بانکی)"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:138
+msgid "شارژ کیف پول با موجودی کیف پول مجاز نیست."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:299
+msgid "شارژ کیف پول با موفقیت تکمیل شد."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:172
+msgid "شارژ کیف پول جم استور"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:69
+msgid "شارژ یا کسر دستی"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:327
+msgid "شارژ یا کسر دستی کیف پول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:75
 msgid "شارژر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:825
+#: inc/Admin/ThemeOptions/OptionsSchema.php:931
 msgid "شامل محصولات تخفیف‌دار ناموجود"
 msgstr ""
 
@@ -2656,11 +3392,11 @@ msgstr ""
 msgid "شبکه‌های اجتماعی و پیام‌رسان‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:967
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1073
 msgid "شرایط گارانتی و بازگشت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:699 inc/Admin/ThemeOptions/OptionsSchema.php:876
+#: inc/Admin/ThemeOptions/OptionsSchema.php:805 inc/Admin/ThemeOptions/OptionsSchema.php:982
 msgid "شروع مقایسه"
 msgstr ""
 
@@ -2680,11 +3416,19 @@ msgstr ""
 msgid "شما دسترسی لازم برای مدیریت دسته‌بندی ویژگی‌ها را ندارید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:835
+#: inc/Wallet/Transfers.php:168 inc/Wallet/Transfers.php:255
+msgid "شما یک درخواست حواله در حال بررسی دارید. تا پایان بررسی امکان ثبت حواله جدید وجود ندارد."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:941
 msgid "شمارنده روزانه تا پایان شب (وقتی زمان پایان خالی است)"
 msgstr ""
 
-#: inc/Commerce/Orders.php:603 inc/Commerce/Orders.php:623 inc/Commerce/Orders.php:773 inc/Commerce/Orders.php:788 template-parts/service/customer.php:128 template-parts/service/customer.php:291
+#: inc/Admin/ThemeOptions/OptionsSchema.php:466
+msgid "شماره شبا (اختیاری — با IR)"
+msgstr ""
+
+#: inc/Commerce/Orders.php:603 inc/Commerce/Orders.php:623 inc/Commerce/Orders.php:773 inc/Commerce/Orders.php:788 template-parts/service/customer.php:141 template-parts/service/customer.php:304
 msgid "شماره موبایل"
 msgstr ""
 
@@ -2696,15 +3440,39 @@ msgstr ""
 msgid "شماره موبایل ۱۱ رقمی معتبر وارد کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:156
+#: inc/Wallet/Admin/TransfersTable.php:37 inc/Wallet/Notifications.php:241
+msgid "شماره پیگیری"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:74
+msgid "شماره پیگیری / ارجاع بانکی"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:37
+msgid "شماره پیگیری بانکی"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:207
+msgid "شماره پیگیری بانکی معتبر (حداقل ۴ کاراکتر) وارد کنید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:461
+msgid "شماره کارت ۱۶ رقمی"
+msgstr ""
+
+#: assets/js/admin-panel.js:156 inc/Wallet/Admin/LedgerTable.php:33 inc/Wallet/Admin/TransfersTable.php:34
 msgid "شناسه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:233 template-parts/service/contact.php:152
+#: inc/Wallet/Admin/LedgerTable.php:146
+msgid "شناسه کاربر"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:235 template-parts/service/contact.php:152
 msgid "شنبه تا پنج‌شنبه، ساعت ۱۰:۰۰ تا ۲۰:۰۰ (به‌جز تعطیلات رسمی)"
 msgstr ""
 
-#: template-parts/service/customer.php:324
+#: template-parts/service/customer.php:337
 msgid "شهر"
 msgstr ""
 
@@ -2724,11 +3492,19 @@ msgstr ""
 msgid "شیائومی کارکرده"
 msgstr ""
 
+#: template-parts/wallet/transfer.php:57
+msgid "صاحب حساب:"
+msgstr ""
+
 #: inc/Navigation/DefaultMegaMenu.php:137 inc/Navigation/DefaultMegaMenu.php:760
 msgid "صدا و موسیقی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:329 inc/Admin/ThemeOptions/OptionsSchema.php:37
+#: inc/Wallet/Admin/Menu.php:188
+msgid "صف بررسی خالی است"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/Customization.php:329 inc/Admin/ThemeOptions/OptionsSchema.php:38
 msgid "صفحه اصلی"
 msgstr ""
 
@@ -2752,7 +3528,7 @@ msgstr ""
 msgid "صفحه پیدا نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:153
+#: inc/Admin/ThemeOptions/OptionsSchema.php:155
 msgid "صفحه‌نمایش و طراحی"
 msgstr ""
 
@@ -2760,7 +3536,7 @@ msgstr ""
 msgid "صمیم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:120
+#: inc/Admin/ThemeOptions/OptionsSchema.php:122
 msgid "صورتی"
 msgstr ""
 
@@ -2776,11 +3552,11 @@ msgstr ""
 msgid "ضمانت اصالت و رجیستری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:966
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1072
 msgid "ضمانت اصالت کالا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:192
+#: inc/Admin/ThemeOptions/OptionsPage.php:193
 msgid "طراحی برگه با المنتور"
 msgstr ""
 
@@ -2808,7 +3584,7 @@ msgstr ""
 msgid "طرح نمایشی ستون پشتیبانی فوتر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:269
+#: inc/Admin/ThemeOptions/OptionsSchema.php:271
 msgid "طرح و تنظیمات بخش «پشتیبانی و مشاوره» فوتر"
 msgstr ""
 
@@ -2868,11 +3644,11 @@ msgstr ""
 msgid "طرح ۵ — کپسولی مدرن + ساعات کاری + کپی + داک شبکه‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:123
+#: inc/Admin/ThemeOptions/OptionsSchema.php:125
 msgid "طلایی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:114
+#: inc/Admin/ThemeOptions/OptionsSchema.php:116
 msgid "طوسی"
 msgstr ""
 
@@ -2880,7 +3656,7 @@ msgstr ""
 msgid "طول یکی از فیلدهای تکمیلی بیش از حد مجاز است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:42
+#: inc/Admin/ThemeOptions/OptionsSchema.php:44
 msgid "ظاهر و چیدمان"
 msgstr ""
 
@@ -2888,7 +3664,7 @@ msgstr ""
 msgid "ظاهر گزینه‌های متغیر محصول و نگاشت ویژگی‌ها را مشخص کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:471
+#: inc/Admin/ThemeOptions/OptionsSchema.php:577
 msgid "عبارت جستجو"
 msgstr ""
 
@@ -2896,15 +3672,15 @@ msgstr ""
 msgid "عدد صحیح بین ۱ تا ۵۰۰ وارد کنید."
 msgstr ""
 
-#: template-parts/service/customer.php:250
+#: template-parts/service/customer.php:263
 msgid "عضویت"
 msgstr ""
 
-#: template-parts/service/customer.php:219
+#: template-parts/service/customer.php:232
 msgid "عضویت سریع"
 msgstr ""
 
-#: template-parts/service/customer.php:250
+#: template-parts/service/customer.php:263
 msgid "عضویت و ادامه ثبت سفارش"
 msgstr ""
 
@@ -2920,6 +3696,14 @@ msgstr ""
 msgid "علاقه‌مندی‌ها با شمارنده."
 msgstr ""
 
+#: inc/Wallet/Admin/BalancesTable.php:38 inc/Wallet/Admin/TransfersTable.php:41
+msgid "عملیات"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:231
+msgid "عملیات انجام نشد. ورودی‌ها و دلیل رد را بررسی کنید."
+msgstr ""
+
 #: inc/Admin/ThemeOptions/CustomFonts.php:616 inc/Admin/ThemeOptions/CustomFonts.php:664 inc/Admin/ThemeOptions/CustomFonts.php:720 inc/Admin/ThemeOptions/CustomFonts.php:787
 msgid "عملیات دیگری روی فونت‌ها در جریان است."
 msgstr ""
@@ -2928,7 +3712,7 @@ msgstr ""
 msgid "عملیات دیگری روی فونت‌ها در جریان است. لحظه‌ای بعد تلاش کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:326
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:329
 msgid "عملیات فونت ناموفق بود."
 msgstr ""
 
@@ -2936,7 +3720,7 @@ msgstr ""
 msgid "عملیات متوقف شد. مالک باید پیام بله را بررسی کند؛ پس از تأیید، همین عملیات را در همین نشست تکرار کنید. در صورت نبود پیام، اتصال و تنظیمات مالک را بررسی کنید."
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:117 inc/Admin/ThemeOptions/Customization.php:342 inc/Admin/ThemeOptions/OptionsSchema.php:406 inc/Admin/ThemeOptions/OptionsSchema.php:470 inc/Admin/ThemeOptions/OptionsSchema.php:582 inc/Admin/ThemeOptions/OptionsSchema.php:599 inc/Admin/ThemeOptions/OptionsSchema.php:613 inc/Admin/ThemeOptions/OptionsSchema.php:751 inc/Admin/ThemeOptions/OptionsSchema.php:938 inc/Admin/ThemeOptions/OptionsSchema.php:986
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:117 inc/Admin/ThemeOptions/Customization.php:342 inc/Admin/ThemeOptions/OptionsSchema.php:512 inc/Admin/ThemeOptions/OptionsSchema.php:576 inc/Admin/ThemeOptions/OptionsSchema.php:688 inc/Admin/ThemeOptions/OptionsSchema.php:705 inc/Admin/ThemeOptions/OptionsSchema.php:719 inc/Admin/ThemeOptions/OptionsSchema.php:857 inc/Admin/ThemeOptions/OptionsSchema.php:1044 inc/Admin/ThemeOptions/OptionsSchema.php:1092
 msgid "عنوان"
 msgstr ""
 
@@ -2944,7 +3728,7 @@ msgstr ""
 msgid "عنوان اصلی (طرح ۳)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:787
+#: inc/Admin/ThemeOptions/OptionsSchema.php:893
 msgid "عنوان بخش"
 msgstr ""
 
@@ -2952,15 +3736,19 @@ msgstr ""
 msgid "عنوان برگه‌های معمولی"
 msgstr ""
 
+#: inc/Wallet/Gateway.php:37
+msgid "عنوان درگاه"
+msgstr ""
+
 #: inc/UI/FooterTrust.php:108
 msgid "عنوان درگاه (مثال: پرداخت کاملاً ایمن با زرین‌پال)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:510
+#: inc/Admin/ThemeOptions/OptionsSchema.php:616
 msgid "عنوان دکمه مشاهده همه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:539
+#: inc/Admin/ThemeOptions/OptionsSchema.php:645
 msgid "عنوان ستون"
 msgstr ""
 
@@ -2968,7 +3756,7 @@ msgstr ""
 msgid "عنوان ستون (خالی = از متن‌های فروشگاه)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:583
+#: inc/Admin/ThemeOptions/OptionsSchema.php:689
 msgid "عنوان موبایل"
 msgstr ""
 
@@ -2980,7 +3768,7 @@ msgstr ""
 msgid "عنوان نماد (مثال: اینماد)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:549
+#: inc/Admin/ThemeOptions/OptionsSchema.php:655
 msgid "عنوان پرومو"
 msgstr ""
 
@@ -2996,7 +3784,7 @@ msgstr ""
 msgid "عنوان کوتاه • پیش‌فرض بدون پیشوند گوشی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:317 inc/Admin/ThemeOptions/OptionsSchema.php:500
+#: inc/Admin/ThemeOptions/OptionsSchema.php:319 inc/Admin/ThemeOptions/OptionsSchema.php:606
 msgid "عنوان گروه"
 msgstr ""
 
@@ -3004,7 +3792,7 @@ msgstr ""
 msgid "عنوان‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:117
+#: inc/Admin/ThemeOptions/OptionsPage.php:118
 msgid "عنوان‌ها و عبارت‌های قابل ویرایش فروشگاه را شخصی‌سازی کنید."
 msgstr ""
 
@@ -3014,6 +3802,14 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/Swatches.php:87 inc/Setup/ThemeUpdater.php:410
 msgid "غیرفعال"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:215
+msgid "غیرفعال (نیازمند حداقل یک کارت مقصد معتبر)"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:213
+msgid "غیرفعال (یا حالت استعلام تلفنی)"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/FrameSchema.php:478
@@ -3038,6 +3834,14 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/CustomFonts.php:470
 msgid "فایل آپلودشده معتبر نیست."
+msgstr ""
+
+#: inc/Wallet/Receipts.php:88
+msgid "فایل ارسال‌شده یک تصویر معتبر نیست."
+msgstr ""
+
+#: inc/Wallet/Receipts.php:68
+msgid "فایل رسید نامعتبر است."
 msgstr ""
 
 #: assets/js/admin-panel.js:1263
@@ -3100,15 +3904,15 @@ msgstr ""
 msgid "فروش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:784
+#: inc/Admin/ThemeOptions/OptionsSchema.php:890
 msgid "فروش محدود"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:423 inc/Navigation/DefaultMegaMenu.php:995 inc/Navigation/DefaultMegaMenu.php:1012 inc/Navigation/DefaultMegaMenu.php:1051 inc/Navigation/DefaultMegaMenu.php:1059 inc/Navigation/Shell.php:49 inc/Navigation/Shell.php:193 inc/Setup/Permalinks.php:12
+#: inc/Admin/ThemeOptions/OptionsSchema.php:529 inc/Navigation/DefaultMegaMenu.php:995 inc/Navigation/DefaultMegaMenu.php:1012 inc/Navigation/DefaultMegaMenu.php:1051 inc/Navigation/DefaultMegaMenu.php:1059 inc/Navigation/Shell.php:49 inc/Navigation/Shell.php:193 inc/Setup/Permalinks.php:12
 msgid "فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:176
+#: inc/Admin/ThemeOptions/OptionsSchema.php:178
 msgid "فروشگاه آنلاین و حضوری تلفن همراه و لوازم جانبی در اصفهان. مشخصات گوشی‌ها را بررسی کنید، مدل‌ها را کنار هم بگذارید و برای خرید با ما در تماس باشید."
 msgstr ""
 
@@ -3136,7 +3940,7 @@ msgstr ""
 msgid "فروشگاه و دسته‌بندی‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:39
+#: inc/Admin/ThemeOptions/OptionsSchema.php:40
 msgid "فروشگاه و ویژگی‌ها"
 msgstr ""
 
@@ -3144,8 +3948,16 @@ msgstr ""
 msgid "فشرده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:1006
+#: inc/Admin/ThemeOptions/OptionsSchema.php:471 inc/Admin/ThemeOptions/OptionsSchema.php:1112 inc/Wallet/Admin/BalancesTable.php:135 inc/Wallet/Admin/Menu.php:213 inc/Wallet/Admin/Menu.php:215 inc/Wallet/Admin/UserProfile.php:63
 msgid "فعال"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:31
+msgid "فعال / غیرفعال"
+msgstr ""
+
+#: template-parts/wallet/overview.php:55
+msgid "فعال و امن"
 msgstr ""
 
 #: inc/Setup/ThemeUpdater.php:445 inc/Setup/ThemeUpdater.php:446
@@ -3156,16 +3968,40 @@ msgstr ""
 msgid "فعال‌سازی در تنظیمات"
 msgstr ""
 
+#: inc/Wallet/Gateway.php:33
+msgid "فعال‌سازی درگاه پرداخت کیف پول جم"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:396
+msgid "فعال‌سازی شارژ آنلاین با درگاه ووکامرس (فقط در حالت پرداخت آنلاین)"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:431
+msgid "فعال‌سازی شارژ با حواله کارت‌به‌کارت و ارسال رسید"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:401
+msgid "فعال‌سازی پرداخت سفارش با کیف پول (فقط پرداخت کامل)"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/FrameSchema.php:453
 msgid "فعال‌سازی چیدمان اختصاصی به جای چیدمان اصلی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:816
+#: inc/Admin/ThemeOptions/OptionsSchema.php:391
+msgid "فعال‌سازی کیف پول جم استور"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:922
 msgid "فقط از دسته (اختیاری)"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/ProductMetaBox.php:24
 msgid "فقط استعلام تلفنی"
+msgstr ""
+
+#: inc/Wallet/Receipts.php:84
+msgid "فقط تصاویر JPG، PNG یا WEBP مجاز هستند."
 msgstr ""
 
 #: assets/js/admin-panel.js:1472
@@ -3220,7 +4056,7 @@ msgstr ""
 msgid "فهرست کشویی ووکامرس"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:221
+#: inc/Admin/ThemeOptions/OptionsPage.php:229
 msgid "فهرست‌های فوتر"
 msgstr ""
 
@@ -3228,7 +4064,7 @@ msgstr ""
 msgid "فوتر برگه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:221 inc/Admin/ThemeOptions/OptionsSchema.php:36
+#: inc/Admin/ThemeOptions/OptionsPage.php:229 inc/Admin/ThemeOptions/OptionsSchema.php:37
 msgid "فوترساز"
 msgstr ""
 
@@ -3252,12 +4088,16 @@ msgstr ""
 msgid "فونت مورد نظر پیدا نشد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:41
+#: inc/Admin/ThemeOptions/OptionsSchema.php:43
 msgid "فونت و تایپوگرافی"
 msgstr ""
 
-#: inc/UI/paths.php:35
+#: inc/UI/paths.php:35 inc/Wallet/Admin/LedgerTable.php:149
 msgid "فیلتر"
+msgstr ""
+
+#: template-parts/wallet/history.php:22
+msgid "فیلتر نوع تراکنش"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:254
@@ -3268,7 +4108,7 @@ msgstr ""
 msgid "فیلترهای فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:283
+#: inc/Admin/ThemeOptions/OptionsSchema.php:285
 msgid "فیلترهای ویژگی"
 msgstr ""
 
@@ -3280,23 +4120,31 @@ msgstr ""
 msgid "قالب ردیف ویژگی ووکامرس یافت نشد."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:354
+#: inc/Admin/ThemeOptions/OptionsSchema.php:356
 msgid "قبل از ثبت سفارش قیمت و موجودی را استعلام کنید."
 msgstr ""
 
-#: assets/js/admin-panel.js:527 template-parts/catalog/product-rail.php:12 template-parts/catalog/showcase.php:56 template-parts/catalog/special-offers.php:87 woocommerce/single-product.php:118
+#: assets/js/admin-panel.js:527 template-parts/catalog/product-rail.php:12 template-parts/catalog/showcase.php:56 template-parts/catalog/special-offers.php:87 template-parts/wallet/history.php:69 woocommerce/single-product.php:118
 msgid "قبلی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:125
+#: inc/Wallet/Admin/Menu.php:186
+msgid "قدیمی‌ترین:"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:127
 msgid "قرمز"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:57
+msgid "قفل ضدتکرار فعال است:"
 msgstr ""
 
 #: inc/UI/paths.php:56
 msgid "قلم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:115
+#: inc/Admin/ThemeOptions/OptionsPage.php:116
 msgid "قلم، اندازه و فاصلهٔ متن‌ها را با پیش‌نمایش زنده تنظیم کنید."
 msgstr ""
 
@@ -3308,11 +4156,11 @@ msgstr ""
 msgid "قیمت (تومان)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:888 woocommerce/single-product.php:67
+#: inc/Admin/ThemeOptions/OptionsSchema.php:994 woocommerce/single-product.php:67
 msgid "قیمت روز"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:698
+#: inc/Admin/ThemeOptions/OptionsSchema.php:804
 msgid "قیمت و مشخصات چهار محصول در یک نگاه"
 msgstr ""
 
@@ -3324,12 +4172,20 @@ msgstr ""
 msgid "لایه‌ها"
 msgstr ""
 
+#: inc/Wallet/Receipts.php:62
+msgid "لطفاً تصویر رسید واریز را به‌درستی انتخاب کنید."
+msgstr ""
+
 #: page-templates/template-compare.php:20
 msgid "لطفاً چند لحظه صبر کنید تا مشخصات محصولات بررسی شود."
 msgstr ""
 
 #: inc/Commerce/Orders.php:390
 msgid "لطفاً یک روش پرداخت معتبر انتخاب کنید."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:202
+msgid "لطفاً یک کارت مقصد معتبر انتخاب کنید."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Swatches.php:109
@@ -3340,11 +4196,19 @@ msgstr ""
 msgid "لغو تغییرات این بخش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:561 inc/Navigation/DefaultMegaMenu.php:123 inc/Navigation/DefaultMegaMenu.php:745 page-templates/template-daily-price.php:48
+#: template-parts/wallet/status-card.php:64
+msgid "لغو درخواست حواله"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:76 inc/Wallet/Transfers.php:24
+msgid "لغوشده"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:667 inc/Navigation/DefaultMegaMenu.php:123 inc/Navigation/DefaultMegaMenu.php:745 page-templates/template-daily-price.php:48
 msgid "لوازم جانبی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:928
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1034
 msgid "لوازم جانبی منتخب"
 msgstr ""
 
@@ -3360,7 +4224,7 @@ msgstr ""
 msgid "لوگو و نام فروشگاه؛ از تنظیمات هویت خوانده می‌شود."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:166
+#: inc/Admin/ThemeOptions/OptionsSchema.php:168
 msgid "لوگو • خالی برای لوگوی پیش‌فرض"
 msgstr ""
 
@@ -3376,7 +4240,7 @@ msgstr ""
 msgid "لپ‌تاپ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:424 inc/Navigation/DefaultMegaMenu.php:1000 inc/Navigation/DefaultMegaMenu.php:1022 inc/Navigation/DefaultMegaMenu.php:1052 inc/Navigation/DefaultMegaMenu.php:1061 inc/Navigation/Shell.php:50 inc/Navigation/Shell.php:194
+#: inc/Admin/ThemeOptions/OptionsSchema.php:530 inc/Navigation/DefaultMegaMenu.php:1000 inc/Navigation/DefaultMegaMenu.php:1022 inc/Navigation/DefaultMegaMenu.php:1052 inc/Navigation/DefaultMegaMenu.php:1061 inc/Navigation/Shell.php:50 inc/Navigation/Shell.php:194
 msgid "لیست قیمت"
 msgstr ""
 
@@ -3384,19 +4248,19 @@ msgstr ""
 msgid "لیست قیمت روز"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:338
+#: inc/Admin/ThemeOptions/OptionsSchema.php:340
 msgid "لیست قیمت روز موبایل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:891 inc/Navigation/DefaultMegaMenu.php:95 inc/Navigation/DefaultMegaMenu.php:594 inc/Setup/Permalinks.php:14 page-templates/template-daily-price.php:2
+#: inc/Admin/ThemeOptions/OptionsSchema.php:997 inc/Navigation/DefaultMegaMenu.php:95 inc/Navigation/DefaultMegaMenu.php:594 inc/Setup/Permalinks.php:14 page-templates/template-daily-price.php:2
 msgid "لیست قیمت موبایل"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:123 inc/Admin/ThemeOptions/FrameSchema.php:547 inc/Admin/ThemeOptions/FrameSchema.php:560 inc/Admin/ThemeOptions/OptionsSchema.php:757 inc/Admin/ThemeOptions/OptionsSchema.php:989
+#: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:123 inc/Admin/ThemeOptions/FrameSchema.php:547 inc/Admin/ThemeOptions/FrameSchema.php:560 inc/Admin/ThemeOptions/OptionsSchema.php:863 inc/Admin/ThemeOptions/OptionsSchema.php:1095
 msgid "لینک"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:473
+#: inc/Admin/ThemeOptions/OptionsSchema.php:579
 msgid "لینک جایگزین"
 msgstr ""
 
@@ -3404,7 +4268,7 @@ msgstr ""
 msgid "لینک درگاه یا گواهی (اختیاری)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:802
+#: inc/Admin/ThemeOptions/OptionsSchema.php:908
 msgid "لینک دکمه (خالی = محصولات تخفیف‌دار فروشگاه)"
 msgstr ""
 
@@ -3416,7 +4280,7 @@ msgstr ""
 msgid "لینک مقصد (اختیاری)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:416
+#: inc/Admin/ThemeOptions/OptionsSchema.php:522
 msgid "لینک یا فیلتر سفارشی"
 msgstr ""
 
@@ -3424,16 +4288,148 @@ msgstr ""
 msgid "لینک‌های سفارشی"
 msgstr ""
 
+#: inc/Wallet/Admin/UserProfile.php:111
+msgid "مانده"
+msgstr ""
+
+#: inc/Wallet/Admin/LedgerTable.php:37
+msgid "مانده پس از تراکنش"
+msgstr ""
+
+#: template-parts/wallet/history.php:59 template-parts/wallet/overview.php:157
+msgid "مانده:"
+msgstr ""
+
 #: inc/Commerce/Orders.php:644
 msgid "ماهکس"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:426
+msgid "مبالغ آماده شارژ (تومان، با کامای انگلیسی جدا شوند)"
+msgstr ""
+
+#: inc/Wallet/Admin/LedgerTable.php:36 inc/Wallet/Admin/TransfersTable.php:36 inc/Wallet/Admin/UserProfile.php:110
+msgid "مبلغ"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:444
+msgid "مبلغ %1$s بابت بازپرداخت شارژ از کیف پول مشتری کسر شد (تراکنش #%2$d)."
+msgstr ""
+
+#: inc/Wallet/Notifications.php:154
+msgid "مبلغ %1$s بابت بازگشت وجه سفارش #%2$d به کیف پول شما واریز شد."
+msgstr ""
+
+#: inc/Wallet/Refunds.php:278
+msgid "مبلغ %1$s به کیف پول مشتری بازگردانده شد (تراکنش #%2$d). دلیل: %3$s"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:268
+msgid "مبلغ %1$s به کیف پول مشتری بازگردانده شد (شناسه تراکنش #%2$d)."
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:76 inc/Wallet/Notifications.php:284 inc/Wallet/Refunds.php:199
+msgid "مبلغ (تومان)"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:334
+msgid "مبلغ (تومان):"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:36
+msgid "مبلغ اعلام‌شده"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:245
+msgid "مبلغ اعلام‌شده (تومان)"
+msgstr ""
+
+#: inc/Wallet/Refunds.php:32
+msgid "مبلغ بازگشت وجه با موفقیت به کیف پول مشتری واریز شد."
+msgstr ""
+
+#: inc/Wallet/Gateway.php:223
+msgid "مبلغ بازگشت وجه باید بزرگ‌تر از صفر باشد."
+msgstr ""
+
+#: inc/Wallet/Refunds.php:33
+msgid "مبلغ بازگشت وجه معتبر نیست، از سقف مجاز بیشتر است یا دلیل وارد نشده است."
+msgstr ""
+
+#: inc/Wallet/Notifications.php:249
+msgid "مبلغ تأییدشده (تومان)"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:314
+msgid "مبلغ تأییدشده معتبر نیست."
+msgstr ""
+
+#: inc/Wallet/Transfers.php:179
+msgid "مبلغ حواله باید بین %1$s و %2$s باشد."
+msgstr ""
+
+#: inc/Wallet/Gateway.php:231
+msgid "مبلغ درخواستی از مانده قابل بازگشت این سفارش در کیف پول بیشتر است."
+msgstr ""
+
+#: template-parts/wallet/topup.php:44
+msgid "مبلغ دلخواه شارژ"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:67
+msgid "مبلغ را به تومان وارد کنید"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:438
+msgid "مبلغ را به یکی از کارت‌های زیر واریز کرده و شماره پیگیری همراه تصویر واضح رسید را ثبت کنید."
 msgstr ""
 
 #: inc/Commerce/Orders.php:304 inc/Commerce/Orders.php:384
 msgid "مبلغ سفارش باید بیشتر از صفر باشد و از طریق درگاه پرداخت تسویه شود."
 msgstr ""
 
+#: inc/Wallet/Gateway.php:23 inc/Wallet/Gateway.php:44
+msgid "مبلغ سفارش به‌صورت آنی از موجودی کیف پول شما کسر می‌شود."
+msgstr ""
+
+#: inc/Wallet/Gateway.php:161
+msgid "مبلغ سفارش قابل پرداخت نیست."
+msgstr ""
+
+#: inc/Wallet/Wallet.php:312
+msgid "مبلغ سفارش:"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:111
+msgid "مبلغ شارژ باید بین %1$s و %2$s باشد."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:365
+msgid "مبلغ شارژ:"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:106
+msgid "مبلغ قابل پرداخت:"
+msgstr ""
+
 #: inc/Admin/ThemeOptions/Typography.php:101
 msgid "مبلغ و قیمت"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:239
+msgid "مبلغ واقعی دریافت‌شده (تومان):"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:32
+msgid "مبلغ یا دلیل تراکنش معتبر نیست."
+msgstr ""
+
+#: inc/Wallet/Notifications.php:151
+msgid "مبلغی به کیف پول شما بازگردانده شد"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:129
+msgid "متأسفانه درخواست حواله شماره #%d توسط تیم مالی رد شد."
 msgstr ""
 
 #: assets/js/admin-panel.js:1009
@@ -3452,7 +4448,7 @@ msgstr ""
 msgid "متن بند"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:449
+#: inc/Admin/ThemeOptions/OptionsSchema.php:555
 msgid "متن جستجو"
 msgstr ""
 
@@ -3460,7 +4456,7 @@ msgstr ""
 msgid "متن دلخواه برای آزمایش فونت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:351 inc/Admin/ThemeOptions/OptionsSchema.php:797
+#: inc/Admin/ThemeOptions/Customization.php:351 inc/Admin/ThemeOptions/OptionsSchema.php:903
 msgid "متن دکمه"
 msgstr ""
 
@@ -3468,7 +4464,7 @@ msgstr ""
 msgid "متن دکمه اختصاصی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:550
+#: inc/Admin/ThemeOptions/OptionsSchema.php:656
 msgid "متن دکمه پرومو"
 msgstr ""
 
@@ -3480,7 +4476,7 @@ msgstr ""
 msgid "متن فوتر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:557 inc/Admin/ThemeOptions/OptionsSchema.php:601
+#: inc/Admin/ThemeOptions/FrameSchema.php:557 inc/Admin/ThemeOptions/OptionsSchema.php:707
 msgid "متن لینک"
 msgstr ""
 
@@ -3504,11 +4500,11 @@ msgstr ""
 msgid "متن کوتاه ساعات کاری در طرح ۵ (خالی = فیلد ساعات کاری بالا)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:221
+#: inc/Admin/ThemeOptions/OptionsPage.php:229
 msgid "متن‌های عمومی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:43
+#: inc/Admin/ThemeOptions/OptionsSchema.php:45
 msgid "متن‌های فروشگاه"
 msgstr ""
 
@@ -3520,24 +4516,48 @@ msgstr ""
 msgid "مثال: 12345678901234567890"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:146
+#: inc/Wallet/Refunds.php:202
+msgid "مثال: لغو بخشی از سفارش طبق هماهنگی مشتری"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:75
+msgid "مثلاً 482901734"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:147
 msgid "مثلاً رنگ اصلی یا متن دکمه"
+msgstr ""
+
+#: template-parts/wallet/topup.php:55
+msgid "مثلاً ۱٬۰۰۰٬۰۰۰"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:88
+msgid "مثلاً ۵۲۱۸"
 msgstr ""
 
 #: inc/Admin/MetaBoxes/AttributeGroups.php:195
 msgid "مثلاً: طراحی بدنه، صفحه‌نمایش، پردازنده…"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:292 inc/Admin/ThemeOptions/OptionsSchema.php:564
+#: inc/Admin/ThemeOptions/Customization.php:292 inc/Admin/ThemeOptions/OptionsSchema.php:670
 msgid "مجله"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:426 inc/Admin/ThemeOptions/OptionsSchema.php:935 inc/Navigation/DefaultMegaMenu.php:336 inc/Navigation/DefaultMegaMenu.php:880 inc/Navigation/Shell.php:52 inc/Navigation/Shell.php:196 inc/Setup/Permalinks.php:21 template-parts/magazine/archive.php:20
+#: inc/Admin/ThemeOptions/OptionsSchema.php:532 inc/Admin/ThemeOptions/OptionsSchema.php:1041 inc/Navigation/DefaultMegaMenu.php:336 inc/Navigation/DefaultMegaMenu.php:880 inc/Navigation/Shell.php:52 inc/Navigation/Shell.php:196 inc/Setup/Permalinks.php:21 template-parts/magazine/archive.php:20
 msgid "مجله جم"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:332
 msgid "مجله و مقاله"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:178
+msgid "مجموع واریز موفق ماه جاری"
+msgstr ""
+
+#: template-parts/wallet/overview.php:51
+msgid "مجموع پرداخت:"
 msgstr ""
 
 #: assets/js/admin-panel.js:42 assets/js/admin-panel.js:59
@@ -3572,7 +4592,7 @@ msgstr ""
 msgid "محدوده نمایش"
 msgstr ""
 
-#: assets/js/admin-panel.js:1527 inc/Admin/ThemeOptions/Customization.php:331 inc/Admin/ThemeOptions/OptionsSchema.php:652 inc/Admin/ThemeOptions/OptionsSchema.php:859 page-templates/template-categories.php:37 woocommerce/archive-product.php:68
+#: assets/js/admin-panel.js:1527 inc/Admin/ThemeOptions/Customization.php:331 inc/Admin/ThemeOptions/OptionsSchema.php:758 inc/Admin/ThemeOptions/OptionsSchema.php:965 page-templates/template-categories.php:37 woocommerce/archive-product.php:68
 msgid "محصول"
 msgstr ""
 
@@ -3596,11 +4616,11 @@ msgstr ""
 msgid "محصولات مشابه صفحه محصول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:866
+#: inc/Admin/ThemeOptions/OptionsSchema.php:972
 msgid "محصولات منتخب جم"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:278
+#: inc/Admin/ThemeOptions/OptionsSchema.php:280
 msgid "محصولات هر صفحه"
 msgstr ""
 
@@ -3616,7 +4636,7 @@ msgstr ""
 msgid "مخفی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:117
+#: inc/Admin/ThemeOptions/OptionsSchema.php:119
 msgid "مدادی"
 msgstr ""
 
@@ -3628,15 +4648,19 @@ msgstr ""
 msgid "مدل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:684
+#: inc/Admin/ThemeOptions/OptionsSchema.php:790
 msgid "مدل‌ها را بر اساس حافظه و تراشه بررسی کنید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:194
+#: inc/Admin/ThemeOptions/OptionsPage.php:195
 msgid "مدیریت برگه‌ها"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/AttributeGroups.php:318 inc/Admin/ThemeOptions/OptionsPage.php:209
+#: inc/Wallet/Admin/Menu.php:196
+msgid "مدیریت درخواست‌های حواله"
+msgstr ""
+
+#: inc/Admin/MetaBoxes/AttributeGroups.php:318 inc/Admin/ThemeOptions/OptionsPage.php:217
 msgid "مدیریت دسته‌بندی ویژگی‌ها"
 msgstr ""
 
@@ -3648,12 +4672,16 @@ msgstr ""
 msgid "مدیریت ویژگی‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:204
+#: inc/Admin/ThemeOptions/OptionsPage.php:205
 msgid "مدیریت ویژگی‌های ووکامرس"
 msgstr ""
 
 #: inc/Staff/Panel.php:11 inc/Staff/Panel.php:174
 msgid "مدیریت کارمندان"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:19
+msgid "مراحل بررسی حواله"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Swatches.php:68
@@ -3668,7 +4696,7 @@ msgstr ""
 msgid "مرداد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:162
+#: inc/Admin/ThemeOptions/OptionsPage.php:163
 msgid "مرکز کنترل"
 msgstr ""
 
@@ -3676,11 +4704,11 @@ msgstr ""
 msgid "مرکزی (تحریری)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:957
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1063
 msgid "مزایا"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:954
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1060
 msgid "مزایای فروشگاه"
 msgstr ""
 
@@ -3688,11 +4716,23 @@ msgstr ""
 msgid "مستقیم با واحد پشتیبانی و مشاوره جم استور تماس بگیرید:"
 msgstr ""
 
+#: inc/Wallet/Account.php:108 inc/Wallet/Admin/BalancesTable.php:134 inc/Wallet/Admin/Menu.php:168 inc/Wallet/Admin/UserProfile.php:63 template-parts/wallet/overview.php:55
+msgid "مسدود"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:96
+msgid "مسدود کردن کیف پول"
+msgstr ""
+
+#: inc/Wallet/Admin/BalancesTable.php:146
+msgid "مسدودسازی"
+msgstr ""
+
 #: template-parts/ui/crumbs.php:41
 msgid "مسیر صفحه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:441
+#: inc/Admin/ThemeOptions/OptionsSchema.php:547
 msgid "مسیر پیش‌فرض"
 msgstr ""
 
@@ -3708,7 +4748,7 @@ msgstr ""
 msgid "مسیریابی شعبه اصفهان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:236
+#: inc/Admin/ThemeOptions/OptionsSchema.php:238
 msgid "مسیریابی گوگل"
 msgstr ""
 
@@ -3724,6 +4764,10 @@ msgstr ""
 msgid "مشاهده بیشتر"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:266
+msgid "مشاهده تصویر رسید"
+msgstr ""
+
 #: inc/Setup/ThemeUpdater.php:434
 msgid "مشاهده جزئیات انتشار"
 msgstr ""
@@ -3732,15 +4776,19 @@ msgstr ""
 msgid "مشاهده جزئیات سفارش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:152
+#: inc/Wallet/Admin/Menu.php:197
+msgid "مشاهده دفتر تراکنش‌ها"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:153
 msgid "مشاهده سایت ↗"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:282 inc/Admin/ThemeOptions/OptionsPage.php:131
+#: inc/Admin/ThemeOptions/Customization.php:282 inc/Admin/ThemeOptions/OptionsPage.php:132
 msgid "مشاهده فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:893
+#: inc/Admin/ThemeOptions/OptionsSchema.php:999
 msgid "مشاهده قیمت‌ها"
 msgstr ""
 
@@ -3748,7 +4796,7 @@ msgstr ""
 msgid "مشاهده محصول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:678 inc/Navigation/DefaultMegaMenu.php:28 inc/Navigation/DefaultMegaMenu.php:131 inc/Navigation/DefaultMegaMenu.php:214 inc/Navigation/DefaultMegaMenu.php:277 inc/Navigation/DefaultMegaMenu.php:738 inc/Navigation/DefaultMegaMenu.php:754 inc/Navigation/DefaultMegaMenu.php:799 inc/Navigation/DefaultMegaMenu.php:839
+#: inc/Admin/ThemeOptions/OptionsSchema.php:784 inc/Navigation/DefaultMegaMenu.php:28 inc/Navigation/DefaultMegaMenu.php:131 inc/Navigation/DefaultMegaMenu.php:214 inc/Navigation/DefaultMegaMenu.php:277 inc/Navigation/DefaultMegaMenu.php:738 inc/Navigation/DefaultMegaMenu.php:754 inc/Navigation/DefaultMegaMenu.php:799 inc/Navigation/DefaultMegaMenu.php:839
 msgid "مشاهده مدل‌ها"
 msgstr ""
 
@@ -3760,19 +4808,27 @@ msgstr ""
 msgid "مشاهده مقاله"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:685
+#: inc/Admin/ThemeOptions/OptionsSchema.php:791
 msgid "مشاهده مک‌بوک‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:242 inc/Admin/ThemeOptions/OptionsSchema.php:512 inc/Admin/ThemeOptions/OptionsSchema.php:623 template-parts/catalog/showcase.php:68 template-parts/navigation/desktop-megamenu.php:27 template-parts/navigation/mobile-drawer.php:10
+#: inc/Admin/ThemeOptions/Customization.php:242 inc/Admin/ThemeOptions/OptionsSchema.php:618 inc/Admin/ThemeOptions/OptionsSchema.php:729 template-parts/catalog/showcase.php:68 template-parts/navigation/desktop-megamenu.php:27 template-parts/navigation/mobile-drawer.php:10 template-parts/wallet/overview.php:132
 msgid "مشاهده همه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:799 template-parts/catalog/special-offers.php:18
+#: inc/Admin/ThemeOptions/OptionsSchema.php:905 template-parts/catalog/special-offers.php:18
 msgid "مشاهده همه تخفیف‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:692
+#: template-parts/wallet/overview.php:101
+msgid "مشاهده وضعیت"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:44
+msgid "مشاهده کیف پول"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:798
 msgid "مشاهده گوشی‌ها"
 msgstr ""
 
@@ -3784,7 +4840,7 @@ msgstr ""
 msgid "مشاوره با فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:971
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1077
 msgid "مشاوره تخصصی"
 msgstr ""
 
@@ -3816,7 +4872,7 @@ msgstr ""
 msgid "مشخصات تحویل"
 msgstr ""
 
-#: template-parts/service/customer.php:143
+#: template-parts/service/customer.php:156
 msgid "مشخصات تحویل و پرداخت"
 msgstr ""
 
@@ -3828,7 +4884,7 @@ msgstr ""
 msgid "مشخصاتی ثبت نشده است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:109
+#: inc/Admin/ThemeOptions/OptionsSchema.php:111
 msgid "مشکی"
 msgstr ""
 
@@ -3848,15 +4904,23 @@ msgstr ""
 msgid "معمولی (Normal)"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:93
+msgid "مغایرت امنیتی در تطبیق دفتر کل کشف شد؛ کیف پول‌های دارای مغایرت مسدود شدند."
+msgstr ""
+
 #: assets/js/admin-panel.js:1474
 msgid "مقادیر فعلی جایگزین می‌شوند. ادامه می‌دهید؟"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:94
+msgid "مقادیر واردشده معتبر نیستند یا دلیل الزامی ثبت نشده است."
 msgstr ""
 
 #: inc/Admin/ThemeOptions/Customization.php:245
 msgid "مقالات مجله"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:403
+#: inc/Admin/ThemeOptions/OptionsSchema.php:509
 msgid "مقاله"
 msgstr ""
 
@@ -3868,15 +4932,15 @@ msgstr ""
 msgid "مقاله‌ای پیدا نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:101 inc/Admin/ThemeOptions/OptionsSchema.php:871 inc/Catalog/Storefront.php:787 inc/Catalog/Storefront.php:801 inc/Navigation/DefaultMegaMenu.php:694 inc/UI/paths.php:7 page-templates/template-daily-price.php:76 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:42
+#: inc/Admin/ThemeOptions/FrameSchema.php:101 inc/Admin/ThemeOptions/OptionsSchema.php:977 inc/Catalog/Storefront.php:787 inc/Catalog/Storefront.php:801 inc/Navigation/DefaultMegaMenu.php:694 inc/UI/paths.php:7 page-templates/template-daily-price.php:76 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:42
 msgid "مقایسه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:425 inc/Admin/ThemeOptions/OptionsSchema.php:874 inc/Navigation/DefaultMegaMenu.php:320 inc/Navigation/DefaultMegaMenu.php:864 inc/Navigation/DefaultMegaMenu.php:1005 inc/Navigation/DefaultMegaMenu.php:1027 inc/Navigation/DefaultMegaMenu.php:1053 inc/Navigation/DefaultMegaMenu.php:1062 inc/Navigation/Shell.php:51 inc/Navigation/Shell.php:195 template-parts/navigation/compare-tray.php:7
+#: inc/Admin/ThemeOptions/OptionsSchema.php:531 inc/Admin/ThemeOptions/OptionsSchema.php:980 inc/Navigation/DefaultMegaMenu.php:320 inc/Navigation/DefaultMegaMenu.php:864 inc/Navigation/DefaultMegaMenu.php:1005 inc/Navigation/DefaultMegaMenu.php:1027 inc/Navigation/DefaultMegaMenu.php:1053 inc/Navigation/DefaultMegaMenu.php:1062 inc/Navigation/Shell.php:51 inc/Navigation/Shell.php:195 template-parts/navigation/compare-tray.php:7
 msgid "مقایسه محصولات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:697
+#: inc/Admin/ThemeOptions/OptionsSchema.php:803
 msgid "مقایسه هوشمند"
 msgstr ""
 
@@ -3892,19 +4956,19 @@ msgstr ""
 msgid "مقدار"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:594 inc/Admin/ThemeOptions/OptionsSchema.php:607
+#: inc/Admin/ThemeOptions/OptionsSchema.php:700 inc/Admin/ThemeOptions/OptionsSchema.php:713
 msgid "مقصد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:569
+#: inc/Admin/ThemeOptions/OptionsSchema.php:675
 msgid "مقصد پرومو"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:632 inc/Admin/ThemeOptions/OptionsSchema.php:806
+#: inc/Admin/ThemeOptions/OptionsSchema.php:738 inc/Admin/ThemeOptions/OptionsSchema.php:912
 msgid "منبع محصولات"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:794
+#: inc/Admin/ThemeOptions/OptionsSchema.php:900
 msgid "منتخب‌های تخفیف‌دار امروز با ضمانت اصالت و ارسال سریع"
 msgstr ""
 
@@ -3920,7 +4984,7 @@ msgstr ""
 msgid "منو و ناوبری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:200
+#: inc/Admin/ThemeOptions/OptionsPage.php:201
 msgid "منوها، اطلاعات تماس و برند از تنظیمات مشترک خوانده می‌شوند. برای فوتر، نمایش را در بخش ظاهر نیز فعال کنید. در ویرایش هر برگه می‌توانید انتخاب عمومی را تغییر دهید."
 msgstr ""
 
@@ -3952,7 +5016,7 @@ msgstr ""
 msgid "منوی دسترسی سریع فوتر."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:479
+#: inc/Admin/ThemeOptions/OptionsSchema.php:585
 msgid "منوی دسکتاپ"
 msgstr ""
 
@@ -3960,11 +5024,11 @@ msgstr ""
 msgid "مهر"
 msgstr ""
 
-#: assets/js/admin-panel.js:670 inc/Admin/ThemeOptions/FrameSchema.php:520 inc/Admin/ThemeOptions/OptionsSchema.php:560 inc/UI/paths.php:51
+#: assets/js/admin-panel.js:670 inc/Admin/ThemeOptions/FrameSchema.php:520 inc/Admin/ThemeOptions/OptionsSchema.php:666 inc/UI/paths.php:51
 msgid "موبایل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:206
+#: inc/Admin/ThemeOptions/OptionsSchema.php:208
 msgid "موبایل مشاوره"
 msgstr ""
 
@@ -3988,8 +5052,44 @@ msgstr ""
 msgid "موجود"
 msgstr ""
 
+#: inc/Wallet/Admin/BalancesTable.php:35
+msgid "موجودی"
+msgstr ""
+
+#: inc/Wallet/Notifications.php:217
+msgid "موجودی (تومان)"
+msgstr ""
+
 #: inc/Commerce/Sessions.php:52
 msgid "موجودی این کالا کافی نیست."
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:59
+msgid "موجودی فعلی"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:398
+msgid "موجودی فعلی کیف پول مشتری برای برگشت این شارژ کافی نیست."
+msgstr ""
+
+#: inc/Wallet/Notifications.php:74 inc/Wallet/Notifications.php:108 inc/Wallet/Notifications.php:159
+msgid "موجودی فعلی کیف پول: %s"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:107 inc/Wallet/TopUp.php:367 inc/Wallet/Wallet.php:313
+msgid "موجودی فعلی:"
+msgstr ""
+
+#: inc/Wallet/Wallet.php:309
+msgid "موجودی ناکافی"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:43 inc/Wallet/Admin/Menu.php:43 inc/Wallet/Admin/Menu.php:198
+msgid "موجودی کاربران"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:103
+msgid "موجودی کافی"
 msgstr ""
 
 #: inc/Commerce/Orders.php:1005 inc/Commerce/Sessions.php:300
@@ -3998,6 +5098,18 @@ msgstr ""
 
 #: inc/Commerce/Orders.php:343 inc/Commerce/Orders.php:441
 msgid "موجودی کالای «%s» کافی نیست."
+msgstr ""
+
+#: inc/Wallet/Ledger.php:360
+msgid "موجودی کیف پول برای انجام این تراکنش کافی نیست."
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:310
+msgid "موجودی کیف پول کاربران"
+msgstr ""
+
+#: inc/Wallet/Ledger.php:365
+msgid "موجودی کیف پول کافی نیست."
 msgstr ""
 
 #: assets/js/admin-panel.js:996
@@ -4016,7 +5128,7 @@ msgstr ""
 msgid "موضوع"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:527 inc/Admin/ThemeOptions/OptionsSchema.php:905
+#: inc/Admin/ThemeOptions/OptionsSchema.php:633 inc/Admin/ThemeOptions/OptionsSchema.php:1011
 msgid "موضوع مقالات"
 msgstr ""
 
@@ -4032,7 +5144,7 @@ msgstr ""
 msgid "موفقیت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:562
+#: inc/Admin/ThemeOptions/OptionsSchema.php:668
 msgid "مک"
 msgstr ""
 
@@ -4048,7 +5160,7 @@ msgstr ""
 msgid "مک‌بوک اپل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:465 inc/Admin/ThemeOptions/OptionsSchema.php:683 inc/Navigation/DefaultMegaMenu.php:213 inc/Navigation/DefaultMegaMenu.php:223 inc/Navigation/DefaultMegaMenu.php:798 inc/Navigation/DefaultMegaMenu.php:807
+#: inc/Admin/ThemeOptions/OptionsSchema.php:571 inc/Admin/ThemeOptions/OptionsSchema.php:789 inc/Navigation/DefaultMegaMenu.php:213 inc/Navigation/DefaultMegaMenu.php:223 inc/Navigation/DefaultMegaMenu.php:798 inc/Navigation/DefaultMegaMenu.php:807
 msgid "مک‌بوک ایر"
 msgstr ""
 
@@ -4068,7 +5180,7 @@ msgstr ""
 msgid "میانبرهای موبایل جم استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:485
+#: inc/Admin/ThemeOptions/OptionsSchema.php:591
 msgid "میانبرهای موبایل • چهار مقصد فعال نخست"
 msgstr ""
 
@@ -4104,15 +5216,15 @@ msgstr ""
 msgid "ناحیه چپ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:124
+#: inc/Admin/ThemeOptions/OptionsSchema.php:126
 msgid "نارنجی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:67
+#: inc/Admin/ThemeOptions/OptionsSchema.php:69
 msgid "نارنجی موبایل"
 msgstr ""
 
-#: template-parts/service/customer.php:281
+#: template-parts/service/customer.php:294
 msgid "نام"
 msgstr ""
 
@@ -4120,11 +5232,15 @@ msgstr ""
 msgid "نام استان را وارد کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:161
+#: inc/Admin/ThemeOptions/OptionsSchema.php:451
+msgid "نام بانک"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:163
 msgid "نام برند"
 msgstr ""
 
-#: template-parts/service/customer.php:284
+#: template-parts/service/customer.php:297
 msgid "نام خانوادگی"
 msgstr ""
 
@@ -4144,12 +5260,16 @@ msgstr ""
 msgid "نام رنگ"
 msgstr ""
 
-#: template-parts/service/customer.php:297
+#: template-parts/service/customer.php:310
 msgid "نام شرکت / سازمان (اختیاری)"
 msgstr ""
 
 #: inc/Commerce/Orders.php:972
 msgid "نام شهر را وارد کنید."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:456
+msgid "نام صاحب حساب"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:106
@@ -4204,6 +5324,10 @@ msgstr ""
 msgid "نام کوتاه کارت • پیش‌فرض از عنوان محصول"
 msgstr ""
 
+#: inc/Wallet/Transfers.php:25
+msgid "نامشخص"
+msgstr ""
+
 #: inc/Catalog/ProductAdapter.php:226 inc/Catalog/Storefront.php:513 inc/Catalog/Storefront.php:524 inc/Catalog/Storefront.php:813 page-templates/template-categories.php:119 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:170 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
 msgid "ناموجود"
 msgstr ""
@@ -4232,7 +5356,7 @@ msgstr ""
 msgid "نسخهٔ فعلی نصب‌شده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:221 inc/UI/FooterSupport.php:400
+#: inc/Admin/ThemeOptions/OptionsSchema.php:223 inc/UI/FooterSupport.php:400
 msgid "نشانی"
 msgstr ""
 
@@ -4240,7 +5364,7 @@ msgstr ""
 msgid "نشانی بستهٔ به‌روزرسانی خارج از دامنه‌های مجاز گیت‌هاب است؛ نصب متوقف شد."
 msgstr ""
 
-#: template-parts/service/customer.php:301
+#: template-parts/service/customer.php:314
 msgid "نشانی تحویل"
 msgstr ""
 
@@ -4248,7 +5372,7 @@ msgstr ""
 msgid "نشانی دکمه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:382
+#: inc/Admin/ThemeOptions/OptionsSchema.php:384
 msgid "نشانی سامانه رهگیری مرسوله (کد پیگیری به انتهای لینک اضافه می‌شود)"
 msgstr ""
 
@@ -4260,7 +5384,7 @@ msgstr ""
 msgid "نشانی مقصد خارج از دامنه‌های مجاز گیت‌هاب است."
 msgstr ""
 
-#: template-parts/service/customer.php:330
+#: template-parts/service/customer.php:343
 msgid "نشانی کامل (خیابان، کوچه، پلاک)"
 msgstr ""
 
@@ -4276,11 +5400,15 @@ msgstr ""
 msgid "نشان‌های اعتماد"
 msgstr ""
 
+#: inc/Wallet/Rest.php:59
+msgid "نشست شما منقضی شده است. صفحه را تازه کنید."
+msgstr ""
+
 #: inc/Navigation/DefaultMegaMenu.php:693
 msgid "نقد و بررسی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:113
+#: inc/Admin/ThemeOptions/OptionsSchema.php:115
 msgid "نقره‌ای"
 msgstr ""
 
@@ -4288,7 +5416,7 @@ msgstr ""
 msgid "نقشه فروشگاه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:170
+#: inc/Admin/ThemeOptions/OptionsSchema.php:172
 msgid "نماد سایت"
 msgstr ""
 
@@ -4300,7 +5428,7 @@ msgstr ""
 msgid "نمادهای اعتماد و درگاه‌های پرداخت تأییدشده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:189
+#: inc/Admin/ThemeOptions/OptionsSchema.php:191
 msgid "نمادهای اعتماد و درگاه‌های پرداخت فوتر"
 msgstr ""
 
@@ -4308,7 +5436,11 @@ msgstr ""
 msgid "نمادهای اعتماد و درگاه‌های پرداخت."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:307 inc/Admin/ThemeOptions/OptionsSchema.php:436
+#: template-parts/wallet/overview.php:107
+msgid "نمای کلی"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/Customization.php:307 inc/Admin/ThemeOptions/OptionsSchema.php:542
 msgid "نمایش"
 msgstr ""
 
@@ -4316,7 +5448,7 @@ msgstr ""
 msgid "نمایش ایمیل"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:372
+#: inc/Admin/ThemeOptions/OptionsSchema.php:374
 msgid "نمایش بخش دانلودها در حساب کاربری"
 msgstr ""
 
@@ -4336,7 +5468,7 @@ msgstr ""
 msgid "نمایش تصویر محصول"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:844
+#: inc/Admin/ThemeOptions/OptionsSchema.php:950
 msgid "نمایش تعداد موجود در انبار روی کارت‌ها"
 msgstr ""
 
@@ -4344,7 +5476,7 @@ msgstr ""
 msgid "نمایش تلفن دفتر فروش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:506
+#: inc/Admin/ThemeOptions/OptionsSchema.php:612
 msgid "نمایش در نوار بالای منو"
 msgstr ""
 
@@ -4368,7 +5500,7 @@ msgstr ""
 msgid "نمایش شبکه‌های اجتماعی و پیام‌رسان‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:830
+#: inc/Admin/ThemeOptions/OptionsSchema.php:936
 msgid "نمایش شمارش معکوس"
 msgstr ""
 
@@ -4412,11 +5544,11 @@ msgstr ""
 msgid "نمایش کد پیگیری پستی در پنل مشتری برای این سفارش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:377
+#: inc/Admin/ThemeOptions/OptionsSchema.php:379
 msgid "نمایش کد پیگیری پستی در پنل مشتریان و جزئیات سفارش"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:194
+#: inc/Admin/ThemeOptions/OptionsSchema.php:196
 msgid "نمایش یادداشت کاتالوگ"
 msgstr ""
 
@@ -4450,6 +5582,14 @@ msgstr ""
 
 #: inc/Admin/ThemeOptions/Typography.php:81
 msgid "نوتو کوفی"
+msgstr ""
+
+#: inc/Wallet/Admin/LedgerTable.php:35 inc/Wallet/Admin/UserProfile.php:109 inc/Wallet/Notifications.php:280
+msgid "نوع"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:329
+msgid "نوع عملیات:"
 msgstr ""
 
 #: inc/UI/FooterTrust.php:72
@@ -4504,7 +5644,7 @@ msgstr ""
 msgid "هدر و فوتر این برگه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:34
+#: inc/Admin/ThemeOptions/OptionsSchema.php:35
 msgid "هدر و مگامنو"
 msgstr ""
 
@@ -4512,7 +5652,7 @@ msgstr ""
 msgid "هدر چسبان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:35
+#: inc/Admin/ThemeOptions/OptionsSchema.php:36
 msgid "هدرساز"
 msgstr ""
 
@@ -4520,11 +5660,11 @@ msgstr ""
 msgid "هدفون"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:726
+#: inc/Admin/ThemeOptions/OptionsSchema.php:832
 msgid "هدفون و ایرپاد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:725 inc/Navigation/DefaultMegaMenu.php:140 inc/Navigation/DefaultMegaMenu.php:762
+#: inc/Admin/ThemeOptions/OptionsSchema.php:831 inc/Navigation/DefaultMegaMenu.php:140 inc/Navigation/DefaultMegaMenu.php:762
 msgid "هدفون و هندزفری"
 msgstr ""
 
@@ -4544,20 +5684,36 @@ msgstr ""
 msgid "هر ۶ ساعت"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:357
+#: inc/Admin/ThemeOptions/OptionsSchema.php:359
 msgid "هزینه ارسال"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:359
+#: inc/Admin/ThemeOptions/OptionsSchema.php:361
 msgid "هزینه ارسال هنگام تأیید سفارش اعلام می‌شود."
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:148
+msgid "هشدار امنیتی دفتر کل:"
+msgstr ""
+
+#: inc/Wallet/TopUp.php:272
+msgid "هشدار امنیتی: مغایرت مبلغ متای شارژ (%1$s) با مبلغ واقعی سفارش (%2$s). کمترین مقدار اعمال شد."
 msgstr ""
 
 #: inc/Admin/MetaBoxes/ServicePagesMetaBox.php:44
 msgid "هشدار بالای صفحه"
 msgstr ""
 
+#: inc/Wallet/Admin/TransfersTable.php:72 template-parts/wallet/history.php:26
+msgid "همه"
+msgstr ""
+
 #: assets/js/admin-panel.js:734
 msgid "همه اجزا در چیدمان هستند."
+msgstr ""
+
+#: inc/Wallet/Admin/LedgerTable.php:141
+msgid "همه انواع تراکنش"
 msgstr ""
 
 #: page-templates/template-daily-price.php:70
@@ -4580,7 +5736,7 @@ msgstr ""
 msgid "همه سایت"
 msgstr ""
 
-#: template-parts/service/customer.php:77
+#: template-parts/service/customer.php:90
 msgid "همه سفارش‌ها"
 msgstr ""
 
@@ -4620,12 +5776,16 @@ msgstr ""
 msgid "همه گوشی‌های کارکرده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:128
+#: inc/Admin/ThemeOptions/OptionsPage.php:129
 msgid "همهٔ قابلیت‌های قالب در یک فضای منظم، جست‌وجوپذیر و امن؛ تغییرات فقط پس از ذخیره اعمال می‌شوند."
 msgstr ""
 
 #: template-parts/catalog/choices.php:38
 msgid "هندزفری"
+msgstr ""
+
+#: template-parts/wallet/overview.php:163
+msgid "هنوز تراکنشی در کیف پول شما ثبت نشده است."
 msgstr ""
 
 #: assets/js/admin-panel.js:1207
@@ -4648,7 +5808,7 @@ msgstr ""
 msgid "هواوی | Huawei"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:32
+#: inc/Admin/ThemeOptions/OptionsSchema.php:33
 msgid "هویت و تنظیمات عمومی"
 msgstr ""
 
@@ -4656,7 +5816,7 @@ msgstr ""
 msgid "هیچ دسته‌بندی ویژگی تعریف نشده است. روی «دسته ویژگی جدید» کلیک کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:313
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:316
 msgid "هیچ فایل فونتی ارسال نشده است."
 msgstr ""
 
@@ -4664,7 +5824,7 @@ msgstr ""
 msgid "هیچ فایل فونتی انتخاب نشده است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:256 inc/UI/FooterSupport.php:64 inc/UI/FooterSupport.php:65 inc/UI/FooterSupport.php:66 inc/UI/FooterSupport.php:67 inc/UI/paths.php:67 template-parts/service/contact.php:76
+#: inc/Admin/ThemeOptions/OptionsSchema.php:258 inc/UI/FooterSupport.php:64 inc/UI/FooterSupport.php:65 inc/UI/FooterSupport.php:66 inc/UI/FooterSupport.php:67 inc/UI/paths.php:67 template-parts/service/contact.php:76
 msgid "واتساپ"
 msgstr ""
 
@@ -4672,19 +5832,27 @@ msgstr ""
 msgid "واتساپ پشتیبانی"
 msgstr ""
 
-#: template-parts/service/customer.php:333
+#: template-parts/service/customer.php:346
 msgid "واحد، طبقه، زنگ یا جزئیات تکمیلی (اختیاری)"
+msgstr ""
+
+#: inc/Wallet/Refunds.php:211
+msgid "واریز بازگشت وجه به کیف پول"
+msgstr ""
+
+#: template-parts/wallet/history.php:27
+msgid "واریز و شارژ"
 msgstr ""
 
 #: inc/UI/paths.php:23
 msgid "ورود"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:151
+#: inc/Admin/ThemeOptions/OptionsPage.php:152
 msgid "ورود به استودیو تنظیمات پیشرفته"
 msgstr ""
 
-#: template-parts/service/customer.php:218
+#: template-parts/service/customer.php:231
 msgid "ورود به حساب"
 msgstr ""
 
@@ -4692,7 +5860,7 @@ msgstr ""
 msgid "ورود و حساب کاربری مشتری."
 msgstr ""
 
-#: template-parts/service/customer.php:217
+#: template-parts/service/customer.php:230
 msgid "ورود یا عضویت"
 msgstr ""
 
@@ -4724,8 +5892,28 @@ msgstr ""
 msgid "وزیرمتن"
 msgstr ""
 
+#: inc/Wallet/Admin/BalancesTable.php:36 inc/Wallet/Admin/TransfersTable.php:40 inc/Wallet/Notifications.php:221 inc/Wallet/Notifications.php:253
+msgid "وضعیت"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:214
+msgid "وضعیت حواله کارت‌به‌کارت:"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:212
+msgid "وضعیت شارژ آنلاین:"
+msgstr ""
+
 #: woocommerce/single-product.php:67
 msgid "وضعیت موجودی"
+msgstr ""
+
+#: inc/Wallet/Wallet.php:306
+msgid "وضعیت کیف پول جم"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:91 inc/Wallet/Admin/UserProfile.php:31
+msgid "وضعیت کیف پول کاربر به‌روزرسانی شد."
 msgstr ""
 
 #: inc/Admin/MetaBoxes/AttributeGroups.php:601
@@ -4740,15 +5928,15 @@ msgstr ""
 msgid "ویرایش طرح ویژه برگه‌ها"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:217
+#: inc/Admin/ThemeOptions/OptionsPage.php:225
 msgid "ویرایش فهرست‌های وردپرس"
 msgstr ""
 
-#: template-parts/service/customer.php:276
+#: template-parts/service/customer.php:289
 msgid "ویرایش نشانی در حساب کاربری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:637
+#: inc/Admin/ThemeOptions/OptionsSchema.php:743
 msgid "ویژه"
 msgstr ""
 
@@ -4784,7 +5972,7 @@ msgstr ""
 msgid "ویژگی‌های محصول"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/AttributeGroups.php:704 inc/Admin/ThemeOptions/OptionsPage.php:210
+#: inc/Admin/MetaBoxes/AttributeGroups.php:704 inc/Admin/ThemeOptions/OptionsPage.php:218
 msgid "ویژگی‌های ووکامرس"
 msgstr ""
 
@@ -4792,7 +5980,7 @@ msgstr ""
 msgid "ویژگی‌های ووکامرس را در گروه‌های مرتب (مثل طراحی بدنه، صفحه‌نمایش، پردازنده، حافظه) دسته‌بندی و مرتب‌سازی کنید. در ویرایش هر محصول می‌توانید با یک کلیک کل ویژگی‌های یک دسته را اضافه کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:319
+#: inc/Admin/ThemeOptions/OptionsSchema.php:321
 msgid "ویژگی‌های گروه"
 msgstr ""
 
@@ -4828,7 +6016,7 @@ msgstr ""
 msgid "پالت رنگ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:72 inc/Navigation/DefaultMegaMenu.php:190 inc/Navigation/DefaultMegaMenu.php:782 template-parts/catalog/choices.php:40
+#: inc/Admin/ThemeOptions/OptionsSchema.php:74 inc/Navigation/DefaultMegaMenu.php:190 inc/Navigation/DefaultMegaMenu.php:782 template-parts/catalog/choices.php:40
 msgid "پاوربانک"
 msgstr ""
 
@@ -4840,7 +6028,7 @@ msgstr ""
 msgid "پاک کردن و بستن"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:189
+#: inc/Admin/ThemeOptions/OptionsPage.php:190
 msgid "پاک‌سازی شمارنده‌ها و بازسازی ایندکس فارسی"
 msgstr ""
 
@@ -4852,8 +6040,44 @@ msgstr ""
 msgid "پایین"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:348
+#: inc/Admin/ThemeOptions/OptionsSchema.php:350
 msgid "پرداخت آنلاین ووکامرس"
+msgstr ""
+
+#: inc/Wallet/Refunds.php:127
+msgid "پرداخت از کیف پول:"
+msgstr ""
+
+#: template-parts/wallet/topup.php:77
+msgid "پرداخت امن از طریق درگاه‌های بانکی ووکامرس"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:22 inc/Wallet/Gateway.php:39 inc/Wallet/Wallet.php:308
+msgid "پرداخت با کیف پول جم"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:123
+msgid "پرداخت با کیف پول در حال حاضر در دسترس نیست."
+msgstr ""
+
+#: inc/Wallet/Ledger.php:173 template-parts/wallet/history.php:28
+msgid "پرداخت سفارش"
+msgstr ""
+
+#: inc/Wallet/Gateway.php:176
+msgid "پرداخت سفارش #%d"
+msgstr ""
+
+#: inc/Wallet/Wallet.php:316
+msgid "پرداخت فقط به‌صورت کامل از کیف پول یا از طریق درگاه بانکی امکان‌پذیر است."
+msgstr ""
+
+#: inc/Wallet/Gateway.php:16
+msgid "پرداخت کامل مبلغ سفارش از موجودی کیف پول کاربر (بدون پرداخت ترکیبی)."
+msgstr ""
+
+#: inc/Wallet/Receipts.php:110
+msgid "پردازش تصویر رسید امکان‌پذیر نیست."
 msgstr ""
 
 #: assets/js/admin-panel.js:996
@@ -4888,15 +6112,15 @@ msgstr ""
 msgid "پست پیشتاز"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:962
+#: inc/Admin/ThemeOptions/OptionsSchema.php:1068
 msgid "پست یا تیپاکس"
 msgstr ""
 
-#: template-parts/service/customer.php:89
+#: template-parts/service/customer.php:102
 msgid "پستی:"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:589 inc/Admin/ThemeOptions/OptionsSchema.php:710
+#: inc/Admin/ThemeOptions/OptionsSchema.php:695 inc/Admin/ThemeOptions/OptionsSchema.php:816
 msgid "پس‌زمینه"
 msgstr ""
 
@@ -4912,15 +6136,15 @@ msgstr ""
 msgid "پس‌زمینه نوار اعلان"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:119
+#: inc/Admin/ThemeOptions/OptionsPage.php:120
 msgid "پشتیبان بگیرید، تنظیمات را بازیابی کنید و ایندکس کاتالوگ را بازسازی کنید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/AjaxHandlers.php:150
+#: inc/Admin/ThemeOptions/AjaxHandlers.php:153
 msgid "پشتیبان ناقص است."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:565 inc/UI/paths.php:28
+#: inc/Admin/ThemeOptions/OptionsSchema.php:671 inc/UI/paths.php:28
 msgid "پشتیبانی"
 msgstr ""
 
@@ -4952,7 +6176,7 @@ msgstr ""
 msgid "پوشهٔ موقت سرور برای آپلود در دسترس نیست."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:362
+#: inc/Admin/ThemeOptions/OptionsSchema.php:364
 msgid "پیام موفقیت"
 msgstr ""
 
@@ -4976,8 +6200,20 @@ msgstr ""
 msgid "پیروی از پیش‌فرض کل سایت"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:40
+msgid "پیشخوان"
+msgstr ""
+
 #: template-parts/service/customer.php:23
 msgid "پیشخوان حساب کاربری"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsPage.php:210 inc/Wallet/Admin/Menu.php:40
+msgid "پیشخوان کیف پول"
+msgstr ""
+
+#: inc/Wallet/Admin/Menu.php:143
+msgid "پیشخوان کیف پول جم استور"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/OptionsPage.php:108
@@ -4992,7 +6228,7 @@ msgstr ""
 msgid "پیشنهادهای مقایسه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:779 inc/Admin/ThemeOptions/OptionsSchema.php:789 template-parts/catalog/special-offers.php:16
+#: inc/Admin/ThemeOptions/OptionsSchema.php:885 inc/Admin/ThemeOptions/OptionsSchema.php:895 template-parts/catalog/special-offers.php:16
 msgid "پیشنهادهای ویژه"
 msgstr ""
 
@@ -5010,6 +6246,10 @@ msgstr ""
 
 #: assets/js/admin-panel.js:425 assets/js/admin-panel.js:1050
 msgid "پیش‌نمایش دسکتاپ"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:109
+msgid "پیش‌نمایش رسید"
 msgstr ""
 
 #: assets/js/admin-panel.js:763
@@ -5032,7 +6272,7 @@ msgstr ""
 msgid "پیوندخارجی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:541
+#: inc/Admin/ThemeOptions/OptionsSchema.php:647
 msgid "پیوندها"
 msgstr ""
 
@@ -5052,7 +6292,11 @@ msgstr ""
 msgid "پیکان‌چپ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/Customization.php:276 inc/Admin/ThemeOptions/OptionsSchema.php:976 inc/Navigation/DefaultMegaMenu.php:389 inc/Navigation/DefaultMegaMenu.php:951 inc/Navigation/DefaultMegaMenu.php:1068 inc/Navigation/Shell.php:67 inc/Setup/Permalinks.php:19 page-templates/template-tracing.php:2
+#: inc/Wallet/Admin/TransfersTable.php:181
+msgid "پیگیری تکراری"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/Customization.php:276 inc/Admin/ThemeOptions/OptionsSchema.php:1082 inc/Navigation/DefaultMegaMenu.php:389 inc/Navigation/DefaultMegaMenu.php:951 inc/Navigation/DefaultMegaMenu.php:1068 inc/Navigation/Shell.php:67 inc/Setup/Permalinks.php:19 page-templates/template-tracing.php:2
 msgid "پیگیری سفارش"
 msgstr ""
 
@@ -5068,7 +6312,7 @@ msgstr ""
 msgid "چپ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:516 inc/UI/paths.php:33
+#: inc/Admin/ThemeOptions/OptionsSchema.php:622 inc/UI/paths.php:33
 msgid "چیدمان"
 msgstr ""
 
@@ -5092,7 +6336,7 @@ msgstr ""
 msgid "چیدمان سربرگ را برای دسکتاپ و موبایل جداگانه بسازید."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:771
+#: inc/Admin/ThemeOptions/OptionsSchema.php:877
 msgid "کابل مکمل"
 msgstr ""
 
@@ -5104,11 +6348,31 @@ msgstr ""
 msgid "کاتالوگ و محصول"
 msgstr ""
 
-#: inc/UI/paths.php:57
+#: inc/UI/paths.php:57 inc/Wallet/Admin/BalancesTable.php:33 inc/Wallet/Admin/LedgerTable.php:34 inc/Wallet/Admin/TransfersTable.php:35
 msgid "کاربر"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:563
+#: inc/Wallet/Gateway.php:218
+msgid "کاربر مالک سفارش یافت نشد."
+msgstr ""
+
+#: template-parts/wallet/transfer.php:44
+msgid "کارت بانکی"
+msgstr ""
+
+#: inc/Wallet/Admin/TransfersTable.php:178
+msgid "کارت مبدأ:"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:38 template-parts/wallet/transfer.php:40
+msgid "کارت مقصد"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:446
+msgid "کارت‌های بانکی مقصد برای حواله"
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:669
 msgid "کارکرده"
 msgstr ""
 
@@ -5116,15 +6380,15 @@ msgstr ""
 msgid "کالا قابل سفارش نیست"
 msgstr ""
 
-#: template-parts/service/customer.php:196
+#: template-parts/service/customer.php:209
 msgid "کالاهای داخل سبد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:647
+#: inc/Admin/ThemeOptions/OptionsSchema.php:753
 msgid "کالاهای منتخب"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:854
+#: inc/Admin/ThemeOptions/OptionsSchema.php:960
 msgid "کالاهای منتخب (برای حالت دستی)"
 msgstr ""
 
@@ -5152,6 +6416,10 @@ msgstr ""
 msgid "کاهش"
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:332
+msgid "کاهش موجودی (کسر دستی)"
+msgstr ""
+
 #: inc/UI/paths.php:12
 msgid "کتاب"
 msgstr ""
@@ -5172,7 +6440,7 @@ msgstr ""
 msgid "کد رنگ"
 msgstr ""
 
-#: inc/Commerce/Orders.php:213 template-parts/service/customer.php:287
+#: inc/Commerce/Orders.php:213 template-parts/service/customer.php:300
 msgid "کد ملی"
 msgstr ""
 
@@ -5192,7 +6460,7 @@ msgstr ""
 msgid "کد نماد (پیوند و تصویر امن)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:226 template-parts/service/customer.php:327
+#: inc/Admin/ThemeOptions/OptionsSchema.php:228 template-parts/service/customer.php:340
 msgid "کد پستی"
 msgstr ""
 
@@ -5208,11 +6476,15 @@ msgstr ""
 msgid "کد پستی:"
 msgstr ""
 
+#: template-parts/wallet/overview.php:95
+msgid "کد پیگیری"
+msgstr ""
+
 #: inc/Admin/MetaBoxes/OrderAdminColumns.php:18 inc/Admin/MetaBoxes/OrderAdminColumns.php:288
 msgid "کد پیگیری جم استور"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:369
+#: inc/Admin/ThemeOptions/OptionsSchema.php:371
 msgid "کد پیگیری و شماره موبایل خود را وارد کنید."
 msgstr ""
 
@@ -5252,11 +6524,23 @@ msgstr ""
 msgid "کد یا اسکریپت نماد (برای حالت کد/اسکریپت)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:70
+#: inc/Admin/ThemeOptions/OptionsSchema.php:72
 msgid "کرم هندزفری"
 msgstr ""
 
-#: template-parts/service/customer.php:303
+#: inc/Wallet/Ledger.php:177
+msgid "کسر ادمین"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:74
+msgid "کسر دستی (−)"
+msgstr ""
+
+#: inc/Wallet/Wallet.php:314
+msgid "کسری موجودی:"
+msgstr ""
+
+#: template-parts/service/customer.php:316
 msgid "کشور"
 msgstr ""
 
@@ -5264,11 +6548,19 @@ msgstr ""
 msgid "کشور انتخاب‌شده معتبر نیست."
 msgstr ""
 
+#: inc/Wallet/Admin/Menu.php:166
+msgid "کل بدهی کیف پول‌ها (مجموع موجودی)"
+msgstr ""
+
+#: template-parts/wallet/overview.php:50
+msgid "کل شارژ:"
+msgstr ""
+
 #: inc/Commerce/Orders.php:886
 msgid "کمی بعد دوباره تلاش کنید"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsPage.php:126
+#: inc/Admin/ThemeOptions/OptionsPage.php:127
 msgid "کنترل کامل فروشگاه"
 msgstr ""
 
@@ -5284,7 +6576,7 @@ msgstr ""
 msgid "کوچک‌سازی"
 msgstr ""
 
-#: inc/UI/paths.php:21 template-parts/service/channels.php:218 template-parts/service/channels.php:232 template-parts/service/contact.php:135
+#: inc/UI/paths.php:21 template-parts/service/channels.php:218 template-parts/service/channels.php:232 template-parts/service/contact.php:135 template-parts/wallet/transfer.php:49
 msgid "کپی"
 msgstr ""
 
@@ -5312,6 +6604,10 @@ msgstr ""
 msgid "کپی ساختار ردیف"
 msgstr ""
 
+#: template-parts/wallet/transfer.php:54
+msgid "کپی شبا"
+msgstr ""
+
 #: inc/Admin/MetaBoxes/OrderAdminColumns.php:152
 msgid "کپی کد"
 msgstr ""
@@ -5324,12 +6620,60 @@ msgstr ""
 msgid "کپی کد پیگیری"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:111 inc/Admin/ThemeOptions/OptionsSchema.php:179
+#: inc/Admin/ThemeOptions/FrameSchema.php:111 inc/Admin/ThemeOptions/OptionsSchema.php:181
 msgid "کپی‌رایت"
 msgstr ""
 
 #: inc/Admin/ThemeOptions/FrameSchema.php:436
 msgid "کپی‌رایت و اعتبار طراحی دیس وب."
+msgstr ""
+
+#: inc/Admin/ThemeOptions/OptionsSchema.php:42 inc/Wallet/Account.php:55 inc/Wallet/Account.php:60 inc/Wallet/Admin/Menu.php:33
+msgid "کیف پول"
+msgstr ""
+
+#: inc/Wallet/Account.php:104 inc/Wallet/Admin/Menu.php:32 inc/Wallet/Admin/UserProfile.php:56 inc/Wallet/Gateway.php:15 inc/Wallet/Notifications.php:17 inc/Wallet/Notifications.php:213 inc/Wallet/Refunds.php:145 template-parts/wallet/overview.php:31 template-parts/wallet/overview.php:43
+msgid "کیف پول جم استور"
+msgstr ""
+
+#: inc/Wallet/Account.php:68
+msgid "کیف پول در حال حاضر غیرفعال است."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:363
+msgid "کیف پول شما با موفقیت شارژ شد."
+msgstr ""
+
+#: template-parts/wallet/overview.php:83
+msgid "کیف پول شما در حال حاضر مسدود است و امکان شارژ یا پرداخت با آن وجود ندارد. لطفاً با پشتیبانی تماس بگیرید."
+msgstr ""
+
+#: inc/Wallet/Ledger.php:355
+msgid "کیف پول شما در حال حاضر مسدود است. لطفاً با پشتیبانی تماس بگیرید."
+msgstr ""
+
+#: inc/Wallet/Notifications.php:66
+msgid "کیف پول شما شارژ شد"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:163
+msgid "کیف پول شما مسدود است و امکان ثبت حواله وجود ندارد."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:103
+msgid "کیف پول شما مسدود است و امکان شارژ وجود ندارد."
+msgstr ""
+
+#: template-parts/wallet/transfer.php:27
+msgid "کیف پول مسدود است و امکان ثبت حواله وجود ندارد."
+msgstr ""
+
+#: template-parts/wallet/topup.php:38
+msgid "کیف پول مسدود است و امکان شارژ آنلاین وجود ندارد."
+msgstr ""
+
+#: inc/Wallet/TopUp.php:296
+msgid "کیف پول مشتری به مبلغ %1$s شارژ شد (شناسه تراکنش #%2$d)."
 msgstr ""
 
 #: inc/UI/paths.php:48
@@ -5352,11 +6696,11 @@ msgstr ""
 msgid "گجت‌های پوشیدنی"
 msgstr ""
 
-#: template-parts/service/customer.php:241
+#: template-parts/service/customer.php:254
 msgid "گذرواژه"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:116
+#: inc/Admin/ThemeOptions/OptionsSchema.php:118
 msgid "گرافیت"
 msgstr ""
 
@@ -5376,11 +6720,11 @@ msgstr ""
 msgid "گروه نمایشی این ویژگی در مشخصات فنی محصول."
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:313
+#: inc/Admin/ThemeOptions/OptionsSchema.php:315
 msgid "گروه‌های مشخصات فنی"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:496
+#: inc/Admin/ThemeOptions/OptionsSchema.php:602
 msgid "گروه‌های مگامنو"
 msgstr ""
 
@@ -5428,11 +6772,11 @@ msgstr ""
 msgid "گوشی کارکرده"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:690
+#: inc/Admin/ThemeOptions/OptionsSchema.php:796
 msgid "گوشی‌های سامسونگ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:747
+#: inc/Admin/ThemeOptions/OptionsSchema.php:853
 msgid "گوی‌ها"
 msgstr ""
 
@@ -5440,15 +6784,19 @@ msgstr ""
 msgid "یا فایل‌های فونت را اینجا بکشید و رها کنید. می‌توانید چند وزن/فرمت را هم‌زمان انتخاب کنید تا زیر یک نام گروه‌بندی شوند."
 msgstr ""
 
-#: template-parts/service/customer.php:336
+#: inc/Wallet/Admin/Menu.php:241
+msgid "یادداشت (اختیاری):"
+msgstr ""
+
+#: template-parts/service/customer.php:349
 msgid "یادداشت سفارش (اختیاری)"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:199
+#: inc/Admin/ThemeOptions/OptionsSchema.php:201
 msgid "یادداشت کاتالوگ"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/OptionsSchema.php:76 inc/Admin/ThemeOptions/OptionsSchema.php:119
+#: inc/Admin/ThemeOptions/OptionsSchema.php:78 inc/Admin/ThemeOptions/OptionsSchema.php:121
 msgid "یاسی"
 msgstr ""
 
@@ -5460,11 +6808,23 @@ msgstr ""
 msgid "یک دسته ویژگی را انتخاب کنید."
 msgstr ""
 
-#: template-parts/service/customer.php:245
+#: template-parts/service/customer.php:258
 msgid "یک لینک برای تعیین رمز عبور جدید به آدرس ایمیل شما ارسال می‌شود و بلافاصله به همین صفحه بازمی‌گردید."
 msgstr ""
 
-#: template-parts/service/customer.php:289
+#: template-parts/wallet/status-card.php:22
+msgid "۱. ثبت درخواست و رسید"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:39
+msgid "۱. کارت مقصد را انتخاب و مبلغ را واریز کنید"
+msgstr ""
+
+#: inc/Wallet/Admin/UserProfile.php:104
+msgid "۱۰ تراکنش آخر"
+msgstr ""
+
+#: template-parts/service/customer.php:302
 msgid "۱۰ رقم بدون خط تیره (روی سفارش درج می‌شود)"
 msgstr ""
 
@@ -5484,8 +6844,32 @@ msgstr ""
 msgid "۱۸ گیگابایت"
 msgstr ""
 
+#: template-parts/wallet/status-card.php:26
+msgid "۲. بررسی توسط ادمین"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:65
+msgid "۲. مبلغ واریزی"
+msgstr ""
+
 #: inc/Navigation/DefaultMegaMenu.php:240 inc/Navigation/DefaultMegaMenu.php:307 inc/Navigation/DefaultMegaMenu.php:815 inc/Navigation/DefaultMegaMenu.php:856
 msgid "۲۵۶ گیگابایت"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:93
+msgid "۳. تصویر رسید واریز"
+msgstr ""
+
+#: template-parts/wallet/status-card.php:30
+msgid "۳. شارژ خودکار کیف پول"
+msgstr ""
+
+#: template-parts/wallet/transfer.php:85
+msgid "۴ رقم آخر کارت مبدأ"
+msgstr ""
+
+#: inc/Wallet/Transfers.php:212
+msgid "۴ رقم آخر کارت مبدأ باید دقیقاً ۴ رقم باشد."
 msgstr ""
 
 #: inc/Navigation/DefaultMegaMenu.php:103 inc/Navigation/DefaultMegaMenu.php:602

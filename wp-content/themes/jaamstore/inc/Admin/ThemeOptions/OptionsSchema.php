@@ -16,6 +16,7 @@ final class OptionsSchema {
 		'variants'    => 'تنوع و ویژگی محصولات',
 		'shop'        => 'فروشگاه و ویژگی‌ها',
 		'orders'      => 'ثبت و پیگیری سفارش',
+		'wallet'      => 'کیف پول',
 		'typography'  => 'فونت و تایپوگرافی',
 		'appearance'  => 'ظاهر و چیدمان',
 		'labels'      => 'متن‌های فروشگاه',
@@ -38,6 +39,7 @@ final class OptionsSchema {
 			'variants'    => __( 'تنوع و ویژگی محصولات', 'jaamstore' ),
 			'shop'        => __( 'فروشگاه و ویژگی‌ها', 'jaamstore' ),
 			'orders'      => __( 'ثبت و پیگیری سفارش', 'jaamstore' ),
+			'wallet'      => __( 'کیف پول', 'jaamstore' ),
 			'typography'  => __( 'فونت و تایپوگرافی', 'jaamstore' ),
 			'appearance'  => __( 'ظاهر و چیدمان', 'jaamstore' ),
 			'labels'      => __( 'متن‌های فروشگاه', 'jaamstore' ),
@@ -382,6 +384,110 @@ final class OptionsSchema {
 					'label'   => __( 'نشانی سامانه رهگیری مرسوله (کد پیگیری به انتهای لینک اضافه می‌شود)', 'jaamstore' ),
 					'type'    => 'url',
 					'initial' => 'https://tracking.post.ir/?id=',
+				),
+			),
+			'wallet'  => array(
+				'enabled'                  => array(
+					'label'   => __( 'فعال‌سازی کیف پول جم استور', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => true,
+				),
+				'online_topup'             => array(
+					'label'   => __( 'فعال‌سازی شارژ آنلاین با درگاه ووکامرس (فقط در حالت پرداخت آنلاین)', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => true,
+				),
+				'gateway_enabled'          => array(
+					'label'   => __( 'فعال‌سازی پرداخت سفارش با کیف پول (فقط پرداخت کامل)', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => true,
+				),
+				'auto_refund_on_cancel'    => array(
+					'label'   => __( 'بازگشت خودکار وجه به کیف پول هنگام لغو سفارش کیف پولی', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => true,
+				),
+				'min_topup'                => array(
+					'label'   => __( 'حداقل مبلغ شارژ (تومان)', 'jaamstore' ),
+					'type'    => 'number',
+					'initial' => '50000',
+				),
+				'max_topup'                => array(
+					'label'   => __( 'حداکثر مبلغ هر شارژ (تومان)', 'jaamstore' ),
+					'type'    => 'number',
+					'initial' => '50000000',
+				),
+				'daily_limit'              => array(
+					'label'   => __( 'سقف شارژ روزانه هر کاربر (تومان — ۰ یعنی نامحدود)', 'jaamstore' ),
+					'type'    => 'number',
+					'initial' => '50000000',
+				),
+				'presets'                  => array(
+					'label'   => __( 'مبالغ آماده شارژ (تومان، با کامای انگلیسی جدا شوند)', 'jaamstore' ),
+					'type'    => 'text',
+					'initial' => '500000,1000000,2500000,5000000,10000000',
+				),
+				'transfer_enabled'         => array(
+					'label'   => __( 'فعال‌سازی شارژ با حواله کارت‌به‌کارت و ارسال رسید', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => true,
+				),
+				'transfer_guide'           => array(
+					'label'   => __( 'راهنمای حواله کارت‌به‌کارت', 'jaamstore' ),
+					'type'    => 'area',
+					'initial' => __( 'مبلغ را به یکی از کارت‌های زیر واریز کرده و شماره پیگیری همراه تصویر واضح رسید را ثبت کنید.', 'jaamstore' ),
+				),
+				'max_receipt_mb'           => array(
+					'label'   => __( 'حداکثر حجم مجاز تصویر رسید (مگابایت)', 'jaamstore' ),
+					'type'    => 'count',
+					'initial' => 5,
+				),
+				'cards'                    => array(
+					'label'   => __( 'کارت‌های بانکی مقصد برای حواله', 'jaamstore' ),
+					'type'    => 'rows',
+					'initial' => array(),
+					'rules'   => array(
+						'bank'    => array(
+							'label'   => __( 'نام بانک', 'jaamstore' ),
+							'type'    => 'text',
+							'initial' => '',
+						),
+						'holder'  => array(
+							'label'   => __( 'نام صاحب حساب', 'jaamstore' ),
+							'type'    => 'text',
+							'initial' => '',
+						),
+						'card'    => array(
+							'label'   => __( 'شماره کارت ۱۶ رقمی', 'jaamstore' ),
+							'type'    => 'text',
+							'initial' => '',
+						),
+						'iban'    => array(
+							'label'   => __( 'شماره شبا (اختیاری — با IR)', 'jaamstore' ),
+							'type'    => 'text',
+							'initial' => '',
+						),
+						'enabled' => array(
+							'label'   => __( 'فعال', 'jaamstore' ),
+							'type'    => 'toggle',
+							'initial' => true,
+						),
+					),
+				),
+				'owner_approval_threshold' => array(
+					'label'   => __( 'سقف مبلغ تعدیل دستی نیازمند تأیید مالک در بله (تومان — ۰ غیرفعال)', 'jaamstore' ),
+					'type'    => 'number',
+					'initial' => '10000000',
+				),
+				'bale_notify'              => array(
+					'label'   => __( 'ارسال اعلان حواله‌های جدید و هشدارهای کیف پول در بله', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => true,
+				),
+				'email_notify'             => array(
+					'label'   => __( 'ارسال ایمیل اطلاع‌رسانی شارژ، تأیید/رد حواله و بازگشت وجه به مشتری', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => true,
 				),
 			),
 		);

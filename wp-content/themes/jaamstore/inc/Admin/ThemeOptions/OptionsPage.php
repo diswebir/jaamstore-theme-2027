@@ -112,6 +112,7 @@ final class OptionsPage {
 			'variants'    => __( 'ظاهر گزینه‌های متغیر محصول و نگاشت ویژگی‌ها را مشخص کنید.', 'jaamstore' ),
 			'shop'        => __( 'اندازهٔ صفحه، ویژگی‌های قابل فیلتر و مشخصات محصولات را تعیین کنید.', 'jaamstore' ),
 			'orders'      => __( 'روش ثبت سفارش و پیام‌های راهنمای خرید و پیگیری را مدیریت کنید.', 'jaamstore' ),
+			'wallet'      => __( 'شارژ آنلاین، حواله کارت‌به‌کارت، کارت‌های بانکی مقصد، سقف‌ها و اعلان‌های کیف پول جم را مدیریت کنید.', 'jaamstore' ),
 			'typography'  => __( 'قلم، اندازه و فاصلهٔ متن‌ها را با پیش‌نمایش زنده تنظیم کنید.', 'jaamstore' ),
 			'appearance'  => __( 'رنگ‌ها، فاصله‌ها، گوشه‌ها و اجزای نمایشی قالب را تغییر دهید.', 'jaamstore' ),
 			'labels'      => __( 'عنوان‌ها و عبارت‌های قابل ویرایش فروشگاه را شخصی‌سازی کنید.', 'jaamstore' ),
@@ -202,6 +203,13 @@ final class OptionsPage {
 								<?php if ( 'variants' === $key ) : ?>
 									<p class="j-context-note"><?php esc_html_e( 'در محصولات ← ویژگی‌ها، پیکربندی مقادیر را باز کنید و رنگ یا تصویر هر مقدار را ثبت کنید. برای ویژگی محلی، نمونه‌ها را داخل ویرایش محصول تعریف کنید. قیمت، موجودی و تصویر هر ترکیب از بخش متغیرهای ووکامرس خوانده می‌شود. در حالت استعلام از سرور، موجودی پس از تکمیل انتخاب‌ها بررسی می‌شود.', 'jaamstore' ); ?></p>
 									<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=product&page=product_attributes' ) ); ?>"><?php esc_html_e( 'مدیریت ویژگی‌های ووکامرس', 'jaamstore' ); ?></a>
+								<?php endif; ?>
+								<?php if ( 'wallet' === $key ) : ?>
+									<p class="j-context-note"><?php esc_html_e( 'برای بررسی درخواست‌های حواله کارت‌به‌کارت، مشاهده دفتر تراکنش‌های تغییرناپذیر و شارژ یا کسر دستی کیف پول کاربران از پیشخوان اختصاصی کیف پول استفاده کنید.', 'jaamstore' ); ?></p>
+									<div class="j-tools">
+										<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=jaam-wallet' ) ); ?>"><?php esc_html_e( 'پیشخوان کیف پول', 'jaamstore' ); ?></a>
+										<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=jaam-wallet-transfers&status=pending' ) ); ?>"><?php esc_html_e( 'درخواست‌های حواله', 'jaamstore' ); ?></a>
+									</div>
 								<?php endif; ?>
 								<?php if ( 'shop' === $key ) : ?>
 									<p class="j-context-note"><?php esc_html_e( 'برای ساخت و مرتب‌سازی دسته‌بندی ویژگی‌ها (گروه‌های مشخصات فنی) و افزودن یک‌جای ویژگی‌های هر دسته به محصولات، از صفحه اختصاصی «دسته‌بندی ویژگی‌ها» در منوی محصولات استفاده کنید.', 'jaamstore' ); ?></p>

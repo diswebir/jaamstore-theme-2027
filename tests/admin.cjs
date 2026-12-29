@@ -29,7 +29,7 @@ w.HTMLDialogElement.prototype.close = function () {
   this.onclose();
 };
 w.eval(fs.readFileSync('wp-content/themes/jaamstore/assets/js/admin-panel.js', 'utf8'));
-assert.equal(all('[data-tab]').length, 14);
+assert.equal(all('[data-tab]').length, 15);
 const importInput = one('.j-tools .j-file-button input[type=file]');
 assert.ok(importInput && !importInput.hidden, 'JSON import remains keyboard focusable');
 assert.equal(importInput.getAttribute('aria-label'), 'درون‌ریزی JSON');

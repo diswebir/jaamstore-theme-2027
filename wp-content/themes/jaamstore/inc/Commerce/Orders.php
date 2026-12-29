@@ -88,7 +88,7 @@ final class Orders {
 			'woocommerce_payment_complete',
 			static function ( $id ) {
 				$order = wc_get_order( $id );
-				if ( $order ) {
+				if ( $order instanceof \WC_Order && ! \JaamStore\Wallet\TopUp::is_topup_order( $order ) ) {
 					self::code( $order );
 				}
 			}
@@ -98,7 +98,7 @@ final class Orders {
 			static function ( $id ) {
 				$order = wc_get_order( $id );
 				$key   = \JaamStore\PublicQuery::values()['key'] ?? '';
-				if ( $order instanceof \WC_Order && '' !== $key && $order->is_paid() && $order->key_is_valid( $key ) ) {
+				if ( $order instanceof \WC_Order && ! \JaamStore\Wallet\TopUp::is_topup_order( $order ) && '' !== $key && $order->is_paid() && $order->key_is_valid( $key ) ) {
 					$tracking_code = self::code( $order );
 					printf(
 						'<div class="code-box"><span>%s</span><bdi dir="ltr">%s</bdi><button type="button" data-copy-code="%s">%s</button></div>',
@@ -454,7 +454,7 @@ final class Orders {
 	/** Render convenient post-purchase navigation links (and unpaid pay CTA) on Thank-You page. */
 	public static function render_thankyou_actions( mixed $order_id ): void {
 		$order = wc_get_order( $order_id );
-		if ( ! ( $order instanceof \WC_Order ) ) {
+		if ( ! ( $order instanceof \WC_Order ) || \JaamStore\Wallet\TopUp::is_topup_order( $order ) ) {
 			return;
 		}
 		$key      = \JaamStore\PublicQuery::values()['key'] ?? '';

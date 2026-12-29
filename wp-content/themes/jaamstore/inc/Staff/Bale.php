@@ -18,8 +18,12 @@ final class Bale {
 			add_action(
 				'woocommerce_' . $hook,
 				static function ( $id ) use ( $hook ) {
+					$oid = absint( $id );
+					if ( function_exists( 'wc_get_order' ) && \JaamStore\Wallet\TopUp::is_topup_order( wc_get_order( $oid ) ) ) {
+						return;
+					}
 					$pending = in_array( $hook, array( 'order_status_on-hold', 'order_status_jaam-call' ), true );
-					self::queue( ( $pending ? 'pending:' : 'purchase:' ) . absint( $id ) );
+					self::queue( ( $pending ? 'pending:' : 'purchase:' ) . $oid );
 				}
 			);
 		}
@@ -85,7 +89,11 @@ final class Bale {
 	public static function queue( string $ref ): void {
 		global $wpdb;
 		$settings = self::settings();
-		if ( empty( $settings[ explode( ':', $ref )[0] ] ) || ! self::token() || ! $settings['ids'] ) {
+		$kind     = explode( ':', $ref )[0];
+		$allowed  = 'wallet' === $kind
+			? ( str_starts_with( $ref, 'wallet:anomaly:' ) || ( function_exists( 'jaam_settings' ) && ! empty( jaam_settings( 'wallet' )['bale_notify'] ) ) )
+			: ! empty( $settings[ $kind ] );
+		if ( ! $allowed || ! self::token() || ! $settings['ids'] ) {
 			return;
 		}
 		foreach ( $settings['ids'] as $chat ) {
@@ -118,6 +126,9 @@ final class Bale {
 		if ( 'daily' === $kind ) {
 			return Audit::digest( $value );
 		}
+		if ( 'wallet' === $kind ) {
+			return \JaamStore\Wallet\Notifications::bale_message( $value );
+		}
 		$order = function_exists( 'wc_get_order' ) ? wc_get_order( (int) $value ) : false;
 		if ( ! $order instanceof \WC_Order || ( 'pending' === $kind && ! $order->has_status( array( 'on-hold', 'jaam-call' ) ) ) || ( 'purchase' === $kind && ! $order->is_paid() ) ) {
 			return '';
@@ -140,9 +151,12 @@ final class Bale {
 			if ( 1 !== $claimed ) {
 				continue;
 			}
-			$s    = self::settings();
-			$kind = explode( ':', $job->ref )[0];
-			$text = ! empty( $s[ $kind ] ) && in_array( $job->recipient, $s['ids'], true ) ? self::message( $job->ref ) : '';
+			$s       = self::settings();
+			$kind    = explode( ':', $job->ref )[0];
+			$allowed = 'wallet' === $kind
+				? ( str_starts_with( $job->ref, 'wallet:anomaly:' ) || ( function_exists( 'jaam_settings' ) && ! empty( jaam_settings( 'wallet' )['bale_notify'] ) ) )
+				: ! empty( $s[ $kind ] );
+			$text    = $allowed && in_array( $job->recipient, $s['ids'], true ) ? self::message( $job->ref ) : '';
 			if ( ! $text ) {
 				$wpdb->delete( $wpdb->prefix . 'jaam_delivery', array( 'id' => $job->id ) );
 			} elseif ( self::send( $job->recipient, $text ) ) {

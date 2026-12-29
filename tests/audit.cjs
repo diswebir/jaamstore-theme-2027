@@ -73,6 +73,7 @@ else {
     run('Keyboard and navigation', 'tests/navigation.cjs', fixture),
     run('Merchandising', 'tests/storefront.cjs', fixture + '.shop'),
     run('Order lifecycle', 'tests/commerce.cjs', fixture + '.commerce'),
+    run('Wallet UI', 'tests/wallet-ui.cjs'),
     run('Publishing', 'tests/journal.cjs', fixture + '.journal'),
     run('Session recovery', 'tests/session-recovery.cjs'),
     run('Variations', 'tests/quality.cjs'),

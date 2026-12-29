@@ -6,6 +6,15 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-29
+
+### Added
+- **JaamStore Wallet (`inc/Wallet/`) — Design A (Executive Charcoal Card)**: Added a built-in, immutable, HMAC-hash-chained Toman ledger (`jaam_wallets`, `jaam_wallet_tx`, `jaam_wallet_transfers`, InnoDB row locking, idempotency keys, daily reconciliation cron with auto-freeze) with zero `mbstring`/`intl` dependency.
+- **Online Gateway Top-Up**: Customers can top up any amount (within configured min/max/daily limits) via fee-only WooCommerce orders (`created_via = 'jaam_wallet'`) compatible with all Iranian bank gateways, disabled automatically in inquiry mode (`orders.mode !== 'online'`), excluded from `JM` tracking codes/standard order emails/Bale purchase alerts, with idempotent crediting and balance-checked refund reversal.
+- **Card-to-Card Transfer Requests & Private Receipts**: Admin-configured destination bank cards (Luhn & ISO 7064 mod-97 IBAN validation), customer submission with Drag & Drop receipt upload re-encoded via `wp_get_image_editor()` into `uploads/jaam-private/wallet/` and streamed only to authorized owners/reviewers, DB-enforced single-pending-transfer lock (`UNIQUE pending_lock`), user cancellation while pending, duplicate reference/SHA-256 detection, and admin approve (editable amount)/reject (mandatory reason) queue.
+- **Full-Balance Wallet Payment Gateway & Refunds**: Added `jaam_wallet` WooCommerce gateway supporting full wallet payment only (no partial/mixed payment; shows deficit card + top-up shortcut when balance is insufficient), automatic wallet refund on cancellation (configurable), order-edit refund-to-wallet metabox (CPT & HPOS), and wallet payment summary row.
+- **Wallet Admin Dashboard, User Profile & Theme Settings**: Top-level `کیف پول` menu (`jaam_wallet_view` / `jaam_wallet_review` / `jaam_wallet_manage`) with liability KPIs, Transfers/Ledger/Balances tables, formula-safe UTF-8 BOM CSV export, user profile manual adjust/freeze (with optional Bale owner approval threshold), audit logging, email/Bale notifications, WordPress privacy exporter, and new `wallet` Theme Options tab (export format version 8 with automatic v7→v8 migration).
+
 ## [2.3.0] - 2026-12-29
 
 ### Added

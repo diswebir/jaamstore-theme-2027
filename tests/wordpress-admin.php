@@ -48,7 +48,7 @@ if (getenv('JAAM_NAV_HTML')) {
         'images'=>JaamStore\Admin\ThemeOptions\StudioPresets::all(),
     ]));
 }
-$expect(substr_count($panel,'data-tab=') === 14,'rendered tab count');
+$expect(substr_count($panel,'data-tab=') === 15,'rendered tab count');
 $import = new WP_HTML_Tag_Processor($panel);
 $foundImport = false;
 while ($import->next_tag('input')) {
@@ -66,7 +66,7 @@ JaamStore\Admin\ThemeOptions\OptionsPage::render_studio();
 $studio = ob_get_clean();
 $expect(
     str_contains($studio, 'jaam-studio') && str_contains($studio, 'استودیو تنظیمات جم استور') &&
-    str_contains($studio, 'page=jaamstore') && substr_count($studio, 'data-tab=') === 14,
+    str_contains($studio, 'page=jaamstore') && substr_count($studio, 'data-tab=') === 15,
     'separate studio keeps the complete settings schema',
 );
 if (getenv('JAAM_NAV_HTML')) {
@@ -188,7 +188,7 @@ $legacy=$backup;
 $legacy['version']=1;
 unset($legacy['settings']['labels'],$legacy['settings']['appearance'],$legacy['settings']['placements']);
 [, $result]=$send('import',$legacy,AjaxHandlers::revision());
-$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===7,'legacy import retains current design');
+$expect($result['success'] && jaam_dimension('columns')===4 && $backup['version']===8,'legacy import retains current design');
 $older=$backup;
 $older['version']=2;
 unset($older['settings']['masthead'],$older['settings']['footbuilder']);
@@ -244,6 +244,11 @@ unset($legacyFoot['layout']);
 $v6['settings']['footbuilder']=$legacyFoot;
 [, $result]=$send('import',$v6,AjaxHandlers::revision());
 $expect($result['success'] && jaam_settings('masthead')['layout']['desktop'][1]['areas'][0]===['brand','search'] && jaam_settings('footbuilder')['layout']['desktop'][1]['layout']==='columns' && count(jaam_settings('footbuilder')['layout']['desktop'][1]['areas'])===4,'legacy lane boards migrate to rows');
+$v7=$backup;
+$v7['version']=7;
+unset($v7['settings']['wallet']);
+[, $result]=$send('import',$v7,AjaxHandlers::revision());
+$expect($result['success'] && isset(jaam_settings('wallet')['cards']),'upgrade version seven backup adds wallet defaults');
 foreach (['masthead','footbuilder'] as $section) {
     $config=jaam_settings($section);
     $invalid=$config;

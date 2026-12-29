@@ -60,6 +60,9 @@ final class Enqueue {
 				}
 				if ( $ordering ) {
 					wp_enqueue_script_module( 'jaam-orders', get_theme_file_uri( 'assets/js/orders.js' ), array(), filemtime( get_theme_file_path( 'assets/js/orders.js' ) ) );
+					if ( \JaamStore\Wallet\Wallet::enabled() ) {
+						wp_enqueue_script_module( 'jaam-wallet', get_theme_file_uri( 'assets/js/wallet.js' ), array(), filemtime( get_theme_file_path( 'assets/js/wallet.js' ) ) );
+					}
 				}
 				if ( in_array( 'catalog', $bundles, true ) ) {
 					wp_enqueue_script_module( 'jaam-store', get_theme_file_uri( 'assets/js/store.js' ), array(), filemtime( get_theme_file_path( 'assets/js/store.js' ) ) );
