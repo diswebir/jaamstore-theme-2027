@@ -35,11 +35,7 @@ final class TopUp {
 		add_action( 'woocommerce_order_refunded', array( self::class, 'handle_topup_refund' ), 10, 2 );
 	}
 
-	/**
-	 * Determine whether a WooCommerce order is a wallet top-up order.
-	 *
-	 * @phpstan-assert-if-true \WC_Order $order
-	 */
+	/** Determine whether a WooCommerce order is a wallet top-up order. */
 	public static function is_topup_order( mixed $order ): bool {
 		return $order instanceof \WC_Order && '1' === (string) $order->get_meta( self::META_FLAG );
 	}
