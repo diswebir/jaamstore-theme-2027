@@ -14,6 +14,7 @@ final class Bootstrap {
 		Navigation\MegaMenuResolver::register();
 		Magazine\Journal::register();
 		Commerce\Sessions::register();
+		Commerce\PersianDate::register();
 		Commerce\Orders::register();
 		Admin\MetaBoxes\OrderAdminColumns::register();
 		add_filter( 'woocommerce_add_to_cart_fragments', array( Navigation\Shell::class, 'fragments' ) );

@@ -6,9 +6,12 @@ use JaamStore\Catalog\{Normalizer, ProductAdapter};
 /** Create and track customer orders through WooCommerce CRUD. */
 final class Orders {
 
-	public const META               = '_jaam_tracking';
-	public const CODEMELI_META      = '_billing__codemeli';
-	public const CODEMELI_USER_META = 'billing__codemeli';
+	public const META                = '_jaam_tracking';
+	public const CODEMELI_META       = '_billing__codemeli';
+	public const CODEMELI_USER_META  = 'billing__codemeli';
+	public const POSTAL_META         = '_jaam_postal_tracking';
+	public const POSTAL_CARRIER_META = '_jaam_postal_carrier';
+	public const POSTAL_VISIBLE_META = '_jaam_postal_visible';
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {
 		add_action( 'jaam_order_unlock', array( self::class, 'unlock' ), 10, 2 );
@@ -26,6 +29,9 @@ final class Orders {
 		add_action( 'woocommerce_checkout_update_customer', array( self::class, 'save_wc_customer_codemeli' ), 10, 2 );
 		add_action( 'woocommerce_customer_save_address', array( self::class, 'save_address_codemeli' ), 10, 2 );
 		add_filter( 'woocommerce_thankyou_order_received_text', array( self::class, 'thankyou_received_text' ), 10, 2 );
+		add_filter( 'woocommerce_account_orders_columns', array( self::class, 'account_orders_columns' ) );
+		add_action( 'woocommerce_my_account_my_orders_column_jaam-postal-tracking', array( self::class, 'render_account_orders_postal_column' ) );
+		add_action( 'woocommerce_order_details_after_order_table', array( self::class, 'render_order_postal_card' ), 8 );
 		add_action( 'woocommerce_order_details_after_customer_details', array( self::class, 'render_order_buyer_meta' ) );
 		add_action( 'woocommerce_admin_order_data_after_billing_address', array( self::class, 'render_admin_order_buyer_meta' ) );
 		add_action( 'woocommerce_email_customer_details', array( self::class, 'render_email_buyer_meta' ), 25, 4 );
@@ -620,11 +626,143 @@ final class Orders {
 			);
 		}
 	}
-	/** Include buyer national ID and mobile in WooCommerce order emails. */
+	/** Normalize a postal tracking code entered by staff (digits, whitespace, safe characters). */
+	public static function normalize_postal_tracking( string $value ): string {
+		$latin = trim( Normalizer::latin( $value ) );
+		$clean = (string) preg_replace( '/[^A-Za-z0-9\-_]+/', '', $latin );
+		return substr( $clean, 0, 64 );
+	}
+	/**
+	 * Map supported shipping carriers to translated Persian labels.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function postal_carriers(): array {
+		return array(
+			'post'    => __( 'پست پیشتاز', 'jaamstore' ),
+			'tipax'   => __( 'تیپاکس', 'jaamstore' ),
+			'mahex'   => __( 'ماهکس', 'jaamstore' ),
+			'chapar'  => __( 'چاپار', 'jaamstore' ),
+			'courier' => __( 'پیک اختصاصی', 'jaamstore' ),
+			'other'   => __( 'سایر', 'jaamstore' ),
+		);
+	}
+	/** Build an external shipment tracking URL from theme settings and tracking code. */
+	public static function postal_tracking_link( string $code ): string {
+		$base = trim( (string) ( jaam_settings( 'orders' )['postal_tracking_url'] ?? '' ) );
+		if ( '' === $code || '' === $base ) {
+			return '';
+		}
+		$suffix = ( str_contains( $base, '=' ) || str_ends_with( $base, '/' ) || str_ends_with( $base, '?' ) )
+			? rawurlencode( $code )
+			: '/' . rawurlencode( $code );
+		return esc_url_raw( $base . $suffix, array( 'http', 'https' ) );
+	}
+	/**
+	 * Resolve postal tracking details and effective customer visibility for an order.
+	 *
+	 * @return array{code:string,carrier:string,carrier_label:string,order_visible:bool,global_enabled:bool,visible:bool,url:string}
+	 */
+	public static function postal_tracking( \WC_Order $order ): array {
+		$code           = self::normalize_postal_tracking( (string) $order->get_meta( self::POSTAL_META ) );
+		$carriers       = self::postal_carriers();
+		$raw_carrier    = trim( (string) $order->get_meta( self::POSTAL_CARRIER_META ) );
+		$carrier        = isset( $carriers[ $raw_carrier ] ) ? $raw_carrier : 'post';
+		$order_visible  = '0' !== (string) $order->get_meta( self::POSTAL_VISIBLE_META );
+		$global_enabled = ! empty( jaam_settings( 'orders' )['show_postal_tracking'] );
+		$visible        = '' !== $code && $global_enabled && $order_visible;
+		return array(
+			'code'           => $code,
+			'carrier'        => $carrier,
+			'carrier_label'  => $carriers[ $carrier ],
+			'order_visible'  => $order_visible,
+			'global_enabled' => $global_enabled,
+			'visible'        => $visible,
+			'url'            => self::postal_tracking_link( $code ),
+		);
+	}
+	/**
+	 * Add a postal tracking column to the My Account orders table when globally enabled.
+	 *
+	 * @param array<string,string> $columns
+	 * @return array<string,string>
+	 */
+	public static function account_orders_columns( array $columns ): array {
+		if ( empty( jaam_settings( 'orders' )['show_postal_tracking'] ) ) {
+			return $columns;
+		}
+		$result = array();
+		$added  = false;
+		foreach ( $columns as $key => $label ) {
+			if ( 'order-actions' === $key ) {
+				$result['jaam-postal-tracking'] = __( 'کد پیگیری پستی', 'jaamstore' );
+				$added                          = true;
+			}
+			$result[ $key ] = $label;
+		}
+		if ( ! $added ) {
+			$result['jaam-postal-tracking'] = __( 'کد پیگیری پستی', 'jaamstore' );
+		}
+		return $result;
+	}
+	/** Render the postal tracking cell inside My Account → Orders. */
+	public static function render_account_orders_postal_column( \WC_Order $order ): void {
+		$info = self::postal_tracking( $order );
+		if ( ! $info['visible'] ) {
+			echo '<span class="jaam-postal-empty">—</span>';
+			return;
+		}
+		echo '<div class="jaam-postal-cell">';
+		echo '<bdi dir="ltr">' . esc_html( $info['code'] ) . '</bdi>';
+		echo '<div class="jaam-postal-cell-actions">';
+		printf(
+			'<button type="button" class="jaam-postal-copy" data-copy-code="%s">%s</button>',
+			esc_attr( $info['code'] ),
+			esc_html( jaam_label( 'customer', 'copy' ) )
+		);
+		if ( '' !== $info['url'] ) {
+			printf(
+				'<a class="jaam-postal-track" href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+				esc_url( $info['url'] ),
+				esc_html__( 'رهگیری', 'jaamstore' )
+			);
+		}
+		echo '</div></div>';
+	}
+	/** Render the postal tracking card on customer order details and thank-you screens. */
+	public static function render_order_postal_card( \WC_Order $order ): void {
+		$info = self::postal_tracking( $order );
+		if ( ! $info['visible'] ) {
+			return;
+		}
+		?>
+		<section class="jaam-postal-card" aria-label="<?php esc_attr_e( 'کد پیگیری پستی مرسوله', 'jaamstore' ); ?>">
+			<div class="jaam-postal-card-head">
+				<span class="jaam-postal-card-icon"><?php echo wp_kses( \JaamStore\UI\Icons::get( 'truck', 20 ), \JaamStore\UI\Icons::allowed() ); ?></span>
+				<div>
+					<h3><?php esc_html_e( 'کد پیگیری پستی مرسوله', 'jaamstore' ); ?></h3>
+					<small><?php echo esc_html( $info['carrier_label'] ); ?></small>
+				</div>
+			</div>
+			<div class="jaam-postal-card-body">
+				<bdi class="jaam-postal-code" dir="ltr"><?php echo esc_html( $info['code'] ); ?></bdi>
+				<div class="jaam-postal-card-actions">
+					<button type="button" class="button ghost-btn" data-copy-code="<?php echo esc_attr( $info['code'] ); ?>"><?php echo esc_html( jaam_label( 'customer', 'copy' ) ); ?></button>
+					<?php if ( '' !== $info['url'] ) : ?>
+						<a class="button yellow" href="<?php echo esc_url( $info['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'رهگیری در سامانه پست', 'jaamstore' ); ?></a>
+					<?php endif; ?>
+				</div>
+			</div>
+		</section>
+		<?php
+	}
+	/** Include buyer national ID, mobile, and visible postal tracking in WooCommerce order emails. */
 	public static function render_email_buyer_meta( \WC_Order $order, bool $sent_to_admin = false, bool $plain_text = false ): void {
+		unset( $sent_to_admin );
 		$code   = self::normalize_national_code( (string) $order->get_meta( self::CODEMELI_META ) );
 		$mobile = self::phone( (string) $order->get_billing_phone() );
-		if ( '' === $code && '' === $mobile ) {
+		$postal = self::postal_tracking( $order );
+		if ( '' === $code && '' === $mobile && ! $postal['visible'] ) {
 			return;
 		}
 		if ( $plain_text ) {
@@ -634,6 +772,12 @@ final class Orders {
 			if ( '' !== $mobile ) {
 				echo esc_html__( 'شماره موبایل', 'jaamstore' ) . ': ' . esc_html( $mobile ) . "\n";
 			}
+			if ( $postal['visible'] ) {
+				echo esc_html__( 'کد پیگیری پستی', 'jaamstore' ) . ' (' . esc_html( $postal['carrier_label'] ) . '): ' . esc_html( $postal['code'] ) . "\n";
+				if ( '' !== $postal['url'] ) {
+					echo esc_url_raw( $postal['url'] ) . "\n";
+				}
+			}
 			return;
 		}
 		echo '<div style="margin:12px 0;padding:10px 14px;border:1px solid #e5e8ef;border-radius:8px;background:#f8f9fb;">';
@@ -641,7 +785,16 @@ final class Orders {
 			printf( '<p style="margin:0 0 4px;"><strong>%s:</strong> <span dir="ltr">%s</span></p>', esc_html__( 'کد ملی خریدار', 'jaamstore' ), esc_html( $code ) );
 		}
 		if ( '' !== $mobile ) {
-			printf( '<p style="margin:0;"><strong>%s:</strong> <span dir="ltr">%s</span></p>', esc_html__( 'شماره موبایل', 'jaamstore' ), esc_html( $mobile ) );
+			printf( '<p style="margin:0 0 4px;"><strong>%s:</strong> <span dir="ltr">%s</span></p>', esc_html__( 'شماره موبایل', 'jaamstore' ), esc_html( $mobile ) );
+		}
+		if ( $postal['visible'] ) {
+			printf(
+				'<p style="margin:4px 0 0;"><strong>%s (%s):</strong> <span dir="ltr">%s</span>%s</p>',
+				esc_html__( 'کد پیگیری پستی', 'jaamstore' ),
+				esc_html( $postal['carrier_label'] ),
+				esc_html( $postal['code'] ),
+				'' !== $postal['url'] ? ' — <a href="' . esc_url( $postal['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'رهگیری مرسوله', 'jaamstore' ) . '</a>' : ''
+			);
 		}
 		echo '</div>';
 	}
@@ -663,13 +816,21 @@ final class Orders {
 	 * @return array<string,mixed>
 	 */
 	public static function summary( \WC_Order $order ): array {
-		$date = $order->get_date_created();
-		return array(
-			'code'   => \JaamStore\Meta::populated( $order->get_meta( self::META ) ) ?? (string) $order->get_id(),
-			'status' => wc_get_order_status_name( $order->get_status() ),
-			'date'   => $date ? $date->getTimestamp() : 0,
-			'total'  => (int) round( (float) $order->get_total() / ( $order->get_currency() === 'IRR' ? 10 : 1 ) ),
+		$date    = $order->get_date_created();
+		$postal  = self::postal_tracking( $order );
+		$payload = array(
+			'code'        => \JaamStore\Meta::populated( $order->get_meta( self::META ) ) ?? (string) $order->get_id(),
+			'status'      => wc_get_order_status_name( $order->get_status() ),
+			'date'        => $date ? $date->getTimestamp() : 0,
+			'date_jalali' => $date ? PersianDate::format_order_date( $date, 'j F Y' ) : '',
+			'total'       => (int) round( (float) $order->get_total() / ( $order->get_currency() === 'IRR' ? 10 : 1 ) ),
 		);
+		if ( $postal['visible'] ) {
+			$payload['postal_code']    = $postal['code'];
+			$payload['postal_carrier'] = $postal['carrier_label'];
+			$payload['postal_url']     = $postal['url'];
+		}
+		return $payload;
 	}
 	// A delayed Cron event must never release a later request's lease.
 	/** Release a matching order lease without deleting its successor. */

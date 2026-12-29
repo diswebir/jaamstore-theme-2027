@@ -185,9 +185,39 @@ $expect(
     'status update',
 );
 $expect(isset(apply_filters('manage_woocommerce_page_wc-orders_columns', [])['jaam_code']), 'HPOS column');
+$expect(isset(apply_filters('manage_woocommerce_page_wc-orders_columns', [])['jaam_postal']), 'HPOS postal column');
 $expect(
     in_array(Orders::META, apply_filters('woocommerce_shop_order_search_fields', []), true),
     'legacy search',
+);
+$expect(
+    in_array(Orders::POSTAL_META, apply_filters('woocommerce_shop_order_search_fields', []), true),
+    'legacy postal search',
+);
+$orderDate = $order->get_date_created();
+$expect(
+    $orderDate instanceof WC_DateTime &&
+    date_i18n('Y-m-d', $orderDate->getOffsetTimestamp()) === $orderDate->date('Y-m-d') &&
+    preg_match('/[۰-۹]{4}/u', wc_format_datetime($orderDate)) === 1 &&
+    JaamStore\Commerce\PersianDate::parse_jalali_to_gregorian('۱۴۰۳/۱۲/۳۰') === '2025-03-20' &&
+    JaamStore\Commerce\PersianDate::parse_jalali_to_gregorian('1404/12/30') === '',
+    'Jalali order dates keep machine Y-m-d Gregorian and validate leap years',
+);
+$_POST = [
+    'jaam_postal_tracking_nonce' => wp_create_nonce('jaam_postal_tracking_' . $order->get_id()),
+    'jaam_postal_tracking'       => ' ۹۸۷۶۵۴۳۲۱۰ ',
+    'jaam_postal_carrier'        => 'tipax',
+    'jaam_postal_visible'        => '1',
+];
+JaamStore\Admin\MetaBoxes\OrderAdminColumns::save_postal_metabox($order->get_id(), $order);
+$_POST = [];
+$order = wc_get_order($order->get_id());
+$expect(
+    Orders::postal_tracking($order)['code'] === '9876543210' &&
+    Orders::postal_tracking($order)['visible'] === true &&
+    (Orders::summary($order)['postal_code'] ?? '') === '9876543210' &&
+    isset(apply_filters('woocommerce_account_orders_columns', ['order-number' => '#', 'order-actions' => 'Actions'])['jaam-postal-tracking']),
+    'postal tracking saves normalized digits and exposes customer column/summary',
 );
 delete_transient('jaam_rate_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . 'write'));
 update_option(OptionsSchema::KEY, ['orders' => ['mode' => 'online']] + $options);

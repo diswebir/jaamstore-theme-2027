@@ -278,7 +278,7 @@ final class Panel {
 							<?php foreach ( $deliveries as $job ) : ?>
 								<?php
 								$state_cls = $job->sent ? 'is-sent' : ( $job->tries >= 5 ? 'is-failed' : 'is-queued' );
-								$state_txt = $job->sent ? 'ارسال شد • ' . wp_date( 'Y-m-d H:i', (int) $job->sent ) : ( $job->tries >= 5 ? 'ناموفق' : 'در صف' ) . ' • تلاش: ' . $job->tries;
+								$state_txt = $job->sent ? 'ارسال شد • ' . \JaamStore\Commerce\PersianDate::format_timestamp( 'Y/m/d H:i', (int) $job->sent ) : ( $job->tries >= 5 ? 'ناموفق' : 'در صف' ) . ' • تلاش: ' . $job->tries;
 								?>
 								<article class="jaam-delivery-item">
 									<div><strong><?php echo esc_html( self::format_delivery_ref( (string) $job->ref ) ); ?></strong><small>گیرنده: <span dir="ltr">…<?php echo esc_html( substr( (string) $job->recipient, -4 ) ); ?></span></small></div>
@@ -343,7 +343,7 @@ final class Panel {
 				<tr class="<?php echo $is_quiet ? 'is-quiet' : 'is-action'; ?>">
 					<td class="jaam-col-time">
 						<strong><?php echo esc_html( self::relative_time( (int) $row->stamp ) ); ?></strong>
-						<small dir="ltr"><?php echo esc_html( (string) wp_date( 'Y-m-d • H:i', (int) $row->stamp ) ); ?></small>
+						<small dir="ltr"><?php echo esc_html( \JaamStore\Commerce\PersianDate::format_timestamp( 'Y/m/d • H:i', (int) $row->stamp ) ); ?></small>
 					</td>
 					<td class="jaam-col-actor">
 						<a href="<?php echo esc_url( $actor_url ); ?>" class="jaam-actor-chip" title="فیلتر فعالیت‌های این کاربر">
@@ -476,7 +476,7 @@ final class Panel {
 			return 'دیروز، ' . (string) wp_date( 'H:i', $stamp );
 		}
 		$days = (int) floor( max( 0, $diff ) / DAY_IN_SECONDS );
-		return $days < 30 ? sprintf( '%d روز پیش', $days ) : (string) wp_date( 'Y-m-d', $stamp );
+		return $days < 30 ? sprintf( '%d روز پیش', $days ) : \JaamStore\Commerce\PersianDate::format_timestamp( 'Y/m/d', $stamp );
 	}
 
 	/** Humanize delivery queue references into readable Persian titles. */

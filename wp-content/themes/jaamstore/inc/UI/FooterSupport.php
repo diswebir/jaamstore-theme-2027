@@ -115,11 +115,6 @@ final class FooterSupport {
 				'type'    => 'toggle',
 				'initial' => true,
 			),
-			'show_phone_alt'  => array(
-				'label'   => __( 'نمایش تلفن پشتیبانی دوم', 'jaamstore' ),
-				'type'    => 'toggle',
-				'initial' => false,
-			),
 			'show_email'      => array(
 				'label'   => __( 'نمایش ایمیل', 'jaamstore' ),
 				'type'    => 'toggle',
@@ -162,11 +157,6 @@ final class FooterSupport {
 			),
 			'phone_label'     => array(
 				'label'   => __( 'برچسب تلفن دفتر فروش (خالی = پیش‌فرض هر طرح)', 'jaamstore' ),
-				'type'    => 'text',
-				'initial' => '',
-			),
-			'phone_alt_label' => array(
-				'label'   => __( 'برچسب تلفن پشتیبانی دوم (خالی = پشتیبانی دوم)', 'jaamstore' ),
 				'type'    => 'text',
 				'initial' => '',
 			),
@@ -337,10 +327,9 @@ final class FooterSupport {
 
 		$direct = array();
 		foreach ( array(
-			'mobile'    => array( 'tel:', 'headset', 'show_mobile', 'mobile_label', $mobile_default ),
-			'phone'     => array( 'tel:', 'phone', 'show_phone', 'phone_label', $phone_default ),
-			'phone_alt' => array( 'tel:', 'phone', 'show_phone_alt', 'phone_alt_label', __( 'پشتیبانی دوم', 'jaamstore' ) ),
-			'email'     => array( 'mailto:', 'mail', 'show_email', 'email_label', __( 'ایمیل', 'jaamstore' ) ),
+			'mobile' => array( 'tel:', 'headset', 'show_mobile', 'mobile_label', $mobile_default ),
+			'phone'  => array( 'tel:', 'phone', 'show_phone', 'phone_label', $phone_default ),
+			'email'  => array( 'mailto:', 'mail', 'show_email', 'email_label', __( 'ایمیل', 'jaamstore' ) ),
 		) as $key => [$prefix, $icon, $toggle, $label_key, $default_label] ) {
 			$raw = trim( (string) ( $contact[ $key ] ?? '' ) );
 			if ( empty( $cfg[ $toggle ] ) || '' === $raw ) {

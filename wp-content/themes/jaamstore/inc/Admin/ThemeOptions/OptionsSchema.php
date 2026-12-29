@@ -212,11 +212,6 @@ final class OptionsSchema {
 					'type'    => 'tel',
 					'initial' => '03132245500',
 				),
-				'phone_alt'      => array(
-					'label'   => __( 'تلفن پشتیبانی دوم', 'jaamstore' ),
-					'type'    => 'tel',
-					'initial' => '03132245873',
-				),
 				'email'          => array(
 					'label'   => __( 'ایمیل', 'jaamstore' ),
 					'type'    => 'email',
@@ -344,7 +339,7 @@ final class OptionsSchema {
 				),
 			),
 			'orders'  => array(
-				'mode'              => array(
+				'mode'                 => array(
 					'label'   => __( 'روش ثبت سفارش', 'jaamstore' ),
 					'type'    => 'select',
 					'initial' => 'online',
@@ -353,30 +348,40 @@ final class OptionsSchema {
 						'online'  => __( 'پرداخت آنلاین ووکامرس', 'jaamstore' ),
 					),
 				),
-				'guide'             => array(
+				'guide'                => array(
 					'label'   => __( 'راهنمای خرید', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'قبل از ثبت سفارش قیمت و موجودی را استعلام کنید.', 'jaamstore' ),
 				),
-				'shipping'          => array(
+				'shipping'             => array(
 					'label'   => __( 'هزینه ارسال', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'هزینه ارسال هنگام تأیید سفارش اعلام می‌شود.', 'jaamstore' ),
 				),
-				'success'           => array(
+				'success'              => array(
 					'label'   => __( 'پیام موفقیت', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'درخواست شما با موفقیت ثبت شد.', 'jaamstore' ),
 				),
-				'tracking'          => array(
+				'tracking'             => array(
 					'label'   => __( 'راهنمای پیگیری', 'jaamstore' ),
 					'type'    => 'area',
 					'initial' => __( 'کد پیگیری و شماره موبایل خود را وارد کنید.', 'jaamstore' ),
 				),
-				'account_downloads' => array(
+				'account_downloads'    => array(
 					'label'   => __( 'نمایش بخش دانلودها در حساب کاربری', 'jaamstore' ),
 					'type'    => 'toggle',
 					'initial' => false,
+				),
+				'show_postal_tracking' => array(
+					'label'   => __( 'نمایش کد پیگیری پستی در پنل مشتریان و جزئیات سفارش', 'jaamstore' ),
+					'type'    => 'toggle',
+					'initial' => true,
+				),
+				'postal_tracking_url'  => array(
+					'label'   => __( 'نشانی سامانه رهگیری مرسوله (کد پیگیری به انتهای لینک اضافه می‌شود)', 'jaamstore' ),
+					'type'    => 'url',
+					'initial' => 'https://tracking.post.ir/?id=',
 				),
 			),
 		);

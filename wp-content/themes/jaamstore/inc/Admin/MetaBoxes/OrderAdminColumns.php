@@ -16,6 +16,7 @@ final class OrderAdminColumns {
 				"manage_{$screen}_columns",
 				static fn( $cols ) => ( is_array( $cols ) ? $cols : array() ) + array(
 					'jaam_code'     => __( 'کد پیگیری جم استور', 'jaamstore' ),
+					'jaam_postal'   => __( 'کد پیگیری پستی', 'jaamstore' ),
 					'jaam_mobile'   => __( 'موبایل مشتری', 'jaamstore' ),
 					'jaam_codemeli' => __( 'کد ملی خریدار', 'jaamstore' ),
 				),
@@ -28,15 +29,27 @@ final class OrderAdminColumns {
 			add_action(
 				$hook,
 				static function ( $column, $item ) {
-					if ( ! in_array( $column, array( 'jaam_code', 'jaam_mobile', 'jaam_codemeli' ), true ) ) {
+					if ( ! in_array( $column, array( 'jaam_code', 'jaam_postal', 'jaam_mobile', 'jaam_codemeli' ), true ) ) {
 						return;
 					}
 					$order = is_object( $item ) ? $item : wc_get_order( $item );
-					if ( ! $order ) {
+					if ( ! ( $order instanceof \WC_Order ) ) {
 						return;
 					}
 					if ( 'jaam_code' === $column ) {
 						echo esc_html( $order->get_meta( Orders::META ) );
+					} elseif ( 'jaam_postal' === $column ) {
+						$info = Orders::postal_tracking( $order );
+						if ( '' === $info['code'] ) {
+							echo '—';
+						} else {
+							printf(
+								'<div class="jaam-admin-postal-col"><bdi dir="ltr"><code>%s</code></bdi><small>%s%s</small></div>',
+								esc_html( $info['code'] ),
+								esc_html( $info['carrier_label'] ),
+								$info['visible'] ? '' : ' ' . esc_html__( '(مخفی از مشتری)', 'jaamstore' )
+							);
+						}
 					} elseif ( 'jaam_codemeli' === $column ) {
 						$code = Orders::normalize_national_code( (string) $order->get_meta( Orders::CODEMELI_META ) );
 						echo '' !== $code ? '<bdi dir="ltr">' . esc_html( $code ) . '</bdi>' : '—';
@@ -52,18 +65,186 @@ final class OrderAdminColumns {
 				2,
 			);
 		}
-		// Register CPT and HPOS tracking-code and national-ID meta search directly inside the theme.
+		// Register CPT and HPOS tracking-code, postal-tracking, and national-ID meta search directly inside the theme.
 		foreach (
 			array( 'woocommerce_shop_order_search_fields', 'woocommerce_order_table_search_query_meta_keys' )
 			as $hook
 		) {
 			add_filter( $hook, array( self::class, 'search_fields' ) );
 			add_filter( $hook, array( self::class, 'codemeli_search_fields' ) );
+			add_filter( $hook, array( self::class, 'postal_search_fields' ) );
 		}
 		add_filter( 'woocommerce_shop_order_search_results', array( self::class, 'cpt_search_results' ), 10, 3 );
 		add_filter( 'woocommerce_hpos_admin_search_filters', array( self::class, 'admin_search_filters' ) );
 		add_filter( 'woocommerce_hpos_generate_where_for_search_filter', array( self::class, 'hpos_tracking_where' ), 10, 4 );
 		add_filter( 'woocommerce_orders_table_query_clauses', array( self::class, 'hpos_fts_clauses' ), 10, 3 );
+		add_action( 'add_meta_boxes', array( self::class, 'register_postal_metabox' ) );
+		add_action( 'woocommerce_process_shop_order_meta', array( self::class, 'save_postal_metabox' ), 35, 2 );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_assets' ) );
+	}
+
+	/**
+	 * Append the postal tracking meta key separately so existing tracking-field unit contracts remain intact.
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	public static function postal_search_fields( mixed $keys ): array {
+		$fields = is_array( $keys ) ? $keys : array();
+		if ( ! in_array( Orders::POSTAL_META, $fields, true ) ) {
+			$fields[] = Orders::POSTAL_META;
+		}
+		return $fields;
+	}
+
+	/** Register the postal tracking metabox on both legacy CPT and HPOS order edit screens. */
+	public static function register_postal_metabox(): void {
+		$screens = array( 'shop_order' );
+		if ( function_exists( 'wc_get_page_screen_id' ) ) {
+			$hpos_screen = (string) wc_get_page_screen_id( 'shop-order' );
+			if ( '' !== $hpos_screen ) {
+				$screens[] = $hpos_screen;
+			}
+		}
+		foreach ( array_unique( $screens ) as $screen ) {
+			add_meta_box(
+				'jaam-order-postal-tracking',
+				__( 'کد پیگیری پستی جم استور', 'jaamstore' ),
+				array( self::class, 'render_postal_metabox' ),
+				$screen,
+				'side',
+				'high'
+			);
+		}
+	}
+
+	/** Render the postal tracking code, carrier, and visibility controls on the order edit screen. */
+	public static function render_postal_metabox( mixed $post_or_order ): void {
+		$order = $post_or_order instanceof \WC_Order
+			? $post_or_order
+			: wc_get_order( $post_or_order instanceof \WP_Post ? $post_or_order->ID : 0 );
+		if ( ! ( $order instanceof \WC_Order ) ) {
+			return;
+		}
+		$info     = Orders::postal_tracking( $order );
+		$carriers = Orders::postal_carriers();
+		wp_nonce_field( 'jaam_postal_tracking_' . $order->get_id(), 'jaam_postal_tracking_nonce' );
+		?>
+		<div class="jaam-postal-box">
+			<p class="jaam-postal-field">
+				<label for="jaam_postal_tracking"><?php esc_html_e( 'کد پیگیری پستی', 'jaamstore' ); ?></label>
+				<input type="text" id="jaam_postal_tracking" name="jaam_postal_tracking" class="widefat" dir="ltr" maxlength="64" autocomplete="off" placeholder="<?php esc_attr_e( 'مثال: 12345678901234567890', 'jaamstore' ); ?>" value="<?php echo esc_attr( $info['code'] ); ?>">
+			</p>
+			<p class="jaam-postal-field">
+				<label for="jaam_postal_carrier"><?php esc_html_e( 'شرکت / روش ارسال', 'jaamstore' ); ?></label>
+				<select id="jaam_postal_carrier" name="jaam_postal_carrier" class="widefat">
+					<?php foreach ( $carriers as $carrier_key => $carrier_label ) : ?>
+						<option value="<?php echo esc_attr( $carrier_key ); ?>" <?php selected( $info['carrier'], $carrier_key ); ?>><?php echo esc_html( $carrier_label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			</p>
+			<input type="hidden" name="jaam_postal_visible_present" value="1">
+			<label class="jaam-postal-toggle">
+				<input type="checkbox" name="jaam_postal_visible" value="1" <?php checked( $info['order_visible'] ); ?>>
+				<span><?php esc_html_e( 'نمایش کد پیگیری پستی در پنل مشتری برای این سفارش', 'jaamstore' ); ?></span>
+			</label>
+			<?php if ( '' !== $info['code'] ) : ?>
+				<div class="jaam-postal-meta-actions">
+					<button type="button" class="button button-small" data-jaam-copy="<?php echo esc_attr( $info['code'] ); ?>"><?php esc_html_e( 'کپی کد', 'jaamstore' ); ?></button>
+					<?php if ( '' !== $info['url'] ) : ?>
+						<a class="button button-small" href="<?php echo esc_url( $info['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'رهگیری مرسوله ↗', 'jaamstore' ); ?></a>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+			<?php if ( ! $info['global_enabled'] ) : ?>
+				<p class="jaam-postal-warn">
+					<?php esc_html_e( 'نمایش عمومی کد پیگیری پستی در تنظیمات قالب خاموش است.', 'jaamstore' ); ?>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=jaamstore#orders' ) ); ?>"><?php esc_html_e( 'فعال‌سازی در تنظیمات', 'jaamstore' ); ?></a>
+				</p>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/** Persist postal tracking metadata submitted from the order edit metabox (CPT & HPOS safe). */
+	public static function save_postal_metabox( mixed $order_id, mixed $order_or_post = null ): void {
+		$id = absint( $order_id );
+		if ( ! $id || ! current_user_can( 'edit_shop_orders' ) ) {
+			return;
+		}
+		$nonce = isset( $_POST['jaam_postal_tracking_nonce'] ) && is_scalar( $_POST['jaam_postal_tracking_nonce'] )
+			? sanitize_text_field( wp_unslash( (string) $_POST['jaam_postal_tracking_nonce'] ) )
+			: '';
+		if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'jaam_postal_tracking_' . $id ) ) {
+			return;
+		}
+		if ( ! isset( $_POST['jaam_postal_tracking'] ) || ! is_scalar( $_POST['jaam_postal_tracking'] ) ) {
+			return;
+		}
+		$order = $order_or_post instanceof \WC_Order ? $order_or_post : wc_get_order( $id );
+		if ( ! ( $order instanceof \WC_Order ) ) {
+			return;
+		}
+		$prev_code = Orders::normalize_postal_tracking( (string) $order->get_meta( Orders::POSTAL_META ) );
+		$new_code  = Orders::normalize_postal_tracking( sanitize_text_field( wp_unslash( (string) $_POST['jaam_postal_tracking'] ) ) );
+		$carriers  = Orders::postal_carriers();
+		$raw_carr  = isset( $_POST['jaam_postal_carrier'] ) && is_scalar( $_POST['jaam_postal_carrier'] )
+			? sanitize_key( wp_unslash( (string) $_POST['jaam_postal_carrier'] ) )
+			: 'post';
+		$carrier   = isset( $carriers[ $raw_carr ] ) ? $raw_carr : 'post';
+		$visible   = ! empty( $_POST['jaam_postal_visible'] ) ? '1' : '0';
+
+		if ( '' === $new_code ) {
+			$order->delete_meta_data( Orders::POSTAL_META );
+		} else {
+			$order->update_meta_data( Orders::POSTAL_META, $new_code );
+		}
+		$order->update_meta_data( Orders::POSTAL_CARRIER_META, $carrier );
+		$order->update_meta_data( Orders::POSTAL_VISIBLE_META, $visible );
+		$order->save_meta_data();
+
+		if ( '' !== $new_code && $new_code !== $prev_code ) {
+			/* translators: %s: postal tracking code */
+			$order->add_order_note( sprintf( __( 'کد پیگیری پستی ثبت شد: %s', 'jaamstore' ), $new_code ), 0, true );
+		}
+	}
+
+	/** Load Jalali date enhancement and postal tracking styles only on WooCommerce order admin screens. */
+	public static function enqueue_assets(): void {
+		$screen  = get_current_screen();
+		$allowed = array( 'shop_order', 'edit-shop_order', 'woocommerce_page_wc-orders' );
+		if ( function_exists( 'wc_get_page_screen_id' ) ) {
+			$hpos_screen = (string) wc_get_page_screen_id( 'shop-order' );
+			if ( '' !== $hpos_screen ) {
+				$allowed[] = $hpos_screen;
+			}
+		}
+		if ( ! $screen || ! in_array( $screen->id, $allowed, true ) ) {
+			return;
+		}
+		$script = 'assets/js/order-admin.js';
+		wp_enqueue_script(
+			'jaam-order-admin',
+			get_theme_file_uri( $script ),
+			array(),
+			(string) filemtime( get_theme_file_path( $script ) ),
+			true
+		);
+		$css = '.jaam-hidden-gregorian-date{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}'
+			. '.jaam-jalali-order-date{width:132px!important;direction:ltr;text-align:center;font-variant-numeric:tabular-nums}'
+			. '.jaam-jalali-order-date.is-invalid{border-color:#d63638!important;box-shadow:0 0 0 1px #d63638!important}'
+			. '.jaam-jalali-order-human{display:block;margin-top:4px;font-size:12px;color:#50575e}'
+			. '.jaam-jalali-order-error{display:block;margin-top:4px;font-size:12px;color:#d63638;font-weight:600}'
+			. '.jaam-postal-box{display:grid;gap:10px}'
+			. '.jaam-postal-field{margin:0}'
+			. '.jaam-postal-field label{display:block;margin-bottom:4px;font-weight:600}'
+			. '.jaam-postal-toggle{display:flex;align-items:flex-start;gap:6px;line-height:1.5}'
+			. '.jaam-postal-toggle input{margin-top:3px}'
+			. '.jaam-postal-meta-actions{display:flex;flex-wrap:wrap;gap:6px}'
+			. '.jaam-postal-warn{margin:0;padding:8px 10px;border-radius:4px;background:#fcf9e8;border:1px solid #dba617;font-size:12px;line-height:1.6}'
+			. '.jaam-admin-postal-col small{display:block;color:#646970;font-size:11px;margin-top:2px}';
+		wp_register_style( 'jaam-order-admin', false, array(), (string) filemtime( get_theme_file_path( $script ) ) );
+		wp_enqueue_style( 'jaam-order-admin' );
+		wp_add_inline_style( 'jaam-order-admin', $css );
 	}
 
 	/** Normalize an admin tracking-code search term (digits, whitespace, casing). */

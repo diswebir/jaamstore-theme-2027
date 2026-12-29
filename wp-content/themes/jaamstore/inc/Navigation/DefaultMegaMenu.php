@@ -92,6 +92,10 @@ final class DefaultMegaMenu {
 						'title' => __( 'بر اساس قیمت', 'jaamstore' ),
 						'links' => array(
 							array(
+								'title' => __( 'لیست قیمت موبایل', 'jaamstore' ),
+								'url'   => $url( '/daily-price/' ),
+							),
+							array(
 								'title' => __( 'تا ۵۰ میلیون تومان', 'jaamstore' ),
 								'url'   => $url( '/product-category/mobile-phone/?max=50000000' ),
 							),
@@ -110,10 +114,6 @@ final class DefaultMegaMenu {
 							array(
 								'title' => __( 'بیش از ۲۰۰ میلیون', 'jaamstore' ),
 								'url'   => $url( '/product-category/mobile-phone/?min=200000001' ),
-							),
-							array(
-								'title' => __( 'لیست قیمت موبایل', 'jaamstore' ),
-								'url'   => $url( '/daily-price/' ),
 							),
 						),
 					),
@@ -377,10 +377,6 @@ final class DefaultMegaMenu {
 								'url'   => 'tel:03132245500',
 							),
 							array(
-								'title' => __( 'پشتیبانی دوم: ۰۳۱۳-۲۲۴۵۸۷۳', 'jaamstore' ),
-								'url'   => 'tel:03132245873',
-							),
-							array(
 								'title' => 'hamrahjaam@gmail.com',
 								'url'   => 'mailto:hamrahjaam@gmail.com',
 							),
@@ -595,6 +591,10 @@ final class DefaultMegaMenu {
 			'title' => __( 'بر اساس قیمت', 'jaamstore' ),
 			'links' => array(
 				array(
+					'title' => __( 'لیست قیمت موبایل', 'jaamstore' ),
+					'url'   => $daily,
+				),
+				array(
 					'title' => __( 'تا ۵۰ میلیون تومان', 'jaamstore' ),
 					'url'   => add_query_arg( 'max', '50000000', $mobile_url ),
 				),
@@ -631,10 +631,6 @@ final class DefaultMegaMenu {
 				array(
 					'title' => __( 'بیش از ۲۰۰ میلیون', 'jaamstore' ),
 					'url'   => add_query_arg( 'min', '200000001', $mobile_url ),
-				),
-				array(
-					'title' => __( 'لیست قیمت موبایل', 'jaamstore' ),
-					'url'   => $daily,
 				),
 			),
 		);
@@ -913,12 +909,6 @@ final class DefaultMegaMenu {
 			$direct_links[] = array(
 				'title' => __( 'دفتر فروش:', 'jaamstore' ) . ' ' . \JaamStore\Catalog\Normalizer::fa( (string) $contact_info['phone'] ),
 				'url'   => 'tel:' . $contact_info['phone'],
-			);
-		}
-		if ( ! empty( $contact_info['phone_alt'] ) ) {
-			$direct_links[] = array(
-				'title' => __( 'پشتیبانی دوم:', 'jaamstore' ) . ' ' . \JaamStore\Catalog\Normalizer::fa( (string) $contact_info['phone_alt'] ),
-				'url'   => 'tel:' . $contact_info['phone_alt'],
 			);
 		}
 		if ( ! empty( $contact_info['email'] ) ) {

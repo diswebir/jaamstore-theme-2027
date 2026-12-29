@@ -191,7 +191,7 @@ final class Owner {
 		<?php if ( $id && get_userdata( $id ) && current_user_can( 'edit_user', $id ) ) : ?>
 		<h3><?php echo esc_html( get_the_author_meta( 'display_name', $id ) ); ?></h3>
 			<?php foreach ( \WP_Session_Tokens::get_instance( $id )->get_all() as $session ) : ?>
-		<p><?php echo esc_html( wp_date( 'Y-m-d H:i', (int) ( $session['login'] ?? 0 ) ) . ' | ' . ( $session['ua'] ?? '' ) . ' | انقضا: ' . wp_date( 'Y-m-d H:i', (int) $session['expiration'] ) ); ?></p>
+		<p><?php echo esc_html( \JaamStore\Commerce\PersianDate::format_timestamp( 'Y/m/d H:i', (int) ( $session['login'] ?? 0 ) ) . ' | ' . ( $session['ua'] ?? '' ) . ' | انقضا: ' . \JaamStore\Commerce\PersianDate::format_timestamp( 'Y/m/d H:i', (int) $session['expiration'] ) ); ?></p>
 		<?php endforeach; ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"><?php wp_nonce_field( 'jaam_revoke_' . $id ); ?><input type="hidden" name="action" value="jaam_revoke"><input type="hidden" name="staff_user" value="<?php echo (int) $id; ?>"><button class="button">خاتمه همه نشست‌های این کاربر به‌جز نشست جاری شما</button></form>
 		<?php endif; ?></details>

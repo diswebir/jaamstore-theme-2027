@@ -36,6 +36,253 @@ final class Storefront {
 			);
 	}
 	/**
+	 * Classify a brand label, slug or title into a priority bucket.
+	 */
+	public static function brand_group_from_text( string $text ): string {
+		$norm = strtr(
+			Normalizer::lower( rawurldecode( $text ) ),
+			array(
+				'ي' => 'ی',
+				'ى' => 'ی',
+				'ك' => 'ک',
+			)
+		);
+		if ( 1 === preg_match( '/(?:apple|iphone|آیفون|ایفون|آیفن|ایفن|اپل)/iu', $norm ) ) {
+			return 'apple';
+		}
+		if ( 1 === preg_match( '/(?:samsung|galaxy|سامسونگ|گلکسی)/iu', $norm ) ) {
+			return 'samsung';
+		}
+		if ( 1 === preg_match( '/(?:xiaomi|redmi|poco|شیائومی|شیایومی|شیاومی|ردمی|پوکو)/iu', $norm ) ) {
+			return 'xiaomi';
+		}
+		return 'other';
+	}
+
+	/**
+	 * Return the default display priority rank for a brand category term.
+	 */
+	public static function brand_term_priority( \WP_Term $term ): int {
+		return match ( self::brand_group_from_text( $term->slug . ' ' . $term->name ) ) {
+			'apple'   => 0,
+			'samsung' => 1,
+			'xiaomi'  => 2,
+			default   => 3,
+		};
+	}
+
+	/**
+	 * Sort brand category terms with Apple, Samsung, and Xiaomi first, then by count descending.
+	 *
+	 * @param array<int,\WP_Term> $terms
+	 * @return list<\WP_Term>
+	 */
+	public static function sort_brand_terms( array $terms ): array {
+		$list = array_values( $terms );
+		usort(
+			$list,
+			static function ( \WP_Term $a, \WP_Term $b ): int {
+				$pa = self::brand_term_priority( $a );
+				$pb = self::brand_term_priority( $b );
+				if ( $pa !== $pb ) {
+					return $pa <=> $pb;
+				}
+				if ( (int) $b->count !== (int) $a->count ) {
+					return (int) $b->count <=> (int) $a->count;
+				}
+				return (int) $a->term_id <=> (int) $b->term_id;
+			}
+		);
+		return $list;
+	}
+
+	/**
+	 * Detect the priority brand bucket for a product without triggering N+1 queries.
+	 */
+	public static function product_brand_group( \WP_Post $post ): string {
+		$manual = trim( Meta::text( get_post_meta( $post->ID, '_jaam_manual_brand', true ) ) );
+		if ( '' !== $manual ) {
+			$group = self::brand_group_from_text( $manual );
+			if ( 'other' !== $group ) {
+				return $group;
+			}
+		}
+		if ( taxonomy_exists( 'product_cat' ) ) {
+			$cats = get_the_terms( $post->ID, 'product_cat' );
+			if ( is_array( $cats ) ) {
+				$cat_parts = array();
+				foreach ( $cats as $term ) {
+					if ( in_array( $term->slug, array( 'mobile-phone', 'stock' ), true ) ) {
+						continue;
+					}
+					$cat_parts[] = $term->slug . ' ' . $term->name;
+				}
+				if ( $cat_parts ) {
+					$group = self::brand_group_from_text( implode( ' ', $cat_parts ) );
+					if ( 'other' !== $group ) {
+						return $group;
+					}
+				}
+			}
+		}
+		if ( taxonomy_exists( 'product_brand' ) ) {
+			$brands = get_the_terms( $post->ID, 'product_brand' );
+			if ( is_array( $brands ) ) {
+				$brand_parts = array();
+				foreach ( $brands as $term ) {
+					$brand_parts[] = $term->slug . ' ' . $term->name;
+				}
+				if ( $brand_parts ) {
+					$group = self::brand_group_from_text( implode( ' ', $brand_parts ) );
+					if ( 'other' !== $group ) {
+						return $group;
+					}
+				}
+			}
+		}
+		return self::brand_group_from_text( $post->post_title );
+	}
+
+	/**
+	 * Determine whether a product belongs to the used/stock category.
+	 */
+	public static function is_stock_product( \WP_Post $post ): bool {
+		if ( ! taxonomy_exists( 'product_cat' ) ) {
+			return false;
+		}
+		$terms = get_the_terms( $post->ID, 'product_cat' );
+		if ( ! is_array( $terms ) ) {
+			return false;
+		}
+		foreach ( $terms as $term ) {
+			$slug = rawurldecode( $term->slug );
+			if ( 'stock' === $slug || str_contains( $slug, 'کارکرده' ) || str_contains( $term->name, 'کارکرده' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Curate one offer tier so Apple, Samsung, and Xiaomi appear first (max 2 each),
+	 * keeping brand-new items ahead of used/stock items within each brand, then diversifying onward.
+	 *
+	 * @param list<\WP_Post> $tier_posts
+	 * @return list<\WP_Post>
+	 */
+	private static function curate_brand_tier( array $tier_posts, int $max_items ): array {
+		if ( $max_items <= 0 || ! $tier_posts ) {
+			return array();
+		}
+		$fresh = array(
+			'apple'   => array(),
+			'samsung' => array(),
+			'xiaomi'  => array(),
+			'other'   => array(),
+		);
+		$used  = array(
+			'apple'   => array(),
+			'samsung' => array(),
+			'xiaomi'  => array(),
+			'other'   => array(),
+		);
+		foreach ( $tier_posts as $post ) {
+			$brand = self::product_brand_group( $post );
+			if ( self::is_stock_product( $post ) ) {
+				$used[ $brand ][] = $post;
+			} else {
+				$fresh[ $brand ][] = $post;
+			}
+		}
+		$queues = array(
+			'apple'   => array_merge( $fresh['apple'], $used['apple'] ),
+			'samsung' => array_merge( $fresh['samsung'], $used['samsung'] ),
+			'xiaomi'  => array_merge( $fresh['xiaomi'], $used['xiaomi'] ),
+			'other'   => array_merge( $fresh['other'], $used['other'] ),
+		);
+		$out    = array();
+		// Phase 1: opening showcase (at most 2 each of Apple, Samsung, Xiaomi).
+		foreach ( array( 'apple', 'samsung', 'xiaomi' ) as $brand ) {
+			$taken = 0;
+			while ( $taken < 2 && count( $out ) < $max_items ) {
+				$next = array_shift( $queues[ $brand ] );
+				if ( null === $next ) {
+					break;
+				}
+				$out[] = $next;
+				++$taken;
+			}
+			if ( count( $out ) >= $max_items ) {
+				return $out;
+			}
+		}
+		// Phase 2: introduce other brands/categories around slot 6-7.
+		$other_taken = 0;
+		while ( $other_taken < 2 && count( $out ) < $max_items ) {
+			$next = array_shift( $queues['other'] );
+			if ( null === $next ) {
+				break;
+			}
+			$out[] = $next;
+			++$other_taken;
+		}
+		// Round-robin remainder starting with Samsung, then other, Xiaomi, Apple.
+		$cycle = array( 'samsung', 'other', 'xiaomi', 'apple' );
+		while ( count( $out ) < $max_items ) {
+			$progressed = false;
+			foreach ( $cycle as $brand ) {
+				$next = array_shift( $queues[ $brand ] );
+				if ( null === $next ) {
+					continue;
+				}
+				$out[]      = $next;
+				$progressed = true;
+				if ( count( $out ) >= $max_items ) {
+					break;
+				}
+			}
+			if ( ! $progressed ) {
+				break;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Interleave products so buyable Apple, Samsung, and Xiaomi appear first (up to 2 each),
+	 * keeping new products ahead of stock items within each brand, then diversifying onward.
+	 *
+	 * @param array<int,\WP_Post> $posts
+	 * @return list<\WP_Post>
+	 */
+	public static function interleave_priority_brands( array $posts, int $count ): array {
+		$limit = max( 1, $count );
+		$seen  = array();
+		$tiers = array(
+			'buy'         => array(),
+			'inquiry'     => array(),
+			'unavailable' => array(),
+		);
+		foreach ( $posts as $post ) {
+			if ( isset( $seen[ $post->ID ] ) ) {
+				continue;
+			}
+			$seen[ $post->ID ] = true;
+			$product           = wc_get_product( $post->ID );
+			$mode              = $product ? ProductAdapter::offer( $product )['mode'] : 'unavailable';
+			$tiers[ $mode ][]  = $post;
+		}
+		$result = self::curate_brand_tier( $tiers['buy'], $limit );
+		if ( count( $result ) < $limit ) {
+			$result = array_merge( $result, self::curate_brand_tier( $tiers['inquiry'], $limit - count( $result ) ) );
+		}
+		if ( count( $result ) < $limit ) {
+			$result = array_merge( $result, self::curate_brand_tier( $tiers['unavailable'], $limit - count( $result ) ) );
+		}
+		return $result;
+	}
+
+	/**
 	 * Resolve a configured product rail in display order.
 	 *
 	 * @param array<string,mixed> $rail
@@ -68,15 +315,17 @@ final class Storefront {
 				'operator'         => 'NOT IN',
 			);
 		}
-		$count    = max( 1, (int) $rail['count'] );
-		$args     = array(
+		$count          = max( 1, (int) $rail['count'] );
+		$brand_priority = ! empty( $rail['brand_priority'] ) && 'manual' !== $rail['source'];
+		$pool_size      = $brand_priority ? max( 60, $count * 6 ) : $count;
+		$args           = array(
 			'post_type'    => 'product',
 			'post_status'  => 'publish',
 			'has_password' => false,
-			'numberposts'  => $count,
+			'numberposts'  => $pool_size,
 			'exclude'      => array( $exclude ),
 		);
-		$by_offer = static function ( array $posts ): array {
+		$by_offer       = static function ( array $posts ): array {
 			$buckets = array(
 				'buy'         => array(),
 				'inquiry'     => array(),
@@ -89,35 +338,95 @@ final class Storefront {
 			}
 			return array_merge( $buckets['buy'], $buckets['inquiry'], $buckets['unavailable'] );
 		};
-		$tiered   = static function ( array $tax, array $query_args ) use ( $count, $exclude, $by_offer ): array {
+		$priced_meta    = array(
+			'relation' => 'AND',
+			array(
+				'key'     => '_price',
+				'value'   => 0,
+				'compare' => '>',
+				'type'    => 'NUMERIC',
+			),
+			array(
+				'relation' => 'OR',
+				array(
+					'key'     => '_jaam_price_mode',
+					'compare' => 'NOT EXISTS',
+				),
+				array(
+					'key'     => '_jaam_price_mode',
+					'value'   => 'inquiry',
+					'compare' => '!=',
+				),
+			),
+		);
+		$tiered         = static function ( array $tax, array $query_args, bool $prioritize = false ) use ( $count, $pool_size, $exclude, $by_offer, $priced_meta ): array {
 			$priced = get_posts(
 				$query_args + array(
 					'tax_query'  => $tax,
-					'meta_query' => array(
-						'relation' => 'AND',
-						array(
-							'key'     => '_price',
-							'value'   => 0,
-							'compare' => '>',
-							'type'    => 'NUMERIC',
-						),
-						array(
-							'relation' => 'OR',
-							array(
-								'key'     => '_jaam_price_mode',
-								'compare' => 'NOT EXISTS',
-							),
-							array(
-								'key'     => '_jaam_price_mode',
-								'value'   => 'inquiry',
-								'compare' => '!=',
-							),
-						),
-					),
+					'meta_query' => $priced_meta,
 				)
 			);
 			$posts  = $priced;
-			$left   = $count - count( $posts );
+			if ( $prioritize && taxonomy_exists( 'product_cat' ) ) {
+				$brand_counts = array(
+					'apple'   => 0,
+					'samsung' => 0,
+					'xiaomi'  => 0,
+				);
+				foreach ( $posts as $candidate ) {
+					$product = wc_get_product( $candidate->ID );
+					if ( ! $product || 'buy' !== ProductAdapter::offer( $product )['mode'] ) {
+						continue;
+					}
+					$group = self::product_brand_group( $candidate );
+					if ( isset( $brand_counts[ $group ] ) ) {
+						++$brand_counts[ $group ];
+					}
+				}
+				foreach ( array(
+					'apple'   => 'apple-phone',
+					'samsung' => 'samsung-phone',
+					'xiaomi'  => 'xiaomi-phone',
+				) as $brand_key => $brand_slug ) {
+					if ( $brand_counts[ $brand_key ] >= 2 ) {
+						continue;
+					}
+					$term = get_term_by( 'slug', $brand_slug, 'product_cat' );
+					if ( ! ( $term instanceof \WP_Term ) ) {
+						continue;
+					}
+					$skip                      = array_values( array_unique( array_filter( array_merge( array( $exclude ), array_column( $posts, 'ID' ) ) ) ) );
+					$extra_tax                 = $tax;
+					$extra_tax[]               = array(
+						'taxonomy'         => 'product_cat',
+						'terms'            => array( $term->term_id ),
+						'include_children' => true,
+					);
+					$extra_args                = $query_args;
+					$extra_args['numberposts'] = 4;
+					if ( ! empty( $extra_args['post__in'] ) && is_array( $extra_args['post__in'] ) ) {
+						$remaining = array_values( array_diff( $extra_args['post__in'], $skip ) );
+						if ( ! $remaining ) {
+							continue;
+						}
+						$extra_args['post__in'] = $remaining;
+						unset( $extra_args['exclude'] );
+					} else {
+						$extra_args['exclude'] = $skip;
+					}
+					$brand_posts = get_posts(
+						$extra_args + array(
+							'tax_query'  => $extra_tax,
+							'meta_query' => $priced_meta,
+						)
+					);
+					if ( $brand_posts ) {
+						$posts = array_merge( $posts, $brand_posts );
+					}
+				}
+			}
+			$target = $prioritize ? $pool_size : $count;
+			$left   = $target - count( $posts );
 			if ( $left > 0 ) {
 				$skip                     = array_values( array_unique( array_filter( array_merge( array( $exclude ), array_column( $posts, 'ID' ) ) ) ) );
 				$fill_args                = $query_args;
@@ -125,7 +434,7 @@ final class Storefront {
 				if ( ! empty( $fill_args['post__in'] ) && is_array( $fill_args['post__in'] ) ) {
 					$remaining = array_values( array_diff( $fill_args['post__in'], $skip ) );
 					if ( ! $remaining ) {
-						return $by_offer( $posts );
+						return $prioritize ? self::interleave_priority_brands( $posts, $count ) : $by_offer( $posts );
 					}
 					$fill_args['post__in'] = $remaining;
 					unset( $fill_args['exclude'] );
@@ -135,7 +444,7 @@ final class Storefront {
 				$extra = get_posts( $fill_args + array( 'tax_query' => $tax ) );
 				$posts = array_merge( $posts, $extra );
 			}
-			return $by_offer( $posts );
+			return $prioritize ? self::interleave_priority_brands( $posts, $count ) : $by_offer( $posts );
 		};
 		if ( in_array( $rail['source'], array( 'manual', 'sale' ), true ) ) {
 			$ids =
@@ -152,7 +461,7 @@ final class Storefront {
 				$args['orderby'] = 'post__in';
 				$posts           = get_posts( $args + array( 'tax_query' => $base_tax ) );
 			} else {
-				$posts = $tiered( $base_tax, $args );
+				$posts = $tiered( $base_tax, $args, $brand_priority );
 			}
 			ProductImages::prime( $posts );
 			return $posts;
@@ -164,14 +473,14 @@ final class Storefront {
 				'field'    => 'term_taxonomy_id',
 				'terms'    => array( $visibility['featured'] ),
 			);
-			$posts          = $tiered( $featured_tax, $args );
+			$posts          = $tiered( $featured_tax, $args, $brand_priority );
 			if ( $posts ) {
 				ProductImages::prime( $posts );
 				return $posts;
 			}
 		}
 		// Prefer buyable priced products first, then inquiry, while excluding out-of-stock items.
-		$posts = $tiered( $base_tax, $args );
+		$posts = $tiered( $base_tax, $args, $brand_priority );
 		ProductImages::prime( $posts );
 		return $posts;
 	}

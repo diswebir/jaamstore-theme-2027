@@ -6,6 +6,22 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-29
+
+### Added
+- **Jalali (Shamsi) Order & Admin Dates**: Added pure-PHP, zero-dependency `JaamStore\Commerce\PersianDate` (no `intl`/`mbstring` required) converting WooCommerce and JaamStore display dates to Jalali across My Account orders/details/notes, Thank-You pages, tracking results, order emails, WP Admin order lists/notes/month filters, single order edit (`assets/js/order-admin.js` two-way synced with hidden Gregorian `order_date`), and Staff/Owner/Updater screens while keeping database timestamps strictly Gregorian.
+- **Order Postal Tracking Code System**: Added per-order CPT/HPOS side metabox (`کد پیگیری پستی جم استور`), carrier selector, per-order customer visibility toggle, private order-note logging, admin orders list column & search (`jaam_postal` / `postal_search_fields`), global theme controls (`orders.show_postal_tracking`, `orders.postal_tracking_url`), and customer-facing rendering across My Account orders table, View Order/Thank-You card, dashboard rows, `/tracing/` results, and order emails.
+- **Daily Price List Tabs & Mega-Menu Polish**: Separated `/daily-price/` into mobile phones and accessories tabs (`daily-tabs`, `CollectionQuery::daily_tab_counts()`) with Apple → Samsung → Xiaomi priority sorting and responsive mobile card layout, added a compact Daily Price CTA inside the desktop mega-menu rail (`desktop-megamenu.php`), and switched dense single-column mega-menu panels (`>= 4` links) to a clean 2-column card grid (`columns.php`, `navigation.css`).
+
+### Changed
+- **Homepage Brand & Product Priority**: Reordered default "خرید بر اساس برند" (`Storefront::sort_brand_terms()`) to Apple → Samsung → Xiaomi → remaining brands, and curated the homepage first product rail (`Storefront::interleave_priority_brands()`) to open with up to 2 buyable products per priority brand (Apple, Samsung, Xiaomi; brand-new before used/stock) before diversifying from slot 7 onward.
+- **Removed Second Support Phone Line**: Removed deprecated `phone_alt` (`03132245873` / «خط دوم» / «پشتیبانی دوم») from contact page, default mega menu, mobile drawer, theme options, and footer support while stripping deprecated keys on legacy JSON backup import.
+- Refined mobile single-product layout ordering in `assets/css/shop.css` (`@media (max-width: 735px)`).
+
+### Fixed
+- Fixed `shop.daily_category` integer-to-string handling in `template-daily-price.php` and `CollectionQuery::daily_tab_counts()`.
+- Saved postal tracking metadata at `woocommerce_process_shop_order_meta` priority `35` (before WooCommerce's priority `40` status save) so status-change emails triggered on the same save immediately include the tracking code.
+
 ## [2.2.0] - 2026-12-27
 
 ### Added

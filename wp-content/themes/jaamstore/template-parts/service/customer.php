@@ -82,6 +82,12 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 				?>
 		<a class="account-order-row" href="<?php echo esc_url( $order->get_view_order_url() ); ?>">
 			<bdi class="account-order-code" dir="ltr">#<?php echo esc_html( $summary['code'] ); ?></bdi>
+				<?php if ( ! empty( $summary['date_jalali'] ) ) : ?>
+			<span class="account-order-date"><?php echo esc_html( $summary['date_jalali'] ); ?></span>
+			<?php endif; ?>
+				<?php if ( ! empty( $summary['postal_code'] ) ) : ?>
+			<span class="account-order-postal"><?php esc_html_e( 'پستی:', 'jaamstore' ); ?> <bdi dir="ltr"><?php echo esc_html( $summary['postal_code'] ); ?></bdi></span>
+			<?php endif; ?>
 				<?php if ( ! empty( $summary['total'] ) ) : ?>
 			<span class="account-order-total"><?php echo esc_html( JaamStore\Catalog\Normalizer::fa( number_format( (int) $summary['total'], 0, '', '٬' ) ) ); ?> <small><?php esc_html_e( 'تومان', 'jaamstore' ); ?></small></span>
 			<?php endif; ?>

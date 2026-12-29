@@ -44,7 +44,6 @@ if ( ! empty( $contact['phone'] ) ) {
 		'shown' => $phone_display( $contact['phone'] ),
 		'hint'  => __( 'پاسخگویی در ساعات کاری فروشگاه', 'jaamstore' ),
 		'href'  => 'tel:' . $contact['phone'],
-		'alt'   => $contact['phone_alt'] ?? '',
 	);
 }
 if ( ! empty( $contact['mobile'] ) ) {
@@ -56,7 +55,6 @@ if ( ! empty( $contact['mobile'] ) ) {
 		'shown' => $phone_display( $contact['mobile'] ),
 		'hint'  => __( 'مشاوره قبل از خرید و پیگیری سفارش', 'jaamstore' ),
 		'href'  => 'tel:' . $contact['mobile'],
-		'alt'   => '',
 	);
 }
 if ( ! empty( $contact['email'] ) ) {
@@ -68,7 +66,6 @@ if ( ! empty( $contact['email'] ) ) {
 		'shown' => $contact['email'],
 		'hint'  => __( 'پاسخ به مکاتبات و درخواست‌های رسمی', 'jaamstore' ),
 		'href'  => 'mailto:' . $contact['email'],
-		'alt'   => '',
 	);
 }
 $social_items = array();
@@ -142,12 +139,6 @@ $branches = Meta::rows( get_post_meta( get_the_ID(), '_jaam_channels', true ), a
 						<bdi class="contact-card-value" dir="ltr"><?php echo esc_html( $item['shown'] ); ?></bdi>
 						<small><?php echo esc_html( $item['hint'] ); ?></small>
 					</a>
-					<?php if ( '' !== $item['alt'] ) : ?>
-						<a class="contact-alt-link" href="<?php echo esc_url( 'tel:' . $item['alt'] ); ?>">
-							<span><?php esc_html_e( 'خط دوم:', 'jaamstore' ); ?></span>
-							<bdi dir="ltr"><?php echo esc_html( $phone_display( $item['alt'] ) ); ?></bdi>
-						</a>
-					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>
 		</div>

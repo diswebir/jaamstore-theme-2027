@@ -420,7 +420,7 @@ final class ThemeUpdater {
 				</article>
 				<article>
 					<span><?php esc_html_e( 'آخرین بررسی', 'jaamstore' ); ?></span>
-					<strong dir="ltr"><?php echo $checked_at > 0 ? esc_html( wp_date( 'Y-m-d H:i', $checked_at ) ) : esc_html__( '—', 'jaamstore' ); ?></strong>
+					<strong dir="ltr"><?php echo $checked_at > 0 ? esc_html( \JaamStore\Commerce\PersianDate::format_timestamp( 'Y/m/d H:i', $checked_at ) ) : esc_html__( '—', 'jaamstore' ); ?></strong>
 				</article>
 				<article>
 					<span><?php esc_html_e( 'سهمیه API گیت‌هاب', 'jaamstore' ); ?></span>

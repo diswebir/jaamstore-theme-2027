@@ -1,10 +1,13 @@
 <?php
+use JaamStore\Navigation\MegaMenuResolver;
 use JaamStore\UI\Icons;
 
 $is_drawer  = ! empty( $args['drawer'] );
 $is_contact = $is_drawer && 'promo-support' === ( $args['style'] ?? '' );
+$daily_norm = untrailingslashit( rawurldecode( MegaMenuResolver::route( 'daily-price' ) ) );
+$is_two_col = ! $is_drawer && 1 === count( $args['columns'] ) && count( $args['columns'][0]['links'] ?? array() ) >= 4;
 ?>
-<div class="menu-cols">
+<div class="menu-cols<?php echo $is_two_col ? ' is-two-col' : ''; ?>">
 <?php foreach ( $args['columns'] as $column ) : ?>
 	<?php
 	$col_has_special = false;
@@ -85,14 +88,25 @@ $is_contact = $is_drawer && 'promo-support' === ( $args['style'] ?? '' );
 			</a>
 			<?php
 		else :
-			?>
-<a href="<?php echo esc_url( $raw_url ); ?>">
-			<?php
-			echo esc_html( $raw_title );
-			if ( ! empty( $link['empty'] ) ) :
+			$is_daily_link = '' !== $daily_norm && untrailingslashit( rawurldecode( trim( $raw_url ) ) ) === $daily_norm;
+			if ( $is_daily_link ) :
 				?>
+<a class="menu-link-price" href="<?php echo esc_url( $raw_url ); ?>"><?php echo wp_kses( Icons::get( 'list', 15 ), Icons::allowed() ); ?><span><?php echo esc_html( $raw_title ); ?></span><em><?php esc_html_e( 'به‌روز', 'jaamstore' ); ?></em></a>
+				<?php
+			elseif ( $is_two_col ) :
+				?>
+<a href="<?php echo esc_url( $raw_url ); ?>"><span><?php echo esc_html( $raw_title ); ?></span></a>
+				<?php
+			else :
+				?>
+<a href="<?php echo esc_url( $raw_url ); ?>">
+				<?php
+				echo esc_html( $raw_title );
+				if ( ! empty( $link['empty'] ) ) :
+					?>
 	<small><?php esc_html_e( 'بدون محصول', 'jaamstore' ); ?></small><?php endif; ?></a>
-			<?php
+				<?php
+			endif;
 		endif;
 	endforeach;
 	if ( $is_contact || $col_has_special ) :

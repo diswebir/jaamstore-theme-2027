@@ -32,13 +32,13 @@ if ( 'auto' === $args['mode'] ) {
 			// Mirror the reference quick-category strip when no term meta overrides exist.
 			$presets = array(
 				array( 'mobile-phone', __( 'گوشی موبایل', 'jaamstore' ), 'orange', false, '' ),
-				array( 'apple-macbook', __( 'مک‌بوک', 'jaamstore' ), 'air', false, '' ),
+				array( 'stock', __( 'گوشی کارکرده', 'jaamstore' ), 'blue', false, '' ),
+				array( 'kabl', __( 'کابل و شارژر', 'jaamstore' ), 'plug', true, '' ),
 				array( 'watch', __( 'ساعت هوشمند', 'jaamstore' ), 'graphite', false, '' ),
 				array( 'handsf', __( 'هندزفری', 'jaamstore' ), 'buds', false, '' ),
 				array( 'speaker', __( 'اسپیکر', 'jaamstore' ), 'speaker', false, '' ),
 				array( 'janebi', __( 'پاوربانک', 'jaamstore' ), 'battery', false, 'پاوربانک' ),
-				array( 'kabl', __( 'کابل و شارژر', 'jaamstore' ), 'plug', true, '' ),
-				array( 'stock', __( 'گوشی کارکرده', 'jaamstore' ), 'blue', false, '' ),
+				array( 'apple-macbook', __( 'مک‌بوک', 'jaamstore' ), 'air', false, '' ),
 			);
 			$items   = array();
 			foreach ( $presets as [$slug, $label, $style, $cord, $search_q] ) {
@@ -109,12 +109,12 @@ if ( 'auto' === $args['mode'] ) {
 				'hide_empty' => false,
 				'orderby'    => 'count',
 				'order'      => 'DESC',
-				'number'     => 6,
 			)
 		);
 		if ( ! is_array( $terms ) || ! $terms ) {
 			return;
 		}
+		$terms = array_slice( Storefront::sort_brand_terms( $terms ), 0, 6 );
 		$items = array();
 		foreach ( $terms as $term ) {
 			$items[] = array( 'category' => $term->term_id );

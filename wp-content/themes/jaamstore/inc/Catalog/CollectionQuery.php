@@ -192,6 +192,10 @@ final class CollectionQuery {
 				$wpdb->esc_like( $word ) . '%',
 			);
 		}
+		$daily_tab = $query->get( 'jaam_daily_tab' );
+		if ( is_string( $daily_tab ) && in_array( $daily_tab, array( 'phones', 'accessories' ), true ) ) {
+			$sql['where'] .= self::daily_tab_sql( $daily_tab );
+		}
 		if ( $query->get( 'jaam_facets' ) ) {
 			return $sql;
 		}
@@ -240,12 +244,36 @@ final class CollectionQuery {
 		if ( $p['max'] ) {
 			$sql['where'] .= $wpdb->prepare( ' AND jc.price <= %d', $p['max'] );
 		}
-		$tier  = 'COALESCE(jc.can_order, 0) DESC, COALESCE(jc.available, 0) DESC, ';
+		$tier       = 'COALESCE(jc.can_order, 0) DESC, COALESCE(jc.available, 0) DESC, ';
+		$brand_tier = '';
+		if ( $query->get( 'jaam_brand_priority' ) && 'default' === $p['sort'] ) {
+			$like       = static fn( string $term ): string => '%' . $wpdb->esc_like( $term ) . '%';
+			$brand_tier = (string) $wpdb->prepare(
+				"CASE WHEN jc.brand LIKE %s OR LOWER(jc.brand) LIKE %s OR (jc.brand = '' AND ({$wpdb->posts}.post_title LIKE %s OR {$wpdb->posts}.post_title LIKE %s OR LOWER({$wpdb->posts}.post_title) LIKE %s)) THEN 0 WHEN jc.brand LIKE %s OR LOWER(jc.brand) LIKE %s OR (jc.brand = '' AND ({$wpdb->posts}.post_title LIKE %s OR LOWER({$wpdb->posts}.post_title) LIKE %s)) THEN 1 WHEN jc.brand LIKE %s OR LOWER(jc.brand) LIKE %s OR (jc.brand = '' AND ({$wpdb->posts}.post_title LIKE %s OR LOWER({$wpdb->posts}.post_title) LIKE %s OR {$wpdb->posts}.post_title LIKE %s OR LOWER({$wpdb->posts}.post_title) LIKE %s OR {$wpdb->posts}.post_title LIKE %s OR LOWER({$wpdb->posts}.post_title) LIKE %s)) THEN 2 ELSE 3 END ASC, ",
+				$like( 'اپل' ),
+				$like( 'apple' ),
+				$like( 'آیفون' ),
+				$like( 'آیفن' ),
+				$like( 'iphone' ),
+				$like( 'سامسونگ' ),
+				$like( 'samsung' ),
+				$like( 'سامسونگ' ),
+				$like( 'samsung' ),
+				$like( 'شیائومی' ),
+				$like( 'xiaomi' ),
+				$like( 'شیائومی' ),
+				$like( 'xiaomi' ),
+				$like( 'ردمی' ),
+				$like( 'redmi' ),
+				$like( 'پوکو' ),
+				$like( 'poco' ),
+			);
+		}
 		$order = match ( $p['sort'] ) {
 			'new'       => $tier,
 			'cheap'     => $tier . 'jc.price ASC, ',
 			'expensive' => $tier . 'jc.price DESC, ',
-			default     => $tier . 'jc.rank_score DESC, ',
+			default     => $tier . $brand_tier . 'jc.rank_score DESC, ',
 		};
 		$sql['orderby'] = $query->get( 'jaam_count' ) ? '' : $order . "{$wpdb->posts}.post_date DESC, $id DESC";
 		return $sql;
@@ -338,12 +366,127 @@ final class CollectionQuery {
 	}
 
 	/**
+	 * Build a SQL filter that separates mobile phones from accessories on the daily price page.
+	 */
+	private static function daily_tab_sql( string $daily_tab ): string {
+		global $wpdb;
+		$acc_term_ids = array();
+		$acc_term     = function_exists( 'get_term_by' ) ? get_term_by( 'slug', 'janebi', 'product_cat' ) : false;
+		if ( $acc_term instanceof \WP_Term ) {
+			$acc_children   = get_term_children( $acc_term->term_id, 'product_cat' );
+			$acc_term_ids   = is_array( $acc_children ) ? array_map( 'intval', $acc_children ) : array();
+			$acc_term_ids[] = (int) $acc_term->term_id;
+		}
+		$like_tab   = static fn( string $term ): string => '%' . $wpdb->esc_like( $term ) . '%';
+		$cond_parts = array();
+		if ( $acc_term_ids ) {
+			$cond_parts[] = (string) $wpdb->prepare(
+				'%i.ID IN (SELECT tr.object_id FROM %i tr INNER JOIN %i tt ON tt.term_taxonomy_id = tr.term_taxonomy_id WHERE tt.taxonomy = %s AND tt.term_id IN (' . implode( ',', array_fill( 0, count( $acc_term_ids ), '%d' ) ) . '))',
+				array_merge( array( $wpdb->posts, $wpdb->term_relationships, $wpdb->term_taxonomy, 'product_cat' ), $acc_term_ids ),
+			);
+		}
+		$acc_keywords = array(
+			'ساعت هوشمند',
+			'smart watch',
+			'smartwatch',
+			'مچ‌بند',
+			'مچ بند',
+			'شارژر',
+			'شارژ ',
+			'آداپتور',
+			'کابل',
+			'charger',
+			'adapter',
+			'cable',
+			'پاوربانک',
+			'پاور بانک',
+			'powerbank',
+			'power bank',
+			'اسپیکر',
+			'بلندگو',
+			'speaker',
+			'هندزفری',
+			'هدفون',
+			'ایرپاد',
+			'ایرفون',
+			'earbud',
+			'earphone',
+			'headphone',
+			'airpod',
+			'گلس',
+			'گارد',
+			'محافظ صفحه',
+			'محافظ لنز',
+			'فلش',
+			'مموری',
+			'کارت حافظه',
+		);
+		$kw_parts     = array();
+		foreach ( $acc_keywords as $kw ) {
+			$kw_parts[] = (string) $wpdb->prepare( "LOWER({$wpdb->posts}.post_title) LIKE %s", $like_tab( $kw ) );
+		}
+		// Keep phones bundled with accessories (e.g. "+ شارژر") under the phones tab unless assigned to janebi.
+		$cond_parts[] = (string) $wpdb->prepare( '(%i.post_title NOT LIKE %s AND (', $wpdb->posts, $like_tab( 'گوشی' ) ) . implode( ' OR ', $kw_parts ) . '))';
+		$acc_expr     = '(' . implode( ' OR ', $cond_parts ) . ')';
+		return 'accessories' === $daily_tab ? " AND {$acc_expr}" : " AND NOT {$acc_expr}";
+	}
+
+	/**
+	 * Count available products in each daily price tab.
+	 *
+	 * @return array{phones:int,accessories:int}
+	 */
+	public static function daily_tab_counts( string|int $category = '' ): array {
+		$counts = array(
+			'phones'      => 0,
+			'accessories' => 0,
+		);
+		if ( ! function_exists( 'wc_get_product' ) || ! IndexStore::ready() ) {
+			return $counts;
+		}
+		$p          = self::params(
+			array(
+				'available' => '1',
+				'category'  => (string) $category,
+			),
+		);
+		$visibility = wc_get_product_visibility_term_ids();
+		$exclude    = array( $visibility['exclude-from-catalog'] );
+		if ( get_option( 'woocommerce_hide_out_of_stock_items' ) === 'yes' ) {
+			$exclude[] = $visibility['outofstock'];
+		}
+		$tax = array(
+			array(
+				'taxonomy' => 'product_visibility',
+				'field'    => 'term_taxonomy_id',
+				'terms'    => array_filter( $exclude ),
+				'operator' => 'NOT IN',
+			),
+		);
+		if ( '' !== $p['category'] ) {
+			$tax[] = self::category( $p['category'] );
+		}
+		$base = array(
+			'post_type'           => 'product',
+			'post_status'         => 'publish',
+			'has_password'        => false,
+			'tax_query'           => $tax,
+			'ignore_sticky_posts' => true,
+			'jaam_filters'        => $p,
+		);
+		foreach ( array( 'phones', 'accessories' ) as $tab ) {
+			$counts[ $tab ] = (int) self::aggregate( array( 'jaam_daily_tab' => $tab ) + $base, false )['total'];
+		}
+		return $counts;
+	}
+
+	/**
 	 * Return a paged catalog result or only the matching facets.
 	 *
 	 * @param array<array-key,mixed> $input
 	 * @return array<string,mixed>
 	 */
-	public static function run( array $input, int $page_size = 0, bool $facets_only = false ): array {
+	public static function run( array $input, int $page_size = 0, bool $facets_only = false, bool $brand_priority = false, string $daily_tab = '' ): array {
 		$p     = self::params( $input );
 		$empty = array(
 			'products' => array(),
@@ -380,6 +523,8 @@ final class CollectionQuery {
 			'tax_query'           => $tax,
 			'ignore_sticky_posts' => true,
 			'jaam_filters'        => $p,
+			'jaam_brand_priority' => $brand_priority,
+			'jaam_daily_tab'      => $daily_tab,
 			'posts_per_page'      => $p['limit'],
 		);
 		if ( $facets_only ) {

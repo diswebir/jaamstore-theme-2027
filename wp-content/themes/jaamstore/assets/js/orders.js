@@ -417,12 +417,14 @@ function orders() {
       try {
         const order = await J.api('orders', null, { code }, { 'X-Jaam-Mobile': mobile });
         if (revision !== trackingRevision) return;
-        const date = order.date
-          ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-              timeZone: 'Asia/Tehran',
-              dateStyle: 'long',
-            }).format(order.date * 1000)
-          : '';
+        const date =
+          order.date_jalali ||
+          (order.date
+            ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                timeZone: 'Asia/Tehran',
+                dateStyle: 'long',
+              }).format(order.date * 1000)
+            : '');
         const heading = node('strong', '');
         heading.innerHTML =
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /><path d="m16 9-5.5 5.5L8 12" /></svg>';
@@ -445,6 +447,26 @@ function orders() {
         if (order.code) addRow('کد پیگیری', String(order.code), true);
         if (date) addRow('تاریخ ثبت', date);
         if (Number.isFinite(Number(order.total))) addRow('مبلغ سفارش', `${fa(order.total)} تومان`);
+        if (order.postal_carrier) addRow('روش ارسال', String(order.postal_carrier));
+        if (order.postal_code) {
+          const row = node('div', '', 'tracking-row is-postal');
+          const dd = node('dd', '', 'tracking-postal-value');
+          const bdi = node('bdi', String(order.postal_code));
+          bdi.dir = 'ltr';
+          const copyBtn = node('button', 'کپی', 'jaam-postal-copy');
+          copyBtn.type = 'button';
+          copyBtn.dataset.copyCode = String(order.postal_code);
+          dd.append(bdi, copyBtn);
+          if (order.postal_url) {
+            const trackLink = node('a', 'رهگیری', 'jaam-postal-track');
+            trackLink.href = String(order.postal_url);
+            trackLink.target = '_blank';
+            trackLink.rel = 'noopener noreferrer';
+            dd.append(trackLink);
+          }
+          row.append(node('dt', 'کد پیگیری پستی'), dd);
+          meta.append(row);
+        }
 
         result.hidden = false;
         result.dataset.state = 'success';
@@ -462,17 +484,17 @@ function orders() {
       }
     };
   }
-  document.querySelectorAll('[data-copy-code]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const code = String(btn.dataset.copyCode || '').trim();
-      if (!code) return;
-      try {
-        await navigator.clipboard.writeText(code);
-        toast('کد پیگیری کپی شد');
-      } catch {
-        toast(code);
-      }
-    });
+  document.addEventListener('click', async (event) => {
+    const btn = event.target instanceof Element ? event.target.closest('[data-copy-code]') : null;
+    if (!btn) return;
+    const code = String(btn.dataset.copyCode || '').trim();
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      toast('کد پیگیری کپی شد');
+    } catch {
+      toast(code);
+    }
   });
 }
 if (window.jaam) orders();

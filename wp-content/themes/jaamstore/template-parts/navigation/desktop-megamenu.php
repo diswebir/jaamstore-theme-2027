@@ -21,7 +21,7 @@ Shell::desktop_items( $groups );
 <?php foreach ( $groups as $i => $group ) : ?>
 <button data-group="<?php echo (int) $i; ?>"><?php echo wp_kses( Icons::get( $group['icon'] ), \JaamStore\UI\Icons::allowed() ), esc_html( $group['title'] ), wp_kses( Icons::get( 'chevron-left', 16 ), \JaamStore\UI\Icons::allowed() ); ?></button>
 <?php endforeach; ?>
-<a href="<?php echo esc_url( Nav::route( 'categories' ) ); ?>"><?php esc_html_e( 'همه دسته‌بندی‌ها', 'jaamstore' ); ?></a></div>
+<a class="mega-rail-price" href="<?php echo esc_url( Nav::route( 'daily-price' ) ); ?>"><span class="mega-rail-price-ico"><?php echo wp_kses( Icons::get( 'list', 14 ), \JaamStore\UI\Icons::allowed() ); ?></span><strong><?php esc_html_e( 'لیست قیمت روز', 'jaamstore' ); ?></strong><?php echo wp_kses( Icons::get( 'chevron-left', 15 ), \JaamStore\UI\Icons::allowed() ); ?></a></div>
 <?php foreach ( $groups as $group ) : ?>
 <section class="mega-content" hidden><div class="mega-heading">
 <a href="<?php echo esc_url( $group['url'] ); ?>"><?php echo esc_html( \JaamStore\Meta::populated( $group['heading'] ?? '' ) ?? ( __( 'مشاهده همه', 'jaamstore' ) . ' ' . $group['title'] ) ), wp_kses( Icons::get( 'chevron-left' ), \JaamStore\UI\Icons::allowed() ); ?></a>

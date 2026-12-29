@@ -37,6 +37,9 @@ foreach ( $home as $section => $config ) :
 			}
 		} elseif ( 'first' === $section ) {
 			$config['url'] = \JaamStore\Meta::populated( $config['url'] ) ?? add_query_arg( 'available', '1', $shop );
+			if ( 'manual' !== $config['source'] && 0 === (int) $config['category'] ) {
+				$config['brand_priority'] = true;
+			}
 			if ( 'featured' === $config['source'] && 0 === (int) $config['category'] && ! empty( $home['second']['enabled'] ) && $janebi_term instanceof \WP_Term && ( 0 === (int) $home['second']['category'] || (int) $home['second']['category'] === $janebi_term->term_id ) ) {
 				$config['exclude_category'] = $janebi_term->term_id;
 			}

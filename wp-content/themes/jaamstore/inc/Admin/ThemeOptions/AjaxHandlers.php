@@ -121,11 +121,19 @@ final class AjaxHandlers {
 				$contact_defaults   = jaam_settings( 'contact' );
 				$changes['contact'] = $changes['contact'] + array_intersect_key(
 					$contact_defaults,
-					array_flip( array( 'phone_alt', 'hours', 'bale', 'footer_support' ) )
+					array_flip( array( 'hours', 'bale', 'footer_support' ) )
 				);
+				unset( $changes['contact']['phone_alt'] );
 				if ( is_array( $changes['contact']['footer_support'] ?? null ) && is_array( $contact_defaults['footer_support'] ?? null ) ) {
 					$changes['contact']['footer_support'] = $changes['contact']['footer_support'] + $contact_defaults['footer_support'];
+					unset(
+						$changes['contact']['footer_support']['show_phone_alt'],
+						$changes['contact']['footer_support']['phone_alt_label']
+					);
 				}
+			}
+			if ( is_array( $changes['orders'] ?? null ) ) {
+				$changes['orders'] = $changes['orders'] + jaam_settings( 'orders' );
 			}
 			if ( is_array( $changes['header']['mega'] ?? null ) ) {
 				foreach ( $changes['header']['mega'] as $idx => $mega_row ) {
