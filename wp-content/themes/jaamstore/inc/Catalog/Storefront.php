@@ -203,28 +203,18 @@ final class Storefront {
 		$out    = array();
 		// Phase 1: opening showcase (at most 2 each of Apple, Samsung, Xiaomi).
 		foreach ( array( 'apple', 'samsung', 'xiaomi' ) as $brand ) {
-			$taken = 0;
-			while ( $taken < 2 && count( $out ) < $max_items ) {
-				$next = array_shift( $queues[ $brand ] );
-				if ( null === $next ) {
-					break;
-				}
-				$out[] = $next;
-				++$taken;
-			}
 			if ( count( $out ) >= $max_items ) {
 				return $out;
 			}
+			foreach ( array_splice( $queues[ $brand ], 0, min( 2, $max_items - count( $out ) ) ) as $next ) {
+				$out[] = $next;
+			}
 		}
 		// Phase 2: introduce other brands/categories around slot 6-7.
-		$other_taken = 0;
-		while ( $other_taken < 2 && count( $out ) < $max_items ) {
-			$next = array_shift( $queues['other'] );
-			if ( null === $next ) {
-				break;
+		if ( count( $out ) < $max_items ) {
+			foreach ( array_splice( $queues['other'], 0, min( 2, $max_items - count( $out ) ) ) as $next ) {
+				$out[] = $next;
 			}
-			$out[] = $next;
-			++$other_taken;
 		}
 		// Round-robin remainder starting with Samsung, then other, Xiaomi, Apple.
 		$cycle = array( 'samsung', 'other', 'xiaomi', 'apple' );

@@ -26,7 +26,7 @@ msgstr ""
 msgid "%s (بدون ویژگی)"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:553
+#: inc/Catalog/Storefront.php:543
 msgid "%s عدد"
 msgstr ""
 
@@ -258,7 +258,7 @@ msgstr ""
 msgid "استعلام از فروشگاه"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:229 inc/Catalog/Storefront.php:823 page-templates/template-categories.php:117 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:168 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
+#: inc/Catalog/ProductAdapter.php:229 inc/Catalog/Storefront.php:813 page-templates/template-categories.php:117 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:168 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
 msgid "استعلام قیمت"
 msgstr ""
 
@@ -2908,7 +2908,7 @@ msgstr ""
 msgid "عضویت و ادامه ثبت سفارش"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:796 inc/UI/paths.php:29 template-parts/catalog/special-offers.php:135
+#: inc/Catalog/Storefront.php:786 inc/UI/paths.php:29 template-parts/catalog/special-offers.php:135
 msgid "علاقه‌مندی"
 msgstr ""
 
@@ -3620,7 +3620,7 @@ msgstr ""
 msgid "مدادی"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:621
+#: inc/Catalog/Storefront.php:611
 msgid "مدت گارانتی"
 msgstr ""
 
@@ -3868,7 +3868,7 @@ msgstr ""
 msgid "مقاله‌ای پیدا نشد"
 msgstr ""
 
-#: inc/Admin/ThemeOptions/FrameSchema.php:101 inc/Admin/ThemeOptions/OptionsSchema.php:871 inc/Catalog/Storefront.php:797 inc/Catalog/Storefront.php:811 inc/Navigation/DefaultMegaMenu.php:694 inc/UI/paths.php:7 page-templates/template-daily-price.php:76 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:42
+#: inc/Admin/ThemeOptions/FrameSchema.php:101 inc/Admin/ThemeOptions/OptionsSchema.php:871 inc/Catalog/Storefront.php:787 inc/Catalog/Storefront.php:801 inc/Navigation/DefaultMegaMenu.php:694 inc/UI/paths.php:7 page-templates/template-daily-price.php:76 template-parts/navigation/frame-item.php:40 template-parts/navigation/mobile-drawer.php:21 template-parts/service/customer.php:42
 msgid "مقایسه"
 msgstr ""
 
@@ -3984,7 +3984,7 @@ msgstr ""
 msgid "موتورولا اج ۴۰ و اج ۳۰"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:564 template-parts/catalog/product-card.php:166 woocommerce/archive-product.php:140
+#: inc/Catalog/Storefront.php:554 template-parts/catalog/product-card.php:166 woocommerce/archive-product.php:140
 msgid "موجود"
 msgstr ""
 
@@ -4204,7 +4204,7 @@ msgstr ""
 msgid "نام کوتاه کارت • پیش‌فرض از عنوان محصول"
 msgstr ""
 
-#: inc/Catalog/ProductAdapter.php:226 inc/Catalog/Storefront.php:523 inc/Catalog/Storefront.php:534 inc/Catalog/Storefront.php:823 page-templates/template-categories.php:119 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:170 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
+#: inc/Catalog/ProductAdapter.php:226 inc/Catalog/Storefront.php:513 inc/Catalog/Storefront.php:524 inc/Catalog/Storefront.php:813 page-templates/template-categories.php:119 template-parts/catalog/product-card.php:108 template-parts/catalog/product-card.php:153 template-parts/catalog/product-card.php:170 template-parts/catalog/product-card.php:198 template-parts/catalog/special-offers.php:176
 msgid "ناموجود"
 msgstr ""
 
@@ -4468,7 +4468,7 @@ msgstr ""
 msgid "نوع پیش‌فرض انتخاب ویژگی"
 msgstr ""
 
-#: inc/Catalog/Storefront.php:624
+#: inc/Catalog/Storefront.php:614
 msgid "نوع گارانتی"
 msgstr ""
 
@@ -5340,7 +5340,7 @@ msgstr ""
 msgid "کیف‌پول"
 msgstr ""
 
-#: inc/Admin/MetaBoxes/ProductMetaBox.php:48 inc/Catalog/Storefront.php:627 inc/Catalog/Storefront.php:630 template-parts/ui/specs.php:6 woocommerce/single-product.php:333
+#: inc/Admin/MetaBoxes/ProductMetaBox.php:48 inc/Catalog/Storefront.php:617 inc/Catalog/Storefront.php:620 template-parts/ui/specs.php:6 woocommerce/single-product.php:333
 msgid "گارانتی"
 msgstr ""
 
