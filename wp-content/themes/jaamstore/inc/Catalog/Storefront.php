@@ -60,6 +60,34 @@ final class Storefront {
 	}
 
 	/**
+	 * Resolve a brand category slug or label to a minimal inline logo key.
+	 */
+	public static function brand_mark_key( string $text ): string {
+		$group = self::brand_group_from_text( $text );
+		if ( 'other' !== $group ) {
+			return $group;
+		}
+		$norm = strtr(
+			Normalizer::lower( rawurldecode( $text ) ),
+			array(
+				'ي' => 'ی',
+				'ى' => 'ی',
+				'ك' => 'ک',
+			)
+		);
+		if ( 1 === preg_match( '/(?:motorola|\bmoto\b|موتورولا)/iu', $norm ) ) {
+			return 'motorola';
+		}
+		if ( 1 === preg_match( '/(?:honor|هانر|آنر|انر)/iu', $norm ) ) {
+			return 'honor';
+		}
+		if ( 1 === preg_match( '/(?:nokia|نوکیا)/iu', $norm ) ) {
+			return 'nokia';
+		}
+		return '';
+	}
+
+	/**
 	 * Return the default display priority rank for a brand category term.
 	 */
 	public static function brand_term_priority( \WP_Term $term ): int {

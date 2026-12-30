@@ -157,9 +157,11 @@ foreach ( $items as $row ) :
 	if ( '' === $title ) {
 		$title = $raw_title;
 	}
-	$image = Meta::populated( StudioPresets::url( $row['image'] ?? '' ) ) ?? Storefront::art( $id );
+	$image     = Meta::populated( StudioPresets::url( $row['image'] ?? '' ) ) ?? Storefront::art( $id );
+	$brand_key = $orbs ? '' : Storefront::brand_mark_key( ( $term instanceof \WP_Term ? $term->slug . ' ' . $term->name : '' ) . ' ' . $raw_title );
+	$brand_svg = '' !== $brand_key ? Icons::brand_mark( $brand_key ) : '';
 	?>
-<a href="<?php echo esc_url( $url ); ?>">
+<a href="<?php echo esc_url( $url ); ?>"<?php echo '' !== $brand_svg ? ' data-brand="' . esc_attr( $brand_key ) . '"' : ''; ?>>
 	<?php
 	if ( $orbs ) :
 		?>
@@ -181,7 +183,13 @@ foreach ( $items as $row ) :
 		<?php
 	else :
 		?>
-	<strong><?php echo esc_html( $title ); ?></strong><?php echo wp_kses( Icons::get( 'chevron-left', 18 ), Icons::allowed() ); ?><?php endif; ?></a>
+	<strong><?php echo esc_html( $title ); ?></strong>
+		<?php if ( '' !== $brand_svg ) : ?>
+	<span class="brand-mark"><?php echo wp_kses( $brand_svg, Icons::allowed() ); ?></span>
+		<?php else : ?>
+			<?php echo wp_kses( Icons::get( 'chevron-left', 18 ), Icons::allowed() ); ?>
+		<?php endif; ?>
+	<?php endif; ?></a>
 	<?php
 endforeach;
 if ( $orbs ) :

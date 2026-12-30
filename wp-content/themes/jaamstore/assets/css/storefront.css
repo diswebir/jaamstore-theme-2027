@@ -1388,26 +1388,106 @@
 }
 .brand-choices > div:last-child {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--gap);
 }
 .brand-choices > div > a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 20px;
+  gap: 8px;
+  min-height: 68px;
+  padding: 14px 13px;
   background: var(--light);
+  border: 1px solid transparent;
   border-radius: 14px;
+  transition:
+    background-color 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.brand-choices > div > a:active {
+  transform: scale(0.975);
 }
 .brand-choices > div > a strong {
-  font-size: 17px;
+  font-size: 14.5px;
+  white-space: nowrap;
 }
 .brand-choices > div > a svg {
   color: var(--gray);
 }
-.brand-choices > div > a:hover {
-  background: var(--cream);
+.brand-choices .brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.brand-choices > div > a .brand-logo {
+  display: block;
+  width: auto;
+  color: #6a707c;
+  fill: currentColor;
+  transition:
+    color 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.brand-choices > div > a[data-brand='apple'] .brand-logo {
+  height: 21px;
+  aspect-ratio: 36 / 42;
+}
+.brand-choices > div > a[data-brand='samsung'] .brand-logo {
+  height: 9px;
+  aspect-ratio: 24 / 3.9;
+}
+.brand-choices > div > a[data-brand='xiaomi'] .brand-logo {
+  height: 14px;
+  aspect-ratio: 14.6 / 9.4;
+}
+.brand-choices > div > a[data-brand='motorola'] .brand-logo {
+  height: 20px;
+  aspect-ratio: 16.6 / 15.3;
+}
+.brand-choices > div > a[data-brand='honor'] .brand-logo {
+  height: 9.6px;
+  aspect-ratio: 24 / 5.05;
+}
+.brand-choices > div > a[data-brand='nokia'] .brand-logo {
+  height: 10.5px;
+  aspect-ratio: 24 / 5.8;
+}
+@media (hover: hover) and (pointer: fine) {
+  .brand-choices > div > a:hover {
+    background: var(--cream);
+    border-color: #f3de72;
+  }
+  .brand-choices > div > a:hover .brand-logo {
+    transform: scale(1.06);
+  }
+  .brand-choices > div > a[data-brand='apple']:hover .brand-logo {
+    color: #18191d;
+  }
+  .brand-choices > div > a[data-brand='samsung']:hover .brand-logo {
+    color: #1428a0;
+  }
+  .brand-choices > div > a[data-brand='xiaomi']:hover .brand-logo {
+    color: #ff6900;
+  }
+  .brand-choices > div > a[data-brand='motorola']:hover .brand-logo {
+    color: #0a2a8f;
+  }
+  .brand-choices > div > a[data-brand='honor']:hover .brand-logo {
+    color: #0077b6;
+  }
+  .brand-choices > div > a[data-brand='nokia']:hover .brand-logo {
+    color: #005aff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-choices > div > a:active,
+  .brand-choices > div > a:hover .brand-logo {
+    transform: none;
+  }
 }
 .benefits {
   display: grid;
@@ -1789,10 +1869,10 @@
     height: 35px;
   }
   .brand-choices > div:last-child {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .brand-choices > div > a {
-    padding: 15px;
+    padding: 15px 14px;
   }
   .benefits {
     grid-template-columns: repeat(2, 1fr);
@@ -2084,14 +2164,24 @@
   .decision-links .decision-price > img {
     width: 35%;
   }
+  .brand-choices > div:last-child {
+    gap: 10px;
+  }
   .brand-choices > div > a {
-    padding: 12px;
-    gap: 4px;
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: 7px;
+    min-height: 76px;
+    padding: 12px 8px;
+  }
+  .brand-choices .brand-mark {
+    height: 22px;
+    justify-content: center;
   }
   .brand-choices > div > a strong {
-    font-size: 14px;
+    font-size: 13px;
   }
-  .brand-choices > div > a svg {
+  .brand-choices > div > a svg:not(.brand-logo) {
     width: 15px;
   }
   .benefits {
@@ -2230,7 +2320,8 @@
     font-size: 14.5px;
   }
   .brand-choices > div > a {
-    padding: 10px;
+    padding: 10px 6px;
+    gap: 5px;
   }
   .benefits small {
     font-size: 11px;
@@ -2245,6 +2336,25 @@
 }
 
 @media (min-width: 960px) and (max-width: 1159px) {
+  .brand-choices > div:last-child {
+    gap: 12px;
+  }
+  .brand-choices > div > a {
+    padding: 13px 11px;
+    gap: 6px;
+  }
+  .brand-choices > div > a strong {
+    font-size: 13.5px;
+  }
+  .brand-choices > div > a[data-brand='samsung'] .brand-logo {
+    height: 8px;
+  }
+  .brand-choices > div > a[data-brand='honor'] .brand-logo {
+    height: 8.6px;
+  }
+  .brand-choices > div > a[data-brand='nokia'] .brand-logo {
+    height: 9.4px;
+  }
   .main-banner {
     min-height: 273px;
   }
