@@ -180,7 +180,7 @@ final class Rest {
 		}
 		$params = $request->get_body_params();
 		$files  = $request->get_file_params();
-		$file   = isset( $files['receipt'] ) && is_array( $files['receipt'] ) ? $files['receipt'] : array();
+		$file   = $files['receipt'] ?? array();
 		$res    = Transfers::create( $user_id, $params, $file );
 		if ( is_wp_error( $res ) ) {
 			return self::error_response( $res );

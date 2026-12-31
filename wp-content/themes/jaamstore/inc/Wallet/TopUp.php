@@ -216,7 +216,7 @@ final class TopUp {
 		$out    = array();
 		if ( is_array( $orders ) ) {
 			foreach ( $orders as $order ) {
-				if ( $order instanceof \WC_Order && self::is_topup_order( $order ) ) {
+				if ( self::is_topup_order( $order ) ) {
 					$out[] = $order;
 				}
 			}
@@ -459,7 +459,7 @@ final class TopUp {
 			return;
 		}
 		foreach ( $orders as $order ) {
-			if ( $order instanceof \WC_Order && self::is_topup_order( $order ) ) {
+			if ( self::is_topup_order( $order ) ) {
 				$order->update_status( 'cancelled', __( 'سفارش شارژ کیف پول به دلیل عدم پرداخت در ۲۴ ساعت لغو شد.', 'jaamstore' ) );
 			}
 		}

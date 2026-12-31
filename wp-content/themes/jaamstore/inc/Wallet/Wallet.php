@@ -174,7 +174,7 @@ final class Wallet {
 			}
 		}
 		sort( $items, SORT_NUMERIC );
-		return array_slice( array_values( $items ), 0, 8 );
+		return array_slice( $items, 0, 8 );
 	}
 
 	/**
