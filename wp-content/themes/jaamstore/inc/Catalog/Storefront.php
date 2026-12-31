@@ -465,10 +465,16 @@ final class Storefront {
 			return $prioritize ? self::interleave_priority_brands( $posts, $count ) : $by_offer( $posts );
 		};
 		if ( in_array( $rail['source'], array( 'manual', 'sale' ), true ) ) {
-			$ids =
-				'sale' === $rail['source']
-					? wc_get_product_ids_on_sale()
-					: array_filter( array_column( $rail['products'], 'product' ) );
+			if ( 'sale' === $rail['source'] ) {
+				$ids = array();
+				foreach ( wc_get_product_ids_on_sale() as $raw_id ) {
+					$parent_id = wp_get_post_parent_id( (int) $raw_id );
+					$ids[]     = $parent_id ? $parent_id : (int) $raw_id;
+				}
+				$ids = array_values( array_unique( array_filter( $ids ) ) );
+			} else {
+				$ids = array_filter( array_column( $rail['products'], 'product' ) );
+			}
 			$ids = array_values( array_diff( $ids, array( $exclude ) ) );
 			if ( ! $ids ) {
 				return array();
@@ -866,7 +872,7 @@ final class Storefront {
 	/** Resolve the configured product card design variant for a storefront section. */
 	public static function card_style( string $context = 'default' ): string {
 		$cards   = jaam_settings( 'appearance' )['cards'] ?? array();
-		$allowed = array( 'classic', 'modern', 'commerce', 'compact' );
+		$allowed = array( 'classic', 'modern', 'commerce', 'compact', 'dark', 'ticket', 'tray' );
 		$choice  = is_array( $cards ) ? (string) ( $cards[ $context ] ?? 'inherit' ) : 'inherit';
 		if ( in_array( $choice, $allowed, true ) ) {
 			return $choice;

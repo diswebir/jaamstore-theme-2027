@@ -52,14 +52,15 @@ final class Gateway extends \WC_Payment_Gateway {
 			$order_id = absint( get_query_var( 'order-pay' ) );
 			$order    = $order_id > 0 ? wc_get_order( $order_id ) : false;
 			if ( $order instanceof \WC_Order ) {
-				if ( TopUp::is_topup_order( $order ) ) {
+				if ( TopUp::is_topup_order( $order ) || $order->get_customer_id() !== get_current_user_id() ) {
 					return 0;
 				}
 				return Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
 			}
 		}
-		if ( function_exists( 'WC' ) && WC()->cart ) {
-			return Wallet::toman_from_wc( (float) WC()->cart->get_total( 'edit' ) );
+		$cart = \JaamStore\Commerce\Sessions::cart();
+		if ( null !== $cart ) {
+			return Wallet::toman_from_wc( (float) $cart->get_total( 'edit' ) );
 		}
 		return 0;
 	}
@@ -79,7 +80,7 @@ final class Gateway extends \WC_Payment_Gateway {
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
 			$order_id = absint( get_query_var( 'order-pay' ) );
 			$order    = $order_id > 0 ? wc_get_order( $order_id ) : false;
-			if ( TopUp::is_topup_order( $order ) ) {
+			if ( ! ( $order instanceof \WC_Order ) || TopUp::is_topup_order( $order ) || $order->get_customer_id() !== get_current_user_id() ) {
 				return false;
 			}
 		}
@@ -183,16 +184,17 @@ final class Gateway extends \WC_Payment_Gateway {
 				'redirect' => '',
 			);
 		}
-		$order->update_meta_data( self::META_PAID_TX, (int) $tx['id'] );
-		$order->update_meta_data( self::META_PAID_TOMAN, $toman );
+		$order->update_meta_data( self::META_PAID_TX, (string) (int) $tx['id'] );
+		$order->update_meta_data( self::META_PAID_TOMAN, (string) $toman );
 		$order->save_meta_data();
 		$order->payment_complete( 'wallet-tx-' . (int) $tx['id'] );
 		$order->add_order_note(
 			/* translators: 1: amount, 2: ledger tx ID */
 			sprintf( __( 'سفارش به مبلغ %1$s از کیف پول جم پرداخت شد (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'] )
 		);
-		if ( function_exists( 'WC' ) && WC()->cart ) {
-			WC()->cart->empty_cart();
+		$cart = \JaamStore\Commerce\Sessions::cart();
+		if ( null !== $cart ) {
+			$cart->empty_cart();
 		}
 		return array(
 			'result'   => 'success',
@@ -234,7 +236,7 @@ final class Gateway extends \WC_Payment_Gateway {
 		$refunds   = $fresh instanceof \WC_Order ? $fresh->get_refunds() : $order->get_refunds();
 		$refund_id = 0;
 		foreach ( $refunds as $ref_obj ) {
-			if ( $ref_obj instanceof \WC_Order_Refund && $ref_obj->get_id() > $refund_id ) {
+			if ( $ref_obj->get_id() > $refund_id ) {
 				$refund_id = $ref_obj->get_id();
 			}
 		}

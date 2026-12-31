@@ -85,18 +85,29 @@ final class Sessions {
 		$table = $wpdb->prefix . 'jaam_sessions';
 		if ( get_option( 'jaam_session_schema' ) !== '1' || ( $verify && $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) ) {
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+			$exists = $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+			if ( $exists ) {
+				$pk_rows = $wpdb->get_results( $wpdb->prepare( "SHOW KEYS FROM %i WHERE Key_name = 'PRIMARY'", $table ), ARRAY_A );
+				$pk_cols = is_array( $pk_rows )
+					? array_values( array_map( static fn( array $row ): string => (string) ( $row['Column_name'] ?? '' ), $pk_rows ) )
+					: array();
+				if ( array( 'session_key' ) !== $pk_cols ) {
+					// Legacy pre-2.x schema uses PRIMARY KEY (session_id) with NOT NULL columns lacking defaults; sessions are ephemeral.
+					$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) );
+				}
+			}
+			$wpdb->last_error = '';
 			dbDelta(
 				"CREATE TABLE $table (
-                session_key char(64) NOT NULL,
-                user_id bigint unsigned NOT NULL,
-                payload longtext NOT NULL,
-                expires bigint unsigned NOT NULL,
-                PRIMARY KEY  (session_key),
-                KEY expires (expires)) " .
-					$wpdb->get_charset_collate() .
-					';',
+				session_key char(64) NOT NULL,
+				user_id bigint unsigned NOT NULL,
+				payload longtext NOT NULL,
+				expires bigint unsigned NOT NULL,
+				PRIMARY KEY  (session_key),
+				KEY expires (expires)
+			) " . $wpdb->get_charset_collate() . ';'
 			);
-			if ( ! $wpdb->last_error ) {
+			if ( ! $wpdb->last_error && $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
 				update_option( 'jaam_session_schema', '1' );
 			}
 		}

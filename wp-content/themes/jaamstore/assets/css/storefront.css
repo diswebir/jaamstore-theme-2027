@@ -1171,28 +1171,751 @@
   border-radius: 10px;
 }
 
+/* Design 5 — Executive Dark Showcase (.card-style-dark) */
+.product-card.card-style-dark {
+  background: linear-gradient(165deg, #1d1f26 0%, #121318 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 12px;
+  gap: 11px;
+  color: #fff;
+  box-shadow: 0 18px 34px -22px rgba(10, 11, 15, 0.62);
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 200ms ease,
+    box-shadow 220ms ease;
+}
+.product-card.card-style-dark:focus-within {
+  border-color: rgba(255, 218, 32, 0.5);
+  box-shadow: 0 22px 40px -20px rgba(10, 11, 15, 0.72);
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-card.card-style-dark:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 218, 32, 0.44);
+    box-shadow: 0 22px 40px -20px rgba(10, 11, 15, 0.74);
+  }
+  .product-card.card-style-dark:hover .product-image img {
+    transform: scale(1.06);
+  }
+}
+.product-card.card-style-dark .card-visual {
+  border-radius: 15px;
+  margin-bottom: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(68% 68% at 50% 42%, rgba(255, 218, 32, 0.18) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.015) 100%),
+    #191b22;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.product-card.card-style-dark .product-image {
+  height: clamp(172px, 13.8vw, 200px);
+  padding: 16px;
+}
+.product-card.card-style-dark .product-image img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45));
+}
+.product-card.card-style-dark .card-actions {
+  top: 9px;
+  right: 9px;
+  gap: 5px;
+  z-index: 3;
+}
+.product-card.card-style-dark .card-actions .icon-button {
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+  background: rgba(28, 30, 38, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e4e7f0;
+}
+.product-card.card-style-dark .card-actions .icon-button:hover {
+  background: rgba(44, 48, 60, 0.98);
+  color: #fff;
+}
+.product-card.card-style-dark .card-actions .favorite-action[aria-pressed='true'],
+.product-card.card-style-dark .card-actions .favorite-action:hover {
+  background: #3d1d26;
+  border-color: rgba(255, 107, 128, 0.55);
+  color: #ff6b80;
+}
+.product-card.card-style-dark .card-actions .compare-action[aria-pressed='true'] {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+.product-card.card-style-dark .card-dark-badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 3;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e13c53;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.product-card.card-style-dark .swatches.card-dark-swatches {
+  top: auto;
+  bottom: 9px;
+  left: 9px;
+  z-index: 3;
+  flex-direction: row;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(18, 20, 26, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.product-card.card-style-dark .swatches.card-dark-swatches > span {
+  border-color: rgba(255, 255, 255, 0.42);
+}
+.product-card.card-style-dark .swatches.card-dark-swatches small {
+  color: #d0d4de;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.product-card.card-style-dark .card-data {
+  padding: 0 3px;
+  gap: 7px;
+}
+.product-card.card-style-dark .card-data h3 {
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.6;
+  min-height: 46px;
+}
+.product-card.card-style-dark .card-dark-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.product-card.card-style-dark .card-dark-specs span {
+  font-size: 11px;
+  font-weight: 650;
+  color: #c2c7d4;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 2px 8px;
+  border-radius: 7px;
+}
+.product-card.card-style-dark .product-bottom {
+  padding: 10px 3px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  gap: 9px;
+}
+.product-card:is(.card-style-dark, .card-style-ticket) .card-price-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.product-card.product-card.card-style-dark .product-bottom .money:not(del .money),
+.product-card.product-card.card-style-dark .product-bottom .money:not(del .money) b {
+  font-size: 17.5px;
+  font-weight: 900;
+  color: var(--yellow);
+}
+.product-card.product-card.card-style-dark .product-bottom .money:not(del .money) small {
+  color: #b4bac8;
+}
+.product-card.product-card.card-style-dark .product-bottom del {
+  color: #a9b0c2;
+  text-decoration-color: rgba(255, 255, 255, 0.55);
+}
+.product-card.product-card.card-style-dark .product-bottom del .money,
+.product-card.product-card.card-style-dark .product-bottom del .money b,
+.product-card.product-card.card-style-dark .product-bottom del .money small {
+  color: #a9b0c2;
+}
+.product-card.card-style-dark .card-status.is-inquiry {
+  color: #f9d749;
+}
+.product-card.card-style-dark .card-status.is-unavailable {
+  color: #a5abba;
+}
+.product-card.card-style-dark .add-button,
+.product-card.card-style-dark .go-detail,
+.product-card.card-style-dark .added {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--yellow);
+  color: var(--ink);
+}
+.product-card.card-style-dark .add-button:hover,
+.product-card.card-style-dark .go-detail:hover {
+  background: #ffe552;
+}
+.product-card.card-style-dark .added {
+  background: rgba(21, 118, 87, 0.25);
+  border: 1px solid rgba(55, 200, 148, 0.45);
+  color: #6ce8ba;
+}
+
+/* Design 6 — Tech Spec-Ticket Grid (.card-style-ticket) */
+.product-card.card-style-ticket {
+  background: #fff;
+  border: 1px solid #dfe2ea;
+  border-radius: 18px;
+  padding: 0;
+  overflow: hidden;
+  transition:
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-card.card-style-ticket:hover {
+    transform: translateY(-2px);
+    border-color: #c6ccd8;
+    box-shadow: 0 14px 26px -16px rgba(24, 25, 29, 0.16);
+  }
+  .product-card.card-style-ticket:hover .product-image img {
+    transform: scale(1.05);
+  }
+}
+.product-card.card-style-ticket .card-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #f8f9fb;
+  border-bottom: 1px solid #eceef3;
+}
+.product-card.card-style-ticket .card-ticket-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.product-card.card-style-ticket .card-ticket-brand i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  flex: none;
+}
+.product-card.card-style-ticket .card-ticket-brand i.is-inquiry {
+  background: #d9a000;
+}
+.product-card.card-style-ticket .card-ticket-brand i.is-unavailable {
+  background: #9ca2af;
+}
+.product-card.card-style-ticket .card-ticket-off {
+  font-size: 10.5px;
+  font-weight: 850;
+  color: #fff;
+  background: #d9384e;
+  padding: 1px 7px;
+  border-radius: 999px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.product-card.card-style-ticket .card-ticket-status {
+  font-size: 10.5px;
+  font-weight: 750;
+  color: var(--green);
+  white-space: nowrap;
+  flex: none;
+}
+.product-card.card-style-ticket .card-ticket-status.is-inquiry {
+  color: #8a6500;
+}
+.product-card.card-style-ticket .card-ticket-status.is-unavailable {
+  color: #6d7280;
+}
+.product-card.card-style-ticket .card-visual {
+  margin-bottom: 0;
+}
+.product-card.card-style-ticket .product-image {
+  height: clamp(160px, 13vw, 182px);
+  padding: 14px 16px 10px;
+}
+.product-card.card-style-ticket .card-actions {
+  top: 9px;
+  right: 9px;
+  gap: 4px;
+}
+.product-card.card-style-ticket .card-actions .icon-button {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #eceef3;
+  background: #fff;
+  color: #727786;
+}
+.product-card.card-style-ticket .card-actions .icon-button:hover {
+  color: var(--ink);
+  border-color: #cfd4df;
+}
+.product-card.card-style-ticket .swatches.card-ticket-swatches {
+  top: 10px;
+  left: 10px;
+  gap: 5px;
+}
+.product-card.card-style-ticket .card-data {
+  padding: 0 12px 12px;
+  gap: 10px;
+}
+.product-card.card-style-ticket .card-data h3 {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.6;
+  min-height: 45px;
+}
+.product-card.card-style-ticket .card-ticket-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: #e6e9f0;
+  border: 1px solid #e6e9f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.product-card.card-style-ticket .card-ticket-cell {
+  background: #f8f9fb;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1px;
+  min-width: 0;
+}
+.product-card.card-style-ticket .card-ticket-cell.is-full {
+  grid-column: 1 / -1;
+}
+.product-card.card-style-ticket .card-ticket-cell small {
+  font-size: 10px;
+  font-weight: 550;
+  color: var(--secondary);
+  line-height: 1.4;
+}
+.product-card.card-style-ticket .card-ticket-cell b {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.product-card.card-style-ticket .product-bottom.card-ticket-foot {
+  margin-top: auto;
+  border-top: 1px dashed #d7dbe6;
+  padding: 10px 12px 11px;
+  gap: 8px;
+  background: #fff;
+  position: relative;
+}
+.product-card.card-style-ticket .product-bottom.card-ticket-foot::before,
+.product-card.card-style-ticket .product-bottom.card-ticket-foot::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--background, #fff);
+  border: 1px solid #dfe2ea;
+  pointer-events: none;
+}
+.product-card.card-style-ticket .product-bottom.card-ticket-foot::before {
+  right: -7px;
+}
+.product-card.card-style-ticket .product-bottom.card-ticket-foot::after {
+  left: -7px;
+}
+.product-card.card-style-ticket .money,
+.product-card.card-style-ticket .money b {
+  font-size: 17px;
+  font-weight: 900;
+}
+.product-card.card-style-ticket .card-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 850;
+  white-space: nowrap;
+  background: var(--yellow);
+  color: var(--ink);
+}
+.product-card.card-style-ticket .card-cta-pill:hover {
+  background: var(--yellow-hover);
+}
+.product-card.card-style-ticket .added {
+  width: 54px;
+  height: 36px;
+  border-radius: 10px;
+  background: #dff5e9;
+  border: 1px solid #a5dfc0;
+  color: #0e6045;
+  font-weight: 850;
+}
+
+/* Design 7 — Floating Tray & Recessed Deck (.card-style-tray) */
+.product-card.card-style-tray {
+  background: #edf0f5;
+  border: 1px solid #e1e5ed;
+  border-radius: 22px;
+  padding: 6px;
+  gap: 7px;
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 200ms ease,
+    box-shadow 220ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-card.card-style-tray:hover {
+    transform: translateY(-3px);
+    border-color: #cfd6e3;
+    box-shadow: 0 14px 26px -18px rgba(24, 25, 29, 0.22);
+  }
+  .product-card.card-style-tray:hover .product-image img {
+    transform: scale(1.06);
+  }
+}
+.product-card.card-style-tray .card-tray-surface {
+  background: #fff;
+  border-radius: 16px;
+  padding: 11px 12px 12px;
+  box-shadow:
+    0 1px 4px rgba(24, 25, 29, 0.05),
+    0 1px 2px rgba(24, 25, 29, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.product-card.card-style-tray .card-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.product-card.card-style-tray .card-tray-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 750;
+  color: var(--green);
+  background: #eaf7f1;
+  white-space: nowrap;
+}
+.product-card.card-style-tray .card-tray-chip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  display: block;
+}
+.product-card.card-style-tray .card-tray-chip.is-inquiry {
+  color: #8a6500;
+  background: #fff7d6;
+}
+.product-card.card-style-tray .card-tray-chip.is-inquiry i {
+  background: #d9a000;
+}
+.product-card.card-style-tray .card-tray-chip.is-unavailable {
+  color: #6c707b;
+  background: #eff1f5;
+}
+.product-card.card-style-tray .card-tray-chip.is-unavailable i {
+  background: #9aa0ad;
+}
+.product-card.card-style-tray .card-actions {
+  position: static;
+  flex-direction: row;
+  gap: 4px;
+}
+.product-card.card-style-tray .card-actions .icon-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #f4f5f8;
+  color: #6c717f;
+}
+.product-card.card-style-tray .card-actions .icon-button:hover {
+  background: #e9ecf2;
+  color: var(--ink);
+}
+.product-card.card-style-tray .card-visual {
+  margin-bottom: 0;
+}
+.product-card.card-style-tray .product-image {
+  height: clamp(154px, 12.6vw, 178px);
+  padding: 6px;
+}
+.product-card.card-style-tray .card-data {
+  padding: 0;
+  gap: 6px;
+}
+.product-card.card-style-tray .card-data h3 {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+  min-height: 45px;
+}
+.product-card.card-style-tray .card-tray-meta {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-height: 20px;
+}
+.product-card.card-style-tray .card-tray-spec {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--secondary);
+}
+.product-card.card-style-tray .card-tray-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #c7ccd6;
+  display: inline-block;
+}
+.product-card.card-style-tray .swatches.card-tray-swatches {
+  position: static;
+  flex-direction: row;
+  gap: 5px;
+}
+.product-card.card-style-tray .product-bottom.card-tray-deck {
+  padding: 8px 10px 6px 6px;
+  border-top: 0;
+  min-height: 52px;
+  gap: 8px;
+}
+.product-card.card-style-tray .card-price-box {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  min-width: 0;
+}
+.product-card.card-style-tray .card-price-box del {
+  width: 100%;
+  line-height: 1.25;
+}
+.product-card.card-style-tray .card-tray-off {
+  font-size: 10.5px;
+  font-weight: 850;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #d9384e;
+  color: #fff;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.product-card.card-style-tray .money,
+.product-card.card-style-tray .money b {
+  font-size: 17px;
+  font-weight: 900;
+}
+.product-card.card-style-tray .add-button,
+.product-card.card-style-tray .go-detail,
+.product-card.card-style-tray .added {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+}
+.product-card.card-style-tray .add-button:hover,
+.product-card.card-style-tray .go-detail:hover {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.product-card.card-style-tray .added {
+  background: #dff6ea;
+  color: var(--green);
+}
+
 /* Keep list view (?view=list) tidy across all card variants */
 .as-list .product-card.card-style-modern,
 .as-list .product-card.card-style-commerce,
-.as-list .product-card.card-style-compact {
+.as-list .product-card.card-style-compact,
+.as-list .product-card.card-style-dark,
+.as-list .product-card.card-style-ticket,
+.as-list .product-card.card-style-tray {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
   padding: 14px 18px;
 }
-.as-list .product-card.card-style-commerce .card-top-bar {
+.as-list .product-card.card-style-commerce .card-top-bar,
+.as-list .product-card.card-style-tray .card-tray-surface {
   display: contents;
 }
 .as-list .product-card.card-style-commerce .card-brand-tag {
   display: none;
 }
+.as-list .product-card.card-style-ticket .card-ticket-top,
+.as-list .product-card.card-style-tray .card-tray-head {
+  grid-column: 1 / -1;
+  padding: 0 0 10px;
+  background: transparent;
+  border-bottom: 1px solid #eceef3;
+}
+.as-list .product-card.card-style-ticket .card-ticket-top {
+  margin-bottom: -8px;
+}
+.as-list .product-card.card-style-tray .card-tray-head {
+  border-color: #dce1ea;
+  margin-bottom: -8px;
+}
+.as-list .product-card.card-style-ticket .card-ticket-foot::before,
+.as-list .product-card.card-style-ticket .card-ticket-foot::after {
+  display: none;
+}
+.as-list .product-card.card-style-ticket .card-ticket-grid {
+  max-width: 340px;
+}
+.as-list .product-card.card-style-ticket .card-data h3,
+.as-list .product-card.card-style-dark .card-data h3,
+.as-list .product-card.card-style-tray .card-data h3 {
+  min-height: 0;
+}
+.as-list .product-card.card-style-ticket .card-data,
+.as-list .product-card.card-style-tray .card-data {
+  text-align: start;
+}
+.as-list .product-card.card-style-tray .card-data h3 {
+  text-align: start;
+  min-height: 0;
+}
+.as-list .product-card.card-style-tray .card-tray-meta {
+  justify-content: flex-start;
+}
 .as-list .product-card.card-style-modern .product-bottom,
 .as-list .product-card.card-style-commerce .product-bottom,
-.as-list .product-card.card-style-compact .product-bottom {
+.as-list .product-card.card-style-compact .product-bottom,
+.as-list .product-card.card-style-dark .product-bottom,
+.as-list .product-card.card-style-ticket .product-bottom.card-ticket-foot,
+.as-list .product-card.card-style-tray .product-bottom.card-tray-deck {
   background: transparent;
   border: 0;
   padding: 0;
+  min-height: 0;
+}
+.as-list .product-card.card-style-dark .product-image {
+  height: 123px;
+  padding: 10px 44px 10px 10px;
+}
+.as-list .product-card.card-style-ticket .product-image {
+  height: 123px;
+  padding: 8px 44px 8px 10px;
+}
+.as-list .product-card.card-style-tray .product-image {
+  height: 123px;
+  padding: 6px;
+}
+@media (max-width: 959px) {
+  .as-list .product-card.card-style-modern,
+  .as-list .product-card.card-style-commerce,
+  .as-list .product-card.card-style-compact,
+  .as-list .product-card.card-style-dark,
+  .as-list .product-card.card-style-ticket,
+  .as-list .product-card.card-style-tray {
+    grid-template-columns: 165px minmax(0, 1fr) auto;
+    gap: 15px;
+  }
+}
+@media (max-width: 735px) {
+  .as-list .product-card.card-style-modern,
+  .as-list .product-card.card-style-commerce,
+  .as-list .product-card.card-style-compact {
+    grid-template-columns: 118px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 10px;
+    padding: 12px;
+  }
+  .as-list .product-card.card-style-dark,
+  .as-list .product-card.card-style-ticket,
+  .as-list .product-card.card-style-tray {
+    grid-template-columns: 132px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 10px;
+    padding: 12px;
+  }
+  .as-list .product-card.card-style-tray {
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+  .as-list .product-card:is(.card-style-modern, .card-style-commerce, .card-style-compact) .card-visual {
+    grid-row: span 2;
+  }
+  .as-list .product-card:is(.card-style-dark, .card-style-ticket, .card-style-tray) .card-visual {
+    grid-row: auto;
+  }
+  .as-list .product-card.card-style-dark .product-image,
+  .as-list .product-card.card-style-ticket .product-image {
+    height: 110px;
+    padding: 8px 42px 8px 6px;
+  }
+  .as-list .product-card.card-style-tray .product-image {
+    height: 102px;
+    padding: 6px;
+  }
+  .as-list .product-card:is(.card-style-modern, .card-style-commerce, .card-style-compact) .product-bottom {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .as-list .product-card:is(.card-style-dark, .card-style-ticket, .card-style-tray) .product-bottom {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eef0f4;
+  }
+  .as-list .product-card.card-style-dark .product-bottom {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+  .as-list .product-card.card-style-ticket .product-bottom.card-ticket-foot {
+    border-top: 1px dashed #dde1ea;
+  }
+  .as-list .product-card.card-style-tray .product-bottom.card-tray-deck {
+    border-top-color: #dce1ea;
+  }
+  .as-list .product-card.card-style-ticket .card-cta-pill,
+  .as-list .product-card.card-style-ticket .added {
+    width: auto;
+    height: 34px;
+    padding: 0 16px;
+  }
 }
 @media (max-width: 600px) {
   .product-card .money {
@@ -1203,13 +1926,113 @@
     border-radius: 16px;
     gap: 9px;
   }
+  .product-card.card-style-dark {
+    padding: 9px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+  .product-card.card-style-dark .product-image {
+    height: 132px;
+    padding: 10px;
+  }
+  .product-card.card-style-dark .card-data h3 {
+    font-size: 12.5px;
+    min-height: 40px;
+  }
+  .product-card.card-style-dark .card-dark-specs span {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+  .product-card.card-style-dark .add-button,
+  .product-card.card-style-dark .go-detail,
+  .product-card.card-style-dark .added {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .product-card.card-style-ticket {
+    border-radius: 14px;
+  }
+  .product-card.card-style-ticket .card-ticket-top {
+    padding: 6px 9px;
+  }
+  .product-card.card-style-ticket .product-image {
+    height: 124px;
+    padding: 10px;
+  }
+  .product-card.card-style-ticket .card-data {
+    padding: 0 9px 9px;
+    gap: 7px;
+  }
+  .product-card.card-style-ticket .card-data h3 {
+    font-size: 12px;
+    min-height: 38px;
+  }
+  .product-card.card-style-ticket .card-ticket-cell {
+    padding: 4px 5px;
+  }
+  .product-card.card-style-ticket .card-ticket-cell b {
+    font-size: 10px;
+  }
+  .product-card.card-style-ticket .product-bottom.card-ticket-foot {
+    padding: 8px 9px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .product-card.card-style-ticket .card-cta-pill,
+  .product-card.card-style-ticket .added {
+    width: 100%;
+    height: 30px;
+    font-size: 11px;
+  }
+  .product-card.card-style-tray {
+    border-radius: 17px;
+    padding: 4px;
+    gap: 6px;
+  }
+  .product-card.card-style-tray .card-tray-surface {
+    border-radius: 13px;
+    padding: 9px;
+    gap: 6px;
+  }
+  .product-card.card-style-tray .product-image {
+    height: 118px;
+    padding: 4px;
+  }
+  .product-card.card-style-tray .card-data h3 {
+    font-size: 12px;
+    min-height: 38px;
+  }
+  .product-card.card-style-tray .card-tray-spec {
+    font-size: 10px;
+  }
+  .product-card.card-style-tray .product-bottom.card-tray-deck {
+    padding: 7px 6px 5px 4px;
+    min-height: 44px;
+  }
+  .product-card.card-style-tray .card-tray-off {
+    font-size: 9.5px;
+    padding: 1px 5px;
+  }
+  .product-card.card-style-tray .add-button,
+  .product-card.card-style-tray .go-detail,
+  .product-card.card-style-tray .added {
+    width: 32px;
+    height: 32px;
+  }
   .product-card.card-style-modern .money,
   .product-card.card-style-modern .money b,
   .product-card.card-style-commerce .money,
   .product-card.card-style-commerce .money b,
   .product-card.card-style-compact .money,
-  .product-card.card-style-compact .money b {
-    font-size: 14.5px;
+  .product-card.card-style-compact .money b,
+  .product-card.product-card.card-style-dark .product-bottom .money:not(del .money),
+  .product-card.product-card.card-style-dark .product-bottom .money:not(del .money) b,
+  .product-card.card-style-ticket .money,
+  .product-card.card-style-ticket .money b,
+  .product-card.card-style-tray .money,
+  .product-card.card-style-tray .money b {
+    font-size: 14px;
   }
   .product-card.card-style-commerce .card-cta-pill {
     height: 33px;
@@ -1270,7 +2093,7 @@
   font-size: 10px;
 }
 @container pcard (max-width: 245px) {
-  .product-card.card-style-commerce .product-bottom .money:is(.money-len-8, .money-len-9, .money-len-10):not(del .money) {
+  .product-card:is(.card-style-commerce, .card-style-ticket) .product-bottom .money:is(.money-len-8, .money-len-9, .money-len-10):not(del .money) {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
@@ -2315,6 +3138,9 @@
     flex-direction: column;
     align-items: flex-end;
     line-height: 1.4;
+  }
+  .product-card:is(.card-style-dark, .card-style-ticket, .card-style-tray) .product-bottom .money {
+    align-items: flex-start;
   }
   .product-card .money b {
     font-size: 14.5px;

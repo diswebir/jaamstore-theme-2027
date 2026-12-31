@@ -164,7 +164,7 @@ final class Rest {
 			return new \WP_REST_Response( array( 'message' => __( 'تعداد درخواست‌ها زیاد است. کمی صبر کنید.', 'jaamstore' ) ), 429 );
 		}
 		$body  = $request->get_json_params();
-		$toman = Ledger::parse_amount( is_array( $body ) ? ( $body['amount'] ?? '' ) : '' );
+		$toman = Ledger::parse_amount( $body['amount'] ?? '' );
 		$res   = TopUp::create_or_reuse( $user_id, $toman );
 		if ( is_wp_error( $res ) ) {
 			return self::error_response( $res );
@@ -200,7 +200,7 @@ final class Rest {
 			return new \WP_REST_Response( array( 'message' => __( 'تعداد درخواست‌ها زیاد است. کمی صبر کنید.', 'jaamstore' ) ), 429 );
 		}
 		$body = $request->get_json_params();
-		$id   = is_array( $body ) ? absint( $body['id'] ?? 0 ) : 0;
+		$id   = absint( $body['id'] ?? 0 );
 		$res  = Transfers::cancel( $id, $user_id );
 		if ( is_wp_error( $res ) ) {
 			return self::error_response( $res );

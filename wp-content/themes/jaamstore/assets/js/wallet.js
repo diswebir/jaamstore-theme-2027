@@ -293,15 +293,28 @@ if (root && apiCfg) {
     const submitBtn = trfForm.querySelector('button[type="submit"]');
     let pickedFile = null;
 
+    const clearPicked = () => {
+      pickedFile = null;
+      if (fileInput) fileInput.value = '';
+      if (dzImg) dzImg.removeAttribute('src');
+      if (dzEmpty) dzEmpty.hidden = false;
+      if (dzPrev) dzPrev.hidden = true;
+    };
+
     const previewFile = (file) => {
       showErr(errEl, '');
-      if (!file) return;
+      if (!file) {
+        clearPicked();
+        return;
+      }
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        clearPicked();
         showErr(errEl, 'فقط تصاویر JPG، PNG یا WEBP مجاز هستند.');
         return;
       }
       const maxBytes = Number(cfg.maxReceiptMb || 5) * 1024 * 1024;
       if (file.size > maxBytes) {
+        clearPicked();
         showErr(errEl, `حداکثر حجم مجاز رسید ${fmtMoney(cfg.maxReceiptMb || 5)} مگابایت است.`);
         return;
       }
@@ -336,10 +349,7 @@ if (root && apiCfg) {
       dzRemove.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        pickedFile = null;
-        if (fileInput) fileInput.value = '';
-        if (dzEmpty) dzEmpty.hidden = false;
-        if (dzPrev) dzPrev.hidden = true;
+        clearPicked();
       });
     }
 
@@ -381,9 +391,7 @@ if (root && apiCfg) {
           trfWords.textContent = '';
           trfWords.classList.remove('is-error');
         }
-        pickedFile = null;
-        if (dzEmpty) dzEmpty.hidden = false;
-        if (dzPrev) dzPrev.hidden = true;
+        clearPicked();
       } catch (err) {
         showErr(errEl, err.message);
       } finally {

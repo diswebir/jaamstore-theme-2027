@@ -142,7 +142,7 @@ if (config) {
         if (recEl) recEl.hidden = !hydrated;
         list.hidden = !showFavorites;
         list.replaceChildren();
-        const cardStyle = ['modern', 'commerce', 'compact'].includes(list.dataset.cardStyle)
+        const cardStyle = ['modern', 'commerce', 'compact', 'dark', 'ticket', 'tray'].includes(list.dataset.cardStyle)
           ? list.dataset.cardStyle
           : 'classic';
         const showSwatches = list.dataset.showSwatches !== '0';
@@ -205,8 +205,11 @@ if (config) {
           const storageTxt = toFaText(String(p.storage || '').trim());
           const ramRaw = String(p.ram || '').trim();
           const ramTxt = ramRaw ? toFaText(/^(?:رم|ram)(?:\s|$)/iu.test(ramRaw) ? ramRaw : `رم ${ramRaw}`) : '';
+          const ramStripped = ramTxt.replace(/^(?:رم|ram)\s*/iu, '').trim();
+          const ramTicket = ramStripped ? (/^[0-9۰-۹]+$/u.test(ramStripped) ? `${ramStripped} گیگ` : ramStripped) : '';
           const cleanCaption = String(p.caption || '').replace(/(?<!\p{L})رم\s+رم(?=\s|$)/gu, 'رم').trim();
           const statusLabel = mode === 'inquiry' ? 'استعلام قیمت' : 'ناموجود';
+          const shortStatus = mode === 'buy' ? 'موجود' : mode === 'inquiry' ? 'استعلام' : 'ناموجود';
 
           const makePriceBox = () => {
             const box = node('div', '', 'card-price-box');
@@ -226,8 +229,8 @@ if (config) {
               const money = node('span', '', 'money');
               money.append(node('b', fa(amount)), ' ', node('small', 'تومان'));
               box.append(money);
-              if (cardStyle === 'compact' && discountPct > 0) {
-                const off = node('span', `${toFaText(discountPct)}%`, 'card-off-tag');
+              if ((cardStyle === 'compact' || cardStyle === 'tray') && discountPct > 0) {
+                const off = node('span', `${cardStyle === 'tray' ? '−' : ''}${toFaText(discountPct)}%`, cardStyle === 'tray' ? 'card-tray-off' : 'card-off-tag');
                 off.dir = 'ltr';
                 box.append(off);
               }
@@ -237,12 +240,14 @@ if (config) {
             return box;
           };
 
+          const isPillCta = cardStyle === 'commerce' || cardStyle === 'ticket';
           const goBtn = link(p);
           goBtn.textContent = '';
-          goBtn.className = cardStyle === 'commerce' ? 'go-detail card-cta-pill' : 'icon-button go-detail';
+          goBtn.className = isPillCta ? 'go-detail card-cta-pill' : 'icon-button go-detail';
           goBtn.setAttribute('aria-label', 'مشاهده محصول');
           goBtn.title = 'مشاهده محصول';
           if (cardStyle === 'commerce') goBtn.textContent = 'مشاهده';
+          else if (cardStyle === 'ticket') goBtn.textContent = 'بررسی';
           else goBtn.innerHTML = arrowSvg;
 
           const dataLink = link(p);
@@ -327,6 +332,105 @@ if (config) {
             const bottom = node('div', '', 'product-bottom');
             bottom.append(makePriceBox(), goBtn);
             card.append(visual, dataLink, bottom);
+          } else if (cardStyle === 'dark') {
+            visual.append(actions);
+            if (discountPct > 0) {
+              const disc = node('span', `−${toFaText(discountPct)}%`, 'card-dark-badge is-sale');
+              disc.dir = 'ltr';
+              visual.append(disc);
+            }
+            visual.append(imgLink);
+            if (showSwatches) {
+              const { frag, count } = makeDots(p.colors, 4, true);
+              if (count) {
+                const sw = node('div', '', 'swatches card-dark-swatches');
+                sw.append(frag);
+                visual.append(sw);
+              }
+            }
+            if (showCaption && (storageTxt || ramTxt || cleanCaption)) {
+              const specs = node('div', '', 'card-dark-specs');
+              if (storageTxt) specs.append(node('span', storageTxt));
+              if (ramTxt) specs.append(node('span', ramTxt));
+              if (!storageTxt && !ramTxt && cleanCaption) specs.append(node('span', cleanCaption));
+              dataLink.append(specs);
+            }
+            const bottom = node('div', '', 'product-bottom');
+            bottom.append(makePriceBox(), goBtn);
+            card.append(visual, dataLink, bottom);
+          } else if (cardStyle === 'ticket') {
+            const top = node('div', '', 'card-ticket-top');
+            const brandWrap = node('span', '', 'card-ticket-brand');
+            const dot = node('i', '', `is-${mode}`);
+            dot.setAttribute('aria-hidden', 'true');
+            brandWrap.append(dot, p.brand ? String(p.brand) : 'جم استور');
+            top.append(brandWrap);
+            if (mode === 'buy' && discountPct > 0) {
+              const off = node('span', `−${toFaText(discountPct)}%`, 'card-ticket-off');
+              off.dir = 'ltr';
+              top.append(off);
+            } else {
+              top.append(node('span', shortStatus, `card-ticket-status is-${mode}`));
+            }
+            visual.append(actions, imgLink);
+            if (showSwatches) {
+              const { frag, count } = makeDots(p.colors, 4, true);
+              if (count) {
+                const sw = node('div', '', 'swatches card-ticket-swatches');
+                sw.append(frag);
+                visual.append(sw);
+              }
+            }
+            if (showCaption && (storageTxt || ramTicket || cleanCaption)) {
+              const grid = node('div', '', 'card-ticket-grid');
+              if (storageTxt && ramTicket) {
+                const c1 = node('div', '', 'card-ticket-cell');
+                c1.append(node('small', 'حافظه داخلی'), node('b', storageTxt));
+                const c2 = node('div', '', 'card-ticket-cell');
+                c2.append(node('small', 'حافظه رم'), node('b', ramTicket));
+                grid.append(c1, c2);
+              } else {
+                const c = node('div', '', 'card-ticket-cell is-full');
+                c.append(node('small', 'مشخصه کلیدی'), node('b', storageTxt || ramTicket || cleanCaption));
+                grid.append(c);
+              }
+              dataLink.append(grid);
+            }
+            const bottom = node('div', '', 'product-bottom card-ticket-foot');
+            bottom.append(makePriceBox(), goBtn);
+            card.append(top, visual, dataLink, bottom);
+          } else if (cardStyle === 'tray') {
+            const surface = node('div', '', 'card-tray-surface');
+            const head = node('div', '', 'card-tray-head');
+            const chip = node('span', '', `card-tray-chip is-${mode}`);
+            const dot = node('i');
+            dot.setAttribute('aria-hidden', 'true');
+            chip.append(dot, shortStatus);
+            head.append(chip, actions);
+            visual.append(imgLink);
+            const traySpec = showCaption
+              ? (storageTxt && ramTxt ? `${storageTxt} | ${ramTxt}` : (storageTxt || ramTxt || cleanCaption))
+              : '';
+            const dotsInfo = showSwatches ? makeDots(p.colors, 4, true) : { frag: null, count: 0 };
+            if (traySpec || dotsInfo.count) {
+              const meta = node('div', '', 'card-tray-meta');
+              if (traySpec) meta.append(node('span', traySpec, 'card-tray-spec'));
+              if (traySpec && dotsInfo.count) {
+                const sep = node('i', '', 'card-tray-sep');
+                sep.setAttribute('aria-hidden', 'true');
+                meta.append(sep);
+              }
+              if (dotsInfo.count) {
+                const sw = node('div', '', 'swatches card-tray-swatches');
+                sw.append(dotsInfo.frag);
+                meta.append(sw);
+              }
+              dataLink.append(meta);
+            }
+            surface.append(head, visual, dataLink);
+            const bottom = node('div', '', 'product-bottom card-tray-deck');
+            bottom.append(makePriceBox(), goBtn);
+            card.append(surface, bottom);
           } else {
             visual.append(actions, imgLink);
             if (showSwatches) {

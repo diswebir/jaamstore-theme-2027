@@ -34,6 +34,9 @@ final class Customization {
 			'modern'   => __( 'طرح ۱ — مینیمال مدرن', 'jaamstore' ),
 			'commerce' => __( 'طرح ۲ — پرکنتراست فروشگاهی', 'jaamstore' ),
 			'compact'  => __( 'طرح ۴ — فشرده و اسکن‌پذیر', 'jaamstore' ),
+			'dark'     => __( 'دارک پریمیوم (تیره طلایی)', 'jaamstore' ),
+			'ticket'   => __( 'بلیت مشخصات فنی', 'jaamstore' ),
+			'tray'     => __( 'لایه‌دار شناور', 'jaamstore' ),
 		);
 		$scoped  = array( 'inherit' => __( 'پیروی از پیش‌فرض کل سایت', 'jaamstore' ) ) + $designs;
 		$fields  = array(

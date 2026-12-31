@@ -64,7 +64,7 @@ final class TopUp {
 	 * @return array<string,\WC_Payment_Gateway>
 	 */
 	public static function eligible_gateways(): array {
-		if ( ! function_exists( 'WC' ) || ! WC()->payment_gateways() ) {
+		if ( ! function_exists( 'WC' ) ) {
 			return array();
 		}
 		$gateways = WC()->payment_gateways()->payment_gateways();
@@ -185,7 +185,7 @@ final class TopUp {
 			}
 		}
 		$order->update_meta_data( self::META_FLAG, '1' );
-		$order->update_meta_data( self::META_TOMAN, $toman );
+		$order->update_meta_data( self::META_TOMAN, (string) $toman );
 		$order->set_payment_method( '' );
 		$order->set_payment_method_title( '' );
 		$order->calculate_totals( false );
@@ -285,7 +285,7 @@ final class TopUp {
 			return;
 		}
 		$order->update_meta_data( self::META_CREDITED, '1' );
-		$order->update_meta_data( self::META_TX_ID, (int) $tx['id'] );
+		$order->update_meta_data( self::META_TX_ID, (string) (int) $tx['id'] );
 		$order->save_meta_data();
 		$order->add_order_note(
 			/* translators: 1: amount, 2: ledger tx ID */

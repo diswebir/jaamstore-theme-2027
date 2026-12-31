@@ -78,8 +78,8 @@ final class Receipts {
 			);
 		}
 		$check = wp_check_filetype_and_ext( $tmp, $name, self::ALLOWED_MIMES );
-		$ext   = strtolower( (string) ( $check['ext'] ?? '' ) );
-		$mime  = strtolower( (string) ( $check['type'] ?? '' ) );
+		$ext   = is_string( $check['ext'] ) ? strtolower( $check['ext'] ) : '';
+		$mime  = is_string( $check['type'] ) ? strtolower( $check['type'] ) : '';
 		if ( '' === $ext || '' === $mime || ! isset( self::ALLOWED_MIMES[ $ext ] ) || self::ALLOWED_MIMES[ $ext ] !== $mime ) {
 			return new \WP_Error( 'jaam_wallet_receipt_type', __( 'فقط تصاویر JPG، PNG یا WEBP مجاز هستند.', 'jaamstore' ), array( 'status' => 400 ) );
 		}
@@ -87,9 +87,9 @@ final class Receipts {
 		if ( ! is_array( $info ) ) {
 			return new \WP_Error( 'jaam_wallet_receipt_corrupt', __( 'فایل ارسال‌شده یک تصویر معتبر نیست.', 'jaamstore' ), array( 'status' => 400 ) );
 		}
-		$width      = (int) ( $info[0] ?? 0 );
-		$height     = (int) ( $info[1] ?? 0 );
-		$image_type = (int) ( $info[2] ?? 0 );
+		$width      = (int) $info[0];
+		$height     = (int) $info[1];
+		$image_type = (int) $info[2];
 		$allowed_id = array(
 			IMAGETYPE_JPEG => 'jpg',
 			IMAGETYPE_PNG  => 'png',
@@ -119,7 +119,7 @@ final class Receipts {
 			}
 			return new \WP_Error( 'jaam_wallet_receipt_save', __( 'ذخیره تصویر رسید ناموفق بود.', 'jaamstore' ), array( 'status' => 500 ) );
 		}
-		$final_path = is_string( $saved['path'] ?? null ) ? $saved['path'] : $dest;
+		$final_path = '' !== $saved['path'] ? $saved['path'] : $dest;
 		$final_name = basename( $final_path );
 		$sha256     = (string) hash_file( 'sha256', $final_path );
 		return array(

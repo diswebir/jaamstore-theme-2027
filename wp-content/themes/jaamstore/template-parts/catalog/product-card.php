@@ -16,7 +16,7 @@ $url           = $card['url'];
 $buy           = $card['canOrder'] && $product->is_type( 'simple' );
 $action_icon   = $buy ? 'shopping-cart' : 'arrow-left';
 $style_arg     = isset( $args['card_style'] ) && is_string( $args['card_style'] ) ? $args['card_style'] : '';
-$style         = in_array( $style_arg, array( 'classic', 'modern', 'commerce', 'compact' ), true )
+$style         = in_array( $style_arg, array( 'classic', 'modern', 'commerce', 'compact', 'dark', 'ticket', 'tray' ), true )
 	? $style_arg
 	: Shop::card_style( 'default' );
 $appearance    = jaam_settings( 'appearance' );
@@ -33,6 +33,10 @@ $ram_raw       = trim( (string) ( $card['ram'] ?? '' ) );
 $ram_txt       = '' !== $ram_raw ? ( 1 === preg_match( '/^(?:رم|ram)(?:\s|$)/iu', $ram_raw ) ? $ram_raw : 'رم ' . $ram_raw ) : '';
 $storage_fa    = '' !== $storage_txt ? Normalizer::fa( $storage_txt ) : '';
 $ram_fa        = '' !== $ram_txt ? Normalizer::fa( $ram_txt ) : '';
+$ram_stripped  = trim( (string) preg_replace( '/^(?:رم|ram)\s*/iu', '', $ram_fa ) );
+$ram_ticket    = '' !== $ram_stripped
+	? ( 1 === preg_match( '/^[0-9۰-۹]+$/u', $ram_stripped ) ? $ram_stripped . ' ' . __( 'گیگ', 'jaamstore' ) : $ram_stripped )
+	: '';
 $brand_txt     = \JaamStore\Meta::populated( trim( (string) ( $card['brand'] ?? '' ) ) ) ?? $category_name;
 $discount_pct  = ( 'buy' === $card['mode'] && ! empty( $card['regular'] ) && $card['regular'] > $card['price'] && $card['price'] > 0 )
 	? (int) round( ( ( $card['regular'] - $card['price'] ) / $card['regular'] ) * 100 )
@@ -193,6 +197,144 @@ $render_dots = static function ( int $limit = 4, bool $show_plus = true ) use ( 
 				<?php Shop::money( $card ); ?>
 				<?php if ( $discount_pct > 0 ) : ?>
 					<span class="card-off-tag" dir="ltr"><?php echo esc_html( Normalizer::fa( (string) $discount_pct ) ); ?>%</span>
+				<?php endif; ?>
+			<?php else : ?>
+				<span class="card-status is-<?php echo esc_attr( $mode ); ?>"><?php echo 'inquiry' === $mode ? esc_html__( 'استعلام قیمت', 'jaamstore' ) : esc_html__( 'ناموجود', 'jaamstore' ); ?></span>
+			<?php endif; ?>
+		</div>
+		<?php $render_cta(); ?>
+	</div>
+<?php elseif ( 'dark' === $style ) : ?>
+	<div class="card-visual">
+		<div class="card-actions"><?php Shop::actions( $card ); ?></div>
+		<?php if ( $discount_pct > 0 ) : ?>
+			<span class="card-dark-badge is-sale" dir="ltr">−<?php echo esc_html( Normalizer::fa( (string) $discount_pct ) ); ?>%</span>
+		<?php endif; ?>
+		<?php $render_image(); ?>
+		<?php if ( $show_swatches && $colors ) : ?>
+			<div class="swatches card-dark-swatches"><?php $render_dots( 4, true ); ?></div>
+		<?php endif; ?>
+	</div>
+	<a class="card-data" href="<?php echo esc_url( $url ); ?>">
+		<h3><?php echo esc_html( $card['title'] ); ?></h3>
+		<?php if ( $show_caption && ( $storage_fa || $ram_fa || $caption ) ) : ?>
+			<div class="card-dark-specs">
+				<?php if ( $storage_fa ) : ?>
+					<span><?php echo esc_html( $storage_fa ); ?></span>
+				<?php endif; ?>
+				<?php if ( $ram_fa ) : ?>
+					<span><?php echo esc_html( $ram_fa ); ?></span>
+				<?php endif; ?>
+				<?php if ( ! $storage_fa && ! $ram_fa && $caption ) : ?>
+					<span><?php echo esc_html( $caption ); ?></span>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+	</a>
+	<div class="product-bottom">
+		<div class="card-price-box">
+			<?php if ( 'buy' === $mode ) : ?>
+				<?php Shop::money( $card ); ?>
+			<?php else : ?>
+				<span class="card-status is-<?php echo esc_attr( $mode ); ?>"><?php echo 'inquiry' === $mode ? esc_html__( 'استعلام قیمت', 'jaamstore' ) : esc_html__( 'ناموجود', 'jaamstore' ); ?></span>
+			<?php endif; ?>
+		</div>
+		<?php $render_cta(); ?>
+	</div>
+<?php elseif ( 'ticket' === $style ) : ?>
+	<div class="card-ticket-top">
+		<span class="card-ticket-brand"><i class="is-<?php echo esc_attr( $mode ); ?>" aria-hidden="true"></i><?php echo esc_html( '' !== $brand_txt ? $brand_txt : jaam_settings( 'brand' )['name'] ); ?></span>
+		<?php if ( 'buy' === $mode && $discount_pct > 0 ) : ?>
+			<span class="card-ticket-off" dir="ltr">−<?php echo esc_html( Normalizer::fa( (string) $discount_pct ) ); ?>%</span>
+		<?php else : ?>
+			<span class="card-ticket-status is-<?php echo esc_attr( $mode ); ?>">
+				<?php
+				if ( 'buy' === $mode ) {
+					esc_html_e( 'موجود', 'jaamstore' );
+				} elseif ( 'inquiry' === $mode ) {
+					esc_html_e( 'استعلام', 'jaamstore' );
+				} else {
+					esc_html_e( 'ناموجود', 'jaamstore' );
+				}
+				?>
+			</span>
+		<?php endif; ?>
+	</div>
+	<div class="card-visual">
+		<div class="card-actions"><?php Shop::actions( $card ); ?></div>
+		<?php $render_image(); ?>
+		<?php if ( $show_swatches && $colors ) : ?>
+			<div class="swatches card-ticket-swatches"><?php $render_dots( 4, true ); ?></div>
+		<?php endif; ?>
+	</div>
+	<a class="card-data" href="<?php echo esc_url( $url ); ?>">
+		<h3><?php echo esc_html( $card['title'] ); ?></h3>
+		<?php if ( $show_caption && ( $storage_fa || $ram_ticket || $caption ) ) : ?>
+			<div class="card-ticket-grid">
+				<?php if ( $storage_fa && $ram_ticket ) : ?>
+					<div class="card-ticket-cell"><small><?php esc_html_e( 'حافظه داخلی', 'jaamstore' ); ?></small><b><?php echo esc_html( $storage_fa ); ?></b></div>
+					<div class="card-ticket-cell"><small><?php esc_html_e( 'حافظه رم', 'jaamstore' ); ?></small><b><?php echo esc_html( $ram_ticket ); ?></b></div>
+				<?php else : ?>
+					<div class="card-ticket-cell is-full"><small><?php esc_html_e( 'مشخصه کلیدی', 'jaamstore' ); ?></small><b><?php echo esc_html( $storage_fa ? $storage_fa : ( $ram_ticket ? $ram_ticket : $caption ) ); ?></b></div>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+	</a>
+	<div class="product-bottom card-ticket-foot">
+		<div class="card-price-box">
+			<?php if ( 'buy' === $mode ) : ?>
+				<?php Shop::money( $card ); ?>
+			<?php else : ?>
+				<span class="card-status is-<?php echo esc_attr( $mode ); ?>"><?php echo 'inquiry' === $mode ? esc_html__( 'استعلام قیمت', 'jaamstore' ) : esc_html__( 'ناموجود', 'jaamstore' ); ?></span>
+			<?php endif; ?>
+		</div>
+		<?php $render_cta( $buy ? __( 'خرید', 'jaamstore' ) : __( 'بررسی', 'jaamstore' ) ); ?>
+	</div>
+<?php elseif ( 'tray' === $style ) : ?>
+	<div class="card-tray-surface">
+		<div class="card-tray-head">
+			<span class="card-tray-chip is-<?php echo esc_attr( $mode ); ?>">
+				<i aria-hidden="true"></i>
+				<?php
+				if ( 'buy' === $mode ) {
+					esc_html_e( 'موجود', 'jaamstore' );
+				} elseif ( 'inquiry' === $mode ) {
+					esc_html_e( 'استعلام', 'jaamstore' );
+				} else {
+					esc_html_e( 'ناموجود', 'jaamstore' );
+				}
+				?>
+			</span>
+			<div class="card-actions"><?php Shop::actions( $card ); ?></div>
+		</div>
+		<div class="card-visual"><?php $render_image(); ?></div>
+		<a class="card-data" href="<?php echo esc_url( $url ); ?>">
+			<h3><?php echo esc_html( $card['title'] ); ?></h3>
+			<?php
+			$tray_spec = $show_caption ? ( $storage_fa && $ram_fa ? $storage_fa . ' | ' . $ram_fa : ( $storage_fa ? $storage_fa : ( $ram_fa ? $ram_fa : $caption ) ) ) : '';
+			$tray_dots = $show_swatches && $colors;
+			if ( '' !== $tray_spec || $tray_dots ) :
+				?>
+				<div class="card-tray-meta">
+					<?php if ( '' !== $tray_spec ) : ?>
+						<span class="card-tray-spec"><?php echo esc_html( $tray_spec ); ?></span>
+					<?php endif; ?>
+					<?php if ( '' !== $tray_spec && $tray_dots ) : ?>
+						<i class="card-tray-sep" aria-hidden="true"></i>
+					<?php endif; ?>
+					<?php if ( $tray_dots ) : ?>
+						<div class="swatches card-tray-swatches"><?php $render_dots( 4, true ); ?></div>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+		</a>
+	</div>
+	<div class="product-bottom card-tray-deck">
+		<div class="card-price-box">
+			<?php if ( 'buy' === $mode ) : ?>
+				<?php Shop::money( $card ); ?>
+				<?php if ( $discount_pct > 0 ) : ?>
+					<span class="card-tray-off" dir="ltr">−<?php echo esc_html( Normalizer::fa( (string) $discount_pct ) ); ?>%</span>
 				<?php endif; ?>
 			<?php else : ?>
 				<span class="card-status is-<?php echo esc_attr( $mode ); ?>"><?php echo 'inquiry' === $mode ? esc_html__( 'استعلام قیمت', 'jaamstore' ) : esc_html__( 'ناموجود', 'jaamstore' ); ?></span>

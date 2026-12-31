@@ -268,6 +268,7 @@ final class Refunds {
 			true
 		);
 		if ( is_wp_error( $tx ) ) {
+			$refund->delete( true );
 			wp_safe_redirect( add_query_arg( 'jaam_wallet_notice', 'refund_failed', $redirect ) );
 			exit;
 		}

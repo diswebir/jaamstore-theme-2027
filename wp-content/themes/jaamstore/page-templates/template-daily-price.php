@@ -1,6 +1,6 @@
 <?php
 /* Template Name: لیست قیمت موبایل */
-use JaamStore\Catalog\{CollectionQuery, Normalizer, Storefront as Shop};
+use JaamStore\Catalog\{CollectionQuery, Normalizer, ProductImages, Storefront as Shop};
 use JaamStore\Navigation\Shell;
 use JaamStore\UI\Icons;
 get_header();
@@ -77,7 +77,7 @@ foreach ( $data['brands'] as $brand ) :
 <?php
 foreach ( $data['products'] as $row ) :
 	?>
-	<div class="daily-line"><a href="<?php echo esc_url( $row['url'] ); ?>"><img loading="lazy" src="<?php echo esc_url( $row['image'] ); ?>" alt=""><?php echo esc_html( $row['title'] ); ?></a><span><?php echo esc_html( $row['caption'] ); ?></span>
+	<div class="daily-line"><a href="<?php echo esc_url( $row['url'] ); ?>"><img loading="lazy" data-jaam-fallback="<?php echo esc_url( ProductImages::fallback( (int) $row['id'] ) ); ?>" src="<?php echo esc_url( $row['image'] ); ?>" alt=""><?php echo esc_html( $row['title'] ); ?></a><span><?php echo esc_html( $row['caption'] ); ?></span>
 	<div class="daily-foot"><div class="daily-price">
 	<?php Shop::money( $row ); ?>
 	</div>

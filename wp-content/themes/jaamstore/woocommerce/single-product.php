@@ -1,5 +1,5 @@
 <?php
-use JaamStore\Catalog\{ProductAdapter, Storefront as Shop, Normalizer};
+use JaamStore\Catalog\{ProductAdapter, ProductImages, Storefront as Shop, Normalizer};
 use JaamStore\Navigation\MegaMenuResolver as Nav;
 use JaamStore\UI\Icons;
 get_header(); ?>
@@ -15,6 +15,7 @@ while ( have_posts() ) :
 	do_action( 'woocommerce_before_single_product' );
 	get_template_part( 'template-parts/ui/crumbs' );
 	$product_card = ProductAdapter::card( $product );
+	$fallback     = ProductImages::fallback( (int) $product_card['id'] );
 	$photos       = array_filter( array_unique( array_merge( array( $product->get_image_id() ), $product->get_gallery_image_ids() ) ) );
 	$images       = array();
 	foreach ( $photos as $photo_id ) {
@@ -26,13 +27,13 @@ while ( have_posts() ) :
 	if ( ! $images ) {
 		$images[ $product_card['image'] ] = $product_card['image'];
 	}
-	$render_thumbnails = static function () use ( $images ) {
+	$render_thumbnails = static function () use ( $images, $fallback ) {
 		if ( count( $images ) < 2 ) {
 			return;
 		}
 		echo '<div class="jaam-thumbs">';
 		foreach ( $images as $image_url => $thumb ) {
-			printf( '<button type="button" aria-label="' . esc_attr__( 'انتخاب تصویر', 'jaamstore' ) . '" data-photo="%s" aria-pressed="%s"><img src="%s" alt=""></button>', esc_url( $image_url ), array_key_first( $images ) === $image_url ? 'true' : 'false', esc_url( $thumb ) );
+			printf( '<button type="button" aria-label="' . esc_attr__( 'انتخاب تصویر', 'jaamstore' ) . '" data-photo="%s" aria-pressed="%s"><img data-jaam-fallback="%s" src="%s" alt=""></button>', esc_url( $image_url ), array_key_first( $images ) === $image_url ? 'true' : 'false', esc_url( $fallback ), esc_url( $thumb ) );
 		}
 		echo '</div>';
 	};
@@ -100,7 +101,7 @@ while ( have_posts() ) :
 	?>
 <div class="product detail-layout" data-buy-box="<?php echo esc_attr( $buy_box_style ); ?>">
 <div><div class="detail-visual"><div class="detail-controls"><?php Shop::actions( $product_card ); ?></div>
-<button class="detail-zoom" data-modal-open="image-viewer"><img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><span><?php echo wp_kses( Icons::get( 'expand' ), \JaamStore\UI\Icons::allowed() ); ?></span></button></div>
+<button class="detail-zoom" data-modal-open="image-viewer"><img data-current data-jaam-fallback="<?php echo esc_url( $fallback ); ?>" src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>"><span><?php echo wp_kses( Icons::get( 'expand' ), \JaamStore\UI\Icons::allowed() ); ?></span></button></div>
 	<?php $render_thumbnails(); ?></div>
 <dialog class="modal image-viewer" id="image-viewer" aria-label="<?php esc_attr_e( 'نمایش تصویر محصول', 'jaamstore' ); ?>">
 	<div class="modal-inside">
@@ -117,7 +118,7 @@ while ( have_posts() ) :
 			<?php if ( count( $images ) > 1 ) : ?>
 			<button type="button" class="viewer-nav viewer-prev" data-viewer-prev aria-label="<?php esc_attr_e( 'قبلی', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'chevron-right', 20 ), \JaamStore\UI\Icons::allowed() ); ?></button>
 			<?php endif; ?>
-			<img data-current src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>">
+			<img data-current data-jaam-fallback="<?php echo esc_url( $fallback ); ?>" src="<?php echo esc_url( array_key_first( $images ) ); ?>" alt="<?php echo esc_attr( $product_card['name'] ); ?>">
 			<?php if ( count( $images ) > 1 ) : ?>
 			<button type="button" class="viewer-nav viewer-next" data-viewer-next aria-label="<?php esc_attr_e( 'بعدی', 'jaamstore' ); ?>"><?php echo wp_kses( Icons::get( 'chevron-left', 20 ), \JaamStore\UI\Icons::allowed() ); ?></button>
 			<?php endif; ?>

@@ -165,7 +165,7 @@ final class Notifications {
 	/** Build Bale admin alert text for queued wallet:<subtype>:<id> references. */
 	public static function bale_message( string $value ): string {
 		$parts   = explode( ':', $value, 2 );
-		$subtype = $parts[0] ?? '';
+		$subtype = $parts[0];
 		$id      = absint( $parts[1] ?? 0 );
 		if ( 'transfer' === $subtype && $id > 0 ) {
 			$trf = Transfers::find( $id );

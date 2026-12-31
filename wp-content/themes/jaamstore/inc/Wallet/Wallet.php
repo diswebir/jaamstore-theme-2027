@@ -264,13 +264,14 @@ final class Wallet {
 	/** Render an informational insufficient-balance card on classic checkout (no partial payment). */
 	public static function render_checkout_deficit_notice(): void {
 		$orders_mode = (string) ( jaam_settings( 'orders' )['mode'] ?? 'online' );
-		if ( ! self::enabled() || empty( self::settings()['gateway_enabled'] ) || 'online' !== $orders_mode || ! is_user_logged_in() || ! WC()->cart ) {
+		$cart        = \JaamStore\Commerce\Sessions::cart();
+		if ( ! self::enabled() || empty( self::settings()['gateway_enabled'] ) || 'online' !== $orders_mode || ! is_user_logged_in() || null === $cart ) {
 			return;
 		}
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
 			return;
 		}
-		$required = self::toman_from_wc( (float) WC()->cart->get_total( 'edit' ) );
+		$required = self::toman_from_wc( (float) $cart->get_total( 'edit' ) );
 		if ( $required <= 0 ) {
 			return;
 		}
@@ -285,7 +286,7 @@ final class Wallet {
 		}
 		$order_id = absint( get_query_var( 'order-pay' ) );
 		$order    = $order_id ? wc_get_order( $order_id ) : false;
-		if ( ! ( $order instanceof \WC_Order ) || TopUp::is_topup_order( $order ) ) {
+		if ( ! ( $order instanceof \WC_Order ) || TopUp::is_topup_order( $order ) || $order->get_customer_id() !== get_current_user_id() ) {
 			return;
 		}
 		$required = self::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
