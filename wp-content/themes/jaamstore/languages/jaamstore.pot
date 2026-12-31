@@ -374,7 +374,7 @@ msgstr ""
 msgid "اطلاعات خریدار"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:227
+#: inc/Commerce/Sessions.php:232
 msgid "اطلاعات نامعتبر است"
 msgstr ""
 
@@ -2684,7 +2684,7 @@ msgstr ""
 msgid "دیس وب"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:420
+#: inc/Commerce/Sessions.php:425
 msgid "ذخیره انجام نشد"
 msgstr ""
 
@@ -4624,7 +4624,7 @@ msgstr ""
 msgid "محصول"
 msgstr ""
 
-#: inc/Commerce/Sessions.php:306
+#: inc/Commerce/Sessions.php:311
 msgid "محصول قابل خرید نیست"
 msgstr ""
 
@@ -5124,7 +5124,7 @@ msgstr ""
 msgid "موجودی کافی"
 msgstr ""
 
-#: inc/Commerce/Orders.php:1005 inc/Commerce/Sessions.php:311
+#: inc/Commerce/Orders.php:1005 inc/Commerce/Sessions.php:316
 msgid "موجودی کافی نیست"
 msgstr ""
 
