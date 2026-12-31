@@ -6,6 +6,17 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-31
+
+### Added
+- **Storefront Product Card Variants & Minimal Brand Logos**: Added 3 selectable product card designs (`dark`, `ticket`, `tray`) across all storefront card slots (`Customization`, `OptionsPage`, `Storefront::card_style()`, `product-card.php`, `session.js`, `storefront.css`, `catalog.min.css`) and minimal monochrome brand SVG marks with brand-color hover states in "خرید بر اساس برند" (`Icons::brand_mark()`, `Storefront::brand_mark_key()`, `choices.php`).
+
+### Fixed
+- **Legacy `wp_jaam_sessions` Migration (`inc/Commerce/Sessions.php`)**: Added `Sessions::reset_legacy_table()` to detect and recreate incompatible pre-2.x `wp_jaam_sessions` tables (whose `PRIMARY KEY (session_id)` caused per-request `Multiple primary key defined` DB errors and cross-user session row collisions).
+- **Wallet Ownership, Refund Rollback & Receipt Dropzone (`inc/Wallet/`, `assets/js/wallet.js`)**: Enforced customer order ownership on `order-pay` in `Gateway::is_available()`, `Gateway::required_toman()`, and `Wallet::render_order_pay_deficit_notice()`; rolled back orphaned WooCommerce refund objects (`$refund->delete( true )`) if `Ledger::post()` fails in `Refunds::handle_admin_refund()`; cleared stale selected receipt files in `wallet.js` when a subsequent invalid file is chosen.
+- **Catalog `'sale'` Rails & Image Fallbacks (`inc/Catalog/Storefront.php`, `template-daily-price.php`, `woocommerce/single-product.php`)**: Resolved variation sale IDs to parent product IDs in `Storefront::products()` so discounted variable products appear in `'sale'` rails; added `data-jaam-fallback` studio image fallbacks on `/daily-price/` and single-product gallery/lightbox images.
+- **CI & PHPStan Level 6**: Resolved all PHPStan Level 6 findings across `inc/Wallet/` and `inc/Commerce/Sessions.php` and synchronized `languages/jaamstore.pot`.
+
 ## [2.4.0] - 2026-12-29
 
 ### Added
