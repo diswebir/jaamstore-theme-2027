@@ -6,6 +6,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.4.2] - 2026-12-31
+
+### Changed
+- **Theme Author Metadata (`style.css`)**: Updated WordPress theme header `Author` to `تیم disweb` and `Author URI` to `https://disweb.ir`.
+
 ## [2.4.1] - 2026-12-31
 
 ### Added
