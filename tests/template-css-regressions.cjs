@@ -78,4 +78,11 @@ expect(
   'H40: shop.css quantity focus-visible outline uses #936d00 (>=3:1 contrast)'
 );
 
+// High #41: static JaamLalezar font must declare single weight 400 (not 400 900).
+const fontsCss = read('assets/css/fonts.css');
+expect(
+  fontsCss.includes('font-family: JaamLalezar; font-display: swap; font-weight: 400;'),
+  'H41: fonts.css declares JaamLalezar as static font-weight: 400'
+);
+
 console.log(`${checks} template/css regression checks passed`);

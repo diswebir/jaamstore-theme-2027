@@ -47,7 +47,7 @@
 @font-face { font-family: JaamSans; font-display: swap; font-weight: 100 900; src: url(../fonts/noto-sans/font.woff2) format('woff2'); }
 @font-face { font-family: JaamNaskh; font-display: swap; font-weight: 400 700; src: url(../fonts/noto-naskh/font.woff2) format('woff2'); }
 /* Additional bundled Persian fonts (SIL OFL 1.1 notices next to each file). */
-@font-face { font-family: JaamLalezar; font-display: swap; font-weight: 400 900; src: url(../fonts/lalezar/font.woff2) format('woff2'); }
+@font-face { font-family: JaamLalezar; font-display: swap; font-weight: 400; src: url(../fonts/lalezar/font.woff2) format('woff2'); }
 @font-face { font-family: JaamSahel; font-display: swap; font-weight: 400; src: url(../fonts/sahel/sahel-400.woff2) format('woff2'); }
 @font-face { font-family: JaamSahel; font-display: swap; font-weight: 600; src: url(../fonts/sahel/sahel-600.woff2) format('woff2'); }
 @font-face { font-family: JaamSahel; font-display: swap; font-weight: 700; src: url(../fonts/sahel/sahel-700.woff2) format('woff2'); }
