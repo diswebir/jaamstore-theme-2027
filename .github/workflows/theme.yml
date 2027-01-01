@@ -57,7 +57,7 @@ jobs:
           git diff --exit-code -- '*.min.css'
           bash tools/wpcs.sh
           bash tools/quality-stubs.sh
-          phpstan analyse --no-progress --debug --memory-limit=3G
+          phpstan analyse --no-progress --debug --memory-limit=5G
       - run: php tests/catalog.php
       - run: php tests/wallet.php
       - run: php tests/order-search.php

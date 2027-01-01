@@ -6,6 +6,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.5.1] - 2027-01-01
+
+### Fixed
+- **CI PHPStan Memory Limit (`.github/workflows/theme.yml`)**: Raised `--memory-limit` from `3G` to `5G` in the `Lint and rebuild CSS` step after the new SMS/OTP and Wallet top-up classes pushed single-process `--debug` analysis past 3 GB (`exit code 255` on `v2.5.0`, so no `v2.5.0` release was published). This release supersedes the unpublished `v2.5.0` tag and includes all `v2.5.0` features and fixes below.
+
 ## [2.5.0] - 2027-01-01
 
 ### Added
