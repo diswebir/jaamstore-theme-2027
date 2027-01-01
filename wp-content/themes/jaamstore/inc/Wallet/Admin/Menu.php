@@ -472,18 +472,22 @@ final class Menu {
 			wp_safe_redirect( add_query_arg( 'jaam_notice', 'invalid', $redirect ) );
 			exit;
 		}
+		$raw_token = is_string( $_POST['idem_token'] ?? null ) ? trim( sanitize_text_field( wp_unslash( $_POST['idem_token'] ) ) ) : '';
+		if ( 1 !== preg_match( '/^[A-Za-z0-9_-]{12,64}$/D', $raw_token ) ) {
+			wp_safe_redirect( add_query_arg( 'jaam_notice', 'invalid', $redirect ) );
+			exit;
+		}
+		$token     = $raw_token;
 		$threshold = Wallet::owner_approval_threshold();
 		if ( $threshold > 0 && $amount >= $threshold && class_exists( Approval::class ) && Approval::owner() > 0 ) {
 			Approval::check(
 				'تعدیل دستی کیف پول: ' . ( 'credit' === $direction ? '+' : '-' ) . $amount . ' تومان (کاربر #' . $user_id . ')',
-				$user_id . ':' . $direction . ':' . $amount
+				$user_id . ':' . $direction . ':' . $amount . ':' . md5( $note ) . ':' . $token
 			);
 		}
-		$kind      = 'credit' === $direction ? 'admin_credit' : 'admin_debit';
-		$raw_token = is_string( $_POST['idem_token'] ?? null ) ? trim( sanitize_text_field( wp_unslash( $_POST['idem_token'] ) ) ) : '';
-		$token     = 1 === preg_match( '/^[A-Za-z0-9_-]{12,64}$/D', $raw_token ) ? $raw_token : wp_generate_uuid4();
-		$idem      = 'admin:' . get_current_user_id() . ':' . $user_id . ':' . $token;
-		$tx        = Ledger::post( $user_id, $direction, $amount, $kind, 'user', $user_id, $idem, $note, get_current_user_id(), true );
+		$kind = 'credit' === $direction ? 'admin_credit' : 'admin_debit';
+		$idem = 'admin:' . get_current_user_id() . ':' . $user_id . ':' . $token;
+		$tx   = Ledger::post( $user_id, $direction, $amount, $kind, 'user', $user_id, $idem, $note, get_current_user_id(), true );
 		if ( is_wp_error( $tx ) ) {
 			wp_safe_redirect( add_query_arg( 'jaam_notice', 'error', $redirect ) );
 			exit;
@@ -494,6 +498,17 @@ final class Menu {
 				'wallet',
 				$user_id,
 				$amount . ' تومان | ' . $note
+			);
+			do_action(
+				'jaam_wallet_notify',
+				'admin_adjust',
+				array(
+					'user_id'       => $user_id,
+					'amount'        => $amount,
+					'direction'     => $direction,
+					'balance_after' => (int) $tx['balance_after'],
+					'note'          => $note,
+				)
 			);
 		}
 		wp_safe_redirect( add_query_arg( 'jaam_notice', 'adjusted', $redirect ) );

@@ -210,4 +210,14 @@ $expect(
 	'M2: TopUpsTable uses HPOS-safe wc_get_order lookup instead of post__in'
 );
 
+// Medium #3: Menu::handle_adjust requires valid idem_token, binds note+token to owner approval, and fires admin_adjust notify.
+$menu_src  = (string) file_get_contents( $theme . '/Wallet/Admin/Menu.php' );
+$adj_start = strpos( $menu_src, 'function handle_adjust(' );
+$adj_end   = strpos( $menu_src, 'function handle_freeze(' );
+$adj_body  = false !== $adj_start && false !== $adj_end ? substr( $menu_src, $adj_start, $adj_end - $adj_start ) : '';
+$expect(
+	! str_contains( $adj_body, 'wp_generate_uuid4()' ) && str_contains( $adj_body, "md5( \$note )" ) && str_contains( $adj_body, "'admin_adjust'" ),
+	'M3: Menu::handle_adjust rejects missing idem_token, binds note/token to approval, and triggers admin_adjust notification'
+);
+
 echo "{$checks} wallet regression checks passed\n";
