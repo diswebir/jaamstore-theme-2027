@@ -399,7 +399,7 @@ final class IpPanelEdgeClient {
 		}
 
 		$attempts = 0;
-		$max      = $this->retries + 1;
+		$max      = ( 'POST' === $method && '/api/send' === $path ) ? 1 : ( $this->retries + 1 );
 		$last     = self::local_error( __( 'پاسخی از سرور پیامک دریافت نشد.', 'jaamstore' ) );
 
 		while ( $attempts < $max ) {

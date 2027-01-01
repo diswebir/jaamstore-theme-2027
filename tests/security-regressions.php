@@ -416,4 +416,10 @@ $expect(
 	'M11: Phone::to_local bounds raw length before regex matching'
 );
 
+// Medium #12: IpPanelEdgeClient must not auto-retry non-idempotent POST /api/send.
+$expect(
+	str_contains( $edge_src, "'/api/send' === \$path" ) && str_contains( $edge_src, '$max      = ( \'POST\' === $method' ),
+	'M12: IpPanelEdgeClient disables retries for non-idempotent POST /api/send'
+);
+
 echo "{$checks} security regression checks passed\n";
