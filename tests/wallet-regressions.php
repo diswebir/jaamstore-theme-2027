@@ -220,4 +220,10 @@ $expect(
 	'M3: Menu::handle_adjust rejects missing idem_token, binds note/token to approval, and triggers admin_adjust notification'
 );
 
+// Medium #4: Transfers rejects raw string timestamps, anchors HH:MM strictly, and validates dest_index strictly.
+$expect(
+	! str_contains( $transfers_src, "if ( ctype_digit( \$text ) )" ) && str_contains( $transfers_src, '/^[0-9]+$/D' ),
+	'M4: Transfers rejects raw Unix timestamp strings and validates dest_index with /^[0-9]+$/D'
+);
+
 echo "{$checks} wallet regression checks passed\n";

@@ -116,22 +116,19 @@ final class Transfers {
 		if ( '' === $text ) {
 			return 0;
 		}
-		if ( ctype_digit( $text ) ) {
-			return (int) $text;
-		}
-		// Match "1405/10/09 — 18:30", "1405/10/09 18:30", or "1405-10-09".
-		$hour = 12;
-		$min  = 0;
-		if ( 1 === preg_match( '/([0-9]{1,2})\s*:\s*([0-9]{2})/', $text, $tm ) ) {
-			$parsed_h = (int) $tm[1];
-			$parsed_m = (int) $tm[2];
-			if ( $parsed_h < 0 || $parsed_h > 23 || $parsed_m < 0 || $parsed_m > 59 ) {
-				return 0;
+		// Match "1405/10/09 — 18:30", "1405/10/09 18:30", or "1405-10-09" (reject raw digit strings & trailing :seconds).
+		if ( 1 === preg_match( '/^(1[34][0-9]{2})[\/\-]([0-9]{1,2})[\/\-]([0-9]{1,2})(?:\s*(?:—|-|,)?\s*([0-9]{1,2})\s*:\s*([0-9]{2}))?$/uD', $text, $dm ) ) {
+			$hour = 12;
+			$min  = 0;
+			if ( isset( $dm[4] ) && '' !== $dm[4] ) {
+				$parsed_h = (int) $dm[4];
+				$parsed_m = (int) $dm[5];
+				if ( $parsed_h < 0 || $parsed_h > 23 || $parsed_m < 0 || $parsed_m > 59 ) {
+					return 0;
+				}
+				$hour = $parsed_h;
+				$min  = $parsed_m;
 			}
-			$hour = $parsed_h;
-			$min  = $parsed_m;
-		}
-		if ( 1 === preg_match( '/(1[34][0-9]{2})[\/\-]([0-9]{1,2})[\/\-]([0-9]{1,2})/', $text, $dm ) ) {
 			$greg = PersianDate::parse_jalali_to_gregorian( $dm[1] . '/' . $dm[2] . '/' . $dm[3] );
 			if ( '' !== $greg ) {
 				$dt = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i', sprintf( '%s %02d:%02d', $greg, $hour, $min ), wp_timezone() );
@@ -189,9 +186,16 @@ final class Transfers {
 				array( 'status' => 400 )
 			);
 		}
-		$cards      = Wallet::destination_cards( true );
-		$dest_index = isset( $payload['dest_index'] ) ? (int) $payload['dest_index'] : -1;
-		$dest_card  = null;
+		$cards    = Wallet::destination_cards( true );
+		$raw_dest = $payload['dest_index'] ?? null;
+		if ( is_int( $raw_dest ) ) {
+			$dest_index = $raw_dest >= 0 ? $raw_dest : -1;
+		} elseif ( is_string( $raw_dest ) && 1 === preg_match( '/^[0-9]+$/D', trim( $raw_dest ) ) ) {
+			$dest_index = (int) trim( $raw_dest );
+		} else {
+			$dest_index = -1;
+		}
+		$dest_card = null;
 		foreach ( $cards as $card ) {
 			if ( $card['index'] === $dest_index ) {
 				$dest_card = $card;
