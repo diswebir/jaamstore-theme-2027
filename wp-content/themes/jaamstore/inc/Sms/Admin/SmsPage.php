@@ -71,8 +71,10 @@ final class SmsPage {
 		$draft_url = isset( $_POST['base_url'] ) && is_string( $_POST['base_url'] ) ? sanitize_text_field( wp_unslash( $_POST['base_url'] ) ) : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Token must preserve exact characters; trimmed inside client constructor.
 		$draft_key = isset( $_POST['api_key'] ) && is_string( $_POST['api_key'] ) ? wp_unslash( $_POST['api_key'] ) : '';
-		$base_url  = '' !== $draft_url ? $draft_url : (string) ( $gw['base_url'] ?? IpPanelEdgeClient::BASE_URL_DEFAULT );
-		$token     = '' !== trim( $draft_key ) ? $draft_key : Schema::secrets()['api_key'];
+		$saved_url = (string) ( $gw['base_url'] ?? IpPanelEdgeClient::BASE_URL_DEFAULT );
+		$base_url  = '' !== $draft_url ? $draft_url : $saved_url;
+		$same_host = rtrim( strtolower( trim( $base_url ) ), '/' ) === rtrim( strtolower( trim( $saved_url ) ), '/' );
+		$token     = '' !== trim( $draft_key ) ? $draft_key : ( $same_host ? Schema::secrets()['api_key'] : '' );
 		return new IpPanelEdgeClient(
 			$base_url,
 			$token,

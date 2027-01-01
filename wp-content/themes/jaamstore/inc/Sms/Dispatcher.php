@@ -466,12 +466,14 @@ final class Dispatcher {
 			);
 		}
 		$timeout = max( 3, min( 30, (int) ( Settings::section( 'gateway' )['timeout'] ?? 8 ) ) );
-		$resp    = wp_remote_post(
+		$resp    = wp_safe_remote_post(
 			$clean,
 			array(
-				'timeout' => $timeout,
-				'headers' => array( 'Content-Type' => 'application/json' ),
-				'body'    => (string) wp_json_encode(
+				'timeout'            => $timeout,
+				'redirection'        => 0,
+				'reject_unsafe_urls' => true,
+				'headers'            => array( 'Content-Type' => 'application/json' ),
+				'body'               => (string) wp_json_encode(
 					array(
 						'recipient' => Phone::to_e164( $local ),
 						'mode'      => $mode,

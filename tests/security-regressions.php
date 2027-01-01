@@ -258,4 +258,38 @@ $expect(
 	'H4: filter_lost_password_guard keeps LostPasswordGuard enabled to block wp-login.php enumeration'
 );
 
+// High #5: SSRF defense (wp_safe_remote_* + redirection=0 + reject_unsafe_urls) and no saved api_key leak to changed draft base_url.
+$edge_src       = (string) file_get_contents( $theme . '/Sms/IpPanelEdgeClient.php' );
+$dispatcher_src = (string) file_get_contents( $theme . '/Sms/Dispatcher.php' );
+$smspage_src    = (string) file_get_contents( $theme . '/Sms/Admin/SmsPage.php' );
+$expect(
+	str_contains( $edge_src, 'wp_safe_remote_request(' ) && str_contains( $edge_src, "'reject_unsafe_urls'" ),
+	'H5: IpPanelEdgeClient uses wp_safe_remote_request with reject_unsafe_urls'
+);
+$expect(
+	str_contains( $dispatcher_src, 'wp_safe_remote_post(' ) && str_contains( $dispatcher_src, "'redirection'        => 0" ) || ( str_contains( $dispatcher_src, 'wp_safe_remote_post(' ) && str_contains( $dispatcher_src, "'redirection'" ) && str_contains( $dispatcher_src, "'reject_unsafe_urls'" ) ),
+	'H5: Dispatcher::send_webhook uses wp_safe_remote_post with redirection=0 and reject_unsafe_urls'
+);
+$GLOBALS['jaam_options'][ \JaamStore\Sms\Settings::OPTION_KEY ] = array(
+	'gateway' => array(
+		'base_url' => 'https://edge.ippanel.com/v1',
+	),
+);
+$GLOBALS['jaam_options'][ \JaamStore\Sms\Schema::SECRET_OPTION ] = array(
+	'api_key'    => 'SUPER_SECRET_SAVED_KEY',
+	'dlr_secret' => 'dlr',
+	'hmac_key'   => 'hmac',
+);
+$_POST = array(
+	'base_url' => 'https://evil.example.test/v1',
+	'api_key'  => '',
+);
+$dc_ref = new ReflectionMethod( \JaamStore\Sms\Admin\SmsPage::class, 'draft_client' );
+$client = $dc_ref->invoke( null );
+$tok_p  = new ReflectionProperty( \JaamStore\Sms\IpPanelEdgeClient::class, 'token' );
+$expect(
+	'' === $tok_p->getValue( $client ),
+	'H5: draft_client does not leak saved api_key when draft base_url differs from saved base_url'
+);
+
 echo "{$checks} security regression checks passed\n";

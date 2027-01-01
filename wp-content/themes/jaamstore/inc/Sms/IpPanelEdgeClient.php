@@ -387,10 +387,11 @@ final class IpPanelEdgeClient {
 			$headers['Authorization'] = $this->token;
 		}
 		$args = array(
-			'method'      => $method,
-			'timeout'     => $this->timeout,
-			'redirection' => 0,
-			'headers'     => $headers,
+			'method'             => $method,
+			'timeout'            => $this->timeout,
+			'redirection'        => 0,
+			'reject_unsafe_urls' => true,
+			'headers'            => $headers,
 		);
 		if ( null !== $body ) {
 			$encoded      = wp_json_encode( $body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
@@ -403,7 +404,7 @@ final class IpPanelEdgeClient {
 
 		while ( $attempts < $max ) {
 			++$attempts;
-			$response = wp_remote_request( $url, $args );
+			$response = wp_safe_remote_request( $url, $args );
 			if ( is_wp_error( $response ) ) {
 				$last = self::local_error( $response->get_error_message(), 'wp_error' );
 				continue;
