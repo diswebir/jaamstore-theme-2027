@@ -51,6 +51,9 @@ function sanitize_key( string $v ): string {
 function sanitize_text_field( string $v ): string {
 	return trim( strip_tags( $v ) );
 }
+function sanitize_textarea_field( string $v ): string {
+	return trim( strip_tags( $v ) );
+}
 function wp_unslash( mixed $v ): mixed {
 	return $v;
 }
@@ -389,6 +392,28 @@ $smspage_src = (string) file_get_contents( $theme . '/Sms/Admin/SmsPage.php' );
 $expect(
 	str_contains( $smspage_src, 'jaam_sms_test_rl_' ) && str_contains( $smspage_src, 'Settings::default_patterns()' ) && str_contains( $smspage_src, '30 * DAY_IN_SECONDS' ),
 	'M10: SmsPage validates send_test event, rate-limits tests, and bounds log search to 30 days'
+);
+
+// Medium #11: Phone::to_local caps input length (<=32) and Settings::sanitize_all validates phone_regex against safe allowlist.
+$settings_clean = \JaamStore\Sms\Settings::sanitize_all(
+	array(
+		'otp' => array(
+			'phone_regex' => '^(09|0[0-9]+)+$',
+		),
+	)
+);
+$expect(
+	'^09[0-9]{9}$' === $settings_clean['otp']['phone_regex'],
+	'M11: Settings::sanitize_all rejects unsafe/arbitrary ReDoS phone_regex'
+);
+$expect(
+	'' === \JaamStore\Sms\Phone::to_local( str_repeat( '9', 50 ) ),
+	'M11: Phone::to_local rejects oversized phone input (>32 bytes)'
+);
+$phone_src = (string) file_get_contents( $theme . '/Sms/Phone.php' );
+$expect(
+	str_contains( $phone_src, 'strlen( $raw ) > 32' ),
+	'M11: Phone::to_local bounds raw length before regex matching'
 );
 
 echo "{$checks} security regression checks passed\n";

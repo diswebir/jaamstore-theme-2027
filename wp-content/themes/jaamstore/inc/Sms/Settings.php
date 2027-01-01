@@ -394,9 +394,11 @@ final class Settings {
 			);
 		}
 		if ( is_array( $raw['otp'] ?? null ) ) {
-			$o           = $raw['otp'];
-			$regex       = sanitize_text_field( trim( (string) ( $o['phone_regex'] ?? '^09[0-9]{9}$' ) ) );
-			$base['otp'] = array(
+			$o             = $raw['otp'];
+			$regex         = sanitize_text_field( trim( (string) ( $o['phone_regex'] ?? '^09[0-9]{9}$' ) ) );
+			$allowed_regex = array( '^09[0-9]{9}$', '^09\d{9}$', '^09[0-39][0-9]{8}$', '^09[0-39]\d{8}$' );
+			$safe_regex    = in_array( $regex, $allowed_regex, true ) ? $regex : '^09[0-9]{9}$';
+			$base['otp']   = array(
 				'length'             => max( 4, min( 8, (int) ( $o['length'] ?? 5 ) ) ),
 				'ttl_seconds'        => max( 30, min( 900, (int) ( $o['ttl_seconds'] ?? 120 ) ) ),
 				'cooldown_seconds'   => max( 15, min( 600, (int) ( $o['cooldown_seconds'] ?? 60 ) ) ),
@@ -408,7 +410,7 @@ final class Settings {
 				'fa_digits_enabled'  => ! empty( $o['fa_digits_enabled'] ),
 				'auto_submit'        => ! empty( $o['auto_submit'] ),
 				'voice_fallback'     => ! empty( $o['voice_fallback'] ),
-				'phone_regex'        => '' !== $regex ? $regex : '^09[0-9]{9}$',
+				'phone_regex'        => $safe_regex,
 				'whitelist'          => sanitize_textarea_field( (string) ( $o['whitelist'] ?? '' ) ),
 				'blacklist'          => sanitize_textarea_field( (string) ( $o['blacklist'] ?? '' ) ),
 			);

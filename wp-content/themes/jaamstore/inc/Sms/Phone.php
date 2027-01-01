@@ -35,6 +35,9 @@ final class Phone {
 
 	/** Normalize an Iranian mobile input into canonical 09xxxxxxxxx format, or empty string when invalid. */
 	public static function to_local( string $raw, string $regex = '^09[0-9]{9}$' ): string {
+		if ( strlen( $raw ) > 32 ) {
+			return '';
+		}
 		$clean = preg_replace( '/[\s\-()._]+/', '', self::normalize_digits( trim( $raw ) ) );
 		if ( ! is_string( $clean ) || '' === $clean ) {
 			return '';
@@ -48,12 +51,9 @@ final class Phone {
 		} elseif ( str_starts_with( $clean, '9' ) && 10 === strlen( $clean ) ) {
 			$clean = '0' . $clean;
 		}
-		$pattern = '/' . str_replace( '/', '\/', trim( $regex, '/' ) ) . '/';
-		$valid   = @preg_match( $pattern, $clean ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Guard against admin-entered malformed regex.
-		if ( 1 === $valid ) {
-			return $clean;
-		}
-		return 1 === preg_match( '/^09[0-9]{9}$/', $clean ) ? $clean : '';
+		$allowed = array( '^09[0-9]{9}$', '^09\d{9}$', '^09[0-39][0-9]{8}$', '^09[0-39]\d{8}$' );
+		$pattern = in_array( trim( $regex ), $allowed, true ) ? '/' . trim( $regex ) . '/' : '/^09[0-9]{9}$/';
+		return 1 === preg_match( $pattern, $clean ) ? $clean : '';
 	}
 
 	/** Convert an Iranian mobile input into E.164 format (+989xxxxxxxxx) required by IPPanel Edge. */
