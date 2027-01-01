@@ -902,13 +902,13 @@ final class DefaultMegaMenu {
 		if ( ! empty( $contact_info['mobile'] ) ) {
 			$direct_links[] = array(
 				'title' => __( 'پشتیبانی:', 'jaamstore' ) . ' ' . \JaamStore\Catalog\Normalizer::fa( (string) $contact_info['mobile'] ),
-				'url'   => 'tel:' . $contact_info['mobile'],
+				'url'   => Shell::tel_href( (string) $contact_info['mobile'] ),
 			);
 		}
 		if ( ! empty( $contact_info['phone'] ) ) {
 			$direct_links[] = array(
 				'title' => __( 'دفتر فروش:', 'jaamstore' ) . ' ' . \JaamStore\Catalog\Normalizer::fa( (string) $contact_info['phone'] ),
-				'url'   => 'tel:' . $contact_info['phone'],
+				'url'   => Shell::tel_href( (string) $contact_info['phone'] ),
 			);
 		}
 		if ( ! empty( $contact_info['email'] ) ) {

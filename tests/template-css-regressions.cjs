@@ -93,4 +93,17 @@ expect(
   'M31: customer.php and otp-login.php widen maxlength for pasted phone/national-code formatting'
 );
 
+// Medium #32: shared Shell::tel_href() normalizes Persian digits/punctuation across templates, and empty/'/' paths are not excluded.
+const shellPhp = read('inc/Navigation/Shell.php');
+const fsPhp = read('inc/UI/FooterSupport.php');
+const contactPhp = read('template-parts/service/contact.php');
+const channelsPhp = read('template-parts/service/channels.php');
+const dmmPhp = read('inc/Navigation/DefaultMegaMenu.php');
+const psPhp = read('template-parts/ui/product-summary.php');
+const svcPagePhp = read('template-parts/service/page.php');
+expect(
+  shellPhp.includes('function tel_href(') && shellPhp.includes("'' !== \$blog_path && '/' !== \$blog_path") && fsPhp.includes('Shell::tel_href(') && contactPhp.includes('Shell::tel_href(') && channelsPhp.includes('Shell::tel_href(') && dmmPhp.includes('Shell::tel_href(') && psPhp.includes('Shell::tel_href(') && svcPagePhp.includes('Shell::tel_href('),
+  'M32: all tel: links use Shell::tel_href() and Shell skips empty or root blog/contact path exclusions'
+);
+
 console.log(`${checks} template/css regression checks passed`);

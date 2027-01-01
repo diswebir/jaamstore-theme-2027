@@ -45,7 +45,7 @@ get_header(); ?>
 			$contact = jaam_settings( 'contact' );
 			$number  = \JaamStore\Meta::populated( $contact['mobile'] ) ?? $contact['phone'];
 			?>
-			<a class="contact-line" href="<?php echo esc_url( 'contact' === $args['service'] && $number ? 'tel:' . $number : Nav::route( 'contact' ) ); ?>">
+			<a class="contact-line" href="<?php echo esc_url( 'contact' === $args['service'] && $number ? \JaamStore\Navigation\Shell::tel_href( (string) $number ) : Nav::route( 'contact' ) ); ?>">
 				<?php echo wp_kses( Icons::get( 'headset', 24 ), Icons::allowed() ); ?>
 				<div>
 					<strong><?php echo 'contact' === $args['service'] ? esc_html__( 'نیاز به مشاوره فوری قبل از خرید دارید؟', 'jaamstore' ) : esc_html__( 'نیاز به راهنمایی دارید؟', 'jaamstore' ); ?></strong>

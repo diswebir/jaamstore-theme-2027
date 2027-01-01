@@ -216,14 +216,16 @@ final class Shell {
 		$leading = array();
 		$others  = array();
 		foreach ( $rows as $row ) {
-			$url      = (string) $row['url'];
-			$url_norm = $normalize( $url );
-			$path     = $normalize( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+			$url             = (string) $row['url'];
+			$url_norm        = $normalize( $url );
+			$path            = $normalize( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+			$blog_exclude    = ( '' !== $blog_path && '/' !== $blog_path ) ? array( $blog_path, '/blog', '/وبلاگ' ) : array( '/blog', '/وبلاگ' );
+			$contact_exclude = ( '' !== $contact_path && '/' !== $contact_path ) ? array( $contact_path, '/contact', '/contact-us', '/ارتباط-با-ما', '/تماس-با-ما' ) : array( '/contact', '/contact-us', '/ارتباط-با-ما', '/تماس-با-ما' );
 			if (
 				$url_norm === $cats_norm ||
 				isset( $bar_group_urls[ $url_norm ] ) ||
-				( $journal_groups && ( $url_norm === $blog_norm || in_array( $path, array( $blog_path, '/blog', '/وبلاگ' ), true ) ) ) ||
-				( $trailing_groups && ( $url_norm === $contact_norm || in_array( $path, array( $contact_path, '/contact', '/contact-us', '/ارتباط-با-ما', '/تماس-با-ما' ), true ) ) )
+				( $journal_groups && ( $url_norm === $blog_norm || in_array( $path, $blog_exclude, true ) ) ) ||
+				( $trailing_groups && ( $url_norm === $contact_norm || in_array( $path, $contact_exclude, true ) ) )
 			) {
 				continue;
 			}
@@ -282,6 +284,12 @@ final class Shell {
 		}
 	}
 
+	/** Build a normalized RFC-3966 tel: URI from Persian/Latin phone strings. */
+	public static function tel_href( string $raw ): string {
+		$tel = preg_replace( '/[^\d+]/', '', \JaamStore\Catalog\Normalizer::latin( trim( $raw ) ) );
+		return is_string( $tel ) && '' !== $tel ? 'tel:' . $tel : '';
+	}
+
 	/** Render the preferred support phone number when available. */
 	public static function support( bool $drawer = false ): void {
 		$contact = jaam_settings( 'contact' );
@@ -289,10 +297,14 @@ final class Shell {
 		if ( ! $number ) {
 			return;
 		}
+		$href = self::tel_href( (string) $number );
+		if ( '' === $href ) {
+			return;
+		}
 		if ( $drawer ) {
 			printf(
 				'<a class="drawer-call" href="%s">%s<span>%s</span><b dir="ltr">%s</b></a>',
-				esc_url( 'tel:' . $number ),
+				esc_url( $href ),
 				wp_kses( Icons::get( 'headset' ), Icons::allowed() ),
 				esc_html__( 'مشاوره خرید', 'jaamstore' ),
 				esc_html( $number ),
@@ -305,7 +317,7 @@ final class Shell {
 		);
 		printf(
 			'<a class="support" href="%s"><span class="support-ico">%s</span><span class="support-copy"><span class="support-lbl">%s</span><bdi class="support-num" dir="ltr">%s</bdi></span></a>',
-			esc_url( 'tel:' . $number ),
+			esc_url( $href ),
 			wp_kses( Icons::get( 'headset', 18 ), Icons::allowed() ),
 			esc_html__( 'مشاوره خرید', 'jaamstore' ),
 			esc_html( $display ),
@@ -319,10 +331,13 @@ final class Shell {
 		if ( ! $number ) {
 			return;
 		}
-		$tel = preg_replace( '/[^\d+]/', '', \JaamStore\Catalog\Normalizer::latin( (string) $number ) );
+		$href = self::tel_href( (string) $number );
+		if ( '' === $href ) {
+			return;
+		}
 		printf(
 			'<a class="support-banner" href="%s"><span class="support-banner-main"><span class="support-banner-icon">%s</span><span class="support-banner-copy"><strong>%s</strong><small>%s</small></span></span><b class="support-banner-phone" dir="ltr">%s%s</b></a>',
-			esc_url( 'tel:' . ( '' !== $tel ? $tel : $number ) ),
+			esc_url( $href ),
 			wp_kses( Icons::get( 'headset', 21 ), Icons::allowed() ),
 			esc_html__( 'مشاوره خرید و پشتیبانی', 'jaamstore' ),
 			esc_html__( 'پاسخگویی سریع قبل و بعد از ثبت سفارش', 'jaamstore' ),

@@ -14,7 +14,7 @@ if ( ! $in_foot ) :
 			continue;
 		}
 		?>
-		<a class="contact-line" href="<?php echo esc_url( $prefix . $contact[ $key ] ); ?>"><?php echo wp_kses( Icons::get( $icon, 18 ), Icons::allowed() ); ?><bdi dir="ltr"><?php echo esc_html( $contact[ $key ] ); ?></bdi></a>
+		<a class="contact-line" href="<?php echo esc_url( 'mailto:' === $prefix ? $prefix . $contact[ $key ] : \JaamStore\Navigation\Shell::tel_href( (string) $contact[ $key ] ) ); ?>"><?php echo wp_kses( Icons::get( $icon, 18 ), Icons::allowed() ); ?><bdi dir="ltr"><?php echo esc_html( $contact[ $key ] ); ?></bdi></a>
 	<?php endforeach; ?>
 	<?php foreach ( array( 'address', 'postal' ) as $key ) : ?>
 		<?php if ( ! empty( $contact[ $key ] ) ) : ?>

@@ -43,7 +43,7 @@ if ( ! empty( $contact['phone'] ) ) {
 		'value' => $contact['phone'],
 		'shown' => $phone_display( $contact['phone'] ),
 		'hint'  => __( 'پاسخگویی در ساعات کاری فروشگاه', 'jaamstore' ),
-		'href'  => 'tel:' . $contact['phone'],
+		'href'  => \JaamStore\Navigation\Shell::tel_href( (string) $contact['phone'] ),
 	);
 }
 if ( ! empty( $contact['mobile'] ) ) {
@@ -54,7 +54,7 @@ if ( ! empty( $contact['mobile'] ) ) {
 		'value' => $contact['mobile'],
 		'shown' => $phone_display( $contact['mobile'] ),
 		'hint'  => __( 'مشاوره قبل از خرید و پیگیری سفارش', 'jaamstore' ),
-		'href'  => 'tel:' . $contact['mobile'],
+		'href'  => \JaamStore\Navigation\Shell::tel_href( (string) $contact['mobile'] ),
 	);
 }
 if ( ! empty( $contact['email'] ) ) {
@@ -119,7 +119,7 @@ $branches = Meta::rows( get_post_meta( get_the_ID(), '_jaam_channels', true ), a
 					<a class="button dark" href="<?php echo esc_url( $contact['map'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( jaam_label( 'customer', 'map' ) ), wp_kses( Icons::get( 'external-link', 16 ), Icons::allowed() ); ?></a>
 				<?php endif; ?>
 				<?php if ( ! empty( $contact['mobile'] ) ) : ?>
-					<a class="button outline" href="<?php echo esc_url( 'tel:' . $contact['mobile'] ); ?>"><?php echo wp_kses( Icons::get( 'headset', 17 ), Icons::allowed() ), esc_html__( 'تماس با پشتیبانی', 'jaamstore' ); ?></a>
+					<a class="button outline" href="<?php echo esc_url( \JaamStore\Navigation\Shell::tel_href( (string) $contact['mobile'] ) ); ?>"><?php echo wp_kses( Icons::get( 'headset', 17 ), Icons::allowed() ), esc_html__( 'تماس با پشتیبانی', 'jaamstore' ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>

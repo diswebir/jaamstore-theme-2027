@@ -340,7 +340,7 @@ final class FooterSupport {
 			$direct[]     = array(
 				'key'          => $key,
 				'icon'         => $icon,
-				'href'         => $is_email ? $prefix . $raw : $prefix . preg_replace( '/\s+/', '', $raw ),
+				'href'         => $is_email ? $prefix . $raw : \JaamStore\Navigation\Shell::tel_href( $raw ),
 				'raw'          => $raw,
 				'shown'        => $is_email ? $raw : self::format_phone( $raw, $persian ),
 				'label'        => $custom_label ?? $default_label,
