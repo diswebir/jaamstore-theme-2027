@@ -312,7 +312,7 @@
   font-size: 14.5px;
   font-weight: 700;
 }
-.is-island .jo-input:focus { outline: 0; background: #fff; border-color: var(--jo-gold); box-shadow: 0 0 0 4px rgba(255, 218, 32, .22); }
+.is-island .jo-input:focus { outline: 0; background: #fff; border-color: #936d00; box-shadow: 0 0 0 3px rgba(147, 109, 0, .2); }
 .is-island .jo-label { color: #334155; }
 .is-island .jo-otp-cell {
   border-radius: 16px;
@@ -323,9 +323,9 @@
 .is-island .jo-otp-cell:focus,
 .is-island .jo-otp-cell.filled {
   background: #fffbeb;
-  border-color: #eab308;
+  border-color: #936d00;
   transform: translateY(-3px);
-  box-shadow: 0 10px 20px rgba(234, 179, 8, .16);
+  box-shadow: 0 10px 20px rgba(147, 109, 0, .16);
 }
 .is-island .jo-submit {
   border-radius: 17px;

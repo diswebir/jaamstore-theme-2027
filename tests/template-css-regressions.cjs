@@ -62,4 +62,20 @@ expect(
   'H39: orders.css does not override .account-woo .show-password-input with display: none'
 );
 
+// High #40: focus indicators on light surfaces must achieve >= 3:1 contrast (#936d00 instead of #ffda20/#d8b300/#eab308).
+const smsAuthCss = read('assets/css/sms-auth.css');
+const shopCss = read('assets/css/shop.css');
+expect(
+  smsAuthCss.includes('border-color: #936d00') && !/\.is-island\s+\.jo-input:focus\s*\{[^}]*var\(--jo-gold\)/.test(smsAuthCss),
+  'H40: sms-auth.css light focus rings use #936d00 (>=3:1 contrast)'
+);
+expect(
+  !ordersCss.includes('border-color: #d8b300;') && !ordersCss.includes('border-color:#d8b300;'),
+  'H40: orders.css focus borders use #936d00 instead of low-contrast #d8b300'
+);
+expect(
+  !shopCss.includes('.qty:focus-visible{outline:2px solid var(--yellow);'),
+  'H40: shop.css quantity focus-visible outline uses #936d00 (>=3:1 contrast)'
+);
+
 console.log(`${checks} template/css regression checks passed`);

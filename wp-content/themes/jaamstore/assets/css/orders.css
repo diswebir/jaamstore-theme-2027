@@ -1376,7 +1376,7 @@
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 .account-woo :is(input[type='text'], input[type='email'], input[type='password'], input[type='tel'], textarea, select):focus {
-  border-color: #d8b300;
+  border-color: #936d00;
   box-shadow: 0 0 0 3px #ffda2033;
 }
 .account-woo .password-input {
@@ -2202,7 +2202,7 @@
 .order-page .form-panel .form-grid label{margin-block:0;gap:6px;align-content:start}
 .order-page .form-panel .field-label{display:inline-flex;align-items:center;gap:4px}
 .order-page .form-panel :is(input,textarea,select){border:1px solid #dadce2;padding:10px 13px;border-radius:11px;width:100%;min-height:46px;background:#fff;transition:border-color 160ms ease,box-shadow 160ms ease}
-.order-page .form-panel :is(input,textarea,select):focus-visible{outline:0;border-color:#d8b300;box-shadow:0 0 0 3px #ffda2033}
+.order-page .form-panel :is(input,textarea,select):focus-visible{outline:0;border-color:#936d00;box-shadow:0 0 0 3px #ffda2033}
 .order-page textarea{min-height:108px}
 .order-page .form-panel > button.button{width:100%;min-height:48px;border-radius:13px;font-weight:850;gap:8px}
 .order-page .success-box > svg{color:var(--green)}
@@ -2289,7 +2289,7 @@
   outline: 0;
 }
 .jaam-wc-checkout form.checkout_coupon input.input-text:focus {
-  border-color: #d8b300;
+  border-color: #936d00;
   box-shadow: 0 0 0 3px #ffda2033;
 }
 .jaam-wc-checkout form.checkout_coupon button.button {
@@ -2439,7 +2439,7 @@
   font-variant-numeric: tabular-nums;
 }
 .jaam-wc-checkout :is(input[type='text'], input[type='email'], input[type='tel'], input[type='number'], input[type='password'], textarea, select):focus {
-  border-color: #d8b300;
+  border-color: #936d00;
   box-shadow: 0 0 0 3px #ffda2033;
 }
 .jaam-wc-checkout .select2-container {
@@ -2457,7 +2457,7 @@
 }
 .jaam-wc-checkout .select2-container--default.select2-container--open .select2-selection--single,
 .jaam-wc-checkout .select2-container--default .select2-selection--single:focus {
-  border-color: #d8b300;
+  border-color: #936d00;
   box-shadow: 0 0 0 3px #ffda2033;
   outline: 0;
 }

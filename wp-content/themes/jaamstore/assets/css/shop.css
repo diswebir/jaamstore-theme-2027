@@ -1850,7 +1850,7 @@
 .buy-box form.cart .quantity .qty-btn:hover:not(:disabled){background:#f3f4f7}
 .buy-box form.cart .quantity .qty-btn:active:not(:disabled){transform:scale(.92)}
 .buy-box form.cart .quantity .qty-btn:disabled{opacity:.35;cursor:not-allowed}
-.buy-box form.cart .quantity .qty-btn:focus-visible,.buy-box form.cart .quantity .qty:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
+.buy-box form.cart .quantity .qty-btn:focus-visible,.buy-box form.cart .quantity .qty:focus-visible{outline:2px solid #936d00;outline-offset:-2px}
 .buy-box form.cart .single_add_to_cart_button,.buy-box>.button.yellow,.buy-box .compare-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border-radius:12px;font-size:14.5px;font-weight:750;transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,transform 150ms cubic-bezier(.23,1,.32,1)}
 .buy-box form.cart .single_add_to_cart_button,.buy-box>.button.yellow{background:var(--yellow);color:var(--ink)}
 .buy-box form.cart .single_add_to_cart_button:hover:not(:disabled),.buy-box>.button.yellow:hover{background:var(--yellow-hover)}
