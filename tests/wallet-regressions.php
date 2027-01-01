@@ -133,4 +133,10 @@ $expect(
 	'H16: TopUp::create_or_reuse holds per-user GET_LOCK across daily-limit check and wc_create_order'
 );
 
+// High #17: TopUp::approve and TopUp::reject serialize per order with Refunds::with_order_lock().
+$expect(
+	substr_count( $topup_src, 'Refunds::with_order_lock(' ) >= 2,
+	'H17: TopUp::approve and TopUp::reject both serialize state transitions per order'
+);
+
 echo "{$checks} wallet regression checks passed\n";

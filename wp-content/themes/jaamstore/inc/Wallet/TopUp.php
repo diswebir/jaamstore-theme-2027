@@ -315,79 +315,87 @@ final class TopUp {
 		if ( $reviewer_id <= 0 || ! user_can( $reviewer_id, Schema::CAP_REVIEW ) ) {
 			return new \WP_Error( 'jaam_wallet_forbidden', __( 'اجازه تأیید شارژ آنلاین ندارید.', 'jaamstore' ), array( 'status' => 403 ) );
 		}
-		$order = $order_id > 0 ? wc_get_order( $order_id ) : false;
-		if ( ! ( $order instanceof \WC_Order ) || ! self::is_topup_order( $order ) ) {
+		if ( $order_id <= 0 ) {
 			return new \WP_Error( 'jaam_wallet_not_found', __( 'سفارش شارژ آنلاین یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
 		}
-		if ( '1' === (string) $order->get_meta( self::META_CREDITED ) || 'pending' !== (string) $order->get_meta( self::META_APPROVAL ) ) {
-			return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ در وضعیت انتظار تأیید نیست یا قبلاً بررسی شده است.', 'jaamstore' ), array( 'status' => 409 ) );
-		}
-		$has_payment = '' !== (string) $order->get_meta( self::META_PAID_AT ) || $order->get_date_paid() instanceof \WC_DateTime || $order->is_paid();
-		if ( ! $has_payment ) {
-			return new \WP_Error( 'jaam_wallet_unpaid', __( 'اطلاعات پرداخت بانکی این سفارش ثبت نشده است.', 'jaamstore' ), array( 'status' => 409 ) );
-		}
-		$user_id = $order->get_customer_id();
-		if ( $user_id <= 0 || ! ( get_userdata( $user_id ) instanceof \WP_User ) ) {
-			return new \WP_Error( 'jaam_wallet_no_user', __( 'حساب کاربری مالک این سفارش شارژ یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
-		}
-		$wc_toman = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
-		if ( $wc_toman <= 0 ) {
-			return new \WP_Error( 'jaam_wallet_invalid_amount', __( 'مبلغ سفارش شارژ معتبر نیست.', 'jaamstore' ), array( 'status' => 400 ) );
-		}
-		$meta_toman = (int) $order->get_meta( self::META_TOMAN );
-		$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
-		$note       = wp_html_excerpt( sanitize_textarea_field( $note ), 490, '' );
-		$tx_note    = '' !== $note
-			/* translators: 1: WooCommerce order ID, 2: reviewer note */
-			? sprintf( __( 'شارژ آنلاین کیف پول (سفارش #%1$d) — %2$s', 'jaamstore' ), $order_id, $note )
-			/* translators: %d: WooCommerce order ID */
-			: sprintf( __( 'شارژ آنلاین کیف پول (سفارش #%d)', 'jaamstore' ), $order_id );
-		$tx = Ledger::post(
-			$user_id,
-			'credit',
-			$toman,
-			'topup_gateway',
-			'order',
+		return Refunds::with_order_lock(
 			$order_id,
-			'topup:' . $order_id,
-			$tx_note,
-			$reviewer_id,
-			true
-		);
-		if ( is_wp_error( $tx ) ) {
-			return $tx;
-		}
-		if ( ! empty( $tx['duplicate'] ) ) {
-			return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ قبلاً به کیف پول واریز شده است.', 'jaamstore' ), array( 'status' => 409 ) );
-		}
-		$order->update_meta_data( self::META_APPROVAL, 'approved' );
-		$order->update_meta_data( self::META_CREDITED, '1' );
-		$order->update_meta_data( self::META_TX_ID, (string) (int) $tx['id'] );
-		$order->update_meta_data( self::META_REVIEWER, (string) $reviewer_id );
-		$order->update_meta_data( self::META_REVIEW_NOTE, $note );
-		$order->update_meta_data( self::META_REVIEWED_AT, (string) time() );
-		$order->save_meta_data();
-		$order->add_order_note(
-			/* translators: 1: amount, 2: ledger tx ID */
-			sprintf( __( 'شارژ آنلاین توسط مدیر تأیید شد و مبلغ %1$s به کیف پول مشتری واریز گردید (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'] )
-		);
-		if ( ! $order->has_status( 'completed' ) ) {
-			$order->update_status( 'completed', __( 'شارژ آنلاین کیف پول تأیید و تکمیل شد.', 'jaamstore' ) );
-		}
-		$reviewer = get_userdata( $reviewer_id );
-		\JaamStore\Staff\Audit::log(
-			'تأیید شارژ آنلاین کیف پول',
-			'wallet',
-			$order_id,
-			'کاربر #' . $user_id . ' | ' . $toman . ' تومان' . ( '' !== $note ? ' | ' . $note : '' ),
-			$reviewer instanceof \WP_User ? $reviewer : null
-		);
-		Notifications::topup_completed( $user_id, $toman, (int) $tx['balance_after'], $order_id );
-		return array(
-			'order_id'      => $order_id,
-			'tx_id'         => (int) $tx['id'],
-			'amount'        => $toman,
-			'balance_after' => (int) $tx['balance_after'],
+			static function () use ( $order_id, $reviewer_id, $note ): array|\WP_Error {
+				$order = wc_get_order( $order_id );
+				if ( ! ( $order instanceof \WC_Order ) || ! self::is_topup_order( $order ) ) {
+					return new \WP_Error( 'jaam_wallet_not_found', __( 'سفارش شارژ آنلاین یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
+				}
+				if ( '1' === (string) $order->get_meta( self::META_CREDITED ) || 'pending' !== (string) $order->get_meta( self::META_APPROVAL ) ) {
+					return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ در وضعیت انتظار تأیید نیست یا قبلاً بررسی شده است.', 'jaamstore' ), array( 'status' => 409 ) );
+				}
+				$has_payment = '' !== (string) $order->get_meta( self::META_PAID_AT ) || $order->get_date_paid() instanceof \WC_DateTime || $order->is_paid();
+				if ( ! $has_payment ) {
+					return new \WP_Error( 'jaam_wallet_unpaid', __( 'اطلاعات پرداخت بانکی این سفارش ثبت نشده است.', 'jaamstore' ), array( 'status' => 409 ) );
+				}
+				$user_id = $order->get_customer_id();
+				if ( $user_id <= 0 || ! ( get_userdata( $user_id ) instanceof \WP_User ) ) {
+					return new \WP_Error( 'jaam_wallet_no_user', __( 'حساب کاربری مالک این سفارش شارژ یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
+				}
+				$wc_toman = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
+				if ( $wc_toman <= 0 ) {
+					return new \WP_Error( 'jaam_wallet_invalid_amount', __( 'مبلغ سفارش شارژ معتبر نیست.', 'jaamstore' ), array( 'status' => 400 ) );
+				}
+				$meta_toman = (int) $order->get_meta( self::META_TOMAN );
+				$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
+				$clean_note = wp_html_excerpt( sanitize_textarea_field( $note ), 490, '' );
+				$tx_note    = '' !== $clean_note
+					/* translators: 1: WooCommerce order ID, 2: reviewer note */
+					? sprintf( __( 'شارژ آنلاین کیف پول (سفارش #%1$d) — %2$s', 'jaamstore' ), $order_id, $clean_note )
+					/* translators: %d: WooCommerce order ID */
+					: sprintf( __( 'شارژ آنلاین کیف پول (سفارش #%d)', 'jaamstore' ), $order_id );
+				$tx = Ledger::post(
+					$user_id,
+					'credit',
+					$toman,
+					'topup_gateway',
+					'order',
+					$order_id,
+					'topup:' . $order_id,
+					$tx_note,
+					$reviewer_id,
+					true
+				);
+				if ( is_wp_error( $tx ) ) {
+					return $tx;
+				}
+				if ( ! empty( $tx['duplicate'] ) ) {
+					return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ قبلاً به کیف پول واریز شده است.', 'jaamstore' ), array( 'status' => 409 ) );
+				}
+				$order->update_meta_data( self::META_APPROVAL, 'approved' );
+				$order->update_meta_data( self::META_CREDITED, '1' );
+				$order->update_meta_data( self::META_TX_ID, (string) (int) $tx['id'] );
+				$order->update_meta_data( self::META_REVIEWER, (string) $reviewer_id );
+				$order->update_meta_data( self::META_REVIEW_NOTE, $clean_note );
+				$order->update_meta_data( self::META_REVIEWED_AT, (string) time() );
+				$order->save_meta_data();
+				$order->add_order_note(
+					/* translators: 1: amount, 2: ledger tx ID */
+					sprintf( __( 'شارژ آنلاین توسط مدیر تأیید شد و مبلغ %1$s به کیف پول مشتری واریز گردید (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'] )
+				);
+				if ( ! $order->has_status( 'completed' ) ) {
+					$order->update_status( 'completed', __( 'شارژ آنلاین کیف پول تأیید و تکمیل شد.', 'jaamstore' ) );
+				}
+				$reviewer = get_userdata( $reviewer_id );
+				\JaamStore\Staff\Audit::log(
+					'تأیید شارژ آنلاین کیف پول',
+					'wallet',
+					$order_id,
+					'کاربر #' . $user_id . ' | ' . $toman . ' تومان' . ( '' !== $clean_note ? ' | ' . $clean_note : '' ),
+					$reviewer instanceof \WP_User ? $reviewer : null
+				);
+				Notifications::topup_completed( $user_id, $toman, (int) $tx['balance_after'], $order_id );
+				return array(
+					'order_id'      => $order_id,
+					'tx_id'         => (int) $tx['id'],
+					'amount'        => $toman,
+					'balance_after' => (int) $tx['balance_after'],
+				);
+			}
 		);
 	}
 
@@ -400,50 +408,58 @@ final class TopUp {
 		if ( $reviewer_id <= 0 || ! user_can( $reviewer_id, Schema::CAP_REVIEW ) ) {
 			return new \WP_Error( 'jaam_wallet_forbidden', __( 'اجازه رد شارژ آنلاین ندارید.', 'jaamstore' ), array( 'status' => 403 ) );
 		}
-		$reason = trim( wp_html_excerpt( sanitize_textarea_field( $reason ), 490, '' ) );
-		if ( '' === $reason ) {
+		$clean_reason = trim( wp_html_excerpt( sanitize_textarea_field( $reason ), 490, '' ) );
+		if ( '' === $clean_reason ) {
 			return new \WP_Error( 'jaam_wallet_reason_required', __( 'ثبت دلیل رد درخواست شارژ الزامی است.', 'jaamstore' ), array( 'status' => 400 ) );
 		}
-		$order = $order_id > 0 ? wc_get_order( $order_id ) : false;
-		if ( ! ( $order instanceof \WC_Order ) || ! self::is_topup_order( $order ) ) {
+		if ( $order_id <= 0 ) {
 			return new \WP_Error( 'jaam_wallet_not_found', __( 'سفارش شارژ آنلاین یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
 		}
-		if (
-			'1' === (string) $order->get_meta( self::META_CREDITED ) ||
-			'pending' !== (string) $order->get_meta( self::META_APPROVAL ) ||
-			null !== Ledger::find_by_idem( 'topup:' . $order_id )
-		) {
-			return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ قابل رد نیست یا قبلاً بررسی شده است.', 'jaamstore' ), array( 'status' => 409 ) );
-		}
-		$wc_toman   = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
-		$meta_toman = (int) $order->get_meta( self::META_TOMAN );
-		$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
-		$user_id    = $order->get_customer_id();
-		$order->update_meta_data( self::META_APPROVAL, 'rejected' );
-		$order->update_meta_data( self::META_REVIEWER, (string) $reviewer_id );
-		$order->update_meta_data( self::META_REVIEW_NOTE, $reason );
-		$order->update_meta_data( self::META_REVIEWED_AT, (string) time() );
-		$order->save_meta_data();
-		$order->add_order_note(
-			/* translators: %s: rejection reason */
-			sprintf( __( 'شارژ آنلاین توسط مدیر رد شد و به کیف پول واریز نگردید. دلیل: %s (در صورت کسر وجه از حساب بانکی مشتری، استرداد بانکی باید دستی انجام شود.)', 'jaamstore' ), $reason )
-		);
-		if ( ! $order->has_status( 'cancelled' ) ) {
-			$order->update_status( 'cancelled', __( 'شارژ آنلاین کیف پول توسط مدیر رد شد.', 'jaamstore' ) );
-		}
-		$reviewer = get_userdata( $reviewer_id );
-		\JaamStore\Staff\Audit::log(
-			'رد شارژ آنلاین کیف پول',
-			'wallet',
+		return Refunds::with_order_lock(
 			$order_id,
-			'کاربر #' . $user_id . ' | ' . $toman . ' تومان | دلیل: ' . $reason,
-			$reviewer instanceof \WP_User ? $reviewer : null
-		);
-		Notifications::topup_rejected( $user_id, $toman, $reason, $order_id );
-		return array(
-			'order_id' => $order_id,
-			'status'   => 'rejected',
-			'reason'   => $reason,
+			static function () use ( $order_id, $reviewer_id, $clean_reason ): array|\WP_Error {
+				$order = wc_get_order( $order_id );
+				if ( ! ( $order instanceof \WC_Order ) || ! self::is_topup_order( $order ) ) {
+					return new \WP_Error( 'jaam_wallet_not_found', __( 'سفارش شارژ آنلاین یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
+				}
+				if (
+					'1' === (string) $order->get_meta( self::META_CREDITED ) ||
+					'pending' !== (string) $order->get_meta( self::META_APPROVAL ) ||
+					null !== Ledger::find_by_idem( 'topup:' . $order_id )
+				) {
+					return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ قابل رد نیست یا قبلاً بررسی شده است.', 'jaamstore' ), array( 'status' => 409 ) );
+				}
+				$wc_toman   = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
+				$meta_toman = (int) $order->get_meta( self::META_TOMAN );
+				$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
+				$user_id    = $order->get_customer_id();
+				$order->update_meta_data( self::META_APPROVAL, 'rejected' );
+				$order->update_meta_data( self::META_REVIEWER, (string) $reviewer_id );
+				$order->update_meta_data( self::META_REVIEW_NOTE, $clean_reason );
+				$order->update_meta_data( self::META_REVIEWED_AT, (string) time() );
+				$order->save_meta_data();
+				$order->add_order_note(
+					/* translators: %s: rejection reason */
+					sprintf( __( 'شارژ آنلاین توسط مدیر رد شد و به کیف پول واریز نگردید. دلیل: %s (در صورت کسر وجه از حساب بانکی مشتری، استرداد بانکی باید دستی انجام شود.)', 'jaamstore' ), $clean_reason )
+				);
+				if ( ! $order->has_status( 'cancelled' ) ) {
+					$order->update_status( 'cancelled', __( 'شارژ آنلاین کیف پول توسط مدیر رد شد.', 'jaamstore' ) );
+				}
+				$reviewer = get_userdata( $reviewer_id );
+				\JaamStore\Staff\Audit::log(
+					'رد شارژ آنلاین کیف پول',
+					'wallet',
+					$order_id,
+					'کاربر #' . $user_id . ' | ' . $toman . ' تومان | دلیل: ' . $clean_reason,
+					$reviewer instanceof \WP_User ? $reviewer : null
+				);
+				Notifications::topup_rejected( $user_id, $toman, $clean_reason, $order_id );
+				return array(
+					'order_id' => $order_id,
+					'status'   => 'rejected',
+					'reason'   => $clean_reason,
+				);
+			}
 		);
 	}
 
