@@ -2,7 +2,8 @@ const root = document.querySelector('[data-jaam-wallet]');
 const apiCfg = document.querySelector('#jaam-api')?.dataset;
 
 if (root && apiCfg) {
-  const cfg = JSON.parse(root.dataset.config || '{}');
+  let cfg = {};
+  try { cfg = JSON.parse(root.dataset.config || '{}') || {}; } catch { cfg = {}; }
   const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
   const ONES = [
     '',
@@ -190,19 +191,29 @@ if (root && apiCfg) {
         showErr(errEl, `مبلغ شارژ باید بین ${fmtMoney(cfg.minTopup)} تا ${fmtMoney(cfg.maxTopup)} تومان باشد.`);
         return;
       }
-      submitBtn.disabled = true;
+      if (submitBtn) submitBtn.disabled = true;
       try {
         const res = await req('wallet/topup', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ amount }),
         });
+        let target = '';
         if (res.pay_url) {
-          location.href = res.pay_url;
+          const parsed = new URL(String(res.pay_url), location.href);
+          if (['http:', 'https:'].includes(parsed.protocol)) {
+            target = parsed.href;
+          }
+        }
+        if (target) {
+          location.href = target;
+        } else {
+          showErr(errEl, 'لینک انتقال به درگاه پرداخت دریافت نشد.');
+          if (submitBtn) submitBtn.disabled = false;
         }
       } catch (err) {
         showErr(errEl, err.message);
-        submitBtn.disabled = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
   }
@@ -321,11 +332,17 @@ if (root && apiCfg) {
       pickedFile = file;
       const reader = new FileReader();
       reader.onload = () => {
+        if (pickedFile !== file) return;
         if (dzImg) dzImg.src = String(reader.result || '');
         if (dzName) dzName.textContent = file.name;
         if (dzSize) dzSize.textContent = `${toFa(Math.max(1, Math.round(file.size / 1024)))} کیلوبایت • آماده ارسال`;
         if (dzEmpty) dzEmpty.hidden = true;
         if (dzPrev) dzPrev.hidden = false;
+      };
+      reader.onerror = () => {
+        if (pickedFile !== file) return;
+        clearPicked();
+        showErr(errEl, 'خواندن تصویر رسید ناموفق بود.');
       };
       reader.readAsDataURL(file);
     };

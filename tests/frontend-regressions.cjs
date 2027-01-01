@@ -64,4 +64,10 @@ expect(
   'H33: sms-auth.js validates code.length < otpLen and aborts in-flight requests on edit-phone'
 );
 
+// Medium #26: wallet.js guards JSON.parse, checks pay_url protocol / re-enables submit, and guards FileReader onload/onerror.
+expect(
+  walletJs.includes('try { cfg = JSON.parse(') && walletJs.includes("['http:', 'https:'].includes(") && walletJs.includes('if (pickedFile !== file) return;') && walletJs.includes('reader.onerror'),
+  'M26: wallet.js guards config JSON.parse, validates pay_url protocol & re-enables submit, and prevents stale FileReader preview'
+);
+
 console.log(`${checks} frontend regression checks passed`);
