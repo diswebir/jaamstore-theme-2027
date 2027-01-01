@@ -70,4 +70,10 @@ expect(
   'M26: wallet.js guards config JSON.parse, validates pay_url protocol & re-enables submit, and prevents stale FileReader preview'
 );
 
+// Medium #27: session.js avoids leaking raw SyntaxError on non-JSON error responses and drops click-based markLeaving().
+expect(
+  sessionJs.includes('if (!response.ok) throw Error(data?.message') && sessionJs.includes("beforeunload', markLeaving") && !sessionJs.includes("window.addEventListener('click', (e) => {"),
+  'M27: session.js handles non-JSON responses gracefully and moves markLeaving off link click handler'
+);
+
 console.log(`${checks} frontend regression checks passed`);

@@ -62,12 +62,13 @@ if (config) {
     } catch (error) {
       throw fetchError(error);
     }
-    let data;
+    let data = null;
     try {
       data = await response.json();
     } catch (error) {
       if (error?.name === 'AbortError' || error instanceof TypeError || unloading) throw fetchError(error);
-      throw error;
+      if (!response.ok) throw Error('پاسخ نامعتبر از سرور دریافت شد.');
+      throw Error('دریافت اطلاعات با خطا مواجه شد.');
     }
     if (!response.ok) throw Error(data?.message || 'ارتباط برقرار نشد');
     return data;
@@ -564,19 +565,7 @@ if (config) {
     readController?.abort();
   };
   window.addEventListener('pagehide', markLeaving);
-  window.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target?.closest?.('a[href]');
-    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
-    const rawHref = a.getAttribute('href');
-    if (!rawHref || rawHref.startsWith('#')) return;
-    try {
-      const url = new URL(a.href, location.href);
-      if (!['http:', 'https:'].includes(url.protocol)) return;
-      if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search && url.hash) return;
-    } catch { return; }
-    markLeaving();
-  });
+  window.addEventListener('beforeunload', markLeaving);
   window.addEventListener('pageshow', (e) => {
     unloading = false;
     if (e.persisted) sync();
