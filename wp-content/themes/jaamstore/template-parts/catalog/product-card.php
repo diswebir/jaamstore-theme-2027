@@ -4,7 +4,10 @@ use JaamStore\Catalog\ProductAdapter;
 use JaamStore\Catalog\Normalizer;
 use JaamStore\UI\Icons;
 
-$product = wc_get_product( $args['id'] );
+if ( ! function_exists( 'wc_get_product' ) ) {
+	return;
+}
+$product = wc_get_product( $args['id'] ?? 0 );
 if ( ! $product || ! $product->is_visible() ) {
 	return;
 }
@@ -49,11 +52,17 @@ $mode          = (string) $card['mode'];
 $fallback      = JaamStore\Catalog\ProductImages::fallback( $card['id'] );
 
 $render_cta = static function ( string $text = '' ) use ( $buy, $cta_class, $cta_href, $cta_label, $product, $action_icon ): void {
+	$cart_attrs = ( $buy && class_exists( 'WC_AJAX' ) )
+		? sprintf(
+			' data-cart-api="%s" data-product_id="%d" data-quantity="1"',
+			esc_url( WC_AJAX::get_endpoint( 'add_to_cart' ) ),
+			(int) $product->get_id()
+		)
+		: '';
 	printf(
-		'<a data-cart-api="%s" class="%s" data-product_id="%d" data-quantity="1" href="%s" aria-label="%s">%s%s</a>',
-		esc_url( WC_AJAX::get_endpoint( 'add_to_cart' ) ),
+		'<a%s class="%s" href="%s" aria-label="%s">%s%s</a>',
+		$cart_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attributes escaped above.
 		esc_attr( $cta_class . ( '' !== $text ? ' card-cta-pill' : '' ) ),
-		(int) $product->get_id(),
 		esc_url( $cta_href ),
 		esc_attr( $cta_label ),
 		'' !== $text ? '' : wp_kses( Icons::get( $action_icon ), \JaamStore\UI\Icons::allowed() ),

@@ -28,4 +28,16 @@ expect(
   'H35: magazine/archive.php and magazine/card.php guard WP_Post before dereferencing'
 );
 
+// High #36: product-card and special-offers guard wc_get_product/WC_AJAX and emit cart attrs only when $buy is true.
+const pcPhp = read('template-parts/catalog/product-card.php');
+const soPhp = read('template-parts/catalog/special-offers.php');
+expect(
+  pcPhp.includes("function_exists( 'wc_get_product' )") && pcPhp.includes("class_exists( 'WC_AJAX' )") && pcPhp.includes('$cart_attrs'),
+  'H36: product-card.php guards WooCommerce calls and limits cart data attrs to buyable simple products'
+);
+expect(
+  soPhp.includes("function_exists( 'wc_get_product' )") && soPhp.includes("class_exists( 'WC_AJAX' )") && soPhp.includes('$cart_attrs'),
+  'H36: special-offers.php guards WooCommerce calls and limits cart data attrs to buyable simple products'
+);
+
 console.log(`${checks} template/css regression checks passed`);

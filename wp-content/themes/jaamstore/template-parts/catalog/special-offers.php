@@ -92,6 +92,9 @@ if ( $end_ts > time() ) {
 			<div class="offers-rail" data-offers-rail>
 				<?php
 				foreach ( $items as $item ) :
+					if ( ! function_exists( 'wc_get_product' ) ) {
+						break;
+					}
 					$product = wc_get_product( $item->ID );
 					if ( ! $product || ! $product->is_visible() ) {
 						continue;
@@ -178,14 +181,20 @@ if ( $end_ts > time() ) {
 								<?php endif; ?>
 							</div>
 							<?php
-							$cta_class = $buy ? 'offer-cart add-button ajax_add_to_cart add_to_cart_button product_type_simple' : 'offer-cart is-detail';
-							$cta_href  = $buy ? $product->add_to_cart_url() : $url;
-							$cta_aria  = $buy ? esc_html__( 'افزودن به سبد خرید', 'jaamstore' ) : esc_html__( 'مشاهده محصول', 'jaamstore' );
+							$cta_class  = $buy ? 'offer-cart add-button ajax_add_to_cart add_to_cart_button product_type_simple' : 'offer-cart is-detail';
+							$cta_href   = $buy ? $product->add_to_cart_url() : $url;
+							$cta_aria   = $buy ? esc_html__( 'افزودن به سبد خرید', 'jaamstore' ) : esc_html__( 'مشاهده محصول', 'jaamstore' );
+							$cart_attrs = ( $buy && class_exists( 'WC_AJAX' ) )
+								? sprintf(
+									' data-cart-api="%s" data-product_id="%d" data-quantity="1"',
+									esc_url( WC_AJAX::get_endpoint( 'add_to_cart' ) ),
+									(int) $product->get_id()
+								)
+								: '';
 							printf(
-								'<a data-cart-api="%s" class="%s" data-product_id="%d" data-quantity="1" href="%s" aria-label="%s">%s</a>',
-								esc_url( WC_AJAX::get_endpoint( 'add_to_cart' ) ),
+								'<a%s class="%s" href="%s" aria-label="%s">%s</a>',
+								$cart_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attributes escaped above.
 								esc_attr( $cta_class ),
-								(int) $product->get_id(),
 								esc_url( $cta_href ),
 								esc_attr( $cta_aria ),
 								wp_kses( Icons::get( $buy ? 'shopping-cart' : 'arrow-left', 16 ), Icons::allowed() )
