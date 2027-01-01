@@ -32,8 +32,8 @@ expect(
 const pcPhp = read('template-parts/catalog/product-card.php');
 const soPhp = read('template-parts/catalog/special-offers.php');
 expect(
-  pcPhp.includes("function_exists( 'wc_get_product' )") && pcPhp.includes("class_exists( 'WC_AJAX' )") && pcPhp.includes('$cart_attrs'),
-  'H36: product-card.php guards WooCommerce calls and limits cart data attrs to buyable simple products'
+  pcPhp.includes("function_exists( 'wc_get_product' )") && pcPhp.includes("class_exists( 'WC_AJAX' )") && pcPhp.includes('$cart_attrs') && pcPhp.includes(": sprintf( ' data-product_id=\"%d\"', (int) \$product->get_id() );"),
+  'H36: product-card.php guards WooCommerce calls, limits cart-api to buyable simple products, and retains data-product_id for inquiry cards'
 );
 expect(
   soPhp.includes("function_exists( 'wc_get_product' )") && soPhp.includes("class_exists( 'WC_AJAX' )") && soPhp.includes('$cart_attrs'),

@@ -58,7 +58,7 @@ $render_cta = static function ( string $text = '' ) use ( $buy, $cta_class, $cta
 			esc_url( WC_AJAX::get_endpoint( 'add_to_cart' ) ),
 			(int) $product->get_id()
 		)
-		: '';
+		: sprintf( ' data-product_id="%d"', (int) $product->get_id() );
 	printf(
 		'<a%s class="%s" href="%s" aria-label="%s">%s%s</a>',
 		$cart_attrs, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attributes escaped above.

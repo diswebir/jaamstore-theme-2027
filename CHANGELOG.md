@@ -6,6 +6,11 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.5.4] - 2027-01-01
+
+### Fixed
+- **Product Card ID Attribute on Inquiry/OOS Cards (`template-parts/catalog/product-card.php`)**: Preserved `data-product_id` on non-buyable product cards (while continuing to emit `data-cart-api` and `data-quantity` exclusively on buyable simple products) so storefront card selectors (`tests/clean-browser.cjs`) match REST catalog results. Supersedes unpublished `v2.5.3` (whose `PHP 8.2 / WP 6.6` matrix passed completely, while `PHP 8.4 / WP 7.2` failed only on the `clean-browser.cjs` `[data-product_id]` selector).
+
 ## [2.5.3] - 2027-01-01
 
 ### Fixed
