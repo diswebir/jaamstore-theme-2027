@@ -416,7 +416,7 @@
         event.stopPropagation();
         selected = { type: 'item', id };
         draw();
-        root.querySelector(`.j-rb-canvas [data-id="${id}"]`)?.scrollIntoView?.({ block: 'nearest' });
+        root.querySelector(`.j-rb-canvas [data-id="${window.CSS?.escape ? CSS.escape(id) : id}"]`)?.scrollIntoView?.({ block: 'nearest' });
       };
       return cell;
     }

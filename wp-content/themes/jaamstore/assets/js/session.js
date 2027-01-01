@@ -18,7 +18,7 @@ if (config) {
   }
   function image(p) {
     const img = node('img');
-    img.src = p.image;
+    if (p.image) img.src = p.image;
     img.alt = p.title;
     img.loading = 'lazy';
     return img;

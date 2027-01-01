@@ -19,7 +19,8 @@ document.addEventListener('click', event => {
       area.value = value;
       area.style.position = 'fixed';
       area.style.opacity = '0';
-      document.body.append(area);
+      const host = target.closest('dialog[open]') || document.body;
+      host.append(area);
       area.select();
       try {
         toast(document.execCommand('copy') ? 'کپی شد' : 'کپی انجام نشد');

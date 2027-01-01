@@ -106,4 +106,12 @@ expect(
   'M31: compare.js manages sticky.inert & miniRemove aria-label, variations.js dispatches change on quantity change'
 );
 
+// Low #4 (JS polish): sms-admin defer revokeObjectURL & replacer fn, journal.js null-guard & delete paged, main.js dialog[open] copy, session.js guard p.image, admin-panel CSS.escape.
+const journalJs = read('assets/js/journal.js');
+const mainJs = read('assets/js/main.js');
+expect(
+  smsAdminJs.includes('setTimeout(() => URL.revokeObjectURL(') && smsAdminJs.includes("() => (fn ? fn() : src)") && journalJs.includes("url.searchParams.delete('paged')") && journalJs.includes("const b = document.querySelector('.type-size b');") && mainJs.includes("target.closest('dialog[open]')") && sessionJs.includes('if (p.image) img.src = p.image;') && apJs.includes('CSS.escape(id)'),
+  'L4: JS edge-case guards in sms-admin, journal, main, session, and admin-panel'
+);
+
 console.log(`${checks} frontend regression checks passed`);

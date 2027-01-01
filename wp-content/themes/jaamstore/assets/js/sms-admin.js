@@ -215,7 +215,7 @@
     Object.keys(fallbacks).forEach((k) => { if (!map[k]) map[k] = fallbacks[k]; });
     Object.entries(map).forEach(([tok, src]) => {
       const fn = samplePool[src];
-      text = text.replaceAll('%' + tok + '%', fn ? fn() : src);
+      text = text.replaceAll('%' + tok + '%', () => (fn ? fn() : src));
     });
     previewEl.textContent = text;
     const len = text.length;
@@ -594,10 +594,11 @@
       const data = await api('export');
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      const objUrl = URL.createObjectURL(blob);
+      a.href = objUrl;
       a.download = 'jaam-sms-settings.json';
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
       toast('فایل پشتیبان JSON دانلود شد.');
     } catch (err) {
       toast(err.message, 'err');

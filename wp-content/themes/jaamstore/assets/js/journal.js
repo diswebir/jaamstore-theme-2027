@@ -9,7 +9,8 @@ if (body) {
   function apply(value) {
     size = Math.max(15, Math.min(22, Math.round(value)));
     body.style.fontSize = `${size}px`;
-    document.querySelector('.type-size b').textContent = size.toLocaleString('fa-IR');
+    const b = document.querySelector('.type-size b');
+    if (b) b.textContent = size.toLocaleString('fa-IR');
     for (const button of buttons) button.disabled = size === (button.dataset.delta === '1' ? 22 : 15);
   }
   apply(size);
@@ -32,6 +33,8 @@ if (form) {
     controller = new AbortController();
     const { signal } = controller;
     const url = new URL(form.action);
+    url.searchParams.delete('paged');
+    url.searchParams.delete('journal_page');
     if (input.value.trim()) url.searchParams.set('article_q', input.value.trim());
     results.setAttribute('aria-busy', 'true');
     timer = setTimeout(async () => {
