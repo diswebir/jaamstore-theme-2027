@@ -229,7 +229,7 @@ final class Integrations {
 		}
 		$order_id = absint( $payload['order_id'] ?? 0 );
 		$order    = $order_id > 0 ? wc_get_order( $order_id ) : null;
-		if ( ! ( $order instanceof \WC_Order ) || '' === $order->get_billing_phone() ) {
+		if ( ! ( $order instanceof \WC_Order ) || TopUp::is_topup_order( $order ) || '' === $order->get_billing_phone() ) {
 			return;
 		}
 		$ctx         = self::order_context( $order );

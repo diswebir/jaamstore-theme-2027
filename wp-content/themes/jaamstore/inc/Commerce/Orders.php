@@ -446,6 +446,9 @@ final class Orders {
 	}
 	/** Replace misleading success message on unpaid pending orders returning to order-received. */
 	public static function thankyou_received_text( string $text, mixed $order ): string {
+		if ( $order instanceof \WC_Order && \JaamStore\Wallet\TopUp::is_topup_order( $order ) ) {
+			return $text;
+		}
 		if ( $order instanceof \WC_Order && $order->has_status( 'pending' ) && $order->needs_payment() ) {
 			return __( 'سفارش شما ثبت شده اما هنوز پرداخت نشده است. برای نهایی شدن سفارش، پرداخت آنلاین را تکمیل کنید.', 'jaamstore' );
 		}
@@ -587,6 +590,9 @@ final class Orders {
 	}
 	/** Show buyer national ID and mobile on customer order details and thank-you screens. */
 	public static function render_order_buyer_meta( \WC_Order $order ): void {
+		if ( \JaamStore\Wallet\TopUp::is_topup_order( $order ) ) {
+			return;
+		}
 		$code   = self::normalize_national_code( (string) $order->get_meta( self::CODEMELI_META ) );
 		$mobile = self::phone( (string) $order->get_billing_phone() );
 		if ( '' === $code && '' === $mobile ) {
@@ -906,6 +912,7 @@ final class Orders {
 			$order = $id ? wc_get_order( $id ) : false;
 			if (
 				! ( $order instanceof \WC_Order ) ||
+				\JaamStore\Wallet\TopUp::is_topup_order( $order ) ||
 				( $code !== (string) $id && ! hash_equals( (string) $order->get_meta( self::META ), $code ) ) ||
 				! hash_equals( self::phone( $order->get_billing_phone() ), $mobile )
 			) {

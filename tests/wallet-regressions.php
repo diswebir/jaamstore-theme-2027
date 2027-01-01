@@ -148,4 +148,28 @@ $expect(
 	'H18: ProductAdapter, Orders::summary, and Sms\Integrations use Wallet::toman_from_wc()'
 );
 
+// High #19: exclude internal wallet top-up orders from extra WC emails, SMS customer notes, tracking API, thankyou/buyer meta, and dashboard limit.
+foreach ( array( 'cancelled_order', 'failed_order', 'customer_refunded_order', 'customer_note', 'customer_invoice' ) as $em ) {
+	$expect(
+		str_contains( $topup_src, "'{$em}'" ),
+		"H19: TopUp suppresses {$em} email for top-up orders"
+	);
+}
+$note_start = strpos( $int_src, 'function on_customer_note(' );
+$note_end   = strpos( $int_src, 'function on_low_stock(' );
+$note_body  = false !== $note_start && false !== $note_end ? substr( $int_src, $note_start, $note_end - $note_start ) : '';
+$expect(
+	str_contains( $note_body, 'TopUp::is_topup_order(' ),
+	'H19: Sms\Integrations::on_customer_note skips top-up orders'
+);
+$expect(
+	substr_count( $ord_src, 'TopUp::is_topup_order(' ) >= 4,
+	'H19: Orders skips top-up orders in thankyou text, buyer meta, actions, and REST tracking'
+);
+$cust_src = (string) file_get_contents( __DIR__ . '/../wp-content/themes/jaamstore/template-parts/service/customer.php' );
+$expect(
+	str_contains( $cust_src, 'TopUp::META_FLAG' ) && str_contains( $cust_src, 'NOT EXISTS' ),
+	'H19: account dashboard orders query excludes top-up orders via meta_query'
+);
+
 echo "{$checks} wallet regression checks passed\n";

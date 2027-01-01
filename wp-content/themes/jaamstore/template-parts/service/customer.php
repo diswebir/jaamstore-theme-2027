@@ -64,9 +64,15 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 			$raw_orders = wc_get_orders(
 				array(
 					'customer_id' => get_current_user_id(),
-					'limit'       => 15,
+					'limit'       => 5,
 					'orderby'     => 'date',
 					'order'       => 'DESC',
+					'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Exclude internal wallet top-ups from account dashboard.
+						array(
+							'key'     => JaamStore\Wallet\TopUp::META_FLAG,
+							'compare' => 'NOT EXISTS',
+						),
+					),
 				)
 			);
 			$orders     = array();

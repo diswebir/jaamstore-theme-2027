@@ -28,9 +28,14 @@ final class TopUp {
 		foreach (
 			array(
 				'new_order',
+				'cancelled_order',
+				'failed_order',
 				'customer_on_hold_order',
 				'customer_processing_order',
 				'customer_completed_order',
+				'customer_refunded_order',
+				'customer_note',
+				'customer_invoice',
 			) as $email_id
 		) {
 			add_filter( "woocommerce_email_enabled_{$email_id}", array( self::class, 'suppress_standard_emails' ), 20, 2 );
