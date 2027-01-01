@@ -7,8 +7,12 @@ const node = (tag, cls, text = '') => {
 };
 function link(url, cls, title) {
   const a = node('a', cls, title);
-  const href = new URL(url, location.href);
-  if (['http:', 'https:'].includes(href.protocol)) a.href = href;
+  try {
+    const href = new URL(url, location.href);
+    if (['http:', 'https:'].includes(href.protocol)) a.href = href;
+  } catch {
+    // Keep anchor unlinked on malformed URL.
+  }
   return a;
 }
 function cycle(items, target, step) {
@@ -177,7 +181,7 @@ function mega(nav) {
     container.hidden = shade.hidden = false;
     pages.forEach((page, i) => {
       page.hidden = i !== index;
-      rail[i].classList.toggle('chosen', i === index);
+      rail[i]?.classList.toggle('chosen', i === index);
     });
     // The menu is its own vertical scroller. Never carry one category's scroll offset
     // into another category (or a fresh open), where it looks like the panel jumped.
@@ -235,9 +239,9 @@ function mega(nav) {
     e.preventDefault();
     if (t.closest('.nav-row')) {
       if (!vertical) cycle([...nav.querySelectorAll('.nav-row a,.nav-row button')], t, left ? 1 : -1);
-      else if (triggers.includes(t)) {
+      else if (down && triggers.includes(t)) {
         show(t);
-        rail[t.dataset.group].focus();
+        rail[Number(t.dataset.group)]?.focus();
       }
     } else if (t.closest('.mega-rail')) {
       if (vertical) {
@@ -281,7 +285,7 @@ function counters() {
   try {
     const user = document.querySelector('#jaam-api')?.dataset.user;
     const owner = localStorage.getItem('jaam-store-owner');
-    state = window.jaam?.data ?? (user && owner && owner !== user ? null : JSON.parse(localStorage.getItem('jaam-store-v1')));
+    state = window.jaam?.data ?? (user && owner !== user ? null : JSON.parse(localStorage.getItem('jaam-store-v1')));
   } catch {
     state = window.jaam?.data;
   }

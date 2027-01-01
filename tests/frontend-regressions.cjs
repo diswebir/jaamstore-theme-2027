@@ -84,4 +84,11 @@ expect(
   'M28: orders.js has non-HTTPS clipboard fallback and order-admin.js preserves original button label on rapid clicks'
 );
 
+// Medium #29: navigation.js & store.js guard URL parsing, rail indices, ArrowDown trigger, and cache owner without leaking guest state.
+const navJs = read('assets/js/navigation.js');
+expect(
+  navJs.includes('try {') && navJs.includes('rail[i]?.classList') && navJs.includes('rail[Number(t.dataset.group)]?.focus()') && navJs.includes('else if (down && triggers.includes(t))') && navJs.includes('user && owner !== user') && storeJs.includes('user && owner !== user'),
+  'M29: navigation.js guards new URL/rail indices/ArrowDown and both navigation.js & store.js check user && owner !== user'
+);
+
 console.log(`${checks} frontend regression checks passed`);

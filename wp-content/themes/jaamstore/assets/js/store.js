@@ -5,7 +5,7 @@ function state() {
   if (window.jaam?.data) return window.jaam.data;
   const user = document.querySelector('#jaam-api')?.dataset.user;
   const owner = localStorage.getItem('jaam-store-owner');
-  if (user && owner && owner !== user) return { favorites: [], compare: [], cart: [] };
+  if (user && owner !== user) return { favorites: [], compare: [], cart: [] };
   const data = JSON.parse(localStorage.getItem(key) || '{}');
   if (!data || Array.isArray(data) || typeof data !== 'object') throw Error();
   for (const field of ['favorites', 'compare', 'cart']) if (!Array.isArray(data[field])) data[field] = [];
