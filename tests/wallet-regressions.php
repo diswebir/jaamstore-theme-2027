@@ -255,4 +255,11 @@ $expect(
 	'M7: PersianDate::filter_date_i18n leaves RFC/ISO/timezone-token formats untouched'
 );
 
+// Medium #8: uninstall.php unschedules all theme crons and explicitly documents retention of financial wallet tables/secret.
+$unin_src = (string) file_get_contents( $theme . '/../uninstall.php' );
+$expect(
+	str_contains( $unin_src, 'jaam_wallet_reconcile' ) && str_contains( $unin_src, 'jaam_sms_poll_dlr' ) && str_contains( $unin_src, 'JAAM_DELETE_FINANCIAL_DATA' ),
+	'M8: uninstall.php unschedules all theme crons and guards/documents financial ledger retention'
+);
+
 echo "{$checks} wallet regression checks passed\n";
