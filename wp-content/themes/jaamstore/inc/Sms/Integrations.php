@@ -107,11 +107,8 @@ final class Integrations {
 		}
 	}
 
-	/** Disable email lost-password guard when SMS login replaces email authentication. */
+	/** Keep LostPasswordGuard active even when SMS login hides the WC lost-password endpoint (wp-login.php stays reachable). */
 	public static function filter_lost_password_guard( bool $enabled ): bool {
-		if ( Settings::sms_login_active() && ! empty( Settings::section( 'auth' )['hide_lost_password'] ) ) {
-			return false;
-		}
 		return $enabled;
 	}
 

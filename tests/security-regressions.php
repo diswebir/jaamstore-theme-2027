@@ -235,4 +235,27 @@ $expect(
 	'C2: Orders inquiry customer save checks Integrations::is_phone_claimed_by_other()'
 );
 
+// High #4: LostPasswordGuard must remain enabled even when SMS login hides WC lost-password endpoint.
+$GLOBALS['jaam_options'][ \JaamStore\Sms\Settings::OPTION_KEY ] = array(
+	'auth'     => array(
+		'enabled'            => true,
+		'hide_lost_password' => true,
+	),
+	'gateway'  => array(
+		'enabled'     => true,
+		'provider'    => 'webhook',
+		'webhook_url' => 'https://example.test/hook',
+	),
+	'patterns' => array(
+		'otp_login' => array(
+			'mode' => 'pattern',
+			'code' => 'abc123',
+		),
+	),
+);
+$expect(
+	true === \JaamStore\Sms\Integrations::filter_lost_password_guard( true ),
+	'H4: filter_lost_password_guard keeps LostPasswordGuard enabled to block wp-login.php enumeration'
+);
+
 echo "{$checks} security regression checks passed\n";
