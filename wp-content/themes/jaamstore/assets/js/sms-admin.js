@@ -156,6 +156,12 @@
   });
 
   const clearKeyBtn = document.getElementById('jsms-btn-clear-key');
+  const apiKeyInp = document.getElementById('jsms-api-key');
+  if (apiKeyInp) {
+    apiKeyInp.addEventListener('input', () => {
+      if (apiKeyInp.value.trim()) apiKeyAction = '';
+    });
+  }
   if (clearKeyBtn) {
     clearKeyBtn.addEventListener('click', () => {
       apiKeyAction = 'clear';
@@ -389,6 +395,7 @@
         password: document.getElementById('jsms-login-pass').value,
       }));
       document.getElementById('jsms-login-pass').value = '';
+      apiKeyAction = '';
       const keyNote = document.getElementById('jsms-api-key-note');
       if (keyNote) keyNote.textContent = 'کلید API به‌صورت امن ذخیره شده است.';
       const clr = document.getElementById('jsms-btn-clear-key');

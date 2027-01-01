@@ -1,0 +1,28 @@
+// Standalone regression checks for Frontend JS defects tracked in newbugs.md.
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const theme = path.join(__dirname, '../wp-content/themes/jaamstore');
+const read = (rel) => fs.readFileSync(path.join(theme, rel), 'utf8');
+
+let checks = 0;
+const expect = (cond, msg) => {
+  checks++;
+  assert.ok(cond, `FAIL: ${msg}`);
+};
+
+// High #28: sms-admin.js resets apiKeyAction on new input / login_token, and SmsPage prioritizes non-empty api_key over clear.
+const smsAdminJs = read('assets/js/sms-admin.js');
+const smsPagePhp = read('inc/Sms/Admin/SmsPage.php');
+expect(
+  smsAdminJs.includes("apiKeyAction = ''") && /jsms-api-key['"]\)[\s\S]{0,220}apiKeyAction = ''/.test(smsAdminJs),
+  'H28: sms-admin.js clears apiKeyAction on #jsms-api-key input'
+);
+expect(
+  smsAdminJs.includes("api('login_token'") && smsPagePhp.indexOf("if ( '' !== $new_token )") < smsPagePhp.indexOf("elseif ( 'clear' === $api_key_action )"),
+  'H28: SmsPage prioritizes non-empty api_key over stale api_key_action=clear'
+);
+
+console.log(`${checks} frontend regression checks passed`);

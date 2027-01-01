@@ -102,12 +102,12 @@ final class SmsPage {
 			}
 			$api_key_action = isset( $decoded['api_key_action'] ) && is_string( $decoded['api_key_action'] ) ? $decoded['api_key_action'] : '';
 			$new_token      = isset( $decoded['api_key'] ) && is_string( $decoded['api_key'] ) ? trim( $decoded['api_key'] ) : '';
-			if ( 'clear' === $api_key_action ) {
-				Schema::set_api_key( '' );
-				Schema::log_audit( 'api_key_cleared', 'حذف کلید API درگاه پیامک' );
-			} elseif ( '' !== $new_token ) {
+			if ( '' !== $new_token ) {
 				Schema::set_api_key( $new_token );
 				Schema::log_audit( 'api_key_updated', 'به‌روزرسانی کلید API درگاه پیامک' );
+			} elseif ( 'clear' === $api_key_action ) {
+				Schema::set_api_key( '' );
+				Schema::log_audit( 'api_key_cleared', 'حذف کلید API درگاه پیامک' );
 			}
 			unset( $decoded['api_key'], $decoded['api_key_action'] );
 			$saved = Settings::save( $decoded, 'settings_saved' );
