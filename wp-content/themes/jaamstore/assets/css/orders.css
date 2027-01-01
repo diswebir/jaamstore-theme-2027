@@ -45,7 +45,7 @@
   background: #e8eaf0;
   color: var(--secondary);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
   justify-content: center;
   flex: none;
   font-variant-numeric: tabular-nums;
@@ -78,7 +78,7 @@
   background: var(--light);
   color: var(--text);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.75;
   display: flex;
   flex-wrap: wrap;
@@ -229,7 +229,7 @@
   align-items: center;
   gap: 5px;
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text);
   background: var(--light);
   padding: 2px 8px;
@@ -313,7 +313,7 @@
   padding: 0 9px;
   border-radius: 8px;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--secondary);
   white-space: nowrap;
 }
@@ -445,14 +445,14 @@
 }
 .cost-line b {
   color: var(--ink);
-  font-weight: 750;
+  font-weight: 800;
   flex: none;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .cost-line.is-save {
   color: var(--green);
-  font-weight: 750;
+  font-weight: 800;
 }
 .cost-line.is-save b {
   color: var(--green);
@@ -481,7 +481,7 @@
 }
 .total-box small {
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--secondary);
 }
 .total-empty {
@@ -501,7 +501,7 @@
   min-height: 48px;
   border-radius: 13px;
   font-size: 14.5px;
-  font-weight: 850;
+  font-weight: 800;
   gap: 8px;
 }
 .back-cart {
@@ -527,7 +527,7 @@
 }
 .form-panel h2 {
   font-size: 18px;
-  font-weight: 850;
+  font-weight: 800;
   margin-bottom: 18px;
 }
 .order-page .woocommerce-checkout {
@@ -599,7 +599,7 @@
   background: white;
   line-height: 1.7;
   outline: 0;
-  font-weight: 450;
+  font-weight: 500;
   color: var(--ink);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -665,7 +665,7 @@
   align-items: center;
   gap: 7px;
   font-size: 14px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
   margin: 0 0 14px;
   padding-bottom: 9px;
@@ -681,7 +681,7 @@
   gap: 6px;
   font-size: 13.5px;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 700;
 }
 .form-panel label .req {
   display: inline;
@@ -706,7 +706,7 @@
   min-height: 48px;
   border-radius: 13px;
   font-size: 14.5px;
-  font-weight: 850;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -723,7 +723,7 @@
   border: 1px solid #f4ccd2;
   border-radius: 11px;
   padding: 10px 13px;
-  font-weight: 650;
+  font-weight: 700;
   margin: 0 0 14px;
 }
 .form-error[hidden] {
@@ -756,7 +756,7 @@
 .checkout-auth-head h2 {
   margin: 0 0 5px;
   font-size: 17.5px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
 }
 .checkout-auth-head p {
@@ -992,7 +992,7 @@
 }
 .tracking-title h1 {
   font-size: 25px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .tracking-area .button {
   display: inline-flex;
@@ -1002,7 +1002,7 @@
   width: 100%;
   min-height: 48px;
   margin-top: 22px;
-  font-weight: 750;
+  font-weight: 800;
   transition:
     background-color 180ms ease,
     transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -1040,7 +1040,7 @@
 .account-intro h1 {
   margin: 0;
   font-size: 23px;
-  font-weight: 850;
+  font-weight: 800;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -1211,7 +1211,7 @@
 .account-woo .woocommerce-MyAccount-content .account-orders-head h2 {
   margin: 0;
   font-size: 16.5px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .account-orders-head .all-link {
   display: inline-flex;
@@ -1331,7 +1331,7 @@
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
   font-size: 18px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .account-woo form.woocommerce-form {
   display: flex;
@@ -1353,7 +1353,7 @@
 }
 .account-woo form label {
   font-size: 13.5px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text);
   line-height: 1.6;
 }
@@ -1577,7 +1577,7 @@
 .account-woo .woocommerce-MyAccount-content h2 {
   margin: 22px 0 12px;
   font-size: 17px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .account-woo .woocommerce-MyAccount-content h2:first-child,
 .account-woo .woocommerce-MyAccount-content > section:first-of-type h2 {
@@ -1627,7 +1627,7 @@
 .account-woo .woocommerce-order-details__title {
   margin: 0 0 12px;
   font-size: 16.5px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
 }
 .account-woo .woocommerce-table--order-details {
@@ -1730,15 +1730,15 @@
 }
 .account-woo .woocommerce-table--order-details tfoot tr:last-child th {
   color: var(--ink);
-  font-weight: 850;
+  font-weight: 800;
   font-size: 14px;
 }
 .account-woo .woocommerce-table--order-details tfoot tr:last-child td {
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .account-woo .woocommerce-table--order-details tfoot tr:last-child .woocommerce-Price-amount {
-  font-weight: 850;
+  font-weight: 800;
 }
 .account-woo .shop_table {
   width: 100%;
@@ -1773,7 +1773,7 @@
 }
 .account-woo .shop_table tfoot tr:last-child :is(th, td) {
   background: #fafbfc;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
   border-bottom: 0;
 }
@@ -2204,10 +2204,10 @@
 .order-page .form-panel :is(input,textarea,select){border:1px solid #dadce2;padding:10px 13px;border-radius:11px;width:100%;min-height:46px;background:#fff;transition:border-color 160ms ease,box-shadow 160ms ease}
 .order-page .form-panel :is(input,textarea,select):focus-visible{outline:0;border-color:#936d00;box-shadow:0 0 0 3px #ffda2033}
 .order-page textarea{min-height:108px}
-.order-page .form-panel > button.button{width:100%;min-height:48px;border-radius:13px;font-weight:850;gap:8px}
+.order-page .form-panel > button.button{width:100%;min-height:48px;border-radius:13px;font-weight:800;gap:8px}
 .order-page .success-box > svg{color:var(--green)}
 .order-page .success-box .code-box{border:1px solid var(--line);border-radius:12px;background:#f6f7fa}
-.order-page .success-box .code-box button{width:auto;padding-inline:12px;font-size:12.5px;font-weight:750}
+.order-page .success-box .code-box button{width:auto;padding-inline:12px;font-size:12.5px;font-weight:800}
 @media (max-width: 650px) {
   .success-meta {
     grid-template-columns: 1fr;
@@ -2340,7 +2340,7 @@
   padding-bottom: 10px;
   border-bottom: 1px solid #eef0f4;
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
 }
 .jaam-wc-checkout #ship-to-different-address {
@@ -2397,7 +2397,7 @@
 }
 .jaam-wc-checkout .form-row label {
   font-size: 13.5px;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--text);
   line-height: 1.5;
 }
@@ -2472,8 +2472,6 @@
 .jaam-wc-checkout .select2-container--default .select2-selection--single .select2-selection__arrow {
   height: 44px;
   inset-inline-end: 8px;
-  left: 8px;
-  right: auto;
 }
 .select2-dropdown {
   border: 1px solid #dadce2;
@@ -2568,7 +2566,7 @@
 }
 .jaam-wc-checkout .woocommerce-checkout-review-order-table td.product-name {
   color: var(--ink);
-  font-weight: 650;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 .jaam-wc-checkout .woocommerce-checkout-review-order-table .product-quantity {
@@ -2587,7 +2585,7 @@
 .jaam-wc-checkout .woocommerce-checkout-review-order-table td.product-total,
 .jaam-wc-checkout .woocommerce-checkout-review-order-table tfoot tr:not(.woocommerce-shipping-totals) td {
   text-align: end;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -2617,7 +2615,7 @@
 .jaam-wc-checkout .woocommerce-checkout-review-order-table tfoot th {
   padding: 0;
   text-align: right;
-  font-weight: 650;
+  font-weight: 700;
   color: var(--secondary);
 }
 .jaam-wc-checkout .woocommerce-checkout-review-order-table tfoot td {
@@ -2641,7 +2639,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
   text-align: right;
 }
@@ -2709,7 +2707,7 @@
   cursor: pointer;
   text-align: right;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.55;
   color: var(--ink);
   white-space: normal;
@@ -2755,7 +2753,7 @@
 }
 .jaam-wc-checkout .woocommerce-checkout-review-order-table tr.order-total th {
   font-size: 13.5px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
 }
 .jaam-wc-checkout .woocommerce-checkout-review-order-table tr.order-total td {
@@ -2801,7 +2799,7 @@
   padding: 12px 14px;
   cursor: pointer;
   font-size: 13.5px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--ink);
   position: relative;
 }
@@ -2871,7 +2869,7 @@
   background: var(--yellow);
   color: var(--ink);
   font-size: 15px;
-  font-weight: 850;
+  font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2959,7 +2957,7 @@
 }
 .jaam-wc-checkout.is-endpoint .woocommerce-order-overview li strong {
   font-size: 14.5px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -2976,7 +2974,7 @@
 }
 .jaam-wc-checkout.is-endpoint .code-box bdi {
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
   user-select: all;
 }
@@ -2985,7 +2983,7 @@
   height: 36px;
   padding: 0 14px;
   font-size: 12.5px;
-  font-weight: 750;
+  font-weight: 800;
   border-radius: 9px;
   border: 1px solid #dadce2;
   background: #fff;
@@ -3006,7 +3004,7 @@
   padding-bottom: 10px;
   border-bottom: 1px solid #eef0f4;
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
 }
 .jaam-wc-checkout.is-endpoint .shop_table {
@@ -3075,7 +3073,7 @@
   padding: 0 22px;
   border-radius: 12px;
   font-size: 13.5px;
-  font-weight: 850;
+  font-weight: 800;
   white-space: nowrap;
 }
 .jaam-thankyou-actions {
@@ -3279,7 +3277,7 @@
 }
 .jaam-postal-code {
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;

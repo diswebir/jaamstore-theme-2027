@@ -234,7 +234,7 @@
   font-size: 1.32em;
   color: #141519;
   margin: 32px 0 17px;
-  font-weight: 850;
+  font-weight: 800;
   line-height: 1.85;
 }
 .article-end {
@@ -287,7 +287,7 @@
 .service-navigation a[aria-current='page'] {
   background: var(--yellow);
   color: var(--ink);
-  font-weight: 750;
+  font-weight: 800;
 }
 .service-main {
   min-width: 0;
@@ -439,7 +439,7 @@
 }
 .contact-card-value {
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
   overflow-wrap: anywhere;
   max-width: 100%;
@@ -482,7 +482,7 @@
   border-radius: 0 0 var(--radius) var(--radius);
 }
 .contact-alt-link bdi {
-  font-weight: 750;
+  font-weight: 800;
   color: var(--ink);
 }
 .contact-meta-pills {
@@ -584,7 +584,7 @@
 }
 .contact-socials-section > h2 {
   font-size: 18px;
-  font-weight: 850;
+  font-weight: 800;
   margin-bottom: 14px;
 }
 .contact-socials {

@@ -248,7 +248,7 @@
   gap: 9px;
 }
 .jw-pending-banner strong {
-  font-weight: 850;
+  font-weight: 800;
   color: #4f3c00;
 }
 .jw-pending-link {
@@ -284,7 +284,7 @@
   padding: 8px 14px;
   border-radius: 10px;
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--secondary);
   white-space: nowrap;
   flex: 1;
@@ -295,7 +295,7 @@
 .jw-tab[aria-selected='true'] {
   background: #fff;
   color: var(--ink);
-  font-weight: 850;
+  font-weight: 800;
   box-shadow: 0 2px 8px rgba(24, 25, 29, 0.08);
 }
 .jw-tab-dot {
@@ -323,7 +323,7 @@
 .jw-panel-head h2 {
   margin: 0;
   font-size: 15px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
   display: inline-flex;
   align-items: center;
@@ -339,7 +339,7 @@
   align-items: center;
   gap: 4px;
   font-size: 12.5px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--secondary);
 }
 .jw-link-more:hover {
@@ -446,7 +446,7 @@
 .jw-words {
   min-height: 20px;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--green);
 }
 .jw-words.is-error {
@@ -507,7 +507,7 @@
   border-radius: 7px;
   padding: 2px 8px;
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--secondary);
 }
 .jw-gw-warn {
@@ -553,7 +553,7 @@
 }
 .jw-bank-name {
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
 }
 .jw-bank-radio {
@@ -737,7 +737,7 @@
   border: 1px solid #efd87a;
   color: #6b5200;
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .jw-timeline {
   display: grid;
@@ -753,7 +753,7 @@
   background: var(--light);
   border: 1px solid var(--line);
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--secondary);
 }
 .jw-tl-num {
@@ -812,7 +812,7 @@
 .jw-dl-grid dd {
   margin: 0;
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--ink);
 }
 .jw-lock-receipt {
@@ -866,7 +866,7 @@
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 800;
   border: 1px solid var(--line);
   background: #fff;
   color: var(--secondary);
@@ -992,7 +992,7 @@
 }
 .account-cards a.account-wallet-card small {
   color: var(--yellow);
-  font-weight: 850;
+  font-weight: 800;
   font-size: 13px;
 }
 .account-cards a.account-wallet-card .account-card-arrow {

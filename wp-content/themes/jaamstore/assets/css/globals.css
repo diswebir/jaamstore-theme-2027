@@ -130,7 +130,7 @@ strong,
 h1,
 h2,
 h3 {
-  font-weight: 750;
+  font-weight: 800;
 }
 h1,
 h2,
@@ -194,7 +194,7 @@ main {
   gap: 13px;
   min-height: 46px;
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 800;
   white-space: nowrap;
 }
 .button.dark {
@@ -302,7 +302,7 @@ main {
 .count {
   font-size: 14px;
   color: var(--secondary);
-  font-weight: 550;
+  font-weight: 600;
   white-space: nowrap;
 }
 .section-heading {
@@ -470,7 +470,7 @@ main {
 .success-box h1,
 .licenses-card h2 {
   font-size: 22px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .empty-state p,
 .success-box p,
@@ -518,7 +518,7 @@ main {
 }
 .modal-title h2 {
   font-size: 18px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .modal-title button {
   margin-inline-end: -6px;
@@ -775,7 +775,7 @@ html:has(dialog.modal[open]), body:has(dialog.modal[open]) { overflow: hidden; }
 .admin-bar .mega-menu { max-height: calc(100dvh - 214px - var(--jaam-bar)); }
 .admin-bar dialog.modal { top: var(--jaam-bar); max-height: calc(90dvh - var(--jaam-bar)); }
 .jaam-entry { line-height: 2; overflow-wrap: anywhere; }
-.jaam-entry :is(h2,h3,h4) { font-weight: 750; line-height: 1.6; margin-block: 1.5em .5em; }
+.jaam-entry :is(h2,h3,h4) { font-weight: 800; line-height: 1.6; margin-block: 1.5em .5em; }
 .jaam-entry h2 { font-size: 1.5em; }
 .jaam-entry h3 { font-size: 1.25em; }
 .jaam-entry :is(p,ul,ol,figure,table,blockquote) { margin-block: 1em; }
@@ -861,7 +861,7 @@ html:has(dialog.modal[open]), body:has(dialog.modal[open]) { overflow: hidden; }
   background: var(--yellow);
   color: var(--ink);
   font-size: 14.5px;
-  font-weight: 850;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex: none;

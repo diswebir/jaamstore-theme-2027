@@ -66,7 +66,7 @@
 }
 .hero-copy h1 {
   font-size: clamp(32px, 3.15vw, 48px);
-  font-weight: 950;
+  font-weight: 900;
   line-height: 1.5;
   letter-spacing: -1.1px;
   white-space: nowrap;
@@ -310,7 +310,7 @@
   gap: 10px;
   line-height: 1.6;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 700;
   padding: 7px 13px;
   background: #ffffffd9;
   border-radius: 10px;
@@ -361,7 +361,7 @@
   font-size: 14px;
   line-height: 1.8;
   text-align: center;
-  font-weight: 650;
+  font-weight: 700;
   color: #22242a;
   white-space: nowrap;
   max-width: 100%;
@@ -592,7 +592,7 @@
   color: var(--ink);
   font-size: 15.5px;
   line-height: 1.85;
-  font-weight: 750;
+  font-weight: 800;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -661,13 +661,13 @@
   line-height: 1.7;
   white-space: nowrap;
   font-size: 18px;
-  font-weight: 850;
+  font-weight: 800;
   letter-spacing: -0.4px;
   font-variant-numeric: tabular-nums;
 }
 .money b {
   font-size: 18px;
-  font-weight: 850;
+  font-weight: 800;
   letter-spacing: -0.4px;
 }
 .money small {
@@ -735,7 +735,7 @@
   align-items: center;
   gap: 5px;
   font-size: 12.5px;
-  font-weight: 750;
+  font-weight: 800;
   line-height: 1.4;
 }
 .card-status.is-inquiry {
@@ -1076,7 +1076,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 10.5px;
-  font-weight: 750;
+  font-weight: 800;
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(24, 25, 29, 0.06);
 }
@@ -1261,7 +1261,7 @@
   background: #e13c53;
   color: #fff;
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 800;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
@@ -1303,7 +1303,7 @@
 }
 .product-card.card-style-dark .card-dark-specs span {
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 700;
   color: #c2c7d4;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1423,7 +1423,7 @@
 }
 .product-card.card-style-ticket .card-ticket-off {
   font-size: 10.5px;
-  font-weight: 850;
+  font-weight: 800;
   color: #fff;
   background: #d9384e;
   padding: 1px 7px;
@@ -1433,7 +1433,7 @@
 }
 .product-card.card-style-ticket .card-ticket-status {
   font-size: 10.5px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--green);
   white-space: nowrap;
   flex: none;
@@ -1507,7 +1507,7 @@
 }
 .product-card.card-style-ticket .card-ticket-cell small {
   font-size: 10px;
-  font-weight: 550;
+  font-weight: 600;
   color: var(--secondary);
   line-height: 1.4;
 }
@@ -1558,7 +1558,7 @@
   padding: 0 13px;
   border-radius: 10px;
   font-size: 12.5px;
-  font-weight: 850;
+  font-weight: 800;
   white-space: nowrap;
   background: var(--yellow);
   color: var(--ink);
@@ -1573,7 +1573,7 @@
   background: #dff5e9;
   border: 1px solid #a5dfc0;
   color: #0e6045;
-  font-weight: 850;
+  font-weight: 800;
 }
 
 /* Design 7 — Floating Tray & Recessed Deck (.card-style-tray) */
@@ -1624,7 +1624,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 10.5px;
-  font-weight: 750;
+  font-weight: 800;
   color: var(--green);
   background: #eaf7f1;
   white-space: nowrap;
@@ -1730,7 +1730,7 @@
 }
 .product-card.card-style-tray .card-tray-off {
   font-size: 10.5px;
-  font-weight: 850;
+  font-weight: 800;
   padding: 1px 6px;
   border-radius: 6px;
   background: #d9384e;
@@ -2124,7 +2124,7 @@
 .inquiry {
   font-size: 14px;
   color: var(--secondary);
-  font-weight: 650;
+  font-weight: 700;
 }
 /* Home lower sections */
 .decision-links,
@@ -2370,7 +2370,7 @@
   height: 140px;
 }
 .family-heading h2 {
-  font-weight: 850;
+  font-weight: 800;
 }
 .family-heading span {
   font-size: 14px;
@@ -3429,7 +3429,7 @@
 }
 .offers-pct-mark {
   font-size: 56px;
-  font-weight: 950;
+  font-weight: 900;
   line-height: 1;
   color: var(--yellow);
   letter-spacing: -2px;
@@ -3438,7 +3438,7 @@
 }
 .offers-copy h2 {
   font-size: 24px;
-  font-weight: 950;
+  font-weight: 900;
   line-height: 1.35;
   color: #fff;
   margin: 0;
@@ -3473,7 +3473,7 @@
   display: grid;
   place-items: center;
   font-size: 16px;
-  font-weight: 850;
+  font-weight: 800;
 }
 .offers-timer i {
   color: var(--yellow);
@@ -3492,7 +3492,7 @@
   background: var(--yellow);
   color: #16171b;
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 800;
   white-space: nowrap;
   transition:
     background-color 180ms ease,
@@ -3652,7 +3652,7 @@
   background: #d9384e;
   color: #fff;
   font-size: 11.5px;
-  font-weight: 850;
+  font-weight: 800;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
@@ -3805,7 +3805,7 @@
 }
 .offer-status {
   font-size: 12.5px;
-  font-weight: 750;
+  font-weight: 800;
   line-height: 1.5;
 }
 .offer-status.is-inquiry {
@@ -3845,7 +3845,7 @@
 .offer-cart.added {
   background: #e7f6f0;
   color: var(--green);
-  font-weight: 850;
+  font-weight: 800;
 }
 @media (max-width: 959px) {
   .offers-section {

@@ -148,4 +148,19 @@ expect(
   'L3: fixes single-product printf/swatch/img guards, archive aria-label escaping, shop crumb title, and offer countdown validation'
 );
 
+// Low #5 (CSS polish): dvh in admin modals/panels, no redundant left/right beside inset-inline-end in orders.css, standard 100-step font weights across theme CSS.
+const adminPanelCss = read('assets/css/admin-panel.css');
+const agCss = read('assets/css/attribute-groups.css');
+const waCss = read('assets/css/wallet-admin.css');
+expect(
+  adminPanelCss.includes('78dvh') && agCss.includes('58dvh') && waCss.includes('70dvh') && !/inset-inline-end:\s*8px;\s*left:\s*8px;/.test(ordersCss),
+  'L5: uses dvh in admin panels and removes redundant physical left/right in orders.css'
+);
+for (const file of ['admin-panel.css','compare.css','content.css','editor-style.css','globals.css','navigation.css','orders.css','shop.css','sms-auth.css','storefront.css','wallet.css']) {
+  expect(
+    !/font-weight:\s*(450|550|650|750|850|950)\b/.test(read(`assets/css/${file}`)),
+    `L5: ${file} uses standard 100-step font-weight values`
+  );
+}
+
 console.log(`${checks} template/css regression checks passed`);
