@@ -1,127 +1,497 @@
-.jaam-otp-card {
-  max-width: 440px;
-  margin: 0 auto;
-  padding: 26px 24px;
-  background: #fff;
-  border: 1px solid #e4e7ee;
-  border-radius: 20px;
-  box-shadow: 0 12px 32px rgba(24, 25, 29, .06);
-}
-.jaam-otp-card h2 {
-  margin: 0 0 8px;
-  font-size: 19px;
-  font-weight: 800;
-  color: #18191d;
-  text-align: center;
-}
-.jaam-otp-lead {
-  margin: 0 0 20px;
-  font-size: 13.5px;
-  line-height: 1.75;
-  color: #64748b;
-  text-align: center;
-}
-.jaam-otp-phone-label {
-  display: inline-block;
-  margin-inline-start: 6px;
-  color: #18191d;
-  font-weight: 800;
-}
-.jaam-otp-form {
+/* Production OTP Login Styles: Style 5 (Dynamic Island) & Style 3 (Obsidian Titanium) */
+.jaam-otp-wrap {
+  --jo-gold: #ffda20;
+  --jo-gold-hover: #ffe34d;
+  --jo-ink: #111318;
+  --jo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --jo-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --jo-mono: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
   display: grid;
-  gap: 14px;
+  place-items: center;
+  padding: 20px 10px 28px;
 }
-.jaam-otp-field {
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #233042;
+.jaam-otp-wrap [hidden] { display: none !important; }
+.jaam-otp-wrap * { box-sizing: border-box; }
+
+@keyframes jo-step-in {
+  0% { opacity: 0; transform: translateY(12px) scale(0.975); filter: blur(3px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
-.jaam-otp-field input {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 1.5px solid #d5dbe5;
-  border-radius: 12px;
-  background: #fafbfd;
-  color: #18191d;
-  font-size: 15px;
-  box-sizing: border-box;
-  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+@keyframes jo-pop {
+  0% { transform: scale(0.84); }
+  60% { transform: scale(1.09); }
+  100% { transform: scale(1); }
 }
-.jaam-otp-field input:focus {
-  outline: 0;
-  background: #fff;
-  border-color: #eab308;
-  box-shadow: 0 0 0 3px rgba(255, 218, 32, .28);
+@keyframes jo-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-9px); }
+  36% { transform: translateX(8px); }
+  54% { transform: translateX(-5px); }
+  72% { transform: translateX(4px); }
 }
-.jaam-otp-code-input {
-  text-align: center;
-  font-size: 24px !important;
-  font-weight: 800;
-  letter-spacing: 0.4em;
-  font-variant-numeric: tabular-nums;
+@keyframes jo-shimmer {
+  0% { transform: translateX(130%); }
+  100% { transform: translateX(-130%); }
 }
-.jaam-otp-hp {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+@keyframes jo-spin { to { transform: rotate(360deg); } }
+@keyframes jo-draw { to { stroke-dashoffset: 0; } }
+@keyframes jo-confetti {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.35); }
 }
-.jaam-otp-submit {
-  width: 100%;
-  min-height: 48px;
+@keyframes jo-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .65; transform: scale(0.9); }
+}
+
+.jo-step { animation: jo-step-in 320ms var(--jo-ease) both; }
+.jaam-otp-shell.is-shaking { animation: jo-shake 420ms var(--jo-ease); }
+.jo-otp-cell.is-popping { animation: jo-pop 240ms var(--jo-spring); }
+
+/* Shared form internals */
+.jo-head { text-align: center; display: grid; justify-items: center; gap: 7px; margin-bottom: 18px; }
+.jo-head h2 { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.4; }
+.jo-head p { margin: 0; font-size: 13px; line-height: 1.7; max-width: 320px; }
+.jo-form { display: grid; gap: 14px; }
+.jo-field { display: grid; gap: 6px; margin: 0; }
+.jo-label { font-size: 12px; font-weight: 700; }
+.jo-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.jo-phone-label { font-weight: 800; margin-inline-start: 4px; }
+
+.jo-otp-grid {
+  display: flex;
   justify-content: center;
+  gap: clamp(5px, 1.8vw, 9px);
+  direction: ltr;
+}
+.jo-otp-cell {
+  flex: 1 1 0;
+  min-width: 34px;
+  max-width: 54px;
+  height: 58px;
+  padding: 0;
+  text-align: center;
+  font-size: clamp(19px, 4.5vw, 24px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  outline: 0;
+  transition: border-color 160ms var(--jo-ease), background-color 160ms var(--jo-ease), box-shadow 160ms var(--jo-ease), transform 180ms var(--jo-spring);
+}
+
+.jo-submit {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   font-size: 15px;
-  font-weight: 800;
-  border-radius: 12px;
+  font-weight: 900;
   cursor: pointer;
+  transition: transform 130ms var(--jo-ease), background-color 160ms var(--jo-ease), filter 160ms var(--jo-ease);
 }
-.jaam-otp-submit:disabled {
-  opacity: .65;
-  cursor: progress;
+.jo-submit:active { transform: scale(0.97); }
+.jo-submit:disabled { opacity: .75; cursor: progress; }
+.jo-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 52%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .45), transparent);
+  transform: translateX(140%);
+  pointer-events: none;
 }
-.jaam-otp-error {
+.jo-shimmer:hover:not(:disabled)::after { animation: jo-shimmer 760ms var(--jo-ease); }
+.jo-spinner {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2.4px solid currentColor;
+  border-inline-start-color: transparent;
+  animation: jo-spin 650ms linear infinite;
+}
+
+.jo-error {
   margin: 0;
   padding: 9px 12px;
-  border-radius: 10px;
-  background: #fff1f2;
-  border: 1px solid #fecdd3;
-  color: #be123c;
+  border-radius: 12px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
+  text-align: center;
 }
-.jaam-otp-actions {
+.jo-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   flex-wrap: wrap;
-  gap: 8px;
   font-size: 12.5px;
 }
-.jaam-otp-link {
+.jo-link, .jo-timer-btn, .jo-voice-btn {
   background: none;
   border: 0;
-  padding: 4px 2px;
-  color: #334155;
+  padding: 5px 4px;
   font-weight: 700;
+  font-size: 12.5px;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
-.jaam-otp-link:disabled {
-  color: #94a3b8;
-  text-decoration: none;
-  cursor: default;
+.jo-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.jo-timer-btn { font-variant-numeric: tabular-nums; }
+.jo-timer-btn:disabled { cursor: default; opacity: .82; }
+.jo-ring { width: 20px; height: 20px; transform: rotate(-90deg); flex: none; }
+.jo-ring .track { fill: none; stroke: currentColor; opacity: .2; stroke-width: 2.6; }
+.jo-ring .arc { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: stroke-dashoffset 880ms linear; }
+.jo-voice-btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  font-size: 12.5px;
 }
-.jaam-otp-card [hidden] {
-  display: none !important;
+
+/* Success burst */
+.jo-done { text-align: center; padding: 14px 0 8px; }
+.jo-check-burst { position: relative; width: 76px; height: 76px; margin: 0 auto 14px; display: grid; place-items: center; }
+.jo-check-circle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, .14);
+  border: 2.5px solid #10b981;
+  color: #10b981;
+  display: grid;
+  place-items: center;
 }
+.jo-check-circle svg path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: jo-draw 520ms 90ms var(--jo-ease) forwards; }
+.jo-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--c);
+  animation: jo-confetti 880ms var(--jo-ease) forwards;
+}
+
+/* =====================================================================
+   STYLE 5: DYNAMIC ISLAND SUPER-APP (.is-island)
+   ===================================================================== */
+.jaam-otp-wrap.is-island {
+  border-radius: 28px;
+  background: radial-gradient(circle at 80% 10%, rgba(255, 218, 32, .22), transparent 46%), radial-gradient(circle at 15% 88%, rgba(244, 240, 226, .9), transparent 55%);
+}
+.jaam-otp-shell.is-island {
+  width: min(404px, 100%);
+  border-radius: 40px;
+  border: 6px solid #17191f;
+  background: #fff;
+  box-shadow: 0 30px 68px rgba(24, 25, 29, .18), inset 0 0 0 1px rgba(255, 255, 255, .85);
+}
+.jaam-otp-card.is-island {
+  padding: 16px 22px 24px;
+  display: grid;
+  gap: 16px;
+  color: var(--jo-ink);
+}
+.jo-isl-wrap { display: flex; justify-content: center; min-height: 36px; }
+.jo-island {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  min-width: 142px;
+  max-width: 100%;
+  border-radius: 999px;
+  background: #111318;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .2);
+  transition: width 280ms var(--jo-spring), padding 260ms var(--jo-ease), border-radius 260ms var(--jo-ease), background-color 220ms var(--jo-ease);
+}
+.jo-island[data-island-state="sent"],
+.jo-island[data-island-state="sending"],
+.jo-island[data-island-state="error"],
+.jo-island[data-island-state="success"] {
+  width: 100%;
+  justify-content: space-between;
+  padding: 9px 13px;
+  border-radius: 18px;
+}
+.jo-island[data-island-state="error"] { background: #3b101b; }
+.jo-island[data-island-state="success"] { background: #0d3a2c; }
+.jo-isl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 9px #10b981;
+  flex: none;
+  animation: jo-pulse 2.2s ease-in-out infinite;
+}
+.jo-island[data-island-state="sending"] .jo-isl-dot { background: #ffda20; box-shadow: 0 0 9px #ffda20; }
+.jo-island[data-island-state="error"] .jo-isl-dot { background: #fb7185; box-shadow: 0 0 9px #fb7185; }
+.jo-isl-text { flex: 1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jo-isl-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--jo-gold);
+  color: #111318;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.jo-isl-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff3aa, #ffda20);
+  color: #111318;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 26px rgba(234, 179, 8, .3);
+  margin-bottom: 4px;
+}
+.is-island .jo-head h2 { color: #111318; }
+.is-island .jo-head p { color: #64748b; }
+.is-island .jo-phone-label { color: #111318; }
+.is-island .jo-phone-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 14px;
+  border-radius: 17px;
+  background: #f3f4f6;
+  border: 2px solid transparent;
+  transition: background-color 160ms var(--jo-ease), border-color 160ms var(--jo-ease), box-shadow 160ms var(--jo-ease);
+}
+.is-island .jo-phone-box:focus-within {
+  background: #fff;
+  border-color: var(--jo-gold);
+  box-shadow: 0 0 0 4px rgba(255, 218, 32, .24);
+}
+.jo-flag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: #fff;
+  color: #111318;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .06);
+  flex: none;
+}
+.is-island .jo-phone-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #111318;
+  font-size: 16px;
+  font-weight: 800;
+  outline: 0;
+}
+.is-island .jo-input {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 15px;
+  border: 2px solid transparent;
+  background: #f3f4f6;
+  color: #111318;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.is-island .jo-input:focus { outline: 0; background: #fff; border-color: var(--jo-gold); box-shadow: 0 0 0 4px rgba(255, 218, 32, .22); }
+.is-island .jo-label { color: #334155; }
+.is-island .jo-otp-cell {
+  border-radius: 16px;
+  background: #f3f4f6;
+  border: 2px solid #e5e7eb;
+  color: #111318;
+}
+.is-island .jo-otp-cell:focus,
+.is-island .jo-otp-cell.filled {
+  background: #fffbeb;
+  border-color: #eab308;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(234, 179, 8, .16);
+}
+.is-island .jo-submit {
+  border-radius: 17px;
+  background: var(--jo-gold);
+  color: #111318;
+  box-shadow: 0 12px 26px rgba(234, 179, 8, .32);
+}
+.is-island .jo-submit:hover:not(:disabled) { background: var(--jo-gold-hover); transform: translateY(-1px); }
+.is-island .jo-error { background: #fff1f2; border: 1px solid #fecdd3; color: #be123c; }
+.is-island .jo-link, .is-island .jo-timer-btn { color: #334155; }
+.is-island .jo-voice-btn { background: #f8fafc; border: 1px solid #e2e8f0; color: #18191d; }
+.is-island .jo-done h2 { color: #111318; }
+.is-island .jo-done p { color: #64748b; }
+.jo-isl-support {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px dashed #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #64748b;
+}
+.jo-isl-support a { color: #111318; font-weight: 800; text-decoration: none; }
+
+/* =====================================================================
+   STYLE 3: OBSIDIAN TITANIUM PRO (.is-titanium)
+   ===================================================================== */
+.jaam-otp-wrap.is-titanium {
+  border-radius: 28px;
+  padding: 28px 14px;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 218, 32, .14), transparent 55%), linear-gradient(180deg, #0c1018, #07090d);
+}
+.jaam-otp-shell.is-titanium {
+  width: min(446px, 100%);
+  padding: 1.5px;
+  border-radius: 28px;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 12%), rgba(255, 218, 32, .72), rgba(255, 255, 255, .15) 55%, rgba(255, 255, 255, .05));
+  box-shadow: 0 32px 72px rgba(0, 0, 0, .58);
+}
+.jaam-otp-card.is-titanium {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26.5px;
+  padding: 28px 26px 22px;
+  background: linear-gradient(180deg, #131722, #0b0e15);
+  color: #f8fafc;
+  display: grid;
+  gap: 16px;
+}
+.jaam-otp-card.is-titanium::before {
+  content: "";
+  position: absolute;
+  top: -76px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: 150px;
+  background: radial-gradient(circle, rgba(255, 218, 32, .18), transparent 70%);
+  pointer-events: none;
+}
+.jo-ti-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.jo-ti-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 900; color: #fff; }
+.jo-ti-brand em { font-style: normal; color: var(--jo-gold); }
+.jo-ti-shield {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #272c38, #141822);
+  border: 1px solid rgba(255, 218, 32, .4);
+  color: var(--jo-gold);
+  display: grid;
+  place-items: center;
+}
+.jo-ti-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--jo-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #34d399;
+  background: rgba(16, 185, 129, .1);
+  border: 1px solid rgba(52, 211, 153, .3);
+}
+.jo-ti-live i { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+.is-titanium .jo-head { position: relative; text-align: right; justify-items: start; margin-bottom: 4px; }
+.is-titanium .jo-head h2 { color: #fff; }
+.is-titanium .jo-head p { color: #94a3b8; max-width: none; }
+.is-titanium .jo-phone-label { color: var(--jo-gold); }
+.is-titanium .jo-label { color: #cbd5e1; }
+.is-titanium .jo-phone-box { display: block; }
+.is-titanium .jo-phone-input,
+.is-titanium .jo-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 15px;
+  border-radius: 14px;
+  background: #06080d;
+  border: 1px solid #283040;
+  color: #f8fafc;
+  font-size: 15.5px;
+  font-weight: 750;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .52);
+  transition: border-color 160ms var(--jo-ease), box-shadow 160ms var(--jo-ease);
+}
+.is-titanium .jo-phone-input::placeholder,
+.is-titanium .jo-input::placeholder { color: #475569; }
+.is-titanium .jo-phone-input:focus,
+.is-titanium .jo-input:focus {
+  outline: 0;
+  border-color: var(--jo-gold);
+  box-shadow: 0 0 0 3px rgba(255, 218, 32, .18), inset 0 2px 6px rgba(0, 0, 0, .52);
+}
+.is-titanium .jo-otp-cell {
+  height: 62px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #0e121a, #05070b);
+  border: 1.5px solid #2b3446;
+  color: var(--jo-gold);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6);
+}
+.is-titanium .jo-otp-cell:focus,
+.is-titanium .jo-otp-cell.filled {
+  border-color: var(--jo-gold);
+  transform: translateY(-2px);
+  box-shadow: 0 0 22px rgba(255, 218, 32, .24), inset 0 0 12px rgba(255, 218, 32, .1);
+}
+.is-titanium .jo-submit {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffe44f, #f2c300);
+  color: #090b10;
+  box-shadow: 0 14px 32px rgba(255, 218, 32, .2), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+.is-titanium .jo-submit:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+.is-titanium .jo-error { background: rgba(244, 63, 94, .14); border: 1px solid rgba(251, 113, 133, .36); color: #fda4af; }
+.is-titanium .jo-link, .is-titanium .jo-timer-btn { color: #cbd5e1; }
+.is-titanium .jo-link:hover { color: var(--jo-gold); }
+.is-titanium .jo-voice-btn { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); color: #e2e8f0; }
+.is-titanium .jo-done h2 { color: #fff; }
+.is-titanium .jo-done p { color: #94a3b8; }
+.jo-ti-telemetry {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  font-family: var(--jo-mono);
+  font-size: 10px;
+  color: #64748b;
+}
+
 @media (max-width: 480px) {
-  .jaam-otp-card {
-    padding: 20px 16px;
-    border-radius: 16px;
+  .jaam-otp-wrap.is-island { padding: 8px 0; background: none; }
+  .jaam-otp-shell.is-island { border-width: 0; border-radius: 24px; box-shadow: 0 12px 32px rgba(24, 25, 29, .08); border: 1px solid #e5e7eb; }
+  .jaam-otp-card.is-island { padding: 16px 16px 20px; }
+  .jaam-otp-wrap.is-titanium { padding: 12px 6px; border-radius: 20px; }
+  .jaam-otp-card.is-titanium { padding: 22px 18px 18px; }
+  .jo-otp-cell { height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jaam-otp-wrap *, .jaam-otp-wrap *::after, .jaam-otp-wrap *::before {
+    animation: none !important;
+    transition: none !important;
   }
 }

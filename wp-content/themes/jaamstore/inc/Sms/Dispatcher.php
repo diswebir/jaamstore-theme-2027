@@ -9,6 +9,7 @@ final class Dispatcher {
 	public static function register(): void {
 		add_action( 'jaam_sms_dispatch_queued', array( self::class, 'handle_queued' ), 10, 4 );
 		add_action( 'jaam_sms_poll_dlr', array( self::class, 'poll_dlr' ) );
+		add_action( 'jaam_sms_check_credit', array( self::class, 'check_credit' ) );
 		add_action( 'rest_api_init', array( self::class, 'register_dlr_route' ) );
 	}
 
@@ -47,11 +48,17 @@ final class Dispatcher {
 	public static function handle_dlr_webhook( \WP_REST_Request $request ): \WP_REST_Response {
 		global $wpdb;
 		$params    = $request->get_json_params();
-		$data      = is_array( $params ) ? $params : array();
-		$outbox_id = isset( $data['message_outbox_id'] ) && is_scalar( $data['message_outbox_id'] )
-			? sanitize_text_field( (string) $data['message_outbox_id'] )
-			: ( isset( $data['bulk_id'] ) && is_scalar( $data['bulk_id'] ) ? sanitize_text_field( (string) $data['bulk_id'] ) : '' );
-		$status_id = isset( $data['message_status'] ) && is_scalar( $data['message_status'] ) ? (string) $data['message_status'] : '';
+		$data      = is_array( $params ) ? $params : $request->get_params();
+		$outbox_id = '';
+		foreach ( array( 'message_outbox_id', 'bulk_id', 'id' ) as $k ) {
+			if ( isset( $data[ $k ] ) && is_scalar( $data[ $k ] ) && '' !== trim( (string) $data[ $k ] ) ) {
+				$outbox_id = sanitize_text_field( trim( (string) $data[ $k ] ) );
+				break;
+			}
+		}
+		$status_id = isset( $data['message_status'] ) && is_scalar( $data['message_status'] )
+			? (string) $data['message_status']
+			: ( isset( $data['status'] ) && is_scalar( $data['status'] ) ? (string) $data['status'] : '' );
 		if ( '' === $outbox_id ) {
 			return new \WP_REST_Response(
 				array(
@@ -61,8 +68,8 @@ final class Dispatcher {
 				400
 			);
 		}
-		$mapped = self::map_dlr_status( $status_id );
-		$wpdb->update(
+		$mapped  = self::map_dlr_status( $status_id );
+		$updated = $wpdb->update(
 			$wpdb->prefix . 'jaam_sms_logs',
 			array(
 				'status'      => $mapped,
@@ -75,8 +82,9 @@ final class Dispatcher {
 		);
 		return new \WP_REST_Response(
 			array(
-				'ok'     => true,
-				'status' => $mapped,
+				'ok'      => true,
+				'status'  => $mapped,
+				'updated' => false === $updated ? 0 : (int) $updated,
 			),
 			200
 		);
@@ -195,19 +203,21 @@ final class Dispatcher {
 	 * @return array{ok:bool,status:string,message:string,outbox_id:string,log_id:int}
 	 */
 	public static function send_event( string $event, string $recipient_raw, array $context = array(), array $meta = array() ): array {
-		$otp_cfg  = Settings::section( 'otp' );
-		$regex    = (string) ( $otp_cfg['phone_regex'] ?? '^09[0-9]{9}$' );
-		$local    = Phone::to_local( $recipient_raw, $regex );
-		$is_otp   = 'otp_login' === $event;
-		$ref_type = isset( $meta['ref_type'] ) && is_string( $meta['ref_type'] ) ? sanitize_key( $meta['ref_type'] ) : '';
-		$ref_id   = isset( $meta['ref_id'] ) ? absint( $meta['ref_id'] ) : 0;
+		$otp_cfg      = Settings::section( 'otp' );
+		$regex        = (string) ( $otp_cfg['phone_regex'] ?? '^09[0-9]{9}$' );
+		$local        = Phone::to_local( $recipient_raw, $regex );
+		$is_otp       = 'otp_login' === $event;
+		$ref_type     = isset( $meta['ref_type'] ) && is_string( $meta['ref_type'] ) ? sanitize_key( $meta['ref_type'] ) : '';
+		$ref_id       = isset( $meta['ref_id'] ) ? absint( $meta['ref_id'] ) : 0;
+		$existing_log = isset( $meta['log_id'] ) ? absint( $meta['log_id'] ) : 0;
 
 		if ( '' === $local ) {
-			$log_id = self::insert_log( $recipient_raw, $event, 'pattern', '', 'ippanel_edge', '', 'failed', 'invalid_phone', __( 'شماره موبایل معتبر نیست.', 'jaamstore' ), 1, $ref_type, $ref_id, 0, 0 );
+			$msg    = __( 'شماره موبایل معتبر نیست.', 'jaamstore' );
+			$log_id = self::write_log( $existing_log, $recipient_raw, $event, 'pattern', '', 'ippanel_edge', '', 'failed', 'invalid_phone', $msg, 1, $ref_type, $ref_id, 0, 0 );
 			return array(
 				'ok'        => false,
 				'status'    => 'failed',
-				'message'   => __( 'شماره موبایل معتبر نیست.', 'jaamstore' ),
+				'message'   => $msg,
 				'outbox_id' => '',
 				'log_id'    => $log_id,
 			);
@@ -215,11 +225,12 @@ final class Dispatcher {
 
 		$is_whitelisted = Phone::matches_list( (string) ( $otp_cfg['whitelist'] ?? '' ), $local, '' );
 		if ( ! $is_whitelisted && Phone::matches_list( (string) ( $otp_cfg['blacklist'] ?? '' ), $local, '' ) ) {
-			$log_id = self::insert_log( $local, $event, 'pattern', '', 'ippanel_edge', '', 'blacklisted', 'blacklist', __( 'شماره در لیست سیاه قرار دارد.', 'jaamstore' ), 1, $ref_type, $ref_id, 0, 0 );
+			$msg    = __( 'شماره در لیست سیاه قرار دارد.', 'jaamstore' );
+			$log_id = self::write_log( $existing_log, $local, $event, 'pattern', '', 'ippanel_edge', '', 'blacklisted', 'blacklist', $msg, 1, $ref_type, $ref_id, 0, 0 );
 			return array(
 				'ok'        => false,
 				'status'    => 'blacklisted',
-				'message'   => __( 'شماره در لیست سیاه قرار دارد.', 'jaamstore' ),
+				'message'   => $msg,
 				'outbox_id' => '',
 				'log_id'    => $log_id,
 			);
@@ -235,38 +246,45 @@ final class Dispatcher {
 		$mode     = isset( $meta['override_mode'] ) && is_string( $meta['override_mode'] ) ? $meta['override_mode'] : (string) ( $pat['mode'] ?? 'pattern' );
 		$code     = isset( $meta['override_code'] ) && is_string( $meta['override_code'] ) ? $meta['override_code'] : (string) ( $pat['code'] ?? '' );
 		$body     = isset( $meta['override_body'] ) && is_string( $meta['override_body'] ) ? $meta['override_body'] : (string) ( $pat['body'] ?? '' );
-		$vars     = is_array( $pat['vars'] ?? null ) ? $pat['vars'] : array();
+		$vars     = isset( $meta['override_vars'] ) && is_array( $meta['override_vars'] ) ? $meta['override_vars'] : ( is_array( $pat['vars'] ?? null ) ? $pat['vars'] : array() );
 		$events   = Settings::section( 'events' );
 		$sync     = $is_otp || ! empty( $meta['force_sync'] ) || empty( $events['async_orders'] );
 
-		$quiet_until = $is_otp ? 0 : self::quiet_end_timestamp();
+		$quiet_until   = $is_otp ? 0 : self::quiet_end_timestamp();
+		$send_time_utc = '';
 		if ( $quiet_until > 0 && empty( $meta['force_sync'] ) ) {
-			$log_id = self::insert_log( $local, $event, $mode, $code, 'ippanel_edge', '', 'queued', 'quiet_hours', '', 1, $ref_type, $ref_id, 0, $quiet_until );
-			wp_schedule_single_event(
-				$quiet_until,
-				'jaam_sms_dispatch_queued',
-				array(
-					$event,
-					$local,
-					$context,
+			if ( 'webservice' === $mode && 'ippanel_edge' === ( Settings::section( 'gateway' )['provider'] ?? 'ippanel_edge' ) ) {
+				// Use IPPanel Edge's native UTC send_time scheduler for webservice messages.
+				$send_time_utc = gmdate( 'Y-m-d H:i:s', $quiet_until );
+				$sync          = true;
+			} else {
+				$log_id = self::write_log( $existing_log, $local, $event, $mode, $code, 'ippanel_edge', '', 'queued', 'quiet_hours', '', 1, $ref_type, $ref_id, 0, $quiet_until );
+				wp_schedule_single_event(
+					$quiet_until,
+					'jaam_sms_dispatch_queued',
 					array(
-						'log_id'   => $log_id,
-						'ref_type' => $ref_type,
-						'ref_id'   => $ref_id,
-					),
-				)
-			);
-			return array(
-				'ok'        => true,
-				'status'    => 'queued',
-				'message'   => __( 'به‌دلیل ساعات سکوت در صف زمان‌بندی قرار گرفت.', 'jaamstore' ),
-				'outbox_id' => '',
-				'log_id'    => $log_id,
-			);
+						$event,
+						$local,
+						$context,
+						array(
+							'log_id'   => $log_id,
+							'ref_type' => $ref_type,
+							'ref_id'   => $ref_id,
+						),
+					)
+				);
+				return array(
+					'ok'        => true,
+					'status'    => 'queued',
+					'message'   => __( 'به‌دلیل ساعات سکوت در صف زمان‌بندی قرار گرفت.', 'jaamstore' ),
+					'outbox_id' => '',
+					'log_id'    => $log_id,
+				);
+			}
 		}
 
 		if ( ! $sync ) {
-			$log_id = self::insert_log( $local, $event, $mode, $code, 'ippanel_edge', '', 'queued', 'async_queue', '', 1, $ref_type, $ref_id, 0, time() );
+			$log_id = self::write_log( $existing_log, $local, $event, $mode, $code, 'ippanel_edge', '', 'queued', 'async_queue', '', 1, $ref_type, $ref_id, 0, time() );
 			wp_schedule_single_event(
 				time() + 2,
 				'jaam_sms_dispatch_queued',
@@ -290,8 +308,7 @@ final class Dispatcher {
 			);
 		}
 
-		$existing_log = isset( $meta['log_id'] ) ? absint( $meta['log_id'] ) : 0;
-		return self::deliver_now( $event, $local, $mode, $code, $body, $vars, $context, $ref_type, $ref_id, $existing_log );
+		return self::deliver_now( $event, $local, $mode, $code, $body, $vars, $context, $ref_type, $ref_id, $existing_log, $meta, $send_time_utc );
 	}
 
 	/**
@@ -308,8 +325,9 @@ final class Dispatcher {
 	/**
 	 * Perform the synchronous provider request with automatic failover fallback.
 	 *
-	 * @param array<string,string> $vars    Variable mapping.
-	 * @param array<string,scalar> $context Runtime values.
+	 * @param array<string,string> $vars          Variable mapping.
+	 * @param array<string,scalar> $context       Runtime values.
+	 * @param array<string,mixed>  $meta          Optional draft overrides (override_from, client).
 	 * @return array{ok:bool,status:string,message:string,outbox_id:string,log_id:int}
 	 */
 	private static function deliver_now(
@@ -322,26 +340,31 @@ final class Dispatcher {
 		array $context,
 		string $ref_type,
 		int $ref_id,
-		int $log_id
+		int $log_id,
+		array $meta = array(),
+		string $send_time_utc = ''
 	): array {
 		$gw       = Settings::section( 'gateway' );
-		$provider = (string) ( $gw['provider'] ?? 'ippanel_edge' );
-		$from     = (string) ( $gw['from_number'] ?? '' );
+		$provider = isset( $meta['override_provider'] ) && is_string( $meta['override_provider'] ) ? $meta['override_provider'] : (string) ( $gw['provider'] ?? 'ippanel_edge' );
+		$from     = isset( $meta['override_from'] ) && is_string( $meta['override_from'] ) && '' !== trim( $meta['override_from'] )
+			? trim( $meta['override_from'] )
+			: (string) ( $gw['from_number'] ?? '' );
 		if ( '' === $from ) {
 			$from = (string) ( $gw['promo_number'] ?? '' );
 		}
+		$client          = ( $meta['client'] ?? null ) instanceof IpPanelEdgeClient ? $meta['client'] : IpPanelEdgeClient::from_settings();
 		$resolved_params = self::resolve_vars( $vars, $context );
 		$rendered_text   = self::render_body( $body, $vars, $context );
 		$msg_parts       = max( 1, (int) ceil( mb_strlen( $rendered_text ) / 70 ) );
 
-		$result = self::send_via_provider( $provider, $mode, $from, $code, $local, $resolved_params, $rendered_text, $context );
+		$result = self::send_via_provider( $provider, $mode, $from, $code, $local, $resolved_params, $rendered_text, $context, $client, $send_time_utc );
 		$used   = $provider;
 
 		// Failover fallback if primary request failed.
 		$fallback = (string) ( $gw['fallback_provider'] ?? 'none' );
 		if ( ! $result['ok'] && 'none' !== $fallback ) {
 			if ( 'votp' === $fallback && isset( $context['otp_code'] ) && '' !== (string) $context['otp_code'] ) {
-				$fb_res = IpPanelEdgeClient::from_settings()->send_votp( $local, (string) $context['otp_code'] );
+				$fb_res = $client->send_votp( $local, (string) $context['otp_code'] );
 				if ( $fb_res['ok'] ) {
 					$result = $fb_res;
 					$used   = 'ippanel_votp';
@@ -356,30 +379,24 @@ final class Dispatcher {
 			}
 		}
 
-		$status = $result['ok'] ? 'sent' : 'failed';
-		if ( $log_id > 0 ) {
-			global $wpdb;
-			$wpdb->update(
-				$wpdb->prefix . 'jaam_sms_logs',
-				array(
-					'channel'       => $mode,
-					'pattern_code'  => $code,
-					'gateway'       => $used,
-					'outbox_id'     => $result['outbox_id'],
-					'status'        => $status,
-					'status_code'   => $result['status_code'],
-					'error_message' => $result['ok'] ? '' : mb_substr( $result['message'], 0, 500 ),
-					'msg_parts'     => $msg_parts,
-					'attempts'      => 1,
-					'updated_at'    => time(),
-				),
-				array( 'id' => $log_id ),
-				array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d' ),
-				array( '%d' )
-			);
-		} else {
-			$log_id = self::insert_log( $local, $event, $mode, $code, $used, $result['outbox_id'], $status, $result['status_code'], $result['ok'] ? '' : $result['message'], $msg_parts, $ref_type, $ref_id, 1, 0 );
-		}
+		$status = $result['ok'] ? ( '' !== $send_time_utc ? 'queued' : 'sent' ) : 'failed';
+		$log_id = self::write_log(
+			$log_id,
+			$local,
+			$event,
+			$mode,
+			$code,
+			$used,
+			$result['outbox_id'],
+			$status,
+			$result['status_code'],
+			$result['ok'] ? '' : $result['message'],
+			$msg_parts,
+			$ref_type,
+			$ref_id,
+			1,
+			'' !== $send_time_utc ? (int) strtotime( $send_time_utc . ' UTC' ) : 0
+		);
 
 		if ( $result['ok'] ) {
 			do_action( 'jaam_sms_sent', $event, $local, $result['outbox_id'], $log_id );
@@ -411,19 +428,20 @@ final class Dispatcher {
 		string $local,
 		array $params,
 		string $rendered_text,
-		array $context
+		array $context,
+		IpPanelEdgeClient $client,
+		string $send_time_utc = ''
 	): array {
 		if ( 'webhook' === $provider ) {
 			$url = (string) ( Settings::section( 'gateway' )['webhook_url'] ?? '' );
 			return self::send_webhook( $url, $local, $mode, $code, $rendered_text, $params );
 		}
-		$client = IpPanelEdgeClient::from_settings();
 		if ( 'votp' === $mode ) {
 			$otp = isset( $context['otp_code'] ) ? (string) $context['otp_code'] : $rendered_text;
 			return $client->send_votp( $local, $otp );
 		}
 		if ( 'webservice' === $mode ) {
-			return $client->send_webservice( $from, array( $local ), $rendered_text );
+			return $client->send_webservice( $from, array( $local ), $rendered_text, $send_time_utc );
 		}
 		return $client->send_pattern( $from, $code, $local, $params );
 	}
@@ -489,8 +507,9 @@ final class Dispatcher {
 		);
 	}
 
-	/** Insert a delivery record into jaam_sms_logs. */
-	private static function insert_log(
+	/** Insert or update a delivery record in jaam_sms_logs without creating duplicates for queued retries. */
+	private static function write_log(
+		int $existing_id,
 		string $phone_raw,
 		string $event,
 		string $channel,
@@ -507,7 +526,28 @@ final class Dispatcher {
 		int $scheduled_for
 	): int {
 		global $wpdb;
-		$now            = time();
+		$now = time();
+		if ( $existing_id > 0 ) {
+			$wpdb->update(
+				$wpdb->prefix . 'jaam_sms_logs',
+				array(
+					'channel'       => sanitize_key( $channel ),
+					'pattern_code'  => mb_substr( sanitize_text_field( $pattern_code ), 0, 64 ),
+					'gateway'       => sanitize_key( $gateway ),
+					'outbox_id'     => mb_substr( sanitize_text_field( $outbox_id ), 0, 64 ),
+					'status'        => sanitize_key( $status ),
+					'status_code'   => mb_substr( sanitize_text_field( $status_code ), 0, 24 ),
+					'error_message' => mb_substr( sanitize_text_field( $error_message ), 0, 500 ),
+					'msg_parts'     => max( 1, min( 20, $msg_parts ) ),
+					'attempts'      => $attempts,
+					'updated_at'    => $now,
+				),
+				array( 'id' => $existing_id ),
+				array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d' ),
+				array( '%d' )
+			);
+			return $existing_id;
+		}
 		$local_for_hash = Phone::to_local( $phone_raw );
 		$wpdb->insert(
 			$wpdb->prefix . 'jaam_sms_logs',
@@ -535,16 +575,18 @@ final class Dispatcher {
 		return (int) $wpdb->insert_id;
 	}
 
-	/** Poll IPPanel Edge recipient report API for recent pending delivery rows. */
+	/** Poll IPPanel Edge recipient report API for oldest-checked pending delivery rows. */
 	public static function poll_dlr( int $limit = 20 ): int {
 		if ( ! Settings::gateway_ready() || 'ippanel_edge' !== ( Settings::section( 'gateway' )['provider'] ?? 'ippanel_edge' ) ) {
 			return 0;
 		}
 		global $wpdb;
+		$now  = time();
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, outbox_id FROM {$wpdb->prefix}jaam_sms_logs WHERE status = 'sent' AND outbox_id <> '' AND created_at > %d ORDER BY id DESC LIMIT %d",
-				time() - ( 2 * DAY_IN_SECONDS ),
+				"SELECT id, outbox_id FROM {$wpdb->prefix}jaam_sms_logs WHERE status = 'sent' AND outbox_id <> '' AND created_at > %d AND updated_at < %d ORDER BY updated_at ASC LIMIT %d",
+				$now - ( 2 * DAY_IN_SECONDS ),
+				$now - 60,
 				max( 1, min( 50, $limit ) )
 			),
 			ARRAY_A
@@ -556,11 +598,13 @@ final class Dispatcher {
 		$updated = 0;
 		foreach ( $rows as $row ) {
 			$outbox_id = isset( $row['outbox_id'] ) ? (string) $row['outbox_id'] : '';
-			if ( '' === $outbox_id ) {
+			$row_id    = (int) ( $row['id'] ?? 0 );
+			if ( '' === $outbox_id || $row_id <= 0 ) {
 				continue;
 			}
 			$res = $client->recipients_report( $outbox_id, 1, 5 );
 			if ( ! $res['ok'] || ! is_array( $res['data'] ) || ! is_array( $res['data'][0] ?? null ) ) {
+				$wpdb->update( $wpdb->prefix . 'jaam_sms_logs', array( 'updated_at' => $now ), array( 'id' => $row_id ), array( '%d' ), array( '%d' ) );
 				continue;
 			}
 			$code   = isset( $res['data'][0]['message_status'] ) && is_scalar( $res['data'][0]['message_status'] ) ? (string) $res['data'][0]['message_status'] : '';
@@ -571,16 +615,40 @@ final class Dispatcher {
 					array(
 						'status'      => $status,
 						'status_code' => 'dlr:' . $code,
-						'updated_at'  => time(),
+						'updated_at'  => $now,
 					),
-					array( 'id' => (int) $row['id'] ),
+					array( 'id' => $row_id ),
 					array( '%s', '%s', '%d' ),
 					array( '%d' )
 				);
 				++$updated;
+			} else {
+				$wpdb->update( $wpdb->prefix . 'jaam_sms_logs', array( 'updated_at' => $now ), array( 'id' => $row_id ), array( '%d' ), array( '%d' ) );
 			}
 		}
 		return $updated;
+	}
+
+	/** Scheduled daily credit check that refreshes cached balance and triggers low-credit email alerts. */
+	public static function check_credit(): void {
+		if ( ! Settings::gateway_ready() || 'ippanel_edge' !== ( Settings::section( 'gateway' )['provider'] ?? 'ippanel_edge' ) ) {
+			return;
+		}
+		$res = IpPanelEdgeClient::from_settings()->my_credit();
+		if ( ! $res['ok'] || ! is_array( $res['data'] ) || ! isset( $res['data']['credit'] ) || ! is_numeric( $res['data']['credit'] ) ) {
+			return;
+		}
+		$credit = (float) $res['data']['credit'];
+		update_option(
+			'jaam_sms_cached_credit',
+			array(
+				'credit'     => $credit,
+				'gift'       => isset( $res['data']['gift'] ) && is_numeric( $res['data']['gift'] ) ? (float) $res['data']['gift'] : 0.0,
+				'updated_at' => time(),
+			),
+			false
+		);
+		self::maybe_alert_low_credit( $credit );
 	}
 
 	/** Send a once-per-day alert email when credit falls below the configured threshold. */

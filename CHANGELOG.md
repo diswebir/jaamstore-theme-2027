@@ -6,6 +6,17 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.5.0] - 2027-01-01
+
+### Added
+- **IPPanel Edge v1 SMS Studio (`inc/Sms/`, `assets/css/sms-admin.css`, `assets/js/sms-admin.js`)**: Added the Design 1 Studio Light admin panel (`جم استور ← پنل پیامک`) implementing IPPanel Edge v1 (`POST /api/send` for single-recipient `pattern`, `webservice` with UTC `send_time`, and `votp`; `auth/login`, `auth/check_token`, `payment/credit/mine`, `number/numbers`, paginated `patterns`, `report/by_bulk`, and `report/recipients` DLR polling), HMAC-hashed OTP storage, rate limits, lockout, blacklist/whitelist, quiet hours, failover, JSON backup/import, audit trail, DLR webhook (`POST /wp-json/jaamstore/v1/sms/dlr`), and WooCommerce order/postal/low-stock/Wallet triggers.
+- **Selectable OTP Login & Registration Forms (`template-parts/auth/otp-login.php`, `assets/css/sms-auth.css`, `assets/js/sms-auth.js`)**: Added two production mobile OTP styles selectable in SMS admin Tab 01 (`auth.form_style`): Dynamic Island Super-App (`island`, default) and Obsidian Titanium Pro (`titanium`), with dynamic 4–8 digit boxes, full-SMS paste extraction, Persian/Arabic digit normalization, WebOTP autofill, circular SVG resend countdown ring, optional Voice OTP (`VOTP`), error shake feedback, and animated success checkmark burst.
+- **Lost-Password Anti-Enumeration Guard (`inc/Setup/LostPasswordGuard.php`, `woocommerce/myaccount/lost-password-confirmation.php`)**: Prevented account enumeration on WooCommerce `/my_account/lost-password/` and `wp-login.php` by suppressing emails/reset keys for unknown accounts while returning an identical neutral Persian confirmation message, gated cleanly by `jaam_lost_password_email_guard` when SMS-only login replaces email auth.
+- **Wallet Online Top-Up Admin Approval (`inc/Wallet/`)**: Added admin review queue (`TopUpsTable.php`) and approval workflow for online wallet top-ups.
+
+### Fixed
+- **SMS Security, Concurrency & Reliability Audit**: Hardened `billing_phone` ownership against unverified takeover (`guard_billing_phone_save`), disabled admin OTP login by default (`allow_admin_otp`), synchronized `$_COOKIE[LOGGED_IN_COOKIE]` before minting `wp_rest` nonces on profile completion, blocked direct `POST` to `lost-password` at `wp_loaded` priority 10, added atomic MySQL `GET_LOCK` per phone with failed-send OTP rollback, deduplicated order SMS by event key, prevented duplicate log rows on queued retries, added daily `jaam_sms_check_credit` cron, enabled unsaved draft testing/syncing in admin AJAX actions, surfaced `send_block`/`document_block`/`error_message` diagnostics, and fixed `Undefined array key "redirect_mode"` in `Settings::sanitize_all()`.
+
 ## [2.4.2] - 2026-12-31
 
 ### Changed

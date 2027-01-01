@@ -26,12 +26,46 @@
     fd.append('op', op);
     Object.entries(fields).forEach(([k, v]) => fd.append(k, String(v)));
     const resp = await fetch(cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd });
-    const data = await resp.json();
+    const text = await resp.text();
+    let data = null;
+    try { data = JSON.parse(text); } catch { throw new Error('پاسخ غیرمنتظره از سرور دریافت شد (HTTP ' + resp.status + ').'); }
     if (!resp.ok || !data || !data.success) {
       throw new Error((data && data.data && data.data.message) || 'خطا در ارتباط با سرور.');
     }
     return data.data;
   }
+
+  function draftGatewayFields() {
+    const out = {
+      base_url: (document.getElementById('jsms-base-url') || {}).value || '',
+      from_number: (document.getElementById('jsms-from-number') || {}).value || '',
+      provider: (state.gateway && state.gateway.provider) || 'ippanel_edge',
+    };
+    const keyInp = document.getElementById('jsms-api-key');
+    if (keyInp && keyInp.value.trim()) out.api_key = keyInp.value.trim();
+    return out;
+  }
+
+  const smartVarMap = (name) => {
+    const n = String(name || '').toLowerCase();
+    if (/otp|code|token|verify/.test(n)) return 'otp_code';
+    if (/ttl|expire|time/.test(n)) return 'otp_ttl_seconds';
+    if (/track|post|parcel/.test(n)) return 'postal_code';
+    if (/carrier|ship/.test(n)) return 'postal_carrier';
+    if (/order_id/.test(n)) return 'order_id';
+    if (/order|ref/.test(n)) return 'order_code';
+    if (/total|price/.test(n)) return 'order_total';
+    if (/balance|wallet/.test(n)) return 'balance_after';
+    if (/amount|sum/.test(n)) return 'amount';
+    if (/product|item/.test(n)) return 'product_title';
+    if (/stock|qty/.test(n)) return 'stock_qty';
+    if (/status|state/.test(n)) return 'order_status';
+    if (/note|reason|comment/.test(n)) return 'note';
+    if (/brand|site|shop/.test(n)) return 'brand_name';
+    if (/full/.test(n)) return 'full_name';
+    if (/name|user|customer/.test(n)) return 'first_name';
+    return 'otp_code';
+  };
 
   function markDirty() {
     const note = document.getElementById('jsms-savebar-note');
@@ -47,28 +81,31 @@
     });
   });
 
-  // Generic section field binding
+  // Generic section field binding (input + change for instant Ctrl+S accuracy)
+  const syncField = (el) => {
+    if (!el.matches('[data-sec][data-key]')) return;
+    const sec = el.dataset.sec;
+    const key = el.dataset.key;
+    state[sec] = state[sec] || {};
+    if (el.type === 'checkbox') {
+      state[sec][key] = el.checked;
+      const wrap = el.closest('.jsms-toggle');
+      if (wrap) wrap.classList.toggle('is-checked', el.checked);
+    } else if (el.type === 'number') {
+      state[sec][key] = Number(el.value || 0);
+    } else {
+      state[sec][key] = el.value;
+    }
+    if (sec === 'gateway' && key === 'from_number') {
+      const pf = document.getElementById('jsms-preview-from');
+      if (pf) pf.textContent = el.value || '+983000505';
+    }
+    markDirty();
+  };
+  app.addEventListener('input', (e) => { if (e.target.type !== 'checkbox') syncField(e.target); });
   app.addEventListener('change', (e) => {
     const el = e.target;
-    if (el.matches('[data-sec][data-key]')) {
-      const sec = el.dataset.sec;
-      const key = el.dataset.key;
-      state[sec] = state[sec] || {};
-      if (el.type === 'checkbox') {
-        state[sec][key] = el.checked;
-        const wrap = el.closest('.jsms-toggle');
-        if (wrap) wrap.classList.toggle('is-checked', el.checked);
-      } else if (el.type === 'number') {
-        state[sec][key] = Number(el.value || 0);
-      } else {
-        state[sec][key] = el.value;
-      }
-      if (sec === 'gateway' && key === 'from_number') {
-        const pf = document.getElementById('jsms-preview-from');
-        if (pf) pf.textContent = el.value || '+983000505';
-      }
-      markDirty();
-    }
+    syncField(el);
     if (el.matches('[data-pat-flag][data-pat-key]')) {
       const pk = el.dataset.patKey;
       if (state.patterns && state.patterns[pk]) {
@@ -93,6 +130,16 @@
       app.querySelectorAll('.jsms-provider').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       const foot = document.getElementById('jsms-foot-gw');
       if (foot) foot.textContent = btn.dataset.provider === 'webhook' ? 'وب‌هوک سفارشی' : 'IPPanel Edge v1';
+      markDirty();
+    });
+  });
+
+  // OTP Form Style selector cards (Style 5: island, Style 3: titanium)
+  app.querySelectorAll('[data-form-style]').forEach((card) => {
+    card.addEventListener('click', () => {
+      state.auth = state.auth || {};
+      state.auth.form_style = card.dataset.formStyle;
+      app.querySelectorAll('[data-form-style]').forEach((c) => c.setAttribute('aria-checked', String(c === card)));
       markDirty();
     });
   });
@@ -277,6 +324,14 @@
       pill.textContent = res.loginReady ? '● ورود پیامکی فعال است' : '○ حالت پیش‌فرض ایمیل';
       pill.classList.toggle('is-off', !res.loginReady);
       document.getElementById('jsms-dot-auth').classList.toggle('is-warn', !res.loginReady);
+      const alertBox = document.getElementById('jsms-alert');
+      if (alertBox) alertBox.hidden = !(state.auth && state.auth.enabled && !res.loginReady);
+      const keyNote = document.getElementById('jsms-api-key-note');
+      if (keyNote) keyNote.textContent = res.hasApiKey ? 'کلید API به‌صورت امن ذخیره شده است.' : 'هنوز کلید API ثبت نشده است.';
+      const clr = document.getElementById('jsms-btn-clear-key');
+      if (clr) clr.hidden = !res.hasApiKey;
+      const keyInp = document.getElementById('jsms-api-key');
+      if (keyInp) keyInp.placeholder = res.hasApiKey ? '•••••••• (ذخیره شده — برای تعویض وارد کنید)' : 'توکن یا API Key پنل IPPanel';
       document.getElementById('jsms-savebar-note').textContent = 'همه تغییرات ذخیره شدند.';
       toast(res.message);
     } catch (err) {
@@ -299,17 +354,24 @@
     }
   });
 
-  // Test connection & credit
+  // Test connection & credit (supports unsaved draft URL / token)
   document.getElementById('jsms-btn-test-conn').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const res = await api('test_connection');
+      const res = await api('test_connection', draftGatewayFields());
       if (typeof res.credit_rial === 'number') {
-        document.getElementById('jsms-kpi-credit').textContent = res.credit_rial.toLocaleString('fa-IR') + ' ریال';
+        const gift = typeof res.gift_rial === 'number' && res.gift_rial > 0 ? ` (+${res.gift_rial.toLocaleString('fa-IR')} هدیه)` : '';
+        document.getElementById('jsms-kpi-credit').textContent = res.credit_rial.toLocaleString('fa-IR') + ' ریال' + gift;
       }
       document.getElementById('jsms-dot-gw').classList.remove('is-warn');
-      toast(res.message + (res.user ? ' · حساب: ' + res.user : ''));
+      let msg = res.message + (res.user ? ' · حساب: ' + res.user : '');
+      let tone = 'ok';
+      if (res.send_block || res.document_block) {
+        tone = 'err';
+        msg += ' — هشدار: ارسال یا مدارک حساب شما در IPPanel مسدود است!';
+      }
+      toast(msg, tone);
     } catch (err) {
       toast(err.message, 'err');
     } finally {
@@ -322,11 +384,15 @@
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const res = await api('login_token', {
+      const res = await api('login_token', Object.assign(draftGatewayFields(), {
         username: document.getElementById('jsms-login-user').value.trim(),
         password: document.getElementById('jsms-login-pass').value,
-      });
+      }));
       document.getElementById('jsms-login-pass').value = '';
+      const keyNote = document.getElementById('jsms-api-key-note');
+      if (keyNote) keyNote.textContent = 'کلید API به‌صورت امن ذخیره شده است.';
+      const clr = document.getElementById('jsms-btn-clear-key');
+      if (clr) clr.hidden = false;
       toast(res.message);
     } catch (err) {
       toast(err.message, 'err');
@@ -340,7 +406,7 @@
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const res = await api('fetch_numbers');
+      const res = await api('fetch_numbers', draftGatewayFields());
       const list = document.getElementById('jsms-numbers-list');
       list.innerHTML = '';
       (res.numbers || []).forEach((item) => {
@@ -357,12 +423,12 @@
     }
   });
 
-  // Fetch remote patterns
+  // Fetch remote patterns (paginated across all pages)
   document.getElementById('jsms-btn-fetch-patterns').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const res = await api('fetch_patterns');
+      const res = await api('fetch_patterns', draftGatewayFields());
       const wrap = document.getElementById('jsms-remote-patterns');
       wrap.innerHTML = '';
       (res.patterns || []).forEach((item) => {
@@ -381,13 +447,17 @@
           if (rowInp) rowInp.value = item.code;
           if (Array.isArray(item.variables) && item.variables.length) {
             const nextVars = {};
-            item.variables.forEach((v) => { if (v && v.name) nextVars[v.name] = state.patterns[activePatternKey].vars[v.name] || 'otp_code'; });
+            item.variables.forEach((v) => {
+              if (v && v.name) {
+                nextVars[v.name] = (state.patterns[activePatternKey].vars && state.patterns[activePatternKey].vars[v.name]) || smartVarMap(v.name);
+              }
+            });
             state.patterns[activePatternKey].vars = nextVars;
             renderVarsRows();
           }
           renderPreview();
           markDirty();
-          toast('کد پترن و متغیرها روی رویداد فعال اعمال شدند.');
+          toast('کد پترن و متغیرها به‌صورت هوشمند روی رویداد فعال اعمال شدند.');
         });
         wrap.appendChild(card);
       });
@@ -400,16 +470,21 @@
     }
   });
 
-  // Send live test SMS
+  // Send live test SMS (supports unsaved draft gateway/pattern/vars!)
   document.getElementById('jsms-btn-send-test').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
     try {
-      const res = await api('send_test', {
+      const p = state.patterns[activePatternKey] || {};
+      const res = await api('send_test', Object.assign(draftGatewayFields(), {
         phone: document.getElementById('jsms-test-phone').value.trim(),
         event: activePatternKey,
         sample: document.getElementById('jsms-test-sample').value.trim(),
-      });
+        pattern_code: patCode.value.trim(),
+        pattern_mode: patMode.value,
+        pattern_body: patBody.value,
+        pattern_vars: JSON.stringify(p.vars || {}),
+      }));
       toast(res.message);
       refreshLogs();
     } catch (err) {
@@ -478,7 +553,14 @@
             const sp = document.createElement('span');
             sp.className = 'jsms-status ' + c.pill;
             sp.textContent = c.text;
+            if (l.error_message) sp.title = l.error_message;
             td.appendChild(sp);
+            if (l.error_message) {
+              const sm = document.createElement('small');
+              sm.className = 'jsms-log-err';
+              sm.textContent = l.error_message;
+              td.appendChild(sm);
+            }
           } else {
             td.textContent = c.text;
           }
@@ -492,6 +574,9 @@
   }
   document.getElementById('jsms-btn-filter-logs').addEventListener('click', refreshLogs);
   document.getElementById('jsms-log-status').addEventListener('change', refreshLogs);
+  document.getElementById('jsms-log-search').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); refreshLogs(); }
+  });
 
   // Export / Import JSON
   document.getElementById('jsms-btn-export').addEventListener('click', async () => {

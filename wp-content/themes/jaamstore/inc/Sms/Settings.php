@@ -246,6 +246,7 @@ final class Settings {
 				'hide_lost_password'    => true,
 				'replace_checkout_auth' => true,
 				'allow_admin_otp'       => false,
+				'form_style'            => 'island',
 				'redirect_mode'         => 'referer',
 				'remember_days'         => 30,
 			),
@@ -369,7 +370,8 @@ final class Settings {
 				'hide_lost_password'    => ! empty( $a['hide_lost_password'] ),
 				'replace_checkout_auth' => ! empty( $a['replace_checkout_auth'] ),
 				'allow_admin_otp'       => ! empty( $a['allow_admin_otp'] ),
-				'redirect_mode'         => in_array( $a['redirect_mode'] ?? 'referer', array( 'referer', 'account', 'home' ), true ) ? (string) $a['redirect_mode'] : 'referer',
+				'form_style'            => in_array( $a['form_style'] ?? 'island', array( 'island', 'titanium' ), true ) ? (string) ( $a['form_style'] ?? 'island' ) : 'island',
+				'redirect_mode'         => in_array( $a['redirect_mode'] ?? 'referer', array( 'referer', 'account', 'home' ), true ) ? (string) ( $a['redirect_mode'] ?? 'referer' ) : 'referer',
 				'remember_days'         => max( 1, min( 365, (int) ( $a['remember_days'] ?? 30 ) ) ),
 			);
 		}

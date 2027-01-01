@@ -11,12 +11,83 @@ final class Integrations {
 	/** Register WordPress and WooCommerce integration hooks. */
 	public static function register(): void {
 		add_filter( 'jaam_lost_password_email_guard', array( self::class, 'filter_lost_password_guard' ) );
+		add_action( 'wp_loaded', array( self::class, 'block_lost_password_post' ), 10 );
 		add_action( 'template_redirect', array( self::class, 'guard_lost_password_endpoint' ), 5 );
+		add_action( 'woocommerce_after_save_address_validation', array( self::class, 'guard_billing_phone_save' ), 10, 4 );
+		add_action( 'woocommerce_checkout_order_processed', array( self::class, 'on_checkout_order_processed' ), 20, 3 );
 		add_action( 'woocommerce_order_status_changed', array( self::class, 'on_order_status_changed' ), 20, 4 );
 		add_action( 'jaam_order_postal_saved', array( self::class, 'on_postal_saved' ), 10, 4 );
 		add_action( 'woocommerce_new_customer_note', array( self::class, 'on_customer_note' ), 10, 1 );
 		add_action( 'woocommerce_low_stock', array( self::class, 'on_low_stock' ), 10, 1 );
 		add_action( 'jaam_wallet_notify', array( self::class, 'on_wallet_notify' ), 10, 2 );
+	}
+
+	/** Block direct POST submissions to WooCommerce lost-password before WC_Form_Handler runs at priority 20. */
+	public static function block_lost_password_post(): void {
+		if ( ! Settings::sms_login_active() || empty( Settings::section( 'auth' )['hide_lost_password'] ) ) {
+			return;
+		}
+		if ( is_user_logged_in() || ! isset( $_POST['wc_reset_password'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Early abort before WC nonce handler executes.
+			return;
+		}
+		if ( function_exists( 'wc_get_page_permalink' ) && ! headers_sent() ) {
+			wp_safe_redirect( wc_get_page_permalink( 'myaccount' ) );
+			exit;
+		}
+	}
+
+	/**
+	 * Prevent customers from hijacking another account's verified mobile number or login phone.
+	 *
+	 * @param mixed $address Validated address array.
+	 */
+	public static function guard_billing_phone_save( int $user_id, string $load_address, mixed $address, mixed $customer = null ): void {
+		if ( 'billing' !== $load_address || ! Settings::sms_login_active() || user_can( $user_id, 'manage_options' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Validated by WooCommerce save_address() before this hook fires.
+		$raw_phone = isset( $_POST['billing_phone'] ) && is_string( $_POST['billing_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['billing_phone'] ) ) : '';
+		if ( '' === $raw_phone ) {
+			return;
+		}
+		$regex = (string) ( Settings::section( 'otp' )['phone_regex'] ?? '^09[0-9]{9}$' );
+		$local = Phone::to_local( $raw_phone, $regex );
+		if ( '' === $local ) {
+			return;
+		}
+		$variants = array_unique( array( $local, Phone::to_e164( $local ), '98' . ltrim( $local, '0' ), ltrim( $local, '0' ) ) );
+		$others   = get_users(
+			array(
+				'exclude'    => array( $user_id ),
+				'number'     => 1,
+				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Prevent duplicate verified billing_phone takeover.
+					'relation' => 'AND',
+					array(
+						'key'     => 'billing_phone',
+						'value'   => $variants,
+						'compare' => 'IN',
+					),
+					array(
+						'key'   => '_jaam_phone_verified',
+						'value' => '1',
+					),
+				),
+			)
+		);
+		$by_login = get_user_by( 'login', $local );
+		if ( array() !== $others || ( $by_login instanceof \WP_User && $by_login->ID !== $user_id ) ) {
+			if ( function_exists( 'wc_add_notice' ) ) {
+				wc_add_notice( __( 'این شماره موبایل قبلاً به حساب کاربری دیگری متصل و تأیید شده است.', 'jaamstore' ), 'error' );
+			}
+		}
+	}
+
+	/** Fire pending SMS when checkout creates an order directly in pending state without a status transition. */
+	public static function on_checkout_order_processed( int $order_id, mixed $posted_data = null, mixed $order_obj = null ): void {
+		$order = $order_obj instanceof \WC_Order ? $order_obj : wc_get_order( $order_id );
+		if ( $order instanceof \WC_Order && 'pending' === $order->get_status() ) {
+			self::on_order_status_changed( $order_id, '', 'pending', $order );
+		}
 	}
 
 	/** Disable email lost-password guard when SMS login replaces email authentication. */
@@ -60,7 +131,7 @@ final class Integrations {
 		if ( '' === $event ) {
 			return;
 		}
-		$dedupe_key = '_jaam_sms_sent_' . $event . '_' . $to_status;
+		$dedupe_key = '_jaam_sms_sent_' . $event;
 		if ( '1' === (string) $order->get_meta( $dedupe_key ) ) {
 			return;
 		}
@@ -83,8 +154,7 @@ final class Integrations {
 			$sent_any = true;
 		}
 		if ( ! empty( $pat['admin_enabled'] ) ) {
-			self::send_to_admins( $event, $ctx, 'order', $order->get_id() );
-			$sent_any = true;
+			$sent_any = self::send_to_admins( $event, $ctx, 'order', $order->get_id() ) || $sent_any;
 		}
 
 		// High-value order special alert for admins.
@@ -93,9 +163,10 @@ final class Integrations {
 			$total     = (int) round( (float) $order->get_total() );
 			$hv_pat    = is_array( $patterns['admin_high_value'] ?? null ) ? $patterns['admin_high_value'] : array();
 			if ( $threshold > 0 && $total >= $threshold && ! empty( $hv_pat['admin_enabled'] ) && '1' !== (string) $order->get_meta( '_jaam_sms_hv_sent' ) ) {
-				self::send_to_admins( 'admin_high_value', $ctx, 'order', $order->get_id() );
-				$order->update_meta_data( '_jaam_sms_hv_sent', '1' );
-				$sent_any = true;
+				if ( self::send_to_admins( 'admin_high_value', $ctx, 'order', $order->get_id() ) ) {
+					$order->update_meta_data( '_jaam_sms_hv_sent', '1' );
+					$sent_any = true;
+				}
 			}
 		}
 
@@ -256,18 +327,21 @@ final class Integrations {
 	 *
 	 * @param array<string,scalar> $ctx Context variables.
 	 */
-	private static function send_to_admins( string $event, array $ctx, string $ref_type, int $ref_id ): void {
-		$raw = (string) ( Settings::section( 'events' )['admin_mobiles'] ?? '' );
+	private static function send_to_admins( string $event, array $ctx, string $ref_type, int $ref_id ): bool {
+		$raw  = (string) ( Settings::section( 'events' )['admin_mobiles'] ?? '' );
+		$sent = false;
 		foreach ( Phone::parse_mobiles( $raw ) as $admin_phone ) {
 			Dispatcher::send_event(
 				$event,
 				$admin_phone,
 				$ctx,
 				array(
-					'ref_type' => $ref_type,
+					'ref_type' => $ref_type . '_admin',
 					'ref_id'   => $ref_id,
 				)
 			);
+			$sent = true;
 		}
+		return $sent;
 	}
 }

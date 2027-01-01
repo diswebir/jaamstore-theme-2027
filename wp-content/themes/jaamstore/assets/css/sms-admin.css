@@ -303,6 +303,57 @@
 .jsms-provider strong { display: block; font-size: 13.5px; color: var(--ink); }
 .jsms-provider span { font-size: 11px; color: var(--muted); }
 
+/* OTP Form Style Selector Cards */
+.jsms-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.jsms-style-card {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 13px;
+  border: 2px solid var(--edge);
+  border-radius: 16px;
+  background: #fff;
+  text-align: right;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.jsms-style-card:hover { border-color: #aebfd4; }
+.jsms-style-card[aria-checked="true"] {
+  border-color: #eab308;
+  background: #fffdf0;
+  box-shadow: 0 0 0 3px rgba(255, 218, 32, .25);
+}
+.jsms-style-meta strong { display: block; font-size: 13px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.jsms-style-meta span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+.jsms-style-mock {
+  height: 114px;
+  border-radius: 16px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+.jsms-style-mock.is-island { background: linear-gradient(160deg, #fff8d6, #f6f4ef); border: 2.5px solid #18191d; }
+.jsms-style-mock.is-titanium { background: linear-gradient(180deg, #161b26, #0a0c12); border: 1.5px solid #f2c300; }
+.jsms-style-mock .m-pill { display: flex; justify-content: center; }
+.jsms-style-mock .m-pill i { width: 42px; height: 9px; border-radius: 99px; background: #18191d; }
+.jsms-style-mock .m-icon { width: 20px; height: 20px; border-radius: 7px; background: #ffda20; margin: 0 auto; }
+.jsms-style-mock .m-top { display: flex; justify-content: space-between; align-items: center; }
+.jsms-style-mock .m-top b { width: 16px; height: 16px; border-radius: 5px; background: #262c38; border: 1px solid #f2c300; }
+.jsms-style-mock .m-top em { font-style: normal; font-size: 8px; font-weight: 800; color: #34d399; border: 1px solid rgba(52,211,153,.4); padding: 1px 4px; border-radius: 99px; }
+.jsms-style-mock .m-bar { height: 12px; border-radius: 6px; background: #fff; border: 1px solid #e2e8f0; }
+.jsms-style-mock .m-bar.is-dark { background: #06080c; border-color: #262c38; }
+.jsms-style-mock .m-otp { display: flex; justify-content: center; gap: 3px; }
+.jsms-style-mock .m-otp b { width: 14px; height: 17px; border-radius: 5px; background: #fff; border: 1px solid #eab308; }
+.jsms-style-mock .m-otp.is-dark b { background: #06080c; border-color: #ffda20; box-shadow: 0 0 6px rgba(255,218,32,.35); }
+.jsms-style-mock .m-btn { height: 14px; border-radius: 6px; background: #ffda20; }
+.jsms-style-mock .m-tel { text-align: center; font-size: 7px; color: #64748b; font-family: var(--mono); }
+@media (max-width: 820px) {
+  .jsms-style-grid { grid-template-columns: 1fr; }
+}
+
 /* Pattern editor + Phone preview */
 .jsms-sms-layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
 .jsms-pat-editor { display: grid; gap: 14px; min-width: 0; }
@@ -369,6 +420,7 @@
 .jsms-status.ok { background: var(--green-bg); color: var(--green); }
 .jsms-status.wait { background: #fff7d6; color: #8a6200; }
 .jsms-status.err { background: var(--red-bg); color: var(--red); }
+.jsms-log-err { display: block; margin-top: 3px; font-size: 11px; color: var(--red); line-height: 1.5; max-width: 240px; overflow-wrap: anywhere; }
 
 .jsms-bars { display: grid; gap: 10px; }
 .jsms-bar-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 50px; gap: 10px; align-items: center; font-size: 12px; }

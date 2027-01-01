@@ -64,6 +64,23 @@ final class SmsPage {
 		);
 	}
 
+	/** Build an IPPanel Edge client honoring optional unsaved draft base_url/api_key from AJAX POST. */
+	private static function draft_client(): IpPanelEdgeClient {
+		$gw = Settings::section( 'gateway' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Called strictly inside handle_ajax() after check_ajax_referer().
+		$draft_url = isset( $_POST['base_url'] ) && is_string( $_POST['base_url'] ) ? sanitize_text_field( wp_unslash( $_POST['base_url'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Token must preserve exact characters; trimmed inside client constructor.
+		$draft_key = isset( $_POST['api_key'] ) && is_string( $_POST['api_key'] ) ? wp_unslash( $_POST['api_key'] ) : '';
+		$base_url  = '' !== $draft_url ? $draft_url : (string) ( $gw['base_url'] ?? IpPanelEdgeClient::BASE_URL_DEFAULT );
+		$token     = '' !== trim( $draft_key ) ? $draft_key : Schema::secrets()['api_key'];
+		return new IpPanelEdgeClient(
+			$base_url,
+			$token,
+			(int) ( $gw['timeout'] ?? 8 ),
+			(int) ( $gw['retry_count'] ?? 2 )
+		);
+	}
+
 	/** Handle all authorized AJAX operations for the SMS Studio. */
 	public static function handle_ajax(): void {
 		check_ajax_referer( self::NONCE_KEY, 'nonce' );
@@ -113,19 +130,22 @@ final class SmsPage {
 		}
 
 		if ( 'test_connection' === $op ) {
-			$client = IpPanelEdgeClient::from_settings();
+			$client = self::draft_client();
 			$tok    = $client->check_token();
 			if ( ! $tok['ok'] ) {
 				wp_send_json_error( array( 'message' => __( 'خطا در تأیید توکن IPPanel Edge: ', 'jaamstore' ) . $tok['message'] ), 400 );
 			}
 			$credit_res = $client->my_credit();
 			$credit_val = null;
+			$gift_val   = 0.0;
 			if ( $credit_res['ok'] && is_array( $credit_res['data'] ) && isset( $credit_res['data']['credit'] ) && is_numeric( $credit_res['data']['credit'] ) ) {
 				$credit_val = (float) $credit_res['data']['credit'];
+				$gift_val   = isset( $credit_res['data']['gift'] ) && is_numeric( $credit_res['data']['gift'] ) ? (float) $credit_res['data']['gift'] : 0.0;
 				update_option(
 					self::CREDIT_OPT,
 					array(
 						'credit'     => $credit_val,
+						'gift'       => $gift_val,
 						'updated_at' => time(),
 					),
 					false
@@ -136,10 +156,12 @@ final class SmsPage {
 			$user_name = isset( $user_info['user_name'] ) && is_string( $user_info['user_name'] ) ? $user_info['user_name'] : '';
 			wp_send_json_success(
 				array(
-					'message'     => __( 'اتصال به IPPanel Edge با موفقیت برقرار شد.', 'jaamstore' ),
-					'user'        => $user_name,
-					'send_block'  => ! empty( $user_info['send_block'] ),
-					'credit_rial' => $credit_val,
+					'message'        => __( 'اتصال به IPPanel Edge با موفقیت برقرار شد.', 'jaamstore' ),
+					'user'           => $user_name,
+					'send_block'     => ! empty( $user_info['send_block'] ),
+					'document_block' => ! empty( $user_info['document_block'] ),
+					'credit_rial'    => $credit_val,
+					'gift_rial'      => $gift_val,
 				)
 			);
 		}
@@ -150,7 +172,7 @@ final class SmsPage {
 			if ( '' === $user || '' === $pass ) {
 				wp_send_json_error( array( 'message' => __( 'نام کاربری و رمز عبور IPPanel را وارد کنید.', 'jaamstore' ) ), 422 );
 			}
-			$res = IpPanelEdgeClient::from_settings()->login( $user, $pass );
+			$res = self::draft_client()->login( $user, $pass );
 			if ( ! $res['ok'] || ! is_array( $res['data'] ) ) {
 				wp_send_json_error( array( 'message' => __( 'دریافت توکن ناموفق بود: ', 'jaamstore' ) . $res['message'] ), 400 );
 			}
@@ -179,7 +201,7 @@ final class SmsPage {
 		}
 
 		if ( 'fetch_numbers' === $op ) {
-			$res = IpPanelEdgeClient::from_settings()->list_numbers( 1, 50 );
+			$res = self::draft_client()->list_numbers( 1, 50 );
 			if ( ! $res['ok'] || ! is_array( $res['data'] ) ) {
 				wp_send_json_error( array( 'message' => __( 'دریافت خطوط ارسال ناموفق بود: ', 'jaamstore' ) . $res['message'] ), 400 );
 			}
@@ -196,30 +218,63 @@ final class SmsPage {
 		}
 
 		if ( 'fetch_patterns' === $op ) {
-			$res = IpPanelEdgeClient::from_settings()->list_patterns( 1, 100 );
-			if ( ! $res['ok'] || ! is_array( $res['data'] ) ) {
+			$res = self::draft_client()->list_all_patterns( 5 );
+			if ( ! $res['ok'] ) {
 				wp_send_json_error( array( 'message' => __( 'دریافت پترن‌ها ناموفق بود: ', 'jaamstore' ) . $res['message'] ), 400 );
 			}
 			$list = array();
-			foreach ( $res['data'] as $item ) {
-				if ( is_array( $item ) && ! empty( $item['pattern_code'] ) && is_string( $item['pattern_code'] ) ) {
-					$list[] = array(
-						'code'      => $item['pattern_code'],
-						'message'   => isset( $item['pattern_message'] ) && is_string( $item['pattern_message'] ) ? $item['pattern_message'] : '',
-						'status'    => isset( $item['pattern_status'] ) && is_string( $item['pattern_status'] ) ? $item['pattern_status'] : '',
-						'status_fa' => isset( $item['pattern_status_fa'] ) && is_string( $item['pattern_status_fa'] ) ? $item['pattern_status_fa'] : '',
-						'variables' => is_array( $item['variable'] ?? null ) ? $item['variable'] : array(),
-					);
-				}
+			foreach ( $res['patterns'] as $item ) {
+				$list[] = array(
+					'code'      => (string) ( $item['pattern_code'] ?? '' ),
+					'message'   => isset( $item['pattern_message'] ) && is_string( $item['pattern_message'] ) ? $item['pattern_message'] : '',
+					'status'    => isset( $item['pattern_status'] ) && is_string( $item['pattern_status'] ) ? $item['pattern_status'] : '',
+					'status_fa' => isset( $item['pattern_status_fa'] ) && is_string( $item['pattern_status_fa'] ) ? $item['pattern_status_fa'] : '',
+					'variables' => is_array( $item['variable'] ?? null ) ? $item['variable'] : array(),
+				);
 			}
 			wp_send_json_success( array( 'patterns' => $list ) );
 		}
 
 		if ( 'send_test' === $op ) {
-			$phone  = isset( $_POST['phone'] ) && is_string( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
-			$event  = isset( $_POST['event'] ) && is_string( $_POST['event'] ) ? sanitize_key( wp_unslash( $_POST['event'] ) ) : 'otp_login';
-			$sample = isset( $_POST['sample'] ) && is_string( $_POST['sample'] ) ? sanitize_text_field( wp_unslash( $_POST['sample'] ) ) : '48291';
-			$res    = Dispatcher::send_event(
+			$phone     = isset( $_POST['phone'] ) && is_string( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+			$event     = isset( $_POST['event'] ) && is_string( $_POST['event'] ) ? sanitize_key( wp_unslash( $_POST['event'] ) ) : 'otp_login';
+			$sample    = isset( $_POST['sample'] ) && is_string( $_POST['sample'] ) ? sanitize_text_field( wp_unslash( $_POST['sample'] ) ) : '48291';
+			$test_meta = array(
+				'force_sync' => true,
+				'ref_type'   => 'test',
+				'client'     => self::draft_client(),
+			);
+			foreach ( array(
+				'override_from'     => 'from_number',
+				'override_code'     => 'pattern_code',
+				'override_mode'     => 'pattern_mode',
+				'override_body'     => 'pattern_body',
+				'override_provider' => 'provider',
+			) as $mk => $pk ) {
+				if ( isset( $_POST[ $pk ] ) && is_string( $_POST[ $pk ] ) ) {
+					$val = 'override_body' === $mk
+						? sanitize_textarea_field( wp_unslash( $_POST[ $pk ] ) )
+						: sanitize_text_field( wp_unslash( $_POST[ $pk ] ) );
+					if ( '' !== trim( $val ) ) {
+						$test_meta[ $mk ] = $val;
+					}
+				}
+			}
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded and mapped strictly to string pairs.
+			$raw_vars = isset( $_POST['pattern_vars'] ) && is_string( $_POST['pattern_vars'] ) ? wp_unslash( $_POST['pattern_vars'] ) : '';
+			if ( '' !== $raw_vars ) {
+				$decoded_vars = json_decode( $raw_vars, true );
+				if ( is_array( $decoded_vars ) ) {
+					$clean_vars = array();
+					foreach ( $decoded_vars as $vk => $vs ) {
+						if ( is_string( $vk ) && is_string( $vs ) ) {
+							$clean_vars[ $vk ] = $vs;
+						}
+					}
+					$test_meta['override_vars'] = $clean_vars;
+				}
+			}
+			$res = Dispatcher::send_event(
 				$event,
 				$phone,
 				array(
@@ -238,7 +293,7 @@ final class SmsPage {
 					'stock_qty'      => '2',
 					'note'           => __( 'پیام آزمایشی از پنل ادمین', 'jaamstore' ),
 				),
-				array( 'force_sync' => true )
+				$test_meta
 			);
 			if ( ! $res['ok'] ) {
 				wp_send_json_error( array( 'message' => __( 'ارسال تستی ناموفق بود: ', 'jaamstore' ) . $res['message'] ), 400 );
@@ -381,7 +436,7 @@ final class SmsPage {
 		$rate_24h    = $sent_24h > 0 ? round( ( $ok_24h / $sent_24h ) * 100, 1 ) : 0;
 		$total_30d   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}jaam_sms_logs WHERE created_at > %d", $month_ago ) );
 		$otp_30d     = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}jaam_sms_logs WHERE created_at > %d AND event = 'otp_login'", $month_ago ) );
-		$order_30d   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}jaam_sms_logs WHERE created_at > %d AND event LIKE %s", $month_ago, 'order_%' ) );
+		$order_30d   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}jaam_sms_logs WHERE created_at > %d AND ref_type = 'order' AND event LIKE %s", $month_ago, 'order_%' ) );
 		$other_30d   = max( 0, $total_30d - $otp_30d - $order_30d );
 		$active_pats = 0;
 		foreach ( $patterns as $p ) {
@@ -424,12 +479,10 @@ final class SmsPage {
 				</div>
 			</section>
 
-			<?php if ( ! empty( $auth['enabled'] ) && ! $login_live ) : ?>
-			<div class="jsms-alert" role="alert">
+			<div class="jsms-alert" id="jsms-alert" role="alert" <?php echo ( ! empty( $auth['enabled'] ) && ! $login_live ) ? '' : 'hidden'; ?>>
 				<strong><?php esc_html_e( 'توجه:', 'jaamstore' ); ?></strong>
 				<?php esc_html_e( 'کلید جایگزینی ورود پیامکی روشن است، اما تا زمانی که کلید API، خط ارسال (+98…) و کد پترن ورود OTP تکمیل نشوند، برای جلوگیری از قفل‌شدن حساب کاربران، فرم ایمیل فعلاً فعال می‌ماند.', 'jaamstore' ); ?>
 			</div>
-			<?php endif; ?>
 
 			<div class="jsms-layout">
 				<nav class="jsms-nav" role="tablist" aria-label="<?php esc_attr_e( 'بخش‌های پنل پیامک', 'jaamstore' ); ?>">
@@ -519,10 +572,46 @@ final class SmsPage {
 								<label for="jsms-remember-days"><?php esc_html_e( 'مدت ماندگاری نشست کاربر (روز)', 'jaamstore' ); ?></label>
 								<input id="jsms-remember-days" type="number" class="jsms-input tabular" min="1" max="365" data-sec="auth" data-key="remember_days" value="<?php echo esc_attr( (string) $auth['remember_days'] ); ?>">
 							</div>
-							<label class="jsms-toggle jsms-full <?php echo ! empty( $auth['replace_checkout_auth'] ) ? 'is-checked' : ''; ?>">
+							<label class="jsms-toggle <?php echo ! empty( $auth['replace_checkout_auth'] ) ? 'is-checked' : ''; ?>">
 								<div><strong><?php esc_html_e( 'جایگزینی احراز هویت در صفحه تسویه حساب', 'jaamstore' ); ?></strong><span><?php esc_html_e( 'کاربران مهمان در صفحه پرداخت هم مستقیماً با موبایل و کد OTP وارد شوند', 'jaamstore' ); ?></span></div>
 								<input type="checkbox" class="jsms-switch" data-sec="auth" data-key="replace_checkout_auth" <?php checked( ! empty( $auth['replace_checkout_auth'] ) ); ?>>
 							</label>
+							<label class="jsms-toggle <?php echo ! empty( $auth['allow_admin_otp'] ) ? 'is-checked' : ''; ?>">
+								<div><strong><?php esc_html_e( 'اجازه ورود مدیران سایت با OTP', 'jaamstore' ); ?></strong><span><?php esc_html_e( 'برای امنیت بیشتر به‌صورت پیش‌فرض خاموش است (مدیران از wp-login.php وارد شوند)', 'jaamstore' ); ?></span></div>
+								<input type="checkbox" class="jsms-switch" data-sec="auth" data-key="allow_admin_otp" <?php checked( ! empty( $auth['allow_admin_otp'] ) ); ?>>
+							</label>
+							<div class="jsms-field jsms-full">
+								<label><?php esc_html_e( 'طرح ظاهری فرم ورود و ثبت‌نام OTP', 'jaamstore' ); ?></label>
+								<?php $selected_style = in_array( $auth['form_style'] ?? 'island', array( 'island', 'titanium' ), true ) ? (string) $auth['form_style'] : 'island'; ?>
+								<div class="jsms-style-grid" role="radiogroup" aria-label="<?php esc_attr_e( 'انتخاب طرح فرم OTP', 'jaamstore' ); ?>">
+									<button type="button" class="jsms-style-card" data-form-style="island" role="radio" aria-checked="<?php echo 'island' === $selected_style ? 'true' : 'false'; ?>">
+										<div class="jsms-style-mock is-island" aria-hidden="true">
+											<span class="m-pill"><i></i></span>
+											<span class="m-icon"></span>
+											<span class="m-bar"></span>
+											<span class="m-otp"><b></b><b></b><b></b><b></b><b></b></span>
+											<span class="m-btn"></span>
+										</div>
+										<div class="jsms-style-meta">
+											<strong><?php esc_html_e( 'طرح اپلیکیشنی + داینامیک آیلند (طرح ۵)', 'jaamstore' ); ?></strong>
+											<span><?php esc_html_e( 'کپسول هوشمند واکنش‌گرا به وضعیت ارسال پیامک، دکمه‌های گرد لمس‌پسند، نشانگر دایره‌ای و شماره پشتیبانی.', 'jaamstore' ); ?></span>
+										</div>
+									</button>
+									<button type="button" class="jsms-style-card" data-form-style="titanium" role="radio" aria-checked="<?php echo 'titanium' === $selected_style ? 'true' : 'false'; ?>">
+										<div class="jsms-style-mock is-titanium" aria-hidden="true">
+											<span class="m-top"><b></b><em>EDGE</em></span>
+											<span class="m-bar is-dark"></span>
+											<span class="m-otp is-dark"><b></b><b></b><b></b><b></b><b></b></span>
+											<span class="m-btn is-gold"></span>
+											<span class="m-tel">TLS · HMAC-SHA256</span>
+										</div>
+										<div class="jsms-style-meta">
+											<strong><?php esc_html_e( 'طرح تاریک تیتانیوم پرچمدار (طرح ۳)', 'jaamstore' ); ?></strong>
+											<span><?php esc_html_e( 'بدنه ابسیدین لوکس با بازتاب نور دنبال‌کننده موس، خانه‌های کد طلایی درخشان و نوار امنیت رمزنگاری.', 'jaamstore' ); ?></span>
+										</div>
+									</button>
+								</div>
+							</div>
 						</div>
 					</section>
 
@@ -557,11 +646,9 @@ final class SmsPage {
 								<div class="jsms-input-wrap">
 									<input id="jsms-api-key" type="password" class="jsms-input mono" autocomplete="new-password" placeholder="<?php echo esc_attr( $has_key ? __( '•••••••• (ذخیره شده — برای تعویض وارد کنید)', 'jaamstore' ) : __( 'توکن یا API Key پنل IPPanel', 'jaamstore' ) ); ?>">
 									<button type="button" class="jsms-btn" data-toggle-pass="jsms-api-key"><?php esc_html_e( 'نمایش', 'jaamstore' ); ?></button>
-									<?php if ( $has_key ) : ?>
-									<button type="button" class="jsms-btn jsms-btn-danger" id="jsms-btn-clear-key"><?php esc_html_e( 'حذف', 'jaamstore' ); ?></button>
-									<?php endif; ?>
+									<button type="button" class="jsms-btn jsms-btn-danger" id="jsms-btn-clear-key" <?php echo $has_key ? '' : 'hidden'; ?>><?php esc_html_e( 'حذف', 'jaamstore' ); ?></button>
 								</div>
-								<small><?php echo esc_html( $has_key ? __( 'کلید API به‌صورت امن ذخیره شده است.', 'jaamstore' ) : __( 'هنوز کلید API ثبت نشده است.', 'jaamstore' ) ); ?></small>
+								<small id="jsms-api-key-note"><?php echo esc_html( $has_key ? __( 'کلید API به‌صورت امن ذخیره شده است.', 'jaamstore' ) : __( 'هنوز کلید API ثبت نشده است.', 'jaamstore' ) ); ?></small>
 							</div>
 							<div class="jsms-field jsms-full jsms-subbox">
 								<strong><?php esc_html_e( 'دریافت خودکار توکن از نام کاربری و رمز عبور IPPanel (اختیاری)', 'jaamstore' ); ?></strong>
@@ -849,7 +936,12 @@ final class SmsPage {
 										<td class="ltr"><?php echo esc_html( $l['recipient_masked'] ); ?></td>
 										<td><?php echo esc_html( $l['event'] ); ?></td>
 										<td class="mono"><?php echo esc_html( $l['channel'] ); ?></td>
-										<td><span class="jsms-status <?php echo esc_attr( $cls ); ?>"><?php echo esc_html( $l['status'] ); ?></span></td>
+										<td>
+											<span class="jsms-status <?php echo esc_attr( $cls ); ?>" <?php echo '' !== $l['error_message'] ? 'title="' . esc_attr( $l['error_message'] ) . '"' : ''; ?>><?php echo esc_html( $l['status'] ); ?></span>
+											<?php if ( '' !== $l['error_message'] ) : ?>
+											<small class="jsms-log-err"><?php echo esc_html( $l['error_message'] ); ?></small>
+											<?php endif; ?>
+										</td>
 										<td class="mono"><?php echo esc_html( '' !== $l['outbox_id'] ? $l['outbox_id'] : $l['status_code'] ); ?></td>
 										<td class="tabular"><?php echo esc_html( $l['time_label'] ); ?></td>
 									</tr>

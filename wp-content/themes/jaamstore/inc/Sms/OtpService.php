@@ -146,10 +146,10 @@ final class OtpService {
 		}
 
 		global $wpdb;
-		$now        = time();
-		$cooldown   = max( 15, (int) ( $otp_cfg['cooldown_seconds'] ?? 60 ) );
-		$lock_name  = 'jaam_otp_' . substr( $phone_hash, 0, 16 );
-		$got_lock   = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock_name ) );
+		$now       = time();
+		$cooldown  = max( 15, (int) ( $otp_cfg['cooldown_seconds'] ?? 60 ) );
+		$lock_name = 'jaam_otp_' . substr( $phone_hash, 0, 16 );
+		$got_lock  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock_name ) );
 		if ( 1 !== $got_lock ) {
 			return new \WP_REST_Response(
 				array(
