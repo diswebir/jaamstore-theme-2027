@@ -464,6 +464,32 @@ final class OtpService {
 	/** REST handler: complete first name, last name, and national code after OTP signup. */
 	public static function rest_save_profile( \WP_REST_Request $request ): \WP_REST_Response {
 		$user_id = get_current_user_id();
+		$prof_k  = 'jaam_otp_prof_' . $user_id;
+		$hits    = (int) get_transient( $prof_k );
+		if ( $hits >= 10 ) {
+			return new \WP_REST_Response(
+				array(
+					'ok'      => false,
+					'message' => __( 'تعداد تلاش‌ها بیش از حد مجاز است؛ لطفاً کمی بعد تلاش کنید.', 'jaamstore' ),
+				),
+				429
+			);
+		}
+		set_transient( $prof_k, $hits + 1, 15 * MINUTE_IN_SECONDS );
+
+		$cur_first = trim( (string) get_user_meta( $user_id, 'first_name', true ) );
+		$cur_last  = trim( (string) get_user_meta( $user_id, 'last_name', true ) );
+		$cur_nid   = trim( (string) get_user_meta( $user_id, Orders::CODEMELI_USER_META, true ) );
+		if ( '' !== $cur_first && '' !== $cur_last && '' !== $cur_nid ) {
+			return new \WP_REST_Response(
+				array(
+					'ok'      => false,
+					'message' => __( 'اطلاعات حساب شما قبلاً تکمیل شده است.', 'jaamstore' ),
+				),
+				403
+			);
+		}
+
 		$body    = $request->get_json_params();
 		$params  = is_array( $body ) ? $body : $request->get_params();
 		$first   = isset( $params['first_name'] ) && is_string( $params['first_name'] ) ? sanitize_text_field( trim( $params['first_name'] ) ) : '';
@@ -487,6 +513,28 @@ final class OtpService {
 					'message' => __( 'کد ملی واردشده معتبر نیست.', 'jaamstore' ),
 				),
 				422
+			);
+		}
+		$dup_nid = get_users(
+			array(
+				'exclude'    => array( $user_id ),
+				'number'     => 1,
+				'fields'     => 'ID',
+				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Prevent duplicate national code binding during signup.
+					array(
+						'key'   => Orders::CODEMELI_USER_META,
+						'value' => $nid,
+					),
+				),
+			)
+		);
+		if ( array() !== $dup_nid ) {
+			return new \WP_REST_Response(
+				array(
+					'ok'      => false,
+					'message' => __( 'این کد ملی قبلاً برای حساب کاربری دیگری ثبت شده است.', 'jaamstore' ),
+				),
+				409
 			);
 		}
 
@@ -632,6 +680,9 @@ final class OtpService {
 				$_COOKIE[ LOGGED_IN_COOKIE ] = $cookie_val;
 			}
 		};
+		if ( defined( 'LOGGED_IN_COOKIE' ) ) {
+			unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+		}
 		wp_clear_auth_cookie();
 		wp_set_current_user( $user->ID );
 		add_action( 'set_logged_in_cookie', $cookie_sync, 10, 1 );

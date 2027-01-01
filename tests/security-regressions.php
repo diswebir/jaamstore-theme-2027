@@ -321,4 +321,17 @@ $expect(
 	'H7: sms-auth.js sends X-Jaam-Otp header on OTP requests'
 );
 
+// High #8: rest_save_profile only allows incomplete profiles, enforces rate limit and unique national code, and clears stale cookie.
+$prof_start = strpos( $otp_src, 'function rest_save_profile(' );
+$prof_end   = strpos( $otp_src, 'function authenticate_or_register(' );
+$prof_body  = false !== $prof_start && false !== $prof_end ? substr( $otp_src, $prof_start, $prof_end - $prof_start ) : '';
+$expect(
+	str_contains( $prof_body, 'jaam_otp_prof_' ) && str_contains( $prof_body, 'CODEMELI_USER_META' ) && str_contains( $prof_body, 'already' ) || ( str_contains( $prof_body, 'jaam_otp_prof_' ) && str_contains( $prof_body, 'exclude' ) && str_contains( $prof_body, 'first_name' ) ),
+	'H8: rest_save_profile rate-limits, blocks completed profiles, and checks duplicate national code'
+);
+$expect(
+	str_contains( $otp_src, 'unset( $_COOKIE[ LOGGED_IN_COOKIE ] )' ),
+	'H8: authenticate_or_register clears stale LOGGED_IN_COOKIE before wp_set_auth_cookie'
+);
+
 echo "{$checks} security regression checks passed\n";
