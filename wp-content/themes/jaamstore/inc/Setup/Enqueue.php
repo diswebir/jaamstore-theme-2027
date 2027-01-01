@@ -21,6 +21,19 @@ final class Enqueue {
 			'body .product-grid.shop-product-grid:not(.as-list){grid-template-columns:repeat(' . jaam_dimension( 'columns' ) . ',minmax(0,1fr))}}' . Typography::css();
 	}
 
+	/** Resolve a cache-busting asset version without calling filemtime() on missing files. */
+	public static function asset_ver( string $relative ): string {
+		$path = get_theme_file_path( $relative );
+		if ( is_file( $path ) ) {
+			$mtime = filemtime( $path );
+			if ( false !== $mtime ) {
+				return (string) $mtime;
+			}
+		}
+		$ver = wp_get_theme()->get( 'Version' );
+		return is_string( $ver ) && '' !== $ver ? $ver : '1';
+	}
+
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {
 		add_action(
@@ -43,8 +56,8 @@ final class Enqueue {
 		add_action(
 			'wp_enqueue_scripts',
 			static function () {
-				wp_enqueue_script_module( 'jaam-navigation', get_theme_file_uri( 'assets/js/navigation.js' ), array(), filemtime( get_theme_file_path( 'assets/js/navigation.js' ) ) );
-				wp_enqueue_script_module( 'jaam-ui', get_theme_file_uri( 'assets/js/main.js' ), array(), filemtime( get_theme_file_path( 'assets/js/main.js' ) ) );
+				wp_enqueue_script_module( 'jaam-navigation', get_theme_file_uri( 'assets/js/navigation.js' ), array(), self::asset_ver( 'assets/js/navigation.js' ) );
+				wp_enqueue_script_module( 'jaam-ui', get_theme_file_uri( 'assets/js/main.js' ), array(), self::asset_ver( 'assets/js/main.js' ) );
 				$template = is_page() ? basename( (string) get_page_template_slug() ) : '';
 				$bundles  = array( 'base' );
 				$ordering = in_array( $template, array( 'template-cart.php', 'template-checkout.php', 'template-account.php', 'template-tracing.php' ), true )
@@ -54,22 +67,22 @@ final class Enqueue {
 				|| in_array( $template, array( 'template-categories.php', 'template-daily-price.php', 'template-wishlist.php' ), true ) ) {
 					$bundles[] = 'catalog';
 				}
-				wp_enqueue_script_module( 'jaam-session', get_theme_file_uri( 'assets/js/session.js' ), array(), filemtime( get_theme_file_path( 'assets/js/session.js' ) ) );
+				wp_enqueue_script_module( 'jaam-session', get_theme_file_uri( 'assets/js/session.js' ), array(), self::asset_ver( 'assets/js/session.js' ) );
 				if ( $compare ) {
-					wp_enqueue_script_module( 'jaam-compare', get_theme_file_uri( 'assets/js/compare.js' ), array(), filemtime( get_theme_file_path( 'assets/js/compare.js' ) ) );
+					wp_enqueue_script_module( 'jaam-compare', get_theme_file_uri( 'assets/js/compare.js' ), array(), self::asset_ver( 'assets/js/compare.js' ) );
 				}
 				if ( $ordering ) {
-					wp_enqueue_script_module( 'jaam-orders', get_theme_file_uri( 'assets/js/orders.js' ), array(), filemtime( get_theme_file_path( 'assets/js/orders.js' ) ) );
+					wp_enqueue_script_module( 'jaam-orders', get_theme_file_uri( 'assets/js/orders.js' ), array(), self::asset_ver( 'assets/js/orders.js' ) );
 					if ( \JaamStore\Wallet\Wallet::enabled() ) {
-						wp_enqueue_script_module( 'jaam-wallet', get_theme_file_uri( 'assets/js/wallet.js' ), array(), filemtime( get_theme_file_path( 'assets/js/wallet.js' ) ) );
+						wp_enqueue_script_module( 'jaam-wallet', get_theme_file_uri( 'assets/js/wallet.js' ), array(), self::asset_ver( 'assets/js/wallet.js' ) );
 					}
 					if ( ! is_user_logged_in() && \JaamStore\Sms\Settings::sms_login_active() ) {
-						wp_enqueue_style( 'jaam-sms-auth', get_theme_file_uri( 'assets/css/sms-auth.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/sms-auth.css' ) ) );
-						wp_enqueue_script( 'jaam-sms-auth', get_theme_file_uri( 'assets/js/sms-auth.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/sms-auth.js' ) ), true );
+						wp_enqueue_style( 'jaam-sms-auth', get_theme_file_uri( 'assets/css/sms-auth.css' ), array(), self::asset_ver( 'assets/css/sms-auth.css' ) );
+						wp_enqueue_script( 'jaam-sms-auth', get_theme_file_uri( 'assets/js/sms-auth.js' ), array(), self::asset_ver( 'assets/js/sms-auth.js' ), true );
 					}
 				}
 				if ( in_array( 'catalog', $bundles, true ) ) {
-					wp_enqueue_script_module( 'jaam-store', get_theme_file_uri( 'assets/js/store.js' ), array(), filemtime( get_theme_file_path( 'assets/js/store.js' ) ) );
+					wp_enqueue_script_module( 'jaam-store', get_theme_file_uri( 'assets/js/store.js' ), array(), self::asset_ver( 'assets/js/store.js' ) );
 				}
 				if ( $compare ) {
 					$bundles[] = 'compare';
@@ -82,7 +95,7 @@ final class Enqueue {
 				}
 				foreach ( $bundles as $name ) {
 					$file = "assets/css/$name.min.css";
-					wp_enqueue_style( "jaam-$name", get_theme_file_uri( $file ), array(), filemtime( get_theme_file_path( $file ) ) );
+					wp_enqueue_style( "jaam-$name", get_theme_file_uri( $file ), array(), self::asset_ver( $file ) );
 				}
 				wp_add_inline_style( 'jaam-base', self::design() );
 			}

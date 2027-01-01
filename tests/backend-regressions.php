@@ -82,4 +82,11 @@ $expect(
 	'M17: ClassicMode preserves WooCommerce/jQuery scripts on shortcode pages'
 );
 
+// Medium #18: Enqueue guards every filemtime() call with is_file() via asset_ver().
+$enq_src = (string) file_get_contents( $theme . '/Setup/Enqueue.php' );
+$expect(
+	str_contains( $enq_src, 'function asset_ver(' ) && str_contains( $enq_src, 'is_file( $path )' ) && str_contains( $enq_src, 'filemtime( $path )' ) && ! str_contains( $enq_src, 'filemtime( get_theme_file_path(' ),
+	'M18: Enqueue guards filemtime() with is_file() in asset_ver() helper'
+);
+
 echo "{$checks} backend regression checks passed\n";
