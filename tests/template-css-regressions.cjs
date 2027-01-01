@@ -55,4 +55,11 @@ expect(
   'H38: reset.css and base.min.css have no invalid --theme() syntax'
 );
 
+// High #39: orders.css must not forcibly hide WooCommerce .show-password-input button.
+const ordersCss = read('assets/css/orders.css');
+expect(
+  !/\.account-woo\s+\.show-password-input\s*\{\s*display:\s*none;?\s*\}/.test(ordersCss),
+  'H39: orders.css does not override .account-woo .show-password-input with display: none'
+);
+
 console.log(`${checks} template/css regression checks passed`);
