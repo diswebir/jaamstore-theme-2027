@@ -5,7 +5,7 @@ namespace JaamStore\Wallet\Admin;
 use JaamStore\Catalog\Normalizer;
 use JaamStore\Commerce\PersianDate;
 use JaamStore\Staff\Approval;
-use JaamStore\Wallet\{Ledger, Schema, Transfers, Wallet};
+use JaamStore\Wallet\{Ledger, Schema, TopUp, Transfers, Wallet};
 
 /** Register the top-level JaamStore Wallet admin dashboard, submenus, and action handlers. */
 final class Menu {
@@ -17,6 +17,7 @@ final class Menu {
 	public static function register(): void {
 		add_action( 'admin_menu', array( self::class, 'add_menus' ) );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
+		add_action( 'admin_post_jaam_wallet_topup_action', array( self::class, 'handle_topup_action' ) );
 		add_action( 'admin_post_jaam_wallet_transfer_action', array( self::class, 'handle_transfer_action' ) );
 		add_action( 'admin_post_jaam_wallet_adjust', array( self::class, 'handle_adjust' ) );
 		add_action( 'admin_post_jaam_wallet_freeze', array( self::class, 'handle_freeze' ) );
@@ -24,28 +25,33 @@ final class Menu {
 		Export::register();
 	}
 
-	/** Add top-level Wallet menu with pending-transfer badge and subpages. */
+	/** Add top-level Wallet menu with combined pending-approval badge and subpages. */
 	public static function add_menus(): void {
-		$pending = Transfers::pending_count();
-		$badge   = $pending > 0 ? ' <span class="awaiting-mod count-' . $pending . '"><span class="pending-count">' . esc_html( Normalizer::fa( (string) $pending ) ) . '</span></span>' : '';
-		$parent  = add_menu_page(
+		$topup_pending = TopUp::pending_count();
+		$trf_pending   = Transfers::pending_count();
+		$total_pending = $topup_pending + $trf_pending;
+		$badge_total   = $total_pending > 0 ? ' <span class="awaiting-mod count-' . $total_pending . '"><span class="pending-count">' . esc_html( Normalizer::fa( (string) $total_pending ) ) . '</span></span>' : '';
+		$badge_topup   = $topup_pending > 0 ? ' <span class="awaiting-mod count-' . $topup_pending . '"><span class="pending-count">' . esc_html( Normalizer::fa( (string) $topup_pending ) ) . '</span></span>' : '';
+		$badge_trf     = $trf_pending > 0 ? ' <span class="awaiting-mod count-' . $trf_pending . '"><span class="pending-count">' . esc_html( Normalizer::fa( (string) $trf_pending ) ) . '</span></span>' : '';
+		$parent        = add_menu_page(
 			__( 'کیف پول جم استور', 'jaamstore' ),
-			__( 'کیف پول', 'jaamstore' ) . $badge,
+			__( 'کیف پول', 'jaamstore' ) . $badge_total,
 			Schema::CAP_VIEW,
 			'jaam-wallet',
 			array( self::class, 'render_overview' ),
 			'dashicons-wallet',
 			56
 		);
-		$h_ov    = add_submenu_page( 'jaam-wallet', __( 'پیشخوان کیف پول', 'jaamstore' ), __( 'پیشخوان', 'jaamstore' ), Schema::CAP_VIEW, 'jaam-wallet', array( self::class, 'render_overview' ) );
-		$h_trf   = add_submenu_page( 'jaam-wallet', __( 'درخواست‌های حواله', 'jaamstore' ), __( 'درخواست‌های حواله', 'jaamstore' ) . $badge, Schema::CAP_VIEW, 'jaam-wallet-transfers', array( self::class, 'render_transfers' ) );
-		$h_led   = add_submenu_page( 'jaam-wallet', __( 'دفتر تراکنش‌ها', 'jaamstore' ), __( 'تراکنش‌ها', 'jaamstore' ), Schema::CAP_VIEW, 'jaam-wallet-ledger', array( self::class, 'render_ledger' ) );
-		$h_bal   = add_submenu_page( 'jaam-wallet', __( 'موجودی کاربران', 'jaamstore' ), __( 'موجودی کاربران', 'jaamstore' ), Schema::CAP_VIEW, 'jaam-wallet-balances', array( self::class, 'render_balances' ) );
-		$h_set   = add_submenu_page( 'jaam-wallet', __( 'تنظیمات کیف پول', 'jaamstore' ), __( 'تنظیمات', 'jaamstore' ), 'manage_options', 'jaam-wallet-settings', array( self::class, 'render_settings_fallback' ) );
+		$h_ov          = add_submenu_page( 'jaam-wallet', __( 'پیشخوان کیف پول', 'jaamstore' ), __( 'پیشخوان', 'jaamstore' ), Schema::CAP_VIEW, 'jaam-wallet', array( self::class, 'render_overview' ) );
+		$h_top         = add_submenu_page( 'jaam-wallet', __( 'شارژهای آنلاین', 'jaamstore' ), __( 'شارژهای آنلاین', 'jaamstore' ) . $badge_topup, Schema::CAP_VIEW, 'jaam-wallet-topups', array( self::class, 'render_topups' ) );
+		$h_trf         = add_submenu_page( 'jaam-wallet', __( 'درخواست‌های حواله', 'jaamstore' ), __( 'درخواست‌های حواله', 'jaamstore' ) . $badge_trf, Schema::CAP_VIEW, 'jaam-wallet-transfers', array( self::class, 'render_transfers' ) );
+		$h_led         = add_submenu_page( 'jaam-wallet', __( 'دفتر تراکنش‌ها', 'jaamstore' ), __( 'تراکنش‌ها', 'jaamstore' ), Schema::CAP_VIEW, 'jaam-wallet-ledger', array( self::class, 'render_ledger' ) );
+		$h_bal         = add_submenu_page( 'jaam-wallet', __( 'موجودی کاربران', 'jaamstore' ), __( 'موجودی کاربران', 'jaamstore' ), Schema::CAP_VIEW, 'jaam-wallet-balances', array( self::class, 'render_balances' ) );
+		$h_set         = add_submenu_page( 'jaam-wallet', __( 'تنظیمات کیف پول', 'jaamstore' ), __( 'تنظیمات', 'jaamstore' ), 'manage_options', 'jaam-wallet-settings', array( self::class, 'render_settings_fallback' ) );
 		if ( is_string( $h_set ) ) {
 			add_action( 'load-' . $h_set, array( self::class, 'redirect_settings' ) );
 		}
-		self::$hooks = array_values( array_filter( array( $parent, $h_ov, $h_trf, $h_led, $h_bal ), 'is_string' ) );
+		self::$hooks = array_values( array_filter( array( $parent, $h_ov, $h_top, $h_trf, $h_led, $h_bal ), 'is_string' ) );
 	}
 
 	/** Redirect the Settings submenu link straight to the Wallet tab before admin headers are sent. */
@@ -85,6 +91,8 @@ final class Menu {
 			return;
 		}
 		$map = array(
+			'topup_approved'  => array( 'success', __( 'شارژ آنلاین تأیید و مبلغ به کیف پول کاربر واریز شد.', 'jaamstore' ) ),
+			'topup_rejected'  => array( 'success', __( 'درخواست شارژ آنلاین رد شد و مبلغی به کیف پول واریز نگردید.', 'jaamstore' ) ),
 			'approved'        => array( 'success', __( 'درخواست حواله تأیید و مبلغ به کیف پول کاربر واریز شد.', 'jaamstore' ) ),
 			'rejected'        => array( 'success', __( 'درخواست حواله رد شد و قفل کاربر آزاد گردید.', 'jaamstore' ) ),
 			'adjusted'        => array( 'success', __( 'تراکنش دستی کیف پول با موفقیت ثبت شد.', 'jaamstore' ) ),
@@ -132,6 +140,7 @@ final class Menu {
 				$month_ts
 			)
 		);
+		$topup_pending        = TopUp::pending_count();
 		$pending              = Transfers::pending_count();
 		$oldest_ts            = (int) $wpdb->get_var( "SELECT MIN(created_at) FROM {$wpdb->prefix}jaam_wallet_transfers WHERE status = 'pending'" );
 		$alerts               = get_option( Schema::ALERTS_OPTION, array() );
@@ -177,6 +186,11 @@ final class Menu {
 					<strong><?php echo esc_html( Wallet::format_toman( $month_top ) ); ?></strong>
 					<small><?php esc_html_e( 'مجموع واریز موفق ماه جاری', 'jaamstore' ); ?></small>
 				</div>
+				<div class="jaam-wa-kpi<?php echo $topup_pending > 0 ? ' is-amber' : ''; ?>">
+					<span><?php esc_html_e( 'شارژهای آنلاین در انتظار تأیید', 'jaamstore' ); ?></span>
+					<strong><?php echo esc_html( Normalizer::fa( (string) $topup_pending ) ); ?></strong>
+					<small><?php echo $topup_pending > 0 ? esc_html__( 'پرداخت‌شده در درگاه — نیازمند تأیید مدیر', 'jaamstore' ) : esc_html__( 'صف بررسی خالی است', 'jaamstore' ); ?></small>
+				</div>
 				<div class="jaam-wa-kpi<?php echo $pending > 0 ? ' is-amber' : ''; ?>">
 					<span><?php esc_html_e( 'حواله‌های در انتظار بررسی', 'jaamstore' ); ?></span>
 					<strong><?php echo esc_html( Normalizer::fa( (string) $pending ) ); ?></strong>
@@ -193,6 +207,7 @@ final class Menu {
 			</div>
 
 			<div class="jaam-wa-actions-bar">
+				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=jaam-wallet-topups&status=pending' ) ); ?>"><?php esc_html_e( 'مدیریت شارژهای آنلاین', 'jaamstore' ); ?></a>
 				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=jaam-wallet-transfers&status=pending' ) ); ?>"><?php esc_html_e( 'مدیریت درخواست‌های حواله', 'jaamstore' ); ?></a>
 				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=jaam-wallet-ledger' ) ); ?>"><?php esc_html_e( 'مشاهده دفتر تراکنش‌ها', 'jaamstore' ); ?></a>
 				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=jaam-wallet-balances' ) ); ?>"><?php esc_html_e( 'موجودی کاربران', 'jaamstore' ); ?></a>
@@ -217,6 +232,53 @@ final class Menu {
 				?>
 			</p>
 		</div>
+		<?php
+	}
+
+	/** Render Online Top-ups review queue page with mandatory Approve/Reject dialogs. */
+	public static function render_topups(): void {
+		if ( ! current_user_can( Schema::CAP_VIEW ) ) {
+			wp_die( esc_html__( 'دسترسی مجاز نیست.', 'jaamstore' ), 403 );
+		}
+		$table = new TopUpsTable();
+		$table->prepare_items();
+		$table->render_views_and_form();
+		?>
+		<dialog id="jaam-wa-topup-approve-dialog" class="jaam-wa-dialog" aria-labelledby="jaam-wa-topup-approve-title">
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="jaam_wallet_topup_action">
+				<input type="hidden" name="decision" value="approve">
+				<input type="hidden" name="order_id" id="jaam-wa-topup-approve-id" value="">
+				<input type="hidden" name="redirect" value="<?php echo esc_attr( admin_url( 'admin.php?page=jaam-wallet-topups' ) ); ?>">
+				<?php wp_nonce_field( 'jaam_wallet_topup_action' ); ?>
+				<h2 id="jaam-wa-topup-approve-title"><?php esc_html_e( 'تأیید و شارژ آنلاین کیف پول', 'jaamstore' ); ?></h2>
+				<p><?php esc_html_e( 'مبلغ قابل واریز به کیف پول:', 'jaamstore' ); ?> <strong id="jaam-wa-topup-approve-amount"></strong></p>
+				<p><label for="jaam-wa-topup-approve-note"><?php esc_html_e( 'یادداشت (اختیاری):', 'jaamstore' ); ?></label>
+				<textarea id="jaam-wa-topup-approve-note" name="note" rows="3" class="widefat"></textarea></p>
+				<div class="jaam-wa-dialog-foot">
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'تأیید و شارژ کیف پول', 'jaamstore' ); ?></button>
+					<button type="button" class="button" data-wa-close><?php esc_html_e( 'انصراف', 'jaamstore' ); ?></button>
+				</div>
+			</form>
+		</dialog>
+
+		<dialog id="jaam-wa-topup-reject-dialog" class="jaam-wa-dialog" aria-labelledby="jaam-wa-topup-reject-title">
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="jaam_wallet_topup_action">
+				<input type="hidden" name="decision" value="reject">
+				<input type="hidden" name="order_id" id="jaam-wa-topup-reject-id" value="">
+				<input type="hidden" name="redirect" value="<?php echo esc_attr( admin_url( 'admin.php?page=jaam-wallet-topups' ) ); ?>">
+				<?php wp_nonce_field( 'jaam_wallet_topup_action' ); ?>
+				<h2 id="jaam-wa-topup-reject-title"><?php esc_html_e( 'رد درخواست شارژ آنلاین', 'jaamstore' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'در صورت رد، هیچ مبلغی به کیف پول واریز نمی‌شود. اگر وجه از حساب بانکی مشتری کسر شده باشد، استرداد بانکی باید به‌صورت دستی انجام شود.', 'jaamstore' ); ?></p>
+				<p><label for="jaam-wa-topup-reject-reason"><?php esc_html_e( 'دلیل رد درخواست (اجباری — به کاربر نمایش داده می‌شود):', 'jaamstore' ); ?></label>
+				<textarea id="jaam-wa-topup-reject-reason" name="note" rows="3" class="widefat" required></textarea></p>
+				<div class="jaam-wa-dialog-foot">
+					<button type="submit" class="button button-link-delete"><?php esc_html_e( 'رد درخواست شارژ', 'jaamstore' ); ?></button>
+					<button type="button" class="button" data-wa-close><?php esc_html_e( 'انصراف', 'jaamstore' ); ?></button>
+				</div>
+			</form>
+		</dialog>
 		<?php
 	}
 
@@ -343,6 +405,30 @@ final class Menu {
 			</dialog>
 		<?php endif; ?>
 		<?php
+	}
+
+	/** Handle online top-up approve/reject submission. */
+	public static function handle_topup_action(): void {
+		if ( ! current_user_can( Schema::CAP_REVIEW ) ) {
+			wp_die( esc_html__( 'دسترسی مجاز نیست.', 'jaamstore' ), 403 );
+		}
+		check_admin_referer( 'jaam_wallet_topup_action' );
+		$order_id  = absint( wp_unslash( $_POST['order_id'] ?? 0 ) );
+		$decision  = sanitize_key( wp_unslash( $_POST['decision'] ?? '' ) );
+		$note      = sanitize_textarea_field( wp_unslash( $_POST['note'] ?? '' ) );
+		$raw_redir = sanitize_url( wp_unslash( $_POST['redirect'] ?? '' ) );
+		$redirect  = '' !== $raw_redir ? wp_validate_redirect( $raw_redir, admin_url( 'admin.php?page=jaam-wallet-topups' ) ) : admin_url( 'admin.php?page=jaam-wallet-topups' );
+		if ( 'approve' === $decision ) {
+			$res    = TopUp::approve( $order_id, get_current_user_id(), $note );
+			$notice = is_wp_error( $res ) ? 'error' : 'topup_approved';
+		} elseif ( 'reject' === $decision ) {
+			$res    = TopUp::reject( $order_id, get_current_user_id(), $note );
+			$notice = is_wp_error( $res ) ? 'invalid' : 'topup_rejected';
+		} else {
+			$notice = 'invalid';
+		}
+		wp_safe_redirect( add_query_arg( 'jaam_notice', $notice, $redirect ) );
+		exit;
 	}
 
 	/** Handle transfer approve/reject submission. */

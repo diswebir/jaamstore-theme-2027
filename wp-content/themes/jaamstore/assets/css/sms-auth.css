@@ -1,0 +1,127 @@
+.jaam-otp-card {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 26px 24px;
+  background: #fff;
+  border: 1px solid #e4e7ee;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(24, 25, 29, .06);
+}
+.jaam-otp-card h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 800;
+  color: #18191d;
+  text-align: center;
+}
+.jaam-otp-lead {
+  margin: 0 0 20px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #64748b;
+  text-align: center;
+}
+.jaam-otp-phone-label {
+  display: inline-block;
+  margin-inline-start: 6px;
+  color: #18191d;
+  font-weight: 800;
+}
+.jaam-otp-form {
+  display: grid;
+  gap: 14px;
+}
+.jaam-otp-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #233042;
+}
+.jaam-otp-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid #d5dbe5;
+  border-radius: 12px;
+  background: #fafbfd;
+  color: #18191d;
+  font-size: 15px;
+  box-sizing: border-box;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.jaam-otp-field input:focus {
+  outline: 0;
+  background: #fff;
+  border-color: #eab308;
+  box-shadow: 0 0 0 3px rgba(255, 218, 32, .28);
+}
+.jaam-otp-code-input {
+  text-align: center;
+  font-size: 24px !important;
+  font-weight: 800;
+  letter-spacing: 0.4em;
+  font-variant-numeric: tabular-nums;
+}
+.jaam-otp-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.jaam-otp-submit {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.jaam-otp-submit:disabled {
+  opacity: .65;
+  cursor: progress;
+}
+.jaam-otp-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.jaam-otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.jaam-otp-link {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  color: #334155;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.jaam-otp-link:disabled {
+  color: #94a3b8;
+  text-decoration: none;
+  cursor: default;
+}
+.jaam-otp-card [hidden] {
+  display: none !important;
+}
+@media (max-width: 480px) {
+  .jaam-otp-card {
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+}

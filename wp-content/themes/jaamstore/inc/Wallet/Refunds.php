@@ -164,7 +164,18 @@ final class Refunds {
 		?>
 		<div class="jaam-wallet-order-box">
 			<?php if ( TopUp::is_topup_order( $order ) ) : ?>
-				<p class="jaam-wallet-badge-inline"><?php esc_html_e( 'این سفارش مربوط به شارژ آنلاین کیف پول است.', 'jaamstore' ); ?></p>
+				<?php
+				$approval = (string) $order->get_meta( TopUp::META_APPROVAL );
+				?>
+				<p class="jaam-wallet-badge-inline">
+					<?php esc_html_e( 'این سفارش مربوط به شارژ آنلاین کیف پول است.', 'jaamstore' ); ?><br>
+					<strong><?php echo esc_html( __( 'وضعیت تأیید:', 'jaamstore' ) . ' ' . TopUp::status_label( $approval ) ); ?></strong>
+				</p>
+				<?php if ( 'pending' === $approval && current_user_can( Schema::CAP_REVIEW ) ) : ?>
+					<p>
+						<a class="button button-primary button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=jaam-wallet-topups&status=pending' ) ); ?>"><?php esc_html_e( 'بررسی در صف شارژهای آنلاین', 'jaamstore' ); ?></a>
+					</p>
+				<?php endif; ?>
 			<?php endif; ?>
 			<?php if ( $txs ) : ?>
 				<ul class="jaam-wallet-mini-tx">

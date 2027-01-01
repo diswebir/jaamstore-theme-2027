@@ -5,10 +5,15 @@ namespace JaamStore\Wallet;
 /** Handle online wallet top-up via fee-only WooCommerce orders compatible with all bank gateways. */
 final class TopUp {
 
-	public const META_FLAG     = '_jaam_wallet_topup';
-	public const META_TOMAN    = '_jaam_wallet_topup_toman';
-	public const META_CREDITED = '_jaam_wallet_topup_credited';
-	public const META_TX_ID    = '_jaam_wallet_tx_id';
+	public const META_FLAG        = '_jaam_wallet_topup';
+	public const META_TOMAN       = '_jaam_wallet_topup_toman';
+	public const META_CREDITED    = '_jaam_wallet_topup_credited';
+	public const META_TX_ID       = '_jaam_wallet_tx_id';
+	public const META_APPROVAL    = '_jaam_wallet_topup_approval';
+	public const META_REVIEWER    = '_jaam_wallet_topup_reviewer';
+	public const META_REVIEW_NOTE = '_jaam_wallet_topup_review_note';
+	public const META_REVIEWED_AT = '_jaam_wallet_topup_reviewed_at';
+	public const META_PAID_AT     = '_jaam_wallet_topup_paid_at';
 
 	/** @var list<string> */
 	private const BLOCKED_GATEWAYS = array( 'jaam_wallet', 'cod', 'bacs', 'cheque' );
@@ -16,7 +21,7 @@ final class TopUp {
 	/** Register WooCommerce hooks for top-up orders. */
 	public static function register(): void {
 		foreach ( array( 'woocommerce_payment_complete', 'woocommerce_order_status_processing', 'woocommerce_order_status_completed' ) as $hook ) {
-			add_action( $hook, array( self::class, 'credit_from_order' ), 15 );
+			add_action( $hook, array( self::class, 'queue_for_approval' ), 15 );
 		}
 		add_filter( 'woocommerce_available_payment_gateways', array( self::class, 'filter_gateways' ), 20 );
 		add_filter( 'woocommerce_my_account_my_orders_query', array( self::class, 'exclude_from_account_orders' ), 20 );
@@ -118,7 +123,8 @@ final class TopUp {
 				(int) $existing->get_meta( self::META_TOMAN ) === $toman &&
 				Wallet::toman_from_wc( (float) $existing->get_total(), $existing->get_currency() ) === $toman &&
 				'' === (string) $existing->get_payment_method() &&
-				'' === (string) $existing->get_transaction_id()
+				'' === (string) $existing->get_transaction_id() &&
+				'' === (string) $existing->get_meta( self::META_APPROVAL )
 			) {
 				return array(
 					'order_id' => $existing->get_id(),
@@ -136,7 +142,8 @@ final class TopUp {
 					$open_today += Wallet::toman_from_wc( (float) $existing->get_total(), $existing->get_currency() );
 				}
 			}
-			if ( ( Ledger::daily_topup_total( $user_id ) + $open_today + $toman ) > $daily ) {
+			$queued_today = self::pending_today_total( $user_id );
+			if ( ( Ledger::daily_topup_total( $user_id ) + $open_today + $queued_today + $toman ) > $daily ) {
 				return new \WP_Error(
 					'jaam_wallet_daily_limit',
 					/* translators: %s: daily limit */
@@ -225,12 +232,19 @@ final class TopUp {
 	}
 
 	/**
-	 * Credit the user's wallet once when a top-up order is paid (idempotent via topup:<order_id>).
+	 * Queue a paid online top-up order for mandatory admin approval without crediting the wallet.
 	 */
-	public static function credit_from_order( mixed $order_id ): void {
+	public static function queue_for_approval( mixed $order_id ): void {
 		$oid   = absint( $order_id );
 		$order = $oid > 0 ? wc_get_order( $oid ) : false;
 		if ( ! ( $order instanceof \WC_Order ) || ! self::is_topup_order( $order ) ) {
+			return;
+		}
+		if ( '1' === (string) $order->get_meta( self::META_CREDITED ) ) {
+			return;
+		}
+		$approval = (string) $order->get_meta( self::META_APPROVAL );
+		if ( in_array( $approval, array( 'pending', 'approved', 'rejected' ), true ) ) {
 			return;
 		}
 		if ( ! $order->is_paid() && ! $order->has_status( array( 'processing', 'completed' ) ) ) {
@@ -265,36 +279,288 @@ final class TopUp {
 			);
 			$order->add_order_note(
 				/* translators: 1: meta amount, 2: order total */
-				sprintf( __( 'هشدار امنیتی: مغایرت مبلغ متای شارژ (%1$s) با مبلغ واقعی سفارش (%2$s). کمترین مقدار اعمال شد.', 'jaamstore' ), Wallet::format_toman( $meta_toman ), Wallet::format_toman( $wc_toman ) )
+				sprintf( __( 'هشدار امنیتی: مغایرت مبلغ متای شارژ (%1$s) با مبلغ واقعی سفارش (%2$s). کمترین مقدار برای بررسی مدیر ثبت شد.', 'jaamstore' ), Wallet::format_toman( $meta_toman ), Wallet::format_toman( $wc_toman ) )
 			);
 		}
+		$order->update_meta_data( self::META_APPROVAL, 'pending' );
+		$order->update_meta_data( self::META_PAID_AT, (string) time() );
+		$order->save_meta_data();
+		if ( ! $order->has_status( 'on-hold' ) ) {
+			$order->update_status( 'on-hold', __( 'پرداخت آنلاین شارژ کیف پول دریافت شد و در انتظار تأیید مدیر است. موجودی کیف پول هنوز افزایش نیافته است.', 'jaamstore' ) );
+		} else {
+			$order->add_order_note( __( 'پرداخت آنلاین شارژ کیف پول دریافت شد و در انتظار تأیید مدیر است. موجودی کیف پول هنوز افزایش نیافته است.', 'jaamstore' ) );
+		}
+		if ( class_exists( \JaamStore\Staff\Bale::class ) && ! empty( Wallet::settings()['bale_notify'] ) ) {
+			\JaamStore\Staff\Bale::queue( 'wallet:topup:' . $oid );
+		}
+		Notifications::topup_pending( $user_id, $toman, $oid );
+	}
+
+	/**
+	 * Approve a paid pending online top-up order and credit the wallet once as a CAP_REVIEW actor.
+	 *
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public static function approve( int $order_id, int $reviewer_id, string $note = '' ): array|\WP_Error {
+		if ( $reviewer_id <= 0 || ! user_can( $reviewer_id, Schema::CAP_REVIEW ) ) {
+			return new \WP_Error( 'jaam_wallet_forbidden', __( 'اجازه تأیید شارژ آنلاین ندارید.', 'jaamstore' ), array( 'status' => 403 ) );
+		}
+		$order = $order_id > 0 ? wc_get_order( $order_id ) : false;
+		if ( ! ( $order instanceof \WC_Order ) || ! self::is_topup_order( $order ) ) {
+			return new \WP_Error( 'jaam_wallet_not_found', __( 'سفارش شارژ آنلاین یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
+		}
+		if ( '1' === (string) $order->get_meta( self::META_CREDITED ) || 'pending' !== (string) $order->get_meta( self::META_APPROVAL ) ) {
+			return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ در وضعیت انتظار تأیید نیست یا قبلاً بررسی شده است.', 'jaamstore' ), array( 'status' => 409 ) );
+		}
+		$has_payment = '' !== (string) $order->get_meta( self::META_PAID_AT ) || $order->get_date_paid() instanceof \WC_DateTime || $order->is_paid();
+		if ( ! $has_payment ) {
+			return new \WP_Error( 'jaam_wallet_unpaid', __( 'اطلاعات پرداخت بانکی این سفارش ثبت نشده است.', 'jaamstore' ), array( 'status' => 409 ) );
+		}
+		$user_id = $order->get_customer_id();
+		if ( $user_id <= 0 || ! ( get_userdata( $user_id ) instanceof \WP_User ) ) {
+			return new \WP_Error( 'jaam_wallet_no_user', __( 'حساب کاربری مالک این سفارش شارژ یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
+		}
+		$wc_toman = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
+		if ( $wc_toman <= 0 ) {
+			return new \WP_Error( 'jaam_wallet_invalid_amount', __( 'مبلغ سفارش شارژ معتبر نیست.', 'jaamstore' ), array( 'status' => 400 ) );
+		}
+		$meta_toman = (int) $order->get_meta( self::META_TOMAN );
+		$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
+		$note       = wp_html_excerpt( sanitize_textarea_field( $note ), 490, '' );
+		$tx_note    = '' !== $note
+			/* translators: 1: WooCommerce order ID, 2: reviewer note */
+			? sprintf( __( 'شارژ آنلاین کیف پول (سفارش #%1$d) — %2$s', 'jaamstore' ), $order_id, $note )
+			/* translators: %d: WooCommerce order ID */
+			: sprintf( __( 'شارژ آنلاین کیف پول (سفارش #%d)', 'jaamstore' ), $order_id );
 		$tx = Ledger::post(
 			$user_id,
 			'credit',
 			$toman,
 			'topup_gateway',
 			'order',
-			$oid,
-			'topup:' . $oid,
-			/* translators: %d: WooCommerce order ID */
-			sprintf( __( 'شارژ آنلاین کیف پول (سفارش #%d)', 'jaamstore' ), $oid ),
-			$user_id,
+			$order_id,
+			'topup:' . $order_id,
+			$tx_note,
+			$reviewer_id,
 			true
 		);
-		if ( is_wp_error( $tx ) || ! empty( $tx['duplicate'] ) ) {
-			return;
+		if ( is_wp_error( $tx ) ) {
+			return $tx;
 		}
+		if ( ! empty( $tx['duplicate'] ) ) {
+			return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ قبلاً به کیف پول واریز شده است.', 'jaamstore' ), array( 'status' => 409 ) );
+		}
+		$order->update_meta_data( self::META_APPROVAL, 'approved' );
 		$order->update_meta_data( self::META_CREDITED, '1' );
 		$order->update_meta_data( self::META_TX_ID, (string) (int) $tx['id'] );
+		$order->update_meta_data( self::META_REVIEWER, (string) $reviewer_id );
+		$order->update_meta_data( self::META_REVIEW_NOTE, $note );
+		$order->update_meta_data( self::META_REVIEWED_AT, (string) time() );
 		$order->save_meta_data();
 		$order->add_order_note(
 			/* translators: 1: amount, 2: ledger tx ID */
-			sprintf( __( 'کیف پول مشتری به مبلغ %1$s شارژ شد (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'] )
+			sprintf( __( 'شارژ آنلاین توسط مدیر تأیید شد و مبلغ %1$s به کیف پول مشتری واریز گردید (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'] )
 		);
 		if ( ! $order->has_status( 'completed' ) ) {
-			$order->update_status( 'completed', __( 'شارژ کیف پول با موفقیت تکمیل شد.', 'jaamstore' ) );
+			$order->update_status( 'completed', __( 'شارژ آنلاین کیف پول تأیید و تکمیل شد.', 'jaamstore' ) );
 		}
-		Notifications::topup_completed( $user_id, $toman, (int) $tx['balance_after'], $oid );
+		$reviewer = get_userdata( $reviewer_id );
+		\JaamStore\Staff\Audit::log(
+			'تأیید شارژ آنلاین کیف پول',
+			'wallet',
+			$order_id,
+			'کاربر #' . $user_id . ' | ' . $toman . ' تومان' . ( '' !== $note ? ' | ' . $note : '' ),
+			$reviewer instanceof \WP_User ? $reviewer : null
+		);
+		Notifications::topup_completed( $user_id, $toman, (int) $tx['balance_after'], $order_id );
+		return array(
+			'order_id'      => $order_id,
+			'tx_id'         => (int) $tx['id'],
+			'amount'        => $toman,
+			'balance_after' => (int) $tx['balance_after'],
+		);
+	}
+
+	/**
+	 * Reject a pending online top-up order without crediting the customer's wallet.
+	 *
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public static function reject( int $order_id, int $reviewer_id, string $reason ): array|\WP_Error {
+		if ( $reviewer_id <= 0 || ! user_can( $reviewer_id, Schema::CAP_REVIEW ) ) {
+			return new \WP_Error( 'jaam_wallet_forbidden', __( 'اجازه رد شارژ آنلاین ندارید.', 'jaamstore' ), array( 'status' => 403 ) );
+		}
+		$reason = trim( wp_html_excerpt( sanitize_textarea_field( $reason ), 490, '' ) );
+		if ( '' === $reason ) {
+			return new \WP_Error( 'jaam_wallet_reason_required', __( 'ثبت دلیل رد درخواست شارژ الزامی است.', 'jaamstore' ), array( 'status' => 400 ) );
+		}
+		$order = $order_id > 0 ? wc_get_order( $order_id ) : false;
+		if ( ! ( $order instanceof \WC_Order ) || ! self::is_topup_order( $order ) ) {
+			return new \WP_Error( 'jaam_wallet_not_found', __( 'سفارش شارژ آنلاین یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
+		}
+		if (
+			'1' === (string) $order->get_meta( self::META_CREDITED ) ||
+			'pending' !== (string) $order->get_meta( self::META_APPROVAL ) ||
+			null !== Ledger::find_by_idem( 'topup:' . $order_id )
+		) {
+			return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این سفارش شارژ قابل رد نیست یا قبلاً بررسی شده است.', 'jaamstore' ), array( 'status' => 409 ) );
+		}
+		$wc_toman   = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
+		$meta_toman = (int) $order->get_meta( self::META_TOMAN );
+		$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
+		$user_id    = $order->get_customer_id();
+		$order->update_meta_data( self::META_APPROVAL, 'rejected' );
+		$order->update_meta_data( self::META_REVIEWER, (string) $reviewer_id );
+		$order->update_meta_data( self::META_REVIEW_NOTE, $reason );
+		$order->update_meta_data( self::META_REVIEWED_AT, (string) time() );
+		$order->save_meta_data();
+		$order->add_order_note(
+			/* translators: %s: rejection reason */
+			sprintf( __( 'شارژ آنلاین توسط مدیر رد شد و به کیف پول واریز نگردید. دلیل: %s (در صورت کسر وجه از حساب بانکی مشتری، استرداد بانکی باید دستی انجام شود.)', 'jaamstore' ), $reason )
+		);
+		if ( ! $order->has_status( 'cancelled' ) ) {
+			$order->update_status( 'cancelled', __( 'شارژ آنلاین کیف پول توسط مدیر رد شد.', 'jaamstore' ) );
+		}
+		$reviewer = get_userdata( $reviewer_id );
+		\JaamStore\Staff\Audit::log(
+			'رد شارژ آنلاین کیف پول',
+			'wallet',
+			$order_id,
+			'کاربر #' . $user_id . ' | ' . $toman . ' تومان | دلیل: ' . $reason,
+			$reviewer instanceof \WP_User ? $reviewer : null
+		);
+		Notifications::topup_rejected( $user_id, $toman, $reason, $order_id );
+		return array(
+			'order_id' => $order_id,
+			'status'   => 'rejected',
+			'reason'   => $reason,
+		);
+	}
+
+	/** Count paid online top-up orders waiting for admin approval. */
+	public static function pending_count(): int {
+		if ( ! function_exists( 'wc_get_orders' ) ) {
+			return 0;
+		}
+		$res = wc_get_orders(
+			array(
+				'created_via' => 'jaam_wallet',
+				'status'      => array( 'on-hold' ),
+				'return'      => 'ids',
+				'limit'       => -1,
+				'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Narrow admin pending queue.
+					'relation' => 'AND',
+					array(
+						'key'   => self::META_FLAG,
+						'value' => '1',
+					),
+					array(
+						'key'   => self::META_APPROVAL,
+						'value' => 'pending',
+					),
+				),
+			)
+		);
+		return is_array( $res ) ? count( $res ) : 0;
+	}
+
+	/**
+	 * Return online top-up orders for a user that are currently awaiting admin approval.
+	 *
+	 * @return list<\WC_Order>
+	 */
+	public static function pending_for_user( int $user_id ): array {
+		if ( $user_id <= 0 || ! function_exists( 'wc_get_orders' ) ) {
+			return array();
+		}
+		$orders = wc_get_orders(
+			array(
+				'customer_id' => $user_id,
+				'created_via' => 'jaam_wallet',
+				'status'      => array( 'on-hold' ),
+				'limit'       => 20,
+				'orderby'     => 'date',
+				'order'       => 'DESC',
+				'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- User-scoped pending queue.
+					'relation' => 'AND',
+					array(
+						'key'   => self::META_FLAG,
+						'value' => '1',
+					),
+					array(
+						'key'   => self::META_APPROVAL,
+						'value' => 'pending',
+					),
+				),
+			)
+		);
+		$out    = array();
+		if ( is_array( $orders ) ) {
+			foreach ( $orders as $order ) {
+				if ( self::is_topup_order( $order ) && 'pending' === (string) $order->get_meta( self::META_APPROVAL ) ) {
+					$out[] = $order;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/** Return total Toman of today's paid online top-ups still waiting for admin approval. */
+	public static function pending_today_total( int $user_id ): int {
+		$day_start = ( new \DateTimeImmutable( 'today', wp_timezone() ) )->getTimestamp();
+		$total     = 0;
+		foreach ( self::pending_for_user( $user_id ) as $order ) {
+			$paid_ts = (int) $order->get_meta( self::META_PAID_AT );
+			if ( $paid_ts <= 0 ) {
+				$dt      = $order->get_date_paid() ?? $order->get_date_created();
+				$paid_ts = $dt instanceof \WC_DateTime ? $dt->getTimestamp() : 0;
+			}
+			if ( $paid_ts >= $day_start ) {
+				$wc_toman   = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
+				$meta_toman = (int) $order->get_meta( self::META_TOMAN );
+				$total     += $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
+			}
+		}
+		return $total;
+	}
+
+	/** Translate an online top-up approval status into Persian. */
+	public static function status_label( string $status ): string {
+		$map = array(
+			'pending'  => __( 'در انتظار تأیید مدیر', 'jaamstore' ),
+			'approved' => __( 'تأیید و شارژشده', 'jaamstore' ),
+			'rejected' => __( 'ردشده', 'jaamstore' ),
+		);
+		return $map[ $status ] ?? __( 'در انتظار پرداخت', 'jaamstore' );
+	}
+
+	/**
+	 * Build a safe frontend payload for an online top-up order.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function present( \WC_Order $order ): array {
+		$wc_toman   = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
+		$meta_toman = (int) $order->get_meta( self::META_TOMAN );
+		$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
+		$approval   = (string) $order->get_meta( self::META_APPROVAL );
+		$paid_ts    = (int) $order->get_meta( self::META_PAID_AT );
+		if ( $paid_ts <= 0 ) {
+			$dt      = $order->get_date_paid() ?? $order->get_date_created();
+			$paid_ts = $dt instanceof \WC_DateTime ? $dt->getTimestamp() : 0;
+		}
+		return array(
+			'id'               => $order->get_id(),
+			'code'             => 'TOP-' . $order->get_id(),
+			'amount'           => $toman,
+			'amount_formatted' => Wallet::format_toman( $toman ),
+			'gateway_title'    => (string) $order->get_payment_method_title(),
+			'transaction_id'   => (string) $order->get_transaction_id(),
+			'paid_at_jalali'   => $paid_ts > 0 ? \JaamStore\Commerce\PersianDate::format_timestamp( 'Y/m/d H:i', $paid_ts ) : '',
+			'status'           => '' !== $approval ? $approval : 'unpaid',
+			'status_label'     => self::status_label( $approval ),
+			'review_note'      => (string) $order->get_meta( self::META_REVIEW_NOTE ),
+		);
 	}
 
 	/**
@@ -338,6 +604,54 @@ final class TopUp {
 		if ( ( '' === $key || ! $order->key_is_valid( $key ) ) && ! $is_owner ) {
 			return;
 		}
+		$approval   = (string) $order->get_meta( self::META_APPROVAL );
+		$credited   = '1' === (string) $order->get_meta( self::META_CREDITED );
+		$wc_toman   = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
+		$meta_toman = (int) $order->get_meta( self::META_TOMAN );
+		$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
+		if ( $credited ) {
+			?>
+			<div class="jaam-wallet-topup-ok" role="status">
+				<strong><?php esc_html_e( 'کیف پول شما با موفقیت شارژ شد.', 'jaamstore' ); ?></strong>
+				<div class="jaam-wallet-topup-ok-meta">
+					<span><?php esc_html_e( 'مبلغ شارژ:', 'jaamstore' ); ?> <b><?php echo esc_html( Wallet::format_toman( $toman ) ); ?></b></span>
+					<?php if ( $is_owner ) : ?>
+						<span><?php esc_html_e( 'موجودی فعلی:', 'jaamstore' ); ?> <b><?php echo esc_html( Wallet::format_toman( Ledger::balance( $order->get_customer_id() ) ) ); ?></b></span>
+					<?php endif; ?>
+				</div>
+				<a class="button yellow" href="<?php echo esc_url( Wallet::endpoint_url() ); ?>"><?php esc_html_e( 'بازگشت به کیف پول', 'jaamstore' ); ?></a>
+			</div>
+			<?php
+			return;
+		}
+		if ( 'pending' === $approval ) {
+			?>
+			<div class="jaam-wallet-topup-pending" role="status">
+				<strong><?php esc_html_e( 'پرداخت آنلاین دریافت شد و در انتظار تأیید مدیر است.', 'jaamstore' ); ?></strong>
+				<p><?php esc_html_e( 'برای امنیت بیشتر، تمامی شارژهای کیف پول پس از بررسی و تأیید مدیر به موجودی افزوده می‌شوند.', 'jaamstore' ); ?></p>
+				<div class="jaam-wallet-topup-ok-meta">
+					<span><?php esc_html_e( 'مبلغ پرداخت‌شده:', 'jaamstore' ); ?> <b><?php echo esc_html( Wallet::format_toman( $toman ) ); ?></b></span>
+					<span><?php esc_html_e( 'شماره سفارش:', 'jaamstore' ); ?> <b>#<?php echo esc_html( (string) $order->get_id() ); ?></b></span>
+				</div>
+				<a class="button yellow" href="<?php echo esc_url( Wallet::endpoint_url() ); ?>"><?php esc_html_e( 'بازگشت به کیف پول', 'jaamstore' ); ?></a>
+			</div>
+			<?php
+			return;
+		}
+		if ( 'rejected' === $approval ) {
+			$reason = (string) $order->get_meta( self::META_REVIEW_NOTE );
+			?>
+			<div class="jaam-unpaid-banner" role="alert">
+				<p><strong><?php esc_html_e( 'درخواست شارژ آنلاین توسط مدیر تأیید نشد.', 'jaamstore' ); ?></strong></p>
+				<?php if ( $is_owner && '' !== $reason ) : ?>
+					<p><?php echo esc_html( __( 'دلیل:', 'jaamstore' ) . ' ' . $reason ); ?></p>
+				<?php endif; ?>
+				<p><?php esc_html_e( 'مبلغی به کیف پول افزوده نشده است. در صورت کسر وجه از حساب بانکی با پشتیبانی تماس بگیرید.', 'jaamstore' ); ?></p>
+				<a class="button ghost-btn" href="<?php echo esc_url( Wallet::endpoint_url() ); ?>"><?php esc_html_e( 'بازگشت به کیف پول', 'jaamstore' ); ?></a>
+			</div>
+			<?php
+			return;
+		}
 		if ( $order->has_status( 'pending' ) && $order->needs_payment() ) {
 			?>
 			<div class="jaam-unpaid-banner" role="alert">
@@ -348,24 +662,6 @@ final class TopUp {
 			<?php
 			return;
 		}
-		if ( ! $order->is_paid() ) {
-			return;
-		}
-		$wc_toman   = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
-		$meta_toman = (int) $order->get_meta( self::META_TOMAN );
-		$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
-		?>
-		<div class="jaam-wallet-topup-ok" role="status">
-			<strong><?php esc_html_e( 'کیف پول شما با موفقیت شارژ شد.', 'jaamstore' ); ?></strong>
-			<div class="jaam-wallet-topup-ok-meta">
-				<span><?php esc_html_e( 'مبلغ شارژ:', 'jaamstore' ); ?> <b><?php echo esc_html( Wallet::format_toman( $toman ) ); ?></b></span>
-				<?php if ( $is_owner ) : ?>
-					<span><?php esc_html_e( 'موجودی فعلی:', 'jaamstore' ); ?> <b><?php echo esc_html( Wallet::format_toman( Ledger::balance( $order->get_customer_id() ) ) ); ?></b></span>
-				<?php endif; ?>
-			</div>
-			<a class="button yellow" href="<?php echo esc_url( Wallet::endpoint_url() ); ?>"><?php esc_html_e( 'بازگشت به کیف پول', 'jaamstore' ); ?></a>
-		</div>
-		<?php
 	}
 
 	/**
@@ -459,7 +755,7 @@ final class TopUp {
 			return;
 		}
 		foreach ( $orders as $order ) {
-			if ( self::is_topup_order( $order ) ) {
+			if ( self::is_topup_order( $order ) && '' === (string) $order->get_meta( self::META_APPROVAL ) ) {
 				$order->update_status( 'cancelled', __( 'سفارش شارژ کیف پول به دلیل عدم پرداخت در ۲۴ ساعت لغو شد.', 'jaamstore' ) );
 			}
 		}

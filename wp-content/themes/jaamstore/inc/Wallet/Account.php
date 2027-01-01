@@ -72,20 +72,22 @@ final class Account {
 			echo '<p class="jaam-wallet-disabled">' . esc_html__( 'برای مشاهده کیف پول ابتدا وارد حساب کاربری شوید.', 'jaamstore' ) . '</p>';
 			return;
 		}
-		$user_id = get_current_user_id();
-		$wallet  = Ledger::wallet( $user_id );
-		$stats   = Ledger::stats( $user_id );
-		$pending = Transfers::pending_for_user( $user_id );
-		$history = Ledger::history( $user_id, 'all', 1, 10 );
+		$user_id        = get_current_user_id();
+		$wallet         = Ledger::wallet( $user_id );
+		$stats          = Ledger::stats( $user_id );
+		$pending        = Transfers::pending_for_user( $user_id );
+		$pending_topups = array_map( array( TopUp::class, 'present' ), TopUp::pending_for_user( $user_id ) );
+		$history        = Ledger::history( $user_id, 'all', 1, 10 );
 		get_template_part(
 			'template-parts/wallet/overview',
 			null,
 			array(
-				'user_id' => $user_id,
-				'wallet'  => $wallet,
-				'stats'   => $stats,
-				'pending' => $pending,
-				'history' => $history,
+				'user_id'        => $user_id,
+				'wallet'         => $wallet,
+				'stats'          => $stats,
+				'pending'        => $pending,
+				'pending_topups' => $pending_topups,
+				'history'        => $history,
 			)
 		);
 	}

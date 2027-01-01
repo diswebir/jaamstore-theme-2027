@@ -116,7 +116,15 @@ if ( ! in_array( $page, array( 'tracing', 'account' ), true ) ) :
 		add_action( 'woocommerce_account_dashboard', $render_account_orders );
 	}
 	?>
-	<div class="account-woo"><?php echo do_shortcode( '[woocommerce_my_account]' ); ?></div>
+	<div class="account-woo">
+	<?php
+	if ( ! $current_user && \JaamStore\Sms\Settings::sms_login_active() ) {
+		get_template_part( 'template-parts/auth/otp-login', null, array( 'redirect' => Nav::route( 'my_account' ) ) );
+	} else {
+		echo do_shortcode( '[woocommerce_my_account]' );
+	}
+	?>
+	</div>
 	<?php
 	if ( $render_account_orders ) {
 		remove_action( 'woocommerce_account_dashboard', $render_account_orders );
@@ -226,6 +234,9 @@ else :
 			<p><?php esc_html_e( 'با ورود یا عضویت، مشخصات تحویل و کد ملی شما به‌صورت خودکار از حساب کاربری خوانده می‌شود و سفارش در تاریخچه حساب شما ثبت خواهد شد.', 'jaamstore' ); ?></p>
 		</div>
 	</div>
+			<?php if ( \JaamStore\Sms\Settings::sms_login_active() && ! empty( \JaamStore\Sms\Settings::section( 'auth' )['replace_checkout_auth'] ) ) : ?>
+				<?php get_template_part( 'template-parts/auth/otp-login', null, array( 'redirect' => $checkout_url ) ); ?>
+	<?php else : ?>
 			<?php if ( $allow_signup ) : ?>
 	<div class="checkout-auth-tabs" role="tablist" aria-label="<?php esc_attr_e( 'ورود یا عضویت', 'jaamstore' ); ?>">
 		<button type="button" role="tab" aria-selected="true" aria-controls="checkout-tab-login" data-auth-tab="login"><?php esc_html_e( 'ورود به حساب', 'jaamstore' ); ?></button>
@@ -265,6 +276,7 @@ else :
 		</form>
 	</div>
 			<?php endif; ?>
+	<?php endif; ?>
 </section>
 		<?php else : ?>
 			<?php

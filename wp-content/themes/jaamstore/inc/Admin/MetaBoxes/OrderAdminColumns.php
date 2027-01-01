@@ -205,6 +205,7 @@ final class OrderAdminColumns {
 		if ( '' !== $new_code && $new_code !== $prev_code ) {
 			/* translators: %s: postal tracking code */
 			$order->add_order_note( sprintf( __( 'کد پیگیری پستی ثبت شد: %s', 'jaamstore' ), $new_code ), 0, true );
+			do_action( 'jaam_order_postal_saved', $order, $new_code, $carrier, '1' === $visible );
 		}
 	}
 

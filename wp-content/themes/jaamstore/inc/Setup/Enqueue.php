@@ -63,6 +63,10 @@ final class Enqueue {
 					if ( \JaamStore\Wallet\Wallet::enabled() ) {
 						wp_enqueue_script_module( 'jaam-wallet', get_theme_file_uri( 'assets/js/wallet.js' ), array(), filemtime( get_theme_file_path( 'assets/js/wallet.js' ) ) );
 					}
+					if ( ! is_user_logged_in() && \JaamStore\Sms\Settings::sms_login_active() ) {
+						wp_enqueue_style( 'jaam-sms-auth', get_theme_file_uri( 'assets/css/sms-auth.css' ), array(), (string) filemtime( get_theme_file_path( 'assets/css/sms-auth.css' ) ) );
+						wp_enqueue_script( 'jaam-sms-auth', get_theme_file_uri( 'assets/js/sms-auth.js' ), array(), (string) filemtime( get_theme_file_path( 'assets/js/sms-auth.js' ) ), true );
+					}
 				}
 				if ( in_array( 'catalog', $bundles, true ) ) {
 					wp_enqueue_script_module( 'jaam-store', get_theme_file_uri( 'assets/js/store.js' ), array(), filemtime( get_theme_file_path( 'assets/js/store.js' ) ) );

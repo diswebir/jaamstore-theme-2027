@@ -5,11 +5,12 @@ use JaamStore\Commerce\PersianDate;
 use JaamStore\UI\Icons;
 use JaamStore\Wallet\{Ledger, Rest, Transfers, Wallet};
 
-$wallet  = is_array( $args['wallet'] ?? null ) ? $args['wallet'] : array();
-$stats   = is_array( $args['stats'] ?? null ) ? $args['stats'] : array();
-$pending = is_array( $args['pending'] ?? null ) ? $args['pending'] : null;
-$history = is_array( $args['history'] ?? null ) ? $args['history'] : array();
-$items   = is_array( $history['items'] ?? null ) ? $history['items'] : array();
+$wallet         = is_array( $args['wallet'] ?? null ) ? $args['wallet'] : array();
+$stats          = is_array( $args['stats'] ?? null ) ? $args['stats'] : array();
+$pending        = is_array( $args['pending'] ?? null ) ? $args['pending'] : null;
+$pending_topups = is_array( $args['pending_topups'] ?? null ) ? $args['pending_topups'] : array();
+$history        = is_array( $args['history'] ?? null ) ? $args['history'] : array();
+$items          = is_array( $history['items'] ?? null ) ? $history['items'] : array();
 
 $balance        = (int) ( $wallet['balance'] ?? 0 );
 $is_frozen      = 'frozen' === (string) ( $wallet['status'] ?? 'active' );
@@ -81,6 +82,29 @@ $config         = array(
 		<div class="jw-frozen-banner" role="alert">
 			<?php echo wp_kses( Icons::get( 'info', 18 ), Icons::allowed() ); ?>
 			<span><?php esc_html_e( 'کیف پول شما در حال حاضر مسدود است و امکان شارژ یا پرداخت با آن وجود ندارد. لطفاً با پشتیبانی تماس بگیرید.', 'jaamstore' ); ?></span>
+		</div>
+	<?php endif; ?>
+
+	<?php if ( $pending_topups ) : ?>
+		<div class="jw-pending-banner" role="status">
+			<div class="jw-pending-banner-main">
+				<?php echo wp_kses( Icons::get( 'clock3', 18 ), Icons::allowed() ); ?>
+				<div>
+					<strong>
+						<?php
+						/* translators: %s: pending online top-up count */
+						printf( esc_html__( '%s شارژ آنلاین در انتظار تأیید مدیر دارید:', 'jaamstore' ), esc_html( Normalizer::fa( (string) count( $pending_topups ) ) ) );
+						?>
+					</strong>
+					<span class="tnum">
+						<?php
+						$first_topup = $pending_topups[0];
+						echo esc_html( (string) ( $first_topup['amount_formatted'] ?? '' ) . ' • ' . __( 'سفارش #', 'jaamstore' ) . Normalizer::fa( (string) ( $first_topup['id'] ?? '' ) ) );
+						?>
+					</span>
+				</div>
+			</div>
+			<button class="jw-pending-link" type="button" data-jw-go="topup"><?php esc_html_e( 'مشاهده جزئیات', 'jaamstore' ); ?></button>
 		</div>
 	<?php endif; ?>
 
@@ -165,7 +189,14 @@ $config         = array(
 	</div>
 
 	<?php
-	get_template_part( 'template-parts/wallet/topup', null, array( 'is_frozen' => $is_frozen ) );
+	get_template_part(
+		'template-parts/wallet/topup',
+		null,
+		array(
+			'is_frozen'      => $is_frozen,
+			'pending_topups' => $pending_topups,
+		)
+	);
 	get_template_part(
 		'template-parts/wallet/transfer',
 		null,

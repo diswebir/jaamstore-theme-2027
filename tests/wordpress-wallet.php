@@ -184,20 +184,78 @@ $expect( ! is_wp_error( $top2 ) && $top1['order_id'] !== $top2['order_id'], 'top
 $top1_order_check = wc_get_order( (int) $top1['order_id'] );
 $expect( 100000 === (int) $top1_order_check->get_meta( TopUp::META_TOMAN ) && 100000 === Wallet::toman_from_wc( (float) $top1_order_check->get_total(), $top1_order_check->get_currency() ), 'original pending topup order amount stays immutable' );
 
-// Unpaid pending top-up MUST NOT credit wallet (Bug #22).
-$top_order_id = (int) $top2['order_id'];
-TopUp::credit_from_order( $top_order_id );
-$expect( 200000 === Ledger::balance( $buyer_id ), 'unpaid pending topup order refused credit' );
+// Mandatory admin-approval defense-in-depth at the Ledger layer.
+$bypass_gw = Ledger::post( $buyer_id, 'credit', 50000, 'topup_gateway', 'order', 777771, 'wtest:bypass-gw', 'تلاش دورزدن', $buyer_id, true );
+$bypass_0  = Ledger::post( $buyer_id, 'credit', 50000, 'topup_transfer', 'transfer', 777772, 'wtest:bypass-trf', 'تلاش بدون مدیر', 0, true );
+$expect( is_wp_error( $bypass_gw ) && 'jaam_wallet_approval_required' === $bypass_gw->get_error_code() && 200000 === Ledger::balance( $buyer_id ), 'ledger blocks customer topup_gateway credit' );
+$expect( is_wp_error( $bypass_0 ) && 'jaam_wallet_approval_required' === $bypass_0->get_error_code() && 200000 === Ledger::balance( $buyer_id ), 'ledger blocks actor=0 topup_transfer credit' );
 
-// Late callback on previously cancelled top-up order credits ONCE.
+// Unpaid pending top-up MUST NOT queue or credit wallet (Bug #22).
+$top_order_id = (int) $top2['order_id'];
+TopUp::queue_for_approval( $top_order_id );
+$expect( 200000 === Ledger::balance( $buyer_id ) && '' === (string) wc_get_order( $top_order_id )->get_meta( TopUp::META_APPROVAL ), 'unpaid pending topup order refused queue and credit' );
+
+// Late callback on previously cancelled top-up order MUST queue for admin approval WITHOUT auto-crediting.
 $top_order = wc_get_order( $top_order_id );
 $top_order->update_status( 'cancelled' );
 $top_order->payment_complete( 'late-bank-tx-1' );
-TopUp::credit_from_order( $top_order_id );
-$expect( 350000 === Ledger::balance( $buyer_id ), 'late callback on cancelled topup credits once (200k + 150k)' );
-$expect( '' === (string) wc_get_order( $top_order_id )->get_meta( JaamStore\Commerce\Orders::META ), 'topup order does not receive JM tracking code' );
+TopUp::queue_for_approval( $top_order_id );
+$top_order = wc_get_order( $top_order_id );
+$expect(
+	200000 === Ledger::balance( $buyer_id ) &&
+	$top_order->has_status( 'on-hold' ) &&
+	'pending' === (string) $top_order->get_meta( TopUp::META_APPROVAL ) &&
+	'1' !== (string) $top_order->get_meta( TopUp::META_CREDITED ),
+	'paid online topup moves to on-hold pending admin approval WITHOUT auto-crediting'
+);
+$expect( '' === (string) $top_order->get_meta( JaamStore\Commerce\Orders::META ), 'topup order does not receive JM tracking code' );
+$expect( 1 <= TopUp::pending_count() && count( TopUp::pending_for_user( $buyer_id ) ) === 1, 'pending online topup helpers report queued order' );
+$expect( str_contains( Notifications::bale_message( 'topup:' . $top_order_id ), (string) $top_order_id ), 'Bale message formatted for pending online topup' );
 
-// Tampered META_TOMAN > WC total credits ONLY min(META_TOMAN, wc_toman).
+// Queued on-hold online top-up MUST still count toward daily_limit.
+$opts['wallet']['daily_limit'] = '300000';
+update_option( OptionsSchema::KEY, $opts );
+add_filter( 'jaam_wallet_eligible_topup_gateways', $test_gw_filter, 5 );
+$over_daily_queued = TopUp::create_or_reuse( $buyer_id, 60000 );
+remove_filter( 'jaam_wallet_eligible_topup_gateways', $test_gw_filter, 5 );
+$opts['wallet']['daily_limit'] = '50000000';
+update_option( OptionsSchema::KEY, $opts );
+$expect( is_wp_error( $over_daily_queued ) && 'jaam_wallet_daily_limit' === $over_daily_queued->get_error_code(), 'daily limit counts pending-approval on-hold online topups' );
+
+// Thank-you page shows pending notice (NOT success) while awaiting admin approval.
+$_GET['key'] = $top_order->get_order_key();
+wp_set_current_user( $buyer_id );
+ob_start();
+TopUp::render_topup_thankyou( $top_order_id );
+$pending_ty = (string) ob_get_clean();
+unset( $_GET['key'] );
+wp_set_current_user( $admin_id );
+$expect( str_contains( $pending_ty, 'در انتظار تأیید مدیر' ) && ! str_contains( $pending_ty, 'با موفقیت شارژ شد' ), 'thankyou shows pending approval notice before admin approves' );
+
+// Customer and anonymous actors cannot approve or reject online top-ups.
+$cust_top_app = TopUp::approve( $top_order_id, $buyer_id, 'خودتأیید غیرمجاز' );
+$anon_top_app = TopUp::approve( $top_order_id, 0, 'ناشناس' );
+$cust_top_rej = TopUp::reject( $top_order_id, $buyer_id, 'غیرمجاز' );
+$expect( is_wp_error( $cust_top_app ) && 'jaam_wallet_forbidden' === $cust_top_app->get_error_code(), 'customer cannot approve online topup' );
+$expect( is_wp_error( $anon_top_app ) && 'jaam_wallet_forbidden' === $anon_top_app->get_error_code(), 'actor=0 cannot approve online topup' );
+$expect( is_wp_error( $cust_top_rej ) && 'jaam_wallet_forbidden' === $cust_top_rej->get_error_code(), 'customer cannot reject online topup' );
+
+// Shop manager approval credits ONCE atomically and completes order; repeat returns 409.
+$top_approved = TopUp::approve( $top_order_id, $manager_id, 'تأیید فیش بانکی' );
+$top_repeat   = TopUp::approve( $top_order_id, $admin_id, 'تکرار' );
+$top_order    = wc_get_order( $top_order_id );
+$expect(
+	! is_wp_error( $top_approved ) &&
+	350000 === Ledger::balance( $buyer_id ) &&
+	$top_order->has_status( 'completed' ) &&
+	'approved' === (string) $top_order->get_meta( TopUp::META_APPROVAL ) &&
+	'1' === (string) $top_order->get_meta( TopUp::META_CREDITED ),
+	'shop_manager approve credits online topup once (200k + 150k)'
+);
+$expect( is_wp_error( $top_repeat ) && 'jaam_wallet_already_reviewed' === $top_repeat->get_error_code() && 350000 === Ledger::balance( $buyer_id ), 'repeat online topup approve blocked with 409' );
+$expect( '' === Notifications::bale_message( 'topup:' . $top_order_id ), 'Bale message empty after online topup approved' );
+
+// Tampered META_TOMAN > WC total is queued WITHOUT credit, then capped at actual WC total on admin approval.
 $tamper_order = wc_create_order( array( 'customer_id' => $buyer_id, 'created_via' => 'jaam_wallet', 'status' => 'processing' ) );
 $tfee         = new WC_Order_Item_Fee();
 $tfee->set_name( 'شارژ کیف پول' );
@@ -206,11 +264,34 @@ $tfee->set_amount( (string) Wallet::wc_from_toman( 50000, $tamper_order->get_cur
 $tfee->set_total( (string) Wallet::wc_from_toman( 50000, $tamper_order->get_currency() ) );
 $tamper_order->add_item( $tfee );
 $tamper_order->update_meta_data( TopUp::META_FLAG, '1' );
-$tamper_order->update_meta_data( TopUp::META_TOMAN, 500000 );
+$tamper_order->update_meta_data( TopUp::META_TOMAN, '500000' );
 $tamper_order->calculate_totals( false );
 $tamper_order->save();
-TopUp::credit_from_order( $tamper_order->get_id() );
-$expect( 400000 === Ledger::balance( $buyer_id ), 'tampered META_TOMAN capped at actual WC order total (350k + 50k)' );
+TopUp::queue_for_approval( $tamper_order->get_id() );
+$expect( 350000 === Ledger::balance( $buyer_id ), 'tampered online topup waits for approval before crediting' );
+$tamper_app = TopUp::approve( $tamper_order->get_id(), $admin_id, 'بررسی مبلغ واقعی' );
+$expect( ! is_wp_error( $tamper_app ) && 400000 === Ledger::balance( $buyer_id ), 'tampered META_TOMAN capped at actual WC order total on approval (350k + 50k)' );
+
+// Rejected online top-up requires reason, cancels order without crediting, and cannot be approved afterwards.
+$reject_order = wc_create_order( array( 'customer_id' => $buyer_id, 'created_via' => 'jaam_wallet', 'status' => 'processing' ) );
+$rfee         = new WC_Order_Item_Fee();
+$rfee->set_name( 'شارژ کیف پول' );
+$rfee->set_tax_status( 'none' );
+$rfee->set_amount( (string) Wallet::wc_from_toman( 75000, $reject_order->get_currency() ) );
+$rfee->set_total( (string) Wallet::wc_from_toman( 75000, $reject_order->get_currency() ) );
+$reject_order->add_item( $rfee );
+$reject_order->update_meta_data( TopUp::META_FLAG, '1' );
+$reject_order->update_meta_data( TopUp::META_TOMAN, '75000' );
+$reject_order->calculate_totals( false );
+$reject_order->save();
+TopUp::queue_for_approval( $reject_order->get_id() );
+$no_reason = TopUp::reject( $reject_order->get_id(), $manager_id, '   ' );
+$expect( is_wp_error( $no_reason ) && 'jaam_wallet_reason_required' === $no_reason->get_error_code(), 'online topup reject requires mandatory reason' );
+$rejected = TopUp::reject( $reject_order->get_id(), $manager_id, 'مغایرت واریز بانکی' );
+$reject_order = wc_get_order( $reject_order->get_id() );
+$expect( ! is_wp_error( $rejected ) && 'rejected' === (string) $reject_order->get_meta( TopUp::META_APPROVAL ) && $reject_order->has_status( 'cancelled' ) && 400000 === Ledger::balance( $buyer_id ), 'rejected online topup cancels without crediting' );
+$after_rej = TopUp::approve( $reject_order->get_id(), $admin_id, 'تلاش پس از رد' );
+$expect( is_wp_error( $after_rej ) && 'jaam_wallet_already_reviewed' === $after_rej->get_error_code() && 400000 === Ledger::balance( $buyer_id ), 'approved blocked after online topup rejection' );
 
 // My Account orders query filter excludes top-up orders (Bug #11).
 $filtered_q = apply_filters( 'woocommerce_my_account_my_orders_query', array( 'customer' => $buyer_id ) );
@@ -478,6 +559,7 @@ $wpdb->delete( $wpdb->prefix . 'jaam_wallets', array( 'user_id' => $buyer_id ) )
 $top1_order_check->delete( true );
 $top_order->delete( true );
 $tamper_order->delete( true );
+$reject_order->delete( true );
 $order->delete( true );
 $order_b->delete( true );
 $cancelled_unpaid->delete( true );

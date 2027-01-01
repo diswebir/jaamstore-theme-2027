@@ -5,6 +5,7 @@ use JaamStore\UI\Icons;
 use JaamStore\Wallet\{TopUp, Wallet};
 
 $is_frozen      = ! empty( $args['is_frozen'] );
+$pending_topups = is_array( $args['pending_topups'] ?? null ) ? $args['pending_topups'] : array();
 $online_enabled = Wallet::online_topup_enabled();
 $min            = Wallet::min_topup();
 $max            = Wallet::max_topup();
@@ -75,7 +76,7 @@ $gateways       = TopUp::eligible_gateways();
 				<?php echo wp_kses( Icons::get( 'shield-check', 19 ), Icons::allowed() ); ?>
 				<div>
 					<strong><?php esc_html_e( 'پرداخت امن از طریق درگاه‌های بانکی ووکامرس', 'jaamstore' ); ?></strong>
-					<p><?php esc_html_e( 'بلافاصله پس از تأیید پرداخت توسط بانک، مبلغ به‌صورت خودکار و یک‌باره به کیف پول شما افزوده می‌شود.', 'jaamstore' ); ?></p>
+					<p><?php esc_html_e( 'پس از پرداخت موفق در درگاه بانکی، درخواست شارژ برای تأیید نهایی به مدیر ارسال می‌شود و پس از تأیید، مبلغ به موجودی کیف پول افزوده خواهد شد.', 'jaamstore' ); ?></p>
 					<?php if ( $gateways ) : ?>
 						<div class="jw-gw-tags">
 							<?php foreach ( $gateways as $gw ) : ?>
@@ -97,5 +98,29 @@ $gateways       = TopUp::eligible_gateways();
 				</button>
 			</div>
 		</form>
+	<?php endif; ?>
+
+	<?php if ( $pending_topups ) : ?>
+		<div class="jw-pending-online" aria-live="polite">
+			<h3><?php esc_html_e( 'شارژهای آنلاین در انتظار تأیید مدیر', 'jaamstore' ); ?></h3>
+			<div class="jw-pending-online-list">
+				<?php foreach ( $pending_topups as $item ) : ?>
+					<div class="jw-pending-online-row">
+						<div>
+							<strong class="tnum"><?php echo esc_html( (string) ( $item['amount_formatted'] ?? '' ) ); ?></strong>
+							<small class="tnum">
+								<?php
+								echo esc_html( __( 'سفارش #', 'jaamstore' ) . Normalizer::fa( (string) ( $item['id'] ?? '' ) ) );
+								if ( '' !== (string) ( $item['paid_at_jalali'] ?? '' ) ) {
+									echo ' • ' . esc_html( (string) $item['paid_at_jalali'] );
+								}
+								?>
+							</small>
+						</div>
+						<span class="jw-pending-online-badge"><?php echo esc_html( (string) ( $item['status_label'] ?? __( 'در انتظار تأیید مدیر', 'jaamstore' ) ) ); ?></span>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		</div>
 	<?php endif; ?>
 </div>

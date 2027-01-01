@@ -47,6 +47,36 @@
       return;
     }
 
+    const topupApproveBtn = e.target.closest('[data-wa-topup-approve]');
+    if (topupApproveBtn) {
+      const dlg = document.getElementById('jaam-wa-topup-approve-dialog');
+      if (dlg) {
+        document.getElementById('jaam-wa-topup-approve-id').value = topupApproveBtn.dataset.waTopupApprove;
+        const amtLabel = document.getElementById('jaam-wa-topup-approve-amount');
+        if (amtLabel) amtLabel.textContent = topupApproveBtn.dataset.amountLabel || '';
+        const noteEl = document.getElementById('jaam-wa-topup-approve-note');
+        if (noteEl) noteEl.value = '';
+        const btn = dlg.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = false;
+        dlg.showModal();
+      }
+      return;
+    }
+
+    const topupRejectBtn = e.target.closest('[data-wa-topup-reject]');
+    if (topupRejectBtn) {
+      const dlg = document.getElementById('jaam-wa-topup-reject-dialog');
+      if (dlg) {
+        document.getElementById('jaam-wa-topup-reject-id').value = topupRejectBtn.dataset.waTopupReject;
+        const reasonEl = document.getElementById('jaam-wa-topup-reject-reason');
+        if (reasonEl) reasonEl.value = '';
+        const btn = dlg.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = false;
+        dlg.showModal();
+      }
+      return;
+    }
+
     const approveBtn = e.target.closest('[data-wa-approve]');
     if (approveBtn) {
       const dlg = document.getElementById('jaam-wa-approve-dialog');

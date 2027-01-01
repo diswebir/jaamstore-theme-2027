@@ -310,6 +310,12 @@ final class Ledger {
 		if ( $user_id <= 0 || ! in_array( $direction, array( 'credit', 'debit' ), true ) || $amount <= 0 || ! in_array( $kind, self::KINDS, true ) || '' === $idem_key ) {
 			return new \WP_Error( 'jaam_wallet_invalid_tx', __( 'اطلاعات تراکنش کیف پول معتبر نیست.', 'jaamstore' ), array( 'status' => 400 ) );
 		}
+		if (
+			in_array( $kind, array( 'topup_gateway', 'topup_transfer' ), true ) &&
+			( $actor_id <= 0 || ! function_exists( 'user_can' ) || ! user_can( $actor_id, Schema::CAP_REVIEW ) )
+		) {
+			return new \WP_Error( 'jaam_wallet_approval_required', __( 'شارژ کیف پول فقط پس از تأیید مدیر مجاز است.', 'jaamstore' ), array( 'status' => 403 ) );
+		}
 		$wallets = $wpdb->prefix . 'jaam_wallets';
 		$table   = $wpdb->prefix . 'jaam_wallet_tx';
 		$now     = time();

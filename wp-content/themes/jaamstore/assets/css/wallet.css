@@ -1115,12 +1115,85 @@
   font-size: 16px;
   color: var(--yellow);
 }
+.jaam-wallet-topup-pending {
+  margin: 16px 0;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #fff8df;
+  border: 1.5px solid #efd87a;
+  color: #4f3c00;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.jaam-wallet-topup-pending strong {
+  font-size: 16px;
+  color: #4f3c00;
+}
+.jaam-wallet-topup-pending p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #6b5200;
+}
+.jaam-wallet-topup-pending .jaam-wallet-topup-ok-meta {
+  color: #4f3c00;
+}
 .jaam-wallet-topup-ok-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 22px;
   font-size: 13.5px;
   color: #e4e6ec;
+}
+.jw-pending-online {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.jw-pending-online h3 {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.jw-pending-online-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jw-pending-online-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff8df;
+  border: 1px solid #efd87a;
+}
+.jw-pending-online-row strong {
+  display: block;
+  font-size: 13.5px;
+  color: #4f3c00;
+}
+.jw-pending-online-row small {
+  display: block;
+  font-size: 11.5px;
+  color: #6b5200;
+}
+.jw-pending-online-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e6c656;
+  color: #6b5200;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 /* Responsive */

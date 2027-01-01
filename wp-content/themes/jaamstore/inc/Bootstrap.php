@@ -8,6 +8,7 @@ final class Bootstrap {
 	public static function boot(): void {
 		add_action( 'after_setup_theme', array( Setup\ThemeSetup::class, 'register' ) );
 		Setup\ClassicMode::register();
+		Setup\LostPasswordGuard::register();
 		Staff\Audit::register();
 		add_action( 'after_switch_theme', array( Setup\Permalinks::class, 'activate' ) );
 		Setup\Seo::register();
@@ -17,6 +18,7 @@ final class Bootstrap {
 		Commerce\PersianDate::register();
 		Commerce\Orders::register();
 		Wallet\Wallet::register();
+		Sms\Sms::register();
 		Admin\MetaBoxes\OrderAdminColumns::register();
 		add_filter( 'woocommerce_add_to_cart_fragments', array( Navigation\Shell::class, 'fragments' ) );
 		Catalog\ProductAdapter::register();

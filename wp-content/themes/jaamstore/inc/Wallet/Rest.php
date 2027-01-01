@@ -128,25 +128,27 @@ final class Rest {
 		if ( ! in_array( $filter, array( 'all', 'topup', 'order', 'refund', 'admin' ), true ) ) {
 			$filter = 'all';
 		}
-		$page    = max( 1, (int) ( $request->get_param( 'page' ) ?? 1 ) );
-		$history = Ledger::history( $user_id, $filter, $page, 10 );
-		$pending = Transfers::pending_for_user( $user_id );
+		$page           = max( 1, (int) ( $request->get_param( 'page' ) ?? 1 ) );
+		$history        = Ledger::history( $user_id, $filter, $page, 10 );
+		$pending        = Transfers::pending_for_user( $user_id );
+		$pending_topups = array_map( array( TopUp::class, 'present' ), TopUp::pending_for_user( $user_id ) );
 		return new \WP_REST_Response(
 			array(
-				'enabled'              => Wallet::enabled(),
-				'online_topup_enabled' => Wallet::online_topup_enabled(),
-				'transfer_enabled'     => Wallet::transfer_enabled(),
-				'balance'              => $wallet['balance'],
-				'balance_formatted'    => Wallet::format_toman( $wallet['balance'] ),
-				'status'               => $wallet['status'],
-				'stats'                => $stats,
-				'min_topup'            => Wallet::min_topup(),
-				'max_topup'            => Wallet::max_topup(),
-				'daily_limit'          => Wallet::daily_limit(),
-				'presets'              => Wallet::presets(),
-				'cards'                => Wallet::destination_cards( true ),
-				'pending_transfer'     => null !== $pending ? Transfers::present( $pending ) : null,
-				'history'              => array(
+				'enabled'               => Wallet::enabled(),
+				'online_topup_enabled'  => Wallet::online_topup_enabled(),
+				'transfer_enabled'      => Wallet::transfer_enabled(),
+				'balance'               => $wallet['balance'],
+				'balance_formatted'     => Wallet::format_toman( $wallet['balance'] ),
+				'status'                => $wallet['status'],
+				'stats'                 => $stats,
+				'min_topup'             => Wallet::min_topup(),
+				'max_topup'             => Wallet::max_topup(),
+				'daily_limit'           => Wallet::daily_limit(),
+				'presets'               => Wallet::presets(),
+				'cards'                 => Wallet::destination_cards( true ),
+				'pending_transfer'      => null !== $pending ? Transfers::present( $pending ) : null,
+				'pending_online_topups' => $pending_topups,
+				'history'               => array(
 					'items' => array_map( array( self::class, 'present_tx' ), $history['items'] ),
 					'total' => $history['total'],
 					'page'  => $history['page'],

@@ -51,6 +51,50 @@ final class Notifications {
 		);
 	}
 
+	/** Notify customer that an online top-up payment was received and awaits admin approval. */
+	public static function topup_pending( int $user_id, int $amount, int $order_id ): void {
+		$ctx = array(
+			'user_id'  => $user_id,
+			'amount'   => $amount,
+			'order_id' => $order_id,
+		);
+		do_action( 'jaam_wallet_notify', 'topup_pending', $ctx );
+		self::send_email(
+			$user_id,
+			__( 'دریافت پرداخت شارژ کیف پول (در انتظار تأیید)', 'jaamstore' ),
+			__( 'شارژ آنلاین در انتظار تأیید مدیر', 'jaamstore' ),
+			'<p>' . sprintf(
+				/* translators: 1: amount, 2: order ID */
+				esc_html__( 'پرداخت آنلاین شارژ کیف پول به مبلغ %1$s (سفارش #%2$d) دریافت شد و در انتظار تأیید مدیر است.', 'jaamstore' ),
+				'<strong>' . esc_html( Wallet::format_toman( $amount ) ) . '</strong>',
+				$order_id
+			) . '</p><p>' . esc_html__( 'پس از تأیید مدیر، مبلغ به‌صورت خودکار به موجودی کیف پول شما افزوده خواهد شد.', 'jaamstore' ) . '</p>'
+		);
+	}
+
+	/** Notify customer after an online top-up request is rejected by an admin. */
+	public static function topup_rejected( int $user_id, int $amount, string $reason, int $order_id ): void {
+		$ctx = array(
+			'user_id'  => $user_id,
+			'amount'   => $amount,
+			'reason'   => $reason,
+			'order_id' => $order_id,
+		);
+		do_action( 'jaam_wallet_notify', 'topup_rejected', $ctx );
+		self::send_email(
+			$user_id,
+			__( 'رد درخواست شارژ آنلاین کیف پول', 'jaamstore' ),
+			__( 'شارژ آنلاین تأیید نشد', 'jaamstore' ),
+			'<p>' . sprintf(
+				/* translators: 1: amount, 2: order ID */
+				esc_html__( 'متأسفانه درخواست شارژ آنلاین کیف پول به مبلغ %1$s (سفارش #%2$d) توسط مدیر تأیید نشد و مبلغی به موجودی افزوده نگردید.', 'jaamstore' ),
+				'<strong>' . esc_html( Wallet::format_toman( $amount ) ) . '</strong>',
+				$order_id
+			) . '</p>' . ( '' !== $reason ? '<p><strong>' . esc_html__( 'دلیل:', 'jaamstore' ) . '</strong> ' . esc_html( $reason ) . '</p>' : '' )
+			. '<p>' . esc_html__( 'در صورت کسر وجه از حساب بانکی، لطفاً با پشتیبانی فروشگاه تماس بگیرید.', 'jaamstore' ) . '</p>'
+		);
+	}
+
 	/** Notify customer after successful online top-up. */
 	public static function topup_completed( int $user_id, int $amount, int $balance_after, int $order_id ): void {
 		$ctx = array(
@@ -167,6 +211,32 @@ final class Notifications {
 		$parts   = explode( ':', $value, 2 );
 		$subtype = $parts[0];
 		$id      = absint( $parts[1] ?? 0 );
+		if ( 'topup' === $subtype && $id > 0 && function_exists( 'wc_get_order' ) ) {
+			$order = wc_get_order( $id );
+			if ( ! ( $order instanceof \WC_Order ) || ! TopUp::is_topup_order( $order ) || 'pending' !== (string) $order->get_meta( TopUp::META_APPROVAL ) ) {
+				return '';
+			}
+			$user_id    = $order->get_customer_id();
+			$user       = get_userdata( $user_id );
+			$name       = $user instanceof \WP_User ? $user->display_name : '#' . $user_id;
+			$wc_toman   = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
+			$meta_toman = (int) $order->get_meta( TopUp::META_TOMAN );
+			$toman      = $meta_toman > 0 ? min( $meta_toman, $wc_toman ) : $wc_toman;
+			$paid_ts    = (int) $order->get_meta( TopUp::META_PAID_AT );
+			if ( $paid_ts <= 0 ) {
+				$dt      = $order->get_date_paid() ?? $order->get_date_created();
+				$paid_ts = $dt instanceof \WC_DateTime ? $dt->getTimestamp() : time();
+			}
+			$tx_id = (string) $order->get_transaction_id();
+			$gw    = (string) $order->get_payment_method_title();
+			return 'درخواست شارژ آنلاین کیف پول #' . $id . "\n"
+				. 'کاربر: ' . $name . "\n"
+				. 'مبلغ: ' . Wallet::format_toman( $toman ) . "\n"
+				. ( '' !== $gw ? 'درگاه: ' . $gw . "\n" : '' )
+				. ( '' !== $tx_id ? 'کد تراکنش بانک: ' . $tx_id . "\n" : '' )
+				. 'زمان پرداخت: ' . PersianDate::format_timestamp( 'Y/m/d H:i', $paid_ts ) . "\n"
+				. 'بررسی در پیشخوان وردپرس ← کیف پول ← شارژهای آنلاین';
+		}
 		if ( 'transfer' === $subtype && $id > 0 ) {
 			$trf = Transfers::find( $id );
 			if ( null === $trf || 'pending' !== $trf['status'] ) {
