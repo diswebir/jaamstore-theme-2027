@@ -65,46 +65,76 @@ final class Refunds {
 		return min( $wc_remaining, $ledger_remaining );
 	}
 
+	/**
+	 * Serialize refund checks, WooCommerce refund writes, and ledger credits per order via MySQL advisory lock.
+	 *
+	 * @template T
+	 * @param callable():T $callback Critical section executed while holding the lock.
+	 * @return T|\WP_Error
+	 */
+	public static function with_order_lock( int $order_id, callable $callback ): mixed {
+		global $wpdb;
+		$lock_name = 'jaam_order_refund_' . max( 0, $order_id );
+		$acquired  = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock_name ) );
+		if ( '1' !== (string) $acquired ) {
+			return new \WP_Error( 'jaam_wallet_lock_busy', __( 'درخواست بازگشت وجه دیگری برای این سفارش در حال انجام است؛ لطفاً چند ثانیه دیگر تلاش کنید.', 'jaamstore' ), array( 'status' => 409 ) );
+		}
+		try {
+			return $callback();
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_name ) );
+		}
+	}
+
 	/** Automatically return remaining paid wallet balance when a wallet-paid order is cancelled. */
 	public static function auto_refund_on_cancel( mixed $order_id ): void {
 		if ( empty( Wallet::settings()['auto_refund_on_cancel'] ) ) {
 			return;
 		}
-		$order = wc_get_order( absint( $order_id ) );
-		if ( ! ( $order instanceof \WC_Order ) || TopUp::is_topup_order( $order ) ) {
+		$oid = absint( $order_id );
+		if ( $oid <= 0 ) {
 			return;
 		}
-		if ( Gateway::ID !== $order->get_payment_method() ) {
-			return;
-		}
-		$paid_toman = (int) $order->get_meta( Gateway::META_PAID_TOMAN );
-		if ( $paid_toman <= 0 || $order->get_customer_id() <= 0 ) {
-			return;
-		}
-		$remaining = self::refundable_toman( $order );
-		if ( $remaining <= 0 ) {
-			return;
-		}
-		$tx = Ledger::post(
-			$order->get_customer_id(),
-			'credit',
-			$remaining,
-			'order_refund',
-			'order',
-			$order->get_id(),
-			'cancel_refund:' . $order->get_id(),
-			/* translators: %d: WooCommerce order ID */
-			sprintf( __( 'بازگشت خودکار وجه سفارش لغوشده #%d', 'jaamstore' ), $order->get_id() ),
-			get_current_user_id(),
-			true
+		self::with_order_lock(
+			$oid,
+			static function () use ( $oid ): void {
+				$order = wc_get_order( $oid );
+				if ( ! ( $order instanceof \WC_Order ) || TopUp::is_topup_order( $order ) ) {
+					return;
+				}
+				if ( Gateway::ID !== $order->get_payment_method() ) {
+					return;
+				}
+				$paid_toman = (int) $order->get_meta( Gateway::META_PAID_TOMAN );
+				if ( $paid_toman <= 0 || $order->get_customer_id() <= 0 ) {
+					return;
+				}
+				$remaining = self::refundable_toman( $order );
+				if ( $remaining <= 0 ) {
+					return;
+				}
+				$tx = Ledger::post(
+					$order->get_customer_id(),
+					'credit',
+					$remaining,
+					'order_refund',
+					'order',
+					$order->get_id(),
+					'cancel_refund:' . $order->get_id(),
+					/* translators: %d: WooCommerce order ID */
+					sprintf( __( 'بازگشت خودکار وجه سفارش لغوشده #%d', 'jaamstore' ), $order->get_id() ),
+					get_current_user_id(),
+					true
+				);
+				if ( ! is_wp_error( $tx ) && empty( $tx['duplicate'] ) ) {
+					$order->add_order_note(
+						/* translators: 1: amount, 2: ledger tx ID */
+						sprintf( __( 'سفارش لغو شد و مبلغ %1$s به‌صورت خودکار به کیف پول مشتری بازگردانده شد (تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $remaining ), (int) $tx['id'] )
+					);
+					Notifications::refund_credited( $order->get_customer_id(), $remaining, (int) $tx['balance_after'], $order->get_id() );
+				}
+			}
 		);
-		if ( ! is_wp_error( $tx ) && empty( $tx['duplicate'] ) ) {
-			$order->add_order_note(
-				/* translators: 1: amount, 2: ledger tx ID */
-				sprintf( __( 'سفارش لغو شد و مبلغ %1$s به‌صورت خودکار به کیف پول مشتری بازگردانده شد (تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $remaining ), (int) $tx['id'] )
-			);
-			Notifications::refund_credited( $order->get_customer_id(), $remaining, (int) $tx['balance_after'], $order->get_id() );
-		}
 	}
 
 	/**
@@ -242,56 +272,66 @@ final class Refunds {
 		$redirect = $order->get_edit_order_url();
 		$toman    = Ledger::parse_amount( sanitize_text_field( wp_unslash( $_POST['amount'] ?? '' ) ) );
 		$reason   = sanitize_textarea_field( wp_unslash( $_POST['reason'] ?? '' ) );
-		$max      = self::refundable_toman( $order );
-		if ( $toman <= 0 || $toman > $max || '' === trim( $reason ) ) {
+		if ( $toman <= 0 || '' === trim( $reason ) ) {
 			wp_safe_redirect( add_query_arg( 'jaam_wallet_notice', 'invalid_refund', $redirect ) );
 			exit;
 		}
-		$user_id = $order->get_customer_id();
-		if ( $user_id <= 0 ) {
-			wp_safe_redirect( add_query_arg( 'jaam_wallet_notice', 'no_customer', $redirect ) );
-			exit;
-		}
-		$refund = wc_create_refund(
-			array(
-				'order_id'       => $order_id,
-				'amount'         => Wallet::wc_from_toman( $toman, $order->get_currency() ),
-				'reason'         => $reason,
-				'refund_payment' => false,
-				'restock_items'  => false,
-			)
-		);
-		if ( ! ( $refund instanceof \WC_Order_Refund ) ) {
-			wp_safe_redirect( add_query_arg( 'jaam_wallet_notice', 'refund_failed', $redirect ) );
-			exit;
-		}
-		$tx = Ledger::post(
-			$user_id,
-			'credit',
-			$toman,
-			'order_refund',
-			'order',
+		$outcome = self::with_order_lock(
 			$order_id,
-			'refund:' . $refund->get_id(),
-			/* translators: 1: order ID, 2: reason */
-			sprintf( __( 'بازگشت وجه سفارش #%1$d: %2$s', 'jaamstore' ), $order_id, $reason ),
-			get_current_user_id(),
-			true
+			static function () use ( $order_id, $toman, $reason ): string {
+				$fresh = wc_get_order( $order_id );
+				if ( ! ( $fresh instanceof \WC_Order ) || TopUp::is_topup_order( $fresh ) || ! $fresh->is_paid() ) {
+					return 'invalid_refund';
+				}
+				if ( $toman > self::refundable_toman( $fresh ) ) {
+					return 'invalid_refund';
+				}
+				$user_id = $fresh->get_customer_id();
+				if ( $user_id <= 0 ) {
+					return 'no_customer';
+				}
+				$refund = wc_create_refund(
+					array(
+						'order_id'       => $order_id,
+						'amount'         => Wallet::wc_from_toman( $toman, $fresh->get_currency() ),
+						'reason'         => $reason,
+						'refund_payment' => false,
+						'restock_items'  => false,
+					)
+				);
+				if ( ! ( $refund instanceof \WC_Order_Refund ) ) {
+					return 'refund_failed';
+				}
+				$tx = Ledger::post(
+					$user_id,
+					'credit',
+					$toman,
+					'order_refund',
+					'order',
+					$order_id,
+					'refund:' . $refund->get_id(),
+					/* translators: 1: order ID, 2: reason */
+					sprintf( __( 'بازگشت وجه سفارش #%1$d: %2$s', 'jaamstore' ), $order_id, $reason ),
+					get_current_user_id(),
+					true
+				);
+				if ( is_wp_error( $tx ) ) {
+					$refund->delete( true );
+					return 'refund_failed';
+				}
+				if ( empty( $tx['duplicate'] ) ) {
+					Audit::log( 'بازگشت وجه سفارش به کیف پول', 'wallet', $order_id, $toman . ' تومان | ' . $reason );
+					$fresh->add_order_note(
+						/* translators: 1: amount, 2: ledger tx ID, 3: reason */
+						sprintf( __( 'مبلغ %1$s به کیف پول مشتری بازگردانده شد (تراکنش #%2$d). دلیل: %3$s', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'], $reason )
+					);
+					Notifications::refund_credited( $user_id, $toman, (int) $tx['balance_after'], $order_id );
+				}
+				return 'refund_ok';
+			}
 		);
-		if ( is_wp_error( $tx ) ) {
-			$refund->delete( true );
-			wp_safe_redirect( add_query_arg( 'jaam_wallet_notice', 'refund_failed', $redirect ) );
-			exit;
-		}
-		if ( empty( $tx['duplicate'] ) ) {
-			Audit::log( 'بازگشت وجه سفارش به کیف پول', 'wallet', $order_id, $toman . ' تومان | ' . $reason );
-			$order->add_order_note(
-				/* translators: 1: amount, 2: ledger tx ID, 3: reason */
-				sprintf( __( 'مبلغ %1$s به کیف پول مشتری بازگردانده شد (تراکنش #%2$d). دلیل: %3$s', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'], $reason )
-			);
-			Notifications::refund_credited( $user_id, $toman, (int) $tx['balance_after'], $order_id );
-		}
-		wp_safe_redirect( add_query_arg( 'jaam_wallet_notice', 'refund_ok', $redirect ) );
+		$notice  = is_wp_error( $outcome ) ? 'refund_failed' : $outcome;
+		wp_safe_redirect( add_query_arg( 'jaam_wallet_notice', $notice, $redirect ) );
 		exit;
 	}
 }

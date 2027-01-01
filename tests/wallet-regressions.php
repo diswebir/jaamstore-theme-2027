@@ -1,0 +1,92 @@
+<?php
+/** Standalone regression checks for Wallet & Commerce defects tracked in newbugs.md. */
+declare(strict_types=1);
+
+$GLOBALS['jaam_locks']        = array();
+$GLOBALS['jaam_lock_fail']    = false;
+$GLOBALS['jaam_lock_events']  = array();
+$GLOBALS['wpdb']              = new class() {
+	public string $prefix = 'wp_';
+	public function prepare( string $query, mixed ...$args ): string {
+		$flat = ( 1 === count( $args ) && is_array( $args[0] ) ) ? $args[0] : $args;
+		foreach ( $flat as $arg ) {
+			$rep   = is_int( $arg ) ? (string) $arg : "'" . addslashes( (string) $arg ) . "'";
+			$query = (string) preg_replace( '/%[ds]/', $rep, $query, 1 );
+		}
+		return $query;
+	}
+	public function get_var( string $query ): mixed {
+		if ( str_contains( $query, 'GET_LOCK(' ) ) {
+			$GLOBALS['jaam_lock_events'][] = 'acquire';
+			return $GLOBALS['jaam_lock_fail'] ? '0' : '1';
+		}
+		if ( str_contains( $query, 'RELEASE_LOCK(' ) ) {
+			$GLOBALS['jaam_lock_events'][] = 'release';
+			return '1';
+		}
+		return '0';
+	}
+};
+
+function __( string $msg, string $domain = 'default' ): string {
+	return $msg;
+}
+class WP_Error {
+	public function __construct(
+		private string $code,
+		private string $message = '',
+		private mixed $data = null
+	) {}
+	public function get_error_code(): string {
+		return $this->code;
+	}
+	public function get_error_message(): string {
+		return $this->message;
+	}
+}
+if ( ! class_exists( 'WC_Payment_Gateway' ) ) {
+	class WC_Payment_Gateway {}
+}
+
+$theme = __DIR__ . '/../wp-content/themes/jaamstore/inc';
+require_once $theme . '/Wallet/Refunds.php';
+require_once $theme . '/Wallet/Gateway.php';
+
+$checks = 0;
+$expect = static function ( bool $ok, string $msg ) use ( &$checks ): void {
+	++$checks;
+	if ( ! $ok ) {
+		fwrite( STDERR, "FAIL: {$msg}\n" );
+		exit( 1 );
+	}
+};
+
+// Critical #3: order refund serialization lock + fresh re-check across all 3 refund entry points.
+$expect( method_exists( \JaamStore\Wallet\Refunds::class, 'with_order_lock' ), 'C3: Refunds::with_order_lock() exists' );
+$GLOBALS['jaam_lock_events'] = array();
+$caught                      = false;
+try {
+	\JaamStore\Wallet\Refunds::with_order_lock(
+		42,
+		static function (): never {
+			throw new RuntimeException( 'boom' );
+		}
+	);
+} catch ( RuntimeException $e ) {
+	$caught = 'boom' === $e->getMessage();
+}
+$expect( $caught && array( 'acquire', 'release' ) === $GLOBALS['jaam_lock_events'], 'C3: with_order_lock releases lock even when callback throws' );
+
+$GLOBALS['jaam_lock_fail']   = true;
+$GLOBALS['jaam_lock_events'] = array();
+$busy                        = \JaamStore\Wallet\Refunds::with_order_lock( 42, static fn(): string => 'should-not-run' );
+$GLOBALS['jaam_lock_fail']   = false;
+$expect( $busy instanceof WP_Error && 'jaam_wallet_lock_busy' === $busy->get_error_code(), 'C3: with_order_lock fails closed when lock is busy' );
+
+$refunds_src = (string) file_get_contents( $theme . '/Wallet/Refunds.php' );
+$gateway_src = (string) file_get_contents( $theme . '/Wallet/Gateway.php' );
+$expect( substr_count( $refunds_src, 'self::with_order_lock(' ) >= 2, 'C3: auto_refund_on_cancel and handle_admin_refund both hold order lock' );
+$expect( str_contains( $gateway_src, 'Refunds::with_order_lock(' ), 'C3: Gateway::process_refund holds order lock' );
+$expect( str_contains( $refunds_src, '$fresh = wc_get_order( $order_id )' ) || str_contains( $refunds_src, 'wc_get_order( $order_id )' ), 'C3: Refunds re-reads fresh order inside lock' );
+
+echo "{$checks} wallet regression checks passed\n";

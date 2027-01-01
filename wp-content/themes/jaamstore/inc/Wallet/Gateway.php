@@ -215,62 +215,72 @@ final class Gateway extends \WC_Payment_Gateway {
 		if ( ! ( $order instanceof \WC_Order ) ) {
 			return new \WP_Error( 'jaam_wallet_refund_order', __( 'سفارش یافت نشد.', 'jaamstore' ) );
 		}
-		$user_id = $order->get_customer_id();
-		if ( $user_id <= 0 ) {
-			return new \WP_Error( 'jaam_wallet_refund_user', __( 'کاربر مالک سفارش یافت نشد.', 'jaamstore' ) );
-		}
+		$oid        = $order->get_id();
 		$raw_amount = null !== $amount ? (float) $amount : (float) $order->get_remaining_refund_amount();
-		$toman      = Wallet::toman_from_wc( $raw_amount, $order->get_currency() );
-		if ( $toman <= 0 ) {
-			return new \WP_Error( 'jaam_wallet_refund_amount', __( 'مبلغ بازگشت وجه باید بزرگ‌تر از صفر باشد.', 'jaamstore' ) );
-		}
-		$paid_toman = (int) $order->get_meta( self::META_PAID_TOMAN );
-		if ( $paid_toman <= 0 ) {
-			$paid_toman = Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
-		}
-		$ledger_remaining = max( 0, $paid_toman - Ledger::order_refunded_toman( $order->get_id() ) );
-		if ( $toman > $ledger_remaining ) {
-			return new \WP_Error( 'jaam_wallet_refund_exceeded', __( 'مبلغ درخواستی از مانده قابل بازگشت این سفارش در کیف پول بیشتر است.', 'jaamstore' ) );
-		}
-		$fresh     = wc_get_order( $order->get_id() );
-		$refunds   = $fresh instanceof \WC_Order ? $fresh->get_refunds() : $order->get_refunds();
-		$refund_id = 0;
-		foreach ( $refunds as $ref_obj ) {
-			if ( $ref_obj->get_id() > $refund_id ) {
-				$refund_id = $ref_obj->get_id();
+		$note       = trim( (string) $reason );
+		$res        = Refunds::with_order_lock(
+			$oid,
+			static function () use ( $oid, $raw_amount, $note ): true|\WP_Error {
+				$fresh = wc_get_order( $oid );
+				if ( ! ( $fresh instanceof \WC_Order ) ) {
+					return new \WP_Error( 'jaam_wallet_refund_order', __( 'سفارش یافت نشد.', 'jaamstore' ) );
+				}
+				$user_id = $fresh->get_customer_id();
+				if ( $user_id <= 0 ) {
+					return new \WP_Error( 'jaam_wallet_refund_user', __( 'کاربر مالک سفارش یافت نشد.', 'jaamstore' ) );
+				}
+				$toman = Wallet::toman_from_wc( $raw_amount, $fresh->get_currency() );
+				if ( $toman <= 0 ) {
+					return new \WP_Error( 'jaam_wallet_refund_amount', __( 'مبلغ بازگشت وجه باید بزرگ‌تر از صفر باشد.', 'jaamstore' ) );
+				}
+				$paid_toman = (int) $fresh->get_meta( self::META_PAID_TOMAN );
+				if ( $paid_toman <= 0 ) {
+					$paid_toman = Wallet::toman_from_wc( (float) $fresh->get_total(), $fresh->get_currency() );
+				}
+				$ledger_remaining = max( 0, $paid_toman - Ledger::order_refunded_toman( $oid ) );
+				if ( $toman > $ledger_remaining ) {
+					return new \WP_Error( 'jaam_wallet_refund_exceeded', __( 'مبلغ درخواستی از مانده قابل بازگشت این سفارش در کیف پول بیشتر است.', 'jaamstore' ) );
+				}
+				$refunds   = $fresh->get_refunds();
+				$refund_id = 0;
+				foreach ( $refunds as $ref_obj ) {
+					if ( $ref_obj->get_id() > $refund_id ) {
+						$refund_id = $ref_obj->get_id();
+					}
+				}
+				$idem_key = $refund_id > 0
+					? 'refund:' . $refund_id
+					: 'refund:' . $oid . ':' . md5( $toman . '|' . $note . '|' . $fresh->get_total_refunded() );
+				$tx_note  = '' !== $note
+					/* translators: 1: order ID, 2: refund reason */
+					? sprintf( __( 'بازگشت وجه سفارش #%1$d: %2$s', 'jaamstore' ), $oid, $note )
+					/* translators: %d: order ID */
+					: sprintf( __( 'بازگشت وجه سفارش #%d به کیف پول', 'jaamstore' ), $oid );
+				$tx = Ledger::post(
+					$user_id,
+					'credit',
+					$toman,
+					'order_refund',
+					'order',
+					$oid,
+					$idem_key,
+					$tx_note,
+					get_current_user_id(),
+					true
+				);
+				if ( is_wp_error( $tx ) ) {
+					return $tx;
+				}
+				if ( empty( $tx['duplicate'] ) ) {
+					$fresh->add_order_note(
+						/* translators: 1: amount, 2: ledger tx ID */
+						sprintf( __( 'مبلغ %1$s به کیف پول مشتری بازگردانده شد (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'] )
+					);
+					Notifications::refund_credited( $user_id, $toman, (int) $tx['balance_after'], $oid );
+				}
+				return true;
 			}
-		}
-		$idem_key = $refund_id > 0
-			? 'refund:' . $refund_id
-			: 'refund:' . $order->get_id() . ':' . md5( $toman . '|' . trim( (string) $reason ) . '|' . $order->get_total_refunded() );
-		$note     = trim( (string) $reason );
-		$tx_note  = '' !== $note
-			/* translators: 1: order ID, 2: refund reason */
-			? sprintf( __( 'بازگشت وجه سفارش #%1$d: %2$s', 'jaamstore' ), $order->get_id(), $note )
-			/* translators: %d: order ID */
-			: sprintf( __( 'بازگشت وجه سفارش #%d به کیف پول', 'jaamstore' ), $order->get_id() );
-		$tx = Ledger::post(
-			$user_id,
-			'credit',
-			$toman,
-			'order_refund',
-			'order',
-			$order->get_id(),
-			$idem_key,
-			$tx_note,
-			get_current_user_id(),
-			true
 		);
-		if ( is_wp_error( $tx ) ) {
-			return $tx;
-		}
-		if ( empty( $tx['duplicate'] ) ) {
-			$order->add_order_note(
-				/* translators: 1: amount, 2: ledger tx ID */
-				sprintf( __( 'مبلغ %1$s به کیف پول مشتری بازگردانده شد (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'] )
-			);
-			Notifications::refund_credited( $user_id, $toman, (int) $tx['balance_after'], $order->get_id() );
-		}
-		return true;
+		return $res;
 	}
 }
