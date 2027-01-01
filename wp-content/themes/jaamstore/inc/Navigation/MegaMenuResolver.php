@@ -150,8 +150,8 @@ final class MegaMenuResolver {
 					}
 				}
 			} elseif ( 'journal' === $group['mode'] ) {
-				$url       = $url ? $url : self::route( 'blog' );
-				$posts     = get_posts(
+				$url   = $url ? $url : self::route( 'blog' );
+				$posts = get_posts(
 					array(
 						'cat'          => $group['topic'],
 						'numberposts'  => 6,
@@ -159,16 +159,18 @@ final class MegaMenuResolver {
 						'has_password' => false,
 					)
 				);
-				$columns[] = array(
-					'title' => __( 'تازه‌های مجله', 'jaamstore' ),
-					'links' => array_map(
-						fn( $p ) => array(
-							'title' => \JaamStore\Meta::populated( \JaamStore\Meta::text( get_post_meta( $p->ID, '_jaam_menu_short_title', true ) ) ) ?? $p->post_title,
-							'url'   => get_permalink( $p ),
+				if ( $posts ) {
+					$columns[] = array(
+						'title' => __( 'تازه‌های مجله', 'jaamstore' ),
+						'links' => array_map(
+							fn( $p ) => array(
+								'title' => \JaamStore\Meta::populated( \JaamStore\Meta::text( get_post_meta( $p->ID, '_jaam_menu_short_title', true ) ) ) ?? $p->post_title,
+								'url'   => get_permalink( $p ),
+							),
+							$posts,
 						),
-						$posts,
-					),
-				);
+					);
+				}
 			} elseif ( $group['parent'] || 'roots' === $group['mode'] ) {
 				$parent = 0;
 				if ( 'roots' === $group['mode'] ) {

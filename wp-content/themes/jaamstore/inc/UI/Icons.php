@@ -47,7 +47,7 @@ final class Icons {
 		$extra = empty( $attrs['aria-label'] ) ? ' aria-hidden="true"' : ' role="img"';
 		foreach ( $attrs as $key => $value ) {
 			if ( preg_match( '/^(class|id|aria-label|data-[a-z0-9-]+)$/D', $key ) && is_scalar( $value ) ) {
-				$extra .= sprintf( ' %s="%s"', $key, esc_attr( $value ) );
+				$extra .= sprintf( ' %s="%s"', $key, esc_attr( (string) $value ) );
 			}
 		}
 		return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 $box\" width=\"$size\" height=\"$height\" $paint$extra>{$icon[1]}</svg>";

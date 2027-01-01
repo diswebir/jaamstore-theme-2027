@@ -70,8 +70,11 @@ $is_two_col = ! $is_drawer && 1 === count( $args['columns'] ) && count( $args['c
 					default => 'external-link',
 				};
 			}
+			$url_host  = strtolower( (string) wp_parse_url( $raw_url, PHP_URL_HOST ) );
+			$home_host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+			$is_ext    = '' !== $url_host && $url_host !== $home_host && str_starts_with( strtolower( $raw_url ), 'http' );
 			?>
-			<a class="drawer-col-row" href="<?php echo esc_url( $raw_url ); ?>"<?php echo ( str_starts_with( $raw_url, 'http' ) && ! str_starts_with( $raw_url, home_url() ) ) ? ' target="_blank" rel="noopener"' : ''; ?>>
+			<a class="drawer-col-row" href="<?php echo esc_url( $raw_url ); ?>"<?php echo $is_ext ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
 				<span class="drawer-col-label">
 					<?php
 					if ( 'chevron-left' !== $icon ) {

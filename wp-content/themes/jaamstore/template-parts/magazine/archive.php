@@ -10,7 +10,7 @@ if ( $standalone ) {
 	$page    = max( 1, (int) Storefront::input( 'journal_page' ) );
 	$listing = new WP_Query();
 	Journal::configure( $listing, true );
-	$listing->query( $listing->query_vars + array( 'paged' => $page ) );
+	$listing->query( array_merge( $listing->query_vars, array( 'paged' => $page ) ) );
 }
 $feature    = 1 === $page ? (int) $listing->get( 'jaam_featured' ) : 0;
 $blog       = Nav::route( 'blog' );

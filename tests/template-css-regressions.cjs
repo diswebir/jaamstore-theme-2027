@@ -106,4 +106,14 @@ expect(
   'M32: all tel: links use Shell::tel_href() and Shell skips empty or root blog/contact path exclusions'
 );
 
+// Medium #33: terms.php uses the_content + entity decode, archive.php uses array_merge, columns.php compares PHP_URL_HOST + noreferrer, MegaMenuResolver skips empty journal col, Icons casts (string).
+const termsPhp = read('template-parts/service/terms.php');
+const colsPhp = read('template-parts/navigation/columns.php');
+const mmrPhp = read('inc/Navigation/MegaMenuResolver.php');
+const iconsPhp = read('inc/UI/Icons.php');
+expect(
+  termsPhp.includes("apply_filters( 'the_content'") && termsPhp.includes('html_entity_decode(') && magArch.includes('array_merge( $listing->query_vars') && colsPhp.includes('PHP_URL_HOST') && colsPhp.includes('noopener noreferrer') && mmrPhp.includes('if ( $posts )') && iconsPhp.includes('esc_attr( (string) $value )'),
+  'M33: fixes terms the_content/entities, journal pagination array_merge, external host check, empty journal col, and Icons string cast'
+);
+
 console.log(`${checks} template/css regression checks passed`);
