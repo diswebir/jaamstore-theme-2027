@@ -598,7 +598,7 @@
   background: white;
 }
 .daily .daily-brand {
-  margin-left: auto;
+  margin-inline-end: auto;
   height: 45px;
 }
 .daily .sort-choices button[aria-pressed='true']:after {
@@ -1038,7 +1038,7 @@
   font-size: 14px;
 }
 .seller-line b {
-  margin-right: auto;
+  margin-inline-start: auto;
   white-space: nowrap;
 }
 .detail-price {
@@ -1059,7 +1059,7 @@
 }
 .detail-price > .money,
 .detail-price > strong {
-  margin-right: auto;
+  margin-inline-start: auto;
 }
 .detail-price .money b {
   font-size: 25px;
@@ -1103,7 +1103,7 @@
   border-color: var(--yellow);
 }
 .segmented-tabs a {
-  margin-right: auto;
+  margin-inline-start: auto;
   font-size: 14px;
   gap: 8px;
 }
@@ -1162,7 +1162,7 @@
   font-weight: 700;
 }
 .specs-group summary svg:last-child {
-  margin-right: auto;
+  margin-inline-start: auto;
   color: var(--secondary);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1356,7 +1356,6 @@
   .spec-row {
     grid-template-columns: 150px 1fr;
     gap: 10px;
-    margin: 0 16px;
   }
   .daily-line .money b {
     font-size: 15px;
@@ -1581,8 +1580,8 @@
     grid-row: 2;
     justify-self: end;
     min-width: 0;
-    height: 24px;
-    padding: 0 9px;
+    min-height: 36px;
+    padding: 0 11px;
     gap: 5px;
     font-size: 11px;
     border-radius: 7px;
@@ -1777,7 +1776,7 @@
 .detail-layout .summary.buy-box{width:100%;float:none;margin:0;min-width:0}
 .buy-box .support{display:flex;align-items:center;gap:9px;padding:9px 0;color:#555965;font-size:14px}
 .buy-box .support:hover{color:var(--ink)}
-.buy-box .support b{margin-right:auto;white-space:nowrap;color:var(--ink);font-weight:700}
+.buy-box .support b{margin-inline-start:auto;white-space:nowrap;color:var(--ink);font-weight:700}
 .buy-box .seller-line svg,.buy-box .support svg{color:var(--secondary);flex:none}
 .detail-price-wrap{border-top:1px solid var(--line);padding-top:16px;margin-top:10px;display:flex;flex-direction:column;gap:4px}
 .detail-price-label{font-size:13px;color:var(--secondary);font-weight:500}
@@ -1825,7 +1824,7 @@
 .buy-box .variations_form .color-options button.is-swatch-only:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 .buy-box .variations_form .color-options button.is-swatch-only:disabled{opacity:.46;text-decoration:none}
 .buy-box .variations_form .color-options button.is-swatch-only:disabled::after{content:'';position:absolute;inset:50% auto auto 50%;width:26px;height:2px;background:var(--alert);border-radius:2px;transform:translate(-50%,-50%) rotate(-45deg);pointer-events:none;z-index:3}
-.buy-box .variations_form .color-options button.is-swatch-only .jaam-swatch-tip{position:absolute;bottom:calc(100% + 11px);left:50%;transform:translateX(-50%) translateY(4px);display:inline-flex;align-items:center;gap:6px;min-height:0;border:0;background:var(--ink);color:#fff;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:650;line-height:1.4;white-space:nowrap;max-width:min(220px,68vw);pointer-events:none;z-index:60;opacity:0;visibility:hidden;box-shadow:0 8px 20px -4px rgba(16,18,24,.34);transition:opacity 160ms ease,transform 180ms cubic-bezier(.23,1,.32,1),visibility 160ms ease}
+.buy-box .variations_form .color-options button.is-swatch-only .jaam-swatch-tip{position:absolute;bottom:calc(100% + 11px);left:50%;transform:translateX(-50%) translateY(4px);display:inline-flex;align-items:center;gap:6px;min-height:0;border:0;background:var(--ink);color:#fff;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:650;line-height:1.4;white-space:nowrap;max-width:min(220px,68vw);pointer-events:none;z-index:35;opacity:0;visibility:hidden;box-shadow:0 8px 20px -4px rgba(16,18,24,.34);transition:opacity 160ms ease,transform 180ms cubic-bezier(.23,1,.32,1),visibility 160ms ease}
 .buy-box .variations_form .color-options button.is-swatch-only .jaam-swatch-tip bdi{overflow:hidden;text-overflow:ellipsis;max-width:155px}
 .buy-box .variations_form .color-options button.is-swatch-only .jaam-swatch-tip::after{content:'';position:absolute;top:100%;left:50%;margin-left:-5px;border-width:5px 5px 0 5px;border-style:solid;border-color:var(--ink) transparent transparent transparent}
 .buy-box .variations_form .color-options button.is-swatch-only:hover .jaam-swatch-tip,.buy-box .variations_form .color-options button.is-swatch-only:focus-visible .jaam-swatch-tip{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
@@ -1835,7 +1834,7 @@
 .buy-box .jaam-swatch-pill:has(+ .jaam-inline-clear:not([hidden])),.buy-box .jaam-selected-value:has(+ .jaam-inline-clear:not([hidden])){margin-inline-end:14px}
 .buy-box .jaam-swatch-pill bdi{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .buy-box .jaam-pill-dot{width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.16);flex:none;display:block}
-.buy-box .reset_variations.jaam-inline-clear{margin:0;margin-inline-start:auto;width:24px;height:24px;border-radius:50%;background:var(--light);color:var(--secondary);display:inline-grid;place-items:center;text-decoration:none;flex:none;transition:background-color 150ms ease,color 150ms ease}
+.buy-box .reset_variations.jaam-inline-clear{margin:0;margin-inline-start:auto;width:32px;height:32px;border-radius:50%;background:var(--light);color:var(--secondary);display:inline-grid;place-items:center;text-decoration:none;flex:none;transition:background-color 150ms ease,color 150ms ease}
 .buy-box .reset_variations.jaam-inline-clear:hover{background:#fff0f2;color:var(--alert)}
 .buy-box .reset_variations.jaam-inline-clear[hidden]{display:none}
 .buy-box .variations_form select:not([hidden]){width:100%;min-height:40px;padding:7px 11px;border:1.5px solid #d7dae2;border-radius:11px;background:#fff;font-size:13px;font-weight:650;color:var(--ink);transition:border-color 150ms ease,box-shadow 150ms ease}
@@ -1970,7 +1969,7 @@ a.detail-tax-chip:hover{background:var(--cream);border-color:#e5d277;color:var(-
 .detail-layout .buy-box table.variations th.label{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;width:100%;min-width:0;min-height:28px}
 .detail-layout .buy-box table.variations th.label label{line-height:1.4;display:inline-flex;align-items:center;margin:0;flex:none}
 .detail-layout .buy-box table.variations .reset_variations:not(.jaam-inline-clear){margin-top:8px}
-.detail-layout .buy-box table.variations th.label .reset_variations.jaam-inline-clear{margin:0;margin-inline-start:auto;align-self:center;width:24px;height:24px;line-height:1;display:inline-grid;place-items:center}
+.detail-layout .buy-box table.variations th.label .reset_variations.jaam-inline-clear{margin:0;margin-inline-start:auto;align-self:center;width:32px;height:32px;line-height:1;display:inline-grid;place-items:center}
 .detail-layout .buy-box form.cart .quantity .qty-btn{color:var(--ink)}
 .detail-layout .buy-box .jaam-choices.is-redundant{display:none}
 .detail-layout .buy-box:is(.bb-dark,.bb-split) :is(.woocommerce-variation-availability,.single_variation p.stock){display:none}

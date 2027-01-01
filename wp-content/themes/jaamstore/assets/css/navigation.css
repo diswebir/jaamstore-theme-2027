@@ -70,14 +70,14 @@
   font-size: 14px;
 }
 .search-field input::placeholder {
-  color: #747985;
+  color: #62666f;
 }
 .search-field kbd {
   background: #fff;
   border: 1px solid #e1e3e9;
   display: grid;
   place-items: center;
-  color: #8a8f9a;
+  color: #62666f;
   font-size: 15px;
   line-height: 1;
   border-radius: 6px;
@@ -139,7 +139,7 @@
   border-radius: 8px;
 }
 .search-pills svg {
-  color: #737882;
+  color: #62666f;
 }
 .search-pills a:hover {
   background: var(--cream);
@@ -157,7 +157,7 @@
   color: #906a00;
 }
 .header-actions {
-  margin-right: auto;
+  margin-inline-start: auto;
   gap: 17px;
 }
 .account-link {
@@ -429,8 +429,8 @@
   text-align: start;
 }
 .mega-rail button > svg:last-child {
-  margin-right: auto;
-  color: #80848d;
+  margin-inline-start: auto;
+  color: #62666f;
 }
 .mega-rail button.chosen {
   background: var(--yellow);
@@ -480,7 +480,7 @@
   white-space: nowrap;
 }
 .mega-rail > a.mega-rail-price > svg:last-child {
-  margin-right: auto;
+  margin-inline-start: auto;
   color: #7d640a;
   flex: none;
 }
@@ -773,7 +773,7 @@
   padding: 13px 2px;
 }
 .drawer-group > button > svg:last-child {
-  margin-right: auto;
+  margin-inline-start: auto;
   transition: transform 0.2s;
 }
 .drawer-group > button[aria-expanded='true'] > svg:last-child {
@@ -914,7 +914,7 @@
   font-variant-numeric: tabular-nums;
 }
 .drawer-col-row > svg:last-child {
-  color: #9095a1;
+  color: #62666f;
   flex: none;
 }
 .drawer-services {
@@ -946,7 +946,7 @@
   text-align: right;
 }
 .drawer-info svg {
-  color: #8b909b;
+  color: #62666f;
   flex: none;
   transition: transform 160ms ease, color 150ms ease;
 }
@@ -970,7 +970,7 @@
   margin-top: 15px;
 }
 .drawer-call b {
-  margin-right: auto;
+  margin-inline-start: auto;
 }
 /* Footer and comparison selection */
 .footer {
@@ -1071,7 +1071,7 @@
   flex-wrap: wrap;
   gap: 7px;
   font-size: 12.5px;
-  color: #747882;
+  color: #62666f;
 }
 .footer-credit-link {
   display: inline-flex;
@@ -1880,7 +1880,7 @@ body:has(.compare-tray) .footer {
     display: none;
   }
   .tray-inner .button {
-    margin-right: auto;
+    margin-inline-start: auto;
     min-height: 40px;
   }
   .tray-mini {
@@ -1907,9 +1907,9 @@ body:has(.compare-tray) .footer {
   }
 }
 .menu-column a small {
-  margin-right: 7px;
+  margin-inline-start: 7px;
   font-size: 11px;
-  color: #797e88;
+  color: #62666f;
 }
 .drawer-child .menu-column a small {
   display: block;

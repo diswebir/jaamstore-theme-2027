@@ -128,4 +128,16 @@ expect(
   'M34: single H1 in showcase, valid button semantics, nav/search aria-labels, compare tray on PDP/search, and unified money conversion'
 );
 
+// Medium #35: CSS layout, hit-area, tooltip z-index, logical RTL properties, and AA contrast fixes across orders/shop/navigation/storefront CSS.
+const navCss = read('assets/css/navigation.css');
+const sfCss = read('assets/css/storefront.css');
+expect(
+  !ordersCss.includes('grid-row: 1 / span 3;') && !shopCss.includes('margin: 0 16px;') && shopCss.includes('min-height: 36px;') && shopCss.includes('z-index:35') && !sfCss.includes('inset: auto auto auto 5%;') && navCss.includes('margin-inline-start: auto;'),
+  'M35: fixes checkout grid span, tablet spec-row margin, daily compare hit-area, swatch tooltip z-index, logical RTL props'
+);
+expect(
+  !navCss.includes('color: #8a8f9a;') && !navCss.includes('color: #9095a1;') && !ordersCss.includes('color: #8c919d;'),
+  'M35: darkens low-contrast gray text colors in navigation.css and orders.css to AA'
+);
+
 console.log(`${checks} template/css regression checks passed`);

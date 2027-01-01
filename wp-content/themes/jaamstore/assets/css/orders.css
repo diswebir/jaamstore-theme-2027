@@ -360,7 +360,7 @@
 }
 .cart-end del {
   font-size: 11.5px;
-  color: #8c919d;
+  color: #62666f;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -610,7 +610,7 @@
 .form-panel textarea::placeholder {
   direction: rtl;
   font-size: 13.5px;
-  color: #8c919d;
+  color: #62666f;
 }
 .form-panel textarea {
   resize: vertical;
@@ -2318,7 +2318,7 @@
 }
 .jaam-wc-checkout #customer_details {
   grid-column: 1;
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 2;
   background: #fff;
   border: 1px solid #e5e8ef;
   border-radius: 20px;
