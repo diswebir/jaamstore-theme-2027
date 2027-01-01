@@ -116,92 +116,102 @@ final class TopUp {
 		if ( ! self::eligible_gateways() ) {
 			return new \WP_Error( 'jaam_wallet_no_gateway', __( 'در حال حاضر هیچ درگاه پرداخت آنلاینی برای شارژ فعال نیست.', 'jaamstore' ), array( 'status' => 503 ) );
 		}
-		$daily = Wallet::daily_limit();
-		$open  = self::open_orders( $user_id );
-		foreach ( $open as $existing ) {
-			if (
-				(int) $existing->get_meta( self::META_TOMAN ) === $toman &&
-				Wallet::toman_from_wc( (float) $existing->get_total(), $existing->get_currency() ) === $toman &&
-				'' === (string) $existing->get_payment_method() &&
-				'' === (string) $existing->get_transaction_id() &&
-				'' === (string) $existing->get_meta( self::META_APPROVAL )
-			) {
-				return array(
-					'order_id' => $existing->get_id(),
-					'pay_url'  => (string) $existing->get_checkout_payment_url(),
-					'amount'   => $toman,
-				);
-			}
+		global $wpdb;
+		$lock_name = 'jaam_topup_user_' . $user_id;
+		$acquired  = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock_name ) );
+		if ( '1' !== (string) $acquired ) {
+			return new \WP_Error( 'jaam_wallet_lock_busy', __( 'درخواست شارژ قبلی شما در حال ثبت است؛ لطفاً چند لحظه دیگر تلاش کنید.', 'jaamstore' ), array( 'status' => 429 ) );
 		}
-		if ( $daily > 0 ) {
-			$day_start  = ( new \DateTimeImmutable( 'today', wp_timezone() ) )->getTimestamp();
-			$open_today = 0;
+		try {
+			$daily = Wallet::daily_limit();
+			$open  = self::open_orders( $user_id );
 			foreach ( $open as $existing ) {
-				$created_dt = $existing->get_date_created();
-				if ( $created_dt instanceof \WC_DateTime && $created_dt->getTimestamp() >= $day_start ) {
-					$open_today += Wallet::toman_from_wc( (float) $existing->get_total(), $existing->get_currency() );
+				if (
+					(int) $existing->get_meta( self::META_TOMAN ) === $toman &&
+					Wallet::toman_from_wc( (float) $existing->get_total(), $existing->get_currency() ) === $toman &&
+					'' === (string) $existing->get_payment_method() &&
+					'' === (string) $existing->get_transaction_id() &&
+					'' === (string) $existing->get_meta( self::META_APPROVAL )
+				) {
+					return array(
+						'order_id' => $existing->get_id(),
+						'pay_url'  => (string) $existing->get_checkout_payment_url(),
+						'amount'   => $toman,
+					);
 				}
 			}
-			$queued_today = self::pending_today_total( $user_id );
-			if ( ( Ledger::daily_topup_total( $user_id ) + $open_today + $queued_today + $toman ) > $daily ) {
+			if ( $daily > 0 ) {
+				$day_start  = ( new \DateTimeImmutable( 'today', wp_timezone() ) )->getTimestamp();
+				$open_today = 0;
+				foreach ( $open as $existing ) {
+					$created_dt = $existing->get_date_created();
+					if ( $created_dt instanceof \WC_DateTime && $created_dt->getTimestamp() >= $day_start ) {
+						$open_today += Wallet::toman_from_wc( (float) $existing->get_total(), $existing->get_currency() );
+					}
+				}
+				$queued_today = self::pending_today_total( $user_id );
+				if ( ( Ledger::daily_topup_total( $user_id ) + $open_today + $queued_today + $toman ) > $daily ) {
+					return new \WP_Error(
+						'jaam_wallet_daily_limit',
+						/* translators: %s: daily limit */
+						sprintf( __( 'این مبلغ از سقف شارژ روزانه (%s) بیشتر است.', 'jaamstore' ), Wallet::format_toman( $daily ) ),
+						array( 'status' => 400 )
+					);
+				}
+			}
+			if ( count( $open ) >= 5 ) {
 				return new \WP_Error(
-					'jaam_wallet_daily_limit',
-					/* translators: %s: daily limit */
-					sprintf( __( 'این مبلغ از سقف شارژ روزانه (%s) بیشتر است.', 'jaamstore' ), Wallet::format_toman( $daily ) ),
-					array( 'status' => 400 )
+					'jaam_wallet_too_many_pending',
+					__( 'تعداد سفارش‌های شارژ در انتظار پرداخت شما به حد مجاز رسیده است. لطفاً یکی از آن‌ها را تکمیل کنید یا بعداً تلاش کنید.', 'jaamstore' ),
+					array( 'status' => 429 )
 				);
 			}
-		}
-		if ( count( $open ) >= 5 ) {
-			return new \WP_Error(
-				'jaam_wallet_too_many_pending',
-				__( 'تعداد سفارش‌های شارژ در انتظار پرداخت شما به حد مجاز رسیده است. لطفاً یکی از آن‌ها را تکمیل کنید یا بعداً تلاش کنید.', 'jaamstore' ),
-				array( 'status' => 429 )
+			$created = wc_create_order(
+				array(
+					'customer_id' => $user_id,
+					'created_via' => 'jaam_wallet',
+					'status'      => 'pending',
+				)
 			);
-		}
-		$created = wc_create_order(
-			array(
-				'customer_id' => $user_id,
-				'created_via' => 'jaam_wallet',
-				'status'      => 'pending',
-			)
-		);
-		if ( ! ( $created instanceof \WC_Order ) ) {
-			return new \WP_Error( 'jaam_wallet_order_failed', __( 'خطا در ایجاد سفارش شارژ کیف پول.', 'jaamstore' ), array( 'status' => 500 ) );
-		}
-		$order     = $created;
-		$wc_amount = Wallet::wc_from_toman( $toman, $order->get_currency() );
-		$fee       = new \WC_Order_Item_Fee();
-		$fee->set_name( __( 'شارژ کیف پول جم استور', 'jaamstore' ) );
-		$fee->set_tax_status( 'none' );
-		$fee->set_amount( (string) $wc_amount );
-		$fee->set_total( (string) $wc_amount );
-		$order->add_item( $fee );
-		$user = get_userdata( $user_id );
-		if ( $user instanceof \WP_User ) {
-			$order->set_billing_first_name( (string) get_user_meta( $user_id, 'first_name', true ) );
-			$order->set_billing_last_name( (string) get_user_meta( $user_id, 'last_name', true ) );
-			$order->set_billing_email( $user->user_email );
-			$phone = (string) get_user_meta( $user_id, 'billing_phone', true );
-			if ( '' !== $phone ) {
-				$order->set_billing_phone( $phone );
+			if ( ! ( $created instanceof \WC_Order ) ) {
+				return new \WP_Error( 'jaam_wallet_order_failed', __( 'خطا در ایجاد سفارش شارژ کیف پول.', 'jaamstore' ), array( 'status' => 500 ) );
 			}
-			$codemeli = (string) get_user_meta( $user_id, \JaamStore\Commerce\Orders::CODEMELI_USER_META, true );
-			if ( '' !== $codemeli ) {
-				$order->update_meta_data( \JaamStore\Commerce\Orders::CODEMELI_META, $codemeli );
+			$order     = $created;
+			$wc_amount = Wallet::wc_from_toman( $toman, $order->get_currency() );
+			$fee       = new \WC_Order_Item_Fee();
+			$fee->set_name( __( 'شارژ کیف پول جم استور', 'jaamstore' ) );
+			$fee->set_tax_status( 'none' );
+			$fee->set_amount( (string) $wc_amount );
+			$fee->set_total( (string) $wc_amount );
+			$order->add_item( $fee );
+			$user = get_userdata( $user_id );
+			if ( $user instanceof \WP_User ) {
+				$order->set_billing_first_name( (string) get_user_meta( $user_id, 'first_name', true ) );
+				$order->set_billing_last_name( (string) get_user_meta( $user_id, 'last_name', true ) );
+				$order->set_billing_email( $user->user_email );
+				$phone = (string) get_user_meta( $user_id, 'billing_phone', true );
+				if ( '' !== $phone ) {
+					$order->set_billing_phone( $phone );
+				}
+				$codemeli = (string) get_user_meta( $user_id, \JaamStore\Commerce\Orders::CODEMELI_USER_META, true );
+				if ( '' !== $codemeli ) {
+					$order->update_meta_data( \JaamStore\Commerce\Orders::CODEMELI_META, $codemeli );
+				}
 			}
+			$order->update_meta_data( self::META_FLAG, '1' );
+			$order->update_meta_data( self::META_TOMAN, (string) $toman );
+			$order->set_payment_method( '' );
+			$order->set_payment_method_title( '' );
+			$order->calculate_totals( false );
+			$order->save();
+			return array(
+				'order_id' => $order->get_id(),
+				'pay_url'  => (string) $order->get_checkout_payment_url(),
+				'amount'   => $toman,
+			);
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_name ) );
 		}
-		$order->update_meta_data( self::META_FLAG, '1' );
-		$order->update_meta_data( self::META_TOMAN, (string) $toman );
-		$order->set_payment_method( '' );
-		$order->set_payment_method_title( '' );
-		$order->calculate_totals( false );
-		$order->save();
-		return array(
-			'order_id' => $order->get_id(),
-			'pay_url'  => (string) $order->get_checkout_payment_url(),
-			'amount'   => $toman,
-		);
 	}
 
 	/**

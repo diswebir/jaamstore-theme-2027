@@ -124,4 +124,13 @@ $expect(
 	'H15: Ledger::post rejects failed START TRANSACTION and COMMIT'
 );
 
+// High #16: TopUp::create_or_reuse holds per-user GET_LOCK around daily limit, open count, and order creation.
+$c_start = strpos( $topup_src, 'function create_or_reuse(' );
+$c_end   = strpos( $topup_src, 'function open_orders(' );
+$c_body  = false !== $c_start && false !== $c_end ? substr( $topup_src, $c_start, $c_end - $c_start ) : '';
+$expect(
+	str_contains( $c_body, 'GET_LOCK(' ) && str_contains( $c_body, 'RELEASE_LOCK(' ),
+	'H16: TopUp::create_or_reuse holds per-user GET_LOCK across daily-limit check and wc_create_order'
+);
+
 echo "{$checks} wallet regression checks passed\n";
