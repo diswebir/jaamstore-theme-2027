@@ -431,4 +431,15 @@ $expect(
 	'M13: Export::safe_cell neutralizes leading whitespace/newlines/control chars before CSV formula characters'
 );
 
+// Medium #14: Audit logs SMS/Staff/Wallet options, additional sensitive caps, and cron wallet freezes.
+$audit_src = (string) file_get_contents( $theme . '/Staff/Audit.php' );
+$expect(
+	str_contains( $audit_src, "'jaam_sms_settings'" ) && str_contains( $audit_src, "'jaam_sms_secret'" ) && str_contains( $audit_src, "'jaam_wallet_review'" ) && str_contains( $audit_src, "'upload_files'" ),
+	'M14: Audit tracks SMS/Staff/Wallet options and wallet/plugin/upload capabilities'
+);
+$expect(
+	str_contains( $audit_src, "wp_doing_cron() && 'wallet' !== \$kind" ),
+	'M14: Audit logs cron-triggered wallet auto-freeze events'
+);
+
 echo "{$checks} security regression checks passed\n";

@@ -157,7 +157,29 @@ final class Audit {
 		add_action(
 			'updated_option',
 			static function ( $key ) {
-				if ( in_array( $key, array( 'jaamstore_options', 'blogname', 'home', 'siteurl', 'users_can_register', 'default_role', 'permalink_structure', 'admin_email' ), true ) || str_starts_with( $key, 'woocommerce_' ) && str_ends_with( $key, '_settings' ) ) {
+				if (
+					in_array(
+						$key,
+						array(
+							'jaamstore_options',
+							'jaam_sms_settings',
+							'jaam_sms_secret',
+							'jaam_staff_settings',
+							'jaam_bale_secret',
+							'jaam_wallet_secret',
+							'blogname',
+							'home',
+							'siteurl',
+							'users_can_register',
+							'default_role',
+							'permalink_structure',
+							'admin_email',
+						),
+						true
+					) ||
+					str_starts_with( $key, 'jaam_wallet_' ) ||
+					( str_starts_with( $key, 'woocommerce_' ) && str_ends_with( $key, '_settings' ) )
+				) {
 					self::log( 'تغییر تنظیمات', 'settings', 0, $key );
 				}
 			}
@@ -211,11 +233,12 @@ final class Audit {
 
 	public static function log( string $event, string $kind, int|string $target = 0, string $detail = '', ?\WP_User $user = null ): void {
 		global $wpdb;
-		if ( wp_doing_cron() || ! get_option( 'jaam_staff_schema' ) ) {
+		if ( ( wp_doing_cron() && 'wallet' !== $kind ) || ! get_option( 'jaam_staff_schema' ) ) {
 			return;
 		}
 		$user ??= wp_get_current_user();
-		if ( ! $user->ID || ! array_intersect( array_keys( array_filter( $user->allcaps ) ), array( 'manage_options', 'manage_woocommerce', 'edit_products', 'edit_shop_orders', 'edit_others_posts', 'edit_users', 'edit_pages', 'publish_products', 'view_woocommerce_reports' ) ) ) {
+		$caps   = array( 'manage_options', 'manage_woocommerce', 'edit_products', 'edit_shop_orders', 'edit_others_posts', 'edit_users', 'edit_pages', 'publish_products', 'view_woocommerce_reports', 'jaam_wallet_review', 'jaam_wallet_manage', 'install_plugins', 'activate_plugins', 'edit_themes', 'upload_files' );
+		if ( ! ( wp_doing_cron() && 'wallet' === $kind ) && ( ! $user->ID || ! array_intersect( array_keys( array_filter( $user->allcaps ) ), $caps ) ) ) {
 			return;
 		}
 		if ( in_array( $kind, array( 'product', 'product_variation' ), true ) && $target ) {
