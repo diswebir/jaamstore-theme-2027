@@ -223,10 +223,14 @@ final class CollectionQuery {
 			$sql['where'] .= ' AND jc.can_order=1';
 		}
 		if ( '1' === ( $p['on_sale'] ?? '' ) && function_exists( 'wc_get_product_ids_on_sale' ) ) {
+			$raw_sale = array_map( 'intval', wc_get_product_ids_on_sale() );
+			if ( $raw_sale && function_exists( '_prime_post_caches' ) ) {
+				_prime_post_caches( $raw_sale, false, false );
+			}
 			$sale_ids = array();
-			foreach ( wc_get_product_ids_on_sale() as $raw_id ) {
-				$parent_id  = wp_get_post_parent_id( (int) $raw_id );
-				$sale_ids[] = $parent_id ? $parent_id : (int) $raw_id;
+			foreach ( $raw_sale as $raw_id ) {
+				$parent_id  = wp_get_post_parent_id( $raw_id );
+				$sale_ids[] = $parent_id ? $parent_id : $raw_id;
 			}
 			$sale_ids = array_values( array_unique( array_filter( $sale_ids ) ) );
 			if ( $sale_ids ) {
@@ -290,7 +294,7 @@ final class CollectionQuery {
 		$key    = '';
 		$cached = false;
 		// Wrap only the final WordPress-built SELECT, never a request parameter.
-		$project = static function ( $sql, $query ) use ( $scope, $facets, &$key, &$cached, $wpdb ) {
+		$project    = static function ( $sql, $query ) use ( $scope, $facets, &$key, &$cached, $wpdb ) {
 			if ( $query !== $scope ) {
 				return $sql;
 			}
@@ -298,9 +302,13 @@ final class CollectionQuery {
 			$cached = get_transient( $key );
 			return $facets ? $sql : "SELECT COUNT(*) FROM ($sql) jaam_matches";
 		};
-		$skip    = static function ( $posts, $query ) use ( $scope, &$cached ) {
+		$skip       = static function ( $posts, $query ) use ( $scope, &$cached ) {
 			return $query === $scope && is_array( $cached ) ? array() : $posts;
 		};
+		$uniq_field = static function ( $fields, $query ) use ( $scope, $facets, $wpdb ) {
+			return ( $query === $scope && ! $facets ) ? "{$wpdb->posts}.ID AS jaam_count_id" : $fields;
+		};
+		add_filter( 'posts_fields', $uniq_field, PHP_INT_MAX, 2 );
 		add_filter( 'posts_request', $project, PHP_INT_MAX, 2 );
 		add_filter( 'posts_pre_query', $skip, 10, 2 );
 		try {
@@ -316,6 +324,7 @@ final class CollectionQuery {
 				) + $args,
 			);
 		} finally {
+			remove_filter( 'posts_fields', $uniq_field, PHP_INT_MAX );
 			remove_filter( 'posts_request', $project, PHP_INT_MAX );
 			remove_filter( 'posts_pre_query', $skip, 10 );
 		}

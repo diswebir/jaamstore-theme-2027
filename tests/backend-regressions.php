@@ -19,4 +19,11 @@ $expect(
 	'H22: IndexStore caches readiness, preserves generation on repair, and schedules async warm instead of sync install(true) on GET'
 );
 
+// High #23: CollectionQuery primes sale IDs and forces single unique column in COUNT derived table.
+$cq_src = (string) file_get_contents( $theme . '/Catalog/CollectionQuery.php' );
+$expect(
+	str_contains( $cq_src, '_prime_post_caches(' ) && str_contains( $cq_src, 'jaam_count_id' ),
+	'H23: CollectionQuery primes sale product caches and prevents duplicate ID column in COUNT derived table'
+);
+
 echo "{$checks} backend regression checks passed\n";
