@@ -262,4 +262,11 @@ $expect(
 	'M8: uninstall.php unschedules all theme crons and guards/documents financial ledger retention'
 );
 
+// Low #1 (Numeric/Logs): Ledger rejects float >= 2^63 (9223372036854775808.0) and guards credit addition against PHP_INT_MAX overflow.
+$expect(
+	str_contains( $ledger_src, '9223372036854775808.0' ) && str_contains( $ledger_src, 'PHP_INT_MAX - $before' ),
+	'L1: Ledger::parse_amount and post guard against 64-bit integer overflow'
+);
+
+// Final check output
 echo "{$checks} wallet regression checks passed\n";

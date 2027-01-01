@@ -626,7 +626,7 @@ final class OtpService {
 				'user_id'       => 0,
 				'is_new'        => false,
 				'needs_profile' => false,
-				'message'       => __( 'ورود مدیران با کد پیامکی غیرفعال است. لطفاً از صفحه ورود مدیریت (wp-login.php) استفاده کنید.', 'jaamstore' ),
+				'message'       => __( 'ورود با کد پیامکی برای این حساب در دسترس نیست. لطفاً از روش جایگزین یا پشتیبانی استفاده کنید.', 'jaamstore' ),
 			);
 		}
 

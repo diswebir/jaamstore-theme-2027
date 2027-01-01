@@ -135,8 +135,9 @@ final class Schema {
 			$arr['dlr_secret'] = wp_generate_password( 32, false, false );
 			update_option( self::SECRET_OPTION, $arr, false );
 		}
+		$env_key = defined( 'JAAM_SMS_API_KEY' ) && is_string( JAAM_SMS_API_KEY ) ? trim( JAAM_SMS_API_KEY ) : '';
 		return array(
-			'api_key'    => isset( $arr['api_key'] ) && is_string( $arr['api_key'] ) ? $arr['api_key'] : '',
+			'api_key'    => '' !== $env_key ? $env_key : ( isset( $arr['api_key'] ) && is_string( $arr['api_key'] ) ? $arr['api_key'] : '' ),
 			'dlr_secret' => $arr['dlr_secret'],
 			'hmac_key'   => $arr['hmac_key'],
 		);

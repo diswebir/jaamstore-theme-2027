@@ -442,4 +442,12 @@ $expect(
 	'M14: Audit logs cron-triggered wallet auto-freeze events'
 );
 
+// Low #1 (SMS/Auth): generic admin-blocked message without exposing wp-login.php, plus JAAM_SMS_API_KEY constant support.
+$otp_src    = (string) file_get_contents( $theme . '/Sms/OtpService.php' );
+$schema_src = (string) file_get_contents( $theme . '/Sms/Schema.php' );
+$expect(
+	! str_contains( $otp_src, 'wp-login.php' ) && str_contains( $schema_src, 'JAAM_SMS_API_KEY' ),
+	'L1: OtpService avoids exposing admin role/wp-login.php and Schema supports JAAM_SMS_API_KEY override'
+);
+
 echo "{$checks} security regression checks passed\n";

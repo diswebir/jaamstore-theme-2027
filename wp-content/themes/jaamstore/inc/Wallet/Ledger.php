@@ -32,7 +32,7 @@ final class Ledger {
 			return 0;
 		}
 		if ( is_float( $raw ) ) {
-			if ( ! is_finite( $raw ) || floor( $raw ) !== $raw || $raw <= 0.0 || $raw > (float) PHP_INT_MAX ) {
+			if ( ! is_finite( $raw ) || floor( $raw ) !== $raw || $raw <= 0.0 || $raw >= 9223372036854775808.0 ) {
 				return 0;
 			}
 			return (int) $raw;
@@ -364,6 +364,10 @@ final class Ledger {
 		if ( 'debit' === $direction && $before < $amount ) {
 			$rollback();
 			return new \WP_Error( 'jaam_wallet_insufficient', __( 'موجودی کیف پول برای انجام این تراکنش کافی نیست.', 'jaamstore' ), array( 'status' => 409 ) );
+		}
+		if ( 'credit' === $direction && $amount > PHP_INT_MAX - $before ) {
+			$rollback();
+			return new \WP_Error( 'jaam_wallet_overflow', __( 'مبلغ تراکنش از سقف مجاز سیستمی بیشتر است.', 'jaamstore' ), array( 'status' => 422 ) );
 		}
 		$after = 'credit' === $direction ? $before + $amount : $before - $amount;
 		if ( $after < 0 ) {
