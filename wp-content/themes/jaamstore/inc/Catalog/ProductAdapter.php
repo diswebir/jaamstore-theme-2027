@@ -13,6 +13,7 @@ final class ProductAdapter {
 			add_filter(
 				$hook,
 				static fn( $allowed, $product ) => $allowed &&
+					( $product instanceof \WC_Product ) &&
 					! self::forced( $product ) &&
 					( $product->is_type( 'variable' ) || (float) $product->get_price() > 0 ),
 				20,
@@ -24,6 +25,7 @@ final class ProductAdapter {
 			static function ( $html, $product ) {
 				if (
 					( is_admin() && ! wp_doing_ajax() ) ||
+					! ( $product instanceof \WC_Product ) ||
 					! $product->is_type( array( 'simple', 'variable', 'variation' ) )
 				) {
 					return $html;
@@ -36,7 +38,7 @@ final class ProductAdapter {
 		add_filter(
 			'woocommerce_available_variation',
 			static function ( $data, $parent_product, $variation ) {
-				if ( ! $data ) {
+				if ( ! $data || ! ( $variation instanceof \WC_Product ) ) {
 					return $data;
 				}
 				$offer                    = self::offer( $variation );
@@ -86,7 +88,7 @@ final class ProductAdapter {
 						'jaam-variations',
 						get_theme_file_uri( 'assets/js/variations.js' ),
 						array(),
-						filemtime( get_theme_file_path( 'assets/js/variations.js' ) ),
+						\JaamStore\Setup\Enqueue::asset_ver( 'assets/js/variations.js' ),
 					);
 				}
 			}
@@ -189,26 +191,36 @@ final class ProductAdapter {
 		$priced = $product;
 		if ( $stock && ! self::forced( $product ) ) {
 			if ( $product->is_type( 'variable' ) ) {
-				// WooCommerce sorts the active variation prices in ascending order.
+				// WooCommerce sorts the active variation prices in ascending order (tax-display aligned with Seo.php).
 				/** @var \WC_Product_Variable $variable */
 				$variable = $product;
-				foreach ( $variable->get_variation_prices( false )['price'] as $id => $amount ) {
+				$prices   = $variable->get_variation_prices( true )['price'];
+				if ( $prices && function_exists( '_prime_post_caches' ) ) {
+					_prime_post_caches( array_map( 'intval', array_keys( $prices ) ), false, true );
+				}
+				foreach ( $prices as $id => $amount ) {
 					if ( (float) $amount <= 0 ) {
 						continue;
 					}
 					$child = wc_get_product( $id );
-					if ( $child && $child->is_in_stock() && $child->is_purchasable() ) {
+					if ( ( $child instanceof \WC_Product ) && $child->is_in_stock() && $child->is_purchasable() ) {
 						$price  = (float) $amount;
 						$priced = $child;
 						break;
 					}
 				}
 			} elseif ( $product->is_purchasable() ) {
-				$price = (float) $product->get_price();
+				$price = function_exists( 'wc_get_price_to_display' ) ? (float) wc_get_price_to_display( $product ) : (float) $product->get_price();
 			}
 		}
 		$toman   = \JaamStore\Wallet\Wallet::toman_from_wc( $price );
-		$regular = $price ? (float) $priced->get_regular_price() : 0;
+		$regular = 0.0;
+		if ( $price > 0 ) {
+			$raw_regular = (float) $priced->get_regular_price();
+			$regular     = ( $raw_regular > 0 && function_exists( 'wc_get_price_to_display' ) )
+				? (float) wc_get_price_to_display( $priced, array( 'price' => $raw_regular ) )
+				: $raw_regular;
+		}
 		return array(
 			'regular'  => $regular > $price ? \JaamStore\Wallet\Wallet::toman_from_wc( $regular ) : 0,
 			'price'    => max( 0, $toman ),
@@ -251,9 +263,13 @@ final class ProductAdapter {
 		$allowed_names       = array();
 		$allowed_slugs       = array();
 		$tax                 = taxonomy_exists( $color_key ) ? $color_key : '';
-		foreach ( $product->get_children() as $child_id ) {
+		$child_ids           = array_values( array_map( 'intval', $product->get_children() ) );
+		if ( $child_ids && function_exists( '_prime_post_caches' ) ) {
+			_prime_post_caches( $child_ids, false, true );
+		}
+		foreach ( $child_ids as $child_id ) {
 			$variation = wc_get_product( $child_id );
-			if ( ! $variation || 'publish' !== $variation->get_status() ) {
+			if ( ! ( $variation instanceof \WC_Product ) || 'publish' !== $variation->get_status() ) {
 				continue;
 			}
 			$v_attrs = $variation->get_attributes();

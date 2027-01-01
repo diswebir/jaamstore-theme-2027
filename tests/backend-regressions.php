@@ -96,4 +96,11 @@ $expect(
 	'M19: AttributeMapper guards UTF-8 regex results, primes termmeta cache, and deprioritizes generic shade تیره'
 );
 
+// Medium #21: ProductAdapter guards WC_Product in hooks, aligns tax-inclusive prices with Seo.php, and primes variation caches.
+$pa_src = (string) file_get_contents( $theme . '/Catalog/ProductAdapter.php' );
+$expect(
+	substr_count( $pa_src, 'instanceof \\WC_Product' ) >= 7 && str_contains( $pa_src, 'get_variation_prices( true )' ) && str_contains( $pa_src, '_prime_post_caches(' ),
+	'M21: ProductAdapter validates WC_Product in hooks, uses tax-inclusive variation prices, and primes child caches'
+);
+
 echo "{$checks} backend regression checks passed\n";
