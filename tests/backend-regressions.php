@@ -36,4 +36,15 @@ $expect(
 	'H24: Storefront::offers primes sale IDs, sorts candidate pool by tier/discount, then slices to $count'
 );
 
+// High #25: ThemeUpdater resolves relative redirect Location, refreshes stale release once, and sends Bearer token for private asset downloads.
+$tu_src = (string) file_get_contents( $theme . '/Setup/ThemeUpdater.php' );
+$expect(
+	str_contains( $tu_src, "WP_Http::make_absolute_url" ) || str_contains( $tu_src, "str_starts_with( \$location, '/' )" ),
+	'H25: ThemeUpdater::github_get resolves relative redirect Location headers'
+);
+$expect(
+	str_contains( $tu_src, 'self::latest( true )' ) && str_contains( $tu_src, 'application/octet-stream' ),
+	'H25: ThemeUpdater refreshes stale cache once and supports authenticated private release downloads'
+);
+
 echo "{$checks} backend regression checks passed\n";

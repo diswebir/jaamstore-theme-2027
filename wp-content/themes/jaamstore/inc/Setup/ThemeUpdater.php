@@ -189,6 +189,9 @@ final class ThemeUpdater {
 		$enforce_sha = self::settings()['verify_sha256'];
 		$release     = self::latest();
 		if ( $enforce_sha ) {
+			if ( null === $release || $package !== $release['package'] ) {
+				$release = self::latest( true );
+			}
 			if ( null === $release ) {
 				return new \WP_Error(
 					'jaam_release_unavailable',
@@ -202,7 +205,7 @@ final class ThemeUpdater {
 				);
 			}
 		}
-		$tmp_file = download_url( $package, 300 );
+		$tmp_file = self::download_asset( $package );
 		if ( is_wp_error( $tmp_file ) ) {
 			return $tmp_file;
 		}
@@ -580,6 +583,12 @@ final class ThemeUpdater {
 			if ( ! is_string( $location ) || '' === $location ) {
 				return $response;
 			}
+			if ( str_starts_with( $location, '/' ) ) {
+				$base     = wp_parse_url( $current );
+				$scheme   = is_array( $base ) && isset( $base['scheme'] ) ? (string) $base['scheme'] : 'https';
+				$host_val = is_array( $base ) && isset( $base['host'] ) ? (string) $base['host'] : '';
+				$location = '' !== $host_val ? $scheme . '://' . $host_val . $location : $location;
+			}
 			$current = $location;
 		}
 		return new \WP_Error( 'jaam_too_many_redirects', __( 'تعداد تغییر مسیرهای گیت‌هاب بیش از حد مجاز است.', 'jaamstore' ) );
@@ -663,6 +672,38 @@ final class ThemeUpdater {
 			'prerelease' => ! empty( $data['prerelease'] ),
 			'checked_at' => time(),
 		);
+	}
+
+	/** Download a release ZIP, using authenticated asset API headers when JAAM_GITHUB_TOKEN is set. */
+	private static function download_asset( string $package ): string|\WP_Error {
+		$token = defined( 'JAAM_GITHUB_TOKEN' ) && is_string( constant( 'JAAM_GITHUB_TOKEN' ) ) ? trim( (string) constant( 'JAAM_GITHUB_TOKEN' ) ) : '';
+		$host  = wp_parse_url( $package, PHP_URL_HOST );
+		if ( '' === $token || ! is_string( $host ) || 'api.github.com' !== strtolower( $host ) ) {
+			return download_url( $package, 300 );
+		}
+		$response = self::github_get(
+			$package,
+			array(
+				'Accept'        => 'application/octet-stream',
+				'Authorization' => 'Bearer ' . $token,
+				'User-Agent'    => 'JaamStore-WordPress-Updater/' . self::theme_header( wp_get_theme( self::SLUG ), 'Version', '0' ),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return new \WP_Error( 'jaam_download_failed', __( 'دانلود بستهٔ به‌روزرسانی از گیت‌هاب ناموفق بود.', 'jaamstore' ) );
+		}
+		$tmp = wp_tempnam( $package );
+		if ( ! is_string( $tmp ) || '' === $tmp ) {
+			return new \WP_Error( 'jaam_tmp_failed', __( 'ایجاد فایل موقت برای دانلود به‌روزرسانی ناموفق بود.', 'jaamstore' ) );
+		}
+		if ( false === file_put_contents( $tmp, wp_remote_retrieve_body( $response ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writing temp download file for WP upgrader.
+			wp_delete_file( $tmp );
+			return new \WP_Error( 'jaam_tmp_write_failed', __( 'ذخیره فایل موقت به‌روزرسانی ناموفق بود.', 'jaamstore' ) );
+		}
+		return $tmp;
 	}
 
 	/**
