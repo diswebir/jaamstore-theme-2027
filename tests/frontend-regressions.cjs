@@ -57,4 +57,11 @@ expect(
   'H32: sms-admin.js guards refreshLogs against stale out-of-order responses'
 );
 
+// High #33: sms-auth.js enforces otpLen length before submit and aborts in-flight requests on edit-phone.
+const smsAuthJs = read('assets/js/sms-auth.js');
+expect(
+  smsAuthJs.includes('if (code.length < otpLen)') && smsAuthJs.includes('reqAbort') && smsAuthJs.includes("err?.name === 'AbortError'"),
+  'H33: sms-auth.js validates code.length < otpLen and aborts in-flight requests on edit-phone'
+);
+
 console.log(`${checks} frontend regression checks passed`);

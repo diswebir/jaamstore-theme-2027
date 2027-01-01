@@ -157,10 +157,11 @@
         .catch(() => {});
     };
 
-    const postJson = async (url, payload, nonce = '') => {
+    let reqAbort = null;
+    const postJson = async (url, payload, nonce = '', signal = undefined) => {
       const headers = { 'Content-Type': 'application/json', 'X-Jaam-Otp': '1' };
       if (nonce) headers['X-WP-Nonce'] = nonce;
-      const resp = await fetch(url, { method: 'POST', credentials: 'same-origin', headers, body: JSON.stringify(payload) });
+      const resp = await fetch(url, { method: 'POST', credentials: 'same-origin', headers, body: JSON.stringify(payload), signal });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || !data.ok) {
         const err = new Error(data.message || 'خطایی رخ داد.');
@@ -181,6 +182,9 @@
     const requestOtp = async (voice = false) => {
       if (inFlight) return;
       inFlight = true;
+      if (reqAbort) reqAbort.abort();
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      reqAbort = ctrl;
       showError('phone', '');
       showError('code', '');
       const rawPhone = phoneForm.querySelector('input[name="phone"]').value;
@@ -193,7 +197,8 @@
       setIsland('sending', voice ? 'در حال برقراری تماس صوتی…' : 'در حال ارسال کد تایید…');
 
       try {
-        const res = await postJson(sendUrl, { phone, website: hp, voice });
+        const res = await postJson(sendUrl, { phone, website: hp, voice }, '', ctrl?.signal);
+        if (ctrl?.signal.aborted) return;
         currentPhone = phone.replace(/[\s\-()._]+/g, '');
         const masked = res.phone_masked || currentPhone;
         card.querySelector('[data-otp-phone-label]').textContent = masked;
@@ -204,10 +209,12 @@
         setIsland('sent', voice ? 'تماس صوتی برقرار شد' : `کد به ${masked} ارسال شد`, `${toFa(otpLen)} رقم`);
         if (!voice) listenWebOtp();
       } catch (err) {
+        if (err?.name === 'AbortError') return;
         if (err.payload && err.payload.cooldown) startCountdown(err.payload.cooldown);
         else resendBtn.disabled = prevResend;
         showError(voice ? 'code' : 'phone', err.message);
       } finally {
+        if (reqAbort === ctrl) reqAbort = null;
         inFlight = false;
         setBtnLoading(phoneForm, false);
         if (voiceBtn) voiceBtn.disabled = false;
@@ -218,15 +225,19 @@
       if (inFlight) return;
       const code = syncHiddenCode();
       showError('code', '');
-      if (code.length < 4) {
+      if (code.length < otpLen) {
         showError('code', 'لطفاً کد تایید را کامل وارد کنید.');
         return;
       }
       inFlight = true;
+      if (reqAbort) reqAbort.abort();
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      reqAbort = ctrl;
       setBtnLoading(codeForm, true);
       setIsland('sending', 'در حال بررسی کد تایید…');
       try {
-        const res = await postJson(verifyUrl, { phone: currentPhone, code, redirect: redirectTo });
+        const res = await postJson(verifyUrl, { phone: currentPhone, code, redirect: redirectTo }, '', ctrl?.signal);
+        if (ctrl?.signal.aborted) return;
         clearInterval(timer);
         if (otpAbort) otpAbort.abort();
         if (res.needs_profile) {
@@ -237,11 +248,13 @@
         }
         finishSuccess(res.redirect || redirectTo);
       } catch (err) {
+        if (err?.name === 'AbortError') return;
         showError('code', err.message);
         cells.forEach((c) => { c.value = ''; c.classList.remove('filled'); });
         hiddenCode.value = '';
         if (cells[0]) cells[0].focus();
       } finally {
+        if (reqAbort === ctrl) reqAbort = null;
         inFlight = false;
         setBtnLoading(codeForm, false);
       }
@@ -254,8 +267,12 @@
     resendBtn.addEventListener('click', () => requestOtp(false));
     if (voiceBtn) voiceBtn.addEventListener('click', () => requestOtp(true));
     card.querySelector('[data-otp-edit-phone]').addEventListener('click', () => {
+      if (reqAbort) { reqAbort.abort(); reqAbort = null; }
       if (otpAbort) otpAbort.abort();
       clearInterval(timer);
+      inFlight = false;
+      setBtnLoading(phoneForm, false);
+      setBtnLoading(codeForm, false);
       setIsland('idle', 'ورود امن و سریع');
       showStep('phone');
     });
