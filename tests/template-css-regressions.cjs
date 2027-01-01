@@ -140,4 +140,12 @@ expect(
   'M35: darkens low-contrast gray text colors in navigation.css and orders.css to AA'
 );
 
+// Low #3 (Templates & Navigation): single-product printf/swatch/img guards, archive-product esc_attr__, crumbs is_shop, special-offers date round-trip & uncapped hours.
+const apPhp = read('woocommerce/archive-product.php');
+const crumbsPhp = read('template-parts/ui/crumbs.php');
+expect(
+  spPhp.includes("esc_attr__( 'انتخاب تصویر'") && spPhp.includes('if ( $hex_swatch )') && spPhp.includes("! \$images && \$product_card['image']") && apPhp.includes("esc_attr__( 'فهرست'") && crumbsPhp.includes('is_shop()') && soPhp.includes('$parsed->format( $fmt )') && !soPhp.includes('min( 99, intdiv( $diff, 3600 ) )'),
+  'L3: fixes single-product printf/swatch/img guards, archive aria-label escaping, shop crumb title, and offer countdown validation'
+);
+
 console.log(`${checks} template/css regression checks passed`);

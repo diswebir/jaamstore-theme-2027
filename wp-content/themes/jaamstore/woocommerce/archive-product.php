@@ -133,7 +133,7 @@ foreach ( array(
 	'list' => 'list',
 ) as $mode => $icon ) :
 	?>
-	<a aria-label="<?php echo 'list' === $mode ? esc_html__( 'فهرست', 'jaamstore' ) : esc_html__( 'شبکه', 'jaamstore' ); ?>" href="<?php echo esc_url( add_query_arg( 'view', $mode ) ); ?>"><?php echo wp_kses( Icons::get( $icon ), \JaamStore\UI\Icons::allowed() ); ?></a><?php endforeach; ?></div></div>
+	<a aria-label="<?php echo 'list' === $mode ? esc_attr__( 'فهرست', 'jaamstore' ) : esc_attr__( 'شبکه', 'jaamstore' ); ?>" href="<?php echo esc_url( add_query_arg( 'view', $mode ) ); ?>"><?php echo wp_kses( Icons::get( $icon ), \JaamStore\UI\Icons::allowed() ); ?></a><?php endforeach; ?></div></div>
 <div class="applied-filters">
 <?php
 foreach ( $filters + array(

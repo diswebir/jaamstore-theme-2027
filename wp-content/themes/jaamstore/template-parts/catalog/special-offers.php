@@ -28,9 +28,10 @@ if ( ! empty( $args['show_timer'] ) ) {
 	$tz      = wp_timezone();
 	$now     = time();
 	if ( '' !== $end_raw ) {
+		$end_latin = Normalizer::latin( $end_raw );
 		foreach ( array( 'Y-m-d H:i:s', 'Y-m-d H:i', 'Y-m-d\TH:i', 'Y-m-d' ) as $fmt ) {
-			$parsed = \DateTimeImmutable::createFromFormat( '!' . $fmt, Normalizer::latin( $end_raw ), $tz );
-			if ( $parsed instanceof \DateTimeImmutable && $parsed->getTimestamp() > $now ) {
+			$parsed = \DateTimeImmutable::createFromFormat( '!' . $fmt, $end_latin, $tz );
+			if ( $parsed instanceof \DateTimeImmutable && $parsed->format( $fmt ) === $end_latin && $parsed->getTimestamp() > $now ) {
 				$end_ts = $parsed->getTimestamp();
 				break;
 			}
@@ -44,7 +45,7 @@ $timer_m = '00';
 $timer_s = '00';
 if ( $end_ts > time() ) {
 	$diff    = $end_ts - time();
-	$timer_h = sprintf( '%02d', min( 99, intdiv( $diff, 3600 ) ) );
+	$timer_h = sprintf( '%02d', intdiv( $diff, 3600 ) );
 	$timer_m = sprintf( '%02d', intdiv( $diff % 3600, 60 ) );
 	$timer_s = sprintf( '%02d', $diff % 60 );
 }

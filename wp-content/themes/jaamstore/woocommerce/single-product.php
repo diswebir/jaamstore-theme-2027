@@ -33,7 +33,7 @@ while ( have_posts() ) :
 			$images[ $full ] = \JaamStore\Meta::populated( wp_get_attachment_image_url( $photo_id, 'thumbnail' ) ) ?? $full;
 		}
 	}
-	if ( ! $images ) {
+	if ( ! $images && $product_card['image'] ) {
 		$images[ $product_card['image'] ] = $product_card['image'];
 	}
 	$render_thumbnails = static function () use ( $images, $fallback ) {
@@ -42,7 +42,14 @@ while ( have_posts() ) :
 		}
 		echo '<div class="jaam-thumbs">';
 		foreach ( $images as $image_url => $thumb ) {
-			printf( '<button type="button" aria-label="' . esc_attr__( 'انتخاب تصویر', 'jaamstore' ) . '" data-photo="%s" aria-pressed="%s"><img data-jaam-fallback="%s" src="%s" alt=""></button>', esc_url( $image_url ), array_key_first( $images ) === $image_url ? 'true' : 'false', esc_url( $fallback ), esc_url( $thumb ) );
+			printf(
+				'<button type="button" aria-label="%s" data-photo="%s" aria-pressed="%s"><img data-jaam-fallback="%s" src="%s" alt=""></button>',
+				esc_attr__( 'انتخاب تصویر', 'jaamstore' ),
+				esc_url( $image_url ),
+				array_key_first( $images ) === $image_url ? 'true' : 'false',
+				esc_url( $fallback ),
+				esc_url( $thumb )
+			);
 		}
 		echo '</div>';
 	};
@@ -162,8 +169,13 @@ while ( have_posts() ) :
 		<div class="color-options">
 		<?php
 		foreach ( $product_card['colors'] as $color ) :
+			$hex_swatch = sanitize_hex_color( (string) ( $color['color'] ?? '' ) );
 			?>
-		<span><i style="background:<?php echo esc_attr( sanitize_hex_color( $color['color'] ) ); ?>"></i><?php echo esc_html( $color['title'] ); ?></span><?php endforeach; ?></div>
+		<span>
+			<?php if ( $hex_swatch ) : ?>
+			<i style="background:<?php echo esc_attr( $hex_swatch ); ?>"></i>
+			<?php endif; ?>
+			<?php echo esc_html( $color['title'] ); ?></span><?php endforeach; ?></div>
 		<?php
 	endif;
 	?>

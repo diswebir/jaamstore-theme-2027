@@ -33,7 +33,10 @@ if ( ! $items ) {
 		}
 	}
 	if ( ! $items || ! ( $object instanceof WP_Term ) ) {
-		$items[] = array( is_singular() ? get_the_title() : wp_get_document_title() );
+		$crumb_title = is_singular()
+			? get_the_title()
+			: ( ( function_exists( 'is_shop' ) && is_shop() ) ? __( 'فروشگاه', 'jaamstore' ) : wp_get_document_title() );
+		$items[]     = array( $crumb_title );
 	}
 }
 JaamStore\Setup\Seo::crumbs( $items );
