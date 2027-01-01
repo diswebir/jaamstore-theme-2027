@@ -47,4 +47,12 @@ expect(
   'H37: single.php filters iframe embeds to allowlisted HTTPS hosts with sandbox and referrerpolicy'
 );
 
+// High #38: reset.css and base.min.css must not contain uncompiled Tailwind v4 --theme() syntax.
+const resetCss = read('assets/css/reset.css');
+const baseMin = read('assets/css/base.min.css');
+expect(
+  !resetCss.includes('--theme(') && !baseMin.includes('--theme('),
+  'H38: reset.css and base.min.css have no invalid --theme() syntax'
+);
+
 console.log(`${checks} template/css regression checks passed`);
