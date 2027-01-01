@@ -12,6 +12,15 @@ while ( have_posts() ) :
 		the_content();
 		continue;
 	}
+	if ( ! function_exists( 'wc_get_product' ) ) {
+		continue;
+	}
+	if ( ! ( $product instanceof \WC_Product ) ) {
+		$product = wc_get_product( get_the_ID() );
+	}
+	if ( ! ( $product instanceof \WC_Product ) ) {
+		continue;
+	}
 	do_action( 'woocommerce_before_single_product' );
 	get_template_part( 'template-parts/ui/crumbs' );
 	$product_card = ProductAdapter::card( $product );
