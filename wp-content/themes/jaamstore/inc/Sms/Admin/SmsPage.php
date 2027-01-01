@@ -240,8 +240,18 @@ final class SmsPage {
 		}
 
 		if ( 'send_test' === $op ) {
-			$phone     = isset( $_POST['phone'] ) && is_string( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
-			$event     = isset( $_POST['event'] ) && is_string( $_POST['event'] ) ? sanitize_key( wp_unslash( $_POST['event'] ) ) : 'otp_login';
+			$rl_slot = (int) floor( time() / ( 5 * MINUTE_IN_SECONDS ) );
+			$rl_key  = 'jaam_sms_test_rl_' . get_current_user_id() . '_' . $rl_slot;
+			$rl_hits = (int) get_transient( $rl_key );
+			if ( $rl_hits >= 15 ) {
+				wp_send_json_error( array( 'message' => __( 'سقف ارسال پیامک تستی در بازه ۵ دقیقه‌ای تکمیل شده است.', 'jaamstore' ) ), 429 );
+			}
+			set_transient( $rl_key, $rl_hits + 1, 5 * MINUTE_IN_SECONDS );
+			$phone = isset( $_POST['phone'] ) && is_string( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
+			$event = isset( $_POST['event'] ) && is_string( $_POST['event'] ) ? sanitize_key( wp_unslash( $_POST['event'] ) ) : 'otp_login';
+			if ( ! array_key_exists( $event, Settings::default_patterns() ) ) {
+				wp_send_json_error( array( 'message' => __( 'رویداد انتخاب‌شده معتبر نیست.', 'jaamstore' ) ), 400 );
+			}
 			$sample    = isset( $_POST['sample'] ) && is_string( $_POST['sample'] ) ? sanitize_text_field( wp_unslash( $_POST['sample'] ) ) : '48291';
 			$test_meta = array(
 				'force_sync' => true,
@@ -379,12 +389,14 @@ final class SmsPage {
 			$params[] = $status;
 		}
 		if ( '' !== $search ) {
-			$like     = '%' . $wpdb->esc_like( $search ) . '%';
+			$where[]  = 'created_at >= %d';
+			$params[] = time() - ( 30 * DAY_IN_SECONDS );
+			$prefix   = $wpdb->esc_like( $search ) . '%';
 			$where[]  = '(recipient_masked LIKE %s OR event LIKE %s OR outbox_id LIKE %s OR pattern_code LIKE %s)';
-			$params[] = $like;
-			$params[] = $like;
-			$params[] = $like;
-			$params[] = $like;
+			$params[] = $prefix;
+			$params[] = $prefix;
+			$params[] = $prefix;
+			$params[] = $prefix;
 		}
 		$sql      = "SELECT id, recipient_masked, event, channel, pattern_code, gateway, outbox_id, status, status_code, error_message, msg_parts, created_at FROM {$wpdb->prefix}jaam_sms_logs WHERE " . implode( ' AND ', $where ) . ' ORDER BY id DESC LIMIT %d';
 		$params[] = max( 1, min( 100, $limit ) );

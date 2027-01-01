@@ -384,4 +384,11 @@ $expect(
 	'M9: handle_dlr_webhook rejects unknown status codes and protects terminal delivery states'
 );
 
+// Medium #10: SmsPage validates send_test event against default_patterns, rate-limits send_test, and bounds log search window.
+$smspage_src = (string) file_get_contents( $theme . '/Sms/Admin/SmsPage.php' );
+$expect(
+	str_contains( $smspage_src, 'jaam_sms_test_rl_' ) && str_contains( $smspage_src, 'Settings::default_patterns()' ) && str_contains( $smspage_src, '30 * DAY_IN_SECONDS' ),
+	'M10: SmsPage validates send_test event, rate-limits tests, and bounds log search to 30 days'
+);
+
 echo "{$checks} security regression checks passed\n";
