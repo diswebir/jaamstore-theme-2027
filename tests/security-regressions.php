@@ -292,4 +292,22 @@ $expect(
 	'H5: draft_client does not leak saved api_key when draft base_url differs from saved base_url'
 );
 
+// High #6: rest_verify must serialize with GET_LOCK, increment attempts atomically, rate-limit IP, and check blacklist.
+$otp_src = (string) file_get_contents( $theme . '/Sms/OtpService.php' );
+$v_start = strpos( $otp_src, 'function rest_verify(' );
+$v_end   = strpos( $otp_src, 'function rest_save_profile(' );
+$v_body  = false !== $v_start && false !== $v_end ? substr( $otp_src, $v_start, $v_end - $v_start ) : '';
+$expect(
+	str_contains( $v_body, 'GET_LOCK(' ) && str_contains( $v_body, 'RELEASE_LOCK(' ),
+	'H6: rest_verify holds per-phone GET_LOCK with RELEASE_LOCK'
+);
+$expect(
+	str_contains( $v_body, 'SET attempts = attempts + 1 WHERE id = %d AND consumed_at = 0 AND attempts < %d' ),
+	'H6: rest_verify increments attempts atomically'
+);
+$expect(
+	str_contains( $v_body, 'blacklist' ) && str_contains( $v_body, 'jaam_otp_vip_' ),
+	'H6: rest_verify checks blacklist and enforces per-IP rate limit'
+);
+
 echo "{$checks} security regression checks passed\n";

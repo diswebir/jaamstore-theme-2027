@@ -304,6 +304,33 @@ final class OtpService {
 			);
 		}
 
+		$ip          = Phone::client_ip();
+		$whitelisted = Phone::matches_list( (string) ( $otp_cfg['whitelist'] ?? '' ), $phone, $ip );
+		if ( ! $whitelisted && Phone::matches_list( (string) ( $otp_cfg['blacklist'] ?? '' ), $phone, $ip ) ) {
+			return new \WP_REST_Response(
+				array(
+					'ok'      => false,
+					'message' => __( 'امکان ورود با این شماره وجود ندارد.', 'jaamstore' ),
+				),
+				403
+			);
+		}
+		if ( ! $whitelisted ) {
+			$bucket = (int) floor( time() / ( 15 * MINUTE_IN_SECONDS ) );
+			$ip_key = 'jaam_otp_vip_' . substr( Schema::hmac( $ip . ':' . $bucket ), 0, 20 );
+			$hits   = (int) get_transient( $ip_key );
+			if ( $hits >= 25 ) {
+				return new \WP_REST_Response(
+					array(
+						'ok'      => false,
+						'message' => __( 'تعداد تلاش‌های بررسی کد از این آدرس بیش از حد مجاز است؛ لطفاً بعداً تلاش کنید.', 'jaamstore' ),
+					),
+					429
+				);
+			}
+			set_transient( $ip_key, $hits + 1, 15 * MINUTE_IN_SECONDS );
+		}
+
 		$phone_hash = Schema::hmac( $phone );
 		$lock_key   = 'jaam_sms_lock_' . substr( $phone_hash, 0, 20 );
 		if ( get_transient( $lock_key ) ) {
@@ -317,73 +344,93 @@ final class OtpService {
 		}
 
 		global $wpdb;
-		$now = time();
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT * FROM {$wpdb->prefix}jaam_sms_otps WHERE phone_hash = %s AND consumed_at = 0 ORDER BY id DESC LIMIT 1",
-				$phone_hash
-			),
-			ARRAY_A
-		);
-		if ( ! is_array( $row ) || (int) $row['expires_at'] < $now ) {
+		$lock_name = 'jaam_otp_v_' . substr( $phone_hash, 0, 16 );
+		$got_lock  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 3)', $lock_name ) );
+		if ( 1 !== $got_lock ) {
 			return new \WP_REST_Response(
 				array(
 					'ok'      => false,
-					'message' => __( 'کد تایید منقضی شده است. لطفاً کد جدید دریافت کنید.', 'jaamstore' ),
+					'message' => __( 'درخواست قبلی در حال بررسی است؛ لطفاً لحظه‌ای صبر کنید.', 'jaamstore' ),
 				),
-				400
+				429
 			);
 		}
-
-		$expected = (string) $row['code_hash'];
-		$actual   = Schema::hmac( $phone . ':' . $code );
-		if ( ! hash_equals( $expected, $actual ) ) {
-			$attempts = (int) $row['attempts'] + 1;
-			$wpdb->update(
-				$wpdb->prefix . 'jaam_sms_otps',
-				array( 'attempts' => $attempts ),
-				array( 'id' => (int) $row['id'] ),
-				array( '%d' ),
-				array( '%d' )
+		try {
+			$now = time();
+			$row = $wpdb->get_row(
+				$wpdb->prepare(
+					"SELECT * FROM {$wpdb->prefix}jaam_sms_otps WHERE phone_hash = %s AND consumed_at = 0 ORDER BY id DESC LIMIT 1",
+					$phone_hash
+				),
+				ARRAY_A
 			);
-			$max_attempts = max( 2, (int) ( $otp_cfg['max_attempts'] ?? 5 ) );
-			if ( $attempts >= $max_attempts ) {
-				$lock_mins = max( 1, (int) ( $otp_cfg['lockout_minutes'] ?? 15 ) );
-				set_transient( $lock_key, '1', $lock_mins * MINUTE_IN_SECONDS );
-				$wpdb->update( $wpdb->prefix . 'jaam_sms_otps', array( 'consumed_at' => $now ), array( 'id' => (int) $row['id'] ), array( '%d' ), array( '%d' ) );
+			if ( ! is_array( $row ) || (int) $row['expires_at'] < $now ) {
 				return new \WP_REST_Response(
 					array(
 						'ok'      => false,
-						'message' => __( 'تعداد تلاش‌های اشتباه بیش از حد مجاز بود. لطفاً دقایقی دیگر کد جدید بگیرید.', 'jaamstore' ),
+						'message' => __( 'کد تایید منقضی شده است. لطفاً کد جدید دریافت کنید.', 'jaamstore' ),
 					),
-					429
+					400
 				);
 			}
-			return new \WP_REST_Response(
-				array(
-					'ok'      => false,
-					'message' => __( 'کد تایید واردشده صحیح نیست.', 'jaamstore' ),
-				),
-				400
-			);
-		}
 
-		// Mark single-use OTP consumed atomically.
-		$consumed = $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$wpdb->prefix}jaam_sms_otps SET consumed_at = %d WHERE id = %d AND consumed_at = 0",
-				$now,
-				(int) $row['id']
-			)
-		);
-		if ( 1 !== $consumed ) {
-			return new \WP_REST_Response(
-				array(
-					'ok'      => false,
-					'message' => __( 'این کد قبلاً استفاده شده است.', 'jaamstore' ),
-				),
-				400
+			$expected     = (string) $row['code_hash'];
+			$actual       = Schema::hmac( $phone . ':' . $code );
+			$max_attempts = max( 2, (int) ( $otp_cfg['max_attempts'] ?? 5 ) );
+			if ( ! hash_equals( $expected, $actual ) ) {
+				$wpdb->query(
+					$wpdb->prepare(
+						"UPDATE {$wpdb->prefix}jaam_sms_otps SET attempts = attempts + 1 WHERE id = %d AND consumed_at = 0 AND attempts < %d",
+						(int) $row['id'],
+						$max_attempts
+					)
+				);
+				$attempts = (int) $wpdb->get_var(
+					$wpdb->prepare(
+						"SELECT attempts FROM {$wpdb->prefix}jaam_sms_otps WHERE id = %d",
+						(int) $row['id']
+					)
+				);
+				if ( $attempts >= $max_attempts ) {
+					$lock_mins = max( 1, (int) ( $otp_cfg['lockout_minutes'] ?? 15 ) );
+					set_transient( $lock_key, '1', $lock_mins * MINUTE_IN_SECONDS );
+					$wpdb->update( $wpdb->prefix . 'jaam_sms_otps', array( 'consumed_at' => $now ), array( 'id' => (int) $row['id'] ), array( '%d' ), array( '%d' ) );
+					return new \WP_REST_Response(
+						array(
+							'ok'      => false,
+							'message' => __( 'تعداد تلاش‌های اشتباه بیش از حد مجاز بود. لطفاً دقایقی دیگر کد جدید بگیرید.', 'jaamstore' ),
+						),
+						429
+					);
+				}
+				return new \WP_REST_Response(
+					array(
+						'ok'      => false,
+						'message' => __( 'کد تایید واردشده صحیح نیست.', 'jaamstore' ),
+					),
+					400
+				);
+			}
+
+			// Mark single-use OTP consumed atomically.
+			$consumed = $wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$wpdb->prefix}jaam_sms_otps SET consumed_at = %d WHERE id = %d AND consumed_at = 0",
+					$now,
+					(int) $row['id']
+				)
 			);
+			if ( 1 !== $consumed ) {
+				return new \WP_REST_Response(
+					array(
+						'ok'      => false,
+						'message' => __( 'این کد قبلاً استفاده شده است.', 'jaamstore' ),
+					),
+					400
+				);
+			}
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_name ) );
 		}
 
 		$user_res = self::authenticate_or_register( $phone );
