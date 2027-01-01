@@ -15,8 +15,8 @@ $expect = static function ( bool $ok, string $msg ) use ( &$checks ): void {
 // High #22: IndexStore::ready() must cache readiness (avoid per-request information_schema), skip sync batch(1) on empty, and avoid rotating projection generation on repair.
 $idx_src = (string) file_get_contents( $theme . '/Catalog/IndexStore.php' );
 $expect(
-	str_contains( $idx_src, 'jaam_idx_ready' ) && str_contains( $idx_src, 'if ( ! $repair )' ) && ! str_contains( $idx_src, "if ( \$empty ) {\n\t\t\tself::install( true );\n\t\t}" ),
-	'H22: IndexStore caches readiness, preserves generation on repair, and schedules async warm instead of sync install(true) on GET'
+	str_contains( $idx_src, 'jaam_idx_ready' ) && str_contains( $idx_src, 'if ( ! $repair )' ) && str_contains( $idx_src, "GET_LOCK('jaam_idx_repair', 0)" ) && str_contains( $idx_src, 'bool $force = false' ),
+	'H22: IndexStore caches readiness on web GETs, preserves generation on repair, and self-heals dropped/truncated tables under GET_LOCK'
 );
 
 // High #23: CollectionQuery primes sale IDs and forces single unique column in COUNT derived table.

@@ -11,7 +11,7 @@ final class IndexStore {
 	private const STAMP      = 'jaam_catalog_stamp';
 
 	/** Create or migrate the required database tables. */
-	public static function install( bool $repair = false ): void {
+	public static function install( bool $repair = false, bool $reproject = false ): void {
 		global $wpdb;
 		if ( ! function_exists( 'wc_get_product' ) || ( ! $repair && get_option( self::VERSION_KEY ) === self::VERSION ) ) {
 			return;
@@ -57,7 +57,7 @@ final class IndexStore {
 				return;
 			}
 		}
-		// Warm the first page immediately; no manual action even on a theme upgrade.
+		// Warm the first page immediately; never rotate generation during a repair.
 		update_option( self::VERSION_KEY, self::VERSION );
 		if ( ! $repair ) {
 			update_option( 'jaam_projection_generation', wp_generate_uuid4() );
@@ -67,12 +67,15 @@ final class IndexStore {
 		ProductIndex::schedule();
 		if ( ! $repair ) {
 			ProductIndex::batch( 1 );
+		} elseif ( $reproject ) {
+			ProductIndex::batch( 1, true );
 		}
 	}
 
 	/** Check physical tables before reading cached totals, even when the schema version matches. */
 	public static function ready(): bool {
-		if ( '1' === (string) get_transient( 'jaam_idx_ready' ) && self::VERSION === get_option( self::VERSION_KEY ) ) {
+		$is_cli = defined( 'WP_CLI' ) && WP_CLI;
+		if ( ! $is_cli && '1' === (string) get_transient( 'jaam_idx_ready' ) && self::VERSION === get_option( self::VERSION_KEY ) ) {
 			return true;
 		}
 		global $wpdb;
@@ -87,9 +90,18 @@ final class IndexStore {
 		);
 		if ( '3' !== (string) $count ) {
 			delete_option( self::VERSION_KEY );
-			self::install( true );
+			$locked = '1' === (string) $wpdb->get_var( "SELECT GET_LOCK('jaam_idx_repair', 0)" );
+			if ( $locked ) {
+				try {
+					self::install( true, true );
+				} finally {
+					$wpdb->get_var( "SELECT RELEASE_LOCK('jaam_idx_repair')" );
+				}
+			} else {
+				ProductIndex::schedule();
+			}
 			$ok = self::VERSION === get_option( self::VERSION_KEY );
-			if ( $ok ) {
+			if ( $ok && ! $is_cli ) {
 				set_transient( 'jaam_idx_ready', '1', 5 * MINUTE_IN_SECONDS );
 			}
 			return $ok;
@@ -103,8 +115,19 @@ final class IndexStore {
 			AND EXISTS (SELECT 1 FROM {$wpdb->posts} WHERE post_type='product' AND post_status='publish')"
 		);
 		if ( $empty ) {
-			ProductIndex::schedule();
-		} else {
+			$locked = '1' === (string) $wpdb->get_var( "SELECT GET_LOCK('jaam_idx_repair', 0)" );
+			if ( $locked ) {
+				try {
+					self::install( true, true );
+				} finally {
+					$wpdb->get_var( "SELECT RELEASE_LOCK('jaam_idx_repair')" );
+				}
+			} else {
+				ProductIndex::schedule();
+			}
+			return $locked;
+		}
+		if ( ! $is_cli ) {
 			set_transient( 'jaam_idx_ready', '1', 5 * MINUTE_IN_SECONDS );
 		}
 		return null !== $empty;
@@ -164,14 +187,16 @@ final class IndexStore {
 	 *
 	 * @param array<string,mixed> $index
 	 */
-	public static function project( int $id, array $index, bool $stock, string $hash ): bool {
+	public static function project( int $id, array $index, bool $stock, string $hash, bool $force = false ): bool {
 		global $wpdb;
 		$prefix = $wpdb->prefix . 'jaam_';
-		$old    = $wpdb->get_var(
-			$wpdb->prepare( 'SELECT fingerprint FROM %i WHERE post_id=%d', $prefix . 'catalog', $id ),
-		);
-		if ( $old === $hash ) {
-			return false;
+		if ( ! $force ) {
+			$old = $wpdb->get_var(
+				$wpdb->prepare( 'SELECT fingerprint FROM %i WHERE post_id=%d', $prefix . 'catalog', $id ),
+			);
+			if ( $old === $hash ) {
+				return false;
+			}
 		}
 		$row           = array(
 			'post_id'     => $id,

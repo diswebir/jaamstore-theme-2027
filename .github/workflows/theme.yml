@@ -179,7 +179,7 @@ jobs:
             command wp "$@" >"$log" 2>&1 || {
               status=$?
               cat "$log"
-              error=$(grep -im1 -E 'error:|exception|fatal' "$log" || tail -1 "$log")
+              error=$(grep -im1 -E 'error:|exception|fatal|failed:|uncaught' "$log" || tail -1 "$log")
               echo "::error::wp $1 $2: ${error:0:450}"
               return "$status"
             }

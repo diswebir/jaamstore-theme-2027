@@ -6,6 +6,12 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [2.5.3] - 2027-01-01
+
+### Fixed
+- **Catalog Index Self-Healing Under Lock (`inc/Catalog/IndexStore.php`, `inc/Catalog/ProductIndex.php`)**: Restored immediate locked self-healing (`GET_LOCK('jaam_idx_repair', 0)` with forced reprojection bypassing the `catalog` fingerprint skip when `tokens`/`capacities` are truncated) while keeping `jaam_idx_ready` transient caching on web requests and avoiding `jaam_projection_generation` rotation during repair. Supersedes unpublished `v2.5.2` (whose `wordpress` matrix failed in `tests/wordpress-integration.php` recovery probes).
+- **CI Error Reporting (`.github/workflows/theme.yml`)**: Expanded the `wp()` diagnostic grep pattern to catch `failed:` and `uncaught` messages in GitHub annotations.
+
 ## [2.5.2] - 2027-01-01
 
 ### Fixed

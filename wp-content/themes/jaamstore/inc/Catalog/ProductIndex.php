@@ -153,7 +153,7 @@ final class ProductIndex {
 	}
 
 	/** Index a page of published products and return its size. */
-	public static function batch( int $page ): int {
+	public static function batch( int $page, bool $force = false ): int {
 		if ( ! function_exists( 'wc_get_product' ) ) {
 			return 0;
 		}
@@ -169,7 +169,7 @@ final class ProductIndex {
 		);
 		ProductImages::prime( $posts );
 		foreach ( $posts as $post ) {
-			self::sync( $post->ID );
+			self::sync( $post->ID, $force );
 		}
 		return count( $posts );
 	}
@@ -218,7 +218,7 @@ final class ProductIndex {
 	}
 
 	/** Refresh or remove a single product projection. */
-	public static function sync( int $id ): void {
+	public static function sync( int $id, bool $force = false ): void {
 		if ( ! function_exists( 'wc_get_product' ) ) {
 			return;
 		}
@@ -277,7 +277,7 @@ final class ProductIndex {
 				)
 			),
 		);
-		if ( ! IndexStore::project( $id, $index, $data['inStock'], $hash ) ) {
+		if ( ! IndexStore::project( $id, $index, $data['inStock'], $hash, $force ) ) {
 			return;
 		}
 		foreach ( $index as $key => $value ) {
