@@ -17,14 +17,15 @@ final class AttributeMapper {
 	);
 
 	private static function normalize( string $name ): string {
-		$name = strtr(
+		$name  = strtr(
 			rawurldecode( strtolower( $name ) ),
 			array(
 				'ي' => 'ی',
 				'ك' => 'ک',
 			)
 		);
-		return preg_replace( '/^pa_|[\s‌_-]+/u', '', $name );
+		$clean = preg_replace( '/^pa_|[\s‌_-]+/u', '', $name );
+		return is_string( $clean ) ? $clean : $name;
 	}
 
 	/**
@@ -165,14 +166,30 @@ final class AttributeMapper {
 				$color_key = sanitize_title( $name );
 				if ( taxonomy_exists( $name ) ) {
 					$terms = get_the_terms( $product->get_id(), $name );
-					foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-						$sample = get_term_meta( $term->term_id, '_jaam_swatch', true );
-						$hex    = is_array( $sample ) ? sanitize_hex_color( Meta::text( $sample['color'] ?? '' ) ) : '';
-						if ( $hex ) {
-							$colors[ $term->name ] = array(
-								'title' => $term->name,
-								'color' => $hex,
-							);
+					if ( is_array( $terms ) && $terms ) {
+						if ( function_exists( 'update_termmeta_cache' ) ) {
+							$term_ids = array();
+							foreach ( $terms as $term ) {
+								if ( $term instanceof \WP_Term ) {
+									$term_ids[] = (int) $term->term_id;
+								}
+							}
+							if ( $term_ids ) {
+								update_termmeta_cache( $term_ids );
+							}
+						}
+						foreach ( $terms as $term ) {
+							if ( ! ( $term instanceof \WP_Term ) ) {
+								continue;
+							}
+							$sample = get_term_meta( $term->term_id, '_jaam_swatch', true );
+							$hex    = is_array( $sample ) ? sanitize_hex_color( Meta::text( $sample['color'] ?? '' ) ) : '';
+							if ( $hex ) {
+								$colors[ $term->name ] = array(
+									'title' => $term->name,
+									'color' => $hex,
+								);
+							}
 						}
 					}
 				}
@@ -218,14 +235,41 @@ final class AttributeMapper {
 			}
 			$roles[ $key . '_gb' ] = Normalizer::capacities( $roles[ $key ] );
 		}
-		foreach ( preg_split( '/[,،|]/u', $roles['color'] ) as $part ) {
+		static $color_patterns;
+		if ( null === $color_patterns ) {
+			$color_patterns = array();
 			foreach ( OptionsSchema::COLORS as $title => $color ) {
-				if (
-					str_contains( self::normalize( $part ), preg_replace( '/ای$/u', '', self::normalize( $title ) ) )
-				) {
-					$colors[ trim( $part ) ] ??= array(
-						'title' => trim( $part ),
+				$stem = preg_replace( '/ای$/u', '', self::normalize( $title ) );
+				if ( is_string( $stem ) && '' !== $stem ) {
+					$color_patterns[] = array(
+						'stem'  => $stem,
 						'color' => $color,
+						'shade' => 'تیره' === $title,
+					);
+				}
+			}
+			usort(
+				$color_patterns,
+				static function ( array $a, array $b ): int {
+					if ( $a['shade'] !== $b['shade'] ) {
+						return $a['shade'] ? 1 : -1;
+					}
+					return strlen( $b['stem'] ) <=> strlen( $a['stem'] );
+				}
+			);
+		}
+		$parts = preg_split( '/[,،|]/u', $roles['color'] );
+		foreach ( is_array( $parts ) ? $parts : array() as $part ) {
+			$trimmed = trim( $part );
+			if ( '' === $trimmed ) {
+				continue;
+			}
+			$norm_part = self::normalize( $trimmed );
+			foreach ( $color_patterns as $entry ) {
+				if ( str_contains( $norm_part, $entry['stem'] ) ) {
+					$colors[ $trimmed ] ??= array(
+						'title' => $trimmed,
+						'color' => $entry['color'],
 					);
 					break;
 				}

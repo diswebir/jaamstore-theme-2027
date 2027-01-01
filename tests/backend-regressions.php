@@ -89,4 +89,11 @@ $expect(
 	'M18: Enqueue guards filemtime() with is_file() in asset_ver() helper'
 );
 
+// Medium #19: AttributeMapper guards preg_replace/preg_split, primes termmeta cache, and matches base hues before 'تیره'.
+$am_src = (string) file_get_contents( $theme . '/Catalog/AttributeMapper.php' );
+$expect(
+	str_contains( $am_src, 'is_string( $clean )' ) && str_contains( $am_src, 'update_termmeta_cache(' ) && str_contains( $am_src, 'is_array( $parts )' ) && str_contains( $am_src, "'تیره'" ),
+	'M19: AttributeMapper guards UTF-8 regex results, primes termmeta cache, and deprioritizes generic shade تیره'
+);
+
 echo "{$checks} backend regression checks passed\n";
