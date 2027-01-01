@@ -266,14 +266,17 @@ final class PersianDate {
 		if ( in_array( $fmt, self::MACHINE_FORMATS, true ) || 1 === preg_match( '/^Y-m-d(?:$|\\\\T| H:i:s)/', $fmt ) ) {
 			return $out;
 		}
-		$tokens    = (string) preg_replace( '/\\\\./', '', $fmt );
+		$tokens = (string) preg_replace( '/\\\\./', '', $fmt );
+		if ( 1 === preg_match( '/[OPTeZcrUu]/', $tokens ) || 1 === preg_match( '/^D,\s*d\s+M\s+Y/', $fmt ) ) {
+			return $out;
+		}
 		$has_year  = ( 1 === preg_match( '/[Yy]/', $tokens ) );
 		$has_month = ( 1 === preg_match( '/[FMmn]/', $tokens ) );
 		$has_day   = ( 1 === preg_match( '/[dj]/', $tokens ) );
 		if ( ( (int) $has_year + (int) $has_month + (int) $has_day ) < 2 || ! $has_month ) {
 			return $out;
 		}
-		if ( str_contains( $fmt, 'jS' ) && ( str_contains( $fmt, '\o\f' ) || str_contains( $fmt, 'of' ) ) ) {
+		if ( str_contains( $fmt, 'jS' ) && ( str_contains( $fmt, '\o\f' ) || 1 === preg_match( '/\bof\b/', $tokens ) ) ) {
 			$fmt = 'l j F Y، H:i';
 		}
 		return self::format_local_timestamp( $fmt, $ts, true );

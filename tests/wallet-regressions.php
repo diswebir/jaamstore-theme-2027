@@ -240,4 +240,19 @@ $expect(
 	'M6: Wallet\\Rest uses fixed-window rate limit bucket and hides cards when disabled/frozen'
 );
 
+// Medium #7: PersianDate::filter_date_i18n leaves RFC/ISO/timezone formats untouched (no literal O/P/T/Z leaked).
+require_once $theme . '/Commerce/PersianDate.php';
+if ( ! function_exists( 'is_feed' ) ) {
+	function is_feed(): bool {
+		return false;
+	}
+}
+$rfc_out = \JaamStore\Commerce\PersianDate::filter_date_i18n( 'Fri, 21 Mar 2025 00:00:00 +0000', 'D, d M Y H:i:s O', 1742515200, false );
+$iso_out = \JaamStore\Commerce\PersianDate::filter_date_i18n( '2025-03-21T00:00:00+03:30', 'Y-m-d\\TH:i:sP', 1742515200, false );
+$tz_out  = \JaamStore\Commerce\PersianDate::filter_date_i18n( '21 Mar 2025 +0330', 'j F Y P', 1742515200, false );
+$expect(
+	'Fri, 21 Mar 2025 00:00:00 +0000' === $rfc_out && '2025-03-21T00:00:00+03:30' === $iso_out && '21 Mar 2025 +0330' === $tz_out,
+	'M7: PersianDate::filter_date_i18n leaves RFC/ISO/timezone-token formats untouched'
+);
+
 echo "{$checks} wallet regression checks passed\n";
