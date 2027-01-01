@@ -324,8 +324,8 @@ final class Ledger {
 		if ( isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ) {
 			$ip = substr( sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ), 0, 45 );
 		}
-		if ( ! $in_transaction ) {
-			$wpdb->query( 'START TRANSACTION' );
+		if ( ! $in_transaction && false === $wpdb->query( 'START TRANSACTION' ) ) {
+			return new \WP_Error( 'jaam_wallet_db_error', __( 'خطا در شروع تراکنش کیف پول.', 'jaamstore' ), array( 'status' => 500 ) );
 		}
 		$rollback = static function () use ( $wpdb, $in_transaction ): void {
 			if ( ! $in_transaction ) {
@@ -417,8 +417,9 @@ final class Ledger {
 			$rollback();
 			return new \WP_Error( 'jaam_wallet_db_error', __( 'خطا در به‌روزرسانی موجودی کیف پول.', 'jaamstore' ), array( 'status' => 500 ) );
 		}
-		if ( ! $in_transaction ) {
-			$wpdb->query( 'COMMIT' );
+		if ( ! $in_transaction && false === $wpdb->query( 'COMMIT' ) ) {
+			$wpdb->query( 'ROLLBACK' );
+			return new \WP_Error( 'jaam_wallet_db_error', __( 'خطا در نهایی‌سازی تراکنش کیف پول.', 'jaamstore' ), array( 'status' => 500 ) );
 		}
 		return array(
 			'id'            => $tx_id,

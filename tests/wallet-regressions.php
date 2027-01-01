@@ -117,4 +117,11 @@ $expect(
 	'H14: Transfers::approve locks row FOR UPDATE, checks duplicate, gates increased amount on owner approval, and checks COMMIT'
 );
 
+// High #15: Ledger::post checks START TRANSACTION and COMMIT return values.
+$ledger_src = (string) file_get_contents( $theme . '/Wallet/Ledger.php' );
+$expect(
+	str_contains( $ledger_src, "false === \$wpdb->query( 'START TRANSACTION' )" ) && str_contains( $ledger_src, "false === \$wpdb->query( 'COMMIT' )" ),
+	'H15: Ledger::post rejects failed START TRANSACTION and COMMIT'
+);
+
 echo "{$checks} wallet regression checks passed\n";
