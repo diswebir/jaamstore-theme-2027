@@ -32,7 +32,7 @@ final class Export {
 
 	/** Prefix cells starting with spreadsheet formula characters to block CSV injection. */
 	public static function safe_cell( string $value ): string {
-		if ( '' !== $value && in_array( $value[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
+		if ( '' !== $value && ( 1 === preg_match( '/^[\s\x00-\x1f]*[=+\-@]/', $value ) || in_array( $value[0], array( "\t", "\r", "\n" ), true ) ) ) {
 			return "'" . $value;
 		}
 		return $value;
@@ -73,7 +73,10 @@ final class Export {
 		fwrite( $out, "\xEF\xBB\xBF" );
 		fputcsv(
 			$out,
-			array( 'ID', 'User ID', 'Direction', 'Amount (Toman)', 'Balance After', 'Kind', 'Ref Type', 'Ref ID', 'Idem Key', 'Note', 'Actor ID', 'Date (Jalali)' )
+			array( 'ID', 'User ID', 'Direction', 'Amount (Toman)', 'Balance After', 'Kind', 'Ref Type', 'Ref ID', 'Idem Key', 'Note', 'Actor ID', 'Date (Jalali)' ),
+			',',
+			'"',
+			''
 		);
 		foreach ( $rows as $row ) {
 			fputcsv(
@@ -91,7 +94,10 @@ final class Export {
 					self::safe_cell( (string) $row['note'] ),
 					(int) $row['actor_id'],
 					self::safe_cell( PersianDate::format_timestamp( 'Y/m/d H:i', (int) $row['created_at'], false ) ),
-				)
+				),
+				',',
+				'"',
+				''
 			);
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Closing output stream.

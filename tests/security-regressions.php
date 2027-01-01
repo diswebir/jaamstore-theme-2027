@@ -422,4 +422,13 @@ $expect(
 	'M12: IpPanelEdgeClient disables retries for non-idempotent POST /api/send'
 );
 
+// Medium #13: Export::safe_cell neutralizes leading whitespace/LF/control chars before formula prefixes.
+require_once $theme . '/Wallet/Admin/Export.php';
+$expect(
+	"' =1+1" === \JaamStore\Wallet\Admin\Export::safe_cell( ' =1+1' ) &&
+	"'\n=cmd|'/C calc'!A0" === \JaamStore\Wallet\Admin\Export::safe_cell( "\n=cmd|'/C calc'!A0" ) &&
+	"'\t+2" === \JaamStore\Wallet\Admin\Export::safe_cell( "\t+2" ),
+	'M13: Export::safe_cell neutralizes leading whitespace/newlines/control chars before CSV formula characters'
+);
+
 echo "{$checks} security regression checks passed\n";
