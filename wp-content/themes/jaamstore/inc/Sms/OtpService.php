@@ -531,6 +531,15 @@ final class OtpService {
 			$user = $by_login;
 		}
 
+		if ( $user instanceof \WP_User && \JaamStore\Staff\Approval::owner() && \JaamStore\Staff\Approval::owner() === $user->ID ) {
+			return array(
+				'ok'            => false,
+				'user_id'       => 0,
+				'is_new'        => false,
+				'needs_profile' => false,
+				'message'       => __( 'ورود با کد پیامکی برای این حساب مجاز نیست.', 'jaamstore' ),
+			);
+		}
 		if ( $user instanceof \WP_User && ! $allow_ad && user_can( $user, 'manage_options' ) ) {
 			return array(
 				'ok'            => false,

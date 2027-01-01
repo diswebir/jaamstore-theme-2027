@@ -88,6 +88,9 @@ final class SmsPage {
 			wp_send_json_error( array( 'message' => __( 'دسترسی غیرمجاز.', 'jaamstore' ) ), 403 );
 		}
 		$op = isset( $_POST['op'] ) && is_string( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : '';
+		if ( in_array( $op, array( 'save', 'reset', 'login_token', 'rotate_dlr_secret', 'import' ), true ) && ! \JaamStore\Staff\Approval::allowed() ) {
+			wp_send_json_error( array( 'message' => __( 'تغییر تنظیمات یا کلیدهای پنل پیامک فقط توسط مالک سایت مجاز است.', 'jaamstore' ) ), 403 );
+		}
 
 		if ( 'save' === $op ) {
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw JSON string decoded and strictly sanitized by Settings::sanitize_all().

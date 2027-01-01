@@ -15,8 +15,10 @@ final class Sms {
 			'jaam_protected_payment_options',
 			static function ( mixed $keys ): array {
 				$list = is_array( $keys ) ? $keys : array();
-				if ( ! in_array( Schema::SECRET_OPTION, $list, true ) ) {
-					$list[] = Schema::SECRET_OPTION;
+				foreach ( array( Schema::SECRET_OPTION, Settings::OPTION_KEY ) as $protected_key ) {
+					if ( ! in_array( $protected_key, $list, true ) ) {
+						$list[] = $protected_key;
+					}
 				}
 				return $list;
 			}
