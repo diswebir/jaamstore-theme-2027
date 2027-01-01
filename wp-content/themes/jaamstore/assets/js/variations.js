@@ -130,12 +130,21 @@ for (const form of document.querySelectorAll('.variations_form')) {
     }
     return svg;
   };
-  const images = config.gallery && product ? [...product.querySelectorAll('img[data-current]')].map(img => ({img,src:img.getAttribute('src'),alt:img.alt})) : [];
+  const images = config.gallery && product ? [...product.querySelectorAll('img[data-current]')].map(img => ({img,src:img.getAttribute('src'),srcset:img.getAttribute('srcset'),sizes:img.getAttribute('sizes'),alt:img.alt})) : [];
   function details(v) {
     if (sku) sku.textContent = v?.sku || baseSku;
     const src = v?.image?.full_src || v?.image?.src;
     for (const base of images) {
       base.img.src = src || base.src;
+      if (src) {
+        base.img.removeAttribute('srcset');
+        base.img.removeAttribute('sizes');
+      } else {
+        if (base.srcset) base.img.setAttribute('srcset', base.srcset);
+        else base.img.removeAttribute('srcset');
+        if (base.sizes) base.img.setAttribute('sizes', base.sizes);
+        else base.img.removeAttribute('sizes');
+      }
       base.img.alt = v?.image?.alt || base.alt;
     }
     if (images.length) product.querySelectorAll('[data-photo]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.photo === (src || images[0].src))));

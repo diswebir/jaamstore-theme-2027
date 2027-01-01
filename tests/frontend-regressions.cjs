@@ -25,4 +25,11 @@ expect(
   'H28: SmsPage prioritizes non-empty api_key over stale api_key_action=clear'
 );
 
+// High #29: variations.js clears/restores srcset and sizes when switching variation images.
+const varJs = read('assets/js/variations.js');
+expect(
+  varJs.includes("removeAttribute('srcset')") && varJs.includes("setAttribute('srcset'") && varJs.includes("removeAttribute('sizes')"),
+  'H29: variations.js removes/restores srcset and sizes on variation image switch'
+);
+
 console.log(`${checks} frontend regression checks passed`);
