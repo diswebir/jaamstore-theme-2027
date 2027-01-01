@@ -15,12 +15,10 @@ final class CollectionQuery {
 				if ( is_admin() || ! $query->is_main_query() ) {
 					return;
 				}
-				if ( ! IndexStore::ready() ) {
-					$query->set( 'post__in', array( 0 ) );
-					return;
-				}
 				$params = self::params( \JaamStore\PublicQuery::values() );
-				$query->set( 'jaam_filters', $params );
+				if ( IndexStore::ready() ) {
+					$query->set( 'jaam_filters', $params );
+				}
 				$query->set( 'posts_per_page', jaam_settings( 'shop' )['page_size'] );
 				$tax = \JaamStore\Meta::populated( $query->get( 'tax_query' ) ) ?? array();
 				foreach ( Storefront::attributes() as $key => $value ) {

@@ -110,4 +110,10 @@ $expect(
 	'M22: VariationOptions ignores empty override strings and normalizes attribute/option slug comparisons'
 );
 
+// Medium #23: CollectionQuery must not wipe out the shop with post__in => [0] when IndexStore::ready() is false.
+$expect(
+	! str_contains( $cq_src, "if ( ! IndexStore::ready() ) {\n\t\t\t\t\t\$query->set( 'post__in', array( 0 ) );" ) && ! str_contains( $cq_src, "if ( ! IndexStore::ready() ) {\r\n\t\t\t\t\t\$query->set( 'post__in', array( 0 ) );" ),
+	'M23: CollectionQuery falls back to default WooCommerce query instead of post__in=>[0] when index is not ready'
+);
+
 echo "{$checks} backend regression checks passed\n";
