@@ -105,22 +105,22 @@ final class LedgerTable extends \WP_List_Table {
 		$tz = wp_timezone();
 		if ( '' !== $filters['from'] ) {
 			$greg = PersianDate::parse_jalali_to_gregorian( $filters['from'] );
-			if ( '' !== $greg ) {
-				$dt = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $greg . ' 00:00:00', $tz );
-				if ( $dt instanceof \DateTimeImmutable ) {
-					$where[]  = 't.created_at >= %d';
-					$params[] = $dt->getTimestamp();
-				}
+			$dt   = '' !== $greg ? \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $greg . ' 00:00:00', $tz ) : false;
+			if ( $dt instanceof \DateTimeImmutable ) {
+				$where[]  = 't.created_at >= %d';
+				$params[] = $dt->getTimestamp();
+			} else {
+				$where[] = '1=0';
 			}
 		}
 		if ( '' !== $filters['to'] ) {
 			$greg = PersianDate::parse_jalali_to_gregorian( $filters['to'] );
-			if ( '' !== $greg ) {
-				$dt = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $greg . ' 23:59:59', $tz );
-				if ( $dt instanceof \DateTimeImmutable ) {
-					$where[]  = 't.created_at <= %d';
-					$params[] = $dt->getTimestamp();
-				}
+			$dt   = '' !== $greg ? \DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', $greg . ' 23:59:59', $tz ) : false;
+			if ( $dt instanceof \DateTimeImmutable ) {
+				$where[]  = 't.created_at <= %d';
+				$params[] = $dt->getTimestamp();
+			} else {
+				$where[] = '1=0';
 			}
 		}
 		return array(

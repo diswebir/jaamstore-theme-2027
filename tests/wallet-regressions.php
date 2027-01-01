@@ -196,4 +196,11 @@ $expect(
 	'H21: Sessions::handle avoids DB writes on GET /state requests'
 );
 
+// Medium #1: LedgerTable::build_where forces 1=0 on invalid non-empty Jalali date filter instead of returning unfiltered ledger.
+$lt_src = (string) file_get_contents( $theme . '/Wallet/Admin/LedgerTable.php' );
+$expect(
+	substr_count( $lt_src, "'1=0'" ) >= 2,
+	'M1: LedgerTable::build_where returns 1=0 when from/to Jalali date is invalid'
+);
+
 echo "{$checks} wallet regression checks passed\n";
