@@ -346,4 +346,22 @@ $expect(
 	'H9: SmsPage omits dlrSecret from wp_localize_script and masks input'
 );
 
+// High #10: Owner.php guards add_option on financial options and plugin install/upload/delete caps; Wallet guards core security/financial flags.
+$owner_src  = (string) file_get_contents( $theme . '/Staff/Owner.php' );
+$wallet_src = (string) file_get_contents( $theme . '/Wallet/Wallet.php' );
+$expect(
+	str_contains( $owner_src, "'install_plugins'" ) && str_contains( $owner_src, "'upload_plugins'" ) && str_contains( $owner_src, "'delete_plugins'" ),
+	'H10: Owner.php blocks install_plugins, upload_plugins, and delete_plugins for non-owners'
+);
+$expect(
+	str_contains( $owner_src, "add_action(\n\t\t\t'add_option'" ) || ( str_contains( $owner_src, "'add_option'" ) && str_contains( $owner_src, 'self::financial( $key )' ) && str_contains( $owner_src, 'wp_cache_delete' ) ),
+	'H10: Owner.php rolls back and checks approval on unauthorized add_option for financial options'
+);
+foreach ( array( "'enabled'", "'online_topup'", "'transfer_enabled'", "'bale_notify'", "'max_topup'", "'daily_limit'" ) as $wk ) {
+	$expect(
+		str_contains( $wallet_src, $wk ) && str_contains( $wallet_src, '$guarded_keys' ),
+		"H10: Wallet.php guards wallet.{$wk} with owner approval"
+	);
+}
+
 echo "{$checks} security regression checks passed\n";

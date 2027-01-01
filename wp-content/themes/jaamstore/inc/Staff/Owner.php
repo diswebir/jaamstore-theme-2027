@@ -48,7 +48,7 @@ final class Owner {
 				if ( (int) ( $args[0] ?? 0 ) === $owner && ( in_array( $cap, array( 'delete_user', 'remove_user', 'promote_user' ), true ) || ( 'edit_user' === $cap && $user !== $owner ) ) ) {
 					return array( 'do_not_allow' );
 				}
-				if ( $owner !== $user && in_array( $cap, array( 'edit_plugins', 'edit_themes', 'install_themes', 'switch_themes', 'delete_themes', 'update_themes', 'update_plugins', 'activate_plugins', 'activate_plugin', 'deactivate_plugin', 'deactivate_plugins', 'update_core' ), true ) ) {
+				if ( $owner !== $user && in_array( $cap, array( 'edit_plugins', 'edit_themes', 'install_plugins', 'upload_plugins', 'delete_plugins', 'install_themes', 'switch_themes', 'delete_themes', 'update_themes', 'update_plugins', 'activate_plugins', 'activate_plugin', 'deactivate_plugin', 'deactivate_plugins', 'update_core' ), true ) ) {
 					return array( 'do_not_allow' );
 				}
 				return $caps;
@@ -137,6 +137,29 @@ final class Owner {
 				1
 			);
 		}
+		$adding = false;
+		add_action(
+			'add_option',
+			static function ( $key, $value ) use ( &$adding ) {
+				if ( $adding || ! self::financial( (string) $key ) || Approval::allowed() ) {
+					return;
+				}
+				global $wpdb;
+				$wpdb->delete( $wpdb->options, array( 'option_name' => (string) $key ) );
+				wp_cache_delete( (string) $key, 'options' );
+				wp_cache_delete( 'notoptions', 'options' );
+				wp_cache_delete( 'alloptions', 'options' );
+				Approval::check( 'افزودن تنظیمات مالی: ' . $key, serialize( $value ) );
+				$adding = true;
+				try {
+					add_option( (string) $key, $value );
+				} finally {
+					$adding = false;
+				}
+			},
+			1,
+			2
+		);
 		add_action(
 			'delete_option',
 			static function ( $key ) {

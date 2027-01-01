@@ -30,22 +30,21 @@ final class Wallet {
 			'pre_update_option_' . \JaamStore\Admin\ThemeOptions\OptionsSchema::KEY,
 			static function ( mixed $value, mixed $old ): mixed {
 				if ( \JaamStore\Staff\Approval::owner() > 0 && is_array( $value ) && is_array( $old ) ) {
-					$old_wallet = is_array( $old['wallet'] ?? null ) ? $old['wallet'] : array();
-					$new_wallet = is_array( $value['wallet'] ?? null ) ? $value['wallet'] : array();
-					if (
-						( $new_wallet['cards'] ?? null ) !== ( $old_wallet['cards'] ?? null ) ||
-						( $new_wallet['owner_approval_threshold'] ?? null ) !== ( $old_wallet['owner_approval_threshold'] ?? null )
-					) {
+					$old_wallet   = is_array( $old['wallet'] ?? null ) ? $old['wallet'] : array();
+					$new_wallet   = is_array( $value['wallet'] ?? null ) ? $value['wallet'] : array();
+					$guarded_keys = array( 'cards', 'owner_approval_threshold', 'enabled', 'online_topup', 'transfer_enabled', 'bale_notify', 'max_topup', 'daily_limit' );
+					$changed      = false;
+					$snapshot     = array();
+					foreach ( $guarded_keys as $gk ) {
+						if ( ( $new_wallet[ $gk ] ?? null ) !== ( $old_wallet[ $gk ] ?? null ) ) {
+							$changed = true;
+						}
+						$snapshot[ $gk ] = array( $old_wallet[ $gk ] ?? null, $new_wallet[ $gk ] ?? null );
+					}
+					if ( $changed ) {
 						\JaamStore\Staff\Approval::check(
-							'تغییر کارت‌های بانکی یا سقف تأیید کیف پول',
-							serialize(
-								array(
-									$old_wallet['cards'] ?? array(),
-									$new_wallet['cards'] ?? array(),
-									$old_wallet['owner_approval_threshold'] ?? '',
-									$new_wallet['owner_approval_threshold'] ?? '',
-								)
-							)
+							'تغییر تنظیمات حساس یا کارت‌های بانکی کیف پول',
+							serialize( $snapshot )
 						);
 					}
 				}
