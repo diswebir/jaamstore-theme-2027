@@ -233,4 +233,11 @@ $expect(
 	'M5: Receipts caps pixel count at 16MP, checks final saved path, and requires logged-in user'
 );
 
+// Medium #6: Wallet\Rest uses fixed-window bucket for rate limit and hides destination cards when transfer disabled or frozen.
+$rest_src = (string) file_get_contents( $theme . '/Wallet/Rest.php' );
+$expect(
+	str_contains( $rest_src, 'floor( time() / max( 1, $window ) )' ) && str_contains( $rest_src, "Wallet::transfer_enabled() && 'frozen' !== \$wallet['status']" ),
+	'M6: Wallet\\Rest uses fixed-window rate limit bucket and hides cards when disabled/frozen'
+);
+
 echo "{$checks} wallet regression checks passed\n";

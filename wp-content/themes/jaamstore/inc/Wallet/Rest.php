@@ -64,10 +64,11 @@ final class Rest {
 		return true;
 	}
 
-	/** Simple per-user + IP transient rate limit. */
+	/** Simple per-user + IP fixed-window transient rate limit. */
 	private static function check_rate( int $user_id, string $bucket, int $max, int $window = 60 ): bool {
 		$ip   = isset( $_SERVER['REMOTE_ADDR'] ) && is_string( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$key  = 'jaam_wr_' . md5( $bucket . ':' . $user_id . ':' . $ip );
+		$slot = (int) floor( time() / max( 1, $window ) );
+		$key  = 'jaam_wr_' . md5( $bucket . ':' . $user_id . ':' . $ip . ':' . $slot );
 		$hits = (int) get_transient( $key );
 		if ( $hits >= $max ) {
 			return false;
@@ -145,7 +146,7 @@ final class Rest {
 				'max_topup'             => Wallet::max_topup(),
 				'daily_limit'           => Wallet::daily_limit(),
 				'presets'               => Wallet::presets(),
-				'cards'                 => Wallet::destination_cards( true ),
+				'cards'                 => ( Wallet::transfer_enabled() && 'frozen' !== $wallet['status'] ) ? Wallet::destination_cards( true ) : array(),
 				'pending_transfer'      => null !== $pending ? Transfers::present( $pending ) : null,
 				'pending_online_topups' => $pending_topups,
 				'history'               => array(
