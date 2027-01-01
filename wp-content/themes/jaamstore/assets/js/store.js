@@ -200,8 +200,9 @@ if (form) {
     dialog = form.querySelector('dialog'),
     panel = form.querySelector('.filter-form');
   const move = () => {
-    if (dialog.open) dialog.close();
-    form.querySelector(media.matches ? '.modal-inside' : '.filter-side').append(panel);
+    if (dialog?.open) dialog.close();
+    const mount = form.querySelector(media.matches ? '.modal-inside' : '.filter-side');
+    if (panel && mount) mount.append(panel);
   };
   move();
   media.addEventListener('change', move);
@@ -212,22 +213,24 @@ if (form) {
       .replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 1632)
       .replace(/\D/g, '')
       .slice(0, 15);
-  for (const input of [low, high]) {
+  for (const input of [low, high].filter(Boolean)) {
     input.oninput = () => {
       const n = digits(input.value);
       input.value = n ? Number(n).toLocaleString('fa-IR') : '';
-      high.setCustomValidity(
-        high.value && Number(digits(low.value)) > Number(digits(high.value))
-          ? 'حداکثر قیمت باید بزرگ‌تر از حداقل باشد'
-          : '',
-      );
+      if (high) {
+        high.setCustomValidity(
+          low && high.value && Number(digits(low.value)) > Number(digits(high.value))
+            ? 'حداکثر قیمت باید بزرگ‌تر از حداقل باشد'
+            : '',
+        );
+      }
     };
     input.oninput();
   }
   form.addEventListener(
     'invalid',
     () => {
-      if (media.matches && !dialog.open) dialog.showModal();
+      if (media.matches && dialog && !dialog.open) dialog.showModal();
     },
     true,
   );

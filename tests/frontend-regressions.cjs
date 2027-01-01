@@ -32,4 +32,11 @@ expect(
   'H29: variations.js removes/restores srcset and sizes on variation image switch'
 );
 
+// High #30: store.js null-guards dialog, panel, mount target, and [low, high] price inputs inside [data-catalog].
+const storeJs = read('assets/js/store.js');
+expect(
+  storeJs.includes('if (dialog?.open) dialog.close();') && storeJs.includes('[low, high].filter(Boolean)'),
+  'H30: store.js guards optional catalog dialog/panel/price inputs against TypeError'
+);
+
 console.log(`${checks} frontend regression checks passed`);
