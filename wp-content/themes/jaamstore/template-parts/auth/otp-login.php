@@ -82,7 +82,7 @@ $otp_len_fa    = \JaamStore\Catalog\Normalizer::fa( (string) $otp_len );
 								<bdi dir="ltr">+98</bdi>
 							</span>
 							<?php endif; ?>
-							<input type="tel" name="phone" class="jo-phone-input" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="16" placeholder="0912 345 6789" required>
+							<input type="tel" name="phone" class="jo-phone-input" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="0912 345 6789" required>
 						</div>
 					</label>
 					<input type="text" name="website" tabindex="-1" autocomplete="off" class="jo-hp" aria-hidden="true">
@@ -171,7 +171,7 @@ $otp_len_fa    = \JaamStore\Catalog\Normalizer::fa( (string) $otp_len );
 					</label>
 					<label class="jo-field">
 						<span class="jo-label"><?php esc_html_e( 'کد ملی (۱۰ رقم)', 'jaamstore' ); ?></span>
-						<input type="text" class="jo-input" name="national_code" inputmode="numeric" dir="ltr" maxlength="10" required>
+						<input type="text" class="jo-input" name="national_code" inputmode="numeric" dir="ltr" maxlength="14" required>
 					</label>
 					<p class="jo-error" role="alert" data-otp-error hidden></p>
 					<button type="submit" class="jo-submit jo-shimmer" data-otp-submit>

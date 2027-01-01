@@ -99,4 +99,11 @@ expect(
   'M30: attribute-groups.js flushes pending drag sync & uses single-pass fmt(), admin-panel.js disables sortable during search'
 );
 
+// Medium #31: compare.js toggles sticky.inert & adds miniRemove aria-label; variations.js dispatches change on qty update/reset.
+const cmpJs = read('assets/js/compare.js');
+expect(
+  cmpJs.includes('sticky.inert =') && cmpJs.includes("miniRemove.setAttribute('aria-label'") && varJs.includes("new Event('change', { bubbles: true })"),
+  'M31: compare.js manages sticky.inert & miniRemove aria-label, variations.js dispatches change on quantity change'
+);
+
 console.log(`${checks} frontend regression checks passed`);

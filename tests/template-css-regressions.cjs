@@ -85,4 +85,12 @@ expect(
   'H41: fonts.css declares JaamLalezar as static font-weight: 400'
 );
 
+// Medium #31 (templates): customer.php & otp-login.php widen maxlength for formatted paste (mobile 20, national code 14).
+const custPhp = read('template-parts/service/customer.php');
+const otpPhp = read('template-parts/auth/otp-login.php');
+expect(
+  custPhp.includes('name="national_code" maxlength="14"') && custPhp.includes('name="mobile" maxlength="20"') && otpPhp.includes('maxlength="20"') && otpPhp.includes('name="national_code" inputmode="numeric" dir="ltr" maxlength="14"'),
+  'M31: customer.php and otp-login.php widen maxlength for pasted phone/national-code formatting'
+);
+
 console.log(`${checks} template/css regression checks passed`);

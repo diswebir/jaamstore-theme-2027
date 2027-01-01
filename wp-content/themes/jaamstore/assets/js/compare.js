@@ -206,6 +206,7 @@ function compare() {
 
     const sticky = node('div', '', 'comp-line compare-sticky-bar');
     sticky.setAttribute('aria-hidden', 'true');
+    sticky.inert = true;
     const stickyKey = node('div', '', 'comparison-key');
     stickyKey.append(node('span', 'محصولات در حال مقایسه'));
     sticky.append(stickyKey);
@@ -244,6 +245,7 @@ function compare() {
       const miniPrice = node('span', price(p), 'compare-mini-price');
       miniInfo.append(miniLink, miniPrice);
       const miniRemove = button('×', () => J.toggle('compare', p), 'compare-mini-remove');
+      miniRemove.setAttribute('aria-label', `حذف ${p.title} از مقایسه`);
       miniRemove.setAttribute('tabindex', '-1');
       mini.append(miniInfo, miniRemove);
       sticky.append(mini);
@@ -308,6 +310,7 @@ function compare() {
       const show = headRect.height > 0 && headRect.bottom < Math.max(boardRect.top, 0) + 40;
       sticky.classList.toggle('is-visible', show);
       sticky.setAttribute('aria-hidden', String(!show));
+      sticky.inert = !show;
     };
     board.addEventListener('scroll', syncSticky, { passive: true });
     window.addEventListener('scroll', syncSticky, { passive: true });

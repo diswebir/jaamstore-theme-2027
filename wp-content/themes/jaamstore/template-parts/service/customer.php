@@ -316,11 +316,11 @@ else :
 			<input required autocomplete="family-name" minlength="2" maxlength="80" name="last_name" value="<?php echo esc_attr( $profile['last_name'] ); ?>">
 		</label>
 		<label><span class="field-label"><?php esc_html_e( 'کد ملی', 'jaamstore' ); ?> <span class="req" aria-hidden="true">*</span></span>
-			<input required type="text" inputmode="numeric" dir="ltr" name="national_code" maxlength="10" placeholder="0123456789" value="<?php echo esc_attr( $profile['national_code'] ); ?>">
+			<input required type="text" inputmode="numeric" dir="ltr" name="national_code" maxlength="14" placeholder="0123456789" value="<?php echo esc_attr( $profile['national_code'] ); ?>">
 			<small class="field-hint"><?php esc_html_e( '۱۰ رقم بدون خط تیره (روی سفارش درج می‌شود)', 'jaamstore' ); ?></small>
 		</label>
 		<label><span class="field-label"><?php esc_html_e( 'شماره موبایل', 'jaamstore' ); ?> <span class="req" aria-hidden="true">*</span></span>
-			<input required type="tel" inputmode="tel" autocomplete="tel" dir="ltr" name="mobile" maxlength="14" placeholder="09121234567" value="<?php echo esc_attr( $profile['mobile'] ); ?>">
+			<input required type="tel" inputmode="tel" autocomplete="tel" dir="ltr" name="mobile" maxlength="20" placeholder="09121234567" value="<?php echo esc_attr( $profile['mobile'] ); ?>">
 		</label>
 		<label><span class="field-label"><?php esc_html_e( 'آدرس ایمیل', 'jaamstore' ); ?></span>
 			<input type="email" autocomplete="email" dir="ltr" name="email" maxlength="120" placeholder="name@example.com" value="<?php echo esc_attr( $profile['email'] ); ?>">

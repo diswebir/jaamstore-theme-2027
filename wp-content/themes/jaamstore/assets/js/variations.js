@@ -515,6 +515,7 @@ for (const form of document.querySelectorAll('.variations_form')) {
         quantity.min = v.min_qty || 1;
         quantity.max = Math.min(20, Number(v.max_qty) > 0 ? Number(v.max_qty) : 20);
         quantity.value = Math.max(+quantity.min, Math.min(+quantity.value, +quantity.max || Infinity));
+        quantity.dispatchEvent(new Event('change', { bubbles: true }));
       }
       submit.disabled = !(v.is_purchasable && v.is_in_stock && v.variation_is_visible);
       submit.classList.toggle('disabled', submit.disabled);
@@ -528,7 +529,10 @@ for (const form of document.querySelectorAll('.variations_form')) {
   form.querySelector('.reset_variations')?.addEventListener('click', (e) => {
     e.preventDefault();
     for (const s of selects) s.value = '';
-    if (quantity) Object.assign(quantity, initialQuantity);
+    if (quantity) {
+      Object.assign(quantity, initialQuantity);
+      quantity.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     update();
   });
   update();
