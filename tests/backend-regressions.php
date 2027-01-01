@@ -54,4 +54,11 @@ $expect(
 	'H26: CustomFonts::persist avoids brittle strict === option comparison that deletes valid font files'
 );
 
+// High #27: AttributeGroups requires manage_options to mutate jaamstore_options['shop'], preserves other shop keys, and sends revision on attr forms.
+$ag_src = (string) file_get_contents( $theme . '/Admin/MetaBoxes/AttributeGroups.php' );
+$expect(
+	substr_count( $ag_src, "current_user_can( 'manage_options' )" ) >= 2 && str_contains( $ag_src, 'jaam_attr_group_rev' ) && ! str_contains( $ag_src, "\$cleaned = Fields::clean( \$schema['shop'], \$shop );" ),
+	'H27: AttributeGroups enforces manage_options, preserves unrelated shop fields, and tracks form revision'
+);
+
 echo "{$checks} backend regression checks passed\n";

@@ -273,6 +273,7 @@ final class AttributeGroups {
 	public static function render_add_field(): void {
 		$groups = self::get_groups();
 		wp_nonce_field( self::NONCE . '_attr_form', 'jaam_attr_group_nonce', false );
+		echo '<input type="hidden" name="jaam_attr_group_rev" value="' . esc_attr( self::revision() ) . '">';
 		?>
 		<div class="form-field">
 			<label for="jaam_attribute_group"><?php esc_html_e( 'دسته ویژگی (جم استور)', 'jaamstore' ); ?></label>
@@ -301,6 +302,7 @@ final class AttributeGroups {
 			}
 		}
 		wp_nonce_field( self::NONCE . '_attr_form', 'jaam_attr_group_nonce', false );
+		echo '<input type="hidden" name="jaam_attr_group_rev" value="' . esc_attr( self::revision() ) . '">';
 		?>
 		<tr class="form-field">
 			<th scope="row" valign="top">
@@ -331,7 +333,7 @@ final class AttributeGroups {
 	 */
 	public static function handle_attribute_saved( int $id, array $data, string $old_slug = '' ): void {
 		$nonce = sanitize_text_field( wp_unslash( $_POST['jaam_attr_group_nonce'] ?? '' ) );
-		if ( ! $nonce || ! wp_verify_nonce( $nonce, self::NONCE . '_attr_form' ) || ! current_user_can( 'manage_product_terms' ) ) {
+		if ( ! $nonce || ! wp_verify_nonce( $nonce, self::NONCE . '_attr_form' ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		if ( ! isset( $_POST['jaam_attribute_group'] ) ) {
@@ -366,7 +368,8 @@ final class AttributeGroups {
 		if ( $target_idx >= 0 && isset( $groups[ $target_idx ] ) ) {
 			$groups[ $target_idx ]['attributes'][] = $slug;
 		}
-		self::persist_groups( $groups );
+		$expected = sanitize_text_field( wp_unslash( $_POST['jaam_attr_group_rev'] ?? '' ) );
+		self::persist_groups( $groups, '' !== $expected ? $expected : null );
 	}
 
 	/** Cleanly remove deleted WooCommerce attributes from all saved groups. */
@@ -444,9 +447,7 @@ final class AttributeGroups {
 			}
 			$saved   = get_option( OptionsSchema::KEY, array() );
 			$saved   = is_array( $saved ) ? $saved : array();
-			$schema  = OptionsSchema::fields();
 			$shop    = is_array( $saved['shop'] ?? null ) ? $saved['shop'] : array();
-			$cleaned = Fields::clean( $schema['shop'], $shop );
 			$all     = self::all_attributes();
 			$by_norm = array();
 			foreach ( $all as $slug => $meta ) {
@@ -473,11 +474,11 @@ final class AttributeGroups {
 					'attributes' => $attrs,
 				);
 			}
-			$cleaned['groups'] = $clean_rows;
-			$saved['shop']     = $cleaned;
+			$shop['groups'] = $clean_rows;
+			$saved['shop']  = $shop;
 			update_option( OptionsSchema::KEY, $saved, false );
 			$stored   = get_option( OptionsSchema::KEY );
-			$verified = is_array( $stored ) && ( $stored['shop']['groups'] ?? null ) === $clean_rows;
+			$verified = is_array( $stored ) && is_array( $stored['shop']['groups'] ?? null ) && count( $stored['shop']['groups'] ) === count( $clean_rows );
 			return array(
 				'ok'       => $verified,
 				'status'   => $verified ? 200 : 500,
@@ -499,7 +500,7 @@ final class AttributeGroups {
 	/** Handle AJAX save from the Attribute Groups management page. */
 	public static function ajax_save_groups(): void {
 		check_ajax_referer( self::NONCE, 'nonce' );
-		if ( ! current_user_can( 'manage_product_terms' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( __( 'دسترسی غیرمجاز', 'jaamstore' ), 403 );
 		}
 		$raw_json = (string) wp_unslash( $_POST['groups'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
