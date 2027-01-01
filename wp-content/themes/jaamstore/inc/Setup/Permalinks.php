@@ -87,6 +87,7 @@ final class Permalinks {
 		$matches = get_posts(
 			array(
 				'post_type'   => 'page',
+				'post_status' => array( 'publish', 'draft', 'private', 'pending', 'future' ),
 				'fields'      => 'ids',
 				'numberposts' => 1,
 				'meta_key'    => '_wp_page_template',
@@ -115,7 +116,7 @@ final class Permalinks {
 		}
 		$slug = trim( substr( $path, strlen( $base ) ), '/' );
 		$key  = in_array( $slug, array( 'تماس-با-ما', 'contact-us' ), true ) ? 'contact' : array_search( $slug, self::ALIASES, true );
-		if ( ! in_array( $key, array( 'compare', 'blog', 'faq', 'contact' ), true ) ) {
+		if ( ! is_string( $key ) || ! isset( self::ALIASES[ $key ] ) ) {
 			return;
 		}
 		$id = self::find( (string) $key );

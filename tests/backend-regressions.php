@@ -61,4 +61,11 @@ $expect(
 	'H27: AttributeGroups enforces manage_options, preserves unrelated shop fields, and tracks form revision'
 );
 
+// Medium #15: Permalinks searches non-trash statuses in resolve() and covers all ALIASES in plain_alias().
+$perm_src = (string) file_get_contents( $theme . '/Setup/Permalinks.php' );
+$expect(
+	str_contains( $perm_src, "'post_status' => array( 'publish', 'draft', 'private', 'pending', 'future' )" ) && str_contains( $perm_src, 'isset( self::ALIASES[ $key ] )' ),
+	'M15: Permalinks checks all non-trash statuses and handles all ALIASES in plain_alias'
+);
+
 echo "{$checks} backend regression checks passed\n";
