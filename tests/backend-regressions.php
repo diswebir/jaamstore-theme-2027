@@ -123,4 +123,12 @@ $expect(
 	'M24: FrameSchema preserves valid empty mobile row lists and folds overflow rows during migration'
 );
 
+// Medium #25: Journal accepts array('post'), delegates Jalali conversion to PersianDate, and ContentParser decodes HTML entities in TOC titles.
+$jn_src = (string) file_get_contents( $theme . '/Magazine/Journal.php' );
+$cp_src = (string) file_get_contents( $theme . '/Magazine/ContentParser.php' );
+$expect(
+	str_contains( $jn_src, "array( 'post' ) !== \$post_type" ) && str_contains( $jn_src, 'PersianDate::format_parts(' ) && ! str_contains( $jn_src, 'IntlDateFormatter' ) && str_contains( $cp_src, 'html_entity_decode(' ),
+	'M25: Journal handles array(post), uses PersianDate, and ContentParser decodes HTML entities in TOC'
+);
+
 echo "{$checks} backend regression checks passed\n";

@@ -25,7 +25,7 @@ final class ContentParser {
 		$number  = 0;
 		while ( $tags->next_token() ) {
 			if ( '#text' === $tags->get_token_type() && null !== $current ) {
-				$toc[ $current ]['title'] .= $tags->get_modifiable_text();
+				$toc[ $current ]['title'] .= html_entity_decode( $tags->get_modifiable_text(), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 			}
 			$tag = $tags->get_tag();
 			if ( ! in_array( $tag, array( 'H2', 'H3' ), true ) ) {

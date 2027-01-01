@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 namespace JaamStore\Magazine;
-use JaamStore\Meta;
-use JaamStore\Catalog\Normalizer;
 
 /** Configure article listings, search and Persian dates. */
 final class Journal {
@@ -35,7 +33,8 @@ final class Journal {
 				) {
 					return;
 				}
-				if ( $query->get( 'post_type' ) && $query->get( 'post_type' ) !== 'post' ) {
+				$post_type = $query->get( 'post_type' );
+				if ( $post_type && 'post' !== $post_type && array( 'post' ) !== $post_type ) {
 					return;
 				}
 				self::configure( $query, $query->is_home() && get_option( 'show_on_front' ) === 'page' );
@@ -58,7 +57,7 @@ final class Journal {
 						'jaam-journal',
 						get_theme_file_uri( $file ),
 						array(),
-						filemtime( get_theme_file_path( $file ) ),
+						\JaamStore\Setup\Enqueue::asset_ver( $file ),
 					);
 				}
 				if ( is_singular( 'post' ) && comments_open() && get_option( 'thread_comments' ) ) {
@@ -97,8 +96,7 @@ final class Journal {
 			}
 		}
 	}
-	// Convert the publication date in the site's timezone using Gregorian day cycles.
-	/** Format a publication date for the Persian calendar. */
+	/** Format a publication date for the Persian calendar via PersianDate. */
 	public static function date( string $date ): string {
 		if (
 			! preg_match( '/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $date, $m ) ||
@@ -106,48 +104,6 @@ final class Journal {
 		) {
 			return '';
 		}
-		if ( class_exists( \IntlDateFormatter::class ) ) {
-			$formatter = new \IntlDateFormatter( 'fa_IR@calendar=persian', 0, 0, 'UTC', \IntlDateFormatter::TRADITIONAL, 'd MMMM y' );
-			$formatted = $formatter->format( new \DateTimeImmutable( $date, new \DateTimeZone( 'UTC' ) ) );
-			if ( $formatted ) {
-				return $formatted;
-			}
-		}
-		[$year, $month, $day] = array_map( 'intval', explode( '-', $date ) );
-		$offset               = array( 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 );
-		$leap                 = $month > 2 ? $year + 1 : $year;
-		$days                 =
-			355666 +
-			365 * $year +
-			intdiv( $leap + 3, 4 ) -
-			intdiv( $leap + 99, 100 ) +
-			intdiv( $leap + 399, 400 ) +
-			$day +
-			$offset[ $month - 1 ];
-		$jy                   = -1595 + 33 * intdiv( $days, 12053 );
-		$days                %= 12053;
-		$jy                  += 4 * intdiv( $days, 1461 );
-		$days                %= 1461;
-		if ( $days > 365 ) {
-			$jy  += intdiv( $days - 1, 365 );
-			$days = ( $days - 1 ) % 365;
-		}
-		$jm    = $days < 186 ? intdiv( $days, 31 ) : 6 + intdiv( $days - 186, 30 );
-		$jd    = 1 + ( $days < 186 ? $days % 31 : ( $days - 186 ) % 30 );
-		$names = array(
-			__( 'فروردین', 'jaamstore' ),
-			__( 'اردیبهشت', 'jaamstore' ),
-			__( 'خرداد', 'jaamstore' ),
-			__( 'تیر', 'jaamstore' ),
-			__( 'مرداد', 'jaamstore' ),
-			__( 'شهریور', 'jaamstore' ),
-			__( 'مهر', 'jaamstore' ),
-			__( 'آبان', 'jaamstore' ),
-			__( 'آذر', 'jaamstore' ),
-			__( 'دی', 'jaamstore' ),
-			__( 'بهمن', 'jaamstore' ),
-			__( 'اسفند', 'jaamstore' ),
-		);
-		return Normalizer::fa( "$jd {$names[$jm]} $jy" );
+		return \JaamStore\Commerce\PersianDate::format_parts( 'j F Y', (int) $m[1], (int) $m[2], (int) $m[3], 0, 0, 0, 0, true );
 	}
 }
