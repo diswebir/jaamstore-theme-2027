@@ -375,4 +375,13 @@ $expect(
 	'H11: Dispatcher blocks OTP failover to webhook and respects otp.voice_fallback for votp'
 );
 
+// Medium #9: DLR webhook rejects unknown status codes with 400 and refuses to downgrade terminal statuses.
+$dlr_start = strpos( $dispatcher_src, 'function handle_dlr_webhook(' );
+$dlr_end   = strpos( $dispatcher_src, 'function map_dlr_status(' );
+$dlr_body  = false !== $dlr_start && false !== $dlr_end ? substr( $dispatcher_src, $dlr_start, $dlr_end - $dlr_start ) : '';
+$expect(
+	str_contains( $dlr_body, "status IN ('queued','sent')" ) && str_contains( $dlr_body, "in_array( trim( \$status_id ), array( '0', '1', '2', '3', '4' ), true )" ),
+	'M9: handle_dlr_webhook rejects unknown status codes and protects terminal delivery states'
+);
+
 echo "{$checks} security regression checks passed\n";

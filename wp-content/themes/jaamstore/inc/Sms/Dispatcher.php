@@ -55,26 +55,25 @@ final class Dispatcher {
 		$status_id = isset( $data['message_status'] ) && is_scalar( $data['message_status'] )
 			? (string) $data['message_status']
 			: ( isset( $data['status'] ) && is_scalar( $data['status'] ) ? (string) $data['status'] : '' );
-		if ( '' === $outbox_id ) {
+		$outbox_id = substr( $outbox_id, 0, 120 );
+		if ( '' === $outbox_id || ! in_array( trim( $status_id ), array( '0', '1', '2', '3', '4' ), true ) ) {
 			return new \WP_REST_Response(
 				array(
 					'ok'      => false,
-					'message' => 'missing outbox_id',
+					'message' => 'invalid outbox_id or message_status',
 				),
 				400
 			);
 		}
 		$mapped  = self::map_dlr_status( $status_id );
-		$updated = $wpdb->update(
-			$wpdb->prefix . 'jaam_sms_logs',
-			array(
-				'status'      => $mapped,
-				'status_code' => 'dlr:' . sanitize_key( $status_id ),
-				'updated_at'  => time(),
-			),
-			array( 'outbox_id' => $outbox_id ),
-			array( '%s', '%s', '%d' ),
-			array( '%s' )
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}jaam_sms_logs SET status = %s, status_code = %s, updated_at = %d WHERE outbox_id = %s AND status IN ('queued','sent')",
+				$mapped,
+				'dlr:' . sanitize_key( $status_id ),
+				time(),
+				$outbox_id
+			)
 		);
 		return new \WP_REST_Response(
 			array(
