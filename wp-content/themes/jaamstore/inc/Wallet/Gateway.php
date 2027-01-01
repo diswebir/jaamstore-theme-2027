@@ -184,13 +184,21 @@ final class Gateway extends \WC_Payment_Gateway {
 				'redirect' => '',
 			);
 		}
+		$debited_toman = (int) $tx['amount'];
+		if ( ! empty( $tx['duplicate'] ) && ( $debited_toman !== $toman || (int) $tx['user_id'] !== $user_id ) ) {
+			wc_add_notice( __( 'مبلغ تراکنش قبلی کیف پول با مبلغ فعلی سفارش مطابقت ندارد؛ لطفاً با پشتیبانی تماس بگیرید.', 'jaamstore' ), 'error' );
+			return array(
+				'result'   => 'fail',
+				'redirect' => '',
+			);
+		}
 		$order->update_meta_data( self::META_PAID_TX, (string) (int) $tx['id'] );
-		$order->update_meta_data( self::META_PAID_TOMAN, (string) $toman );
+		$order->update_meta_data( self::META_PAID_TOMAN, (string) $debited_toman );
 		$order->save_meta_data();
 		$order->payment_complete( 'wallet-tx-' . (int) $tx['id'] );
 		$order->add_order_note(
 			/* translators: 1: amount, 2: ledger tx ID */
-			sprintf( __( 'سفارش به مبلغ %1$s از کیف پول جم پرداخت شد (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $toman ), (int) $tx['id'] )
+			sprintf( __( 'سفارش به مبلغ %1$s از کیف پول جم پرداخت شد (شناسه تراکنش #%2$d).', 'jaamstore' ), Wallet::format_toman( $debited_toman ), (int) $tx['id'] )
 		);
 		$cart = \JaamStore\Commerce\Sessions::cart();
 		if ( null !== $cart ) {

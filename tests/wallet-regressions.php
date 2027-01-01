@@ -98,4 +98,13 @@ $expect(
 	'H12: handle_topup_refund checks balance and reverts WC refund on Ledger debit failure'
 );
 
+// High #13: Gateway::process_payment rejects mismatched duplicate debit and stores actual $tx['amount'].
+$pay_start = strpos( $gateway_src, 'function process_payment(' );
+$pay_end   = strpos( $gateway_src, 'function process_refund(' );
+$pay_body  = false !== $pay_start && false !== $pay_end ? substr( $gateway_src, $pay_start, $pay_end - $pay_start ) : '';
+$expect(
+	str_contains( $pay_body, "! empty( \$tx['duplicate'] )" ) && str_contains( $pay_body, "\$tx['amount']" ) && str_contains( $pay_body, "META_PAID_TOMAN, (string) \$debited_toman" ),
+	'H13: Gateway::process_payment verifies duplicate debit matches order total and stores actual tx amount'
+);
+
 echo "{$checks} wallet regression checks passed\n";
