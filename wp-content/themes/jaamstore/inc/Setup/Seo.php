@@ -12,6 +12,9 @@ final class Seo {
 	public static function enabled(): bool {
 		return ! defined( 'WPSEO_VERSION' ) &&
 			! defined( 'RANK_MATH_VERSION' ) &&
+			! defined( 'AIOSEO_VERSION' ) &&
+			! defined( 'SEOPRESS_VERSION' ) &&
+			! defined( 'THE_SEO_FRAMEWORK_VERSION' ) &&
 			! class_exists( 'WPSEO_Options', false ) &&
 			! class_exists( 'WPSEO_Frontend', false ) &&
 			! class_exists( 'RankMath', false );
@@ -171,7 +174,7 @@ final class Seo {
 			return;
 		}
 		$url   = remove_query_arg(
-			array( 'utm_source', 'utm_medium', 'utm_campaign', 'add-to-cart', '_wpnonce', 'mobile', 'code' ),
+			array( 'utm_source', 'utm_medium', 'utm_campaign', 'add-to-cart', '_wpnonce', 'mobile', 'code', 'brand', 'storage', 'ram', 'min', 'max', 'sort', 'available', 'on_sale', 'q', 'article_q', 'daily_tab', 'daily_brand' ),
 			$url,
 		);
 		$logo  = StudioPresets::url( $brand['logo'] );

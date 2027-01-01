@@ -68,4 +68,11 @@ $expect(
 	'M15: Permalinks checks all non-trash statuses and handles all ALIASES in plain_alias'
 );
 
+// Medium #16: Seo detects AIOSEO/SEOPress/TSF and strips filter/sort args from canonical URLs.
+$seo_src = (string) file_get_contents( $theme . '/Setup/Seo.php' );
+$expect(
+	str_contains( $seo_src, 'AIOSEO_VERSION' ) && str_contains( $seo_src, 'SEOPRESS_VERSION' ) && str_contains( $seo_src, 'THE_SEO_FRAMEWORK_VERSION' ) && str_contains( $seo_src, "'sort'" ) && str_contains( $seo_src, "'brand'" ),
+	'M16: Seo detects AIOSEO/SEOPress/TSF and strips filter/sort query args from canonical'
+);
+
 echo "{$checks} backend regression checks passed\n";
