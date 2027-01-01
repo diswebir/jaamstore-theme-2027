@@ -172,4 +172,13 @@ $expect(
 	'H19: account dashboard orders query excludes top-up orders via meta_query'
 );
 
+// High #20: validate_order_pay returns false (not true) for blocked orders and blocks stale/frozen/disabled top-up orders.
+$vp_start = strpos( $ord_src, 'function validate_order_pay(' );
+$vp_end   = strpos( $ord_src, 'function thankyou_received_text(' );
+$vp_body  = false !== $vp_start && false !== $vp_end ? substr( $ord_src, $vp_start, $vp_end - $vp_start ) : '';
+$expect(
+	str_contains( $vp_body, ') ? false : $needs' ) && str_contains( $vp_body, 'online_topup_enabled' ) && str_contains( $vp_body, 'frozen' ),
+	'H20: validate_order_pay returns false when blocking and blocks disabled/frozen/non-owner top-up payments'
+);
+
 echo "{$checks} wallet regression checks passed\n";

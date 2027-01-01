@@ -397,11 +397,27 @@ final class Orders {
 			wc_add_notice( $message, 'error' );
 			add_filter(
 				'woocommerce_order_needs_payment',
-				static fn( $needs, $target ) => ( $target instanceof \WC_Order && $target->get_id() === $order_id ) ? true : $needs,
+				static fn( $needs, $target ) => ( $target instanceof \WC_Order && $target->get_id() === $order_id ) ? false : $needs,
 				99,
 				2
 			);
 		};
+		if ( \JaamStore\Wallet\TopUp::is_topup_order( $order ) ) {
+			if ( ! \JaamStore\Wallet\Wallet::online_topup_enabled() ) {
+				$block( __( 'شارژ آنلاین کیف پول در حال حاضر غیرفعال است.', 'jaamstore' ) );
+				return;
+			}
+			if ( ! is_user_logged_in() || $order->get_customer_id() !== get_current_user_id() ) {
+				$block( __( 'اجازه پرداخت این سفارش شارژ را ندارید.', 'jaamstore' ) );
+				return;
+			}
+			$wallet = \JaamStore\Wallet\Ledger::wallet( get_current_user_id() );
+			if ( 'frozen' === (string) ( $wallet['status'] ?? 'active' ) ) {
+				$block( __( 'کیف پول شما مسدود است و امکان شارژ آنلاین وجود ندارد.', 'jaamstore' ) );
+				return;
+			}
+			return;
+		}
 		if ( 'online' !== jaam_settings( 'orders' )['mode'] ) {
 			$block( __( 'ثبت سفارش آنلاین در حال حاضر غیرفعال است.', 'jaamstore' ) );
 			return;
