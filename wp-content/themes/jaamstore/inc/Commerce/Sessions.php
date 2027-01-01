@@ -10,6 +10,9 @@ final class Sessions {
 	/** Register the hooks and filters for this service. */
 	public static function register(): void {
 		add_action( 'after_switch_theme', array( self::class, 'install' ) );
+		add_action( 'switch_theme', static fn() => wp_clear_scheduled_hook( 'jaam_cleanup' ) );
+		add_action( 'wp_login', array( self::class, 'rotate_cookie' ) );
+		add_action( 'wp_logout', array( self::class, 'rotate_cookie' ) );
 		add_action( 'init', static fn() => self::install( false ) );
 		// Keep Woo's native cart alive for the same window, including variation data.
 		add_filter( 'wc_session_expiration', static fn() => 90 * DAY_IN_SECONDS );
@@ -129,6 +132,23 @@ final class Sessions {
 		return function_exists( 'WC' ) &&
 			( ! $origin || $origin === $expected ) &&
 			(bool) wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ) ?? '', 'wp_rest' );
+	}
+	/** Clear/expire jaam_session cookie on login/logout to prevent cross-account reuse on shared browsers. */
+	public static function rotate_cookie(): void {
+		if ( ! headers_sent() ) {
+			setcookie(
+				'jaam_session',
+				'',
+				array(
+					'expires'  => time() - HOUR_IN_SECONDS,
+					'path'     => '/',
+					'httponly' => true,
+					'secure'   => is_ssl(),
+					'samesite' => 'Lax',
+				)
+			);
+		}
+		unset( $_COOKIE['jaam_session'] );
 	}
 	/** Hash the current account or anonymous cookie identity. */
 	public static function key(): string {
@@ -409,7 +429,7 @@ final class Sessions {
 				'product'  => ProductAdapter::card( $p ),
 			);
 		}
-		if ( $previous !== $saved && ( $previous || $input || $saved['cart'] ) ) {
+		if ( $input && $previous !== $saved ) {
 			if (
 				false ===
 				$wpdb->replace(

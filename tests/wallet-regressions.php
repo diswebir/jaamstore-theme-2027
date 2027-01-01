@@ -181,4 +181,19 @@ $expect(
 	'H20: validate_order_pay returns false when blocking and blocks disabled/frozen/non-owner top-up payments'
 );
 
+// High #21: Sessions rotates cookie on wp_login/wp_logout, clears jaam_cleanup on switch_theme, and avoids writes on GET /state.
+$sess_src = (string) file_get_contents( $theme . '/Commerce/Sessions.php' );
+$expect(
+	str_contains( $sess_src, "wp_clear_scheduled_hook( 'jaam_cleanup' )" ) && str_contains( $sess_src, 'switch_theme' ),
+	'H21: Sessions clears jaam_cleanup cron on switch_theme'
+);
+$expect(
+	str_contains( $sess_src, "'wp_login'" ) && str_contains( $sess_src, "'wp_logout'" ) && str_contains( $sess_src, 'rotate_cookie' ),
+	'H21: Sessions rotates jaam_session cookie on login and logout'
+);
+$expect(
+	str_contains( $sess_src, 'if ( $input && $previous !== $saved )' ),
+	'H21: Sessions::handle avoids DB writes on GET /state requests'
+);
+
 echo "{$checks} wallet regression checks passed\n";
