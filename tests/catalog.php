@@ -24,6 +24,8 @@ check(Normalizer::fa('Galaxy ٢5'),'Galaxy ۲۵');
 check(Normalizer::short_name('گوشی موبایل اپل مدل iPhone 17 Pro دو سیم کارت ظرفیت ۲۵۶ گیگابایت'),'آیفون ۱۷ پرو');
 check(Normalizer::capacities('۱ ترابایت، ٢٥٦ GB، 1TB'),[1024,256]);
 check(Normalizer::capacities('۸ گیگابایت'),[8]);
+check(Normalizer::capacities('مدل 2025 با حافظه 256 گیگابایت'),[256]);
+check(Normalizer::capacities('نسخه 2025'),[]);
 
 class WC_Product_Attribute {
     public function __construct(private string $key) {}

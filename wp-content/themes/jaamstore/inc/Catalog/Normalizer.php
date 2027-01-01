@@ -87,18 +87,24 @@ final class Normalizer {
 	}
 
 	/**
-	 * Extract unique storage capacities in gigabytes.
+	 * Extract unique storage capacities in gigabytes (requiring explicit units unless $allow_bare is true).
 	 *
 	 * @return list<int>
 	 */
-	public static function capacities( string $text ): array {
-		preg_match_all( '/(\d+)\s*(tb|ترابایت|ترا)?/iu', self::latin( $text ), $matches, PREG_SET_ORDER );
+	public static function capacities( string $text, bool $allow_bare = false ): array {
+		$latin   = self::latin( $text );
+		$pattern = $allow_bare
+			? '/(\d+)\s*(tb|ترابایت|ترا|gb|گیگابایت|گیگ)?(?![\p{L}\p{N}])/iu'
+			: '/(\d+)\s*(tb|ترابایت|ترا|gb|گیگابایت|گیگ)(?![\p{L}\p{N}])/iu';
+		preg_match_all( $pattern, $latin, $matches, PREG_SET_ORDER );
 		$values = array();
 		foreach ( $matches as $match ) {
 			if ( strlen( $match[1] ) > 6 ) {
 				continue;
 			}
-			$gb = (int) $match[1] * ( isset( $match[2] ) ? 1024 : 1 );
+			$unit = self::lower( $match[2] ?? '' );
+			$mult = in_array( $unit, array( 'tb', 'ترابایت', 'ترا' ), true ) ? 1024 : 1;
+			$gb   = (int) $match[1] * $mult;
 			if ( $gb > 0 ) {
 				$values[] = $gb;
 			}

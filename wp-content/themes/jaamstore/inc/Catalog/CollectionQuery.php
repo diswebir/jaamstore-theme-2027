@@ -135,7 +135,9 @@ final class CollectionQuery {
 			$params[ $key ] = ctype_digit( $digits ) ? (int) $digits : 0;
 		}
 		foreach ( array( 'storage', 'ram' ) as $key ) {
-			$params[ $key ] = Normalizer::capacities( $params[ $key ] )[0] ?? 0;
+			$raw_val        = trim( Normalizer::latin( $params[ $key ] ) );
+			$is_bare        = 1 === preg_match( '/^\d{1,6}$/D', $raw_val );
+			$params[ $key ] = Normalizer::capacities( $params[ $key ], $is_bare )[0] ?? 0;
 		}
 		// Legacy reference URLs use storage=1 for a terabyte. Internally capacities are GB.
 		if (

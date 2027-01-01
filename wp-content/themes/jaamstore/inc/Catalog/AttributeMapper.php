@@ -233,7 +233,8 @@ final class AttributeMapper {
 			) {
 				$roles[ $key ] = trim( $match[1] );
 			}
-			$roles[ $key . '_gb' ] = Normalizer::capacities( $roles[ $key ] );
+			$allow_bare            = 1 === preg_match( '/^\d{1,4}(?:\s*[,،\/|]\s*\d{1,4})*$/D', trim( Normalizer::latin( $roles[ $key ] ) ) );
+			$roles[ $key . '_gb' ] = Normalizer::capacities( $roles[ $key ], $allow_bare );
 		}
 		static $color_patterns;
 		if ( null === $color_patterns ) {
