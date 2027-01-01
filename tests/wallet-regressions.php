@@ -226,4 +226,11 @@ $expect(
 	'M4: Transfers rejects raw Unix timestamp strings and validates dest_index with /^[0-9]+$/D'
 );
 
+// Medium #5: Receipts caps pixel count at 16MP, verifies $saved['path'] exists, and enforces is_user_logged_in().
+$rcpt_src = (string) file_get_contents( $theme . '/Wallet/Receipts.php' );
+$expect(
+	str_contains( $rcpt_src, '16000000' ) && str_contains( $rcpt_src, 'is_file( $final_path )' ) && str_contains( $rcpt_src, 'is_user_logged_in()' ),
+	'M5: Receipts caps pixel count at 16MP, checks final saved path, and requires logged-in user'
+);
+
 echo "{$checks} wallet regression checks passed\n";

@@ -95,7 +95,7 @@ final class Receipts {
 			IMAGETYPE_PNG  => 'png',
 			IMAGETYPE_WEBP => 'webp',
 		);
-		if ( ! isset( $allowed_id[ $image_type ] ) || $width < 20 || $height < 20 || $width > 8000 || $height > 8000 ) {
+		if ( ! isset( $allowed_id[ $image_type ] ) || $width < 20 || $height < 20 || $width > 8000 || $height > 8000 || ( $width * $height ) > 16000000 ) {
 			return new \WP_Error( 'jaam_wallet_receipt_dims', __( 'ابعاد یا نوع تصویر رسید معتبر نیست.', 'jaamstore' ), array( 'status' => 400 ) );
 		}
 		$canon_ext  = $allowed_id[ $image_type ];
@@ -112,14 +112,17 @@ final class Receipts {
 		if ( $width > 2000 || $height > 2000 ) {
 			$editor->resize( 2000, 2000, false );
 		}
-		$saved = $editor->save( $dest, $canon_mime );
-		if ( is_wp_error( $saved ) || ! is_file( $dest ) ) {
+		$saved      = $editor->save( $dest, $canon_mime );
+		$final_path = ( ! is_wp_error( $saved ) && is_string( $saved['path'] ?? null ) && '' !== $saved['path'] ) ? $saved['path'] : $dest;
+		if ( is_wp_error( $saved ) || ! is_file( $final_path ) ) {
 			if ( is_file( $dest ) ) {
 				wp_delete_file( $dest );
 			}
+			if ( $final_path !== $dest && is_file( $final_path ) ) {
+				wp_delete_file( $final_path );
+			}
 			return new \WP_Error( 'jaam_wallet_receipt_save', __( 'ذخیره تصویر رسید ناموفق بود.', 'jaamstore' ), array( 'status' => 500 ) );
 		}
-		$final_path = '' !== $saved['path'] ? $saved['path'] : $dest;
 		$final_name = basename( $final_path );
 		$sha256     = (string) hash_file( 'sha256', $final_path );
 		return array(
@@ -156,6 +159,10 @@ final class Receipts {
 
 	/** Stream a receipt image only to its owner or a user with jaam_wallet_review capability. */
 	public static function serve(): void {
+		if ( ! is_user_logged_in() ) {
+			status_header( 401 );
+			exit;
+		}
 		$transfer_id = absint( wp_unslash( $_GET['id'] ?? 0 ) );
 		$nonce       = is_string( $_GET['_wpnonce'] ?? null ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 		if ( $transfer_id <= 0 || ! wp_verify_nonce( $nonce, 'jaam_wallet_receipt_' . $transfer_id ) ) {
