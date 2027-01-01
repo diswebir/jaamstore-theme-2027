@@ -255,13 +255,14 @@ final class Dispatcher {
 				$sync          = true;
 			} else {
 				$log_id = self::write_log( $existing_log, $local, $event, $mode, $code, 'ippanel_edge', '', 'queued', 'quiet_hours', '', 1, $ref_type, $ref_id, 0, $quiet_until );
+				set_transient( 'jaam_sms_ctx_' . $log_id, $context, max( 48 * HOUR_IN_SECONDS, ( $quiet_until - time() ) + DAY_IN_SECONDS ) );
 				wp_schedule_single_event(
 					$quiet_until,
 					'jaam_sms_dispatch_queued',
 					array(
 						$event,
 						$local,
-						$context,
+						array(),
 						array(
 							'log_id'   => $log_id,
 							'ref_type' => $ref_type,
@@ -281,13 +282,14 @@ final class Dispatcher {
 
 		if ( ! $sync ) {
 			$log_id = self::write_log( $existing_log, $local, $event, $mode, $code, 'ippanel_edge', '', 'queued', 'async_queue', '', 1, $ref_type, $ref_id, 0, time() );
+			set_transient( 'jaam_sms_ctx_' . $log_id, $context, 48 * HOUR_IN_SECONDS );
 			wp_schedule_single_event(
 				time() + 2,
 				'jaam_sms_dispatch_queued',
 				array(
 					$event,
 					$local,
-					$context,
+					array(),
 					array(
 						'log_id'   => $log_id,
 						'ref_type' => $ref_type,
@@ -314,6 +316,14 @@ final class Dispatcher {
 	 * @param array<string,mixed>  $meta    Queue metadata.
 	 */
 	public static function handle_queued( string $event, string $phone_local, array $context, array $meta ): void {
+		$log_id = isset( $meta['log_id'] ) ? (int) $meta['log_id'] : 0;
+		if ( array() === $context && $log_id > 0 ) {
+			$stored = get_transient( 'jaam_sms_ctx_' . $log_id );
+			if ( is_array( $stored ) ) {
+				$context = $stored;
+			}
+			delete_transient( 'jaam_sms_ctx_' . $log_id );
+		}
 		$meta['force_sync'] = true;
 		self::send_event( $event, $phone_local, $context, $meta );
 	}
@@ -359,14 +369,14 @@ final class Dispatcher {
 		// Failover fallback if primary request failed.
 		$fallback = (string) ( $gw['fallback_provider'] ?? 'none' );
 		if ( ! $result['ok'] && 'none' !== $fallback ) {
-			if ( 'votp' === $fallback && isset( $context['otp_code'] ) && '' !== (string) $context['otp_code'] ) {
+			if ( 'votp' === $fallback && ! empty( Settings::section( 'otp' )['voice_fallback'] ) && isset( $context['otp_code'] ) && '' !== (string) $context['otp_code'] ) {
 				$fb_res = $client->send_votp( $local, (string) $context['otp_code'] );
 				if ( $fb_res['ok'] ) {
 					$result = $fb_res;
 					$used   = 'ippanel_votp';
 					$mode   = 'votp';
 				}
-			} elseif ( 'webhook' === $fallback && '' !== trim( (string) ( $gw['webhook_url'] ?? '' ) ) ) {
+			} elseif ( 'webhook' === $fallback && 'otp_login' !== $event && '' !== trim( (string) ( $gw['webhook_url'] ?? '' ) ) ) {
 				$fb_res = self::send_webhook( (string) $gw['webhook_url'], $local, $event, $code, $rendered_text, $resolved_params );
 				if ( $fb_res['ok'] ) {
 					$result = $fb_res;

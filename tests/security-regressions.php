@@ -364,4 +364,15 @@ foreach ( array( "'enabled'", "'online_topup'", "'transfer_enabled'", "'bale_not
 	);
 }
 
+// High #11: quiet/async SMS queue must not serialize PII context into autoloaded wp_options.cron, and OTP must not fail over to webhook or disabled votp.
+$dispatcher_src = (string) file_get_contents( $theme . '/Sms/Dispatcher.php' );
+$expect(
+	str_contains( $dispatcher_src, 'jaam_sms_ctx_' ) && ! str_contains( $dispatcher_src, "\$event,\n\t\t\t\t\t\t\$local,\n\t\t\t\t\t\t\$context," ),
+	'H11: Dispatcher stores queued SMS context outside autoloaded cron option'
+);
+$expect(
+	str_contains( $dispatcher_src, "voice_fallback" ) && str_contains( $dispatcher_src, "'otp_login' !== \$event" ),
+	'H11: Dispatcher blocks OTP failover to webhook and respects otp.voice_fallback for votp'
+);
+
 echo "{$checks} security regression checks passed\n";
