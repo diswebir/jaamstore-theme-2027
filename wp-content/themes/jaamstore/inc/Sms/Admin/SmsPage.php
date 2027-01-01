@@ -57,7 +57,6 @@ final class SmsPage {
 				'settings'  => Settings::all(),
 				'hasApiKey' => '' !== $secrets['api_key'],
 				'dlrUrl'    => rest_url( 'jaamstore/v1/sms/dlr' ),
-				'dlrSecret' => $secrets['dlr_secret'],
 				'sources'   => Settings::variable_sources(),
 				'brandName' => (string) ( function_exists( 'jaam_settings' ) ? ( jaam_settings( 'brand' )['name'] ?? get_bloginfo( 'name' ) ) : get_bloginfo( 'name' ) ),
 			)
@@ -907,7 +906,7 @@ final class SmsPage {
 								<label class="jsms-box-title"><?php esc_html_e( 'آدرس Webhook DLR (هدر X-Jaam-Dlr-Secret)', 'jaamstore' ); ?></label>
 								<input type="text" class="jsms-input mono" readonly value="<?php echo esc_attr( rest_url( 'jaamstore/v1/sms/dlr' ) ); ?>">
 								<div class="jsms-input-wrap" style="margin-top:8px">
-									<input type="text" class="jsms-input mono" id="jsms-dlr-secret" readonly value="<?php echo esc_attr( $secrets['dlr_secret'] ); ?>">
+									<input type="password" class="jsms-input mono" id="jsms-dlr-secret" readonly autocomplete="off" value="<?php echo esc_attr( $secrets['dlr_secret'] ); ?>">
 									<button type="button" class="jsms-btn jsms-btn-sm" id="jsms-btn-rotate-dlr"><?php esc_html_e( 'تعویض کلید', 'jaamstore' ); ?></button>
 								</div>
 								<label class="jsms-toggle <?php echo ! empty( $events['dlr_webhook_enabled'] ) ? 'is-checked' : ''; ?>" style="margin-top:8px">

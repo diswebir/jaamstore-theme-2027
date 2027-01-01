@@ -334,4 +334,16 @@ $expect(
 	'H8: authenticate_or_register clears stale LOGGED_IN_COOKIE before wp_set_auth_cookie'
 );
 
+// High #9: DLR webhook must reject ?secret= query param, and SmsPage must not embed raw dlrSecret in JS or plain text input.
+$dispatcher_src = (string) file_get_contents( $theme . '/Sms/Dispatcher.php' );
+$smspage_src    = (string) file_get_contents( $theme . '/Sms/Admin/SmsPage.php' );
+$expect(
+	! str_contains( $dispatcher_src, "get_param( 'secret' )" ),
+	'H9: Dispatcher::verify_dlr_request rejects secret in URL query parameter'
+);
+$expect(
+	! str_contains( $smspage_src, "'dlrSecret' => \$secrets['dlr_secret']" ) && str_contains( $smspage_src, 'type="password" class="jsms-input mono" id="jsms-dlr-secret"' ),
+	'H9: SmsPage omits dlrSecret from wp_localize_script and masks input'
+);
+
 echo "{$checks} security regression checks passed\n";

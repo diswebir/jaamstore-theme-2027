@@ -37,10 +37,6 @@ final class Dispatcher {
 			return false;
 		}
 		$provided = (string) $request->get_header( 'x-jaam-dlr-secret' );
-		if ( '' === $provided ) {
-			$param    = $request->get_param( 'secret' );
-			$provided = is_string( $param ) ? $param : '';
-		}
 		return '' !== $provided && hash_equals( $expected, $provided );
 	}
 
