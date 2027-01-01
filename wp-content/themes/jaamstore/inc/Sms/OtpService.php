@@ -467,8 +467,9 @@ final class OtpService {
 	}
 
 	/**
-	 * Locate an existing customer safely (verified phone first, then login, then unique unverified customer)
-	 * or register a new customer and start a WordPress session with synchronized REST nonce cookie.
+	 * Locate an existing customer safely (verified phone first, then exact phone login)
+	 * without granting access via unverified billing_phone metadata, or register a new customer
+	 * and start a WordPress session with synchronized REST nonce cookie.
 	 *
 	 * @return array{ok:bool,user_id:int,is_new:bool,needs_profile:bool,message:string}
 	 */
@@ -484,27 +485,23 @@ final class OtpService {
 			$matches  = get_users(
 				array(
 					'number'     => 10,
-					'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Exact match on billing_phone during OTP login.
+					'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Exact match on verified billing_phone during OTP login.
+						'relation' => 'AND',
 						array(
 							'key'     => 'billing_phone',
 							'value'   => $variants,
 							'compare' => 'IN',
 						),
+						array(
+							'key'   => '_jaam_phone_verified',
+							'value' => '1',
+						),
 					),
 				)
 			);
-			$verified = array();
-			$plain    = array();
-			foreach ( $matches as $cand ) {
-				if ( '1' === (string) get_user_meta( $cand->ID, '_jaam_phone_verified', true ) ) {
-					$verified[] = $cand;
-				} else {
-					$plain[] = $cand;
-				}
-			}
-			if ( 1 === count( $verified ) ) {
-				$user = $verified[0];
-			} elseif ( count( $verified ) > 1 ) {
+			if ( 1 === count( $matches ) ) {
+				$user = $matches[0];
+			} elseif ( count( $matches ) > 1 ) {
 				return array(
 					'ok'            => false,
 					'user_id'       => 0,
@@ -514,18 +511,6 @@ final class OtpService {
 				);
 			} elseif ( $by_login instanceof \WP_User ) {
 				$user = $by_login;
-			} elseif ( 1 === count( $plain ) && ! user_can( $plain[0], 'manage_options' ) ) {
-				$user = $plain[0];
-			} elseif ( 1 === count( $plain ) && $allow_ad ) {
-				$user = $plain[0];
-			} elseif ( count( $plain ) > 1 ) {
-				return array(
-					'ok'            => false,
-					'user_id'       => 0,
-					'is_new'        => false,
-					'needs_profile' => false,
-					'message'       => __( 'چند حساب تأییدنشده با این شماره یافت شد؛ لطفاً با پشتیبانی تماس بگیرید.', 'jaamstore' ),
-				);
 			}
 		} elseif ( $by_login instanceof \WP_User ) {
 			$user = $by_login;

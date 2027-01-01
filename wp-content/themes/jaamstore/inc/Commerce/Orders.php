@@ -1071,7 +1071,9 @@ final class Orders {
 				$customer->set_billing_postcode( $postcode );
 				$customer->set_billing_address_1( $address_1 );
 				$customer->set_billing_address_2( $address_2 );
-				$customer->set_billing_phone( $mobile );
+				if ( ! \JaamStore\Sms\Integrations::is_phone_claimed_by_other( $user_id, $mobile ) ) {
+					$customer->set_billing_phone( $mobile );
+				}
 				if ( '' !== $email ) {
 					$customer->set_billing_email( $email );
 				}

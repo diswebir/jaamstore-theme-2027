@@ -89,6 +89,9 @@ function get_user_by( string $field, mixed $value ): mixed {
 	return false;
 }
 function get_users( array $args = array() ): array {
+	if ( isset( $GLOBALS['jaam_get_users_override'] ) && is_callable( $GLOBALS['jaam_get_users_override'] ) ) {
+		return ( $GLOBALS['jaam_get_users_override'] )( $args );
+	}
 	return array();
 }
 function get_user_meta( int $uid, string $key, bool $single = false ): mixed {
@@ -186,6 +189,50 @@ $owner_res               = $ref->invoke( null, '09138008763' );
 $expect(
 	false === $owner_res['ok'],
 	'C1: configured JAAM_OWNER_ID cannot authenticate via OTP even when allow_admin_otp is true'
+);
+
+// Critical #2: unverified billing_phone must NEVER grant OTP login into an existing account, and phone claim check covers checkout & inquiry.
+$victim = new WP_User( 300, 'victim@example.test', array() );
+$GLOBALS['jaam_users'][] = $victim;
+$GLOBALS['jaam_user_meta'][300] = array(
+	'billing_phone'        => '09121112233',
+	'_jaam_phone_verified' => '',
+);
+$GLOBALS['jaam_get_users_override'] = static function ( array $args ) use ( $victim ): array {
+	$mq = $args['meta_query'] ?? array();
+	$requires_verified = false;
+	foreach ( $mq as $clause ) {
+		if ( is_array( $clause ) && '_jaam_phone_verified' === ( $clause['key'] ?? '' ) ) {
+			$requires_verified = true;
+		}
+	}
+	if ( $requires_verified ) {
+		return array();
+	}
+	return array( $victim );
+};
+$GLOBALS['jaam_options'][ \JaamStore\Sms\Settings::OPTION_KEY ] = array(
+	'auth' => array(
+		'enabled'         => true,
+		'allow_admin_otp' => false,
+		'merge_existing'  => true,
+		'auto_register'   => false,
+	),
+);
+$c2_res = $ref->invoke( null, '09121112233' );
+$expect(
+	false === $c2_res['ok'] && 0 === $c2_res['user_id'],
+	'C2: unverified billing_phone alone never authenticates into an existing customer account'
+);
+\JaamStore\Sms\Integrations::register();
+$expect(
+	! empty( $GLOBALS['jaam_actions']['woocommerce_checkout_process'] ),
+	'C2: Integrations hooks woocommerce_checkout_process to guard billing_phone uniqueness'
+);
+$orders_src = (string) file_get_contents( $theme . '/Commerce/Orders.php' );
+$expect(
+	str_contains( $orders_src, 'is_phone_claimed_by_other' ),
+	'C2: Orders inquiry customer save checks Integrations::is_phone_claimed_by_other()'
 );
 
 echo "{$checks} security regression checks passed\n";
