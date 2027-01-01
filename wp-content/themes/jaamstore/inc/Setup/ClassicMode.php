@@ -54,6 +54,17 @@ final class ClassicMode {
 			'wp_enqueue_scripts',
 			static function () {
 				// Leave dependencies registered for gateways and third-party integrations.
+				$post_obj = is_singular() ? get_queried_object() : null;
+				if (
+					$post_obj instanceof \WP_Post &&
+					(
+						has_shortcode( $post_obj->post_content, 'woocommerce_cart' ) ||
+						has_shortcode( $post_obj->post_content, 'woocommerce_checkout' ) ||
+						has_shortcode( $post_obj->post_content, 'woocommerce_my_account' )
+					)
+				) {
+					return;
+				}
 				if (
 					( defined( 'ELEMENTOR_VERSION' ) && is_page() && ( is_page_template( 'page-templates/template-builder.php' ) || 'builder' === get_post_meta( get_queried_object_id(), '_elementor_edit_mode', true ) ) ) ||
 					( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url() ) ||

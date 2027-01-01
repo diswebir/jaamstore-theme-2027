@@ -75,4 +75,11 @@ $expect(
 	'M16: Seo detects AIOSEO/SEOPress/TSF and strips filter/sort query args from canonical'
 );
 
+// Medium #17: ClassicMode skips dequeuing WooCommerce/jQuery when singular page uses WC shortcodes.
+$cm_src = (string) file_get_contents( $theme . '/Setup/ClassicMode.php' );
+$expect(
+	str_contains( $cm_src, 'has_shortcode(' ) && str_contains( $cm_src, 'woocommerce_checkout' ),
+	'M17: ClassicMode preserves WooCommerce/jQuery scripts on shortcode pages'
+);
+
 echo "{$checks} backend regression checks passed\n";
