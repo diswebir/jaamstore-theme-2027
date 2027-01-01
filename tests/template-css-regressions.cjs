@@ -40,4 +40,11 @@ expect(
   'H36: special-offers.php guards WooCommerce calls and limits cart data attrs to buyable simple products'
 );
 
+// High #37: single.php restricts iframe embeds to an HTTPS host allowlist with sandbox & referrerpolicy.
+const singlePhp = read('single.php');
+expect(
+  singlePhp.includes('WP_HTML_Tag_Processor') && singlePhp.includes('sandbox') && singlePhp.includes('no-referrer'),
+  'H37: single.php filters iframe embeds to allowlisted HTTPS hosts with sandbox and referrerpolicy'
+);
+
 console.log(`${checks} template/css regression checks passed`);

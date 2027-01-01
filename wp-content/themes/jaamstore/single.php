@@ -61,8 +61,35 @@ while ( have_posts() ) :
 		<div class="article-body jaam-entry">
 		<?php
 		$allowed           = wp_kses_allowed_html( 'post' );
-		$allowed['iframe'] = array_fill_keys( array( 'src', 'width', 'height', 'allow', 'allowfullscreen', 'loading', 'title', 'frameborder', 'sandbox', 'referrerpolicy', 'class', 'id' ), true );
-		echo wp_kses( $parsed['html'], $allowed );
+		$allowed['iframe'] = array_fill_keys( array( 'src', 'width', 'height', 'allowfullscreen', 'loading', 'title', 'frameborder', 'sandbox', 'referrerpolicy', 'class', 'id' ), true );
+		$safe_html         = wp_kses( $parsed['html'], $allowed );
+		if ( str_contains( $safe_html, '<iframe' ) && class_exists( '\WP_HTML_Tag_Processor' ) ) {
+			$hosts = array( 'aparat.com', 'youtube.com', 'youtube-nocookie.com', 'google.com', 'neshan.org', 'balad.ir' );
+			$tags  = new \WP_HTML_Tag_Processor( $safe_html );
+			while ( $tags->next_tag( 'iframe' ) ) {
+				$src    = (string) $tags->get_attribute( 'src' );
+				$scheme = strtolower( (string) wp_parse_url( $src, PHP_URL_SCHEME ) );
+				$host   = strtolower( (string) wp_parse_url( $src, PHP_URL_HOST ) );
+				$ok     = false;
+				if ( 'https' === $scheme && '' !== $host ) {
+					foreach ( $hosts as $allowed_host ) {
+						if ( $host === $allowed_host || str_ends_with( $host, '.' . $allowed_host ) ) {
+							$ok = true;
+							break;
+						}
+					}
+				}
+				if ( $ok ) {
+					$tags->set_attribute( 'sandbox', 'allow-scripts allow-same-origin allow-presentation' );
+					$tags->set_attribute( 'referrerpolicy', 'no-referrer' );
+					$tags->set_attribute( 'loading', 'lazy' );
+				} else {
+					$tags->remove_attribute( 'src' );
+				}
+			}
+			$safe_html = $tags->get_updated_html();
+		}
+		echo $safe_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered by wp_kses and iframe host/sandbox processor above.
 		wp_link_pages();
 		?>
 		</div>
