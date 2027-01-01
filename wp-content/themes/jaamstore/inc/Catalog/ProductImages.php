@@ -42,7 +42,7 @@ final class ProductImages {
 			$next = array();
 			foreach ( $generation as $term_id ) {
 				$term = get_term( $term_id, 'product_cat' );
-				if ( ! empty( $term->parent ) && ! isset( $terms[ $term->parent ] ) ) {
+				if ( ( $term instanceof \WP_Term ) && ! empty( $term->parent ) && ! isset( $terms[ $term->parent ] ) ) {
 					$next[]                 = $term->parent;
 					$terms[ $term->parent ] = true;
 				}

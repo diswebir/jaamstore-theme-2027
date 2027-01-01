@@ -14,7 +14,7 @@ final class StudioPresets {
 		if ( ! $items ) {
 			foreach ( array( 'store', 'fallbacks' ) as $dir ) {
 				foreach ( \JaamStore\Meta::populated( glob( get_template_directory() . "/assets/images/$dir/*" ) ) ?? array() as $file ) {
-					if ( ! in_array( pathinfo( $file, PATHINFO_EXTENSION ), array( 'webp', 'png', 'jpg' ), true ) ) {
+					if ( ! in_array( strtolower( (string) pathinfo( $file, PATHINFO_EXTENSION ) ), array( 'webp', 'png', 'jpg', 'jpeg' ), true ) ) {
 						continue;
 					}
 					$key           = $dir . '/' . basename( $file );

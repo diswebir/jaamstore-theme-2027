@@ -131,4 +131,14 @@ $expect(
 	'M25: Journal handles array(post), uses PersianDate, and ContentParser decodes HTML entities in TOC'
 );
 
+// Low #2 (Meta/PHP 8.2): guard preg_split in ArticleMetaBox, cast get_the_ID() in Meta, case-insensitive jpg/jpeg in StudioPresets, WP_Term check in ProductImages.
+$amb_src = (string) file_get_contents( $theme . '/Admin/MetaBoxes/ArticleMetaBox.php' );
+$meta_src = (string) file_get_contents( $theme . '/Meta.php' );
+$sp_src   = (string) file_get_contents( $theme . '/Admin/ThemeOptions/StudioPresets.php' );
+$pi_src   = (string) file_get_contents( $theme . '/Catalog/ProductImages.php' );
+$expect(
+	str_contains( $amb_src, 'is_array( $words )' ) && str_contains( $meta_src, '(int) get_the_ID()' ) && str_contains( $sp_src, "'jpeg'" ) && str_contains( $sp_src, 'strtolower(' ) && str_contains( $pi_src, '$term instanceof \\WP_Term' ),
+	'L2: PHP 8.2 type safety in ArticleMetaBox, Meta, StudioPresets, and ProductImages'
+);
+
 echo "{$checks} backend regression checks passed\n";

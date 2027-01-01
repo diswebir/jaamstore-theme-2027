@@ -54,7 +54,8 @@ final class Meta {
 
 	/** Read a text field from the current system page. */
 	public static function page( string $name ): string {
-		return self::text( get_post_meta( get_the_ID(), '_jaam_' . $name, true ) );
+		$id = (int) get_the_ID();
+		return $id > 0 ? self::text( get_post_meta( $id, '_jaam_' . $name, true ) ) : '';
 	}
 
 	/**
