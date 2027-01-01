@@ -20,4 +20,12 @@ expect(
   'H34: single-product.php guards global $product with instanceof \\WC_Product'
 );
 
+// High #35: magazine archive & card guard featured post with instanceof \WP_Post.
+const magArch = read('template-parts/magazine/archive.php');
+const magCard = read('template-parts/magazine/card.php');
+expect(
+  magArch.includes('instanceof \\WP_Post') && magCard.includes('instanceof \\WP_Post'),
+  'H35: magazine/archive.php and magazine/card.php guard WP_Post before dereferencing'
+);
+
 console.log(`${checks} template/css regression checks passed`);

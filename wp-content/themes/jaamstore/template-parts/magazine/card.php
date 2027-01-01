@@ -1,7 +1,10 @@
 <?php
 use JaamStore\Magazine\Journal;
 use JaamStore\UI\Icons;
-$item     = $args['item'];
+$item = $args['item'] ?? null;
+if ( ! ( $item instanceof \WP_Post ) ) {
+	return;
+}
 $featured = ! empty( $args['featured'] );
 $topics   = get_the_category( $item->ID );
 ?>

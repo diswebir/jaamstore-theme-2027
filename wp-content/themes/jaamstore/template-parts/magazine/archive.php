@@ -53,14 +53,17 @@ if ( $home ) {
 <section id="journal-results" aria-live="polite">
 <?php
 if ( $feature ) {
-	get_template_part(
-		'template-parts/magazine/card',
-		null,
-		array(
-			'item'     => get_post( $feature ),
-			'featured' => true,
-		)
-	);
+	$featured_post = get_post( $feature );
+	if ( $featured_post instanceof \WP_Post ) {
+		get_template_part(
+			'template-parts/magazine/card',
+			null,
+			array(
+				'item'     => $featured_post,
+				'featured' => true,
+			)
+		);
+	}
 }
 ?>
 <div class="article-grid">
