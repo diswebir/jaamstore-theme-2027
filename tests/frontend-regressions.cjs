@@ -39,4 +39,11 @@ expect(
   'H30: store.js guards optional catalog dialog/panel/price inputs against TypeError'
 );
 
+// High #31: session.js reverts optimistic state on failed write when state restore fails.
+const sessionJs = read('assets/js/session.js');
+expect(
+  sessionJs.includes('function sync(body, rollback)') && sessionJs.includes('publish(rollback)'),
+  'H31: session.js rolls back optimistic list mutations when POST sync and restore fail'
+);
+
 console.log(`${checks} frontend regression checks passed`);

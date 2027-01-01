@@ -477,7 +477,7 @@ if (config) {
     hydrated = true;
     for (const args of pending.splice(0)) toggle(...args);
   }
-  function sync(body) {
+  function sync(body, rollback) {
     unloading = false;
     const current = ++revision;
     serial = serial.then(async () => {
@@ -495,7 +495,9 @@ if (config) {
           try {
             const restored = await api('state');
             if (current === revision) receive(restored);
-          } catch {}
+          } catch {
+            if (rollback && current === revision) publish(rollback);
+          }
         }
       } finally {
         if (controller && readController === controller) readController = null;
@@ -506,10 +508,11 @@ if (config) {
   function setList(name, items) {
     if (items.length > (name === 'compare' ? 4 : 100))
       return toast(name === 'compare' ? 'حداکثر چهار محصول قابل مقایسه است' : 'حداکثر ۱۰۰ علاقه‌مندی');
+    const prev = { ...data, [name]: [...data[name]] };
     const added = items.length > data[name].length;
     publish({ ...data, [name]: items });
     toast((name === 'compare' ? 'مقایسه' : 'علاقه‌مندی‌ها') + (added ? ' · اضافه شد' : ' · حذف شد'));
-    sync({ [name]: items.map((p) => p.id) });
+    sync({ [name]: items.map((p) => p.id) }, prev);
   }
   function toggle(name, p) {
     if (!hydrated) {
