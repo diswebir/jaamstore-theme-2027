@@ -696,7 +696,7 @@ final class ThemeUpdater {
 			return new \WP_Error( 'jaam_download_failed', __( 'دانلود بستهٔ به‌روزرسانی از گیت‌هاب ناموفق بود.', 'jaamstore' ) );
 		}
 		$tmp = wp_tempnam( $package );
-		if ( ! is_string( $tmp ) || '' === $tmp ) {
+		if ( '' === $tmp ) {
 			return new \WP_Error( 'jaam_tmp_failed', __( 'ایجاد فایل موقت برای دانلود به‌روزرسانی ناموفق بود.', 'jaamstore' ) );
 		}
 		if ( false === file_put_contents( $tmp, wp_remote_retrieve_body( $response ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Writing temp download file for WP upgrader.

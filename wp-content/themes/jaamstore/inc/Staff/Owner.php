@@ -137,10 +137,10 @@ final class Owner {
 				1
 			);
 		}
-		$adding = false;
 		add_action(
 			'add_option',
-			static function ( $key, $value ) use ( &$adding ) {
+			static function ( $key, $value ) {
+				static $adding = false;
 				if ( $adding || ! self::financial( (string) $key ) || Approval::allowed() ) {
 					return;
 				}

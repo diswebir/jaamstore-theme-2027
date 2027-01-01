@@ -113,7 +113,7 @@ final class Receipts {
 			$editor->resize( 2000, 2000, false );
 		}
 		$saved      = $editor->save( $dest, $canon_mime );
-		$final_path = ( ! is_wp_error( $saved ) && is_string( $saved['path'] ?? null ) && '' !== $saved['path'] ) ? $saved['path'] : $dest;
+		$final_path = ( ! is_wp_error( $saved ) && '' !== $saved['path'] ) ? $saved['path'] : $dest;
 		if ( is_wp_error( $saved ) || ! is_file( $final_path ) ) {
 			if ( is_file( $dest ) ) {
 				wp_delete_file( $dest );

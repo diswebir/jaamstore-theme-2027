@@ -116,7 +116,7 @@ final class Permalinks {
 		}
 		$slug = trim( substr( $path, strlen( $base ) ), '/' );
 		$key  = in_array( $slug, array( 'تماس-با-ما', 'contact-us' ), true ) ? 'contact' : array_search( $slug, self::ALIASES, true );
-		if ( ! is_string( $key ) || ! isset( self::ALIASES[ $key ] ) ) {
+		if ( ! is_string( $key ) || ! array_key_exists( $key, self::ALIASES ) ) {
 			return;
 		}
 		$id = self::find( (string) $key );

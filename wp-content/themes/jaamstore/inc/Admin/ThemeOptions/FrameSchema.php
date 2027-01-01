@@ -265,16 +265,6 @@ final class FrameSchema {
 			}
 			return 'mobile' === $device ? self::defaults( $header )['mobile'] : self::defaults( $header )['desktop'];
 		}
-		if ( count( $rows ) > 6 ) {
-			$head      = array_slice( $rows, 0, 6 );
-			$last_area = count( $head[5]['areas'] ) - 1;
-			foreach ( array_slice( $rows, 6 ) as $overflow ) {
-				foreach ( $overflow['areas'] as $area ) {
-					$head[5]['areas'][ $last_area ] = array_merge( $head[5]['areas'][ $last_area ], $area );
-				}
-			}
-			return $head;
-		}
 		return $rows;
 	}
 

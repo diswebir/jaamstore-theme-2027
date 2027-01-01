@@ -64,7 +64,7 @@ $expect(
 // Medium #15: Permalinks searches non-trash statuses in resolve() and covers all ALIASES in plain_alias().
 $perm_src = (string) file_get_contents( $theme . '/Setup/Permalinks.php' );
 $expect(
-	str_contains( $perm_src, "'post_status' => array( 'publish', 'draft', 'private', 'pending', 'future' )" ) && str_contains( $perm_src, 'isset( self::ALIASES[ $key ] )' ),
+	str_contains( $perm_src, "'post_status' => array( 'publish', 'draft', 'private', 'pending', 'future' )" ) && str_contains( $perm_src, 'array_key_exists( $key, self::ALIASES )' ),
 	'M15: Permalinks checks all non-trash statuses and handles all ALIASES in plain_alias'
 );
 

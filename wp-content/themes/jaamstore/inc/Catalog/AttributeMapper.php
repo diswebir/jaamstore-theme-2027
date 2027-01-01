@@ -170,18 +170,11 @@ final class AttributeMapper {
 						if ( function_exists( 'update_termmeta_cache' ) ) {
 							$term_ids = array();
 							foreach ( $terms as $term ) {
-								if ( $term instanceof \WP_Term ) {
-									$term_ids[] = (int) $term->term_id;
-								}
+								$term_ids[] = (int) $term->term_id;
 							}
-							if ( $term_ids ) {
-								update_termmeta_cache( $term_ids );
-							}
+							update_termmeta_cache( $term_ids );
 						}
 						foreach ( $terms as $term ) {
-							if ( ! ( $term instanceof \WP_Term ) ) {
-								continue;
-							}
 							$sample = get_term_meta( $term->term_id, '_jaam_swatch', true );
 							$hex    = is_array( $sample ) ? sanitize_hex_color( Meta::text( $sample['color'] ?? '' ) ) : '';
 							if ( $hex ) {

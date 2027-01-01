@@ -412,7 +412,7 @@ final class Orders {
 				return;
 			}
 			$wallet = \JaamStore\Wallet\Ledger::wallet( get_current_user_id() );
-			if ( 'frozen' === (string) ( $wallet['status'] ?? 'active' ) ) {
+			if ( 'frozen' === (string) $wallet['status'] ) {
 				$block( __( 'کیف پول شما مسدود است و امکان شارژ آنلاین وجود ندارد.', 'jaamstore' ) );
 				return;
 			}
