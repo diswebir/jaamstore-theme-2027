@@ -249,21 +249,51 @@
   }
 
   function initCopyButtons() {
+    const copyTimers = new WeakMap();
+    const copyText = async (text) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          // Fallback below for non-HTTPS admin pages.
+        }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = String(text);
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;inset-inline-start:-9999px;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      ta.remove();
+      return ok;
+    };
     document.addEventListener('click', async (event) => {
       const target = event.target instanceof Element ? event.target.closest('[data-jaam-copy]') : null;
       if (!target) return;
       const code = String(target.getAttribute('data-jaam-copy') || '').trim();
       if (!code) return;
-      const original = target.textContent;
-      try {
-        await navigator.clipboard.writeText(code);
-        target.textContent = 'کپی شد';
-      } catch {
-        target.textContent = code;
+      if (typeof target.dataset.origLabel !== 'string') {
+        target.dataset.origLabel = target.textContent || '';
       }
-      setTimeout(() => {
-        target.textContent = original;
-      }, 1600);
+      const original = target.dataset.origLabel;
+      const prevTimer = copyTimers.get(target);
+      if (prevTimer) clearTimeout(prevTimer);
+      const ok = await copyText(code);
+      target.textContent = ok ? 'کپی شد' : code;
+      copyTimers.set(
+        target,
+        setTimeout(() => {
+          target.textContent = original;
+          copyTimers.delete(target);
+        }, 1600),
+      );
     });
   }
 

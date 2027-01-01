@@ -76,4 +76,12 @@ expect(
   'M27: session.js handles non-JSON responses gracefully and moves markLeaving off link click handler'
 );
 
+// Medium #28: orders.js & order-admin.js fall back to textarea copy on non-HTTPS and preserve original label across double clicks.
+const ordersJs = read('assets/js/orders.js');
+const orderAdminJs = read('assets/js/order-admin.js');
+expect(
+  ordersJs.includes('async function copyText(') && ordersJs.includes("execCommand('copy')") && orderAdminJs.includes('dataset.origLabel') && orderAdminJs.includes('copyTimers'),
+  'M28: orders.js has non-HTTPS clipboard fallback and order-admin.js preserves original button label on rapid clicks'
+);
+
 console.log(`${checks} frontend regression checks passed`);

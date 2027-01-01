@@ -333,12 +333,8 @@ function orders() {
         success.hidden = false;
         success.querySelector('bdi').textContent = result.code;
         success.querySelector('button').onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(result.code);
-            toast('کد کپی شد');
-          } catch {
-            toast(result.code);
-          }
+          const ok = await copyText(result.code);
+          toast(ok ? 'کد کپی شد' : result.code);
         };
         const metaEl = success.querySelector('[data-success-meta]');
         if (metaEl) {
@@ -484,17 +480,37 @@ function orders() {
       }
     };
   }
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback for non-HTTPS or denied clipboard permission.
+      }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = String(text);
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;inset-inline-start:-9999px;top:0;opacity:0;';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
   document.addEventListener('click', async (event) => {
     const btn = event.target instanceof Element ? event.target.closest('[data-copy-code]') : null;
     if (!btn) return;
     const code = String(btn.dataset.copyCode || '').trim();
     if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-      toast('کد پیگیری کپی شد');
-    } catch {
-      toast(code);
-    }
+    const ok = await copyText(code);
+    toast(ok ? 'کد پیگیری کپی شد' : code);
   });
 }
 if (window.jaam) orders();
