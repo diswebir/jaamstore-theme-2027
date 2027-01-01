@@ -740,11 +740,14 @@ final class Storefront {
 				);
 			}
 		} else {
-			$raw_sale = wc_get_product_ids_on_sale();
+			$raw_sale = array_map( 'intval', wc_get_product_ids_on_sale() );
+			if ( $raw_sale && function_exists( '_prime_post_caches' ) ) {
+				_prime_post_caches( $raw_sale, false, false );
+			}
 			$sale_ids = array();
 			foreach ( $raw_sale as $raw_id ) {
-				$parent_id  = wp_get_post_parent_id( (int) $raw_id );
-				$sale_ids[] = $parent_id ? $parent_id : (int) $raw_id;
+				$parent_id  = wp_get_post_parent_id( $raw_id );
+				$sale_ids[] = $parent_id ? $parent_id : $raw_id;
 			}
 			$sale_ids = array_values( array_unique( array_filter( $sale_ids ) ) );
 			if ( $sale_ids ) {
@@ -753,7 +756,7 @@ final class Storefront {
 						'post_type'    => 'product',
 						'post_status'  => 'publish',
 						'has_password' => false,
-						'numberposts'  => $count,
+						'numberposts'  => max( 48, $count * 4 ),
 						'post__in'     => $sale_ids,
 						'tax_query'    => $tax,
 					)
@@ -788,6 +791,7 @@ final class Storefront {
 						return $b->ID <=> $a->ID;
 					}
 				);
+				$posts = array_slice( $posts, 0, $count );
 			}
 			if ( ! $posts && 'sale_or_latest' === $source ) {
 				$posts = self::products(

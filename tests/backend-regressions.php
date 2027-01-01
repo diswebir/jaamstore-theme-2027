@@ -26,4 +26,14 @@ $expect(
 	'H23: CollectionQuery primes sale product caches and prevents duplicate ID column in COUNT derived table'
 );
 
+// High #24: Storefront::offers fetches a full candidate pool before sorting by tier/discount, then slices to $count.
+$sf_src  = (string) file_get_contents( $theme . '/Catalog/Storefront.php' );
+$off_pos = strpos( $sf_src, 'function offers(' );
+$off_end = strpos( $sf_src, 'function discount_percent(' );
+$off_src = false !== $off_pos ? substr( $sf_src, $off_pos, ( false !== $off_end && $off_end > $off_pos ? $off_end - $off_pos : 3500 ) ) : '';
+$expect(
+	str_contains( $off_src, '_prime_post_caches(' ) && str_contains( $off_src, 'array_slice( $posts, 0, $count )' ),
+	'H24: Storefront::offers primes sale IDs, sorts candidate pool by tier/discount, then slices to $count'
+);
+
 echo "{$checks} backend regression checks passed\n";
