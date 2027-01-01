@@ -19,8 +19,8 @@ final class FrameSchema {
 	 * @param array<string,string> $items
 	 * @return bool
 	 */
-	private static function valid_rows( mixed $rows, array $items ): bool {
-		if ( ! is_array( $rows ) || ! array_is_list( $rows ) || ! $rows || count( $rows ) > 6 ) {
+	private static function valid_rows( mixed $rows, array $items, bool $allow_empty = false ): bool {
+		if ( ! is_array( $rows ) || ! array_is_list( $rows ) || ( ! $allow_empty && ! $rows ) || count( $rows ) > 6 ) {
 			return false;
 		}
 		$seen = array();
@@ -66,7 +66,7 @@ final class FrameSchema {
 		if ( ! is_array( $value ) || count( $value ) !== 2 || ! isset( $value['desktop'], $value['mobile'] ) ) {
 			return false;
 		}
-		return self::valid_rows( $value['desktop'], $items ) && self::valid_rows( $value['mobile'], $items );
+		return self::valid_rows( $value['desktop'], $items, false ) && self::valid_rows( $value['mobile'], $items, true );
 	}
 
 	/**
@@ -258,7 +258,24 @@ final class FrameSchema {
 		if ( $bottom ) {
 			$rows[] = self::row( 'stack', array( $bottom ), ! $header );
 		}
-		return $rows ? array_slice( $rows, 0, 6 ) : ( 'mobile' === $device ? self::defaults( $header )['mobile'] : self::defaults( $header )['desktop'] );
+		if ( ! $rows ) {
+			$has_explicit_board = isset( $board['top'] ) || isset( $board['main'] ) || isset( $board['bottom'] ) || isset( $board['off'] );
+			if ( 'mobile' === $device && $has_explicit_board ) {
+				return array();
+			}
+			return 'mobile' === $device ? self::defaults( $header )['mobile'] : self::defaults( $header )['desktop'];
+		}
+		if ( count( $rows ) > 6 ) {
+			$head      = array_slice( $rows, 0, 6 );
+			$last_area = count( $head[5]['areas'] ) - 1;
+			foreach ( array_slice( $rows, 6 ) as $overflow ) {
+				foreach ( $overflow['areas'] as $area ) {
+					$head[5]['areas'][ $last_area ] = array_merge( $head[5]['areas'][ $last_area ], $area );
+				}
+			}
+			return $head;
+		}
+		return $rows;
 	}
 
 	/**

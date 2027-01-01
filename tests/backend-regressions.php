@@ -116,4 +116,11 @@ $expect(
 	'M23: CollectionQuery falls back to default WooCommerce query instead of post__in=>[0] when index is not ready'
 );
 
+// Medium #24: FrameSchema preserves intentionally empty mobile row lists and avoids silently dropping overflow rows during migration.
+$fs_src = (string) file_get_contents( $theme . '/Admin/ThemeOptions/FrameSchema.php' );
+$expect(
+	str_contains( $fs_src, '$allow_empty' ) && ! str_contains( $fs_src, 'return $rows ? array_slice( $rows, 0, 6 )' ),
+	'M24: FrameSchema preserves valid empty mobile row lists and folds overflow rows during migration'
+);
+
 echo "{$checks} backend regression checks passed\n";
