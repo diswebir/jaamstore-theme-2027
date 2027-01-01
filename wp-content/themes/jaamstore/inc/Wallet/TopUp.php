@@ -706,6 +706,20 @@ final class TopUp {
 		if ( $toman <= 0 ) {
 			return;
 		}
+		if ( Ledger::balance( $order->get_customer_id() ) < $toman ) {
+			$refund->delete( true );
+			\JaamStore\Staff\Audit::log(
+				'رد بازپرداخت شارژ کیف پول به‌دلیل کسری موجودی',
+				'wallet',
+				$order->get_id(),
+				$toman . ' تومان | بازپرداخت #' . $refund->get_id()
+			);
+			$order->add_order_note(
+				/* translators: %s: amount */
+				sprintf( __( 'بازپرداخت شارژ لغو شد: موجودی فعلی کیف پول مشتری برای برگشت مبلغ %s کافی نبود.', 'jaamstore' ), Wallet::format_toman( $toman ) )
+			);
+			return;
+		}
 		$tx = Ledger::post(
 			$order->get_customer_id(),
 			'debit',
@@ -720,15 +734,16 @@ final class TopUp {
 			true
 		);
 		if ( is_wp_error( $tx ) ) {
+			$refund->delete( true );
 			\JaamStore\Staff\Audit::log(
-				'خطای فوری در برگشت شارژ کیف پول',
+				'خطای فوری در برگشت شارژ کیف پول (بازپرداخت حذف شد)',
 				'wallet',
 				$order->get_id(),
 				$toman . ' تومان | بازپرداخت #' . $refund->get_id() . ' | ' . $tx->get_error_message()
 			);
 			$order->add_order_note(
 				/* translators: 1: amount, 2: error message */
-				sprintf( __( 'خطای فوری: کسر مبلغ %1$s بابت برگشت شارژ از کیف پول ناموفق بود (%2$s). لطفاً به‌صورت دستی بررسی کنید.', 'jaamstore' ), Wallet::format_toman( $toman ), $tx->get_error_message() )
+				sprintf( __( 'بازپرداخت شارژ برگشت داده شد: کسر مبلغ %1$s از کیف پول ناموفق بود (%2$s).', 'jaamstore' ), Wallet::format_toman( $toman ), $tx->get_error_message() )
 			);
 		} elseif ( empty( $tx['duplicate'] ) ) {
 			$order->add_order_note(

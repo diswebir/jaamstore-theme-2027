@@ -89,4 +89,13 @@ $expect( substr_count( $refunds_src, 'self::with_order_lock(' ) >= 2, 'C3: auto_
 $expect( str_contains( $gateway_src, 'Refunds::with_order_lock(' ), 'C3: Gateway::process_refund holds order lock' );
 $expect( str_contains( $refunds_src, '$fresh = wc_get_order( $order_id )' ) || str_contains( $refunds_src, 'wc_get_order( $order_id )' ), 'C3: Refunds re-reads fresh order inside lock' );
 
+// High #12: handle_topup_refund deletes WC refund and freezes/flags cleanly on failed debit reversal.
+$topup_src = (string) file_get_contents( $theme . '/Wallet/TopUp.php' );
+$r_start   = strpos( $topup_src, 'function handle_topup_refund(' );
+$r_body    = false !== $r_start ? substr( $topup_src, $r_start ) : '';
+$expect(
+	str_contains( $r_body, '$refund->delete( true )' ) && str_contains( $r_body, 'Ledger::balance(' ),
+	'H12: handle_topup_refund checks balance and reverts WC refund on Ledger debit failure'
+);
+
 echo "{$checks} wallet regression checks passed\n";
