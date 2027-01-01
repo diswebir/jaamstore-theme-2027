@@ -59,14 +59,22 @@ final class IndexStore {
 		}
 		// Warm the first page immediately; no manual action even on a theme upgrade.
 		update_option( self::VERSION_KEY, self::VERSION );
-		update_option( 'jaam_projection_generation', wp_generate_uuid4() );
+		if ( ! $repair ) {
+			update_option( 'jaam_projection_generation', wp_generate_uuid4() );
+		}
+		delete_transient( 'jaam_idx_ready' );
 		self::invalidate();
 		ProductIndex::schedule();
-		ProductIndex::batch( 1 );
+		if ( ! $repair ) {
+			ProductIndex::batch( 1 );
+		}
 	}
 
 	/** Check physical tables before reading cached totals, even when the schema version matches. */
 	public static function ready(): bool {
+		if ( '1' === (string) get_transient( 'jaam_idx_ready' ) && self::VERSION === get_option( self::VERSION_KEY ) ) {
+			return true;
+		}
 		global $wpdb;
 		$prefix = $wpdb->prefix . 'jaam_';
 		$count  = $wpdb->get_var(
@@ -80,7 +88,11 @@ final class IndexStore {
 		if ( '3' !== (string) $count ) {
 			delete_option( self::VERSION_KEY );
 			self::install( true );
-			return self::VERSION === get_option( self::VERSION_KEY );
+			$ok = self::VERSION === get_option( self::VERSION_KEY );
+			if ( $ok ) {
+				set_transient( 'jaam_idx_ready', '1', 5 * MINUTE_IN_SECONDS );
+			}
+			return $ok;
 		}
 		$empty = $wpdb->get_var(
 			"SELECT (NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}jaam_catalog)
@@ -91,7 +103,9 @@ final class IndexStore {
 			AND EXISTS (SELECT 1 FROM {$wpdb->posts} WHERE post_type='product' AND post_status='publish')"
 		);
 		if ( $empty ) {
-			self::install( true );
+			ProductIndex::schedule();
+		} else {
+			set_transient( 'jaam_idx_ready', '1', 5 * MINUTE_IN_SECONDS );
 		}
 		return null !== $empty;
 	}
