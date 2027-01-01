@@ -310,4 +310,15 @@ $expect(
 	'H6: rest_verify checks blacklist and enforces per-IP rate limit'
 );
 
+// High #7: check_same_origin rejects headerless requests missing both Origin and X-Jaam-Otp custom header.
+$expect(
+	str_contains( $otp_src, 'x-jaam-otp' ) && ! str_contains( $otp_src, "if ( '' === \$origin ) {\n\t\t\treturn true;\n\t\t}" ),
+	'H7: OtpService::check_same_origin does not blindly accept headerless requests without X-Jaam-Otp'
+);
+$auth_js_src = (string) file_get_contents( __DIR__ . '/../wp-content/themes/jaamstore/assets/js/sms-auth.js' );
+$expect(
+	str_contains( $auth_js_src, "'X-Jaam-Otp': '1'" ),
+	'H7: sms-auth.js sends X-Jaam-Otp header on OTP requests'
+);
+
 echo "{$checks} security regression checks passed\n";

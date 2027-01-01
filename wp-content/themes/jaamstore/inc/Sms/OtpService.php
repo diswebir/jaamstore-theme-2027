@@ -61,7 +61,7 @@ final class OtpService {
 		}
 		$origin = (string) $request->get_header( 'origin' );
 		if ( '' === $origin ) {
-			return true;
+			return '1' === trim( (string) $request->get_header( 'x-jaam-otp' ) );
 		}
 		$site_host   = wp_parse_url( home_url(), PHP_URL_HOST );
 		$origin_host = wp_parse_url( $origin, PHP_URL_HOST );

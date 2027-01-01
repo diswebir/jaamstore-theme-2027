@@ -158,7 +158,7 @@
     };
 
     const postJson = async (url, payload, nonce = '') => {
-      const headers = { 'Content-Type': 'application/json' };
+      const headers = { 'Content-Type': 'application/json', 'X-Jaam-Otp': '1' };
       if (nonce) headers['X-WP-Nonce'] = nonce;
       const resp = await fetch(url, { method: 'POST', credentials: 'same-origin', headers, body: JSON.stringify(payload) });
       const data = await resp.json().catch(() => ({}));
