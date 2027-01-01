@@ -128,7 +128,7 @@ final class TopUpsTable extends \WP_List_Table {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only table search.
 		$search = isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? trim( sanitize_text_field( wp_unslash( $_GET['s'] ) ) ) : '';
 
-		$args = array(
+		$args   = array(
 			'created_via' => 'jaam_wallet',
 			'limit'       => $per_page,
 			'page'        => $page,
@@ -137,21 +137,30 @@ final class TopUpsTable extends \WP_List_Table {
 			'order'       => 'DESC',
 			'meta_query'  => $this->meta_query_for_status( $status ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Narrow wallet top-up review queue.
 		);
-		if ( '' !== $search ) {
-			$latin = ltrim( Normalizer::latin( $search ), '#' );
-			if ( ctype_digit( $latin ) ) {
-				$args['post__in'] = array( (int) $latin );
-			} else {
-				$args['search'] = $search;
-			}
-		}
-
-		$result = function_exists( 'wc_get_orders' ) ? wc_get_orders( $args ) : null;
 		$orders = array();
 		$total  = 0;
-		if ( is_object( $result ) && isset( $result->orders ) && is_array( $result->orders ) ) {
-			$orders = $result->orders;
-			$total  = isset( $result->total ) ? (int) $result->total : count( $orders );
+		$latin  = '' !== $search ? ltrim( Normalizer::latin( $search ), '#' ) : '';
+		if ( '' !== $latin && ctype_digit( $latin ) ) {
+			$single = function_exists( 'wc_get_order' ) ? wc_get_order( (int) $latin ) : false;
+			if ( $single instanceof \WC_Order && TopUp::is_topup_order( $single ) ) {
+				$approval = (string) $single->get_meta( TopUp::META_APPROVAL );
+				$matches  = in_array( $status, array( 'pending', 'approved', 'rejected' ), true )
+					? ( $approval === $status )
+					: in_array( $approval, array( 'pending', 'approved', 'rejected' ), true );
+				if ( $matches ) {
+					$orders = array( $single );
+					$total  = 1;
+				}
+			}
+		} else {
+			if ( '' !== $search ) {
+				$args['search'] = $search;
+			}
+			$result = function_exists( 'wc_get_orders' ) ? wc_get_orders( $args ) : null;
+			if ( is_object( $result ) && isset( $result->orders ) && is_array( $result->orders ) ) {
+				$orders = $result->orders;
+				$total  = isset( $result->total ) ? (int) $result->total : count( $orders );
+			}
 		}
 		if ( '' !== $search && ! ctype_digit( ltrim( Normalizer::latin( $search ), '#' ) ) && 0 === $total && function_exists( 'wc_get_orders' ) ) {
 			// Fallback: match by customer email/name or bank transaction ID.

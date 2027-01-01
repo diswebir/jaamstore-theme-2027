@@ -203,4 +203,11 @@ $expect(
 	'M1: LedgerTable::build_where returns 1=0 when from/to Jalali date is invalid'
 );
 
+// Medium #2: TopUpsTable must avoid HPOS-incompatible post__in for numeric order search.
+$tut_src = (string) file_get_contents( $theme . '/Wallet/Admin/TopUpsTable.php' );
+$expect(
+	! str_contains( $tut_src, "'post__in'" ) && str_contains( $tut_src, 'wc_get_order( (int) $latin )' ),
+	'M2: TopUpsTable uses HPOS-safe wc_get_order lookup instead of post__in'
+);
+
 echo "{$checks} wallet regression checks passed\n";
