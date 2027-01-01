@@ -139,4 +139,13 @@ $expect(
 	'H17: TopUp::approve and TopUp::reject both serialize state transitions per order'
 );
 
+// High #18: unified IRR/IRHR/IRHT -> Toman conversion across ProductAdapter, Orders, and Sms\Integrations.
+$pa_src  = (string) file_get_contents( $theme . '/Catalog/ProductAdapter.php' );
+$ord_src = (string) file_get_contents( $theme . '/Commerce/Orders.php' );
+$int_src = (string) file_get_contents( $theme . '/Sms/Integrations.php' );
+$expect(
+	str_contains( $pa_src, 'Wallet::toman_from_wc(' ) && str_contains( $ord_src, 'Wallet::toman_from_wc(' ) && substr_count( $int_src, 'Wallet::toman_from_wc(' ) >= 2,
+	'H18: ProductAdapter, Orders::summary, and Sms\Integrations use Wallet::toman_from_wc()'
+);
+
 echo "{$checks} wallet regression checks passed\n";

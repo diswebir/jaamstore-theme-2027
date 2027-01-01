@@ -207,10 +207,10 @@ final class ProductAdapter {
 				$price = (float) $product->get_price();
 			}
 		}
-		$toman   = (int) round( $price / ( get_woocommerce_currency() === 'IRR' ? 10 : 1 ) );
+		$toman   = \JaamStore\Wallet\Wallet::toman_from_wc( $price );
 		$regular = $price ? (float) $priced->get_regular_price() : 0;
 		return array(
-			'regular'  => $regular > $price ? (int) round( $regular / ( get_woocommerce_currency() === 'IRR' ? 10 : 1 ) ) : 0,
+			'regular'  => $regular > $price ? \JaamStore\Wallet\Wallet::toman_from_wc( $regular ) : 0,
 			'price'    => max( 0, $toman ),
 			'inStock'  => $stock,
 			'canOrder' => $toman > 0,

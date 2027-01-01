@@ -174,7 +174,7 @@ final class Integrations {
 		// High-value order special alert for admins.
 		if ( in_array( $event, array( 'order_pending', 'order_processing' ), true ) ) {
 			$threshold = (int) ( Settings::section( 'events' )['high_value_threshold'] ?? 0 );
-			$total     = (int) round( (float) $order->get_total() );
+			$total     = \JaamStore\Wallet\Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() );
 			$hv_pat    = is_array( $patterns['admin_high_value'] ?? null ) ? $patterns['admin_high_value'] : array();
 			if ( $threshold > 0 && $total >= $threshold && ! empty( $hv_pat['admin_enabled'] ) && '1' !== (string) $order->get_meta( '_jaam_sms_hv_sent' ) ) {
 				if ( self::send_to_admins( 'admin_high_value', $ctx, 'order', $order->get_id() ) ) {
@@ -331,7 +331,7 @@ final class Integrations {
 			'full_name'    => '' !== $full ? $full : __( 'مشتری', 'jaamstore' ),
 			'order_code'   => '' !== $code ? $code : (string) $order->get_order_number(),
 			'order_id'     => (string) $order->get_id(),
-			'order_total'  => number_format( (int) round( (float) $order->get_total() ), 0, '', ',' ),
+			'order_total'  => number_format( \JaamStore\Wallet\Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() ), 0, '', ',' ),
 			'order_status' => wc_get_order_status_name( $order->get_status() ),
 		);
 	}

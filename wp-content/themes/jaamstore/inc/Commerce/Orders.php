@@ -823,7 +823,7 @@ final class Orders {
 			'status'      => wc_get_order_status_name( $order->get_status() ),
 			'date'        => $date ? $date->getTimestamp() : 0,
 			'date_jalali' => $date ? PersianDate::format_order_date( $date, 'j F Y' ) : '',
-			'total'       => (int) round( (float) $order->get_total() / ( $order->get_currency() === 'IRR' ? 10 : 1 ) ),
+			'total'       => \JaamStore\Wallet\Wallet::toman_from_wc( (float) $order->get_total(), $order->get_currency() ),
 		);
 		if ( $postal['visible'] ) {
 			$payload['postal_code']    = $postal['code'];

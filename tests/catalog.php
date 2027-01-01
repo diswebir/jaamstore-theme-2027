@@ -4,6 +4,7 @@ use JaamStore\Catalog\{Normalizer,AttributeMapper,ProductAdapter,ProductIndex,Co
 
 if (PHP_SAPI !== 'cli' && !defined('JAAM_TEST')) { exit; }
 require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Meta.php';
+require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Wallet/Wallet.php';
 require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Admin/ThemeOptions/OptionsSchema.php';
 foreach (['Normalizer','AttributeMapper','ProductImages','ProductAdapter','IndexStore','ProductIndex','CollectionQuery'] as $class) {
     require_once __DIR__.'/../wp-content/themes/jaamstore/inc/Catalog/'.$class.'.php';
