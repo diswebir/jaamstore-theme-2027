@@ -18,11 +18,11 @@
 	}
 
 	function fmt(template, ...args) {
-		let out = String(template || '');
-		args.forEach((arg, idx) => {
-			out = out.replace(new RegExp('%' + (idx + 1) + '\\$[ds]|%[ds]'), String(arg));
+		let pos = 0;
+		return String(template || '').replace(/%(\d+)\$[ds]|%[ds]/g, (match, index) => {
+			const i = index ? parseInt(index, 10) - 1 : pos++;
+			return i >= 0 && i < args.length ? String(args[i]) : match;
 		});
-		return out;
 	}
 
 	function el(tag, className, text) {
@@ -534,6 +534,11 @@
 		async function save() {
 			if (saving) {
 				return;
+			}
+			if (syncTimer) {
+				window.clearTimeout(syncTimer);
+				syncTimer = null;
+				syncAttrOrderFromDom();
 			}
 			const cleanPayload = groups.map((g) => ({
 				title: String(g.title || '').trim(),

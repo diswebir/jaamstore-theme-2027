@@ -91,4 +91,12 @@ expect(
   'M29: navigation.js guards new URL/rail indices/ArrowDown and both navigation.js & store.js check user && owner !== user'
 );
 
+// Medium #30: attribute-groups.js flushes syncTimer before save() and uses single-pass fmt(); admin-panel.js disables sortable while searching.
+const agJs = read('assets/js/attribute-groups.js');
+const apJs = read('assets/js/admin-panel.js');
+expect(
+  agJs.includes('if (syncTimer) {') && agJs.includes('syncAttrOrderFromDom();') && agJs.includes('.replace(/%(\\d+)\\$[ds]|%[ds]/g,') && apJs.includes("sortable('destroy')"),
+  'M30: attribute-groups.js flushes pending drag sync & uses single-pass fmt(), admin-panel.js disables sortable during search'
+);
+
 console.log(`${checks} frontend regression checks passed`);

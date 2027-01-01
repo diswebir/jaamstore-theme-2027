@@ -733,7 +733,14 @@
       });
       if (!library.length) el(libraryList, 'div', 'j-rb-empty', __('همه اجزا در چیدمان هستند.', 'jaamstore'));
       drawInspector();
-      if (query) return;
+      if (query) {
+        root.querySelectorAll('.j-rb-slots, .j-rb-liblist').forEach(list => {
+          const $list = $(list);
+          if ($list.data('ui-sortable')) $list.sortable('destroy');
+        });
+        if ($(canvas).data('ui-sortable')) $(canvas).sortable('destroy');
+        return;
+      }
       const connect = `#${root.id} .j-rb-slots, #${root.id} .j-rb-liblist`;
       root.querySelectorAll('.j-rb-slots, .j-rb-liblist').forEach(list => $(list).sortable({
         connectWith: connect,
