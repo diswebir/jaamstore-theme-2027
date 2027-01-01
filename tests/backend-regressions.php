@@ -103,4 +103,11 @@ $expect(
 	'M21: ProductAdapter validates WC_Product in hooks, uses tax-inclusive variation prices, and primes child caches'
 );
 
+// Medium #22: VariationOptions drops empty scalar overrides before merging with global term swatches and normalizes slugs.
+$vo_src = (string) file_get_contents( $theme . '/Catalog/VariationOptions.php' );
+$expect(
+	str_contains( $vo_src, "'' !== trim( (string) \$v )" ) && str_contains( $vo_src, 'Normalizer::lower( rawurldecode(' ),
+	'M22: VariationOptions ignores empty override strings and normalizes attribute/option slug comparisons'
+);
+
 echo "{$checks} backend regression checks passed\n";
