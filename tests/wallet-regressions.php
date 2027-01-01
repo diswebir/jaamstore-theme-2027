@@ -107,4 +107,14 @@ $expect(
 	'H13: Gateway::process_payment verifies duplicate debit matches order total and stores actual tx amount'
 );
 
+// High #14: Transfers::approve reads FOR UPDATE inside tx, rejects duplicate ledger row, guards edited amount > declared, and checks COMMIT.
+$transfers_src = (string) file_get_contents( $theme . '/Wallet/Transfers.php' );
+$app_start     = strpos( $transfers_src, 'function approve(' );
+$app_end       = strpos( $transfers_src, 'function reject(' );
+$app_body      = false !== $app_start && false !== $app_end ? substr( $transfers_src, $app_start, $app_end - $app_start ) : '';
+$expect(
+	str_contains( $app_body, 'FOR UPDATE' ) && str_contains( $app_body, "! empty( \$tx['duplicate'] )" ) && str_contains( $app_body, 'Approval::allowed()' ) && str_contains( $app_body, "false === \$wpdb->query( 'COMMIT' )" ),
+	'H14: Transfers::approve locks row FOR UPDATE, checks duplicate, gates increased amount on owner approval, and checks COMMIT'
+);
+
 echo "{$checks} wallet regression checks passed\n";

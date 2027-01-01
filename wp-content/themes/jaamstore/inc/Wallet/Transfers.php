@@ -301,17 +301,33 @@ final class Transfers {
 		if ( ! user_can( $reviewer_id, Schema::CAP_REVIEW ) ) {
 			return new \WP_Error( 'jaam_wallet_forbidden', __( 'اجازه تأیید حواله ندارید.', 'jaamstore' ), array( 'status' => 403 ) );
 		}
-		$row = self::find( $transfer_id );
-		if ( null === $row || 'pending' !== $row['status'] ) {
+		if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
+			return new \WP_Error( 'jaam_wallet_db_error', __( 'خطا در شروع تراکنش دیتابیس.', 'jaamstore' ), array( 'status' => 500 ) );
+		}
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT * FROM {$wpdb->prefix}jaam_wallet_transfers WHERE id = %d FOR UPDATE",
+				$transfer_id
+			),
+			ARRAY_A
+		);
+		if ( ! is_array( $row ) || 'pending' !== (string) ( $row['status'] ?? '' ) ) {
+			$wpdb->query( 'ROLLBACK' );
 			return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'این حواله قبلاً بررسی شده یا یافت نشد.', 'jaamstore' ), array( 'status' => 409 ) );
 		}
 		if ( ! ( get_userdata( (int) $row['user_id'] ) instanceof \WP_User ) ) {
+			$wpdb->query( 'ROLLBACK' );
 			return new \WP_Error( 'jaam_wallet_no_user', __( 'حساب کاربری مالک این حواله یافت نشد.', 'jaamstore' ), array( 'status' => 404 ) );
 		}
 		$credit_amount = null !== $approved_toman ? $approved_toman : (int) $row['amount'];
 		$max           = max( Wallet::max_topup(), (int) $row['amount'] );
 		if ( $credit_amount <= 0 || $credit_amount > $max ) {
+			$wpdb->query( 'ROLLBACK' );
 			return new \WP_Error( 'jaam_wallet_amount_range', __( 'مبلغ تأییدشده معتبر نیست.', 'jaamstore' ), array( 'status' => 400 ) );
+		}
+		if ( $credit_amount > (int) $row['amount'] && \JaamStore\Staff\Approval::owner() > 0 && ! \JaamStore\Staff\Approval::allowed() ) {
+			$wpdb->query( 'ROLLBACK' );
+			return new \WP_Error( 'jaam_wallet_owner_approval', __( 'افزایش مبلغ تأییدشده بیشتر از مبلغ اعلام‌شده مشتری فقط توسط مالک سایت مجاز است.', 'jaamstore' ), array( 'status' => 403 ) );
 		}
 		$note   = wp_html_excerpt( sanitize_textarea_field( $note ), 490, '' );
 		$now    = time();
@@ -322,7 +338,6 @@ final class Transfers {
 			/* translators: 1: transfer ID, 2: ref number */
 			: sprintf( __( 'شارژ حواله کارت‌به‌کارت #%1$d (پیگیری %2$s)', 'jaamstore' ), $transfer_id, (string) $row['reference_no'] );
 
-		$wpdb->query( 'START TRANSACTION' );
 		$locked = $wpdb->query(
 			$wpdb->prepare(
 				"UPDATE {$wpdb->prefix}jaam_wallet_transfers SET status = 'approved', pending_lock = NULL, approved_amount = %d, reviewer_id = %d, review_note = %s, reviewed_at = %d WHERE id = %d AND status = 'pending'",
@@ -354,6 +369,10 @@ final class Transfers {
 			$wpdb->query( 'ROLLBACK' );
 			return $tx;
 		}
+		if ( ! empty( $tx['duplicate'] ) ) {
+			$wpdb->query( 'ROLLBACK' );
+			return new \WP_Error( 'jaam_wallet_already_reviewed', __( 'تراکنش مالی این حواله قبلاً ثبت شده است.', 'jaamstore' ), array( 'status' => 409 ) );
+		}
 		$tx_update = $wpdb->update(
 			$table,
 			array( 'tx_id' => (int) $tx['id'] ),
@@ -365,7 +384,10 @@ final class Transfers {
 			$wpdb->query( 'ROLLBACK' );
 			return new \WP_Error( 'jaam_wallet_db_error', __( 'خطا در ثبت شناسه تراکنش روی حواله.', 'jaamstore' ), array( 'status' => 500 ) );
 		}
-		$wpdb->query( 'COMMIT' );
+		if ( false === $wpdb->query( 'COMMIT' ) ) {
+			$wpdb->query( 'ROLLBACK' );
+			return new \WP_Error( 'jaam_wallet_db_error', __( 'خطا در نهایی‌سازی تراکنش دیتابیس.', 'jaamstore' ), array( 'status' => 500 ) );
+		}
 
 		$updated  = self::find( $transfer_id ) ?? $row;
 		$reviewer = get_userdata( $reviewer_id );
