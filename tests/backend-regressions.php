@@ -47,4 +47,11 @@ $expect(
 	'H25: ThemeUpdater refreshes stale cache once and supports authenticated private release downloads'
 );
 
+// High #26: CustomFonts::persist must not delete valid uploaded fonts via strict array === comparison.
+$cf_src = (string) file_get_contents( $theme . '/Admin/ThemeOptions/CustomFonts.php' );
+$expect(
+	! str_contains( $cf_src, 'return get_option( self::OPTION ) === $fonts;' ),
+	'H26: CustomFonts::persist avoids brittle strict === option comparison that deletes valid font files'
+);
+
 echo "{$checks} backend regression checks passed\n";

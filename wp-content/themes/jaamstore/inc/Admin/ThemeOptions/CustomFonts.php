@@ -899,7 +899,8 @@ final class CustomFonts {
 		}
 		update_option( self::OPTION, $fonts, false );
 		self::flush_option_cache();
-		return get_option( self::OPTION ) === $fonts;
+		$stored = get_option( self::OPTION );
+		return is_array( $stored ) && count( $stored ) === count( $fonts ) && array() === array_diff_key( $fonts, $stored );
 	}
 
 	private static function flush_option_cache(): void {
