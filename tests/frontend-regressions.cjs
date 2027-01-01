@@ -46,4 +46,15 @@ expect(
   'H31: session.js rolls back optimistic list mutations when POST sync and restore fail'
 );
 
+// High #32: wallet.js loadHistory and sms-admin.js refreshLogs discard stale out-of-order responses.
+const walletJs = read('assets/js/wallet.js');
+expect(
+  walletJs.includes('let historySeq = 0;') && walletJs.includes('if (seq !== historySeq) return;') && walletJs.includes("setAttribute('aria-busy'"),
+  'H32: wallet.js guards loadHistory against stale out-of-order responses and sets aria-busy'
+);
+expect(
+  smsAdminJs.includes('let logsSeq = 0;') && smsAdminJs.includes('if (seq !== logsSeq) return;'),
+  'H32: sms-admin.js guards refreshLogs against stale out-of-order responses'
+);
+
 console.log(`${checks} frontend regression checks passed`);

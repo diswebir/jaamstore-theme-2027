@@ -528,12 +528,15 @@
   });
 
   // Logs filter
+  let logsSeq = 0;
   async function refreshLogs() {
+    const seq = ++logsSeq;
     try {
       const res = await api('logs', {
         status: document.getElementById('jsms-log-status').value,
         q: document.getElementById('jsms-log-search').value.trim(),
       });
+      if (seq !== logsSeq) return;
       const tbody = document.getElementById('jsms-logs-body');
       tbody.innerHTML = '';
       if (!res.logs || !res.logs.length) {

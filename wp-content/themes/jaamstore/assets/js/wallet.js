@@ -480,12 +480,16 @@ if (root && apiCfg) {
     return row;
   }
 
+  let historySeq = 0;
   async function loadHistory(filter, page) {
     if (!historyList) return;
+    const seq = ++historySeq;
     currentFilter = filter;
     currentPage = page;
+    historyList.setAttribute('aria-busy', 'true');
     try {
       const res = await req('wallet', { method: 'GET' }, { filter, page });
+      if (seq !== historySeq) return;
       const hist = res.history || { items: [], total: 0, page: 1, pages: 1 };
       historyList.replaceChildren();
       if (!hist.items.length) {
@@ -506,7 +510,9 @@ if (root && apiCfg) {
       if (prevBtn) prevBtn.disabled = hist.page <= 1;
       if (nextBtn) nextBtn.disabled = hist.page >= hist.pages;
     } catch (err) {
-      notify(err.message);
+      if (seq === historySeq) notify(err.message);
+    } finally {
+      if (seq === historySeq) historyList.removeAttribute('aria-busy');
     }
   }
 
