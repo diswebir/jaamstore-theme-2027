@@ -45,7 +45,13 @@ if ( $slides ) :
 		if ( $slide['image'] ) :
 			?>
 			<img class="studio"<?php echo 0 === $i ? ' fetchpriority="high"' : ''; ?> src="<?php echo esc_url( Art::url( $slide['image'] ) ); ?>" alt=""><?php endif; ?>
-<div class="hero-copy"><?php echo wp_kses( Icons::get( $slide['icon'], 36, array( 'class' => 'apple-mark' ) ), \JaamStore\UI\Icons::allowed() ); ?><h1><?php echo esc_html( $slide['title'] ); ?></h1><p><?php echo esc_html( $slide['subtitle'] ); ?></p>
+<div class="hero-copy">
+		<?php
+		echo wp_kses( Icons::get( $slide['icon'], 36, array( 'class' => 'apple-mark' ) ), \JaamStore\UI\Icons::allowed() );
+		$heading = 0 === $i ? 'h1' : 'h2';
+		printf( '<%1$s>%2$s</%1$s>', $heading, esc_html( $slide['title'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal tag name.
+		?>
+	<p><?php echo esc_html( $slide['subtitle'] ); ?></p>
 <a class="button dark" href="<?php echo esc_url( $slide_url ); ?>"><?php echo esc_html( $slide['button'] ), wp_kses( Icons::get( 'arrow-left' ), \JaamStore\UI\Icons::allowed() ); ?></a></div></div>
 	<?php endforeach; if ( count( $slides ) > 1 ) : ?>
 <div class="slide-dots">

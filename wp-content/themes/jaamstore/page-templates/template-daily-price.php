@@ -66,7 +66,7 @@ if ( 'accessories' === $daily_tab ) {
 	echo '<input type="hidden" name="tab" value="accessories">';
 }
 ?>
-<input class="input-search" name="q" placeholder="<?php esc_attr_e( 'جستجوی مدل', 'jaamstore' ); ?>" value="<?php echo esc_attr( Shop::input( 'q' ) ); ?>">
+<input class="input-search" name="q" aria-label="<?php esc_attr_e( 'جستجوی مدل', 'jaamstore' ); ?>" placeholder="<?php esc_attr_e( 'جستجوی مدل', 'jaamstore' ); ?>" value="<?php echo esc_attr( Shop::input( 'q' ) ); ?>">
 <select class="daily-brand" name="brand" aria-label="<?php esc_attr_e( 'برند', 'jaamstore' ); ?>"><option value=""><?php esc_html_e( 'همه برندها', 'jaamstore' ); ?></option>
 <?php
 foreach ( $data['brands'] as $brand ) :

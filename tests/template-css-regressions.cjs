@@ -116,4 +116,16 @@ expect(
   'M33: fixes terms the_content/entities, journal pagination array_merge, external host check, empty journal col, and Icons string cast'
 );
 
+// Medium #34: single <h1> on showcase, mobile-drawer button type & no aria-current, desktop-nav aria-label, daily-price search aria-label, compare-tray on product/search, money.php handles IRR/IRHR/IRHT via Wallet::toman_from_wc().
+const scPhp = read('template-parts/catalog/showcase.php');
+const mdPhp = read('template-parts/navigation/mobile-drawer.php');
+const dmPhp = read('template-parts/navigation/desktop-megamenu.php');
+const dpPhp = read('page-templates/template-daily-price.php');
+const ctPhp = read('template-parts/navigation/compare-tray.php');
+const moneyPhp = read('template-parts/ui/money.php');
+expect(
+  scPhp.includes("0 === \$i ? 'h1' : 'h2'") && mdPhp.includes('<button type="button" data-modal-open="phone-menu"') && mdPhp.includes("! \$button && \$active") && dmPhp.includes('aria-label=') && dpPhp.includes('aria-label="<?php esc_attr_e( \'جستجوی مدل\'') && ctPhp.includes('is_product() || is_search()') && moneyPhp.includes('toman_from_wc('),
+  'M34: single H1 in showcase, valid button semantics, nav/search aria-labels, compare tray on PDP/search, and unified money conversion'
+);
+
 console.log(`${checks} template/css regression checks passed`);

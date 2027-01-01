@@ -4,7 +4,7 @@ use JaamStore\UI\Icons;
 use JaamStore\Admin\ThemeOptions\StudioPresets;
 $groups = $args['groups'];
 ?>
-<nav class="desktop-nav"><div class="wrap nav-inner"><div class="nav-row">
+<nav class="desktop-nav" aria-label="<?php esc_attr_e( 'منوی اصلی', 'jaamstore' ); ?>"><div class="wrap nav-inner"><div class="nav-row">
 <?php if ( $groups ) : ?>
 <button class="nav-choice category-trigger" data-group="0" aria-controls="mega-menu" aria-expanded="false"><?php echo wp_kses( Icons::get( 'menu' ), \JaamStore\UI\Icons::allowed() ); ?><?php esc_html_e( 'دسته‌بندی کالاها', 'jaamstore' ); ?><?php echo wp_kses( Icons::get( 'chevron-down', 16 ), \JaamStore\UI\Icons::allowed() ); ?></button>
 	<?php
